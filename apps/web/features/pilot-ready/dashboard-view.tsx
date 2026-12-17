@@ -89,7 +89,7 @@ export function PilotDashboard() {
                     {l.failing.length > 0 && <p className="text-xs text-ink-muted">To do: {l.failing.join("; ")}</p>}
                   </div>
                   <Button size="sm" variant={open === l.line_id ? "primary" : "secondary"} className="min-h-11 shrink-0 self-start md:min-h-0"
-                    aria-pressed={open === l.line_id} onClick={() => setPicked(l.line_id)}>Checklist</Button>
+                    aria-pressed={open === l.line_id} onClick={() => setPicked(open === l.line_id ? "" : l.line_id)}>Checklist</Button>
                 </li>
               ))}
               {!data.lines.length && <li className="px-4 py-3 text-sm text-ink-muted">No lines yet. <Link href="/lines" className="underline">Add a line</Link> first.</li>}
