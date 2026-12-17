@@ -44,9 +44,10 @@ import { Wordmark } from "./wordmark";
  * maintenance; switch it in the sidebar's Workspace menu); search still reaches every page. A page can opt out of the chrome (sign-in) by rendering an element with
  * `data-bare-page`; globals.css hides `[data-shell-chrome]` then.
  */
-// Brief 245: loaded on first use, not in the first-load JS. Nothing is on screen until they open.
-const CommandPalette = dynamic(() => import("@/features/search/command-palette").then((m) => m.CommandPalette), { ssr: false });
-const CustomizePanel = dynamic(() => import("./customize-panel").then((m) => m.CustomizePanel), { ssr: false });
+// Brief 245: loaded on first use, not in the first-load JS. Nothing is on screen until they open, and the wrappers below
+// render null until then, so the server never renders them: no `ssr: false` (it makes Next's instant validation bail on every route).
+const CommandPalette = dynamic(() => import("@/features/search/command-palette").then((m) => m.CommandPalette));
+const CustomizePanel = dynamic(() => import("./customize-panel").then((m) => m.CustomizePanel));
 function LazyCustomizePanel() {
   const { panelOpen } = useSidebar();
   const [seen, setSeen] = useState(false);
