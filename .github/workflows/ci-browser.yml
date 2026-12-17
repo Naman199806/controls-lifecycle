@@ -66,6 +66,13 @@ jobs:
           SKIP_WEB_BUILD: "1"   # reuse the build above
         run: npx playwright test --project=mock --workers=3 --shard=${{ matrix.shard }}/3
 
+      - name: Run Playwright (performance budgets, one at a time)
+        if: ${{ !cancelled() && matrix.shard == 1 }}
+        working-directory: tests/browser
+        env:
+          SKIP_WEB_BUILD: "1"
+        run: npx playwright test --project=perf --workers=1
+
       - name: Run Playwright (persona journeys)
         if: matrix.shard == 1
         working-directory: tests/browser

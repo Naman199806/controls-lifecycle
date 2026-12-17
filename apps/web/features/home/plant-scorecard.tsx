@@ -12,7 +12,8 @@ import { MetricValue } from "@/components/metric/metric-value";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, EmptyState, PageHeader, cx } from "@/components/ui/primitives";
 import { costText, fromRatio, minutesText } from "@/features/metric-source/format";
-import { SkeletonRows } from "@/features/plants/skeleton-list";
+import { PageSkeleton } from "@/components/ui/skeleton";
+import { NextStep } from "@/features/empty-states";
 import { useLoad } from "@/features/plants/use-load";
 import { API_CONFIGURED } from "@/lib/api";
 import { loadScorecard } from "./load";
@@ -129,7 +130,7 @@ export function PlantScorecard() {
         </div>
       )}
       {data.error != null ? <ErrorNotice error={data.error} />
-        : !shown ? <SkeletonRows rows={6} label="Loading the plant scorecard" />
+        : !shown ? <PageSkeleton shape="cards" label="Loading the plant scorecard" />
         : shown.length === 0 ? <EmptyState title="No lines yet" body="Add a plant and its lines to see the scorecard." action={<Link className="text-sm text-accent-strong hover:underline" href="/plants">Plants</Link>} />
         : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

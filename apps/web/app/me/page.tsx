@@ -12,11 +12,12 @@ import { MeHub } from "@/features/me-hub/me-hub";
 import { Overview } from "@/features/me-hub/overview";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { MentionsCard } from "@/features/ticket-views/mentions-card";
+import { PageSkeleton } from "@/components/ui/skeleton";
 import { ScorecardPage } from "@/features/scorecard/scorecard-page";
 
 export default function MePage() {
   return (
-    <Suspense fallback={<SkeletonRows rows={8} />}>
+    <Suspense fallback={<PageSkeleton shape="tiles" heading />}>
       <ErrorBoundary>
         <MeHub tabs={{
           overview: <Overview />,

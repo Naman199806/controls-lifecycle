@@ -9,6 +9,7 @@ import { TourProvider } from "@/features/tour";
 import { OfflineBar } from "@/features/offline";
 import { Suspense } from "react";
 import { PageGuard } from "@/features/access";
+import { PageSkeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = {
   title: "Racklore AI",
@@ -25,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <TenantProvider>
         <TourProvider>
         {/* Brief 230: who may open this page. The server checks the same matrix. */}
-        <AppShell><Suspense fallback={null}><PageGuard>{children}</PageGuard></Suspense></AppShell>
+        <AppShell><Suspense fallback={<PageSkeleton heading />}><PageGuard>{children}</PageGuard></Suspense></AppShell>
         </TourProvider>
         </TenantProvider>
         </AuthProvider>

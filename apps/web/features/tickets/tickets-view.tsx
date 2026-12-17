@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Chip } from "@/components/ui/page-parts";
 import { Button, ButtonLink, Card, cx, EmptyState, Input, PageHeader, Select } from "@/components/ui/primitives";
 import { Loading } from "@/components/ui/states";
+import { PageSkeleton } from "@/components/ui/skeleton";
 import { useAccessView } from "@/features/access";
 import { usePersona } from "@/features/personas/persona-provider";
 import { getView, type Extra } from "@/features/ticket-views/api";
@@ -156,7 +157,7 @@ export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: 
     return () => window.removeEventListener("keydown", on);
   });
 
-  if (!ready || !profile) return <Loading label="Loading tickets…" />;
+  if (!ready || !profile) return <PageSkeleton label="Loading tickets" heading />;
 
   const count = (dim: Dim) => facetCounts(inPreset, filters, dim, today, me);
   const sel = (dim: Dim, label: string, all: string, entries: [string, string][], extra: [string, string][] = []) => {
@@ -255,7 +256,11 @@ export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: 
 
       {picked.length > 0 && <BulkBar count={picked.length} focus={focus} run={(x) => void bulk.run(x, picked)} onClear={() => { setSelected(new Set()); setFocus(null); }} />}
       {bulk.done && <UndoBar done={bulk.done} undo={() => void bulk.undo()} clear={bulk.clear} setDone={bulk.setDone} />}
-      {error && <p role="alert" className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-ink">{error}</p>}
+      {error && (
+        <div role="alert" className="flex flex-wrap items-center gap-2 rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-ink">
+          <span>{error}</span><Button size="sm" onClick={() => window.location.reload()}>Try again</Button>
+        </div>
+      )}
 
       {inScope.length === 0 ? (
         <EmptyState title="No tickets yet" body="Make one from a stop, an alarm or a machine page, or start one here."
