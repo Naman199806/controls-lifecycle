@@ -88,13 +88,13 @@ test.describe("home by role @ 1440", () => {
     await expect(page.locator("[data-role-card-picker]")).toHaveCount(0);
   });
 
-  test("the sidebar follows the role: each role starts with its own pins", async ({ page }) => {
-    const pins = page.getByRole("navigation", { name: "Primary" }).locator("[data-nav-pins] a");
+  test("the sidebar follows the role: each role sees its own department's pages", async ({ page }) => {
+    const pins = page.getByRole("navigation", { name: "Primary" }).locator('[data-nav-section="area"] a');   // brief 246: the department's section
     await as(page, "maintenance");
     await page.goto("/");
     await expect(page.locator("[data-role-home]")).toBeVisible();
-    await expect(pins.nth(1)).toHaveText("Incidents");
+    await expect(pins.first()).toHaveText("My machines");
     await roleControl(page).selectOption("manager");
-    await expect(pins.nth(1)).toHaveText(/^Weekly review/);
+    await expect(pins.first()).toHaveText("Plant");
   });
 });

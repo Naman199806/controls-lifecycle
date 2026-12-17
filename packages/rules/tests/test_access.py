@@ -31,8 +31,11 @@ def test_every_department_and_level_has_a_cell_and_every_row_a_why():
 @pytest.mark.parametrize("department", A.DEPARTMENTS)
 def test_everyone_opens_the_everyday_pages(department):
     v = A.Viewer(department, "individual")
-    for key in ("home", "me", "tickets", "projects", "book", "machines", "my-line", "my-lines"):
+    for key in ("home", "me", "tickets", "work-orders", "my-work", "alerts", "goals", "review"):
         assert A.access_for(key, v) == "open", key
+    # Brief 246: shared plant facts are read-only for departments that don't work in them.
+    for key in ("lines", "machines", "book", "reports", "weekly-review", "my-line"):
+        assert A.access_for(key, v) in ("open", "read-only"), key
 
 
 def test_setup_pages_follow_the_206_keys():
@@ -43,7 +46,7 @@ def test_setup_pages_follow_the_206_keys():
     assert A.access_for("audit", pm) == "none"                 # audit.read is admin only
     assert A.access_for("admin", pm) == "none"
     assert A.access_for("connect-data", ctrl) == "open"
-    assert A.access_for("connect-data", tech) == "read-only"
+    assert A.access_for("connect-data", tech) == "none"          # brief 246: controls only
     assert A.access_for("kpi-library", tech) == "read-only"
     admin = A.Viewer("maintenance", admin=True)
     assert all(A.access_for(p.key, admin) == "open" for p in A.PAGES)
@@ -138,3 +141,69 @@ def test_every_sidebar_page_key_has_a_row():
 
 def test_the_web_copy_of_the_matrix_is_current():
     assert A.WEB_MATRIX.read_text(encoding="utf-8") == A.export(), "run: python -m rules.access"
+
+
+# ---- brief 246: each department sees its own work ----------------------------------------------------------------------
+
+@pytest.mark.parametrize("department", A.DEPARTMENTS)
+def test_the_sidebar_is_the_agreed_row_and_every_page_in_it_is_open(department):
+    rows = A.SIDEBAR[department]
+    assert 6 <= len(rows) <= 9, department
+    v = A.Viewer(department, "individual")
+    for key, _label in rows:
+        assert key in A.BY_KEY, key
+        assert A.access_for(key, v) == "open", (department, key)
+    assert len({k for k, _ in rows}) == len(rows)
+
+
+@pytest.mark.parametrize("department", A.DEPARTMENTS)
+@pytest.mark.parametrize("level", ["individual", "lead"])
+def test_no_department_opens_more_than_30_pages(department, level):
+    assert A.counts(department, level)[A.OPEN] <= 30
+
+
+def test_the_sidebar_matches_docs_departments_md():
+    docs = (A.WEB_MATRIX.parents[4] / "docs" / "departments.md").read_text(encoding="utf-8")
+    table = docs.split("## What each department sees in the sidebar", 1)[1]
+    want = {}
+    for line in table.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) == 2 and cells[0] not in ("Department", "---"):
+            want[cells[0]] = [x.strip() for x in cells[1].split(",")]
+    names = {"plant_leadership": "Plant leadership", "production": "Production", "maintenance": "Maintenance and reliability",
+             "quality": "Quality", "controls": "Controls and automation", "process_engineering": "Process engineering",
+             "continuous_improvement": "Continuous improvement", "npi": "NPI / launch"}
+    for d, rows in A.SIDEBAR.items():
+        assert [l or A.BY_KEY[k].label for k, l in rows] == want[names[d]], d
+
+
+def test_quality_does_not_see_specialist_tools_and_the_server_follows():
+    q = A.Viewer("quality")
+    for key in ("hmi", "what-changed", "spares", "sourcing", "cad", "migrate", "add-data", "connect-data", "roi", "use-cases"):
+        assert A.access_for(key, q) == "none", key
+    assert A.access_for("book", q) == "open" and A.access_for("machines", q) == "read-only"
+
+
+def test_three_tiers_for_non_controls_and_non_leadership():
+    for d in A.DEPARTMENTS:
+        v = A.Viewer(d)
+        if d != "controls":
+            assert all(A.access_for(k, v) == "none" for k in ("hmi", "migrate", "add-data", "connect-data")), d
+        if d not in ("plant_leadership", "continuous_improvement"):
+            assert all(A.access_for(k, v) == "none" for k in ("roi", "use-cases")), d
+    assert A.access_for("roi", A.Viewer("continuous_improvement")) == "open"
+
+
+def test_every_row_has_a_one_line_why():
+    assert all(p.why.strip() and "\n" not in p.why for p in A.PAGES)
+
+
+def test_print_the_persona_audit_table(capsys):
+    table = A.audit()
+    with capsys.disabled():
+        print("\n" + table)
+    import os
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+            f.write("### Persona audit (brief 246)\n\n" + table + "\n")
+    assert table.count("\n") == 2 + 2 * len(A.DEPARTMENTS) - 1

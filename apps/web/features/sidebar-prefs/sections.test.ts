@@ -7,6 +7,7 @@ import { moduleHref } from "../../components/shell/nav-items";
 import { appRoutes } from "../../components/shell/route-list";
 import { activeKey, compose, defaultKeys, MAX_PINS, type CanOpen, type Ctx } from "./logic";
 import { pageByKey, PAGES } from "./pages";
+import { accessFor, viewerFor } from "../access/logic";
 import { areaKeys, buildSections, departmentFor, type Who } from "./sections";
 
 const who = (over: Partial<Who> = {}): Who => ({ role: "line-owner", department: null, level: null, ...over });
@@ -14,42 +15,85 @@ const all: CanOpen = () => true;
 const labels = (w: Who, can: CanOpen = all, admin: boolean | null = false) =>
   Object.fromEntries(buildSections(w, { can, admin }).map((s) => [s.key, s.items.map((i) => i.label)]));
 
-test("five fixed sections, in the brief's order", () => {
-  const s = buildSections(who(), { can: all, admin: true });
-  assert.deepEqual(s.map((x) => x.key), ["me", "area", "work", "know", "setup"]);
-  assert.deepEqual(s.map((x) => x.label), ["Me", "My area", "Work", "Know", "Setup"]);
-});
+const DEPTS = ["plant_leadership", "production", "maintenance", "quality", "controls", "process_engineering", "continuous_improvement", "npi"];
+// docs/departments.md, "What each department sees in the sidebar" (brief 246): the agreed list.
+const AGREED: Record<string, string[]> = {
+  plant_leadership: ["Plant", "Departments", "Goals", "Weekly review", "Projects", "Tickets", "Reports", "People"],
+  production: ["My lines", "Tickets", "Floor view", "Operator rounds", "Changeovers", "Weekly review", "Line book", "Projects"],
+  maintenance: ["My machines", "Work orders", "PM", "Spares", "Fault history", "Machines", "Floor view", "Incidents"],
+  quality: ["My lines", "Tickets", "Incidents", "Operator rounds", "Line book", "Weekly review", "Reports"],
+  controls: ["Machines", "What changed", "HMI screens", "Connect data", "Data health", "Tickets", "Line book"],
+  process_engineering: ["Line book", "Engineering changes", "Changeovers", "Machines", "Projects", "KPI library", "Tickets"],
+  continuous_improvement: ["Projects", "Ideas", "Weekly review", "Results", "Reports", "Tickets"],
+  npi: ["Launches", "Launch issues and PPAP", "Projects", "Line book", "Machines", "Tickets", "Reports"],
+};
+const canFor = (department: string, level: string): CanOpen => {
+  const v = viewerFor({ department, level });
+  return (key) => key === "department" || accessFor(key, v) !== "none";   // the own department page is always open (canOpenIn)
+};
 
-test("Me, Work, Know and Setup hold the brief's pages", () => {
+test("Me, then the department's own section, then Setup for admins", () => {
+  const s = buildSections(who(), { can: all, admin: true });
+  assert.deepEqual(s.map((x) => x.key), ["me", "area", "setup"]);
+  assert.deepEqual(s.map((x) => x.label), ["Me", "Production", "Setup"]);
   const l = labels(who(), all, true);
   assert.deepEqual(l.me, ["My overview", "My work", "My scorecard", "My contribution", "My goals", "My alerts"]);
-  assert.deepEqual(l.work, ["Tickets", "Projects", "PM", "Operator rounds", "Changeovers", "Department queue"]);
-  assert.deepEqual(l.know, ["Line book", "Machines", "Parts", "Reports", "KPI library"]);
-  assert.deepEqual(l.setup, ["Connect data", "Data health", "Org", "Settings", "Admin"]);
+  assert.deepEqual(l.setup, ["Org", "Settings", "Admin"]);
+  assert.equal(labels(who(), all, false).setup, undefined, "only admins get Setup");
+  assert.equal(labels(who({ role: "controls" }), all, false).setup, undefined, "not even controls");
+  assert.ok(labels(who(), all, null).setup, "unknown admin (dev mode) is not locked out");
+});
+
+for (const d of DEPTS) {
+  test(`${d}: the sidebar is exactly its row in docs/departments.md, 6-9 items, plus Me`, () => {
+    const s = buildSections(who({ department: d, level: "individual" }), { can: canFor(d, "individual"), admin: false });
+    assert.deepEqual(s.map((x) => x.key), ["me", "area"]);
+    const area = s.find((x) => x.key === "area")!.items.map((i) => i.label);
+    assert.deepEqual(area, AGREED[d]);
+    assert.ok(area.length >= 6 && area.length <= 9, `${d}: ${area.length}`);
+  });
+  test(`${d}: leads and managers add My team and My department; every entry opens a page`, () => {
+    const s = buildSections(who({ department: d, level: "manager" }), { can: canFor(d, "manager"), admin: false });
+    const area = s.find((x) => x.key === "area")!.items;
+    assert.deepEqual(area.map((i) => i.label), [...AGREED[d], "My team", "My department"]);
+    for (const i of area) assert.ok(pageByKey(i.key!), `${d}: ${i.key}`);
+  });
+}
+
+test("Quality sees no HMI screens, PLC changes or Spares, and may not open them", () => {
+  const items = labels(who({ department: "quality", level: "individual" }), canFor("quality", "individual"));
+  for (const hidden of ["HMI screens", "What changed", "Spares", "Sourcing", "Connect data"]) {
+    assert.equal(Object.values(items).flat().includes(hidden), false, hidden);
+  }
+  const v = viewerFor({ department: "quality", level: "individual" });
+  for (const key of ["hmi", "what-changed", "spares"]) assert.equal(accessFor(key, v), "none", key);
 });
 
 test("My area depends on the role, with and without an org position", () => {
   const area = (w: Partial<Who>) => areaKeys(who(w));
-  assert.deepEqual(area({}), ["my-lines"]);
-  assert.deepEqual(area({ role: "maintenance" }), ["my-machines"]);
-  assert.deepEqual(area({ role: "manager" }), ["plant", "team", "department"]);
-  assert.deepEqual(area({ role: "quality" }), ["department"]);
-  assert.deepEqual(area({ role: "controls" }), ["department"]);
-  assert.deepEqual(area({ department: "production", level: "individual" }), ["my-lines"]);
-  assert.deepEqual(area({ department: "production", level: "lead" }), ["my-lines", "team", "department"]);
-  assert.deepEqual(area({ role: "maintenance", department: "maintenance", level: "manager" }), ["team", "department", "my-machines"]);
-  assert.deepEqual(area({ role: "manager", department: "plant_leadership", level: "director" }), ["plant", "team", "department"]);
-  assert.deepEqual(area({ department: "npi", level: "individual" }), ["department"]);
+  assert.deepEqual(area({}).slice(0, 2), ["my-lines", "tickets"]);
+  assert.deepEqual(area({ role: "maintenance" }).slice(0, 2), ["my-machines", "work-orders"]);
+  assert.deepEqual(area({ role: "manager" }).slice(0, 2), ["plant", "departments"]);
+  assert.deepEqual(area({ role: "quality" }).slice(-1), ["reports"]);
+  assert.deepEqual(area({ role: "controls" }).slice(0, 2), ["machines", "what-changed"]);
+  assert.deepEqual(area({ department: "production", level: "lead" }).slice(-2), ["team", "department"]);
+  assert.deepEqual(area({ role: "manager", department: "plant_leadership", level: "director" }).slice(-2), ["team", "department"]);
+  assert.equal(area({ department: "npi", level: "individual" })[0], "launches");
+  assert.equal(area({ role: "manager" }).includes("team"), true, "the old manager role leads");
 });
 
-test("canOpen hides pages; a section with nothing left goes; Setup is for admins and data roles", () => {
+test("canOpen hides pages; a section with nothing left goes", () => {
   const l = labels(who(), (k) => !["tickets", "me", "my-work", "my-scorecard", "my-contribution", "goals", "my-alerts"].includes(k));
   assert.equal(l.me, undefined);
-  assert.equal(l.work.includes("Tickets"), false);
-  assert.equal(l.setup, undefined, "not an admin, not a data role");
-  assert.deepEqual(labels(who({ role: "controls" }), (k) => k !== "settings" && k !== "admin").setup, ["Connect data", "Data health", "Org"]);
-  assert.ok(labels(who(), all, null).setup, "unknown admin (dev mode) is not locked out");
-  assert.ok(labels(who({ department: "controls", level: "individual" })).setup);
+  assert.equal(l.area.includes("Tickets"), false);
+  assert.ok(l.area.includes("Projects"));
+  assert.equal(l.setup, undefined, "not an admin");
+});
+
+test("a page the department row holds is not listed twice (Goals for leadership)", () => {
+  const l = labels(who({ department: "plant_leadership", level: "individual" }));
+  assert.ok(l.area.includes("Goals"));
+  assert.equal(l.me.includes("My goals"), false);
 });
 
 test("dynamic pages point at me and my department once known", () => {
@@ -68,17 +112,9 @@ test("dynamic pages point at me and my department once known", () => {
   assert.equal(activeKey("/people/u%201", [pageByKey("team")!.item, ...mine]), "my-contribution");
 });
 
-test("role defaults per department, never more than eight, never a page the sections already hold", () => {
+test("a person starts with Home only: the department's pages are the sidebar, pins add up to eight more", () => {
   assert.equal(MAX_PINS, 8);
-  const inSections = new Set(["me", "my-work", "my-scorecard", "my-contribution", "goals", "my-alerts", "my-lines", "team", "department", "plant", "my-machines",
-    "tickets", "projects", "pm", "rounds", "changeovers", "department-queue", "book", "machines", "spares", "reports", "kpi-library",
-    "connect-data", "data-health", "org", "settings", "admin"]);
-  for (const d of ["plant_leadership", "production", "maintenance", "quality", "controls", "process_engineering", "continuous_improvement", "npi"]) {
-    const keys = defaultKeys("line-owner", d);
-    assert.equal(keys[0], "home", d);
-    assert.ok(keys.length > 1 && keys.length <= MAX_PINS, d);
-    for (const k of keys) { assert.ok(pageByKey(k), `${d}: ${k}`); assert.equal(inSections.has(k), false, `${d}: ${k} is already in a section`); }
-  }
+  for (const d of DEPTS) assert.deepEqual(defaultKeys("line-owner", d), ["home"], d);
   assert.equal(departmentFor("line-owner", null), "production");
   assert.equal(departmentFor("manager", null), "plant_leadership");
   assert.equal(departmentFor("manager", "npi"), "npi");

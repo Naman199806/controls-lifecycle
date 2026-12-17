@@ -1,11 +1,14 @@
 /**
- * Brief 231: the five sidebar sections under the pins. Pure and unit-tested. My area depends on the person's department
- * and level (223 org position), or on their role while they have none. A page `canOpen` refuses is not listed.
+ * Briefs 231 and 246: the sidebar sections under the pins. Pure and unit-tested. Me is everyone's. The department's own
+ * section is exactly its row in docs/departments.md (the table lives in `rules/access.py` and reaches the web through
+ * `features/access/matrix.json`); leads and managers add My team and My department, admins add Setup. Any other page a
+ * person may open is reachable by search or a pin. A page `canOpen` refuses is not listed.
  */
-import { type Me, type NavItem, type NavSection, type SidebarKey } from "../../components/shell/nav-items";
+import { type Me, type NavSection, type SidebarKey } from "../../components/shell/nav-items";
 import type { Level } from "../org/types";
 import type { Role } from "../roles/logic";
 import type { CanOpen } from "./logic";
+import matrix from "../access/matrix.json" with { type: "json" };
 import { pageByKey } from "./pages";
 
 export interface Who { role: Role | null; department: string | null; level: Level | null }
@@ -19,38 +22,49 @@ export function departmentFor(role: Role | null, department: string | null | und
   return department || ROLE_DEPARTMENT[role ?? "line-owner"];
 }
 
-/** My area: plant leadership → Plant; a manager or lead → My team, My department; production → My lines; maintenance → My machines. */
+const DEPARTMENT_LABEL: Record<string, string> = {
+  plant_leadership: "Plant leadership", production: "Production", maintenance: "Maintenance", quality: "Quality",
+  controls: "Controls", process_engineering: "Process engineering", continuous_improvement: "Improvement", npi: "Launch",
+};
+
+interface Row { key: string; label?: string }
+const SIDEBAR = matrix.sidebar as unknown as Record<string, Row[]>;
+
+/** The department's sidebar rows, in order (docs/departments.md). */
+export function departmentRows(department: string): Row[] {
+  return SIDEBAR[department] ?? SIDEBAR.production;
+}
+
+/** The department section: its own row, then My team and My department for leads and managers. */
 export function areaKeys({ role, department, level }: Who): string[] {
   const dept = departmentFor(role, department);
   const leads = level ? level !== "individual" : role === "manager";
-  const keys: string[] = [];
-  if (dept === "production") keys.push("my-lines");
-  if (dept === "plant_leadership") keys.push("plant");
-  if (leads) keys.push("team", "department");
-  if (dept === "maintenance") keys.push("my-machines");
-  return keys.length ? keys : ["department"];
+  const own = departmentRows(dept).map((r) => r.key);
+  return leads ? [...own, "team", "department"] : own;
 }
 
-const FIXED: { key: SidebarKey; label: string; icon: NavItem["icon"]; keys: string[] }[] = [
-  { key: "me", label: "Me", icon: "home", keys: ["me", "my-work", "my-scorecard", "my-contribution", "goals", "my-alerts"] },
-  { key: "area", label: "My area", icon: "plants", keys: [] },
-  { key: "work", label: "Work", icon: "work", keys: ["tickets", "projects", "pm", "rounds", "changeovers", "department-queue"] },
-  { key: "know", label: "Know", icon: "book", keys: ["book", "machines", "spares", "reports", "kpi-library"] },
-  { key: "setup", label: "Setup", icon: "settings", keys: ["connect-data", "data-health", "org", "settings", "admin"] },
-];
+const ME = ["me", "my-work", "my-scorecard", "my-contribution", "goals", "my-alerts"];
 
 export type SidebarSection = NavSection<SidebarKey>;
 
 export function buildSections(who: Who, { can, admin, me = {} }: { can: CanOpen; admin: boolean | null; me?: Me }): SidebarSection[] {
-  // Setup is for admins and data roles (controls); an unknown admin flag (dev mode) locks nobody out.
-  const setup = admin !== false || departmentFor(who.role, who.department) === "controls";
-  return FIXED.filter((s) => s.key !== "setup" || setup).map((s) => ({
-    key: s.key, label: s.label, icon: s.icon,
-    items: (s.key === "area" ? areaKeys(who) : s.keys).filter(can).map((key) => {
-      const item = pageByKey(key)!.item;
-      return item.dynamic === "person" && me.userId ? { ...item, match: [`/people/${encodeURIComponent(me.userId)}`] } : item;
-    }),
-  })).filter((s) => s.items.length > 0);
+  const dept = departmentFor(who.role, who.department);
+  const rows = departmentRows(dept);
+  const labelOf = new Map(rows.filter((r) => r.label).map((r) => [r.key, r.label!]));
+  const personal = (key: string) => {
+    const item = pageByKey(key)!.item;
+    return item.dynamic === "person" && me.userId ? { ...item, match: [`/people/${encodeURIComponent(me.userId)}`] } : item;
+  };
+  const area = areaKeys(who).filter(can).map((key) => {
+    const item = pageByKey(key)!.item;
+    return labelOf.has(key) ? { ...item, label: labelOf.get(key)! } : item;
+  });
+  const inArea = new Set(area.map((i) => i.key));
+  const sections: SidebarSection[] = [
+    { key: "me", label: "Me", icon: "home", items: ME.filter((k) => can(k) && !inArea.has(k)).map(personal) },
+    { key: "area", label: DEPARTMENT_LABEL[dept] ?? "My area", icon: "plants", items: area },
+    // Setup is for admins; an unknown admin flag (dev mode) locks nobody out.
+    ...(admin !== false ? [{ key: "setup" as const, label: "Setup", icon: "settings" as const, items: ["org", "settings", "admin"].filter(can).map((k) => pageByKey(k)!.item) }] : []),
+  ];
+  return sections.filter((s) => s.items.length > 0);
 }
-
-

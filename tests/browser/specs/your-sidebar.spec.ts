@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * Briefs 221 and 231: your sidebar. Mock project (offline web build: preferences live in this browser, labelled sample).
+ * Briefs 221, 231 and 246: your sidebar. Mock project (offline web build: preferences live in this browser, labelled sample).
  * Department defaults, pin / unpin (8 at most), reorder by drag and by buttons, rename, headings, reset, a plant admin's lock, a role
  * change hiding a pin, the phone, the keyboard, and New ticket.
  * The demo user is an owner of Acme Plastics and a plain member of Lakeside Bottling (no admin pages there).
@@ -13,9 +13,13 @@ const ACME = "0193a000-0000-7000-8000-00000000acme";
 const LAKESIDE = "0193a000-0000-7000-8000-0000lakeside";
 const ME = "00000000-0000-7000-8000-00000000me01";
 
-interface Seed { persona?: string; tenant?: string; pins?: { key: string; label?: string }[] }
+interface Seed { persona?: string; tenant?: string; pins?: { key: string; label?: string }[] | null }
 
-async function as(page: Page, { persona = "maintenance", tenant = ACME, pins }: Seed = {}) {
+// Brief 246: a person starts with Home only (their department's pages are the sidebar section). Most tests here are about
+// pinning, so they start from the five pages a maintenance technician pinned.
+const MAINTENANCE_PINS = ["home", "incidents", "floor", "capture", "select"].map((key) => ({ key }));
+
+async function as(page: Page, { persona = "maintenance", tenant = ACME, pins = persona === "maintenance" ? MAINTENANCE_PINS : null }: Seed = {}) {
   await page.addInitScript(([pk, p, tk, t, sk, sv]) => {
     if (window.sessionStorage.getItem("cl.test.seeded")) return;
     window.localStorage.setItem(pk, p);
@@ -44,37 +48,46 @@ const done = (page: Page) => panel(page).getByRole("button", { name: "Done" }).c
 const MAINTENANCE = ["Home", "Incidents", "Floor view", "Capture a fix", "Find a part"];
 
 test.describe("your sidebar @ 1440", () => {
-  // Weekly review carries the pending badge, so its pin is matched by the start of its name.
+  // Brief 246: each department's section is its row in docs/departments.md; Me and Setup come with it.
   const WEEKLY = /^Weekly review/;
-  const DEFAULTS: [string, (string | RegExp)[]][] = [
-    ["engineer", ["Home", WEEKLY, "Incidents", "Floor view"]],
-    ["maintenance", MAINTENANCE],
-    ["quality", ["Home", "Incidents", "Capture a fix", "Walkdown"]],
-    ["controls", ["Home", "What changed", "Installed base", "Incidents"]],
-    ["manager", ["Home", WEEKLY, "Incidents", "Company", "ROI"]],
+  const DEFAULTS: [string, string, (string | RegExp)[]][] = [
+    ["engineer", "Production", ["My lines", "Tickets", "Floor view", "Operator rounds", "Changeovers", WEEKLY, "Line book", "Projects"]],
+    ["maintenance", "Maintenance", ["My machines", "Work orders", "PM", "Spares", "Fault history", "Machines", "Floor view", "Incidents"]],
+    ["quality", "Quality", ["My lines", "Tickets", "Incidents", "Operator rounds", "Line book", WEEKLY, "Reports"]],
+    ["controls", "Controls", ["Machines", "What changed", "HMI screens", "Connect data", "Data health", "Tickets", "Line book"]],
+    ["manager", "Plant leadership", ["Plant", "Departments", "Goals", WEEKLY, "Projects", "Tickets", "Reports", "People", "My team", "My department"]],
   ];
-  for (const [persona, labels] of DEFAULTS) {
-    test(`${persona}: starts with its department's pins over the five sections`, async ({ page }) => {
-      await as(page, { persona });
+  for (const [persona, dept, labels] of DEFAULTS) {
+    test(`${persona}: starts with Home pinned over its department's section`, async ({ page }) => {
+      await as(page, { persona, pins: null });
       await page.goto("/reports");
       await ready(page);
-      await expect(pinned(page)).toHaveText(labels);
-      for (const name of ["Me", "My area", "Work", "Know", "Setup"]) await expect(header(page, name)).toBeVisible();
+      await expect(pinned(page)).toHaveText(["Home"]);
+      for (const name of ["Me", dept, "Setup"]) await expect(header(page, name)).toBeVisible();
+      await expect(primary(page).locator('[data-nav-section="area"] a')).toHaveText(labels);
     });
   }
 
-  test("Tickets and Projects are one click; /work-orders lights Tickets", async ({ page }) => {
+  test("Quality does not see HMI screens, PLC changes or Spares; opening them by address asks for access", async ({ page }) => {
+    await as(page, { persona: "quality", pins: null });
+    await page.goto("/");
+    await ready(page);
+    for (const name of ["HMI screens", "What changed", "Spares"]) await expect(primary(page).getByRole("link", { name })).toHaveCount(0);
+    await page.goto("/spares");
+    await expect(page.getByRole("button", { name: "Request access" })).toBeVisible();
+  });
+
+  test("Tickets and Projects are one click; /work-orders is the Work orders page", async ({ page }) => {
     await as(page, { persona: "engineer" });
     await page.goto("/");
     await ready(page);
-    await expect(header(page, "Work")).toHaveAttribute("aria-expanded", "true");
+    await expect(header(page, "Production")).toHaveAttribute("aria-expanded", "true");
     await primary(page).getByRole("link", { name: "Tickets" }).click();
     await expect(page).toHaveURL(/\/tickets$/);
     await primary(page).getByRole("link", { name: "Projects" }).click();
     await expect(page).toHaveURL(/\/projects$/);
     await page.goto("/work-orders");
     await ready(page);
-    await expect(primary(page).getByRole("link", { name: "Tickets" })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Work orders");
   });
 
@@ -98,13 +111,13 @@ test.describe("your sidebar @ 1440", () => {
   });
 
   test("eight pins at most", async ({ page }) => {
-    const keys = ["home", "tickets", "my-work", "pm", "machines", "floor", "book", "reports"];
+    const keys = ["home", "tickets", "my-work", "pm", "machines", "floor", "book", "reports"];     // all open or read-only for maintenance
     await as(page, { pins: keys.map((key) => ({ key })) });
     await page.goto("/");
     await ready(page);
     await open(page);
     await expect(panel(page)).toContainText("Pinned (8 of 8)");
-    await expect(panel(page).getByRole("button", { name: "Pin ROI" })).toBeDisabled();
+    await expect(panel(page).getByRole("button", { name: "Pin Parts" })).toBeDisabled();
   });
 
   test("reorder by buttons and by drag; Home stays first", async ({ page }) => {
@@ -142,7 +155,7 @@ test.describe("your sidebar @ 1440", () => {
     await open(page);
     await panel(page).getByRole("button", { name: "Reset to my role's default" }).click();
     await done(page);
-    await expect(pinned(page)).toHaveText(MAINTENANCE);
+    await expect(pinned(page)).toHaveText(["Home"]);        // the default is Home only (brief 246)
     await expect(primary(page).locator("[data-nav-group]")).toHaveCount(0);
   });
 
@@ -215,8 +228,8 @@ test.describe("your sidebar @ 1440", () => {
     await ready(page);
     await page.getByRole("button", { name: "Collapse menu" }).click();
     await expect(primary(page).getByRole("link", { name: "Incidents" })).toBeVisible();
-    await primary(page).getByRole("list", { name: "Sections" }).getByRole("button", { name: /^Work/ }).click();
-    await expect(primary(page).getByRole("group", { name: "Work modules" }).getByRole("link", { name: "Tickets" })).toBeVisible();
+    await primary(page).getByRole("list", { name: "Sections" }).getByRole("button", { name: /^Maintenance/ }).click();
+    await expect(primary(page).getByRole("group", { name: "Maintenance modules" }).getByRole("link", { name: "Work orders" })).toBeVisible();
   });
 });
 

@@ -49,11 +49,11 @@ async function allLines(page: import("@playwright/test").Page) {
 }
 
 test.describe("navigation", () => {
-  test("sidebar (brief 231): pins, then five sections; focus order skip link, Go to…, Home, Weekly review", async ({ page }) => {
+  test("sidebar (briefs 231, 246): pins, then Me, the department's section and Setup; focus order skip link, Go to…, Home, Me", async ({ page }) => {
     await page.goto("/");
     const primary = page.getByRole("navigation", { name: "Primary" });
     await expect(primary.locator("[data-nav-ready]")).toHaveAttribute("data-nav-ready", "true");
-    await expect(primary.locator("[data-nav-section]")).toHaveCount(5);
+    await expect(primary.locator("[data-nav-section]")).toHaveCount(3);
     await expect(primary.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
 
     await page.keyboard.press("Tab");
@@ -64,7 +64,7 @@ test.describe("navigation", () => {
     await page.keyboard.press("Tab");
     await expect(primary.getByRole("link", { name: "Home" })).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(primary.getByRole("link", { name: /^Weekly review/ })).toBeFocused();
+    await expect(primary.getByRole("button", { name: /^Me/ })).toBeFocused();
   });
 
   test("home → line → switch line → every line section → machine → every machine section → search → back", async ({ page }) => {
@@ -187,9 +187,9 @@ test.describe("navigation", () => {
     // the same sections; one shuts and opens again on a tap
     await expect(drawer.getByRole("link", { name: "Tickets" })).toBeVisible();
     await drawer.getByRole("button", { name: "Setup" }).click();
-    await expect(drawer.getByRole("link", { name: "Connect data" })).toBeHidden();
+    await expect(drawer.getByRole("link", { name: "Settings", exact: true })).toBeHidden();
     await drawer.getByRole("button", { name: "Setup" }).click();
-    await expect(drawer.getByRole("link", { name: "Connect data" })).toBeVisible();
+    await expect(drawer.getByRole("link", { name: "Settings", exact: true })).toBeVisible();
     await page.keyboard.press("Escape");
     await bar.getByRole("button", { name: "Search" }).click();
     await expect(page.getByRole("combobox", { name: /Search machines/ })).toBeFocused();

@@ -18,8 +18,9 @@ test("five roles, each its own persona (1:1)", () => {
 });
 
 test("Quality and Controls start with their department's pins", () => {
-  assert.deepEqual(pins("quality"), ["Home", "Incidents", "Capture a fix", "Walkdown"]);
-  assert.deepEqual(pins("controls"), ["Home", "What changed", "Installed base", "Incidents"]);
+  // Brief 246: their own pages are the sidebar section now; a person starts with Home and pins the rest.
+  assert.deepEqual(pins("quality"), ["Home"]);
+  assert.deepEqual(pins("controls"), ["Home"]);
 });
 
 test("hidden is not blocked: a page outside the role is flagged, still opens", () => {

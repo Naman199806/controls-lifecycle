@@ -123,7 +123,7 @@ test("the current page lights exactly the most specific entry", () => {
   const on = (path: string) => activeKey(path, items);
   assert.equal(on("/"), "home");
   assert.equal(on("/tickets/abc"), "tickets");
-  assert.equal(on("/work-orders"), "tickets");
+  assert.equal(on("/work-orders"), "work-orders");
   assert.equal(on("/projects"), "projects");
   assert.equal(on("/lines"), "plant");
   assert.equal(on("/lines/line-a1"), "my-lines");

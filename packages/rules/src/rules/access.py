@@ -85,11 +85,16 @@ def _p(key: str, label: str, why: str, routes: Sequence[str] = (), *, open: Sequ
 
 
 _LEADERSHIP = ("plant_leadership",)
+_PROD, _MAINT, _QUAL, _CTRL = "production", "maintenance", "quality", "controls"
+_PE, _CI, _NPI = "process_engineering", "continuous_improvement", "npi"
 _EVERY = "Everyday work: every department uses it."
 _OWN = "Your own things; the server only ever returns yours."
-_DATA = "Controls, line leads and managers keep data flowing; others can check it."
+_FACT = "A shared plant fact: every department can read it; the departments named work in it."
+_TOOL = "A specialist tool: only the departments named use it. Others can ask a plant admin."
 
 #: Route patterns: ``[x]`` is one path segment, a trailing ``/*`` covers everything below. The most specific wins.
+#: Brief 246: three tiers per department. ``open`` is a department's own work; ``read`` is the shared plant facts
+#: (lines, machines, line book, reports, weekly review); everything else is ``none`` (specialist tools of another department).
 PAGES: tuple[Page, ...] = (
     _p("home", "Home", _EVERY, ["/"]),
     _p("me", "Me", _OWN, ["/me", "/welcome/*"]),
@@ -100,21 +105,31 @@ PAGES: tuple[Page, ...] = (
     _p("my-settings", "My settings", _OWN,
        ["/settings/notifications", "/settings/lines", "/settings/focus"]),
     _p("my-work", "My work", _EVERY, ["/my-work"]),
-    _p("tickets", "Tickets", _EVERY, ["/tickets/*", "/work-orders/*"]),
-    _p("department-queue", "Department queue", _EVERY),
-    _p("projects", "Projects", _EVERY, ["/projects/*", "/lines/[id]/projects/*"]),
-    _p("book", "Line book", _EVERY, ["/book/*", "/lines/[id]/book", "/machines/[id]/book", "/lines/[id]/hub/*"]),
-    _p("machines", "Machines", _EVERY, ["/machines/*"]),
-    _p("my-line", "Line pages", "Everyone works on a line; what may be changed there is checked on each action.",
-       ["/lines/[id]/*"]),
-    _p("my-lines", "My lines", "Lists only the lines you own.", ["/my-lines/*"]),
-    _p("lines", "Plants and lines", _EVERY, ["/lines", "/lines/new", "/plants/*"]),
-    _p("plant-overview", "Plant overview", "Plant numbers are shared with everyone."),
-    _p("company", "Company", "Company and plant numbers are shared with everyone.", ["/company"]),
-    _p("my-machines", "My machines", "Lists the machines you look after; any machine page is open to everyone."),
+    _p("tickets", "Tickets", "Every department's work arrives as tickets.", ["/tickets/*"]),
+    _p("work-orders", "Work orders", "Work orders are one ticket kind.", ["/work-orders/*"]),
+    _p("department-queue", "Department queue", "Every department has its own work queue."),
+    _p("projects", "Projects", "Leadership, production, process engineering, improvement and launch run projects; others read them.",
+       ["/projects/*", "/lines/[id]/projects/*"], open=(*_LEADERSHIP, _PROD, _PE, _CI, _NPI), read=EVERYONE),
+    _p("book", "Line book", "Production, quality, controls, process engineering and launch work from the line book; others read it.",
+       ["/book/*", "/lines/[id]/book", "/machines/[id]/book", "/lines/[id]/hub/*"],
+       open=(_PROD, _QUAL, _CTRL, _PE, _NPI), read=EVERYONE),
+    _p("machines", "Machines", "Maintenance, controls, process engineering and launch work on machines; others read the list.",
+       ["/machines/*"], open=(_MAINT, _CTRL, _PE, _NPI), read=EVERYONE),
+    _p("my-line", "Line pages", "Every line's pages are shared plant facts; what may be changed there is checked on each action.",
+       ["/lines/[id]/*"], open=(_PROD,), read=EVERYONE),
+    _p("my-lines", "My lines", "Production and quality follow their lines; others read the list.", ["/my-lines/*"],
+       open=(_PROD, _QUAL), read=EVERYONE),
+    _p("lines", "Plants and lines", "Plants and lines are shared plant facts; leadership sets them up.",
+       ["/lines", "/lines/new", "/plants/*"], open=_LEADERSHIP, read=EVERYONE),
+    _p("plant-overview", "Plant overview", "Plant numbers are shared plant facts.", open=_LEADERSHIP, read=EVERYONE),
+    _p("company", "Company", "Company and plant numbers are shared plant facts.", ["/company"],
+       open=_LEADERSHIP, read=EVERYONE),
+    _p("my-machines", "My machines", "Maintenance looks after machines; any machine page is readable by everyone.",
+       open=(_MAINT,), read=EVERYONE),
     _p("plant", "Plant", "Leadership and managers run the plant; others can follow it.", ["/plant/*"],
        open=(*_LEADERSHIP, "*:manager"), read=EVERYONE),
-    _p("departments", "Departments", "Everyone can see which departments exist.", ["/departments"]),
+    _p("departments", "Departments", "Everyone can see which departments exist; leadership works across them.",
+       ["/departments"], open=_LEADERSHIP, read=EVERYONE),
     _p("department", "Another department's pages", "A department's own chain and plant leadership.",
        ["/departments/[id]/*"], open=_LEADERSHIP),
     _p("team", "My team", "For people who lead others.", ["/team", "/team/projects", "/team/[id]"],
@@ -122,35 +137,55 @@ PAGES: tuple[Page, ...] = (
     _p("one-pagers", "Team one-pagers", "For people who lead others, while the contribution record is on (229).",
        ["/team/one-pagers"], open=("*:lead",), widen=False),
     _p("people", "People", "A person's pages open to them and the chain above them.", ["/people/[id]/*"], widen=False),
-    _p("floor", "Floor view", _EVERY, ["/floor", "/floor/*"]),
-    _p("rounds", "Operator rounds", _EVERY, ["/floor/rounds", "/lines/[id]/rounds"]),
-    _p("changeovers", "Changeovers", _EVERY, ["/floor/changeover", "/lines/[id]/changeovers"]),
-    _p("walkdown", "Walkdown", _EVERY, ["/walkdown/*"]),
-    _p("incidents", "Incidents", _EVERY, ["/incidents/*"]),
-    _p("pm", "PM", _EVERY, ["/lines/[id]/pm"]),
-    _p("capture", "Capture a fix", _EVERY, ["/capture"]),
+    _p("floor", "Floor view", "Production and maintenance work from the floor view; others read it.", ["/floor", "/floor/*"],
+       open=(_PROD, _MAINT), read=EVERYONE),
+    _p("rounds", "Operator rounds", "Production and quality walk the rounds; others read them.",
+       ["/floor/rounds", "/lines/[id]/rounds"], open=(_PROD, _QUAL), read=EVERYONE),
+    _p("changeovers", "Changeovers", "Production and process engineering own changeovers; others read them.",
+       ["/floor/changeover", "/lines/[id]/changeovers"], open=(_PROD, _PE), read=EVERYONE),
+    _p("walkdown", "Walkdown", "Floor-facing departments walk down; others read the results.", ["/walkdown/*"],
+       open=(_PROD, _QUAL, _CI, _NPI), read=EVERYONE),
+    _p("incidents", "Incidents", "Maintenance and quality work incidents; others read them.", ["/incidents/*"],
+       open=(_MAINT, _QUAL), read=EVERYONE),
+    _p("pm", "PM", "Maintenance owns PM plans; others read them.", ["/lines/[id]/pm"], open=(_MAINT,), read=EVERYONE),
+    _p("capture", "Capture a fix", "Anyone on the floor can capture a fix.", ["/capture"],
+       open=(_PROD, _MAINT, _QUAL), read=EVERYONE),
     _p("weekly-review", "Weekly review", "Line leads and above run the review; others read it.", ["/lines/[id]/review"],
-       open=(*_LEADERSHIP, "production", "continuous_improvement", "*:lead"), read=EVERYONE),
-    _p("review", "Review", _EVERY, ["/review", "/workspace/*"]),
+       open=(*_LEADERSHIP, _PROD, _QUAL, _CI, "*:lead"), read=EVERYONE),
+    _p("review", "Review", "Everyone reviews what is waiting on them.", ["/review", "/workspace/*"]),
     _p("alerts", "Alerts", _EVERY, ["/alerts/*"]),
-    _p("reports", "Reports", _EVERY, ["/reports/*"]),
+    _p("reports", "Reports", "Leadership, quality, improvement and launch use reports; others read them.", ["/reports/*"],
+       open=(*_LEADERSHIP, _QUAL, _CI, _NPI), read=EVERYONE),
     _p("goals", "Goals", _EVERY, ["/goals"]),
-    _p("kpi-library", "KPI library", "Definitions are shared; managers and the improvement leads edit them (206).",
-       ["/settings/kpis/*"], open=("*:manager", "continuous_improvement:lead", "process_engineering:lead"), read=EVERYONE),
-    _p("select", "Find a part", _EVERY, ["/select"]),
-    _p("parts", "Parts", _EVERY),
-    _p("spares", "Spares", _EVERY, ["/spares"]),
-    _p("installed-base", "Installed base", _EVERY, ["/installed-base", "/devices/*"]),
-    _p("sourcing", "Sourcing", _EVERY, ["/sourcing/*", "/lines/[id]/sourcing"]),
-    _p("add-data", "Add data", "Anyone can bring a file in; the server checks what it may change.",
-       ["/add-data/*", "/upload", "/import/*"]),
-    _p("go-live", "Go live", "Leads, controls and leadership run go-live; others can follow it.", ["/go-live/*"],
-       open=(*_LEADERSHIP, "controls", "*:lead"), read=EVERYONE),
-    _p("connect-data", "Connect data", _DATA, ["/lines/[id]/data", "/settings/integrations/connections"],
-       open=(*_LEADERSHIP, "controls", "production:lead", "*:manager"), read=EVERYONE),
-    _p("data-health", "Data health", _DATA, ["/lines/[id]/data-health"],
-       open=(*_LEADERSHIP, "controls", "production:lead", "*:manager"), read=EVERYONE),
-    _p("what-changed", "What changed", _EVERY, ["/lines/[id]/changes/*"]),
+    _p("kpi-library", "KPI library", "Definitions are shared; managers, process engineering and improvement edit them (206).",
+       ["/settings/kpis/*"], open=("*:manager", _CI, _PE), read=EVERYONE),
+    _p("select", "Find a part", "Maintenance picks parts; others read.", ["/select"],
+       open=(_MAINT,), read=EVERYONE),
+    _p("parts", "Parts", "Maintenance manages parts; others read.", open=(_MAINT,), read=EVERYONE),
+    _p("spares", "Spares", "Maintenance owns spares; production, controls and leadership read them.", ["/spares"],
+       open=(_MAINT,), read=(*_LEADERSHIP, _PROD, _CTRL)),
+    _p("installed-base", "Installed base", "Maintenance and controls keep it; leadership, production, engineering and launch read it.",
+       ["/installed-base", "/devices/*"], open=(_MAINT, _CTRL), read=(*_LEADERSHIP, _PROD, _PE, _NPI)),
+    _p("sourcing", "Sourcing", _TOOL, ["/sourcing/*", "/lines/[id]/sourcing"],
+       open=(_MAINT,), read=(*_LEADERSHIP, _CTRL)),
+    _p("add-data", "Add data", _TOOL, ["/add-data/*", "/upload", "/import/*"], open=(_CTRL,)),
+    _p("go-live", "Go live", "Controls and leadership run go-live; others can follow it.", ["/go-live/*"],
+       open=(*_LEADERSHIP, _CTRL), read=EVERYONE),
+    _p("connect-data", "Connect data", "Controls connects the plant's data; other departments use what it brings.",
+       ["/lines/[id]/data", "/settings/integrations/connections"], open=(_CTRL,)),
+    _p("data-health", "Data health", "Controls keeps data flowing; others can check it.", ["/lines/[id]/data-health"],
+       open=(_CTRL,), read=EVERYONE),
+    _p("what-changed", "What changed", "PLC changes are controls' work; other departments that run machines can read them.",
+       ["/lines/[id]/changes/*"], open=(_CTRL,), read=(*_LEADERSHIP, _PROD, _MAINT, _PE, _NPI)),
+    _p("ideas", "Ideas", "Improvement collects ideas; others read them.", open=(_CI,), read=EVERYONE),
+    _p("results", "Results", "Improvement verifies results; others read them.", open=(_CI,), read=EVERYONE),
+    _p("launches", "Launches", "Launch teams run launches; others read them.", open=(_NPI,), read=EVERYONE),
+    _p("launch-issues", "Launch issues and PPAP", "Launch teams own launch issues and PPAP items; others read them.",
+       open=(_NPI,), read=EVERYONE),
+    _p("eng-changes", "Engineering changes", "Process engineering owns engineering changes; others read them.",
+       open=(_PE,), read=EVERYONE),
+    _p("fault-history", "Fault history", "Maintenance keeps the fault history; others read it.",
+       open=(_MAINT,), read=EVERYONE),
     _p("settings", "Settings", "Company setup: plant managers and admins (206 plant settings).", ["/settings/*"],
        open=("plant_leadership:manager",), read=("*:manager",)),
     _p("permissions", "Permissions", "Only admins change who can do what (206).", ["/settings/permissions",
@@ -160,14 +195,38 @@ PAGES: tuple[Page, ...] = (
     _p("org", "Org chart", "Admins edit it; leads and above see their own chain (223).", ["/settings/org"],
        open=("admin",), read=("*:lead", *_LEADERSHIP), widen=False),
     _p("admin", "Admin", "Racklore setup, admins only.", ["/admin/*"], open=("admin",), widen=False),
-    _p("hmi", "HMI screens", _EVERY, ["/hmi"]),
-    _p("voice", "Voice notes", _EVERY, ["/voice/*"]),
-    _p("use-cases", "Use cases", _EVERY, ["/use-cases/*"]),
-    _p("roi", "ROI", _EVERY, ["/roi"]),
-    _p("cad", "Fixtures and brackets", _EVERY, ["/cad/*"]),
-    _p("migrate", "Move from another system", _EVERY, ["/migrate/*"]),
+    _p("hmi", "HMI screens", _TOOL, ["/hmi"], open=(_CTRL,)),
+    _p("voice", "Voice notes", "Production and quality dictate notes; others read them.", ["/voice/*"],
+       open=(_PROD, _QUAL), read=EVERYONE),
+    _p("use-cases", "Use cases", "For leadership and continuous improvement; it is not other departments' work.",
+       ["/use-cases/*"], open=(*_LEADERSHIP, _CI)),
+    _p("roi", "ROI", "For leadership and continuous improvement; it is not other departments' work.", ["/roi"],
+       open=(*_LEADERSHIP, _CI)),
+    _p("cad", "Fixtures and brackets", _TOOL, ["/cad/*"], open=(_CTRL,), read=(_MAINT, _PE)),
+    _p("migrate", "Move from another system", _TOOL, ["/migrate/*"], open=(_CTRL,)),
 )
 BY_KEY = {p.key: p for p in PAGES}
+
+#: What each department's sidebar holds, in order (docs/departments.md). Every key must be open to that department.
+#: Everyone also gets Me; leads add My team and My department; admins add Setup. A ``label`` renames the page there.
+SIDEBAR: dict[str, tuple[tuple[str, Optional[str]], ...]] = {
+    "plant_leadership": (("plant", None), ("departments", None), ("goals", "Goals"), ("weekly-review", None),
+                         ("projects", None), ("tickets", None), ("reports", None), ("people", None)),
+    "production": (("my-lines", None), ("tickets", None), ("floor", None), ("rounds", None), ("changeovers", None),
+                   ("weekly-review", None), ("book", None), ("projects", None)),
+    "maintenance": (("my-machines", None), ("work-orders", None), ("pm", None), ("spares", "Spares"), ("fault-history", None),
+                    ("machines", None), ("floor", None), ("incidents", None)),
+    "quality": (("my-lines", None), ("tickets", None), ("incidents", None), ("rounds", None), ("book", None),
+                ("weekly-review", None), ("reports", None)),
+    "controls": (("machines", None), ("what-changed", None), ("hmi", None), ("connect-data", None), ("data-health", None),
+                 ("tickets", None), ("book", None)),
+    "process_engineering": (("book", None), ("eng-changes", None), ("changeovers", None), ("machines", None),
+                            ("projects", None), ("kpi-library", None), ("tickets", None)),
+    "continuous_improvement": (("projects", None), ("ideas", None), ("weekly-review", None), ("results", None),
+                               ("reports", None), ("tickets", None)),
+    "npi": (("launches", None), ("launch-issues", None), ("projects", None), ("book", None), ("machines", None),
+            ("tickets", None), ("reports", None)),
+}
 
 #: Pages with no role: sign-in, first run, other audiences, and links whose token is the access.
 PUBLIC_ROUTES = (
@@ -274,14 +333,34 @@ def table() -> list[dict[str, Any]]:
 
 def export() -> str:
     doc = {"departments": list(DEPARTMENTS), "levels": list(LEVELS), "aliases": {k: list(v) for k, v in ALIASES.items()},
-           "public": list(PUBLIC_ROUTES), "pages": table()}
+           "public": list(PUBLIC_ROUTES),
+           "sidebar": {d: [{"key": k, **({"label": l} if l else {})} for k, l in rows] for d, rows in SIDEBAR.items()},
+           "pages": table()}
     return json.dumps(doc, separators=(",", ":")).replace('{"key"', '\n{"key"') + "\n"
+
+
+def counts(department: str, level: str = "individual") -> dict[str, int]:
+    v = Viewer(department, level)
+    got = [base_access(p, v) for p in PAGES]
+    return {OPEN: got.count(OPEN), READ: got.count(READ), NONE: got.count(NONE)}
+
+
+def audit() -> str:
+    """The persona audit table (brief 246): per department at individual and manager level, the sidebar and the tier counts."""
+    lines = ["| Department | Level | Sidebar | Open | Read-only | None |", "|---|---|---|---|---|---|"]
+    for d in DEPARTMENTS:
+        names = ", ".join(l or BY_KEY[k].label for k, l in SIDEBAR[d])
+        for level in ("individual", "manager"):
+            c = counts(d, level)
+            side = names + ("; + My team, My department" if level == "manager" else "")
+            lines.append(f"| {d} | {level} | {side} | {c[OPEN]} | {c[READ]} | {c[NONE]} |")
+    return "\n".join(lines)
 
 
 WEB_MATRIX = Path(__file__).resolve().parents[4] / "apps" / "web" / "features" / "access" / "matrix.json"
 
 __all__ = ["ALIASES", "BY_KEY", "CannotWiden", "DEPARTMENTS", "Grant", "LEVELS", "NONE", "OPEN", "PAGES", "PUBLIC_ROUTES",
-           "Page", "READ", "Viewer", "access_for", "base_access", "check_grant", "export", "legacy_role",
+           "Page", "READ", "SIDEBAR", "Viewer", "access_for", "audit", "base_access", "check_grant", "counts", "export", "legacy_role",
            "may_open_department", "page_for_path", "table", "viewer_for"]
 
 if __name__ == "__main__":
