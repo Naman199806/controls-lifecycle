@@ -15,6 +15,11 @@ export interface AlertEvent {
   id: string; line_id: string; line_name: string | null; kind: AlertKind; label: string; title: string; detail: string;
   deep_link: string; change_request_id: string | null; escalated: boolean; reason_note: string; rule: string;
   source: string; created_at: string; acknowledged_at: string | null;
+  // brief 240: state, grouping and "why did this fire" (absent on an older server)
+  state?: AlertState; occurrence_count?: number; last_fired_at?: string | null; chattering?: boolean;
+  trip_value?: number | null; threshold_value?: number | null; why?: string; why_rule_id?: string; tune_link?: string;
+  escalated_to_manager?: boolean;
 }
+export type AlertState = "open" | "acknowledged" | "resolved";
 export interface AlertPage { items: AlertEvent[]; next_cursor: string | null; unread: number }
 export type ReviewDecision = "approve" | "request_changes";

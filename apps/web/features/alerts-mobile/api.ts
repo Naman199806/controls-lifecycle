@@ -22,6 +22,11 @@ export async function ackAlert(id: string): Promise<AlertEvent> {
   return api.post<AlertEvent>(`/me/alerts/${enc(id)}/ack`);
 }
 
+export async function resolveAlert(id: string): Promise<AlertEvent> {
+  if (!API_CONFIGURED) { await pause(); return M.mockResolve(id); }
+  return api.post<AlertEvent>(`/me/alerts/${enc(id)}/resolve`);
+}
+
 /** Approve or ask for changes on the review an alert points at: the brief 121 endpoint, and the alert is acknowledged. */
 export async function decideReview(e: AlertEvent, decision: ReviewDecision, comment: string | null): Promise<string> {
   if (!e.change_request_id) throw new Error("This alert is not about a review");

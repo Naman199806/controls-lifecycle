@@ -11,7 +11,7 @@ import { Badge, Button, Card, EmptyState, Field, Input, PageHeader, Select } fro
 import { listLines, listPlants } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
-import { ackAlert, decideReview, getAlertRules, listAlerts, saveAlertRules } from "./api";
+import { ackAlert, decideReview, getAlertRules, listAlerts, resolveAlert, saveAlertRules } from "./api";
 import { KIND_ORDER, ageLabel, hasThreshold, offsetFromBrowser, quietLabel, ruleSentence, safeLink, sortInbox, toBody, validateRule } from "./logic";
 import { disablePush, enablePush, pushState, type PushState } from "./push";
 import type { AlertEvent, AlertRule } from "./types";
@@ -58,12 +58,21 @@ function AlertCard({ e, onChanged }: { e: AlertEvent; onChanged: () => void }) {
     <Card aria-label={e.title} className="space-y-2 px-4 py-3">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={e.escalated ? "danger" : open ? "accent" : "neutral"}>{e.escalated ? "Owner did not respond" : e.label}</Badge>
-        {!open && <Badge tone="success">Acknowledged</Badge>}
+        {e.state === "resolved" ? <Badge tone="neutral">Resolved</Badge> : !open && <Badge tone="success">Acknowledged</Badge>}
+        {(e.occurrence_count ?? 1) > 1 && <Badge tone="info">{e.occurrence_count} times</Badge>}
+        {e.chattering && <Badge tone="danger">Chattering</Badge>}
+        {e.escalated_to_manager && <Badge tone="danger">Sent to your manager</Badge>}
         <span className="text-xs text-ink-muted">{e.line_name ? `${e.line_name} · ` : ""}{ageLabel(e.created_at, new Date())}</span>
       </div>
       <h3 className="text-base font-semibold text-ink">{e.title}</h3>
       {e.detail && <p className="text-sm text-ink-muted">{e.detail}</p>}
       {e.reason_note && <p className="text-xs text-ink-faint">{e.reason_note}</p>}
+      {e.why && (
+        <p aria-label="Why this fired" className="text-xs text-ink-muted">
+          Why: {e.why}{" "}
+          {e.tune_link && <Link className="font-medium text-accent underline-offset-2 hover:underline" href={e.tune_link}>Tune this rule</Link>}
+        </p>
+      )}
       {done && <p role="status" className="rounded-md bg-success-soft px-3 py-2 text-sm text-success">{done}</p>}
       {asking && (
         <Field label="What should change?">
@@ -88,7 +97,8 @@ function AlertCard({ e, onChanged }: { e: AlertEvent; onChanged: () => void }) {
         )}
         <Link className="inline-flex min-h-10 items-center rounded-md border border-line-strong bg-surface px-3 text-sm font-medium text-ink hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-accent"
           href={safeLink(e.deep_link)}>Open</Link>
-        {open && !asking && <Button variant="ghost" disabled={busy} className="min-h-10" onClick={() => run(() => ackAlert(e.id))}>I&apos;ve got it</Button>}
+        {open && !asking && <Button variant="primary" disabled={busy} className="min-h-10" onClick={() => run(() => ackAlert(e.id))}>I&apos;ve got it</Button>}
+        {!open && e.state !== "resolved" && !asking && <Button variant="secondary" disabled={busy} className="min-h-10" onClick={() => run(() => resolveAlert(e.id))}>Resolved</Button>}
       </div>
       <p className="text-xs text-ink-faint">Rule {e.rule}. {e.source}</p>
     </Card>
@@ -207,7 +217,8 @@ export default function AlertsMobilePage() {
   const [tab, setTab] = useState<"inbox" | "settings">("inbox");
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <PageHeader title="My alerts" description="Told when the line needs you. Approve a review in one tap." />
+      <PageHeader title="My alerts" description="Told when the line needs you. Approve a review in one tap."
+        actions={<Link className="text-sm font-medium text-accent underline-offset-2 hover:underline" href="/alerts/health">Alert health</Link>} />
       <div role="tablist" aria-label="My alerts" className="flex gap-1 border-b border-line">
         {(["inbox", "settings"] as const).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}

@@ -2099,6 +2099,52 @@
         "title": "AlarmRowOut",
         "type": "object"
       },
+      "AlertChatteringOut": {
+        "properties": {
+          "fires_last_hour": {
+            "title": "Fires Last Hour",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "line_down",
+              "oee_below_target",
+              "unapproved_plc_change",
+              "review_waiting",
+              "critical_spare_below_min"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "tune_link": {
+            "title": "Tune Link",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "line_id",
+          "line_name",
+          "fires_last_hour",
+          "tune_link"
+        ],
+        "title": "AlertChatteringOut",
+        "type": "object"
+      },
       "AlertEventOut": {
         "properties": {
           "acknowledged_at": {
@@ -2126,6 +2172,11 @@
             "description": "Set when the alert is a review waiting: approve from the phone",
             "title": "Change Request Id"
           },
+          "chattering": {
+            "default": false,
+            "title": "Chattering",
+            "type": "boolean"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -2142,6 +2193,11 @@
           "escalated": {
             "description": "True when this reached you because the line owner did not respond",
             "title": "Escalated",
+            "type": "boolean"
+          },
+          "escalated_to_manager": {
+            "default": false,
+            "title": "Escalated To Manager",
             "type": "boolean"
           },
           "id": {
@@ -2164,6 +2220,18 @@
             "title": "Label",
             "type": "string"
           },
+          "last_fired_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Fired At"
+          },
           "line_id": {
             "format": "uuid",
             "title": "Line Id",
@@ -2180,6 +2248,12 @@
             ],
             "title": "Line Name"
           },
+          "occurrence_count": {
+            "default": 1,
+            "description": "How many times the rule fired inside the dedupe window",
+            "title": "Occurrence Count",
+            "type": "integer"
+          },
           "reason_note": {
             "title": "Reason Note",
             "type": "string"
@@ -2192,8 +2266,59 @@
             "title": "Source",
             "type": "string"
           },
+          "state": {
+            "default": "open",
+            "enum": [
+              "open",
+              "acknowledged",
+              "resolved"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "threshold_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it was compared with",
+            "title": "Threshold Value"
+          },
           "title": {
             "title": "Title",
+            "type": "string"
+          },
+          "trip_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The number that tripped the rule",
+            "title": "Trip Value"
+          },
+          "tune_link": {
+            "default": "",
+            "description": "Where to change this rule's threshold",
+            "title": "Tune Link",
+            "type": "string"
+          },
+          "why": {
+            "default": "",
+            "description": "The rule, the number, the threshold, in one sentence",
+            "title": "Why",
+            "type": "string"
+          },
+          "why_rule_id": {
+            "default": "",
+            "title": "Why Rule Id",
             "type": "string"
           }
         },
@@ -2247,6 +2372,452 @@
           "unread"
         ],
         "title": "AlertEventPage",
+        "type": "object"
+      },
+      "AlertHealthOut": {
+        "properties": {
+          "chattering": {
+            "items": {
+              "$ref": "#/components/schemas/AlertChatteringOut"
+            },
+            "title": "Chattering",
+            "type": "array"
+          },
+          "muted": {
+            "items": {
+              "$ref": "#/components/schemas/AlertMuteOut"
+            },
+            "title": "Muted",
+            "type": "array"
+          },
+          "noisiest": {
+            "items": {
+              "$ref": "#/components/schemas/AlertNoisyRuleOut"
+            },
+            "title": "Noisiest",
+            "type": "array"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/AlertPersonLoadOut"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "standing": {
+            "items": {
+              "$ref": "#/components/schemas/AlertStandingOut"
+            },
+            "title": "Standing",
+            "type": "array"
+          },
+          "target_per_hour": {
+            "title": "Target Per Hour",
+            "type": "number"
+          },
+          "window_hours": {
+            "title": "Window Hours",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "window_hours",
+          "target_per_hour",
+          "people",
+          "noisiest",
+          "chattering",
+          "standing",
+          "muted",
+          "source"
+        ],
+        "title": "AlertHealthOut",
+        "type": "object"
+      },
+      "AlertLineSettingsBody": {
+        "properties": {
+          "chatter_limit_per_hour": {
+            "default": 5,
+            "maximum": 600.0,
+            "minimum": 1.0,
+            "title": "Chatter Limit Per Hour",
+            "type": "integer"
+          },
+          "dedupe_window_minutes": {
+            "default": 30,
+            "maximum": 1440.0,
+            "minimum": 1.0,
+            "title": "Dedupe Window Minutes",
+            "type": "integer"
+          },
+          "manager_escalate_minutes": {
+            "default": 60,
+            "maximum": 10080.0,
+            "minimum": 1.0,
+            "title": "Manager Escalate Minutes",
+            "type": "integer"
+          },
+          "quiet_windows": {
+            "items": {
+              "$ref": "#/components/schemas/AlertQuietWindowBody"
+            },
+            "maxItems": 6,
+            "title": "Quiet Windows",
+            "type": "array"
+          },
+          "thresholds": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "enum": [
+                "line_down",
+                "oee_below_target",
+                "unapproved_plc_change",
+                "review_waiting",
+                "critical_spare_below_min"
+              ]
+            },
+            "title": "Thresholds",
+            "type": "object"
+          },
+          "utc_offset_minutes": {
+            "default": 0,
+            "maximum": 840.0,
+            "minimum": -840.0,
+            "title": "Utc Offset Minutes",
+            "type": "integer"
+          }
+        },
+        "title": "AlertLineSettingsBody",
+        "type": "object"
+      },
+      "AlertLineSettingsOut": {
+        "properties": {
+          "chatter_limit_per_hour": {
+            "default": 5,
+            "maximum": 600.0,
+            "minimum": 1.0,
+            "title": "Chatter Limit Per Hour",
+            "type": "integer"
+          },
+          "dedupe_window_minutes": {
+            "default": 30,
+            "maximum": 1440.0,
+            "minimum": 1.0,
+            "title": "Dedupe Window Minutes",
+            "type": "integer"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "manager_escalate_minutes": {
+            "default": 60,
+            "maximum": 10080.0,
+            "minimum": 1.0,
+            "title": "Manager Escalate Minutes",
+            "type": "integer"
+          },
+          "quiet_windows": {
+            "items": {
+              "$ref": "#/components/schemas/AlertQuietWindowBody"
+            },
+            "maxItems": 6,
+            "title": "Quiet Windows",
+            "type": "array"
+          },
+          "saved": {
+            "description": "False = the plant defaults, nothing saved for this line yet",
+            "title": "Saved",
+            "type": "boolean"
+          },
+          "source": {
+            "default": "Alert quality rules alert-quality-1.0.0 (packages/rules/src/rules/alert_quality.py); alarm-management ideas from ANSI/ISA-18.2 and EEMUA 191 applied to Racklore's own alerts",
+            "title": "Source",
+            "type": "string"
+          },
+          "thresholds": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "enum": [
+                "line_down",
+                "oee_below_target",
+                "unapproved_plc_change",
+                "review_waiting",
+                "critical_spare_below_min"
+              ]
+            },
+            "title": "Thresholds",
+            "type": "object"
+          },
+          "utc_offset_minutes": {
+            "default": 0,
+            "maximum": 840.0,
+            "minimum": -840.0,
+            "title": "Utc Offset Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "line_id",
+          "saved"
+        ],
+        "title": "AlertLineSettingsOut",
+        "type": "object"
+      },
+      "AlertMuteAuditOut": {
+        "properties": {
+          "action": {
+            "enum": [
+              "mute",
+              "unmute"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "actor": {
+            "format": "uuid",
+            "title": "Actor",
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "muted_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Muted Until"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "line_id",
+          "kind",
+          "action",
+          "actor",
+          "reason",
+          "muted_until",
+          "at"
+        ],
+        "title": "AlertMuteAuditOut",
+        "type": "object"
+      },
+      "AlertMuteIn": {
+        "properties": {
+          "hours": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 720.0,
+            "title": "Hours",
+            "type": "number"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "line_down",
+                  "oee_below_target",
+                  "unapproved_plc_change",
+                  "review_waiting",
+                  "critical_spare_below_min"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "reason",
+          "hours"
+        ],
+        "title": "AlertMuteIn",
+        "type": "object"
+      },
+      "AlertMuteOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "line_down",
+                  "oee_below_target",
+                  "unapproved_plc_change",
+                  "review_waiting",
+                  "critical_spare_below_min"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None = every rule on the line",
+            "title": "Kind"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Name"
+          },
+          "muted_at": {
+            "format": "date-time",
+            "title": "Muted At",
+            "type": "string"
+          },
+          "muted_by": {
+            "format": "uuid",
+            "title": "Muted By",
+            "type": "string"
+          },
+          "muted_until": {
+            "format": "date-time",
+            "title": "Muted Until",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "line_id",
+          "line_name",
+          "kind",
+          "label",
+          "reason",
+          "muted_by",
+          "muted_at",
+          "muted_until",
+          "text"
+        ],
+        "title": "AlertMuteOut",
+        "type": "object"
+      },
+      "AlertNoisyRuleOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "line_down",
+              "oee_below_target",
+              "unapproved_plc_change",
+              "review_waiting",
+              "critical_spare_below_min"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "tune_link": {
+            "title": "Tune Link",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "line_id",
+          "line_name",
+          "count",
+          "tune_link"
+        ],
+        "title": "AlertNoisyRuleOut",
         "type": "object"
       },
       "AlertOut": {
@@ -2407,6 +2978,66 @@
           "unread_count"
         ],
         "title": "AlertPage",
+        "type": "object"
+      },
+      "AlertPersonLoadOut": {
+        "properties": {
+          "alerts": {
+            "title": "Alerts",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "over_target": {
+            "title": "Over Target",
+            "type": "boolean"
+          },
+          "per_hour": {
+            "title": "Per Hour",
+            "type": "number"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "alerts",
+          "per_hour",
+          "over_target"
+        ],
+        "title": "AlertPersonLoadOut",
+        "type": "object"
+      },
+      "AlertQuietWindowBody": {
+        "properties": {
+          "end": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "title": "End",
+            "type": "string"
+          },
+          "shift": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Shift",
+            "type": "string"
+          },
+          "start": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "shift",
+          "start",
+          "end"
+        ],
+        "title": "AlertQuietWindowBody",
         "type": "object"
       },
       "AlertRuleBody": {
@@ -2656,6 +3287,63 @@
           "rules"
         ],
         "title": "AlertRulesOut",
+        "type": "object"
+      },
+      "AlertStandingOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "line_down",
+              "oee_below_target",
+              "unapproved_plc_change",
+              "review_waiting",
+              "critical_spare_below_min"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "open_hours": {
+            "title": "Open Hours",
+            "type": "number"
+          },
+          "recipient": {
+            "title": "Recipient",
+            "type": "string"
+          },
+          "tune_link": {
+            "title": "Tune Link",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "label",
+          "line_id",
+          "line_name",
+          "recipient",
+          "open_hours",
+          "tune_link"
+        ],
+        "title": "AlertStandingOut",
         "type": "object"
       },
       "AliasIn": {
@@ -98354,6 +99042,374 @@
         ]
       }
     },
+    "/alerts/health": {
+      "get": {
+        "operationId": "alert_health_alerts_health_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "line_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Line Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "plant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plant Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hours",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "maximum": 720,
+              "minimum": 1,
+              "title": "Hours",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertHealthOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Alert Health",
+        "tags": [
+          "alerts-quality"
+        ]
+      }
+    },
+    "/alerts/line-settings/{line_id}": {
+      "get": {
+        "operationId": "get_line_settings_alerts_line_settings__line_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertLineSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Line Settings",
+        "tags": [
+          "alerts-quality"
+        ]
+      },
+      "put": {
+        "operationId": "put_line_settings_alerts_line_settings__line_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertLineSettingsBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertLineSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Line Settings",
+        "tags": [
+          "alerts-quality"
+        ]
+      }
+    },
+    "/alerts/mutes": {
+      "get": {
+        "operationId": "list_mutes_alerts_mutes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "line_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Line Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AlertMuteOut"
+                  },
+                  "title": "Response List Mutes Alerts Mutes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Mutes",
+        "tags": [
+          "alerts-quality"
+        ]
+      },
+      "post": {
+        "operationId": "mute_alerts_mutes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertMuteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertMuteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mute",
+        "tags": [
+          "alerts-quality"
+        ]
+      }
+    },
+    "/alerts/mutes/audit": {
+      "get": {
+        "operationId": "mute_audit_alerts_mutes_audit_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AlertMuteAuditOut"
+                  },
+                  "title": "Response Mute Audit Alerts Mutes Audit Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mute Audit",
+        "tags": [
+          "alerts-quality"
+        ]
+      }
+    },
+    "/alerts/mutes/{mute_id}/end": {
+      "post": {
+        "operationId": "end_mute_alerts_mutes__mute_id__end_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mute_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Mute Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertMuteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "End Mute",
+        "tags": [
+          "alerts-quality"
+        ]
+      }
+    },
     "/alerts/preferences": {
       "get": {
         "operationId": "get_preferences_alerts_preferences_get",
@@ -125336,6 +126392,49 @@
         "summary": "Ack Alert",
         "tags": [
           "alerts-mobile"
+        ]
+      }
+    },
+    "/me/alerts/{alert_id}/resolve": {
+      "post": {
+        "operationId": "resolve_alert_me_alerts__alert_id__resolve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alert_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Alert Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertEventOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resolve Alert",
+        "tags": [
+          "alerts-quality"
         ]
       }
     },
