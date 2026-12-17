@@ -67,10 +67,13 @@ export function NotifyMe() {
 }
 
 export function DisplayToggles() {
-  const { d, toggleContrast, cycleSize } = useDisplay();
+  const { d, toggleContrast, cycleSize, toggleGlove, toggleAuto } = useDisplay();
+  const sensor = typeof window !== "undefined" && "AmbientLightSensor" in window;
   return (
     <div className="flex flex-wrap gap-2" aria-label="Display">
       <BigButton aria-pressed={d.contrast} onClick={toggleContrast} data-testid="contrast-toggle">High contrast: {d.contrast ? "on" : "off"}</BigButton>
+      <BigButton aria-pressed={d.glove} onClick={toggleGlove} data-testid="glove-toggle">Glove mode: {d.glove ? "on" : "off"}</BigButton>
+      {sensor && <BigButton aria-pressed={d.auto} onClick={toggleAuto} data-testid="sunlight-auto-toggle">Follow light sensor: {d.auto ? "on" : "off"}</BigButton>}
       <BigButton onClick={cycleSize} data-testid="size-toggle">Text size: {d.size === "normal" ? "normal" : d.size === "large" ? "large" : "extra large"}</BigButton>
     </div>
   );

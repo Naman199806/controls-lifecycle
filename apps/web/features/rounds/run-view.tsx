@@ -9,6 +9,7 @@ import { BigButton } from "../floor/ui";
 import { goodPhoto } from "./api";
 import { isAbnormal, limitsLabel, num, problem } from "./logic";
 import type { Answer, Checkpoint, Period, QueuedRun, Round } from "./types";
+import { SwipeRow } from "../floor/glove-ui";
 
 const FIELD = "w-full min-h-12 rounded-lg border-2 border-ink/60 bg-surface px-3 text-base text-ink focus:border-accent focus:outline-none";
 const draftKey = (id: string) => `racklore.rounds.draft.v1.${id}`;
@@ -44,7 +45,7 @@ function Choice({ label, on, tone, onClick }: { label: string; on: boolean; tone
     <button type="button" aria-pressed={on} onClick={onClick}
       className={cx("min-h-16 flex-1 rounded-lg border-2 px-3 text-lg font-bold focus-visible:outline-3 focus-visible:outline-accent",
         !on ? "border-ink/60 bg-surface text-ink" : tone === "good" ? "border-success bg-success-soft text-success" : "border-danger bg-danger-soft text-danger")}>
-      {label}
+      <span aria-hidden="true">{tone === "good" ? "✓ " : "✕ "}</span>{label}
     </button>
   );
 }
@@ -64,10 +65,12 @@ function Check({ cp, n, answer, hasPhoto, showProblem, set, setPhoto }: {
       </div>
       {cp.good_photo && <GoodPhoto refId={cp.good_photo} label={cp.label} />}
       {(cp.type === "ok" || cp.type === "photo") && (
-        <div className="flex gap-2">
-          <Choice label="OK" tone="good" on={answer?.result === "ok"} onClick={() => set({ ...answer, result: "ok" })} />
-          <Choice label="Not OK" tone="bad" on={answer?.result === "not_ok"} onClick={() => set({ ...answer, result: "not_ok" })} />
-        </div>
+        <SwipeRow hint="Or swipe right for OK, left for Not OK." onSwipe={(d) => set({ ...answer, result: d === "right" ? "ok" : "not_ok" })}>
+          <div className="flex gap-2">
+            <Choice label="OK" tone="good" on={answer?.result === "ok"} onClick={() => set({ ...answer, result: "ok" })} />
+            <Choice label="Not OK" tone="bad" on={answer?.result === "not_ok"} onClick={() => set({ ...answer, result: "not_ok" })} />
+          </div>
+        </SwipeRow>
       )}
       {cp.type === "choice" && (
         <div className="flex flex-wrap gap-2">

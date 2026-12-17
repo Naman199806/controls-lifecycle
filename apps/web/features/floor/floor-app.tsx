@@ -15,7 +15,6 @@ import { resolveToken } from "./api";
 import { cachedCard, recentCards } from "./idb";
 import { cacheAgeLabel } from "./logic";
 import { normCode, rankCauses } from "./fault-logic";
-import { DisplayProvider } from "./display-provider";
 import { FaultView } from "./fault-view";
 import { FloorHome } from "./floor-home";
 import { LineBookList, MachineTickets, ShiftBoard } from "./floor-lists";
@@ -26,6 +25,8 @@ import { LogWork } from "./log-work";
 import { MachineCard } from "./machine-card";
 import { Scanner } from "./scan";
 import { BigButton, Section, SyncBar } from "./ui";
+import { HoldButton } from "./glove-ui";
+import { OfflineBanner } from "./offline-banner";
 import { FloorSyncProvider, useFloorSync } from "./use-floor-sync";
 
 function go(params: Record<string, string | null | undefined>, replace = false) {
@@ -78,7 +79,7 @@ function ScanHome() {
             {rejected.map((x) => (
               <li key={x.log.client_id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <span className="text-base text-ink">{x.log.note ?? x.log.voice_text ?? t("floor.log_entry")} <span className="text-sm text-danger">· {x.error}</span></span>
-                <BigButton tone="danger" onClick={() => sync.remove(x.log.client_id)}>{t("floor.discard")}</BigButton>
+                <HoldButton data-testid="discard-hold" onConfirm={() => sync.remove(x.log.client_id)}>{t("floor.discard")}</HoldButton>
               </li>
             ))}
           </ul>
@@ -140,6 +141,7 @@ function FloorInner() {
   const fault = q.get("fault");
   const cause = Number(q.get("cause") ?? "-1");
   const back = useCallback(() => go({}), []);
+  const sync = useFloorSync();
 
   return (
     <main data-bare-page className="min-h-screen bg-canvas text-ink">
@@ -157,6 +159,7 @@ function FloorInner() {
           </span>
         </nav>
         <SyncBar />
+        <OfflineBanner logs={sync.pending} quietWhenOnline={!token && !machine && !view} />
         {token ? <Resolving key={token} token={token} />
           : machine && log ? <LogView key={`log-${machine}-${fault}`} machineId={machine} tagId={tag} fault={fault} cause={cause} />
           : machine && fault ? <FaultView key={`fault-${machine}-${fault}`} machineId={machine} code={fault}
@@ -180,12 +183,10 @@ function FloorInner() {
 
 export function FloorApp() {
   return (
-    <DisplayProvider>
-      <FloorOutboxProvider>
+    <FloorOutboxProvider>
         <FloorSyncProvider>
           <FloorInner />
         </FloorSyncProvider>
       </FloorOutboxProvider>
-    </DisplayProvider>
   );
 }
