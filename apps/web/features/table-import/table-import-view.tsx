@@ -10,6 +10,8 @@ import { useMemo, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, ButtonLink, Card, Field, Input, Select, Skeleton, Stat, Table, Td, Th, cx } from "@/components/ui/primitives";
 import { importTable, previewTable } from "./api";
+import { TemplatePicker } from "./template-picker";
+import type { ImportTemplate } from "@/features/pilot-ready/types";
 import { explainMissing, plainImportError } from "../ingest/hub-logic";
 import { recordImport } from "../ingest/hub-store";
 import {
@@ -31,6 +33,7 @@ export function TableImportView({ lineId, lineName }: { lineId: string; lineName
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [ideal, setIdeal] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
+  const [template, setTemplate] = useState<ImportTemplate | null>(null);
   const [preview, setPreview] = useState<TableImportPreview | null>(null);
   const [result, setResult] = useState<TableImportResult | null>(null);
   const [busy, setBusy] = useState<"read" | "import" | null>(null);
@@ -115,6 +118,7 @@ export function TableImportView({ lineId, lineName }: { lineId: string; lineName
             )}
           </div>
           <div className="space-y-3">
+            <TemplatePicker value={template?.key ?? ""} onPick={(t) => { setTemplate(t); if (t) { setSourceName(t.source_name); setTarget(t.target); } setPreview(null); setEdits({}); }} />
             <Field label="Source name" hint="The same name next week reuses your confirmed columns.">
               <Input value={sourceName} onChange={(e) => setSourceName(e.target.value)} placeholder={file?.name ?? "Line 3 stop log"} />
             </Field>
@@ -126,7 +130,8 @@ export function TableImportView({ lineId, lineName }: { lineId: string; lineName
           </div>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <Button variant="primary" className="h-10" disabled={!hasInput || busy != null} onClick={() => { setEdits({}); read({ mapping: null }); }}>
+          <Button variant="primary" className="h-10" disabled={!hasInput || busy != null}
+            onClick={() => { setEdits({}); read(template ? { mapping: template.mapping, target: template.target } : { mapping: null }); }}>
             {busy === "read" ? "Reading…" : "Read table"}
           </Button>
           <span className="text-xs text-ink-faint">Read only. Nothing is imported until you confirm.</span>

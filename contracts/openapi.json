@@ -27246,6 +27246,94 @@
         "title": "ImportRow",
         "type": "object"
       },
+      "ImportTemplateOut": {
+        "properties": {
+          "file_type": {
+            "title": "File Type",
+            "type": "string"
+          },
+          "group": {
+            "enum": [
+              "cmms",
+              "mes"
+            ],
+            "title": "Group",
+            "type": "string"
+          },
+          "headers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Headers",
+            "type": "array"
+          },
+          "how_to_export": {
+            "title": "How To Export",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "mapping": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Mapping",
+            "type": "object"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "sample": {
+            "title": "Sample",
+            "type": "string"
+          },
+          "source_name": {
+            "title": "Source Name",
+            "type": "string"
+          },
+          "target": {
+            "enum": [
+              "stops",
+              "work_orders"
+            ],
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "group",
+          "target",
+          "source_name",
+          "file_type",
+          "sample",
+          "headers",
+          "mapping",
+          "how_to_export"
+        ],
+        "title": "ImportTemplateOut",
+        "type": "object"
+      },
+      "ImportTemplatesOut": {
+        "properties": {
+          "templates": {
+            "items": {
+              "$ref": "#/components/schemas/ImportTemplateOut"
+            },
+            "title": "Templates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "templates"
+        ],
+        "title": "ImportTemplatesOut",
+        "type": "object"
+      },
       "InboxOut": {
         "properties": {
           "items": {
@@ -54695,6 +54783,140 @@
         "title": "PilotClockOut",
         "type": "object"
       },
+      "PilotDashboardLine": {
+        "properties": {
+          "days_since_first_data": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Since First Data"
+          },
+          "failing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Failing",
+            "type": "array"
+          },
+          "first_data": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Data"
+          },
+          "first_win": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Win"
+          },
+          "first_win_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Win At"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "integer"
+          },
+          "plant": {
+            "title": "Plant",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "in_progress",
+              "no_data"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "line_id",
+          "line",
+          "plant",
+          "status",
+          "passed",
+          "total",
+          "failing",
+          "first_data",
+          "days_since_first_data",
+          "first_win",
+          "first_win_at"
+        ],
+        "title": "PilotDashboardLine",
+        "type": "object"
+      },
+      "PilotDashboardOut": {
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/PilotDashboardLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lines",
+          "ready",
+          "next_cursor"
+        ],
+        "title": "PilotDashboardOut",
+        "type": "object"
+      },
       "PilotEvidenceOut": {
         "properties": {
           "criterion": {
@@ -55139,6 +55361,142 @@
           }
         },
         "title": "PilotPatch",
+        "type": "object"
+      },
+      "PilotReadyItemOut": {
+        "properties": {
+          "fix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fix"
+          },
+          "fix_to": {
+            "title": "Fix To",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "passed",
+          "number",
+          "rule",
+          "fix",
+          "fix_to"
+        ],
+        "title": "PilotReadyItemOut",
+        "type": "object"
+      },
+      "PilotReadyOut": {
+        "properties": {
+          "days_since_first_data": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Since First Data"
+          },
+          "first_data": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Data"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PilotReadyItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "integer"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "rule_version": {
+            "title": "Rule Version",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "in_progress",
+              "no_data"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "line_id",
+          "line",
+          "items",
+          "passed",
+          "total",
+          "ready",
+          "status",
+          "first_data",
+          "days_since_first_data",
+          "rule_version",
+          "source"
+        ],
+        "title": "PilotReadyOut",
         "type": "object"
       },
       "PilotReviewItemOut": {
@@ -64532,6 +64890,125 @@
           }
         },
         "title": "ReadIn",
+        "type": "object"
+      },
+      "ReadOnlyProofConnection": {
+        "properties": {
+          "connection_id": {
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "direction": {
+            "const": "read",
+            "default": "read",
+            "title": "Direction",
+            "type": "string"
+          },
+          "endpoint": {
+            "title": "Endpoint",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "plant": {
+            "title": "Plant",
+            "type": "string"
+          },
+          "reads": {
+            "items": {
+              "$ref": "#/components/schemas/ReadOnlyProofRead"
+            },
+            "title": "Reads",
+            "type": "array"
+          },
+          "reads_truncated": {
+            "title": "Reads Truncated",
+            "type": "boolean"
+          },
+          "signals_read": {
+            "title": "Signals Read",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connection_id",
+          "plant",
+          "line",
+          "kind",
+          "endpoint",
+          "status",
+          "signals_read",
+          "reads",
+          "reads_truncated"
+        ],
+        "title": "ReadOnlyProofConnection",
+        "type": "object"
+      },
+      "ReadOnlyProofOut": {
+        "properties": {
+          "connections": {
+            "items": {
+              "$ref": "#/components/schemas/ReadOnlyProofConnection"
+            },
+            "title": "Connections",
+            "type": "array"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "statement": {
+            "title": "Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "statement",
+          "connections",
+          "generated_at"
+        ],
+        "title": "ReadOnlyProofOut",
+        "type": "object"
+      },
+      "ReadOnlyProofRead": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "machine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "address",
+          "role",
+          "machine"
+        ],
+        "title": "ReadOnlyProofRead",
         "type": "object"
       },
       "ReadinessCapabilityOut": {
@@ -115356,6 +115833,133 @@
         ]
       }
     },
+    "/lines/{line_id}/pilot-ready": {
+      "get": {
+        "operationId": "line_pilot_ready_lines__line_id__pilot_ready_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PilotReadyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Pilot Ready",
+        "tags": [
+          "pilot-ready"
+        ]
+      }
+    },
+    "/lines/{line_id}/pilot-ready/baseline-lock": {
+      "delete": {
+        "operationId": "unlock_baseline_lines__line_id__pilot_ready_baseline_lock_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PilotReadyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unlock Baseline",
+        "tags": [
+          "pilot-ready"
+        ]
+      },
+      "post": {
+        "operationId": "lock_baseline_lines__line_id__pilot_ready_baseline_lock_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PilotReadyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lock Baseline",
+        "tags": [
+          "pilot-ready"
+        ]
+      }
+    },
     "/lines/{line_id}/plc-timeline": {
       "get": {
         "operationId": "line_plc_timeline_lines__line_id__plc_timeline_get",
@@ -131053,6 +131657,131 @@
         "summary": "Pfmea Status",
         "tags": [
           "pm"
+        ]
+      }
+    },
+    "/pilot-ready/dashboard": {
+      "get": {
+        "operationId": "dashboard_pilot_ready_dashboard_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PilotDashboardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Dashboard",
+        "tags": [
+          "pilot-ready"
+        ]
+      }
+    },
+    "/pilot-ready/read-only-proof": {
+      "get": {
+        "operationId": "read_only_proof_pilot_ready_read_only_proof_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadOnlyProofOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read Only Proof",
+        "tags": [
+          "pilot-ready"
+        ]
+      }
+    },
+    "/pilot-ready/read-only-proof/text": {
+      "get": {
+        "operationId": "read_only_proof_text_pilot_ready_read_only_proof_text_get",
+        "responses": {
+          "200": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read Only Proof Text",
+        "tags": [
+          "pilot-ready"
+        ]
+      }
+    },
+    "/pilot-ready/templates": {
+      "get": {
+        "operationId": "templates_pilot_ready_templates_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportTemplatesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Templates",
+        "tags": [
+          "pilot-ready"
         ]
       }
     },
