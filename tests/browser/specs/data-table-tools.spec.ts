@@ -46,6 +46,7 @@ test("machines: the column chooser reorders columns and the CSV follows the orde
   const first = readFileSync(await dl.path(), "utf8").replace(/^﻿/, "").split("\r\n")[0].split(",");
   expect(first.map((h) => h.trim())).toEqual(heads.map((h) => h.replace(/[↑↓]/g, "").trim()));
   await page.reload();
+  await expect(rows(page).first()).toBeVisible();
   const again = await t(page).getByRole("columnheader").allInnerTexts();
   expect(again.map((h) => h.replace(/[↑↓]/g, "").trim())).toEqual(heads.map((h) => h.replace(/[↑↓]/g, "").trim()));
 });
@@ -99,7 +100,7 @@ test("machines: a view is saved under a name, survives a reload, and brings the 
   await expect(rows(page)).toHaveCount(total);
   await page.reload();
   await t(page).getByTestId("dt-views").locator("summary").click();
-  await t(page).getByRole("list", { name: "Saved views" }).getByRole("button", { name: "One line" }).click();
+  await t(page).getByRole("list", { name: "Saved views" }).getByRole("button", { name: "One line", exact: true }).click();
   await expect(rows(page)).toHaveCount(filtered);
 });
 
