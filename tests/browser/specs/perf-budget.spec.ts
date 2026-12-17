@@ -8,6 +8,8 @@ import { expect, test } from "@playwright/test";
 const USEFUL_MS = 1_500;
 const SETTLED_MS = 3_000;
 const MAX_CLS = 0.1;
+const RUNS = Number(process.env.PERF_RUNS ?? 3);
+const median = (xs: (number | null)[]) => { const v = xs.map((x) => x ?? Infinity).sort((p, q) => p - q); return v[Math.floor(v.length / 2)]; };
 const PAGES: [string, string][] = [
   ["Home", "/"],
   ["Me", "/me"],
@@ -25,6 +27,7 @@ const SIZES = [
 ];
 
 interface Perf { useful: number | null; settled: number | null; cls: number; shifts: string[] }
+interface Run extends Perf { slowest: string[] }
 declare global { interface Window { __perf: Perf } }
 
 /** Runs in the page before any of its scripts: notes when the heading shows, when the placeholders go, and shifts. */
@@ -56,39 +59,45 @@ function watch() {
 for (const size of SIZES) {
   for (const [label, path] of PAGES) {
     test(`${label} within budget at ${size.name} (4x CPU)`, async ({ page, browser }) => {
+      test.setTimeout(90_000);   // three measured loads
       test.skip(!!process.env.SKIP_PERF, "SKIP_PERF set");
-      // Shared CI runners vary 2x run to run, so here the budget is reported (see annotations), not enforced, until
-      // brief 245 gives it a quiet, dedicated job with a median of 3 runs. PERF_STRICT=1 enforces it anywhere.
+      // Brief 245: this runs in its own CI job (one worker, nothing else on the runner) with PERF_STRICT=1, and each page
+      // is measured RUNS times: the budget applies to the median. Elsewhere (a shared runner, a laptop) it is reported only.
       const strict = !!process.env.PERF_STRICT;
       // Warm the server once so we measure the page, not `next start` compiling a route.
       await page.goto(path);
       await page.waitForLoadState("load");
-      const context = await browser.newContext({ viewport: { width: size.width, height: size.height } });
-      const fresh = await context.newPage();
-      await (await context.newCDPSession(fresh)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
-      await fresh.addInitScript(watch);
-      await fresh.goto(path, { waitUntil: "load" });
-      await fresh.waitForFunction(() => window.__perf.settled !== null, null, { timeout: 10_000 }).catch(() => undefined);
-      await fresh.waitForTimeout(500);   // late shifts still count
-      const { useful, settled, cls, shifts } = await fresh.evaluate(() => window.__perf);
-      const slowest = await fresh.evaluate(() => (performance.getEntriesByType("resource") as PerformanceResourceTiming[])
-        .sort((a, b) => b.duration - a.duration).slice(0, 5)
-        .map((r) => `${Math.round(r.duration)} ms (from ${Math.round(r.startTime)} ms) ${new URL(r.name).pathname}`));
-      const report = `${label} @${size.name}: useful ${useful === null ? "never" : Math.round(useful)} ms, settled ${settled === null ? "never" : Math.round(settled)} ms, CLS ${cls.toFixed(3)}`;
+      const runs: Run[] = [];
+      for (let i = 0; i < RUNS; i++) {
+        const context = await browser.newContext({ viewport: { width: size.width, height: size.height } });
+        const fresh = await context.newPage();
+        await (await context.newCDPSession(fresh)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
+        await fresh.addInitScript(watch);
+        await fresh.goto(path, { waitUntil: "load" });
+        await fresh.waitForFunction(() => window.__perf.settled !== null, null, { timeout: 10_000 }).catch(() => undefined);
+        await fresh.waitForTimeout(500);   // late shifts still count
+        const perf = await fresh.evaluate(() => window.__perf);
+        const slowest = await fresh.evaluate(() => (performance.getEntriesByType("resource") as PerformanceResourceTiming[])
+          .sort((x, y) => y.duration - x.duration).slice(0, 5)
+          .map((r) => `${Math.round(r.duration)} ms (from ${Math.round(r.startTime)} ms) ${new URL(r.name).pathname}`));
+        runs.push({ ...perf, slowest });
+        await context.close();
+      }
+      const useful = median(runs.map((r) => r.useful));
+      const settled = median(runs.map((r) => r.settled));
+      const cls = Math.max(...runs.map((r) => r.cls));
+      const worst = runs.reduce((w, r) => ((r.useful ?? Infinity) > (w.useful ?? Infinity) ? r : w));
+      const report = `${label} @${size.name}: useful ${Number.isFinite(useful) ? Math.round(useful) : "never"} ms, settled ${Number.isFinite(settled) ? Math.round(settled) : "never"} ms (median of ${RUNS}; useful runs ${runs.map((r) => Math.round(r.useful ?? -1)).join("/")}), CLS ${cls.toFixed(3)}`;
       console.log(`PERF ${report}`);
-      for (const s of shifts) console.log(`SHIFT ${label} @${size.name} ${s}`);
-      const detail = `${report}\nSlowest requests:\n  ${slowest.join("\n  ")}`;
-      // Until brief 245 (bundle diet) lands, the 1.5 s "useful" budget is reported, not enforced: 236-238 grew the first
-      // load past it (every page ~1.7-2.2 s on CI). 245 must make this strict again. Settled and CLS stay strict.
-      if (strict) expect(useful ?? Infinity, detail).toBeLessThan(USEFUL_MS);
-      else if ((useful ?? Infinity) >= USEFUL_MS) test.info().annotations.push({ type: "over-budget (brief 245)", description: detail });
-      if (strict) expect(useful ?? Infinity, detail).toBeLessThan(SETTLED_MS);
-      // Plant hub misses even the settled budget on CI (3.4-6 s, CPU-bound rendering, not requests): brief 245 owns it.
-      if (!strict) {
-        if ((settled ?? Infinity) >= SETTLED_MS) test.info().annotations.push({ type: "over-budget (brief 245)", description: detail });
-      } else expect(settled ?? Infinity, detail).toBeLessThan(SETTLED_MS);
+      for (const s of worst.shifts) console.log(`SHIFT ${label} @${size.name} ${s}`);
+      const detail = `${report}\nSlowest requests (slowest run):\n  ${worst.slowest.join("\n  ")}`;
+      if (strict) {
+        expect(useful, detail).toBeLessThan(USEFUL_MS);
+        expect(settled, detail).toBeLessThan(SETTLED_MS);
+      } else if (useful >= USEFUL_MS || settled >= SETTLED_MS) {
+        test.info().annotations.push({ type: "over-budget (not enforced here)", description: detail });
+      }
       expect(cls, detail).toBeLessThan(MAX_CLS);   // layout shift does not depend on runner speed: always strict
-      await context.close();
     });
   }
 }
