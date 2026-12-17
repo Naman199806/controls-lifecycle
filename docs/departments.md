@@ -16,3 +16,18 @@ These 8 departments are the only ones Racklore builds for. EHS, planning, materi
 Rules that hold for every department:
 - Every KPI is a fixed rule with a cited source. Where its data doesn't exist yet, it says "no data yet". No AI in any number.
 - Measure lines and work, not people's attendance or activity. Never rank people against each other.
+
+## What each department sees in the sidebar (brief 246)
+
+The sidebar shows a department's own work, not every page it may open. Everyone also gets **Me**. Managers and leads add **My team** and **My department**, and admins add **Setup**. Any other page a person may open is still reachable by search (Ctrl+K).
+
+| Department | Sidebar (in order) |
+|---|---|
+| Plant leadership | Plant, Departments, Goals, Weekly review, Projects, Tickets, Reports, People |
+| Production | My lines, Tickets, Floor view, Operator rounds, Changeovers, Weekly review, Line book, Projects |
+| Maintenance and reliability | My machines, Work orders, PM, Spares, Fault history, Machines, Floor view, Incidents |
+| Quality | My lines, Tickets, Incidents, Operator rounds, Line book, Weekly review, Reports |
+| Controls and automation | Machines, What changed, HMI screens, Connect data, Data health, Tickets, Line book |
+| Process engineering | Line book, Engineering changes, Changeovers, Machines, Projects, KPI library, Tickets |
+| Continuous improvement | Projects, Ideas, Weekly review, Results, Reports, Tickets |
+| NPI / launch | Launches, Launch issues and PPAP, Projects, Line book, Machines, Tickets, Reports |
