@@ -5,12 +5,12 @@ import { isTypingTarget, matchModules } from "./nav-items";
 const names = (q: string) => matchModules(q).map((i) => i.label);
 
 test("Go to… finds Tickets by its old name too; names that start with the words first", () => {
-  assert.deepEqual(names("work"), ["Tickets", "My work"]);
+  assert.deepEqual(names("work"), ["Tickets", "Work orders", "My work"]);
   assert.deepEqual(names("add data"), ["Connect data"]);
   assert.deepEqual(names("spares"), ["Parts"]);
   assert.equal(names("review")[0], "Weekly review");
   assert.equal(names("WORK ORD")[0], "Tickets");
-  assert.deepEqual(names("orders"), ["Tickets"]);
+  assert.deepEqual(names("orders"), ["Tickets", "Work orders"]);
   assert.equal(names("tick")[0], "Tickets");
   assert.equal(names("roi")[0], "ROI");
   assert.deepEqual(names("lines"), ["My lines", "Plant"]);

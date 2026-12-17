@@ -68,7 +68,8 @@ test.describe("personas", () => {
     await page.getByRole("main").getByRole("link", { name: "Open the line" }).click();
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}$`));
     await expect(page.getByRole("heading", { level: 1, name: LINE.name })).toBeVisible();
-    await expect(await pins(page)).toHaveText(["Home", /^Weekly review/, "Incidents", "Floor view"]);
+    await expect(await pins(page)).toHaveText(["Home"]);                          // brief 246: the department's pages are the sidebar section
+    await expect(page.locator('[data-nav-section="area"] a').first()).toHaveText("My lines");
     await expect(page.getByRole("combobox", { name: "Role" })).toHaveValue("engineer");
     await expect(page.getByRole("navigation", { name: "Line sections" }).getByRole("link"))
       .toHaveText(["Overview", "Equipment", "Work", "Improve", "Handover", "Line main"]);   // briefs 143, 178
@@ -80,7 +81,8 @@ test.describe("personas", () => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("heading", { level: 1, name: "Plant scorecard" })).toBeVisible();
-    await expect(await pins(page)).toHaveText(["Home", /^Weekly review/, "Incidents", "Company", "ROI"]);
+    await expect(await pins(page)).toHaveText(["Home"]);
+    await expect(page.locator('[data-nav-section="area"] a').first()).toHaveText("Plant");
     const banner = page.getByRole("alert").filter({ hasText: "Abnormal downtime today" });
     await expect(banner).toContainText("Packaging line 2");
     await expect(banner).toContainText("more than 2× the line's median daily downtime");
@@ -111,7 +113,8 @@ test.describe("personas", () => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/my-work$/);
     await expect(page.getByRole("heading", { level: 1, name: "My work" })).toBeVisible();
-    await expect(await pins(page)).toHaveText(["Home", "Incidents", "Floor view", "Capture a fix", "Find a part"]);
+    await expect(await pins(page)).toHaveText(["Home"]);
+    await expect(page.locator('[data-nav-section="area"] a')).toHaveText(["My machines", "Work orders", "PM", "Spares", "Fault history", "Machines", "Floor view", "Incidents"]);
     const main = page.getByRole("main");
     for (const tool of ["Fault code", "Scan or type a machine", "Find a part in stock"]) await expect(main.getByText(tool, { exact: true })).toBeVisible();
     await expect(main.getByRole("link", { name: "Voice mode" })).toBeVisible();

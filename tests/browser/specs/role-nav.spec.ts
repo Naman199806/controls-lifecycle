@@ -22,6 +22,7 @@ async function as(page: Page, role: keyof typeof PERSONA_OF, tenant = ACME) {
 
 const primary = (page: Page) => page.getByRole("navigation", { name: "Primary" });
 const pins = (page: Page) => primary(page).locator("[data-nav-pins] a");
+const area = (page: Page) => primary(page).locator('[data-nav-section="area"] a');
 const roleControl = (page: Page) => page.getByRole("combobox", { name: "Role" });
 
 async function ready(page: Page) {
@@ -47,10 +48,10 @@ test.describe("one role, and role navigation @ 1440", () => {
     await page.goto("/");
     await ready(page);
     await page.evaluate(() => { (window as unknown as { __same?: boolean }).__same = true; });
-    await expect(pins(page).nth(1)).toHaveText(/^Weekly review/);
+    await expect(area(page).first()).toHaveText("Plant");
     await roleControl(page).selectOption("maintenance");
     await expect(page.getByRole("heading", { level: 1, name: "Home · Maintenance" })).toBeVisible();
-    await expect(pins(page).nth(1)).toHaveText("Incidents");
+    await expect(area(page).first()).toHaveText("My machines");
     expect(await page.evaluate(() => (window as unknown as { __same?: boolean }).__same)).toBe(true);
   });
 
@@ -58,7 +59,7 @@ test.describe("one role, and role navigation @ 1440", () => {
     await as(page, "manager", LAKESIDE);
     await page.goto("/");
     await ready(page);
-    await expect(pins(page)).toHaveText(["Home", /^Weekly review/, "Incidents", "Company", "ROI"]);
+    await expect(pins(page)).toHaveText(["Home"]);
     await expect(primary(page).getByRole("button", { name: "Setup" })).toHaveCount(0);
     await expect(primary(page).getByRole("link", { name: "Reports" })).toBeVisible();
     for (const name of ["Settings", "Admin"]) await expect(primary(page).getByRole("link", { name, exact: true })).toHaveCount(0);

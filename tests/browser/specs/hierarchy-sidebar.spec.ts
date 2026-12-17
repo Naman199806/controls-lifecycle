@@ -12,11 +12,11 @@ async function ready(page: Page) {
   await expect(primary(page).locator("[data-nav-ready]")).toHaveAttribute("data-nav-ready", "true");
 }
 
-test("five sections in order; a line owner's area is My lines", async ({ page }) => {
+test("Me, the department's section and Setup; a line owner's section is production's row (brief 246)", async ({ page }) => {
   await page.goto("/");
   await ready(page);
-  await expect(primary(page).locator("[data-nav-section] > button > span:first-child")).toHaveText(["Me", "My area", "Work", "Know", "Setup"]);
-  await expect(section(page, "area").getByRole("link")).toHaveText(["My lines"]);
+  await expect(primary(page).locator("[data-nav-section] > button > span:first-child")).toHaveText(["Me", "Production", "Setup"]);
+  await expect(section(page, "area").getByRole("link")).toHaveText(["My lines", "Tickets", "Floor view", "Operator rounds", "Changeovers", /^Weekly review/, "Line book", "Projects"]);
   await expect(section(page, "me").getByRole("link")).toHaveText(["My overview", "My work", "My scorecard", "My contribution", "My goals", /^My alerts/]);
 });
 
