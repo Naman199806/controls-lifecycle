@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openSearch } from "./open-search";
 
 /**
  * Brief 103: navigation and information architecture, on the offline mock build. Section names follow brief 104's
@@ -121,9 +122,7 @@ test.describe("navigation", () => {
 
     // Search everywhere: Ctrl+K to the fault code, then back.
     const before = page.url();
-    await page.keyboard.press("Control+k");
-    const box = page.getByRole("combobox", { name: /Search machines/ });
-    await expect(box).toBeFocused();
+    const box = await openSearch(page);
     await box.fill("E-415");
     const option = page.getByRole("listbox", { name: "Search results" }).getByRole("option").filter({ hasText: MACHINE.name }).filter({ hasText: "E-415" }).first();
     await expect(option).toBeVisible();

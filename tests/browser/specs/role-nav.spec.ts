@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openSearch } from "./open-search";
 
 /**
  * Brief 183: one role control, and each role sees only what it needs. Mock project (offline web build).
@@ -96,8 +97,7 @@ test.describe("one role, and role navigation @ 1440", () => {
     await as(page, "manager", LAKESIDE);
     await page.goto("/");
     await ready(page);
-    await page.keyboard.press("Control+k");
-    const box = page.getByRole("dialog").getByRole("combobox").or(page.getByRole("dialog").getByRole("searchbox")).first();
+    const box = await openSearch(page);
     await box.fill("spares");
     await expect(page.getByRole("dialog").getByRole("option").filter({ hasText: "Parts" }).first()).toBeVisible();   // brief 231
     await box.fill("settings");

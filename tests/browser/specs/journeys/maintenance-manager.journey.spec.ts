@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSearch } from "../open-search";
 import { WIDTHS, runJourney } from "../../journeys/journey";
 
 /**
@@ -47,8 +48,7 @@ for (const size of WIDTHS) {
         const summary = await main.getByRole("status").filter({ hasText: / open: / }).first().innerText();
         j.remember("Open stops on Filler line 1", summary.match(/(\d+) stops?\b/)?.[1] ?? "0", "the line's Work page");
         // Brief 246: Incidents is not in Production's sidebar (docs/departments.md); a line owner opens it by search.
-        await page.keyboard.press("Control+k");
-        await page.getByRole("combobox", { name: /Search machines/ }).fill("Incidents");
+        await (await openSearch(page)).fill("Incidents");
         await j.go(page.getByRole("listbox", { name: "Search results" }).getByRole("option", { name: /^Incidents/ }).first(), /\/incidents$/);
         const open = main.getByRole("link", { name: /^Open Sev/ });
         await expect(open.first()).toBeVisible();
