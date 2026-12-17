@@ -1,0 +1,5 @@
+Task ID,Task Name,Asset,Task Type,Date Created,Date Completed,Downtime (hours),Failure Code
+LM-77,Filler valve stuck,Filler 1,Reactive,2026-11-02 06:10:00,2026-11-02 07:40:00,1.5,F-102
+LM-78,Capper chute jam,Capper 2,Reactive,2026-11-03 09:05:00,2026-11-03 09:50:00,0.75,J-17
+LM-79,Greasing round,Labeler 3,Preventive,2026-11-04 07:00:00,2026-11-04 07:40:00,0,
+LM-80,Glue pump failure,Case Packer 4,Reactive,2026-11-05 13:20:00,2026-11-05 15:20:00,2,G-210

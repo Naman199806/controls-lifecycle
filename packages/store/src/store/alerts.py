@@ -507,6 +507,16 @@ class AlertEvent:
     escalated_from: str | None
     created_at: datetime
     acknowledged_at: datetime | None
+    # brief 240: state, grouping, the number that tripped it and the one-time escalation to the manager
+    state: str = "open"
+    occurrence_count: int = 1
+    last_fired_at: datetime | None = None
+    machine_id: UUID | None = None
+    trip_value: float | None = None
+    threshold_value: float | None = None
+    chattering: bool = False
+    resolved_at: datetime | None = None
+    escalated_to_manager_at: datetime | None = None
 
 
 @dataclass(frozen=True)
@@ -607,14 +617,20 @@ def remove_push_subscription(s: TenantSession, endpoint: str) -> bool:
 
 _E_SELECT = ("select e.id, e.line_id, l.name as line_name, e.recipient_id, e.kind, e.event_key, e.title, e.detail, "
              "e.deep_link, e.channel, e.rule, e.source, e.reason_note, e.escalated_from, e.created_at, "
-             "e.acknowledged_at from alert_event e left join line l on l.id = e.line_id")
+             "e.acknowledged_at, e.state, e.occurrence_count, e.last_fired_at, e.machine_id, "
+             "e.trip_value::float8 as trip_value, e.threshold_value::float8 as threshold_value, e.chattering, "
+             "e.resolved_at, e.escalated_to_manager_at from alert_event e left join line l on l.id = e.line_id")
 
 
 def _map_event(r) -> AlertEvent:
     return AlertEvent(id=r.id, line_id=r.line_id, line_name=r.line_name, recipient_id=r.recipient_id, kind=r.kind,
                       event_key=r.event_key, title=r.title, detail=r.detail, deep_link=r.deep_link,
                       channel=r.channel, rule=r.rule, source=r.source, reason_note=r.reason_note,
-                      escalated_from=r.escalated_from, created_at=r.created_at, acknowledged_at=r.acknowledged_at)
+                      escalated_from=r.escalated_from, created_at=r.created_at, acknowledged_at=r.acknowledged_at,
+                      state=r.state, occurrence_count=r.occurrence_count, last_fired_at=r.last_fired_at,
+                      machine_id=r.machine_id, trip_value=r.trip_value, threshold_value=r.threshold_value,
+                      chattering=bool(r.chattering), resolved_at=r.resolved_at,
+                      escalated_to_manager_at=r.escalated_to_manager_at)
 
 
 def list_my_events(s: TenantSession, *, open_only: bool = False, limit: int = 50,
@@ -647,8 +663,20 @@ def get_my_event(s: TenantSession, event_id: UUID) -> AlertEvent:
 def acknowledge_event(s: TenantSession, event_id: UUID) -> AlertEvent:
     """Mark my alert as seen. Idempotent. An acknowledged alert is never escalated."""
     get_my_event(s, event_id)
-    execute(s, "update alert_event set acknowledged_at = coalesce(acknowledged_at, now()) "
+    if get_my_event(s, event_id).state == "resolved":
+        raise _bad("state", "a resolved alert cannot be acknowledged")
+    execute(s, "update alert_event set acknowledged_at = coalesce(acknowledged_at, now()), "
+               "state = case when state = 'open' then 'acknowledged' else state end "
                "where id = :i and recipient_id = :u", i=event_id, u=s.user_id)
+    return get_my_event(s, event_id)
+
+
+def resolve_event(s: TenantSession, event_id: UUID) -> AlertEvent:
+    """Mark my alert resolved (the cause is dealt with). Idempotent; also counts as acknowledged."""
+    get_my_event(s, event_id)
+    execute(s, "update alert_event set acknowledged_at = coalesce(acknowledged_at, now()), "
+               "resolved_at = coalesce(resolved_at, now()), state = 'resolved' where id = :i and recipient_id = :u",
+            i=event_id, u=s.user_id)
     return get_my_event(s, event_id)
 
 
@@ -670,6 +698,7 @@ class FactRow:
     title: str
     detail: str
     deep_link: str
+    machine_id: UUID | None = None
 
 
 @dataclass(frozen=True)
@@ -719,6 +748,9 @@ class SendIn:
     source: str
     reason_note: str = ""
     escalated_from: str | None = None
+    machine_id: UUID | None = None
+    trip_value: float | None = None
+    threshold_value: float | None = None
 
 
 def alert_tenants(s: ServiceSession, limit: int = 10_000) -> list[UUID]:
@@ -744,7 +776,7 @@ def evaluation_inputs(s: ServiceSession, tenant_id: UUID, now: datetime) -> Eval
     state_since = now - timedelta(days=STATE_LOOKBACK_DAYS)
     p = {"t": t, "lines": lines, "since": since, "ssince": state_since, "now": now}
     facts: list[FactRow] = []
-    for r in rows(s, "select d.id, coalesce(d.line_id, m.line_id) as line_id, d.started_at, l.name as line_name, "
+    for r in rows(s, "select d.id, d.machine_id, coalesce(d.line_id, m.line_id) as line_id, d.started_at, l.name as line_name, "
                      "m.name as machine_name, d.reason_text, i.id as incident_id, "
                      "extract(epoch from (d.ended_at - d.started_at)) / 60.0 as minutes "
                      "from downtime_event d left join machine m on m.id = d.machine_id "
@@ -757,7 +789,7 @@ def evaluation_inputs(s: ServiceSession, tenant_id: UUID, now: datetime) -> Eval
         facts.append(FactRow("line_down", r.line_id, f"downtime:{r.id}", mins, None, r.started_at,
                              f"{r.line_name} was down {round(mins)} min",
                              f"{what}{r.reason_text or 'unplanned stop'}",
-                             f"/incidents/{r.incident_id}" if r.incident_id else f"/lines/{r.line_id}"))
+                             f"/incidents/{r.incident_id}" if r.incident_id else f"/lines/{r.line_id}", r.machine_id))
     for r in rows(s, "select distinct on (r.line_id) r.id, r.line_id, r.shift_name, r.end_at, l.name as line_name, "
                      "(r.sections->'numbers'->>'oee')::float8 as oee from shift_report r join line l on l.id = r.line_id "
                      "where r.tenant_id = :t and r.line_id = any(cast(:lines as uuid[])) and r.end_at >= :since "
@@ -776,7 +808,7 @@ def evaluation_inputs(s: ServiceSession, tenant_id: UUID, now: datetime) -> Eval
         facts.append(FactRow("unapproved_plc_change", r.line_id, f"plc_change:{r.id}", float(r.hours), None, r.created_at,
                              f"PLC change on {r.machine_name} not approved",
                              f"Open {round(float(r.hours))} h with no incident or review linked",
-                             f"/machines/{r.machine_id}"))
+                             f"/machines/{r.machine_id}", r.machine_id))
     for r in rows(s, "select c.id, c.line_id, c.title, c.created_at, l.name as line_name, "
                      "extract(epoch from (cast(:now as timestamptz) - c.updated_at)) / 3600.0 as hours "
                      "from change_request c join line l on l.id = c.line_id "
@@ -815,13 +847,16 @@ def record_sends(s: ServiceSession, tenant_id: UUID, sends: Sequence[SendIn], no
     for x in sends:
         r = one_or_none(
             s, "insert into alert_event (id, tenant_id, line_id, recipient_id, kind, event_key, title, detail, deep_link, "
-               "channel, rule, source, reason_note, escalated_from, push_status, created_at) "
-               "values (:id, :t, :l, :u, :k, :key, :ti, :de, :dl, :ch, :ru, :so, :rn, :ef, :ps, :now) "
+               "channel, rule, source, reason_note, escalated_from, push_status, created_at, last_fired_at, "
+               "machine_id, trip_value, threshold_value) "
+               "values (:id, :t, :l, :u, :k, :key, :ti, :de, :dl, :ch, :ru, :so, :rn, :ef, :ps, :now, :now, "
+               ":mid, :tv, :th) "
                "on conflict (tenant_id, recipient_id, event_key) do nothing returning id",
             id=uuid7(), t=UUID(str(tenant_id)), l=x.line_id, u=x.recipient_id, k=x.kind, key=x.event_key[:300],
             ti=x.title[:MAX_TITLE], de=x.detail[:MAX_BODY], dl=x.deep_link[:500], ch=x.channel, ru=x.rule,
             so=x.source[:600], rn=x.reason_note[:200], ef=x.escalated_from,
-            ps="pending" if x.channel == "push" else "none", now=now)
+            ps="pending" if x.channel == "push" else "none", now=now, mid=x.machine_id, tv=x.trip_value,
+            th=x.threshold_value)
         if r is not None:
             e = one_or_none(s, f"{_E_SELECT} where e.id = :i", i=r.id)
             out.append(_map_event(e))
@@ -843,3 +878,388 @@ def mark_push(s: ServiceSession, event_id: UUID, status: str) -> None:
 def drop_push_endpoint(s: ServiceSession, endpoint: str) -> None:
     """A push service said the subscription is gone (404/410): forget it."""
     execute(s, "delete from push_subscription where endpoint = :e", e=endpoint)
+
+
+# ---- alerts people trust (brief 240, db/migrations/0240) ---------------------------------------------------------
+# Fire log, grouping counts, mutes with an audit, per-line settings, the health slice and the one-time escalation to
+# the owner's manager. The decisions (what counts as chattering, when to escalate, what a mute needs) are
+# ``rules.alert_quality``; store never imports rules, so callers pass the verdicts in.
+
+import json as _json  # noqa: E402
+
+MAX_HEALTH_ROWS = 20_000
+MAX_HEALTH_FIRES = 50_000
+MAX_MUTES = 500
+MAX_AUDIT = 200
+MUTE_KINDS = RULE_KINDS
+MAX_REASON = 200
+
+
+@dataclass(frozen=True)
+class FireIn:
+    line_id: UUID
+    kind: str
+    fact_key: str
+    fired_at: datetime
+    machine_id: UUID | None = None
+    muted: bool = False
+    bump_recipients: tuple[UUID, ...] = ()     # people whose open alert already covers this fire: add to its count
+
+
+@dataclass(frozen=True)
+class FireRow:
+    line_id: UUID
+    kind: str
+    machine_id: UUID | None
+    fired_at: datetime
+    fact_key: str
+    muted: bool
+
+
+@dataclass(frozen=True)
+class MuteRow:
+    id: UUID
+    line_id: UUID
+    line_name: str | None
+    kind: str | None
+    muted_by: UUID
+    reason: str
+    muted_at: datetime
+    muted_until: datetime
+
+
+@dataclass(frozen=True)
+class MuteAuditRow:
+    id: UUID
+    line_id: UUID
+    kind: str | None
+    action: str
+    actor: UUID
+    reason: str
+    muted_until: datetime | None
+    at: datetime
+
+
+@dataclass(frozen=True)
+class LineSettingRow:
+    line_id: UUID
+    dedupe_window_minutes: int
+    chatter_limit_per_hour: int
+    manager_escalate_minutes: int
+    utc_offset_minutes: int
+    thresholds: dict
+    quiet_windows: list
+    saved: bool
+
+
+@dataclass(frozen=True)
+class HealthRow:
+    id: UUID
+    recipient_id: UUID
+    recipient_name: str | None
+    kind: str
+    line_id: UUID
+    line_name: str | None
+    count: int
+    state: str
+    created_at: datetime
+    last_fired_at: datetime
+
+
+def _line_exists(s: TenantSession, line_id: UUID) -> None:
+    if one_or_none(s, "select 1 from line where id = :l", l=line_id) is None:
+        from .errors import StoreNotFound
+        raise StoreNotFound("line not found", details={"id": str(line_id)})
+
+
+# -- mutes ---------------------------------------------------------------------------------------------
+
+_MUTE_SELECT = ("select m.id, m.line_id, l.name as line_name, m.kind, m.muted_by, m.reason, m.muted_at, m.muted_until "
+                "from alert_mute m left join line l on l.id = m.line_id")
+
+
+def _map_mute(r) -> MuteRow:
+    return MuteRow(id=r.id, line_id=r.line_id, line_name=r.line_name, kind=r.kind, muted_by=r.muted_by,
+                   reason=r.reason, muted_at=r.muted_at, muted_until=r.muted_until)
+
+
+def list_mutes(s: TenantSession | ServiceSession, now: datetime, line_id: UUID | None = None,
+               tenant_id: UUID | None = None) -> list[MuteRow]:
+    """Mutes that have not ended and whose time has not passed (a lapsed mute is simply no longer listed)."""
+    where, p = ["m.ended_at is null", "m.muted_until > :now"], {"now": now, "n": MAX_MUTES}
+    if line_id is not None:
+        where.append("m.line_id = :l")
+        p["l"] = line_id
+    if tenant_id is not None:
+        where.append("m.tenant_id = :t")
+        p["t"] = UUID(str(tenant_id))
+    return [_map_mute(r) for r in rows(s, f"{_MUTE_SELECT} where {' and '.join(where)} order by m.muted_until, m.id limit :n", **p)]
+
+
+def set_mute(s: TenantSession, line_id: UUID, kind: str | None, reason: str, until: datetime, now: datetime) -> MuteRow:
+    """Mute one rule (or every rule when ``kind`` is None) on a line until ``until``. Needs a reason; audited.
+
+    A second mute of the same rule replaces the first (the audit keeps both)."""
+    if kind is not None and kind not in MUTE_KINDS:
+        raise _bad("kind", f"unknown alert kind {kind!r}")
+    why = (reason or "").strip()
+    if not 3 <= len(why) <= MAX_REASON:
+        raise _bad("reason", f"a mute needs a reason of 3 to {MAX_REASON} characters")
+    if until.tzinfo is None or until <= now:
+        raise _bad("until", "a mute must end in the future (with a timezone)")
+    if until - now > timedelta(days=30):
+        raise _bad("until", "a mute lasts at most 30 days")
+    _line_exists(s, line_id)
+    execute(s, "update alert_mute set ended_at = :now where tenant_id = :t and line_id = :l and ended_at is null "
+               "and coalesce(kind, '*') = coalesce(:k, '*')", now=now, t=s.tenant_id, l=line_id, k=kind)
+    mid = uuid7()
+    execute(s, "insert into alert_mute (id, tenant_id, line_id, kind, muted_by, reason, muted_at, muted_until) "
+               "values (:id, :t, :l, :k, :u, :r, :now, :until)",
+            id=mid, t=s.tenant_id, l=line_id, k=kind, u=s.user_id, r=why, now=now, until=until)
+    _audit(s, line_id, kind, "mute", why, until, now)
+    return _map_mute(one_or_none(s, f"{_MUTE_SELECT} where m.id = :i", i=mid))
+
+
+def end_mute(s: TenantSession, mute_id: UUID, now: datetime) -> MuteRow:
+    from .errors import StoreNotFound
+    r = one_or_none(s, f"{_MUTE_SELECT} where m.id = :i and m.ended_at is null", i=mute_id)
+    if r is None:
+        raise StoreNotFound("mute not found", details={"id": str(mute_id)})
+    execute(s, "update alert_mute set ended_at = :now where id = :i", now=now, i=mute_id)
+    _audit(s, r.line_id, r.kind, "unmute", r.reason, r.muted_until, now)
+    return _map_mute(r)
+
+
+def _audit(s: TenantSession, line_id: UUID, kind: str | None, action: str, reason: str, until: datetime | None,
+           now: datetime) -> None:
+    execute(s, "insert into alert_mute_audit (id, tenant_id, line_id, kind, action, actor, reason, muted_until, at) "
+               "values (:id, :t, :l, :k, :a, :u, :r, :until, :now)",
+            id=uuid7(), t=s.tenant_id, l=line_id, k=kind, a=action, u=s.user_id, r=reason[:MAX_REASON], until=until, now=now)
+
+
+def mute_audit(s: TenantSession, line_id: UUID, limit: int = 50) -> list[MuteAuditRow]:
+    n = max(1, min(int(limit), MAX_AUDIT))
+    return [MuteAuditRow(r.id, r.line_id, r.kind, r.action, r.actor, r.reason, r.muted_until, r.at) for r in rows(
+        s, "select id, line_id, kind, action, actor, reason, muted_until, at from alert_mute_audit "
+           "where line_id = :l order by at desc, id desc limit :n", l=line_id, n=n)]
+
+
+# -- per-line settings ---------------------------------------------------------------------------------
+
+_DEFAULT_SETTING = dict(dedupe_window_minutes=30, chatter_limit_per_hour=5, manager_escalate_minutes=60,
+                        utc_offset_minutes=0, thresholds={}, quiet_windows=[])
+
+
+def _map_setting(line_id: UUID, r) -> LineSettingRow:
+    if r is None:
+        return LineSettingRow(line_id=line_id, saved=False, **_DEFAULT_SETTING)
+    return LineSettingRow(line_id=line_id, dedupe_window_minutes=r.dedupe_window_minutes,
+                          chatter_limit_per_hour=r.chatter_limit_per_hour, manager_escalate_minutes=r.manager_escalate_minutes,
+                          utc_offset_minutes=r.utc_offset_minutes, thresholds=dict(r.thresholds or {}),
+                          quiet_windows=[*(r.quiet_windows or [])], saved=True)
+
+
+_SETTING_COLS = ("line_id, dedupe_window_minutes, chatter_limit_per_hour, manager_escalate_minutes, utc_offset_minutes, "
+                 "thresholds, quiet_windows")
+
+
+def get_line_setting(s: TenantSession, line_id: UUID) -> LineSettingRow:
+    return _map_setting(line_id, one_or_none(s, f"select {_SETTING_COLS} from alert_line_setting where line_id = :l", l=line_id))
+
+
+def save_line_setting(s: TenantSession, line_id: UUID, *, dedupe_window_minutes: int, chatter_limit_per_hour: int,
+                      manager_escalate_minutes: int, utc_offset_minutes: int, thresholds: dict,
+                      quiet_windows: list[dict]) -> LineSettingRow:
+    """Upsert a line's settings. ``rules.alert_quality.LineSettings`` validates first; these checks mirror 0240."""
+    if not 1 <= dedupe_window_minutes <= 1440:
+        raise _bad("dedupe_window_minutes", "must be between 1 and 1440")
+    if not 1 <= chatter_limit_per_hour <= 600:
+        raise _bad("chatter_limit_per_hour", "must be between 1 and 600")
+    if not 1 <= manager_escalate_minutes <= 10080:
+        raise _bad("manager_escalate_minutes", "must be between 1 and 10080")
+    if not -840 <= utc_offset_minutes <= 840:
+        raise _bad("utc_offset_minutes", "must be between -840 and 840")
+    if any(k not in RULE_KINDS for k in thresholds):
+        raise _bad("thresholds", "unknown alert kind")
+    if len(quiet_windows) > 6:
+        raise _bad("quiet_windows", "at most 6 quiet windows per line")
+    _line_exists(s, line_id)
+    execute(s, "insert into alert_line_setting (tenant_id, line_id, dedupe_window_minutes, chatter_limit_per_hour, "
+               "manager_escalate_minutes, utc_offset_minutes, thresholds, quiet_windows, updated_by) "
+               "values (:t, :l, :d, :c, :m, :o, cast(:th as jsonb), cast(:q as jsonb), :u) "
+               "on conflict (tenant_id, line_id) do update set dedupe_window_minutes = excluded.dedupe_window_minutes, "
+               "chatter_limit_per_hour = excluded.chatter_limit_per_hour, "
+               "manager_escalate_minutes = excluded.manager_escalate_minutes, utc_offset_minutes = excluded.utc_offset_minutes, "
+               "thresholds = excluded.thresholds, quiet_windows = excluded.quiet_windows, updated_by = excluded.updated_by, "
+               "updated_at = now()",
+            t=s.tenant_id, l=line_id, d=dedupe_window_minutes, c=chatter_limit_per_hour, m=manager_escalate_minutes,
+            o=utc_offset_minutes, th=_json.dumps(thresholds), q=_json.dumps(quiet_windows), u=s.user_id)
+    return get_line_setting(s, line_id)
+
+
+def line_settings_for_tenant(s: ServiceSession, tenant_id: UUID | str) -> dict[UUID, LineSettingRow]:
+    return {r.line_id: _map_setting(r.line_id, r) for r in rows(
+        s, f"select {_SETTING_COLS} from alert_line_setting where tenant_id = :t", t=UUID(str(tenant_id)))}
+
+
+# -- the fire log, grouping and chattering (worker side) -----------------------------------------------
+
+def record_fires(s: ServiceSession, tenant_id: UUID | str, fires: Sequence[FireIn], now: datetime) -> int:
+    """Log raw rule hits (one row per fact: a re-run changes nothing) and add each new one to the open alert that
+    already covers it. Returns how many fires were new. Every bump is idempotent because it only follows a new row."""
+    if len(fires) > MAX_ALERTS_PER_SCAN:
+        raise _bad("fires", f"at most {MAX_ALERTS_PER_SCAN} fires per run")
+    t = UUID(str(tenant_id))
+    new = 0
+    for f in fires:
+        if f.kind not in RULE_KINDS:
+            raise _bad("kind", f"unknown alert kind {f.kind!r}")
+        r = one_or_none(
+            s, "insert into alert_fire (id, tenant_id, line_id, machine_id, kind, fact_key, fired_at, muted) "
+               "values (:id, :t, :l, :m, :k, :key, :at, :mu) on conflict (tenant_id, fact_key) do nothing returning id",
+            id=uuid7(), t=t, l=f.line_id, m=f.machine_id, k=f.kind, key=f.fact_key[:300], at=f.fired_at, mu=f.muted)
+        if r is not None:
+            new += 1
+        for who in f.bump_recipients:
+            # once per fire and person: the fire remembers who it was already counted for, so a re-run (or the same
+            # fact coming round again after the window) never adds to the count twice
+            if one_or_none(s, "update alert_fire set absorbed = array_append(absorbed, :u) where tenant_id = :t "
+                              "and fact_key = :key and not (:u = any(absorbed)) returning id",
+                           u=who, t=t, key=f.fact_key[:300]) is None:
+                continue
+            execute(s, "update alert_event set occurrence_count = occurrence_count + 1, "
+                       "last_fired_at = greatest(coalesce(last_fired_at, :at), :at), "
+                       "state = case when state = 'resolved' then 'open' else state end, "
+                       "resolved_at = case when state = 'resolved' then null else resolved_at end "
+                       "where id = (select id from alert_event where tenant_id = :t and recipient_id = :u and kind = :k "
+                       "and line_id = :l and escalated_from is null order by created_at desc, id desc limit 1)",
+                    t=t, u=who, k=f.kind, l=f.line_id, at=f.fired_at)
+    return new
+
+
+def absorbed_fires(s: ServiceSession, tenant_id: UUID | str, keys: Sequence[str]) -> dict[str, set[str]]:
+    """For these facts: the people whose alert already counted them (so the planner does not send them again)."""
+    if not keys:
+        return {}
+    got = rows(s, "select fact_key, absorbed from alert_fire where tenant_id = :t and fact_key = any(:k) "
+                  "and cardinality(absorbed) > 0", t=UUID(str(tenant_id)), k=[*keys][:MAX_ALERTS_PER_SCAN * 4])
+    return {r.fact_key: {str(u) for u in r.absorbed} for r in got}
+
+
+def fire_times(s: ServiceSession | TenantSession, tenant_id: UUID | str, line_id: UUID, kind: str,
+               since: datetime) -> list[datetime]:
+    return [r.fired_at for r in rows(
+        s, "select fired_at from alert_fire where tenant_id = :t and line_id = :l and kind = :k and fired_at >= :since "
+           "and not muted order by fired_at limit :n",
+        t=UUID(str(tenant_id)), l=line_id, k=kind, since=since, n=MAX_HEALTH_FIRES)]
+
+
+def set_chattering(s: ServiceSession, tenant_id: UUID | str, line_id: UUID, kind: str, chattering: bool) -> int:
+    """Flag (or clear) the live alerts of one rule on one line."""
+    return execute(s, "update alert_event set chattering = :c where tenant_id = :t and line_id = :l and kind = :k "
+                      "and state <> 'resolved' and chattering is distinct from :c",
+                   c=chattering, t=UUID(str(tenant_id)), l=line_id, k=kind)
+
+
+# -- escalation to the manager ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class OpenEvent:
+    id: UUID
+    tenant_id: UUID
+    line_id: UUID
+    recipient_id: UUID
+    kind: str
+    event_key: str
+    title: str
+    deep_link: str
+    state: str
+    created_at: datetime
+    escalated_to_manager_at: datetime | None
+
+
+def open_events_for_escalation(s: ServiceSession, tenant_id: UUID | str, before: datetime, limit: int = 2000) -> list[OpenEvent]:
+    """Original (not itself an escalation) open alerts older than ``before`` that never went to a manager."""
+    return [OpenEvent(r.id, r.tenant_id, r.line_id, r.recipient_id, r.kind, r.event_key, r.title, r.deep_link, r.state,
+                      r.created_at, r.escalated_to_manager_at) for r in rows(
+        s, "select id, tenant_id, line_id, recipient_id, kind, event_key, title, deep_link, state, created_at, "
+           "escalated_to_manager_at from alert_event where tenant_id = :t and state = 'open' and escalated_from is null "
+           "and escalated_to_manager_at is null and created_at <= :before order by created_at, id limit :n",
+        t=UUID(str(tenant_id)), before=before, n=max(1, min(int(limit), 5000)))]
+
+
+def manager_of(s: ServiceSession, tenant_id: UUID | str, user_id: UUID) -> UUID | None:
+    """The first person above this one in the org chart (brief 223): vacant seats are skipped, loops are cut."""
+    r = one_or_none(
+        s, "with recursive up as ("
+           " select p.id, p.reports_to_position_id, 0 as depth from org_position p where p.tenant_id = :t and p.person_id = :u"
+           " union all"
+           " select q.id, q.reports_to_position_id, up.depth + 1 from org_position q"
+           " join up on q.id = up.reports_to_position_id where q.tenant_id = :t and up.depth < 20)"
+           " select q.person_id from up join org_position q on q.id = up.reports_to_position_id"
+           " where q.person_id is not null and q.person_id <> :u order by up.depth limit 1",
+        t=UUID(str(tenant_id)), u=user_id)
+    return None if r is None else UUID(str(r.person_id))
+
+
+def escalate_to_manager(s: ServiceSession, ev: OpenEvent, manager_id: UUID, now: datetime) -> AlertEvent | None:
+    """Claim the one-time escalation, then tell the manager. None when someone got there first, or the owner
+    acknowledged in the meantime. The claim is one UPDATE, so two workers can never both escalate the same alert."""
+    claimed = one_or_none(
+        s, "update alert_event set escalated_to_manager_at = :now, escalated_to_user = :m where id = :i "
+           "and state = 'open' and escalated_to_manager_at is null returning id", now=now, m=manager_id, i=ev.id)
+    if claimed is None:
+        return None
+    mins = max(0, int((now - ev.created_at).total_seconds() // 60))
+    out = record_sends(s, ev.tenant_id, [SendIn(
+        recipient_id=manager_id, line_id=ev.line_id, kind=ev.kind, event_key=f"{ev.event_key}#mgr",
+        title="No response: " + (ev.title or ev.kind.replace("_", " ")),
+        detail=f"The line owner has not acknowledged this in {mins} minutes.", deep_link=ev.deep_link, channel="push",
+        rule="ALERT-ESCALATE-2", source="Alert quality rules (packages/rules/src/rules/alert_quality.py)",
+        escalated_from=ev.event_key)], now)
+    return out[0] if out else None
+
+
+# -- health -----------------------------------------------------------------------------------------------
+
+def health_rows(s: TenantSession, since: datetime, *, line_id: UUID | None = None,
+                plant_id: UUID | None = None) -> list[HealthRow]:
+    """Alerts of the tenant touched since ``since`` (plus every still-open one, for the standing list)."""
+    where, p = ["(e.last_fired_at >= :since or e.created_at >= :since or e.state = 'open')", "e.escalated_from is null"], \
+        {"since": since, "n": MAX_HEALTH_ROWS + 1}
+    if line_id is not None:
+        where.append("e.line_id = :l")
+        p["l"] = line_id
+    if plant_id is not None:
+        where.append("l.plant_id = :pl")
+        p["pl"] = plant_id
+    got = rows(s, "select e.id, e.recipient_id, (select ls.display_name from line_steward ls where ls.user_id = e.recipient_id "
+                  "order by ls.created_at limit 1) as recipient_name, e.kind, e.line_id, l.name as line_name, "
+                  "e.occurrence_count, e.state, e.created_at, coalesce(e.last_fired_at, e.created_at) as last_fired_at "
+                  f"from alert_event e left join line l on l.id = e.line_id where {' and '.join(where)} "
+                  "order by e.created_at desc, e.id desc limit :n", **p)
+    if len(got) > MAX_HEALTH_ROWS:
+        raise _too_many("alerts", MAX_HEALTH_ROWS)
+    return [HealthRow(r.id, r.recipient_id, r.recipient_name, r.kind, r.line_id, r.line_name, r.occurrence_count, r.state,
+                      r.created_at, r.last_fired_at) for r in got]
+
+
+def health_fires(s: TenantSession, since: datetime, *, line_id: UUID | None = None,
+                 plant_id: UUID | None = None) -> list[FireRow]:
+    where, p = ["f.fired_at >= :since", "not f.muted"], {"since": since, "n": MAX_HEALTH_FIRES}
+    if line_id is not None:
+        where.append("f.line_id = :l")
+        p["l"] = line_id
+    if plant_id is not None:
+        where.append("l.plant_id = :pl")
+        p["pl"] = plant_id
+    return [FireRow(r.line_id, r.kind, r.machine_id, r.fired_at, r.fact_key, r.muted) for r in rows(
+        s, "select f.line_id, f.kind, f.machine_id, f.fired_at, f.fact_key, f.muted from alert_fire f "
+           f"join line l on l.id = f.line_id where {' and '.join(where)} order by f.fired_at desc limit :n", **p)]
+
+
+def line_names(s: TenantSession, ids: Iterable[UUID]) -> dict[UUID, str]:
+    want = [*dict.fromkeys(ids)]
+    if not want:
+        return {}
+    return {r.id: r.name for r in rows(s, "select id, name from line where id = any(:ids)", ids=want)}

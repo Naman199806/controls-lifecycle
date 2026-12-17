@@ -71,6 +71,7 @@ export function AlertsView({ mock }: { mock?: string | null }) {
         title={<span className="inline-flex items-center gap-2">{t("alerts.title")} {unread ? <Badge tone="accent">{t("alerts.unread_badge", { n: unread })}</Badge> : null}</span>}
         description="Changes in your installed base: lifecycle status from confirmed records, spares that ran out, risk scores that crossed the alert threshold, and OEM service bulletins that match your machines."
         actions={<>
+          <ButtonLink href="/alerts/health" variant="ghost">Alert health</ButtonLink>
           <Button onClick={scan} disabled={scanState === "queued" || scanState === "running"}>{t("alerts.check_now")}</Button>
           <Button variant="primary" onClick={() => read("all")} disabled={busy || !unread}>{t("alerts.mark_all_read")}</Button>
         </>}

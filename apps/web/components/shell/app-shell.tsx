@@ -9,7 +9,9 @@ import { useUnreadAlerts } from "@/features/alerts/unread-badge";
 import { focusPhoneBar, useFocus } from "@/features/focus";
 import { API_CONFIGURED } from "@/lib/api";
 import { PersonaProvider, usePersona } from "@/features/personas/persona-provider";
-import { CommandPalette, ShortcutsHost } from "@/features/search";
+import dynamic from "next/dynamic";
+import { ShortcutsHost } from "@/features/search/shortcuts";
+import type { PaletteContext } from "@/features/search/command-palette";
 import { InboxBell } from "@/features/notifications/inbox-bell";
 import { SidebarTourButton } from "@/features/tour";
 import { VoiceFab } from "@/features/voice/voice-fab";
@@ -19,7 +21,7 @@ import { activeKey, allowed, navKey, pinItems } from "@/features/sidebar-prefs/l
 import { PAGES } from "@/features/sidebar-prefs/pages";
 import { buildSections } from "@/features/sidebar-prefs/sections";
 import { SidebarPrefsProvider, useSidebar } from "@/features/sidebar-prefs/provider";
-import { CustomizePanel, hiddenNote, overflowNote } from "./customize-panel";
+import { hiddenNote, overflowNote } from "./customize-notes";
 import { focusKeep, isActive, phoneBar, pendingLabel, type BadgeCounts, type Me } from "./nav-items";
 import { MergedPageTabs } from "./page-tabs";
 import { NewTicketButton, NewTicketShortcut } from "./new-ticket-button";
@@ -42,6 +44,20 @@ import { Wordmark } from "./wordmark";
  * maintenance; switch it in the sidebar's Workspace menu); search still reaches every page. A page can opt out of the chrome (sign-in) by rendering an element with
  * `data-bare-page`; globals.css hides `[data-shell-chrome]` then.
  */
+// Brief 245: loaded on first use, not in the first-load JS. Nothing is on screen until they open, and the wrappers below
+// render null until then, so the server never renders them: no `ssr: false` (it makes Next's instant validation bail on every route).
+const CommandPalette = dynamic(() => import("@/features/search/command-palette").then((m) => m.CommandPalette));
+const CustomizePanel = dynamic(() => import("./customize-panel").then((m) => m.CustomizePanel));
+function LazyCustomizePanel() {
+  const { panelOpen } = useSidebar();
+  const [seen, setSeen] = useState(false);
+  if (panelOpen && !seen) setSeen(true);   // once opened, keep it mounted so it can animate closed
+  return seen || panelOpen ? <CustomizePanel /> : null;
+}
+function LazyPalette(props: { open: boolean; onClose: () => void; seed: string; context: PaletteContext }) {
+  return props.open ? <CommandPalette {...props} /> : null;
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <ShellStateProvider>
@@ -113,7 +129,7 @@ function ShellExtras() {
       <VoiceFab lineId={lineId} onHub={onHub} pathname={pathname} />
       <ShortcutsHost lineId={lineId} />
       <NewTicketShortcut />
-      <CommandPalette open={searchOpen} onClose={closeSearch} seed={searchSeed}
+      <LazyPalette open={searchOpen} onClose={closeSearch} seed={searchSeed}
         context={{ lineId, machineId: ref?.kind === "machine" ? ref.id : null, machineLineId: trail?.line?.id ?? null }} />
     </>
   );

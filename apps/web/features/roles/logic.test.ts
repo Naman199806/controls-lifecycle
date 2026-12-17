@@ -35,9 +35,9 @@ test("the old stored role preference migrates to a persona; junk is ignored", ()
 const pins = (role: import("./logic").Role) => defaultKeys(role).map((k) => pageByKey(k)!.item.label);
 
 test("brief 231: each role starts with its department's pins, none of them already in a section", () => {
-  assert.deepEqual(pins("manager"), ["Home", "Weekly review", "Incidents", "Company", "ROI"]);
-  assert.deepEqual(pins("maintenance"), ["Home", "Incidents", "Floor view", "Capture a fix", "Find a part"]);
-  assert.deepEqual(pins("line-owner"), ["Home", "Weekly review", "Incidents", "Floor view"]);
+  assert.deepEqual(pins("manager"), ["Home"]);
+  assert.deepEqual(pins("maintenance"), ["Home"]);
+  assert.deepEqual(pins("line-owner"), ["Home"]);
 });
 
 test("a page outside the role is flagged (it still opens); Home and unlisted pages never are", () => {

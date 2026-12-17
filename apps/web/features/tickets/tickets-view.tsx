@@ -13,6 +13,7 @@ import { PageSkeleton } from "@/components/ui/skeleton";
 import { useAccessView } from "@/features/access";
 import { usePersona } from "@/features/personas/persona-provider";
 import { getView, type Extra } from "@/features/ticket-views/api";
+// Imported directly: a bar that loads after the first pick shifts the table and swallows the next checkbox click.
 import { BulkBar, UndoBar, type FocusWanted } from "@/features/ticket-views/bulk-bar";
 import {
   applyView, COLUMNS, keyAction, linkedPlace, matchesPreset, moveCursor, NO_PRESET, presetActive, sameView, SLA_LABEL, slaState,

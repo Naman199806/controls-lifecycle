@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSearch } from "./open-search";
 
 /** Brief 191: help where you are stuck. Mock project (the name ends in `demo.spec.ts`). */
 
@@ -33,9 +34,7 @@ test.describe("Help panel", () => {
 
   test("Ctrl K finds help under Help and opens the panel on that page", async ({ page }) => {
     await page.goto("/");
-    await page.keyboard.press("Control+k");
-    const box = page.getByRole("combobox", { name: /Search machines/ });
-    await expect(box).toBeFocused();
+    const box = await openSearch(page);
     await box.fill("help spares");
     const result = page.getByRole("listbox", { name: "Search results" }).getByRole("option").filter({ hasText: "Help: Spares" }).first();
     await expect(result).toBeVisible();

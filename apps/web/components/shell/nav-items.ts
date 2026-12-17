@@ -174,6 +174,9 @@ export const NAV_SECTIONS: NavSection[] = [
     { key: "projects", href: "/projects", label: "Projects", icon: "work", seg: "projects" },
     { key: "team", href: "/team", label: "My team", icon: "work", also: ["/people", "/welcome"] },
     { key: "department", href: "/departments", label: "My department", icon: "plants", dynamic: "department" },
+    { key: "departments", href: "/departments", label: "Departments", icon: "plants" },
+    // Brief 246: the people list is the team page; /people/<id> is each person's own page (My contribution claims mine).
+    { key: "people", href: "/team", label: "People", icon: "work", match: [] },
     { key: "machines", href: "/machines", label: "Machines", icon: "machines" },
     // The same list, as maintenance's own entry under My area.
     { key: "my-machines", href: "/machines", label: "My machines", icon: "machines" },
@@ -182,10 +185,18 @@ export const NAV_SECTIONS: NavSection[] = [
     { key: "changeovers", href: "/lines", label: "Changeovers", icon: "migrate", lineHref: "/changeovers", seg: "changeovers", match: [] },
     { key: "walkdown", href: "/walkdown", label: "Walkdown", icon: "walkdown" },
     { key: "book", href: "/book", label: "Line book", icon: "book", also: ["/lines/book"], seg: "book" },
+    // Brief 246: department entries that open the nearest existing page until their own page is built (`match: []`: they
+    // never claim an address, so the page keeps lighting its own entry).
+    { key: "fault-history", href: "/book", label: "Fault history", icon: "book", match: [] },
+    { key: "launches", href: "/projects", label: "Launches", icon: "work", match: [] },
+    { key: "ideas", href: "/projects", label: "Ideas", icon: "improve", match: [] },
   ] },
   { key: "maintenance", label: "Fix", icon: "maintenance", items: [
     // Work orders are one ticket kind: /work-orders opens Tickets filtered to them.
-    { key: "tickets", href: "/tickets", label: "Tickets", icon: "workorders", also: ["/work-orders"], aliases: ["Work orders"] },
+    { key: "tickets", href: "/tickets", label: "Tickets", icon: "workorders", aliases: ["Work orders"] },
+    { key: "work-orders", href: "/work-orders", label: "Work orders", icon: "workorders" },
+    { key: "launch-issues", href: "/tickets", label: "Launch issues and PPAP", icon: "workorders", match: [] },
+    { key: "eng-changes", href: "/tickets", label: "Engineering changes", icon: "workorders", match: [] },
     { key: "incidents", href: "/incidents", label: "Incidents", icon: "incidents" },
     { key: "my-work", href: "/my-work", label: "My work", icon: "work" },
     { key: "pm", href: "/lines", label: "PM", icon: "maintenance", lineHref: "/pm", seg: "pm", match: [] },
@@ -201,6 +212,7 @@ export const NAV_SECTIONS: NavSection[] = [
     { key: "weekly-review", href: "/review", label: "Weekly review", icon: "review", lineHref: "/review", seg: "review", badge: "review", also: ["/workspace"], aliases: ["Review"] },
     { key: "alerts", href: "/alerts", label: "Alerts", icon: "alerts", badge: "alerts" },
     { key: "reports", href: "/reports", label: "Reports", icon: "reports" },
+    { key: "results", href: "/reports", label: "Results", icon: "reports", match: [] },
     { key: "kpi-library", href: "/settings/kpis", label: "KPI library", icon: "roi" },
   ] },
   { key: "parts", label: "Parts", icon: "spares", items: [
@@ -260,13 +272,13 @@ export type NavRole = HomeRole;
  * Your own pages (PERSONAL) are everybody's.
  */
 export const ROLE_NAV: Record<NavRole, Partial<Record<SectionKey, string[] | "all">>> = {
-  manager: { plant: ["/plant", "/company", "/projects", "/book", "/team", "/departments"], maintenance: ["/tickets"], improve: "all" },
+  manager: { plant: ["/plant", "/company", "/projects", "/book", "/team", "/departments"], maintenance: ["/tickets", "/work-orders"], improve: "all" },
   maintenance: { plant: "all", maintenance: "all", parts: "all" },
-  "line-owner": { plant: "all", maintenance: ["/tickets", "/incidents"], improve: "all" },
+  "line-owner": { plant: "all", maintenance: ["/tickets", "/work-orders", "/incidents"], improve: "all" },
   // Brief 200. Quality: the plant, quality holds and rework (tickets), incidents, improve. Controls: the plant, PLC changes and
   // what changed (weekly review, alerts), and data and connections (Data & setup).
-  quality: { plant: ["/plant", "/company", "/projects", "/machines", "/floor/rounds", "/book"], maintenance: ["/tickets", "/incidents", "/departments"], improve: "all" },
-  controls: { plant: "all", maintenance: ["/tickets", "/incidents", "/departments"], improve: ["/review", "/alerts"], data: "all" },
+  quality: { plant: ["/plant", "/company", "/projects", "/machines", "/floor/rounds", "/book"], maintenance: ["/tickets", "/work-orders", "/incidents", "/departments"], improve: "all" },
+  controls: { plant: "all", maintenance: ["/tickets", "/work-orders", "/incidents", "/departments"], improve: ["/review", "/alerts"], data: "all" },
 };
 
 const PERSONAL = new Set(["me", "my-work", "my-scorecard", "my-contribution", "goals", "my-alerts"]);

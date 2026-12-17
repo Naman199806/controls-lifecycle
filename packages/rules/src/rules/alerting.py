@@ -194,7 +194,8 @@ def in_quiet_hours(rule: RuleSpec, at: datetime) -> bool:
 class _State:
     """What was sent before plus what this run adds, so one run never double-sends either."""
 
-    def __init__(self, existing: Sequence[Existing]) -> None:
+    def __init__(self, existing: Sequence[Existing], window_minutes: int = DEDUPE_WINDOW_MINUTES) -> None:
+        self.window_minutes = window_minutes
         self.events = list(existing)
         self.sends: list[Send] = []
         self.suppressed: list[Suppressed] = []
@@ -204,7 +205,7 @@ class _State:
         mine = [e for e in self.events if e.recipient == who]
         if any(e.event_key == key for e in mine):
             return "duplicate"
-        window = timedelta(minutes=DEDUPE_WINDOW_MINUTES)
+        window = timedelta(minutes=self.window_minutes)
         if any(e.kind == kind and e.line_id == line_id and not e.is_escalation and timedelta(0) <= now - e.created_at < window
                for e in mine) and not key.endswith("#esc"):
             return "duplicate_window"
@@ -232,9 +233,10 @@ def _present(people: Sequence[Person], role: str, today: date, *, not_user: Opti
 
 
 def plan(facts: Sequence[Fact], people: Sequence[Person], existing: Sequence[Existing], now: datetime,
-         today: date) -> Plan:
-    """What to send now. ``today`` is the date used for away ranges (the line's local day)."""
-    st = _State(existing)
+         today: date, *, window_minutes: int = DEDUPE_WINDOW_MINUTES) -> Plan:
+    """What to send now. ``today`` is the date used for away ranges (the line's local day). ``window_minutes`` is the
+    line's dedupe window (brief 240); the default is the plant-wide 30 minutes."""
+    st = _State(existing, window_minutes)
     owner = next((p for p in people if p.steward.role == "owner"), None)
     ordered = sorted(facts, key=lambda f: (f.occurred_at, f.key))
     for f in ordered:

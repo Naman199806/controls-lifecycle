@@ -1,0 +1,5 @@
+Order,Short text,Equipment,Order Type,Created On,Actual Finish,Cause Code
+4000101,Filler bowl level fault,Filler 1,PM01,2026-11-02 06:10:00,2026-11-02 07:00:00,E102
+4000102,Capper chute jam,Capper 2,PM01,2026-11-03 09:05:00,2026-11-03 09:45:00,J017
+4000103,Labeler lubrication,Labeler 3,PM02,2026-11-04 07:00:00,2026-11-04 07:30:00,
+4000104,Case packer glue gun,Case Packer 4,PM01,2026-11-05 13:20:00,2026-11-05 14:10:00,G210

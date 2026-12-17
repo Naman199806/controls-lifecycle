@@ -43,9 +43,9 @@ test("brief 231: Home, then the module map's groups and names (merged pages appe
   assert.equal(SECTION_ITEMS[0].label, "Home");
   assert.deepEqual(NAV_SECTIONS.map((s) => s.label), ["Lines and plant", "Fix", "Improve", "Parts", "Data & setup", "Other"]);
   assert.deepEqual(NAV_SECTIONS.map((s) => s.items.map((i) => i.label)), [
-    ["My lines", "Plant", "Company", "Projects", "My team", "My department", "Machines", "My machines", "Floor view", "Operator rounds", "Changeovers", "Walkdown", "Line book"],
-    ["Tickets", "Incidents", "My work", "PM", "Department queue", "Capture a fix"],
-    ["My overview", "My scorecard", "My contribution", "My goals", "My alerts", "Weekly review", "Alerts", "Reports", "KPI library"],
+    ["My lines", "Plant", "Company", "Projects", "My team", "My department", "Departments", "People", "Machines", "My machines", "Floor view", "Operator rounds", "Changeovers", "Walkdown", "Line book", "Fault history", "Launches", "Ideas"],
+    ["Tickets", "Work orders", "Launch issues and PPAP", "Engineering changes", "Incidents", "My work", "PM", "Department queue", "Capture a fix"],
+    ["My overview", "My scorecard", "My contribution", "My goals", "My alerts", "Weekly review", "Alerts", "Reports", "Results", "KPI library"],
     ["Find a part", "Parts", "Installed base", "Sourcing"],
     ["Connect data", "Data health", "What changed", "Org", "Settings", "Admin"],
     ["HMI screens", "Voice notes", "Use cases", "ROI", "Fixtures and brackets", "Move from another system"],
@@ -57,7 +57,7 @@ test("brief 231: Home, then the module map's groups and names (merged pages appe
 test("each module lights up on its own pages and the `also` ones, not look-alikes", () => {
   for (const [path, label] of [
     ["/plants/plant-akron", "Plant"], ["/lines/line-a1/pm", "Plant"], ["/lines", "Plant"], ["/machines/mach-press/history", "Machines"],
-    ["/work-orders/stops", "Tickets"], ["/tickets/t-1", "Tickets"], ["/projects", "Projects"], ["/company", "Company"], ["/floor/rounds", "Operator rounds"],
+    ["/work-orders/stops", "Work orders"], ["/tickets/t-1", "Tickets"], ["/projects", "Projects"], ["/company", "Company"], ["/floor/rounds", "Operator rounds"],
     ["/devices/ENET_1", "Installed base"], ["/import/assets", "Connect data"], ["/upload", "Connect data"], ["/settings/plan", "Settings"],
     ["/settings/kpis", "KPI library"], ["/settings/org", "Org"], ["/admin/go-live", "Admin"], ["/it-review/tok-1", "Settings"], ["/me/alerts", "My alerts"],
     ["/me/scorecard", "My scorecard"], ["/departments/quality/work", "My department"], ["/walkdown?machine=m1", "Walkdown"], ["/review/", "Weekly review"], ["/", "Home"],

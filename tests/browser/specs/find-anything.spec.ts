@@ -14,8 +14,11 @@ const results = (page: Page) => page.getByRole("listbox", { name: "Search result
 const box = (page: Page) => page.getByRole("combobox", { name: /Search machines/ });
 
 async function search(page: Page, q: string) {
-  await page.keyboard.press("Control+k");
-  await expect(box(page)).toBeFocused();
+  // The shell's shortcut listener attaches on hydration (the palette itself loads lazily since brief 245): retry the key.
+  await expect(async () => {
+    if (!(await box(page).isVisible())) await page.keyboard.press("Control+k");
+    await expect(box(page)).toBeFocused({ timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
   await box(page).fill(q);
 }
 

@@ -21,23 +21,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(!AUTH_ENABLED);
 
   useEffect(() => {
-    const sb = supabaseBrowser();
-    if (!sb) return;
-    setAccessTokenProvider(async () => (await sb.auth.getSession()).data.session?.access_token ?? null);
-    sb.auth.getUser().then(({ data }) => {
-      setUser(data.user);
-      setReady(true);
+    let off: (() => void) | undefined;
+    let gone = false;
+    void supabaseBrowser().then((sb) => {
+      if (!sb || gone) return;
+      setAccessTokenProvider(async () => (await sb.auth.getSession()).data.session?.access_token ?? null);
+      sb.auth.getUser().then(({ data }) => {
+        setUser(data.user);
+        setReady(true);
+      });
+      const { data } = sb.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
+      off = () => {
+        data.subscription.unsubscribe();
+        setAccessTokenProvider(undefined);
+      };
     });
-    const { data } = sb.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
     return () => {
-      data.subscription.unsubscribe();
-      setAccessTokenProvider(undefined);
+      gone = true;
+      off?.();
     };
   }, []);
 
   const router = useRouter();
   const signOut = async () => {
-    await supabaseBrowser()?.auth.signOut();
+    await (await supabaseBrowser())?.auth.signOut();
     router.replace("/login");
     router.refresh();
   };

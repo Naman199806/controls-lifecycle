@@ -1,6 +1,7 @@
 /** Org chart calls (brief 223). Offline (no API configured) they run on the labelled sample in ./fake. */
 import { API_CONFIGURED, api } from "@/lib/api";
 import { sampleView } from "./fake";
+import { addDottedTo, movePlan, planView, POSITION_PREFIX, removeDottedFrom, type PlanView } from "./chart-logic";
 import { canMove, health, validateCsv } from "./logic";
 import type { Health, HistoryItem, ImportPreview, LinkRef, OrgView, PositionInput, PositionView } from "./types";
 
@@ -152,4 +153,33 @@ export async function applyImport(csv: string): Promise<{ created: number; updat
     return { created, updated: preview.rows.length - created };
   }
   return api.post<{ created: number; updated: number }>("/org/import/apply", { body: { csv } });
+}
+
+// ---- the chart: drag to move, undo, dotted lines (brief 247) --------------------------------------------------------
+
+/** What a move would do, from the server (it owns the loop rule); offline from the same rule in chart-logic. */
+export async function getMovePlan(id: string, to: string | null): Promise<PlanView> {
+  if (!API_CONFIGURED) { await pause(); return planView(movePlan(mock().positions, id, to)); }
+  return api.get<PlanView>(`/org/positions/${enc(id)}/move-preview${to ? `?to=${enc(to)}` : ""}`);
+}
+
+/** Put a position back under `from`. The server allows it for ten minutes after the move, and only if nothing moved it since. */
+export async function undoMove(id: string, from: string | null): Promise<void> {
+  if (!API_CONFIGURED) { await pause(); await movePosition(id, from); return; }
+  await api.post(`/org/positions/${enc(id)}/move/undo`, { body: {} });
+}
+
+export async function addDottedLine(id: string, ref: { kind: string; target_id: string }, name: string): Promise<void> {
+  if (!API_CONFIGURED) {
+    await pause();
+    if (ref.target_id === `${POSITION_PREFIX}${id}`) throw new Error("A dotted line to oneself is not a line.");
+    seat(id).dotted_lines = addDottedTo(seat(id).dotted_lines, ref, name);
+    return;
+  }
+  await api.post(`/org/positions/${enc(id)}/dotted-lines/add`, { body: { target_kind: ref.kind, target_id: ref.target_id } });
+}
+
+export async function removeDottedLine(id: string, kind: string, targetId: string): Promise<void> {
+  if (!API_CONFIGURED) { await pause(); seat(id).dotted_lines = removeDottedFrom(seat(id).dotted_lines, kind, targetId); return; }
+  await api.post(`/org/positions/${enc(id)}/dotted-lines/remove`, { body: { target_kind: kind, target_id: targetId } });
 }

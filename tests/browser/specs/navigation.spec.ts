@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openSearch } from "./open-search";
 
 /**
  * Brief 103: navigation and information architecture, on the offline mock build. Section names follow brief 104's
@@ -49,11 +50,11 @@ async function allLines(page: import("@playwright/test").Page) {
 }
 
 test.describe("navigation", () => {
-  test("sidebar (brief 231): pins, then five sections; focus order skip link, Go to…, Home, Weekly review", async ({ page }) => {
+  test("sidebar (briefs 231, 246): pins, then Me, the department's section and Setup; focus order skip link, Go to…, Home, Me", async ({ page }) => {
     await page.goto("/");
     const primary = page.getByRole("navigation", { name: "Primary" });
     await expect(primary.locator("[data-nav-ready]")).toHaveAttribute("data-nav-ready", "true");
-    await expect(primary.locator("[data-nav-section]")).toHaveCount(5);
+    await expect(primary.locator("[data-nav-section]")).toHaveCount(3);
     await expect(primary.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
 
     await page.keyboard.press("Tab");
@@ -64,7 +65,7 @@ test.describe("navigation", () => {
     await page.keyboard.press("Tab");
     await expect(primary.getByRole("link", { name: "Home" })).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(primary.getByRole("link", { name: /^Weekly review/ })).toBeFocused();
+    await expect(primary.getByRole("button", { name: /^Me/ })).toBeFocused();
   });
 
   test("home → line → switch line → every line section → machine → every machine section → search → back", async ({ page }) => {
@@ -121,9 +122,7 @@ test.describe("navigation", () => {
 
     // Search everywhere: Ctrl+K to the fault code, then back.
     const before = page.url();
-    await page.keyboard.press("Control+k");
-    const box = page.getByRole("combobox", { name: /Search machines/ });
-    await expect(box).toBeFocused();
+    const box = await openSearch(page);
     await box.fill("E-415");
     const option = page.getByRole("listbox", { name: "Search results" }).getByRole("option").filter({ hasText: MACHINE.name }).filter({ hasText: "E-415" }).first();
     await expect(option).toBeVisible();
@@ -161,6 +160,8 @@ test.describe("navigation", () => {
   });
 
   test("Connect data links to every way data gets in, with Uploads as its tab", async ({ page }) => {
+    // Brief 246: Connect data is controls' page (none elsewhere), so this runs as Controls.
+    await page.addInitScript(() => window.localStorage.setItem("cl.persona.v1", JSON.stringify({ persona: "controls", home_line_id: "line-a1" })));
     await page.goto("/add-data");
     await expect(page.getByRole("heading", { level: 1, name: "Connect data" })).toBeVisible();
     for (const title of ["Upload files", "Import assets", "Import work orders", "MES and downtime", "Process data", "HMI alarms", "Capture nameplate", "Walkdown", "Integrations"]) {
@@ -187,9 +188,9 @@ test.describe("navigation", () => {
     // the same sections; one shuts and opens again on a tap
     await expect(drawer.getByRole("link", { name: "Tickets" })).toBeVisible();
     await drawer.getByRole("button", { name: "Setup" }).click();
-    await expect(drawer.getByRole("link", { name: "Connect data" })).toBeHidden();
+    await expect(drawer.getByRole("link", { name: "Settings", exact: true })).toBeHidden();
     await drawer.getByRole("button", { name: "Setup" }).click();
-    await expect(drawer.getByRole("link", { name: "Connect data" })).toBeVisible();
+    await expect(drawer.getByRole("link", { name: "Settings", exact: true })).toBeVisible();
     await page.keyboard.press("Escape");
     await bar.getByRole("button", { name: "Search" }).click();
     await expect(page.getByRole("combobox", { name: /Search machines/ })).toBeFocused();

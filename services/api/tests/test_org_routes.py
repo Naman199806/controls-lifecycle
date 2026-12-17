@@ -89,7 +89,7 @@ def test_health_is_for_admins_and_operations(api):
 
 def test_every_write_is_for_owners_and_admins_only():
     writes = [r for r in routes.router.routes if r.methods - {"GET", "HEAD"}]
-    assert len(writes) == 9
+    assert len(writes) == 12
     assert all(permission_actions(r.dependant) == {"permissions.edit"} for r in writes)
     member = principal(user="u-sam.reyes")
     with pytest.raises(HTTPException) as refused:

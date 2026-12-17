@@ -618,6 +618,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/alerts/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Alert Health */
+        get: operations["alert_health_alerts_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/alerts/line-settings/{line_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Line Settings */
+        get: operations["get_line_settings_alerts_line_settings__line_id__get"];
+        /** Put Line Settings */
+        put: operations["put_line_settings_alerts_line_settings__line_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/alerts/mutes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Mutes */
+        get: operations["list_mutes_alerts_mutes_get"];
+        put?: never;
+        /** Mute */
+        post: operations["mute_alerts_mutes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/alerts/mutes/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mute Audit */
+        get: operations["mute_audit_alerts_mutes_audit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/alerts/mutes/{mute_id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End Mute */
+        post: operations["end_mute_alerts_mutes__mute_id__end_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/alerts/preferences": {
         parameters: {
             query?: never;
@@ -5522,6 +5609,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/pilot-ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Pilot Ready */
+        get: operations["line_pilot_ready_lines__line_id__pilot_ready_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/pilot-ready/baseline-lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lock Baseline */
+        post: operations["lock_baseline_lines__line_id__pilot_ready_baseline_lock_post"];
+        /** Unlock Baseline */
+        delete: operations["unlock_baseline_lines__line_id__pilot_ready_baseline_lock_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/plc-timeline": {
         parameters: {
             query?: never;
@@ -8228,6 +8350,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/alerts/{alert_id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve Alert */
+        post: operations["resolve_alert_me_alerts__alert_id__resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/deliveries": {
         parameters: {
             query?: never;
@@ -9884,6 +10023,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/org/positions/{position_id}/dotted-lines/add": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Dotted Add */
+        post: operations["post_dotted_add_org_positions__position_id__dotted_lines_add_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/org/positions/{position_id}/dotted-lines/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Dotted Remove */
+        post: operations["post_dotted_remove_org_positions__position_id__dotted_lines_remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/org/positions/{position_id}/move": {
         parameters: {
             query?: never;
@@ -9895,6 +10068,40 @@ export interface paths {
         put?: never;
         /** Post Move */
         post: operations["post_move_org_positions__position_id__move_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/org/positions/{position_id}/move-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Move Preview */
+        get: operations["get_move_preview_org_positions__position_id__move_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/org/positions/{position_id}/move/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Undo Move */
+        post: operations["post_undo_move_org_positions__position_id__move_undo_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10156,6 +10363,74 @@ export interface paths {
         put?: never;
         /** Pfmea Status */
         post: operations["pfmea_status_pfmea__item_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pilot-ready/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dashboard */
+        get: operations["dashboard_pilot_ready_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pilot-ready/read-only-proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Only Proof */
+        get: operations["read_only_proof_pilot_ready_read_only_proof_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pilot-ready/read-only-proof/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Only Proof Text */
+        get: operations["read_only_proof_text_pilot_ready_read_only_proof_text_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pilot-ready/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Templates */
+        get: operations["templates_pilot_ready_templates_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -16267,6 +16542,27 @@ export interface components {
             /** Trigger Value */
             trigger_value: string | null;
         };
+        /** AlertChatteringOut */
+        AlertChatteringOut: {
+            /** Fires Last Hour */
+            fires_last_hour: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "line_down" | "oee_below_target" | "unapproved_plc_change" | "review_waiting" | "critical_spare_below_min";
+            /** Label */
+            label: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /** Tune Link */
+            tune_link: string;
+        };
         /** AlertEventOut */
         AlertEventOut: {
             /** Acknowledged At */
@@ -16276,6 +16572,11 @@ export interface components {
              * @description Set when the alert is a review waiting: approve from the phone
              */
             change_request_id: string | null;
+            /**
+             * Chattering
+             * @default false
+             */
+            chattering: boolean;
             /**
              * Created At
              * Format: date-time
@@ -16291,10 +16592,273 @@ export interface components {
              */
             escalated: boolean;
             /**
+             * Escalated To Manager
+             * @default false
+             */
+            escalated_to_manager: boolean;
+            /**
              * Id
              * Format: uuid
              */
             id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "line_down" | "oee_below_target" | "unapproved_plc_change" | "review_waiting" | "critical_spare_below_min";
+            /** Label */
+            label: string;
+            /** Last Fired At */
+            last_fired_at?: string | null;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string | null;
+            /**
+             * Occurrence Count
+             * @description How many times the rule fired inside the dedupe window
+             * @default 1
+             */
+            occurrence_count: number;
+            /** Reason Note */
+            reason_note: string;
+            /** Rule */
+            rule: string;
+            /** Source */
+            source: string;
+            /**
+             * State
+             * @default open
+             * @enum {string}
+             */
+            state: "open" | "acknowledged" | "resolved";
+            /**
+             * Threshold Value
+             * @description What it was compared with
+             */
+            threshold_value?: number | null;
+            /** Title */
+            title: string;
+            /**
+             * Trip Value
+             * @description The number that tripped the rule
+             */
+            trip_value?: number | null;
+            /**
+             * Tune Link
+             * @description Where to change this rule's threshold
+             * @default
+             */
+            tune_link: string;
+            /**
+             * Why
+             * @description The rule, the number, the threshold, in one sentence
+             * @default
+             */
+            why: string;
+            /**
+             * Why Rule Id
+             * @default
+             */
+            why_rule_id: string;
+        };
+        /** AlertEventPage */
+        AlertEventPage: {
+            /** Items */
+            items: components["schemas"]["AlertEventOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /** Unread */
+            unread: number;
+        };
+        /** AlertHealthOut */
+        AlertHealthOut: {
+            /** Chattering */
+            chattering: components["schemas"]["AlertChatteringOut"][];
+            /** Muted */
+            muted: components["schemas"]["AlertMuteOut"][];
+            /** Noisiest */
+            noisiest: components["schemas"]["AlertNoisyRuleOut"][];
+            /** People */
+            people: components["schemas"]["AlertPersonLoadOut"][];
+            /** Source */
+            source: string;
+            /** Standing */
+            standing: components["schemas"]["AlertStandingOut"][];
+            /** Target Per Hour */
+            target_per_hour: number;
+            /** Window Hours */
+            window_hours: number;
+        };
+        /** AlertLineSettingsBody */
+        AlertLineSettingsBody: {
+            /**
+             * Chatter Limit Per Hour
+             * @default 5
+             */
+            chatter_limit_per_hour: number;
+            /**
+             * Dedupe Window Minutes
+             * @default 30
+             */
+            dedupe_window_minutes: number;
+            /**
+             * Manager Escalate Minutes
+             * @default 60
+             */
+            manager_escalate_minutes: number;
+            /** Quiet Windows */
+            quiet_windows?: components["schemas"]["AlertQuietWindowBody"][];
+            /** Thresholds */
+            thresholds?: {
+                [key: string]: number;
+            };
+            /**
+             * Utc Offset Minutes
+             * @default 0
+             */
+            utc_offset_minutes: number;
+        };
+        /** AlertLineSettingsOut */
+        AlertLineSettingsOut: {
+            /**
+             * Chatter Limit Per Hour
+             * @default 5
+             */
+            chatter_limit_per_hour: number;
+            /**
+             * Dedupe Window Minutes
+             * @default 30
+             */
+            dedupe_window_minutes: number;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /**
+             * Manager Escalate Minutes
+             * @default 60
+             */
+            manager_escalate_minutes: number;
+            /** Quiet Windows */
+            quiet_windows?: components["schemas"]["AlertQuietWindowBody"][];
+            /**
+             * Saved
+             * @description False = the plant defaults, nothing saved for this line yet
+             */
+            saved: boolean;
+            /**
+             * Source
+             * @default Alert quality rules alert-quality-1.0.0 (packages/rules/src/rules/alert_quality.py); alarm-management ideas from ANSI/ISA-18.2 and EEMUA 191 applied to Racklore's own alerts
+             */
+            source: string;
+            /** Thresholds */
+            thresholds?: {
+                [key: string]: number;
+            };
+            /**
+             * Utc Offset Minutes
+             * @default 0
+             */
+            utc_offset_minutes: number;
+        };
+        /** AlertMuteAuditOut */
+        AlertMuteAuditOut: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "mute" | "unmute";
+            /**
+             * Actor
+             * Format: uuid
+             */
+            actor: string;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string | null;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Muted Until */
+            muted_until: string | null;
+            /** Reason */
+            reason: string;
+        };
+        /** AlertMuteIn */
+        AlertMuteIn: {
+            /** Hours */
+            hours: number;
+            /** Kind */
+            kind?: ("line_down" | "oee_below_target" | "unapproved_plc_change" | "review_waiting" | "critical_spare_below_min") | null;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Reason */
+            reason: string;
+        };
+        /** AlertMuteOut */
+        AlertMuteOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @description None = every rule on the line
+             */
+            kind: ("line_down" | "oee_below_target" | "unapproved_plc_change" | "review_waiting" | "critical_spare_below_min") | null;
+            /** Label */
+            label: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string | null;
+            /**
+             * Muted At
+             * Format: date-time
+             */
+            muted_at: string;
+            /**
+             * Muted By
+             * Format: uuid
+             */
+            muted_by: string;
+            /**
+             * Muted Until
+             * Format: date-time
+             */
+            muted_until: string;
+            /** Reason */
+            reason: string;
+            /** Text */
+            text: string;
+        };
+        /** AlertNoisyRuleOut */
+        AlertNoisyRuleOut: {
+            /** Count */
+            count: number;
             /**
              * Kind
              * @enum {string}
@@ -16308,24 +16872,9 @@ export interface components {
              */
             line_id: string;
             /** Line Name */
-            line_name: string | null;
-            /** Reason Note */
-            reason_note: string;
-            /** Rule */
-            rule: string;
-            /** Source */
-            source: string;
-            /** Title */
-            title: string;
-        };
-        /** AlertEventPage */
-        AlertEventPage: {
-            /** Items */
-            items: components["schemas"]["AlertEventOut"][];
-            /** Next Cursor */
-            next_cursor?: string | null;
-            /** Unread */
-            unread: number;
+            line_name: string;
+            /** Tune Link */
+            tune_link: string;
         };
         /** AlertOut */
         AlertOut: {
@@ -16378,6 +16927,28 @@ export interface components {
             next_cursor?: string | null;
             /** Unread Count */
             unread_count: number;
+        };
+        /** AlertPersonLoadOut */
+        AlertPersonLoadOut: {
+            /** Alerts */
+            alerts: number;
+            /** Name */
+            name: string;
+            /** Over Target */
+            over_target: boolean;
+            /** Per Hour */
+            per_hour: number;
+            /** User Id */
+            user_id: string;
+        };
+        /** AlertQuietWindowBody */
+        AlertQuietWindowBody: {
+            /** End */
+            end: string;
+            /** Shift */
+            shift: string;
+            /** Start */
+            start: string;
         };
         /** AlertRuleBody */
         AlertRuleBody: {
@@ -16489,6 +17060,34 @@ export interface components {
              * @default Alerting rules alerting-1.0.0 (packages/rules/src/rules/alerting.py)
              */
             source: string;
+        };
+        /** AlertStandingOut */
+        AlertStandingOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "line_down" | "oee_below_target" | "unapproved_plc_change" | "review_waiting" | "critical_spare_below_min";
+            /** Label */
+            label: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /** Open Hours */
+            open_hours: number;
+            /** Recipient */
+            recipient: string;
+            /** Tune Link */
+            tune_link: string;
         };
         /** AliasIn */
         AliasIn: {
@@ -25189,6 +25788,42 @@ export interface components {
             station: string;
             /** Vendor */
             vendor?: string | null;
+        };
+        /** ImportTemplateOut */
+        ImportTemplateOut: {
+            /** File Type */
+            file_type: string;
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "cmms" | "mes";
+            /** Headers */
+            headers: string[];
+            /** How To Export */
+            how_to_export: string;
+            /** Key */
+            key: string;
+            /** Mapping */
+            mapping: {
+                [key: string]: string;
+            };
+            /** Name */
+            name: string;
+            /** Sample */
+            sample: string;
+            /** Source Name */
+            source_name: string;
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "stops" | "work_orders";
+        };
+        /** ImportTemplatesOut */
+        ImportTemplatesOut: {
+            /** Templates */
+            templates: components["schemas"]["ImportTemplateOut"][];
         };
         /** InboxOut */
         InboxOut: {
@@ -34719,6 +35354,43 @@ export interface components {
             /** Start */
             start: string | null;
         };
+        /** PilotDashboardLine */
+        PilotDashboardLine: {
+            /** Days Since First Data */
+            days_since_first_data: number | null;
+            /** Failing */
+            failing: string[];
+            /** First Data */
+            first_data: string | null;
+            /** First Win */
+            first_win: string | null;
+            /** First Win At */
+            first_win_at: string | null;
+            /** Line */
+            line: string;
+            /** Line Id */
+            line_id: string;
+            /** Passed */
+            passed: number;
+            /** Plant */
+            plant: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "in_progress" | "no_data";
+            /** Total */
+            total: number;
+        };
+        /** PilotDashboardOut */
+        PilotDashboardOut: {
+            /** Lines */
+            lines: components["schemas"]["PilotDashboardLine"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+            /** Ready */
+            ready: number;
+        };
         /** PilotEvidenceOut */
         PilotEvidenceOut: {
             /**
@@ -34878,6 +35550,51 @@ export interface components {
             start_date?: string | null;
             /** Status */
             status?: ("active" | "closed") | null;
+        };
+        /** PilotReadyItemOut */
+        PilotReadyItemOut: {
+            /** Fix */
+            fix: string | null;
+            /** Fix To */
+            fix_to: string;
+            /** Key */
+            key: string;
+            /** Number */
+            number: string;
+            /** Passed */
+            passed: boolean;
+            /** Rule */
+            rule: string;
+            /** Title */
+            title: string;
+        };
+        /** PilotReadyOut */
+        PilotReadyOut: {
+            /** Days Since First Data */
+            days_since_first_data: number | null;
+            /** First Data */
+            first_data: string | null;
+            /** Items */
+            items: components["schemas"]["PilotReadyItemOut"][];
+            /** Line */
+            line: string;
+            /** Line Id */
+            line_id: string;
+            /** Passed */
+            passed: number;
+            /** Ready */
+            ready: boolean;
+            /** Rule Version */
+            rule_version: string;
+            /** Source */
+            source: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "in_progress" | "no_data";
+            /** Total */
+            total: number;
         };
         /** PilotReviewItemOut */
         PilotReviewItemOut: {
@@ -38106,6 +38823,54 @@ export interface components {
         ReadIn: {
             /** Ticket Id */
             ticket_id?: string | null;
+        };
+        /** ReadOnlyProofConnection */
+        ReadOnlyProofConnection: {
+            /** Connection Id */
+            connection_id: string;
+            /**
+             * Direction
+             * @default read
+             * @constant
+             */
+            direction: "read";
+            /** Endpoint */
+            endpoint: string;
+            /** Kind */
+            kind: string;
+            /** Line */
+            line: string;
+            /** Plant */
+            plant: string;
+            /** Reads */
+            reads: components["schemas"]["ReadOnlyProofRead"][];
+            /** Reads Truncated */
+            reads_truncated: boolean;
+            /** Signals Read */
+            signals_read: number;
+            /** Status */
+            status: string;
+        };
+        /** ReadOnlyProofOut */
+        ReadOnlyProofOut: {
+            /** Connections */
+            connections: components["schemas"]["ReadOnlyProofConnection"][];
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Statement */
+            statement: string;
+        };
+        /** ReadOnlyProofRead */
+        ReadOnlyProofRead: {
+            /** Address */
+            address: string;
+            /** Machine */
+            machine: string | null;
+            /** Role */
+            role: string;
         };
         /** ReadinessCapabilityOut */
         ReadinessCapabilityOut: {
@@ -50779,6 +51544,232 @@ export interface operations {
             };
         };
     };
+    alert_health_alerts_health_get: {
+        parameters: {
+            query?: {
+                line_id?: string | null;
+                plant_id?: string | null;
+                hours?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertHealthOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_line_settings_alerts_line_settings__line_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertLineSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_line_settings_alerts_line_settings__line_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlertLineSettingsBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertLineSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_mutes_alerts_mutes_get: {
+        parameters: {
+            query?: {
+                line_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertMuteOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mute_alerts_mutes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlertMuteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertMuteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mute_audit_alerts_mutes_audit_get: {
+        parameters: {
+            query: {
+                line_id: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertMuteAuditOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    end_mute_alerts_mutes__mute_id__end_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mute_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertMuteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_preferences_alerts_preferences_get: {
         parameters: {
             query?: never;
@@ -61169,6 +62160,99 @@ export interface operations {
             };
         };
     };
+    line_pilot_ready_lines__line_id__pilot_ready_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PilotReadyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lock_baseline_lines__line_id__pilot_ready_baseline_lock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PilotReadyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unlock_baseline_lines__line_id__pilot_ready_baseline_lock_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PilotReadyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     line_plc_timeline_lines__line_id__plc_timeline_get: {
         parameters: {
             query?: {
@@ -67026,6 +68110,37 @@ export interface operations {
             };
         };
     };
+    resolve_alert_me_alerts__alert_id__resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     my_deliveries_me_deliveries_get: {
         parameters: {
             query?: {
@@ -70410,6 +71525,72 @@ export interface operations {
             };
         };
     };
+    post_dotted_add_org_positions__position_id__dotted_lines_add_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                position_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrgDottedIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_dotted_remove_org_positions__position_id__dotted_lines_remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                position_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrgDottedIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     post_move_org_positions__position_id__move_post: {
         parameters: {
             query?: never;
@@ -70424,6 +71605,70 @@ export interface operations {
                 "application/json": components["schemas"]["OrgMoveIn"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_move_preview_org_positions__position_id__move_preview_get: {
+        parameters: {
+            query?: {
+                to?: string | null;
+            };
+            header?: never;
+            path: {
+                position_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_undo_move_org_positions__position_id__move_undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                position_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             204: {
@@ -70994,6 +72239,98 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dashboard_pilot_ready_dashboard_get: {
+        parameters: {
+            query?: {
+                after?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PilotDashboardOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_only_proof_pilot_ready_read_only_proof_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadOnlyProofOut"];
+                };
+            };
+        };
+    };
+    read_only_proof_text_pilot_ready_read_only_proof_text_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+        };
+    };
+    templates_pilot_ready_templates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportTemplatesOut"];
                 };
             };
         };

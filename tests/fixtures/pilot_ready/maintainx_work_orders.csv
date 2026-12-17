@@ -1,0 +1,5 @@
+Id,Title,Description,Status,Priority,Asset,Location,Created At,Completed At,Work Type,Categories
+MX-1001,Filler bowl level sensor fault,Level probe reading low. Cleaned and recalibrated,Done,High,Filler 1,Line 3,2026-11-02 06:10:00,2026-11-02 06:50:00,Reactive,Electrical
+MX-1002,Capper chute jam,Caps jammed in chute. Cleared jam and realigned,Done,Medium,Capper 2,Line 3,2026-11-03 09:05:00,2026-11-03 10:35:00,Reactive,Mechanical
+MX-1003,Monthly lube round,Greased bearings on labeler,Done,Low,Labeler 3,Line 3,2026-11-04 07:00:00,2026-11-04 07:45:00,Preventive,Lubrication
+MX-1004,Case packer glue gun,Glue gun clogged,Done,High,Case Packer 4,Line 3,2026-11-05 13:20:00,2026-11-05 14:00:00,Reactive,Mechanical

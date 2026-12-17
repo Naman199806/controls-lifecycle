@@ -109,6 +109,7 @@ export function GoLivePage() {
               {choices.data!.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           )}
+          <ButtonLink href="/go-live/pilot-ready" size="sm" className="min-h-11 md:min-h-0">Pilot ready</ButtonLink>
           <ButtonLink href="/go-live/timeline" size="sm" className="min-h-11 md:min-h-0">Day-one timeline</ButtonLink>
         </div>} />
       {(choices.error || facts.error) ? <ErrorNotice error={choices.error ?? facts.error} />

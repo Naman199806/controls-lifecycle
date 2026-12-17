@@ -15,7 +15,9 @@ test("the matrix decides, admins open everything, unknown keys are closed", () =
   const tech = viewerFor({ persona: "maintenance" });
   assert.equal(accessFor("tickets", tech), "open");
   assert.equal(accessFor("settings", tech), "none");
-  assert.equal(accessFor("connect-data", tech), "read-only");
+  assert.equal(accessFor("connect-data", tech), "none");   // brief 246: controls only
+  assert.equal(accessFor("hmi", tech), "none");
+  assert.equal(accessFor("book", tech), "read-only");
   assert.equal(accessFor("team", tech), "none");
   assert.equal(accessFor("nonsense", tech), "none");
   assert.equal(accessFor("admin", { ...tech, admin: true }), "open");

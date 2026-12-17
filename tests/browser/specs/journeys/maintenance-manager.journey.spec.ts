@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSearch } from "../open-search";
 import { WIDTHS, runJourney } from "../../journeys/journey";
 
 /**
@@ -46,7 +47,9 @@ for (const size of WIDTHS) {
         await j.go(main.getByRole("navigation", { name: "Line sections" }).getByRole("link", { name: "Work" }), /\/lines\/line-a1\/work$/);
         const summary = await main.getByRole("status").filter({ hasText: / open: / }).first().innerText();
         j.remember("Open stops on Filler line 1", summary.match(/(\d+) stops?\b/)?.[1] ?? "0", "the line's Work page");
-        await j.go(await nav("Incidents"), /\/incidents$/);
+        // Brief 246: Incidents is not in Production's sidebar (docs/departments.md); a line owner opens it by search.
+        await (await openSearch(page)).fill("Incidents");
+        await j.go(page.getByRole("listbox", { name: "Search results" }).getByRole("option", { name: /^Incidents/ }).first(), /\/incidents$/);
         const open = main.getByRole("link", { name: /^Open Sev/ });
         await expect(open.first()).toBeVisible();
         j.remember("Open stops on Filler line 1", String(await open.count()), "the incident list");
@@ -55,7 +58,7 @@ for (const size of WIDTHS) {
 
       await j.step("Parts at risk: spares to buy", async () => {
         await j.switchRole("maintenance");
-        await j.go(await nav("Parts"), /\/spares/, async () => {
+        await j.go(await nav(/^Spares/), /\/spares/, async () => {   // 246: Maintenance sidebar names it Spares
           await expect(page.getByRole("heading", { level: 1, name: "Spares to buy" })).toBeVisible();
         });
         const critical = main.getByText("Critical", { exact: true }).filter({ visible: true }).first().locator("..");

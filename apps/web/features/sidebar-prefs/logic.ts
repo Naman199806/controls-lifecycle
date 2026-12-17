@@ -23,19 +23,13 @@ export type CanOpen = (pageKey: string) => boolean;
 export interface Ctx { role: Role | null; admin: boolean | null; roleDefault: string[] | null; locked: string[]; department?: string | null; can?: CanOpen }
 
 /**
- * The pins a person starts with, by department (docs/departments.md). Only pages the five sections do not already
- * hold, so nothing shows twice on a first visit.
+ * The pins a person starts with (brief 246). The department's own pages are already its sidebar section, so a person
+ * starts with Home only and pins what else they use (up to 8).
  */
-export const DEPARTMENT_DEFAULTS: Record<string, string[]> = {
-  plant_leadership: ["home", "weekly-review", "incidents", "company", "roi"],
-  production: ["home", "weekly-review", "incidents", "floor"],
-  maintenance: ["home", "incidents", "floor", "capture", "select"],
-  quality: ["home", "incidents", "capture", "walkdown"],
-  controls: ["home", "what-changed", "installed-base", "incidents"],
-  process_engineering: ["home", "weekly-review", "cad", "use-cases"],
-  continuous_improvement: ["home", "weekly-review", "incidents", "roi"],
-  npi: ["home", "weekly-review", "walkdown", "hmi"],
-};
+export const DEPARTMENT_DEFAULTS: Record<string, string[]> = Object.fromEntries(
+  ["plant_leadership", "production", "maintenance", "quality", "controls", "process_engineering", "continuous_improvement", "npi"]
+    .map((d) => [d, ["home"]]),
+);
 
 export function defaultKeys(role: Role | null, department: string | null = null): string[] {
   return DEPARTMENT_DEFAULTS[departmentFor(role, department)] ?? DEPARTMENT_DEFAULTS.production;

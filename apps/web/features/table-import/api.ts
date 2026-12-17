@@ -9,6 +9,13 @@ import type { TableImportInput, TableImportPreview, TableImportResult } from "./
 const enc = encodeURIComponent;
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Sample mode only: sources imported this session, so the next file from the same source reuses its columns, like the API does. */
+const SAMPLE_SAVED = "racklore.table-import.sample-saved";
+function sampleSaved(): string[] {
+  if (typeof window === "undefined") return [];
+  try { return JSON.parse(window.sessionStorage.getItem(SAMPLE_SAVED) ?? "[]") as string[]; } catch { return []; }
+}
+
 function form(input: TableImportInput): FormData {
   const f = new FormData();
   if (input.file) f.append("file", input.file);
@@ -26,13 +33,24 @@ export async function previewTable(lineId: string, input: TableImportInput): Pro
   if (!API_CONFIGURED) {
     await pause(250);
     const p = structuredClone(DEMO_PREVIEW);
-    return { ...p, source_name: input.sourceName || p.source_name, columns: applyEdits(p.columns, input.mapping ?? {}) };
+    const source = input.sourceName || p.source_name;
+    if (sampleSaved().includes(source)) {
+      return { ...p, source_name: source, no_questions: true, columns: p.columns.map((c) => ({ ...c, origin: "saved" as const })),
+        saved: { status: "reused", id: "sample", source_name: source, confirmed_at: new Date().toISOString(), added_headers: [], removed_headers: [] } };
+    }
+    return { ...p, source_name: source, columns: applyEdits(p.columns, input.mapping ?? {}) };
   }
   return api.post<TableImportPreview>(`/lines/${enc(lineId)}/table-import/preview`, { form: form(input), timeoutMs: 120_000 });
 }
 
 /** Import with the mapping a person confirmed (or none: the source's saved mapping, when the headers are the same). */
 export async function importTable(lineId: string, input: TableImportInput): Promise<TableImportResult> {
-  if (!API_CONFIGURED) { await pause(300); return { ...structuredClone(DEMO_RESULT), source_name: input.sourceName || DEMO_RESULT.source_name }; }
+  if (!API_CONFIGURED) {
+    await pause(300);
+    const source = input.sourceName || DEMO_RESULT.source_name;
+    const reused = sampleSaved().includes(source);
+    if (!reused && typeof window !== "undefined") window.sessionStorage.setItem(SAMPLE_SAVED, JSON.stringify([...sampleSaved(), source]));
+    return { ...structuredClone(DEMO_RESULT), source_name: source, used_saved_mapping: reused, saved: reused ? "reused" : "new" };
+  }
   return api.post<TableImportResult>(`/lines/${enc(lineId)}/table-import`, { form: form(input), timeoutMs: 120_000 });
 }

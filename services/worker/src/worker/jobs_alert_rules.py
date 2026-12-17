@@ -19,10 +19,12 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Optional, Protocol, Sequence
 
+from rules import alert_quality as aq
 from rules import alerting
 from rules.review_routing import Steward
 
 from worker import logs
+from worker.alert_quality_apply import apply_quality, line_settings, threshold_for, to_mutes
 from worker.app import app
 from worker.jobs import _store_engine, run_job
 
@@ -87,15 +89,22 @@ def push_provider() -> PushProvider:
     return NullPush()
 
 
-def build_people(inputs, line_id) -> list[alerting.Person]:
-    """The line's stewards with their saved rules over the role defaults (a kind with no row uses the default)."""
+def build_people(inputs, line_id, line_thresholds: Optional[dict] = None) -> list[alerting.Person]:
+    """The line's stewards with their saved rules over the role defaults (a kind with no row uses the default).
+    ``line_thresholds`` (brief 240) replaces the owner's default threshold for the line (a backup's only if higher); a person's own saved rule wins."""
     saved: dict[tuple[Any, str], Any] = {(r.user_id, r.kind): r for r in inputs.rules if r.line_id == line_id}
     out: list[alerting.Person] = []
     for st in (x for x in inputs.stewards if x.line_id == line_id):
         specs = []
         for kind in alerting.KINDS:
             r = saved.get((st.user_id, kind))
-            specs.append(alerting.default_rule(kind, st.role) if r is None else alerting.RuleSpec(
+            base = alerting.default_rule(kind, st.role)
+            if r is None and line_thresholds and kind in line_thresholds and base.threshold is not None:
+                line_thr = line_thresholds[kind]
+                # the owner hears at the line's number; a backup or reviewer never hears before their own (higher) default
+                if st.role == "owner" or (kind != "oee_below_target" and line_thr > base.threshold):
+                    base = alerting.RuleSpec(**{**base.model_dump(), "threshold": line_thr})
+            specs.append(base if r is None else alerting.RuleSpec(
                 kind=kind, threshold=r.threshold, enabled=r.enabled, channel=r.channel, quiet_start=r.quiet_start,
                 quiet_end=r.quiet_end, utc_offset_minutes=r.utc_offset_minutes,
                 escalate_after_minutes=r.escalate_after_minutes, daily_cap=r.daily_cap))
@@ -104,12 +113,15 @@ def build_people(inputs, line_id) -> list[alerting.Person]:
     return out
 
 
-def plan_tenant(inputs, now: datetime) -> alerting.Plan:
-    """Pure: one ``alerting.plan`` per line, merged."""
+def plan_tenant(inputs, now: datetime, settings: Optional[dict] = None, absorbed: Optional[dict] = None) -> alerting.Plan:
+    """Pure: one ``alerting.plan`` per line, merged. ``settings`` maps line id (str) to ``alert_quality.LineSettings``.
+    ``absorbed`` maps a fact key to the people whose open alert already counted it: for them it is a known event, so it
+    neither comes round as a new alert after the dedupe window nor makes a phantom alert that swallows a real one."""
     sends: list[alerting.Send] = []
     held: list[alerting.Suppressed] = []
     for line_id in sorted({s.line_id for s in inputs.stewards}, key=str):
-        people = build_people(inputs, line_id)
+        st = (settings or {}).get(str(line_id)) or aq.LineSettings()
+        people = build_people(inputs, line_id, dict(st.thresholds))
         facts = [alerting.Fact(kind=f.kind, line_id=str(f.line_id), key=f.key, value=f.value, limit=f.limit,
                                occurred_at=f.occurred_at, title=f.title, detail=f.detail, deep_link=f.deep_link)
                  for f in inputs.facts if f.line_id == line_id]
@@ -118,7 +130,11 @@ def plan_tenant(inputs, now: datetime) -> alerting.Plan:
                                       is_escalation=e.is_escalation, escalated=e.escalated, title=e.title,
                                       deep_link=e.deep_link)
                     for e in inputs.existing if e.line_id == line_id]
-        p = alerting.plan(facts, people, existing, now, now.date())
+        for f in (x for x in inputs.facts if x.line_id == line_id):
+            for who in sorted((absorbed or {}).get(f.key, ())):
+                existing.append(alerting.Existing(recipient=who, event_key=f.key, kind=f.kind, line_id=str(line_id),
+                                                  created_at=f.occurred_at, acknowledged=True))
+        p = alerting.plan(facts, people, existing, now, now.date(), window_minutes=st.dedupe_window_minutes)
         sends += p.sends
         held += p.suppressed
     return alerting.Plan(sends=sends, suppressed=held)
@@ -129,23 +145,11 @@ def payload_for(e, deep_link: str) -> dict[str, Any]:
             "alert_id": str(e.id), "kind": e.kind, "escalated": e.escalated_from is not None}
 
 
-def evaluate_tenant(engine, tenant_id, *, now: Optional[datetime] = None,
-                    push: Optional[PushProvider] = None) -> dict[str, int]:
-    """Evaluate one tenant. Safe to run twice at once or to retry."""
+def _push_events(engine, tenant_id, stored, push: PushProvider) -> tuple[int, int]:
+    """Web Push for alerts that were new this run. Returns (pushed, failed)."""
     import store
     from store import alerts as repo
 
-    now = now or datetime.now(timezone.utc)
-    push = push if push is not None else push_provider()
-    with store.service_session(engine) as sv:
-        inputs = repo.evaluation_inputs(sv, tenant_id, now)
-    plan = plan_tenant(inputs, now)
-    with store.service_session(engine) as sv:
-        stored = repo.record_sends(sv, tenant_id, [
-            repo.SendIn(recipient_id=_uuid(x.recipient), line_id=_uuid(x.line_id), kind=x.kind, event_key=x.event_key,
-                        title=x.title, detail=x.detail, deep_link=x.deep_link, channel=x.channel, rule=x.rule,
-                        source=x.source, reason_note=x.reason_note, escalated_from=x.escalated_from)
-            for x in plan.sends], now)
     pushed = failed = 0
     for e in stored:
         if e.channel != "push":
@@ -166,10 +170,89 @@ def evaluate_tenant(engine, tenant_id, *, now: Optional[datetime] = None,
         with store.service_session(engine) as sv:
             repo.mark_push(sv, e.id, "sent" if ok else ("failed" if targets else "none"))
         pushed += 1 if ok else 0
+    return pushed, failed
+
+
+def escalate_to_managers(engine, tenant_id, now: datetime, settings: dict, mutes: list) -> tuple[list, int]:
+    """ALERT-ESCALATE-2: an open alert past the line's time goes once to its owner's manager (brief 223's org chart).
+    No manager on the chart: nothing is sent and nothing is claimed (it escalates when one is set). Returns (events, no_manager)."""
+    import store
+    from store import alerts as repo
+
+    with store.service_session(engine) as sv:
+        open_events = repo.open_events_for_escalation(sv, tenant_id, now - timedelta(minutes=1))
+    sent, no_manager = [], 0
+    for ev in open_events:
+        st = settings.get(str(ev.line_id)) or aq.LineSettings()
+        due = aq.should_escalate(aq.EscalationInput(
+            state=ev.state, created_at=ev.created_at, escalated_at=ev.escalated_to_manager_at,
+            after_minutes=st.manager_escalate_minutes,
+            muted=aq.active_mute(mutes, ev.kind, str(ev.line_id), now) is not None), now)
+        if not due:
+            continue
+        with store.service_session(engine) as sv:
+            manager = repo.manager_of(sv, tenant_id, ev.recipient_id)
+            if manager is None:
+                no_manager += 1
+                continue
+            made = repo.escalate_to_manager(sv, ev, manager, now)
+        if made is not None:
+            sent.append(made)
+    return sent, no_manager
+
+
+def evaluate_tenant(engine, tenant_id, *, now: Optional[datetime] = None,
+                    push: Optional[PushProvider] = None) -> dict[str, int]:
+    """Evaluate one tenant. Safe to run twice at once or to retry."""
+    import store
+    from store import alerts as repo
+
+    now = now or datetime.now(timezone.utc)
+    push = push if push is not None else push_provider()
+    with store.service_session(engine) as sv:
+        inputs = repo.evaluation_inputs(sv, tenant_id, now)
+        rows_ = repo.line_settings_for_tenant(sv, tenant_id)
+        mute_rows = repo.list_mutes(sv, now, tenant_id=tenant_id)
+        absorbed = repo.absorbed_fires(sv, tenant_id, [f.key for f in inputs.facts])
+    settings = {str(k): line_settings(v) for k, v in rows_.items()}
+    mutes = to_mutes(mute_rows)
+    plan = plan_tenant(inputs, now, settings, absorbed)
+    applied = apply_quality(plan, inputs, settings, mutes, now, absorbed)
+    facts = {f.key: f for f in inputs.facts}
+
+    def trip(x) -> tuple[Optional[float], Optional[float], Optional[Any]]:
+        f = facts.get(x.event_key)
+        if f is None or x.escalated_from is not None:
+            return None, None, None
+        return f.value, threshold_for(inputs, settings, x.recipient, x.line_id, x.kind, f), f.machine_id
+
+    sends = []
+    for x in applied.sends:
+        tv, th, mid = trip(x)
+        sends.append(repo.SendIn(recipient_id=_uuid(x.recipient), line_id=_uuid(x.line_id), kind=x.kind, event_key=x.event_key,
+                                 title=x.title, detail=x.detail, deep_link=x.deep_link, channel=x.channel, rule=x.rule,
+                                 source=x.source, reason_note=x.reason_note, escalated_from=x.escalated_from,
+                                 machine_id=mid, trip_value=tv, threshold_value=th))
+    with store.service_session(engine) as sv:
+        stored = repo.record_sends(sv, tenant_id, sends, now)
+        repo.record_fires(sv, tenant_id, [repo.FireIn(
+            line_id=f.line_id, kind=f.kind, fact_key=f.fact_key, fired_at=f.fired_at, machine_id=f.machine_id, muted=f.muted,
+            bump_recipients=tuple(f.bump_recipients)) for f in applied.fires], now)
+        for line_id, kind in sorted({(f.line_id, f.kind) for f in applied.fires if not f.muted}, key=str):
+            limit = (settings.get(str(line_id)) or aq.LineSettings()).chatter_limit_per_hour
+            times = repo.fire_times(sv, tenant_id, line_id, kind, now - timedelta(hours=1))
+            repo.set_chattering(sv, tenant_id, line_id, kind, aq.is_chattering(times, now, limit))
+    escalated, no_manager = escalate_to_managers(engine, tenant_id, now, settings, mutes)
+    pushed, failed = _push_events(engine, tenant_id, [*stored, *escalated], push)
     held: dict[str, int] = {}
     for h in plan.suppressed:
         held[h.reason] = held.get(h.reason, 0) + 1
+    if applied.muted:
+        held["muted"] = applied.muted
+    if applied.quiet_held:
+        held["quiet_shift"] = applied.quiet_held
     return {"alerts": len(stored), "pushed": pushed, "push_failed": failed, "held": sum(held.values()),
+            "escalated_to_manager": len(escalated), "no_manager": no_manager,
             **{f"held_{k}": v for k, v in sorted(held.items())}}
 
 

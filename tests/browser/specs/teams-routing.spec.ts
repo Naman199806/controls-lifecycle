@@ -118,20 +118,22 @@ test.describe("the two new roles", () => {
   const primary = (page: Page) => page.getByRole("navigation", { name: "Primary" });
   const pins = (page: Page) => primary(page).locator("[data-nav-pins] a");
 
-  test("the Role control offers five roles and Quality starts with its department's pins", async ({ page }) => {
+  test("the Role control offers five roles and Quality sees its department's pages", async ({ page }) => {
     await seeded(page, {}, "quality");
     await page.goto("/");
     const role = page.getByRole("combobox", { name: "Role" });
     await expect(role).toHaveValue("quality");
     await expect(role.locator("option")).toHaveText(["Line owner", "Plant manager", "Maintenance", "Quality", "Controls"]);
-    await expect(pins(page)).toHaveText(["Home", "Incidents", "Capture a fix", "Walkdown"]);
+    await expect(pins(page)).toHaveText(["Home"]);                                    // brief 246: the department section holds its pages
+    await expect(primary(page).locator('[data-nav-section="area"] a')).toHaveText(["My lines", "Tickets", "Incidents", "Operator rounds", "Line book", /^Weekly review/, "Reports"]);
   });
 
   test("Controls starts with the data pages, and a page outside the role still opens with a banner", async ({ page }) => {
     await seeded(page, {}, "controls");
     await page.goto("/");
     await expect(page.getByRole("combobox", { name: "Role" })).toHaveValue("controls");
-    await expect(pins(page)).toHaveText(["Home", "What changed", "Installed base", "Incidents"]);
+    await expect(pins(page)).toHaveText(["Home"]);
+    await expect(primary(page).locator('[data-nav-section="area"] a')).toHaveText(["Machines", "What changed", "HMI screens", "Connect data", "Data health", "Tickets", "Line book"]);
     await page.goto("/spares");
     await expect(page.locator("[data-role-banner]")).toBeVisible();
     await expect(page.getByRole("main")).toBeVisible();

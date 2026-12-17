@@ -88,6 +88,7 @@ from .routes.projects import router as projects_router
 from .routes.readiness import router as readiness_router
 from .routes.line_members import router as line_members_router
 from .routes.alerts_rules import router as alerts_rules_router
+from .routes.alerts_quality import router as alerts_quality_router
 from .routes.case_studies import router as case_studies_router
 from .routes.loi import router as loi_router
 from .routes.roi import router as roi_router
@@ -102,6 +103,7 @@ from .routes.weekly_review import router as weekly_review_router
 from .routes.search_index import router as search_index_router
 from .routes.rollup import router as rollup_router
 from .routes.pilot_week import router as pilot_week_router
+from .routes.pilot_ready import router as pilot_ready_router
 from .routes.adoption import router as adoption_router
 from .routes.derived_stops import router as derived_stops_router
 from .routes.changeovers import router as changeovers_router
@@ -164,13 +166,14 @@ def create_app() -> FastAPI:
         tenant_admin_router, connections_router, partners_router, plans_router,
         it_review_router, embed_router, chat_router, day_one_router, references_router, answer_feedback_router,
         line_hub_router, sandbox_router, cockpit_router, ai_usage_router, moc_router, projects_router, project_health_router,
-        readiness_router, line_members_router, alerts_rules_router,
+        readiness_router, line_members_router, alerts_rules_router, alerts_quality_router,
         case_studies_router, loi_router, roi_router, doctor_router, focus_router, pipeline_router,
         table_import_router, pilot_week_router, adoption_router, derived_stops_router,
         back_up_time_router, input_checks_router, what_changed_router,
         suggestions_router, job_notes_router, sop_from_fix_router, kpi_check_router,
         tickets_router, line_setup_router, spares_book_router, machine_record_router, project_board_router, routing_router, routing_public_router, ticket_files_router, ticket_files_public_router, go_live_router, line_book_router,
         data_quality_router, loss_tree_router, stop_reasons_router, permissions_router, weekly_review_router, changeovers_router, search_index_router, rollup_router, rounds_router, sidebar_router, usage_meters_router, org_router, kpi_library_router, department_work_router, goals_router, my_team_router, contribution_router, person_onboarding_router, access_router, me_router, my_lines_router, plant_hub_router, ticket_views_router,
+        pilot_ready_router,
     ):
         app.include_router(r)
     register_readiness(app)

@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * Briefs 162, 221 and 231: a sidebar people can find things in. Mock project (offline web build).
- * The person's pins on top, then five sections (Me, My area, Work, Know, Setup), open unless shut by hand (remembered
+ * The person's pins on top, then the sections (Me, the department's own, Setup for admins; brief 246), open unless shut by hand (remembered
  * per browser in rl.nav.sections). "Go to…" filters by name; the collapsed icon rail has one flyout per section; on a
  * phone the bottom bar stays and More opens the same sidebar. Pinning itself: your-sidebar.spec.ts.
  *
@@ -37,13 +37,13 @@ async function shoot(page: Page, name: string) {
   await page.screenshot({ path: `${shotsDir}/${name}-${page.viewportSize()?.width}.png` });
 }
 
-test.describe("five sections @ 1440", () => {
+test.describe("sections @ 1440", () => {
   test("fold shut and open with a click, Enter or Space, and are remembered", async ({ page }) => {
     await as(page, "engineer");
     await page.goto("/");
     await ready(page);
-    const fold = header(page, "Work");
-    await expect(primary(page).locator("[data-nav-section]")).toHaveCount(5);
+    const fold = header(page, "Production");
+    await expect(primary(page).locator("[data-nav-section]")).toHaveCount(3);
     await expect(fold).toHaveAttribute("aria-expanded", "true");
     await expect(primary(page).getByRole("link", { name: "Tickets" })).toBeVisible();
     await shoot(page, "sections-open");
@@ -57,9 +57,9 @@ test.describe("five sections @ 1440", () => {
     expect(await fold.getAttribute("aria-controls")).toBeTruthy();
     await page.reload();
     await ready(page);
-    await expect(header(page, "Work")).toHaveAttribute("aria-expanded", "false");
+    await expect(header(page, "Production")).toHaveAttribute("aria-expanded", "false");
     const stored = await page.evaluate((k) => JSON.parse(window.localStorage.getItem(k) ?? "{}"), SECTIONS_KEY);
-    expect(stored).toMatchObject({ work: false });
+    expect(stored).toMatchObject({ area: false });
   });
 
   test("shut, a section adds the badges inside it up on the header", async ({ page }) => {
@@ -75,20 +75,22 @@ test.describe("five sections @ 1440", () => {
   });
 
   test("open when it holds the page, even if it was left shut", async ({ page }) => {
-    await as(page, "engineer", { know: false });
+    await as(page, "quality", { area: false });
     await page.goto("/reports");
     await ready(page);
-    await expect(header(page, "Know")).toHaveAttribute("aria-expanded", "true");
+    await expect(header(page, "Quality")).toHaveAttribute("aria-expanded", "true");
     await expect(primary(page).getByRole("link", { name: "Reports" })).toHaveAttribute("aria-current", "page");
   });
 
-  for (const persona of ["engineer", "maintenance", "manager", "quality", "controls"]) {
+  // Brief 246: maintenance's row holds Work orders (one ticket kind) where the others hold Tickets.
+  for (const [persona, link, url] of [["engineer", "Tickets", /\/tickets$/], ["maintenance", "Work orders", /\/work-orders$/], ["manager", "Tickets", /\/tickets$/],
+    ["quality", "Tickets", /\/tickets$/], ["controls", "Tickets", /\/tickets$/]] as const) {
     test(`Tickets is one click from any page on a first visit (${persona})`, async ({ page }) => {
       await as(page, persona);
       await page.goto("/reports");
       await ready(page);
-      await primary(page).getByRole("link", { name: "Tickets" }).click();
-      await expect(page).toHaveURL(/\/tickets$/);
+      await primary(page).getByRole("link", { name: link }).click();
+      await expect(page).toHaveURL(url);
     });
   }
 
@@ -102,7 +104,7 @@ test.describe("five sections @ 1440", () => {
     await expect(box).toBeFocused();
     await page.keyboard.type("work orders");
     const results = primary(page).getByRole("list", { name: "Matching modules" }).getByRole("link");
-    await expect(results).toHaveText(["Tickets"]);
+    await expect(results).toHaveText(["Tickets", "Work orders"]);
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/tickets$/);
     await expect(box).toHaveValue("");
@@ -110,22 +112,22 @@ test.describe("five sections @ 1440", () => {
 
   test("a page outside the role still says who usually uses it (brief 183)", async ({ page }) => {
     await as(page, "engineer");
-    await page.goto("/roi");
+    await page.goto("/spares");
     await ready(page);
     await expect(page.locator("[data-role-banner]")).toContainText("usually used by");
     await expect(page.getByRole("main").locator("[data-page-purpose], header p").first()).toBeVisible();   // every header says what the page is for
   });
 
   test("collapsed rail: a flyout per section, Escape closes it", async ({ page }) => {
-    await as(page, "engineer");
+    await as(page, "quality");
     await page.goto("/");
     await ready(page);
     await page.getByRole("button", { name: "Collapse menu" }).click();
     const rail = primary(page).getByRole("list", { name: "Sections" });
-    await expect(rail.getByRole("button")).toHaveCount(5);
-    const fold = rail.getByRole("button", { name: /^Know/ });
+    await expect(rail.getByRole("button")).toHaveCount(2);   // Me and Quality: Setup is for admins, which this persona is not
+    const fold = rail.getByRole("button", { name: /^Quality/ });
     await fold.click();
-    const fly = primary(page).getByRole("group", { name: "Know modules" });
+    const fly = primary(page).getByRole("group", { name: "Quality modules" });
     // labels are shown, not only read out
     const label = await fly.getByText("Line book", { exact: true }).boundingBox();
     expect(label?.width ?? 0).toBeGreaterThan(30);
@@ -142,7 +144,7 @@ test.describe("five sections @ 1440", () => {
   });
 });
 
-test.describe("five sections @ 390", () => {
+test.describe("sections @ 390", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test("phone: the bottom bar stays; More opens the same sidebar", async ({ page }) => {
@@ -152,7 +154,7 @@ test.describe("five sections @ 390", () => {
     await expect(bar.getByRole("link")).toHaveText(["Home", "Lines", "Incidents"]);
     await bar.getByRole("button", { name: "More" }).click();
     const drawer = page.getByRole("dialog", { name: "Navigation" });
-    await expect(drawer.locator("[data-nav-section]")).toHaveCount(5);
+    await expect(drawer.locator("[data-nav-section]")).toHaveCount(3);
     await shoot(page, "phone-more");
     await drawer.getByRole("link", { name: "Tickets" }).click();
     await expect(page).toHaveURL(/\/tickets$/);
