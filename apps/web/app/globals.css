@@ -127,7 +127,7 @@ button:active:not(:disabled) { transform: scale(0.98); }
 [data-floor-glove="on"] :where(button, a[href], summary, select, input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]), textarea, [role="button"], [role="tab"]) {
   min-height: var(--floor-target);
 }
-[data-floor-glove="on"] :where(button, [role="button"], a.floor-target) { min-width: var(--floor-target); }
+[data-floor-glove="on"] :where(button, a[href], [role="button"]) { min-width: var(--floor-target); }
 [data-floor-glove="on"] :where(.flex, .grid):has(> :where(button, a[href], label, [role="button"])) { gap: var(--floor-gap); }
 [data-floor-glove="on"] :where(input[type="checkbox"], input[type="radio"]) { width: 28px; height: 28px; }
 /* No hover-only actions on touch: whatever hover reveals is always shown. */

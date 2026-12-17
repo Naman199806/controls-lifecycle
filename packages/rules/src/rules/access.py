@@ -196,6 +196,8 @@ PAGES: tuple[Page, ...] = (
        open=("admin",), read=("*:lead", *_LEADERSHIP), widen=False),
     _p("admin", "Admin", "Racklore setup, admins only.", ["/admin/*"], open=("admin",), widen=False),
     _p("hmi", "HMI screens", _TOOL, ["/hmi"], open=(_CTRL,)),
+    _p("screen", "Line screen", "A read-only TV screen by the line; its screen token is the access, every role may open it (251).",
+       ["/screen/*"], open=("admin",), read=EVERYONE, widen=False),
     _p("voice", "Voice notes", "Production and quality dictate notes; others read them.", ["/voice/*"],
        open=(_PROD, _QUAL), read=EVERYONE),
     _p("use-cases", "Use cases", "For leadership and continuous improvement; it is not other departments' work.",
