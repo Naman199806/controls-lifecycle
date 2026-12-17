@@ -18,6 +18,7 @@ import {
 import { MentionPicker } from "@/features/ticket-views/mention-picker";
 import { RoutingPanel } from "@/features/teams/routing-panel";
 import { SidePanel } from "./side-panel";
+import { useUndo } from "@/features/undo";
 import { loadTicket, removeFileServer, SERVER_MODE } from "./server-store";
 import { ME, useNotices, useNowMs, usePeople, usePlaces, useTickets, useToday } from "./store";
 import { CLOSE_REASONS, STATUSES, WAIT_REASONS, type Activity, type Attachment, type CloseReason, type Ticket, type TicketStatus, type WaitReason } from "./types";
@@ -120,7 +121,15 @@ function StatusControl({ t, all, apply }: { t: Ticket; all: Ticket[]; apply: (c:
   const [closeAs, setCloseAs] = useState<CloseReason | "">("");
   const [dup, setDup] = useState("");
   const [error, setError] = useState("");
-  const run = (c: Change) => { const msg = apply(c); setError(msg ?? ""); return !msg; };
+  const undoable = useUndo();
+  const run = (c: Change) => {
+    const before: Change = { kind: "status", to: t.status, wait_reason: t.status === "waiting" ? t.wait_reason ?? null : undefined };
+    const msg = apply(c);
+    setError(msg ?? "");
+    // Closing acts at once; Undo puts the ticket back to the status it had.
+    if (!msg && c.kind === "status" && c.to === "done" && t.status !== "done") undoable(`Closed ${t.number}.`, async () => { const m = apply(before); if (m) throw new Error(m); });
+    return !msg;
+  };
   const reset = () => { setWanting(false); setWait(""); setCloseAs(""); setDup(""); };
   return (
     <div className="space-y-2" aria-label="Change status" role="group">

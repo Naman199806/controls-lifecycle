@@ -6,13 +6,27 @@
  */
 import { AlertDialog as BaseAlert } from "@base-ui/react/alert-dialog";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Button, cx } from "./primitives";
 import { LEAVE_MESSAGE } from "../form/logic";
 
 const BACKDROP = "fixed inset-0 z-40 bg-ink/40";
 const PANEL = "fixed left-1/2 top-1/2 z-50 max-h-[85vh] w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border border-line bg-surface p-5 shadow-pop outline-none";
 const SHEET = "fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto rounded-t-xl border border-line bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-pop outline-none";
+
+/**
+ * Gives focus back to whatever opened the dialog. Base UI only does this for its own Trigger, and these dialogs are
+ * opened by app state, so the opener is noted at the moment `open` turns true (before focus moves in).
+ */
+export function useReturnFocus(open: boolean) {
+  const [wasOpen, setWasOpen] = useState(false);
+  const [opener, setOpener] = useState<HTMLElement | null>(null);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open && typeof document !== "undefined") setOpener(document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null);
+  }
+  return () => (opener?.isConnected ? opener : true);
+}
 
 /** Closing (Escape, outside click, the X) asks first when `dirty`. Saving should clear `dirty` before it closes. */
 export function guardedClose(dirty: boolean | undefined, onOpenChange: (open: boolean) => void) {
@@ -30,11 +44,12 @@ export function Dialog({ open, onOpenChange, title, description, children, class
   /** Unsaved edits inside: closing asks first. */
   dirty?: boolean;
 }) {
+  const finalFocus = useReturnFocus(open);
   return (
     <BaseDialog.Root open={open} onOpenChange={guardedClose(dirty, onOpenChange)}>
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className={BACKDROP} />
-        <BaseDialog.Popup className={cx(sheet ? SHEET : PANEL, className)}>
+        <BaseDialog.Popup finalFocus={finalFocus} className={cx(sheet ? SHEET : PANEL, className)}>
           <BaseDialog.Title className="text-base font-semibold text-ink">{title}</BaseDialog.Title>
           {description && <BaseDialog.Description className="mt-1 text-sm text-ink-muted">{description}</BaseDialog.Description>}
           <div className="mt-4">{children}</div>
@@ -50,11 +65,12 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
   open: boolean; onOpenChange: (open: boolean) => void; title: ReactNode; description?: ReactNode;
   confirmLabel?: string; cancelLabel?: string; danger?: boolean; onConfirm: () => void;
 }) {
+  const finalFocus = useReturnFocus(open);
   return (
     <BaseAlert.Root open={open} onOpenChange={onOpenChange}>
       <BaseAlert.Portal>
         <BaseAlert.Backdrop className={BACKDROP} />
-        <BaseAlert.Popup className={PANEL}>
+        <BaseAlert.Popup finalFocus={finalFocus} className={PANEL}>
           <BaseAlert.Title className="text-base font-semibold text-ink">{title}</BaseAlert.Title>
           {description && <BaseAlert.Description className="mt-1 text-sm text-ink-muted">{description}</BaseAlert.Description>}
           <div className="mt-5 flex flex-wrap justify-end gap-2">

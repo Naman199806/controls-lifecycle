@@ -4,6 +4,7 @@
  *  list so it works by keyboard and on a touch screen. */
 import { useState } from "react";
 import { Badge, Card, Select, cx } from "@/components/ui/primitives";
+import { useUndo } from "@/features/undo";
 import { groupRows, isOverdueRow, wipText } from "./board-logic";
 import { dueText, KindTag, NumberTag, PriorityTag } from "./board-bits";
 import type { BoardApi } from "./board-store";
@@ -17,6 +18,7 @@ function CardView({ r, api, today, by, drag, setDrag, onDropOn, groupKey }: {
   r: Row; api: BoardApi; today: string; by: BoardBy; drag: string | null; setDrag: (id: string | null) => void;
   onDropOn: (colKey: string, beforeId: string | null) => void; groupKey: string;
 }) {
+  const undoable = useUndo();
   const overdue = isOverdueRow(r, today);
   return (
     <li draggable onDragStart={(e) => { e.dataTransfer.setData("text/plain", r.id); e.dataTransfer.effectAllowed = "move"; setDrag(r.id); }} onDragEnd={() => setDrag(null)}
@@ -35,7 +37,11 @@ function CardView({ r, api, today, by, drag, setDrag, onDropOn, groupKey }: {
         </p>
       )}
       {by === "status" && (
-        <Select aria-label={`Move ${r.title} to`} value={r.status} className="mt-2 h-9 px-2 text-sm" onChange={(e) => api.move(r.id, e.target.value)}>
+        <Select aria-label={`Move ${r.title} to`} value={r.status} className="mt-2 h-9 px-2 text-sm" onChange={(e) => {
+          const from = r.status, to = e.target.value;
+          api.move(r.id, to);
+          if (from !== to) undoable(`Moved ${r.title}.`, async () => { api.move(r.id, from); });
+        }}>
           {api.data.board.statuses.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
         </Select>
       )}
@@ -48,6 +54,7 @@ export function BoardView({ rows, api, by, today, tickets, me, onBy }: {
 }) {
   const [drag, setDrag] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
+  const undoable = useUndo();
   const board = api.data.board;
   const cols = groupRows(rows, by, board);
   const byId = new Map(rows.map((r) => [r.id, r]));
@@ -55,7 +62,12 @@ export function BoardView({ rows, api, by, today, tickets, me, onBy }: {
     const id = drag; setDrag(null);
     const r = id ? byId.get(id) : null;
     if (!r) return;
-    if (by === "status") { api.move(r.id, colKey, beforeId); setMsg(""); return; }
+    if (by === "status") {
+      const from = r.status;
+      api.move(r.id, colKey, beforeId); setMsg("");
+      if (from !== colKey) undoable(`Moved ${r.title}.`, async () => { api.move(r.id, from); });
+      return;
+    }
     if (r.ticket_id) { setMsg(`${r.number} is a ticket: its ${by} is set on the ticket, not here.`); return; }
     const none = colKey === "__none";
     api.updateItem(r.id, by === "team" ? { team: none ? "" : colKey } : by === "owner" ? { owner_name: none ? null : colKey } : {});
