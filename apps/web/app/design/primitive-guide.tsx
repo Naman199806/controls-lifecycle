@@ -20,7 +20,7 @@ const OPTIONS: Option[] = [
 
 function Both({ children }: { children: ReactNode }) {
   return (
-    <div className="grid gap-3 lg:grid-cols-2">
+    <div className="grid gap-3 lg:grid-cols-2 [&>*]:min-w-0">
       {(["light", "dark"] as const).map((theme) => (
         <div key={theme} data-theme={theme} className="rounded-lg border border-line bg-canvas p-4 text-sm text-ink">
           <p className="mb-3 text-xs font-medium text-ink-muted">{theme === "light" ? "Light" : "Dark"}</p>
@@ -42,9 +42,9 @@ function Entry({ name, use, code, doIt, dont, children }: {
         <p className="mt-0.5 text-sm text-ink-muted">{use}</p>
       </div>
       <Both>{children}</Both>
-      <div className="grid gap-3 lg:grid-cols-[2fr_1fr_1fr]">
+      <div className="grid gap-3 lg:grid-cols-[2fr_1fr_1fr] [&>*]:min-w-0">
         <div className="relative">
-          <pre className="overflow-x-auto rounded-lg border border-line bg-surface-sunken p-3 pr-20 font-mono text-xs text-ink"><code>{code}</code></pre>
+          <pre tabIndex={0} className="overflow-x-auto rounded-lg border border-line bg-surface-sunken p-3 pr-20 font-mono text-xs text-ink"><code>{code}</code></pre>
           <Button size="sm" className="absolute right-2 top-2" aria-label={`Copy ${name} usage`}
             onClick={() => { void navigator.clipboard?.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
             {copied ? "Copied" : "Copy"}

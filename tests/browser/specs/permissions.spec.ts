@@ -47,7 +47,7 @@ test.describe("permission matrix @ 1440", () => {
     await expect(routing.getByRole("checkbox", { name: /Maintenance/ })).toHaveCount(0);          // not a default: nobody can add it
     await expect(routing.getByRole("checkbox", { name: /Plant manager/ })).toBeVisible();
     const safety = page.locator('tr[data-action="line_book.approve.safety"]');
-    await expect(safety.getByLabel(/Quality: Allowed \(safety rule\)/)).toContainText("🔒");
+    await expect(safety.getByLabel(/Quality: Allowed \(safety rule\)/)).toContainText("locked");
     await expect(safety.getByRole("checkbox", { name: /Quality/ })).toHaveCount(0);               // cannot be removed
   });
 

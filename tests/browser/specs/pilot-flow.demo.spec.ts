@@ -15,7 +15,9 @@ test.describe("guided pilot flow", () => {
     await page.goto("/onboarding");
     await expect(page.getByRole("heading", { name: "Set up your workspace" })).toBeVisible();
 
-    // Step 1: company
+    // Step 1: company. The form restores saved progress in an effect and is faded out until then (aria-busy): typing before
+    // that gets overwritten, so wait for the form to be live.
+    await expect(page.locator('[aria-busy="false"]')).toBeVisible();
     await page.getByLabel("Company name").fill("Pilot Plastics");
     await page.getByRole("button", { name: "Create company" }).click();
 

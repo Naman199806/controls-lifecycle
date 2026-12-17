@@ -199,3 +199,16 @@ button:active:not(:disabled) { transform: scale(0.98); }
 .andon-idle { --andon: var(--color-status-idle); }
 .andon-running { --andon: var(--color-status-running); }
 .andon-stopped { --andon: var(--color-status-stopped); }
+
+/* Contrast for accent used as TEXT (brief 248). The amber fill (--color-accent) is for backgrounds with dark ink on
+   it; as text colour it is 2.4:1 on white. Text in accent always takes the strong shade (5:1+). Unlayered on purpose:
+   it wins over the text-accent utility, so no page needs to change. */
+.text-accent, .hover\:text-accent:hover, .group:hover .group-hover\:text-accent { color: var(--color-accent-strong); }
+
+/* A link inside a sentence cannot be told from the text around it by colour alone (accent-strong vs muted text is
+   1.1:1), so inline accent links carry an underline. Buttons, tabs and cards that happen to be links are excluded by
+   their padding, border, background or flex classes. */
+a:is(.text-accent, .text-accent-strong):not(.no-underline, [class*="px-"], [class*="py-"], [class*="rounded"], [class*="flex"], [class*="border"], [class*="bg-"], [class*="min-h"], [class*="h-"]) {
+  text-decoration-line: underline;
+  text-underline-offset: 2px;
+}

@@ -31,8 +31,16 @@ test("compact density tightens tables on a laptop and never on a phone", async (
     await page.goto("/plants");
     await expect(page.locator("[data-page-header]").first()).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.dataset.density)).toBe("compact");
-    const pad = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--cell-y").trim());
-    expect(pad === "0.25rem" ? "4px" : "8px", `${width}px`).toBe(expected);
+    // A probe cell resolves --cell-y to pixels (the minifier may write the token as .25rem).
+    const pad = await page.evaluate(() => {
+      const probe = document.createElement("td");
+      probe.className = "cell-y";
+      document.body.append(probe);
+      const v = getComputedStyle(probe).paddingTop;
+      probe.remove();
+      return v;
+    });
+    expect(pad, `${width}px`).toBe(expected);
     await context.close();
   }
 });
@@ -50,6 +58,7 @@ test("focus is visible on keyboard and motion respects reduced-motion", async ({
   const context = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
   await page.goto("/design");
+  await expect(page.getByRole("heading", { name: "Design system", level: 1 })).toBeVisible();   // Tab before the page is up lands on <body>
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   const ring = await page.evaluate(() => {
