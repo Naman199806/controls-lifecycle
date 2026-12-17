@@ -131885,6 +131885,96 @@
         ]
       }
     },
+    "/org/positions/{position_id}/dotted-lines/add": {
+      "post": {
+        "operationId": "post_dotted_add_org_positions__position_id__dotted_lines_add_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "position_id",
+            "required": true,
+            "schema": {
+              "title": "Position Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrgDottedIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Dotted Add",
+        "tags": [
+          "org"
+        ]
+      }
+    },
+    "/org/positions/{position_id}/dotted-lines/remove": {
+      "post": {
+        "operationId": "post_dotted_remove_org_positions__position_id__dotted_lines_remove_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "position_id",
+            "required": true,
+            "schema": {
+              "title": "Position Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrgDottedIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Dotted Remove",
+        "tags": [
+          "org"
+        ]
+      }
+    },
     "/org/positions/{position_id}/move": {
       "post": {
         "operationId": "post_move_org_positions__position_id__move_post",
@@ -131925,6 +132015,101 @@
           }
         },
         "summary": "Post Move",
+        "tags": [
+          "org"
+        ]
+      }
+    },
+    "/org/positions/{position_id}/move-preview": {
+      "get": {
+        "operationId": "get_move_preview_org_positions__position_id__move_preview_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "position_id",
+            "required": true,
+            "schema": {
+              "title": "Position Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Move Preview Org Positions  Position Id  Move Preview Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Move Preview",
+        "tags": [
+          "org"
+        ]
+      }
+    },
+    "/org/positions/{position_id}/move/undo": {
+      "post": {
+        "operationId": "post_undo_move_org_positions__position_id__move_undo_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "position_id",
+            "required": true,
+            "schema": {
+              "title": "Position Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Undo Move",
         "tags": [
           "org"
         ]

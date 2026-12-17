@@ -50,8 +50,8 @@ const CustomizePanel = dynamic(() => import("./customize-panel").then((m) => m.C
 function LazyCustomizePanel() {
   const { panelOpen } = useSidebar();
   const [seen, setSeen] = useState(false);
-  useEffect(() => { if (panelOpen) setSeen(true); }, [panelOpen]);
-  return seen || panelOpen ? <LazyCustomizePanel /> : null;
+  if (panelOpen && !seen) setSeen(true);   // once opened, keep it mounted so it can animate closed
+  return seen || panelOpen ? <CustomizePanel /> : null;
 }
 function LazyPalette(props: { open: boolean; onClose: () => void; seed: string; context: PaletteContext }) {
   return props.open ? <CommandPalette {...props} /> : null;

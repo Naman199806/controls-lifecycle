@@ -65,7 +65,8 @@ export function OrgSettings() {
         {fail != null && <ErrorNotice error={fail} />}
         {tab === "chart" && (view.positions.length
           ? <OrgChart view={view} canEdit={view.me.can_edit} onOpen={show} onChanged={reload} />
-          : <EmptyState title="No positions yet" body={view.me.can_edit ? "Add a position, or import your people from a CSV file." : "An admin has not put you in the org chart yet."} />)}
+          : <NextStep step="importOrg" title="No positions yet" why="The org chart decides who owns each line and who sees what."
+              allowed={view.me.can_edit} onAction={() => setTab("import")} />)}
         {tab === "tree" && (view.positions.length
           ? <OrgTree positions={view.positions} departments={view.departments} canEdit={view.me.can_edit} onOpen={show} onMove={move} />
           : <NextStep step="importOrg" title="No positions yet" why="The org chart decides who owns each line and who sees what."
