@@ -14,7 +14,7 @@ const FIXTURES = resolve(__dirname, "..", "..", "fixtures", "pilot_ready");
 async function as(page: Page) {
   await page.addInitScript(([pk]) => {
     if (window.sessionStorage.getItem("cl.test.seeded")) return;
-    window.localStorage.setItem(pk, JSON.stringify({ persona: "engineer", home_line_id: "line-a1" }));
+    window.localStorage.setItem(pk, JSON.stringify({ persona: "controls", home_line_id: "line-a1" }));
     window.sessionStorage.setItem("cl.test.seeded", "1");
   }, [PERSONA_KEY] as const);
 }
@@ -49,6 +49,7 @@ test.describe("import with a template and a saved mapping @ 1440", () => {
   test("every starter template is offered", async ({ page }) => {
     await as(page);
     await page.goto("/add-data/table?line=line-a1");
+    await expect(page.getByLabel("Start from a template").locator("option")).toHaveCount(9);
     const options = await page.getByLabel("Start from a template").locator("option").allTextContents();
     for (const name of ["MaintainX work orders", "Fiix work orders", "UpKeep work orders", "Limble tasks", "SAP PM orders",
       "MES downtime report (CSV)", "MES downtime report (Excel)", "Generic SQL view"]) expect(options).toContain(name);
@@ -73,7 +74,7 @@ test.describe("pilot ready checklist @ 1440", () => {
     await expect(page.getByTestId("number-reason_coverage")).toHaveText("64% of 310 stops have a reason");
     await expect(box.locator('[data-item="reason_coverage"]')).toContainText("Fix: Map the reason column");
     await expect(box.locator('[data-item="stop_days"]')).toContainText("Pass");
-    await expect(box.getByText("4 of 6 ready")).toBeVisible();
+    await expect(box.getByText("3 of 6 ready")).toBeVisible();
   });
 
   test("the baseline can be locked from the checklist", async ({ page }) => {
