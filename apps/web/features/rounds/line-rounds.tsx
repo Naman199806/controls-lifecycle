@@ -2,6 +2,7 @@
 /** /lines/[id]/rounds (brief 218): were the rounds done, what keeps failing, and the round templates with their schedule. */
 import Link from "next/link";
 import { useState } from "react";
+import { DataTable, type Column } from "@/components/ui/data-table";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Button, cx, Skeleton } from "@/components/ui/primitives";
 import { book } from "../line-book/api";
@@ -12,7 +13,7 @@ import { useTickets } from "../tickets/store";
 import { getCompliance, linkTrend, listRounds, setSchedule } from "./api";
 import { contentToRows, limitsLabel } from "./logic";
 import { TemplateEditor, type Editing } from "./template-editor";
-import type { Frequency, Round, Status, Team, Totals, Trend } from "./types";
+import type { Compliance as ComplianceData, Frequency, Round, Status, Team, Totals, Trend } from "./types";
 
 const SELECT = "min-h-11 rounded-md border border-ink/40 bg-surface px-2 text-sm text-ink";
 const BLOCK: Record<Status, string> = { done: "bg-success", late: "bg-accent", skipped: "bg-danger", due: "bg-ink/20", overdue: "bg-ink/20" };
@@ -57,6 +58,23 @@ function LinkTrend({ lineId, trend, onLinked }: { lineId: string; trend: Trend; 
   );
 }
 
+type ComplianceRow = ComplianceData["rounds"][number];
+const FREQ_LABEL = (f: string) => (f === "daily" ? "Every day" : f === "weekly" ? "Every week" : "Every shift");
+const complianceColumns: Column<ComplianceRow>[] = [
+  { id: "round", header: "Round", pinned: true, phone: 1, value: (r) => r.title },
+  { id: "team", header: "Team", filter: "select", value: (r) => r.team_name },
+  { id: "freq", header: "Schedule", filter: "select", value: (r) => FREQ_LABEL(r.frequency) },
+  { id: "result", header: "Result", phone: 2, value: (r) => `${r.totals.done} done · ${r.totals.late} late · ${r.totals.skipped} skipped${r.totals.on_time_pct != null ? ` · ${r.totals.on_time_pct}% on time` : ""}`,
+    sortValue: (r) => r.totals.on_time_pct ?? -1, cell: (r) => <Counts t={r.totals} /> },
+  { id: "history", header: "History", phone: 3, sortable: false, noExport: true, value: () => "", cell: (r) => (
+    <ol aria-label={`History of ${r.title}, oldest first`} className="flex flex-wrap gap-1">
+      {r.history.map((h) => {
+        const text = `${new Date(h.start).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}: ${h.status}`;
+        return <li key={h.start} title={text} className={cx("h-4 w-3 rounded-sm", BLOCK[h.status])}><span className="sr-only">{text}</span></li>;
+      })}
+    </ol>) },
+];
+
 function Compliance({ plantId, lineId }: { plantId: string; lineId: string }) {
   const [days, setDays] = useState(14);
   const got = useLoad(() => getCompliance(plantId, lineId, days), [plantId, lineId, days]);
@@ -73,20 +91,8 @@ function Compliance({ plantId, lineId }: { plantId: string; lineId: string }) {
         {got.error != null && <ErrorNotice error={got.error} />}
         {!c ? <Skeleton className="h-24 w-full" /> : c.rounds.length === 0 ? <p className="text-sm text-ink-muted">No scheduled rounds yet. Give a round a schedule under Round templates.</p> : (
           <>
-            <ul className="space-y-2">
-              {c.rounds.map((r) => (
-                <li key={r.section_id} data-testid="compliance-round" className="rounded-lg border border-ink/30 bg-surface p-3 text-sm">
-                  <p className="font-semibold">{r.title} <span className="font-normal text-ink-muted">· {r.team_name} · every {r.frequency === "daily" ? "day" : r.frequency === "weekly" ? "week" : "shift"}</span></p>
-                  <p><Counts t={r.totals} /></p>
-                  <ol aria-label={`History of ${r.title}, oldest first`} className="mt-1 flex flex-wrap gap-1">
-                    {r.history.map((h) => {
-                      const text = `${new Date(h.start).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}: ${h.status}`;
-                      return <li key={h.start} title={text} className={cx("h-4 w-3 rounded-sm", BLOCK[h.status])}><span className="sr-only">{text}</span></li>;
-                    })}
-                  </ol>
-                </li>
-              ))}
-            </ul>
+            <DataTable<ComplianceRow> tableId="round-compliance" label="Were the rounds done" noun={{ one: "round", many: "rounds" }} columns={complianceColumns}
+              rows={c.rounds} rowId={(r) => r.section_id} rowTestId="compliance-round" maxHeightClass="max-h-none" />
             <p className="text-xs text-ink-muted">Green: done in time. Amber: done late. Red: skipped. Grey: still open.</p>
             <ul aria-label="By team" className="text-sm">
               {c.teams.map((t) => <li key={t.team_name}><b>{t.team_name}</b>: <Counts t={t.totals} /></li>)}

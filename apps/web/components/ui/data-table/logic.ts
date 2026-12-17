@@ -254,3 +254,38 @@ export function cardSplit<T>(visible: Column<T>[]): { main: Column<T>[]; more: C
   const ids = new Set(main.map((c) => c.id));
   return { main, more: visible.filter((c) => !ids.has(c.id) && !c.noExport) };
 }
+
+// ---- Saved views (brief 250): named sets of sort, filters, columns and density, kept in this browser -----------------
+
+export interface SavedView { id: string; name: string; prefs: Prefs }
+export const MAX_VIEWS = 12;
+export const viewsKey = (tableId: string, userId: string | null | undefined) => `cl.table.views.v1.${tableId}.${userId || "anon"}`;
+
+/** Read stored views; each one is cleaned against the columns as they are now, bad data gives []. */
+export function parseViews<T>(raw: string | null, cols: Column<T>[]): SavedView[] {
+  if (!raw) return [];
+  let o: unknown;
+  try { o = JSON.parse(raw); } catch { return []; }
+  if (!Array.isArray(o)) return [];
+  const out: SavedView[] = [];
+  for (const v of o) {
+    if (!v || typeof v !== "object") continue;
+    const r = v as { id?: unknown; name?: unknown; prefs?: unknown };
+    if (typeof r.id !== "string" || typeof r.name !== "string" || !r.name.trim()) continue;
+    const prefs = parsePrefs(JSON.stringify(r.prefs ?? null), cols);
+    if (prefs) out.push({ id: r.id, name: r.name.trim().slice(0, 40), prefs });
+  }
+  return out.slice(0, MAX_VIEWS);
+}
+/** Add a view; the same name replaces the old one. The search text is kept, the newest view goes first. */
+export function addView(views: SavedView[], name: string, prefs: Prefs, id: string): SavedView[] {
+  const n = name.trim().slice(0, 40);
+  if (!n) return views;
+  const rest = views.filter((v) => v.name.toLowerCase() !== n.toLowerCase());
+  return [{ id, name: n, prefs }, ...rest].slice(0, MAX_VIEWS);
+}
+export const removeView = (views: SavedView[], id: string): SavedView[] => views.filter((v) => v.id !== id);
+/** The current prefs equal a saved view (so the menu can mark it as on). */
+export function sameView(a: Prefs, b: Prefs): boolean {
+  return JSON.stringify([a.sort, a.query.trim(), a.filters, a.hidden, a.order, a.density]) === JSON.stringify([b.sort, b.query.trim(), b.filters, b.hidden, b.order, b.density]);
+}

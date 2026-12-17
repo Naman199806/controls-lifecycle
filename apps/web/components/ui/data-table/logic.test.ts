@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  addView, parseViews, removeView, sameView, viewsKey,
   allSelected, announce, cardSplit, countLabel, filterChips, filterRows, moveColumn, navKey, orderColumns, pruneSelection, removeChip, rowHeight, scrollToRow, stepIndex, toggleId, virtualWindow, VIRTUAL_FROM,
   formatDate, headerLabel, mergePrefs, parsePrefs, phoneColumns, prefsKey, sortRows, toCsv,
   type Column, type Prefs,
@@ -167,4 +168,26 @@ test("csv matches the view: filtered, sorted, in the chosen column order and wit
   const view = sortRows(filterRows(rows, cols, "", { line: "A" }), cols, { id: "devices", dir: "desc" });
   const shownCols = orderColumns(cols, ["line", "name"]).filter((c) => c.id !== "seen");
   assert.equal(toCsv(view, shownCols), "Line,Machine,Devices (count)\r\nA,Press 10,12\r\nA,Mixer,\r\n");
+});
+
+test("saved views: add, replace by name, cap, remove, and clean against today's columns", () => {
+  const p: Prefs = { sort: { id: "name", dir: "asc" }, query: "press", filters: { line: "A" }, hidden: [], density: "compact", order: [] };
+  let v = addView([], " Line A ", p, "1");
+  assert.deepEqual(v.map((x) => x.name), ["Line A"]);
+  v = addView(v, "line a", { ...p, query: "" }, "2");
+  assert.deepEqual(v.map((x) => x.id), ["2"]);
+  assert.equal(addView(v, "   ", p, "3"), v);
+  for (let i = 0; i < 20; i++) v = addView(v, `v${i}`, p, String(i));
+  assert.equal(v.length, 12);
+  assert.deepEqual(removeView(v, v[0].id).length, 11);
+  const stored = JSON.stringify([{ id: "1", name: "A", prefs: { ...p, filters: { gone: "x", line: "A" }, sort: { id: "gone", dir: "asc" } } }, { id: 2 }, { id: "3", name: "", prefs: p }]);
+  const back = parseViews(stored, cols);
+  assert.equal(back.length, 1);
+  assert.deepEqual(back[0].prefs.filters, { line: "A" });
+  assert.equal(back[0].prefs.sort, null);
+  assert.deepEqual(parseViews("nope", cols), []);
+  assert.deepEqual(parseViews(null, cols), []);
+  assert.equal(viewsKey("t", "u"), "cl.table.views.v1.t.u");
+  assert.equal(sameView(p, { ...p, query: " press " }), true);
+  assert.equal(sameView(p, { ...p, density: "comfortable" }), false);
 });

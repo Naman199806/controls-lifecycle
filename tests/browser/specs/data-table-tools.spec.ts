@@ -81,3 +81,33 @@ test("tickets: rows are the shared table; checkbox, cursor and counts keep worki
   await page.getByRole("checkbox", { name: "Select all shown" }).check();
   expect(Number(await page.getByTestId("selected-count").innerText())).toBe(await rs.count());
 });
+
+test("machines: a view is saved under a name, survives a reload, and brings the filter back", async ({ page }) => {
+  await as(page);
+  await page.goto("/machines");
+  await expect(rows(page).first()).toBeVisible();
+  const total = await rows(page).count();
+  await t(page).getByRole("button", { name: /^Filters/ }).click();
+  const line = t(page).getByLabel("Filter Line");
+  const options = await line.locator("option").allTextContents();
+  await line.selectOption({ label: options[1] });
+  const filtered = await rows(page).count();
+  await t(page).getByTestId("dt-views").locator("summary").click();
+  await t(page).getByLabel("Name of this view").fill("One line");
+  await t(page).getByRole("button", { name: "Save view" }).click();
+  await t(page).getByRole("button", { name: "Clear filters" }).first().click();
+  await expect(rows(page)).toHaveCount(total);
+  await page.reload();
+  await t(page).getByTestId("dt-views").locator("summary").click();
+  await t(page).getByRole("list", { name: "Saved views" }).getByRole("button", { name: "One line" }).click();
+  await expect(rows(page)).toHaveCount(filtered);
+});
+
+test("people: a row opens to its reports, in the same table", async ({ page }) => {
+  await page.goto("/team");
+  const people = page.getByTestId("person-row");
+  await expect(people).toHaveCount(3);
+  await page.getByRole("button", { name: "Show reports of Maria Santos" }).click();
+  await expect(people).toHaveCount(5);
+  await expect(page.getByRole("table", { name: "People" })).toBeVisible();
+});

@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { DataTable, type Column } from "@/components/ui/data-table";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { JobProgress } from "@/components/ui/job-progress";
 import {
@@ -11,7 +12,7 @@ import { useT } from "@/lib/i18n/use-locale";
 import { listAlerts, markAllRead, markRead, scanNow } from "./api";
 import { DigestSettings } from "./digest-settings";
 import {
-  FILTERS, alertHref, applyFilter, countAlerts, groupByDay, kindTone, lifecycleValue, markLocally, timeOf, trustLabel,
+  FILTERS, alertHref, applyFilter, countAlerts, kindTone, lifecycleValue, markLocally, timeOf, trustLabel,
 } from "./logic";
 import { scenarioFrom } from "./mock";
 import type { Alert, AlertFilter } from "./types";
@@ -36,6 +37,25 @@ export function AlertsView({ mock }: { mock?: string | null }) {
 
   const shown = items ? applyFilter(items, filter) : null;
   const counts = items ? countAlerts(items, unread ?? undefined) : null;
+
+  const actions = (a: Alert) => {
+    const href = alertHref(a);
+    return (
+      <span className="flex flex-wrap items-center gap-2">
+        {href && <ButtonLink href={href} size="md" variant="ghost">{t("alerts.open")}</ButtonLink>}
+        {!a.read && <Button size="md" onClick={() => void read([a.id])} disabled={busy}>{a.kind === "service_bulletin" ? t("alerts.acknowledge") : t("alerts.mark_read")}</Button>}
+      </span>
+    );
+  };
+  const columns = useMemo<Column<Alert>[]>(() => [
+    { id: "when", header: "When", date: true, value: (a) => a.created_at, phone: 3, className: "whitespace-nowrap tabular-nums text-ink-muted", cell: (a) => timeOf(a.created_at) },
+    { id: "kind", header: "Type", filter: "select", value: (a) => t(`alerts.kind.${a.kind}`), phone: 2, cell: (a) => <Badge tone={kindTone(a.kind)}>{t(`alerts.kind.${a.kind}`)}</Badge> },
+    { id: "alert", header: "Alert", pinned: true, phone: 1, value: (a) => a.title, searchText: (a) => a.body ?? "", cell: (a) => <AlertBody a={a} />, card: (a) => <AlertBody a={a} /> },
+    { id: "status", header: "Status", filter: "select", value: (a) => (a.read ? "Read" : t("alerts.unread")),
+      cell: (a) => (a.read ? <span className="text-xs text-ink-muted">Read</span> : <span className="inline-flex items-center gap-1 text-xs font-medium text-accent-strong"><span aria-hidden className="size-2 rounded-full bg-accent" />{t("alerts.unread")}</span>) },
+    { id: "actions", header: "", sortable: false, noExport: true, value: () => "", cell: actions, card: actions },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  ], [t, busy]);
 
   async function read(ids: string[] | "all") {
     setBusy(true); setActionError(null);
@@ -132,16 +152,8 @@ export function AlertsView({ mock }: { mock?: string | null }) {
                 />
               )
             ) : (
-              <div className="space-y-4">
-                {groupByDay(shown).map((g) => (
-                  <section key={g.day} aria-label={g.day}>
-                    <h3 className="mb-2 text-xs font-medium text-ink-muted">{g.day}</h3>
-                    <ul className="space-y-2">
-                      {g.items.map((a) => <AlertRow key={a.id} a={a} busy={busy} onRead={() => read([a.id])} />)}
-                    </ul>
-                  </section>
-                ))}
-              </div>
+              <DataTable<Alert> tableId="alerts" label="Alert list" noun={{ one: "alert", many: "alerts" }} columns={columns} rows={shown}
+                rowId={(a) => a.id} defaultSort={{ id: "when", dir: "desc" }} maxHeightClass="max-h-[75vh]" />
             )}
           </div>
         </Card>
@@ -151,28 +163,14 @@ export function AlertsView({ mock }: { mock?: string | null }) {
   );
 }
 
-function AlertRow({ a, busy, onRead }: { a: Alert; busy: boolean; onRead: () => void }) {
+function AlertBody({ a }: { a: Alert }) {
   const { t } = useT();
   const trust = trustLabel(a);
-  const href = alertHref(a);
   const from = a.kind === "lifecycle_change" ? lifecycleValue(a.old_value) : null;
   const to = a.kind === "lifecycle_change" ? lifecycleValue(a.new_value) : null;
   return (
-    <li className={cx("rounded-md border px-3 py-3", a.read ? "border-line bg-surface" : "border-line-strong bg-surface")}>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            {!a.read && <span className="inline-flex items-center gap-1 text-xs font-medium text-accent-strong"><span aria-hidden className="size-2 rounded-full bg-accent" />{t("alerts.unread")}</span>}
-            <Badge tone={kindTone(a.kind)}>{t(`alerts.kind.${a.kind}`)}</Badge>
-            <span className="text-xs text-ink-faint tabular-nums">{timeOf(a.created_at)}</span>
-          </div>
-          <p className={cx("mt-1 text-sm text-ink", !a.read && "font-semibold")}>{a.title}</p>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          {href && <ButtonLink href={href} size="md" variant="ghost">{t("alerts.open")}</ButtonLink>}
-          {!a.read && <Button size="md" onClick={onRead} disabled={busy}>{a.kind === "service_bulletin" ? t("alerts.acknowledge") : t("alerts.mark_read")}</Button>}
-        </div>
-      </div>
+    <div className="min-w-64">
+      <p className={cx("text-sm text-ink", !a.read && "font-semibold")}>{a.title}</p>
       <p className="mt-1 text-sm text-ink-muted">{a.body}</p>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
         {a.catalog_number && <PartChip catalog={a.catalog_number} />}
@@ -191,6 +189,6 @@ function AlertRow({ a, busy, onRead }: { a: Alert; busy: boolean; onRead: () => 
             : trust.detail}
         </span>
       </div>
-    </li>
+    </div>
   );
 }

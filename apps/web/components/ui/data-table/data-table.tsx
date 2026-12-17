@@ -16,10 +16,11 @@ import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { ErrorNotice } from "../error-notice";
 import { Menu, type MenuItem } from "../menu";
 import { Button, EmptyState, Input, Select, cx } from "../primitives";
+import { useIsPhone } from "./use-phone";
 import {
-  allSelected, announce, cardSplit, countLabel, defaultPrefs, displayText, distinctValues, filterChips, filterRows, headerLabel,
-  moveColumn, navKey, orderColumns, parsePrefs, prefsKey, pruneSelection, removeChip, rowHeight, scrollToRow, sortRows, stepIndex,
-  toCsv, toggleId, virtualWindow, VIRTUAL_FROM, type Column, type Density, type Prefs, type Sort,
+  addView, allSelected, announce, cardSplit, countLabel, defaultPrefs, displayText, distinctValues, filterChips, filterRows, headerLabel,
+  moveColumn, navKey, orderColumns, parsePrefs, prefsKey, pruneSelection, removeChip, removeView, sameView, parseViews, viewsKey, rowHeight, scrollToRow, sortRows, stepIndex,
+  toCsv, toggleId, virtualWindow, VIRTUAL_FROM, type Column, type Density, type Prefs, type SavedView, type Sort,
 } from "./logic";
 
 export interface DataTableProps<T> {
@@ -74,6 +75,8 @@ export interface DataTableProps<T> {
   stickyFirst?: boolean;
   /** Label of the CSV button (default "Export CSV"). */
   csvLabel?: string;
+  /** A Views menu: save the current sort, filters, columns and density under a name (kept in this browser). Default on. */
+  savedViews?: boolean;
   /** "table" draws only the table (the page has its own search, filters and count). Default "full". */
   chrome?: "full" | "table";
   /** The page owns the selection (a controlled table). */
@@ -106,6 +109,16 @@ export function DataTable<T>(p: DataTableProps<T>) {
   const [ownSelected, setOwnSelected] = useState<Set<string>>(new Set());
   const selected = p.selection?.ids ?? ownSelected;
   const full = p.chrome !== "table";
+  const phone = useIsPhone();
+  const [views, setViews] = useState<SavedView[]>([]);
+  const [viewName, setViewName] = useState("");
+  const vKey = viewsKey(tableId, userId);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    try { setViews(parseViews(window.localStorage.getItem(vKey), columns)); } catch { setViews([]); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vKey]);
+  const storeViews = (next: SavedView[]) => { setViews(next); try { window.localStorage.setItem(vKey, JSON.stringify(next)); } catch { /* not remembered */ } };
   const commit = (next: Set<string>) => { if (p.selection) p.selection.onChange(next); else setOwnSelected(next); };
   const [openCards, setOpenCards] = useState<Set<string>>(new Set());
   const [scrollTop, setScrollTop] = useState(0);
@@ -240,6 +253,27 @@ export function DataTable<T>(p: DataTableProps<T>) {
       </label>
       <div className="ml-auto flex flex-wrap items-center gap-2">
         {p.toolbar}
+        {p.savedViews !== false && (
+          <details className="relative" data-read-ok data-testid="dt-views">
+            <summary className="inline-flex h-9 min-h-11 md:min-h-0 cursor-pointer list-none items-center rounded-md border border-line-strong bg-surface px-3.5 text-sm font-medium text-ink hover:bg-surface-sunken">Views{views.length ? ` (${views.length})` : ""}</summary>
+            <div className="absolute right-0 z-30 mt-1 w-64 space-y-2 rounded-lg border border-line bg-surface p-2 shadow-card">
+              {views.length === 0 && <p className="px-2 text-xs text-ink-muted">No saved views yet. Set the sort, filters and columns, then save them under a name.</p>}
+              <ul aria-label="Saved views">
+                {views.map((v) => (
+                  <li key={v.id} className="flex items-center gap-1">
+                    <button type="button" data-read-ok aria-pressed={sameView(prefs, v.prefs)} onClick={() => { update({ ...v.prefs }); setFiltersOpen(Object.keys(v.prefs.filters).length > 0); }}
+                      className={cx("min-h-9 flex-1 truncate rounded px-2 text-left text-sm hover:bg-surface-sunken", sameView(prefs, v.prefs) && "font-medium text-accent-strong")}>{v.name}</button>
+                    <button type="button" data-read-ok aria-label={`Delete view ${v.name}`} onClick={() => storeViews(removeView(views, v.id))} className="rounded px-2 text-ink-muted hover:text-danger">×</button>
+                  </li>
+                ))}
+              </ul>
+              <form className="flex gap-1 border-t border-line pt-2" onSubmit={(e) => { e.preventDefault(); if (!viewName.trim()) return; storeViews(addView(views, viewName, prefs, `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`)); setViewName(""); }}>
+                <Input aria-label="Name of this view" placeholder="Name this view" maxLength={40} value={viewName} onChange={(e) => setViewName(e.target.value)} />
+                <Button type="submit" data-read-ok disabled={!viewName.trim()}>Save view</Button>
+              </form>
+            </div>
+          </details>
+        )}
         <details className="relative hidden md:block">
           <summary className="inline-flex h-9 min-h-11 md:min-h-0 cursor-pointer list-none items-center rounded-md border border-line-strong bg-surface px-3.5 text-sm font-medium text-ink hover:bg-surface-sunken">Columns</summary>
           <fieldset className="absolute right-0 z-30 mt-1 w-64 rounded-lg border border-line bg-surface p-2 shadow-card">
@@ -251,9 +285,9 @@ export function DataTable<T>(p: DataTableProps<T>) {
                     onChange={(e) => update({ hidden: e.target.checked ? prefs.hidden.filter((h) => h !== c.id) : [...prefs.hidden, c.id] })} />
                   <span className="truncate">{c.header || c.id}</span>
                 </label>
-                <button type="button" aria-label={`Move ${c.header || c.id} up`} disabled={i === 0} className="rounded px-1 text-ink-muted hover:text-ink disabled:opacity-30"
+                <button type="button" data-read-ok aria-label={`Move ${c.header || c.id} up`} disabled={i === 0} className="rounded px-1 text-ink-muted hover:text-ink disabled:opacity-30"
                   onClick={() => update({ order: moveColumn(columns, prefs.order, c.id, -1) })}>↑</button>
-                <button type="button" aria-label={`Move ${c.header || c.id} down`} disabled={i === ordered.length - 1} className="rounded px-1 text-ink-muted hover:text-ink disabled:opacity-30"
+                <button type="button" data-read-ok aria-label={`Move ${c.header || c.id} down`} disabled={i === ordered.length - 1} className="rounded px-1 text-ink-muted hover:text-ink disabled:opacity-30"
                   onClick={() => update({ order: moveColumn(columns, prefs.order, c.id, 1) })}>↓</button>
               </div>
             ))}
@@ -290,7 +324,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
     const cols = visible.length + (selCol ? 1 : 0) + (actCol ? 1 : 0);
     body = (
       <>
-        <div ref={scrollRef} onScroll={virtual ? (e) => setScrollTop(e.currentTarget.scrollTop) : undefined}
+        {!phone && <div ref={scrollRef} onScroll={virtual ? (e) => setScrollTop(e.currentTarget.scrollTop) : undefined}
           className={cx("hidden overflow-auto rounded-lg border border-line bg-surface sm:block", p.maxHeightClass ?? "max-h-[70vh]")} data-testid="dt-scroll" data-virtual={virtual ? "true" : undefined}>
           <table className="w-full border-collapse text-sm" aria-label={p.label} aria-rowcount={shown.length + 1}>
             <thead>
@@ -358,8 +392,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
               {virtual && win.padBottom > 0 && <tr aria-hidden style={{ height: win.padBottom }}><td colSpan={cols} /></tr>}
             </tbody>
           </table>
-        </div>
-        <ul className="space-y-2 sm:hidden" aria-label={p.label}>
+        </div>}
+        {phone && <ul className="space-y-2 sm:hidden" aria-label={p.label}>
           {shown.slice(0, virtual ? 100 : undefined).map((r) => {
             const id = p.rowId(r);
             const [head, ...rest] = card.main;
@@ -380,7 +414,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
             );
             const box = "block min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-surface px-4 py-3 shadow-card text-left";
             return (
-              <li key={id} data-testid="dt-card" className="min-w-0">
+              <li key={id} data-testid={p.rowTestId ?? "dt-card"} className="min-w-0">
                 <div className="flex items-stretch gap-2">
                   {selCol && <input type="checkbox" aria-label={p.selectLabel ? p.selectLabel(r) : `Select ${noun.one}`} checked={live.has(id)} onChange={() => commit(toggleId(live, id))} className="mt-4 size-5 shrink-0" />}
                   {p.rowHref ? <Link href={p.rowHref(r)} className={box}>{inner}</Link>
@@ -411,7 +445,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
             );
           })}
           {virtual && shown.length > 100 && <li className="px-1 text-sm text-ink-muted">Showing the first 100 of {shown.length}. Search or filter to narrow the list.</li>}
-        </ul>
+        </ul>}
       </>
     );
   }
@@ -442,7 +476,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
         <ul className="flex flex-wrap gap-1.5" aria-label="Active filters" data-testid="dt-chips">
           {chips.map((ch) => (
             <li key={ch.key}>
-              <button type="button" onClick={() => { const n = removeChip(prefs.query, prefs.filters, ch.key); update(n); }} aria-label={`Remove filter ${ch.label}`}
+              <button type="button" data-read-ok onClick={() => { const n = removeChip(prefs.query, prefs.filters, ch.key); update(n); }} aria-label={`Remove filter ${ch.label}`}
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-surface-sunken px-3 text-sm text-ink hover:border-line-strong md:min-h-0 md:py-1">
                 {ch.label}<span aria-hidden className="text-ink-muted">×</span>
               </button>
