@@ -165,5 +165,5 @@ export function EmptyState({ title, body, action }: { title: ReactNode; body?: R
 
 /* ---------- Skeleton ---------- */
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cx("rounded bg-surface-sunken", className)} />;
+  return <div aria-hidden data-skeleton="" className={cx("rounded bg-surface-sunken", className)} />;
 }

@@ -3,9 +3,11 @@
  *  sends what you may see: your own reporting line, plus the dotted-line work on lines and projects you own. */
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, Button, Card, cx, EmptyState } from "@/components/ui/primitives";
+import { PageSkeleton } from "@/components/ui/skeleton";
+import { Badge, Button, Card, cx } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
-import { ListSkeleton, Notice } from "@/features/tenants/settings-ui";
+import { NextStep } from "@/features/empty-states";
+import { Notice } from "@/features/tenants/settings-ui";
 import { API_CONFIGURED } from "@/lib/api";
 import { getOrg, movePosition } from "./api";
 import { canMove } from "./logic";
@@ -24,7 +26,7 @@ export function OrgSettings() {
   const [fail, setFail] = useState<unknown>(null);
 
   if (error != null) return <ErrorNotice error={error} />;
-  if (!view) return <ListSkeleton rows={6} label="Loading the org chart" />;
+  if (!view) return <PageSkeleton shape="table" label="Loading the org chart" />;
 
   const saved = (message: string) => { setOpen(null); setNote(message); setFail(null); reload(); };
   async function move(id: string, to: string | null) {
@@ -62,7 +64,8 @@ export function OrgSettings() {
         {fail != null && <ErrorNotice error={fail} />}
         {tab === "tree" && (view.positions.length
           ? <OrgTree positions={view.positions} departments={view.departments} canEdit={view.me.can_edit} onOpen={show} onMove={move} />
-          : <EmptyState title="No positions yet" body={view.me.can_edit ? "Add a position, or import your people from a CSV file." : "An admin has not put you in the org chart yet."} />)}
+          : <NextStep step="importOrg" title="No positions yet" why="The org chart decides who owns each line and who sees what."
+              allowed={view.me.can_edit} onAction={() => setTab("import")} />)}
         {tab === "list" && <OrgList view={view} onOpen={show} />}
         {tab === "import" && <ImportPanel onApplied={saved} />}
         {tab === "health" && <HealthPanel />}

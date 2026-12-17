@@ -7,6 +7,7 @@ import { PageQuestion } from "@/components/ui/page-parts";
 import { Badge, Select } from "@/components/ui/primitives";
 import { getLine, getPlant } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
+import { PageSkeleton } from "@/components/ui/skeleton";
 import { useLoad } from "@/features/plants/use-load";
 import { LineTabs } from "@/features/lines/line-tabs";
 import { useMachineRedirect } from "@/features/lines/machine-redirect";
@@ -58,7 +59,7 @@ function LineKpisInner() {
       <LineTabs lineId={line.id} />
       <div className="space-y-6">
         {kpis.error != null ? <ErrorNotice error={kpis.error} />
-          : !kpis.data ? <SkeletonRows rows={6} label="Loading KPIs" />
+          : !kpis.data ? <PageSkeleton shape="tiles" label="Loading KPIs" />
           : <LineKpiView data={kpis.data} trust={trust.data} lineId={line.id} />}
         <MesImportCard onImported={kpis.reload} />
       </div>

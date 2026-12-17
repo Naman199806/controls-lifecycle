@@ -5,8 +5,9 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, Card, CardHeader, EmptyState, PageHeader, Select, Stat, Table, Td, Th } from "@/components/ui/primitives";
-import { SkeletonRows } from "@/features/plants/skeleton-list";
+import { Badge, Card, CardHeader, PageHeader, Select, Stat, Table, Td, Th } from "@/components/ui/primitives";
+import { PageSkeleton } from "@/components/ui/skeleton";
+import { NextStep } from "@/features/empty-states";
 import { useLoad } from "@/features/plants/use-load";
 import { useHealth } from "@/features/project-health/api";
 import { HealthBadge } from "@/features/project-health/badge";
@@ -31,8 +32,8 @@ export function PlantDepartmentsView() {
           </Select>
         </label>
       )}
-      {error != null ? <ErrorNotice error={error} /> : !data ? <SkeletonRows rows={5} label="Loading departments" />
-        : data.departments.length === 0 ? <EmptyState title="No departments here yet" body="Departments show once people are placed in the org chart." />
+      {error != null ? <ErrorNotice error={error} /> : !data ? <PageSkeleton shape="cards" label="Loading departments" />
+        : data.departments.length === 0 ? <NextStep step="importOrg" title="No departments here yet" why="Departments show once people are placed in the org chart." />
           : <DepartmentCards departments={data.departments} plant={data.plant_id} />}
     </div>
   );
@@ -43,7 +44,7 @@ export function DepartmentView({ departmentId }: { departmentId: string }) {
   const { data, error } = useLoad(() => getDepartment(departmentId, plant), [departmentId, plant ?? ""]);
   const facts = useHealth((data?.projects ?? []).map((p) => p.id));
   if (error != null) return <ErrorNotice error={error} />;
-  if (!data) return <SkeletonRows rows={6} label="Loading department" />;
+  if (!data) return <PageSkeleton shape="tiles" label="Loading department" heading />;
   return (
     <div className="mx-auto max-w-[1400px] space-y-4">
       <Breadcrumbs items={[{ label: "Departments", href: "/departments" }, { label: data.name }]} />
@@ -56,7 +57,7 @@ export function DepartmentView({ departmentId }: { departmentId: string }) {
       </div>
       <Card data-testid="department-goals">
         <CardHeader title="Department goals" />
-        {data.department_goals.length === 0 ? <p className="px-4 py-3 text-sm text-ink-muted">No department goals yet.</p> : (
+        {data.department_goals.length === 0 ? <div className="p-4"><NextStep step="setGoal" title="No department goals yet" why="A goal shows whether the work of this department is moving its numbers." /></div> : (
           <ul className="divide-y divide-line">{data.department_goals.map((g) => (
             <li key={g.id} className="flex flex-wrap items-center gap-2 px-4 py-2 text-sm">
               <span className="font-medium text-ink">{g.title}</span><Health health={g.status === "proposed" ? null : g.status} /><span className="text-ink-muted">due {dateText(g.due)}</span>
@@ -79,7 +80,7 @@ export function DepartmentView({ departmentId }: { departmentId: string }) {
       </section>
       <Card data-testid="department-projects">
         <CardHeader title="Projects" />
-        {data.projects.length === 0 ? <p className="px-4 py-3 text-sm text-ink-muted">No projects yet.</p> : (
+        {data.projects.length === 0 ? <div className="p-4"><NextStep step="startTemplate" title="No projects yet" why="A project keeps the work, its owner and its result in one place." /></div> : (
           <ul className="divide-y divide-line">{data.projects.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-2 px-4 py-2 text-sm">
               <Link className="font-medium underline" href={projectHref(p.id)}>{p.title}</Link>

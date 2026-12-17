@@ -12,7 +12,7 @@ import { ButtonLink } from "@/components/ui/primitives";
 import { homeRedirect, needsLinePick } from "@/features/personas/logic";
 import { FocusHome, useFocus } from "@/features/focus";
 import { usePersona } from "@/features/personas/persona-provider";
-import { SkeletonRows } from "@/features/plants/skeleton-list";
+import { PageSkeleton } from "@/components/ui/skeleton";
 import { RoleCard, useRole } from "@/features/roles";
 import { FirstDayChecklist } from "@/features/onboarding/first-day-checklist";
 import { EngineerHome } from "./engineer-home";
@@ -35,7 +35,7 @@ function HomeByPersona({ dashboard }: { dashboard: ReactNode }) {
   // Pilot focus (brief 141): Home leads with the one number for everyone; no redirect while focus is on or loading.
   const to = focus.loading || (focus.enabled && !tour) || byRole ? null : homeRedirect(persona, homeLineId, { tour });
   useEffect(() => { if (to) router.replace(to); }, [to, router]);
-  if (!persona || focus.loading || to) return <SkeletonRows rows={6} label="Opening your workspace" />;
+  if (!persona || focus.loading || to) return <PageSkeleton shape="cards" label="Opening your workspace" heading />;
   if (focus.enabled && !tour) return <FocusHome lineId={focus.lineId} />;
   if (byRole) return <RoleHome key={role} role={role} />;
   if (persona === "manager") return <><RoleCard /><PlantScorecard /></>;

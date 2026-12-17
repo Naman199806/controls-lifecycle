@@ -7,7 +7,7 @@ import { useParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { getLine, getPlant, listMachines } from "@/features/plants/api";
-import { SkeletonRows } from "@/features/plants/skeleton-list";
+import { PageSkeleton } from "@/components/ui/skeleton";
 import { useLoad } from "@/features/plants/use-load";
 import type { Line, Machine, Plant } from "@/lib/types";
 
@@ -21,7 +21,7 @@ export function LineFrame({ children }: { children: (ctx: LineCtx) => ReactNode 
   }, [id]);
   const machines = useLoad(() => listMachines(id), [id]);
   if (ctx.error != null) return <ErrorNotice error={ctx.error} />;
-  if (!ctx.data) return <SkeletonRows rows={6} label="Loading line" />;
+  if (!ctx.data) return <PageSkeleton shape="detail" label="Loading line" heading />;
   return (
     <div className="mx-auto max-w-[1400px]">
       {children({ ...ctx.data, machines: machines.data ?? null, machinesError: machines.error, reloadMachines: machines.reload })}
