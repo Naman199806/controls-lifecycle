@@ -224,7 +224,8 @@ def test_done_without_enough_data_says_so_and_can_be_rechecked(engine, plant, cl
     _seed(engine, tid, line, [(d, 6720) for d in _weekdays(date(2026, 11, 2), date(2026, 11, 6))])   # 5 days before
     pid = c.post(f"/lines/{line}/projects", json={"title": "Guard fixture", "kind": "quick_fix",
                                                   "owner_name": "Erin Walsh", "actual_cost": 1500}).json()["id"]
-    done = c.post(f"/projects/{pid}/status", json={"status": "done", "completed_on": "2026-11-09"}).json()
+    done = c.post(f"/projects/{pid}/status", json={"status": "done", "completed_on": "2026-11-09",
+                                                 "no_result_reason": "Too few production days yet"}).json()
     assert done["result"]["impact"]["label"] == "not_enough_data"
     assert done["result"]["impact"]["delta_points"] is None and "5 production days before" in done["result"]["impact"]["reason"]
     assert done["result"]["payback"]["status"] == "needs_result"
@@ -257,6 +258,7 @@ def test_planned_downtime_after_the_change_is_not_a_loss(engine, plant, client):
     _seed(engine, tid, line, [(d, 5880) for d in _weekdays(date(2026, 11, 9), date(2026, 12, 4))], planned_stop_min=60)
     pid = c.post(f"/lines/{line}/projects", json={"title": "Quick changeover kit", "kind": "improvement",
                                                   "owner_name": "Erin Walsh", "kpi": "availability"}).json()["id"]
-    done = c.post(f"/projects/{pid}/status", json={"status": "done", "completed_on": DONE_ON.isoformat()}).json()
+    done = c.post(f"/projects/{pid}/status", json={"status": "done", "completed_on": DONE_ON.isoformat(),
+                                                 "no_result_reason": "Planned changeovers only, no loss recovered"}).json()
     impact = done["result"]["impact"]
     assert impact["label"] == "no_change" and impact["after"]["planned_downtime_minutes"] == 1200

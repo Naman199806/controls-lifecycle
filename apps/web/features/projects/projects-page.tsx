@@ -8,6 +8,8 @@ import { useLoad } from "@/features/plants/use-load";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { addMilestone, createProject, getProject, listLineProjects, listPlantProjects } from "./api";
 import { useTickets, useToday } from "@/features/tickets/store";
+import { useHealth } from "@/features/project-health/api";
+import { HealthBadge } from "@/features/project-health/badge";
 import { nextMilestone, progress, progressText, riskReasons, toRows, type Progress } from "./board-logic";
 import { applyTemplate, useAllBoards } from "./board-store";
 import { buildFromTemplate, TEMPLATES, TEMPLATE_KEYS, type TemplateKey } from "./templates";
@@ -45,8 +47,9 @@ function NewProject({ lineId, onDone }: { lineId: string; onDone: (p: Project) =
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Title"><Input aria-label="Title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Servo capper retrofit" /></Field>
         <Field label="Owner"><Input aria-label="Owner" value={owner} onChange={(e) => setOwner(e.target.value)} placeholder="Erin Walsh" /></Field>
-        <Field label="Start from" hint={TEMPLATES[template].blurb}><Select aria-label="Start from" value={template} onChange={(e) => { const k = e.target.value as TemplateKey; setTemplate(k); setKind(TEMPLATES[k].project_kind); setPlantWide(TEMPLATES[k].scope === "plant"); }}>
-          {TEMPLATE_KEYS.map((k) => <option key={k} value={k}>{TEMPLATES[k].name}</option>)}</Select></Field>
+        <Field label="Start from" hint={`${TEMPLATES[template].blurb}${TEMPLATES[template].default_kpi ? ` Default KPI: ${TEMPLATES[template].default_kpi}.` : ""}`}><Select aria-label="Start from" value={template} onChange={(e) => { const k = e.target.value as TemplateKey; setTemplate(k); setKind(TEMPLATES[k].project_kind); setPlantWide(TEMPLATES[k].scope === "plant"); const kpiFor = TEMPLATES[k].kpi; if (kpiFor) setKpi(kpiFor); }}>
+          {TEMPLATE_KEYS.filter((k) => !TEMPLATES[k].department).map((k) => <option key={k} value={k}>{TEMPLATES[k].name}</option>)}
+          <optgroup label="By department">{TEMPLATE_KEYS.filter((k) => TEMPLATES[k].department).map((k) => <option key={k} value={k}>{TEMPLATES[k].name}</option>)}</optgroup></Select></Field>
         <Field label="Start date" hint="With dates, starter items and milestones get dates"><Input aria-label="Start date" type="date" value={start} onChange={(e) => setStart(e.target.value)} /></Field>
         <Field label="Kind"><Select aria-label="Kind" value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
           {KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}</Select></Field>
@@ -66,8 +69,13 @@ function NewProject({ lineId, onDone }: { lineId: string; onDone: (p: Project) =
           const p = await createProject(lineId, { title: title.trim(), kind, owner_name: owner.trim(), due_date: due || null, start_date: start || null,
             budget: b ?? null, kpi, kpi_baseline: bl ?? null, kpi_target: tg ?? null, status: "planned" });
           const starter = buildFromTemplate(template, start || null, due || null);
-          await applyTemplate(p.id, p.title, { ...starter, config: { ...starter.config, scope: plantWide ? "plant" : "line" } }, []);
-          for (const m of starter.milestones) await addMilestone(p.id, m.title, m.due_date);
+          // Milestones first, so each checklist item can belong to its phase.
+          const ids: Record<string, string> = {};
+          for (const m of starter.milestones) {
+            const made = (await addMilestone(p.id, m.title, m.due_date)).milestones.find((x) => x.title === m.title);
+            if (made) ids[m.title] = made.id;
+          }
+          await applyTemplate(p.id, p.title, { ...starter, config: { ...starter.config, scope: plantWide ? "plant" : "line" } }, [], "", ids);
           setTitle(""); setStart(""); setBudget(""); setBaseline(""); setTarget(""); setDue(""); onDone(p);
         } catch (e) { setErr(e); } finally { setBusy(false); }
       }}>Create project</Button>
@@ -76,11 +84,12 @@ function NewProject({ lineId, onDone }: { lineId: string; onDone: (p: Project) =
 }
 
 function ProjectTable({ items, showLine, info }: { items: Project[]; showLine: boolean; info: Record<string, Info> }) {
+  const health = useHealth(items.map((p) => p.id), items.map((p) => p.updated_at + p.status).join());
   return (
     <>
       <div className="hidden md:block">
         <Table aria-label="Projects">
-          <thead><tr><Th>Project</Th>{showLine && <Th>Line</Th>}<Th>Status</Th><Th>Owner</Th><Th>Due</Th><Th>Budget vs actual</Th><Th>Progress</Th><Th>Next milestone</Th><Th>Target KPI</Th><Th>Result</Th></tr></thead>
+          <thead><tr><Th>Project</Th>{showLine && <Th>Line</Th>}<Th>Status</Th><Th>Health</Th><Th>Owner</Th><Th>Due</Th><Th>Budget vs actual</Th><Th>Progress</Th><Th>Next milestone</Th><Th>Target KPI</Th><Th>Result</Th></tr></thead>
           <tbody>
             {items.map((p) => (
               <tr key={p.id}>
@@ -89,6 +98,7 @@ function ProjectTable({ items, showLine, info }: { items: Project[]; showLine: b
                   {info[p.id]?.risks.length ? <span className="block text-xs font-medium text-danger">At risk: {info[p.id].risks.join("; ")}</span> : null}</Td>
                 {showLine && <Td>{p.line_name}</Td>}
                 <Td><Badge tone={STATUS_TONE[p.status]}>{STATUS_LABEL[p.status]}</Badge></Td>
+                <Td className="max-w-64"><HealthBadge value={health[p.id]} /></Td>
                 <Td>{p.owner_name}</Td>
                 <Td className={p.overdue ? "text-danger" : ""}>{dueLabel(p)}</Td>
                 <Td className={p.over_budget ? "text-danger" : ""}>{budgetLine(p)}</Td>
@@ -109,6 +119,7 @@ function ProjectTable({ items, showLine, info }: { items: Project[]; showLine: b
               <Badge tone={STATUS_TONE[p.status]}>{STATUS_LABEL[p.status]}</Badge><span>{KIND_LABEL[p.kind]}</span>
               {showLine && <span>{p.line_name}</span>}<span>{p.owner_name}</span>
             </div>
+            <div><HealthBadge value={health[p.id]} /></div>
             <p className={p.overdue ? "text-xs text-danger" : "text-xs text-ink-muted"}>Due: {dueLabel(p)}</p>
             <p className={p.over_budget ? "text-xs text-danger" : "text-xs text-ink-muted"}>{budgetLine(p)}</p>
             <p className="text-xs text-ink-muted">{info[p.id] ? progressText(info[p.id].progress) : ""}{info[p.id]?.next ? ` · next: ${info[p.id].next!.title}, ${info[p.id].next!.due_date}` : ""}</p>

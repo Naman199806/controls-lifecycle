@@ -119,6 +119,7 @@ from .routes.line_setup import router as line_setup_router
 from .routes.spares_book import router as spares_book_router
 from .routes.machine_record import router as machine_record_router
 from .routes.project_board import router as project_board_router
+from .routes.project_health import router as project_health_router
 from .routes.line_book import router as line_book_router
 from .routes.data_quality import router as data_quality_router
 from .routes.loss_tree import router as loss_tree_router
@@ -162,7 +163,7 @@ def create_app() -> FastAPI:
         personas_router, library_router, pilot_router, bulletins_router, notifications_router, notifications_public_router, floor_router,
         tenant_admin_router, connections_router, partners_router, plans_router,
         it_review_router, embed_router, chat_router, day_one_router, references_router, answer_feedback_router,
-        line_hub_router, sandbox_router, cockpit_router, ai_usage_router, moc_router, projects_router,
+        line_hub_router, sandbox_router, cockpit_router, ai_usage_router, moc_router, projects_router, project_health_router,
         readiness_router, line_members_router, alerts_rules_router,
         case_studies_router, loi_router, roi_router, doctor_router, focus_router, pipeline_router,
         table_import_router, pilot_week_router, adoption_router, derived_stops_router,

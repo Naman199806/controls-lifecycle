@@ -1519,6 +1519,12 @@
   "needs": "projects.edit",
   "status": "pending"
  },
+ "POST /projects/{project_id}/weekly-update/post": {
+  "actions": [
+   "projects.edit"
+  ],
+  "status": "checked"
+ },
  "POST /proposals/{proposal_id}/status": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -2204,6 +2210,12 @@
  "PUT /projects/{project_id}/board": {
   "needs": "projects.edit",
   "status": "pending"
+ },
+ "PUT /projects/{project_id}/weekly-update": {
+  "actions": [
+   "projects.edit"
+  ],
+  "status": "checked"
  },
  "PUT /proposals/{proposal_id}/inputs": {
   "status": "scope_only",

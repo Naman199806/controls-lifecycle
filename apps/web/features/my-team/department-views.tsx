@@ -8,6 +8,8 @@ import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Card, CardHeader, EmptyState, PageHeader, Select, Stat, Table, Td, Th } from "@/components/ui/primitives";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
+import { useHealth } from "@/features/project-health/api";
+import { HealthBadge } from "@/features/project-health/badge";
 import { getDepartment, getPlantView, TEAM_USES_API } from "./api";
 import { DepartmentCards, Goals, Health, projectHref } from "./bits";
 import { dateText } from "./logic";
@@ -39,6 +41,7 @@ export function PlantDepartmentsView() {
 export function DepartmentView({ departmentId }: { departmentId: string }) {
   const plant = useSearchParams().get("plant") ?? undefined;
   const { data, error } = useLoad(() => getDepartment(departmentId, plant), [departmentId, plant ?? ""]);
+  const facts = useHealth((data?.projects ?? []).map((p) => p.id));
   if (error != null) return <ErrorNotice error={error} />;
   if (!data) return <SkeletonRows rows={6} label="Loading department" />;
   return (
@@ -80,7 +83,7 @@ export function DepartmentView({ departmentId }: { departmentId: string }) {
           <ul className="divide-y divide-line">{data.projects.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-2 px-4 py-2 text-sm">
               <Link className="font-medium underline" href={projectHref(p.id)}>{p.title}</Link>
-              <span className="text-ink-muted">{p.owner_name} · {p.line_name}</span><Health health={p.health} />
+              <span className="text-ink-muted">{p.owner_name} · {p.line_name}</span>{facts[p.id] ? <HealthBadge value={facts[p.id]} /> : <Health health={p.health} />}
             </li>
           ))}</ul>
         )}

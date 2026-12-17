@@ -1,0 +1,19 @@
+[
+  {"name": "clean", "health": "on_track", "reason": "On the facts: no milestone is late, nothing blocks one and the dates hold.",
+   "in": {"status": "in_progress", "start": "2026-11-01", "due": "2027-02-01", "today": "2026-12-16", "last_update": "2026-12-14", "milestones": [], "tickets": []}},
+  {"name": "late milestone and waiting ticket", "health": "off_track",
+   "reason": "Milestone \"Trial starts\" is 15 days late. Ticket #1042 is waiting and blocks \"Trial starts\".",
+   "in": {"status": "in_progress", "start": "2026-11-01", "due": "2027-02-01", "today": "2026-12-16", "last_update": "2026-12-14",
+          "milestones": [{"id": "m1", "title": "Trial starts", "due": "2026-12-01", "done_on": null}],
+          "tickets": [{"number": 1042, "milestone_id": "m1", "status": "waiting", "item_status": "todo", "due_on": null}]}},
+  {"name": "due passed", "health": "off_track", "reason": "Due date passed 1 day ago.",
+   "in": {"status": "planned", "start": null, "due": "2026-12-15", "today": "2026-12-16", "last_update": null, "milestones": [], "tickets": []}},
+  {"name": "quiet", "health": "at_risk", "reason": "No update for 20 days.",
+   "in": {"status": "in_progress", "start": null, "due": null, "today": "2026-12-16", "last_update": "2026-11-26", "milestones": [], "tickets": []}},
+  {"name": "blocked on a future milestone", "health": "at_risk", "reason": "Ticket #7 is due after it and blocks \"Go live\".",
+   "in": {"status": "planned", "start": null, "due": null, "today": "2026-12-16", "last_update": null,
+          "milestones": [{"id": "g", "title": "Go live", "due": "2026-12-20", "done_on": null}],
+          "tickets": [{"number": 7, "milestone_id": "g", "status": "todo", "item_status": "todo", "due_on": "2026-12-30"}]}},
+  {"name": "idea", "health": null, "reason": "Only planned and running projects are judged.",
+   "in": {"status": "idea", "start": null, "due": "2026-01-01", "today": "2026-12-16", "last_update": null, "milestones": [], "tickets": []}}
+]

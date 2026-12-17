@@ -97,6 +97,8 @@ class ProjectPatch(BaseModel):
 class ProjectStatusIn(BaseModel):
     status: Status
     completed_on: Optional[date] = Field(default=None, description="Day it was finished (done only); default today")
+    no_result_reason: Optional[str] = Field(default=None, max_length=1000,
+                                            description="Done without a measured result: why there is none")
 
 
 class ProjectLinkIn(BaseModel):
@@ -450,7 +452,20 @@ def set_project_status(project_id: UUID, body: ProjectStatusIn, principal=Depend
                 raise HTTPException(422, "completed_on cannot be in the future")
             p = repo.set_status(s, project_id, "done", completed_on=done_on)
             p = run_result_check(s, p, now)
-            repo.add_update(s, project_id, "status", f"Marked done on {done_on.isoformat()}.")
+            # Brief 238: close only with a result, or with the reason there is none (a 409 rolls the whole call back).
+            from rules.project_health import close_problem, verified_result
+
+            problem = close_problem(p.result, body.no_result_reason)
+            if problem:
+                raise HTTPException(409, problem)
+            note = f"Marked done on {done_on.isoformat()}."
+            if verified_result(p.result) is None:
+                from store import project_health
+
+                reason = body.no_result_reason.strip()
+                project_health.set_no_result_reason(s, project_id, reason)
+                note += f" No measurable result: {reason}"
+            repo.add_update(s, project_id, "status", note)
         else:
             p = repo.set_status(s, project_id, body.status)
             repo.add_update(s, project_id, "status", f"Status set to {body.status.replace('_', ' ')}.")

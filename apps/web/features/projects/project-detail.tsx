@@ -18,6 +18,7 @@ import {
 import { Timeline } from "./timeline";
 import { ProjectBoard } from "./project-board";
 import { ProjectHome } from "./project-home";
+import { HealthAndUpdate } from "@/features/project-health/weekly-update";
 import type { Layout } from "./board-types";
 import { HowWeGotThis } from "@/features/impact/how-we-got-this";
 import { impactHeadline } from "@/features/impact/logic";
@@ -191,11 +192,13 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<unknown>(null);
   const [doneOn, setDoneOn] = useState("");
+  const [needsReason, setNeedsReason] = useState(false);
+  const [reason, setReason] = useState("");
   const [tab, setTab] = useState<"home" | Layout>("home");
   if (load.error != null) return <ErrorNotice error={load.error} />;
   const p = local ?? load.data;
   if (!p) return <SkeletonRows rows={6} label="Loading project" />;
-  const change = async (f: () => Promise<ProjectDetail>) => { setBusy(true); setErr(null); try { setLocal(await f()); } catch (e) { setErr(e); } finally { setBusy(false); } };
+  const change = async (f: () => Promise<ProjectDetail>) => { setBusy(true); setErr(null); try { setLocal(await f()); setNeedsReason(false); } catch (e) { setErr(e); if ((e as { status?: unknown }).status === 409) setNeedsReason(true); } finally { setBusy(false); } };
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
@@ -208,6 +211,12 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
           <>
             <Field label="Finished on" hint="Default today"><Input aria-label="Finished on" type="date" value={doneOn} onChange={(e) => setDoneOn(e.target.value)} /></Field>
             <Button variant="primary" disabled={busy} onClick={() => change(() => setStatus(p.id, "done", doneOn || undefined))}>Mark done and check the result</Button>
+            {needsReason && (
+              <>
+                <Field label="Why is there no measurable result?" hint="At least 10 characters"><Input aria-label="No result reason" maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
+                <Button disabled={busy || reason.trim().length < 10} onClick={() => change(() => setStatus(p.id, "done", doneOn || undefined, reason.trim()))}>Close with no measurable result</Button>
+              </>
+            )}
           </>
         )}
         {p.status === "done" && <Button disabled={busy} onClick={() => change(() => setStatus(p.id, "in_progress"))}>Reopen</Button>}
@@ -221,6 +230,7 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
       </div>
       {tab !== "home" && <ProjectBoard key={tab} projectId={p.id} title={p.title} initial={tab} milestones={p.milestones.map((m) => ({ id: m.id, title: m.title, due_date: m.due_date, done_on: m.done_on }))} />}
       {tab === "home" && <ProjectHome p={p} />}
+      {tab === "home" && <HealthAndUpdate p={p} />}
       {tab === "home" && <>
       {p.description && <p className="max-w-3xl text-sm text-ink-muted">{p.description}</p>}
       {p.result && <ResultCard r={p.result} busy={busy} onRecheck={() => change(() => recheckResult(p.id))} />}

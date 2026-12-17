@@ -263,10 +263,10 @@ def set_status(s: TenantSession, project_id: UUID, status: str, *, completed_on:
         if completed_on is None:
             raise _bad("completed_on", "a done project needs the day it was finished")
         execute(s, "update project set status = 'done', completed_on = :d, result = null, result_version = null, "
-                   "updated_at = now() where id = :id", d=completed_on, id=project_id)
+                   "no_result_reason = null, updated_at = now() where id = :id", d=completed_on, id=project_id)
     else:
         execute(s, "update project set status = :st, completed_on = null, result = null, result_version = null, "
-                   "updated_at = now() where id = :id", st=status, id=project_id)
+                   "no_result_reason = null, updated_at = now() where id = :id", st=status, id=project_id)
     return get(s, project_id)
 
 

@@ -119,13 +119,18 @@ export function mockUpdate(id: string, patch: Partial<ProjectIn>): ProjectDetail
   if (r.status === "done" && r.result) r.result = { ...r.result, payback: sampleResult(r.actual_cost).payback };
   return detail(r);
 }
-export function mockStatus(id: string, status: Status, completedOn?: string): ProjectDetail {
+export function mockStatus(id: string, status: Status, completedOn?: string, noResultReason?: string): ProjectDetail {
   const r = find(id);
+  // Brief 238: with no target there is nothing to measure, so closing needs the written reason.
+  const unmeasured = status === "done" && r.kpi_target == null;
+  if (unmeasured && (noResultReason ?? "").trim().length < 10) {
+    throw Object.assign(new Error("No verified minutes, savings or improvement was measured. To close it, give the reason there is no measurable result (at least 10 characters)."), { status: 409 });
+  }
   r.status = status;
   r.completed_on = status === "done" ? completedOn ?? TODAY : null;
-  r.result = status === "done" ? sampleResult(r.actual_cost) : null;
+  r.result = status === "done" && !unmeasured ? sampleResult(r.actual_cost) : null;
   r.updates.unshift({ id: uid("u"), kind: "status", ai_drafted: false, ai_model: null, created_at: NOW,
-    body: status === "done" ? `Marked done on ${r.completed_on}.` : `Status set to ${status.replace("_", " ")}.` });
+    body: status === "done" ? `Marked done on ${r.completed_on}.${unmeasured ? ` No measurable result: ${noResultReason?.trim()}` : ""}` : `Status set to ${status.replace("_", " ")}.` });
   return detail(r);
 }
 export function mockRecheck(id: string): ProjectDetail {

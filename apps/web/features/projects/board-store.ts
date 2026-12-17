@@ -56,12 +56,13 @@ function mutate(projectId: string, f: (b: StoredBoard) => StoredBoard, title?: s
 }
 
 /** Make a project's board from a template (statuses, fields, windows, starter items). */
-export function applyTemplate(projectId: string, title: string, starter: TemplateStarter, lineIds: string[], goal = ""): StoredBoard | Promise<StoredBoard> {
-  if (SERVER_BOARDS) return applyTemplateServer(projectId, title, starter, lineIds, goal, defaultBoard());
+export function applyTemplate(projectId: string, title: string, starter: TemplateStarter, lineIds: string[], goal = "",
+  milestoneIds: Record<string, string> = {}): StoredBoard | Promise<StoredBoard> {
+  if (SERVER_BOARDS) return applyTemplateServer(projectId, title, starter, lineIds, goal, defaultBoard(), milestoneIds);
   const cfg: BoardConfig = { ...starter.config, line_ids: lineIds };
   const items: Item[] = starter.items.map((i, n) => ({
     id: uid(), project_id: projectId, ticket_id: null, title: i.title, status: i.status, owner_name: null, assignee_name: null, team: i.team,
-    kind: i.kind, priority: i.priority, line_id: null, machine_id: null, start_on: i.start_on, due_on: i.due_on, milestone_id: null,
+    kind: i.kind, priority: i.priority, line_id: null, machine_id: null, start_on: i.start_on, due_on: i.due_on, milestone_id: milestoneIds[i.phase ?? ""] ?? null,
     estimate_h: null, cost: null, custom: {}, position: n + 1,
   }));
   const b: StoredBoard = { project_id: projectId, goal, board: cfg, items, views: [], posts: [], title };
