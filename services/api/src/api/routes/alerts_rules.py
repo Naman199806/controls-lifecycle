@@ -22,7 +22,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
-from rules import alerting
+from rules import alert_quality, alerting
 
 from ..db import tenant_db
 from ..deps import require
@@ -82,6 +82,17 @@ class AlertEventOut(BaseModel):
     source: str
     created_at: datetime
     acknowledged_at: Optional[datetime]
+    # brief 240: open -> acknowledged -> resolved, grouping, and "why did this fire"
+    state: Literal["open", "acknowledged", "resolved"] = "open"
+    occurrence_count: int = Field(default=1, description="How many times the rule fired inside the dedupe window")
+    last_fired_at: Optional[datetime] = None
+    chattering: bool = False
+    trip_value: Optional[float] = Field(default=None, description="The number that tripped the rule")
+    threshold_value: Optional[float] = Field(default=None, description="What it was compared with")
+    why: str = Field(default="", description="The rule, the number, the threshold, in one sentence")
+    why_rule_id: str = ""
+    tune_link: str = Field(default="", description="Where to change this rule's threshold")
+    escalated_to_manager: bool = False
 
 
 class AlertEventPage(BaseModel):
@@ -115,7 +126,20 @@ def event_out(e) -> AlertEventOut:
                          title=e.title, detail=e.detail, deep_link=e.deep_link,
                          change_request_id=UUID(m.group(1)) if m and e.kind == "review_waiting" else None,
                          escalated=e.escalated_from is not None, reason_note=e.reason_note, rule=e.rule,
-                         source=e.source, created_at=e.created_at, acknowledged_at=e.acknowledged_at)
+                         source=e.source, created_at=e.created_at, acknowledged_at=e.acknowledged_at, state=getattr(e, "state", "open"),
+                         occurrence_count=getattr(e, "occurrence_count", 1), last_fired_at=getattr(e, "last_fired_at", None),
+                         chattering=getattr(e, "chattering", False), trip_value=getattr(e, "trip_value", None),
+                         threshold_value=getattr(e, "threshold_value", None), **_why(e),
+                         escalated_to_manager=getattr(e, "escalated_to_manager_at", None) is not None)
+
+
+def _why(e) -> dict:
+    """Every alert says why: the rule, the number that tripped it, the threshold and where to tune it."""
+    tune = alert_quality.tune_link(e.kind, str(e.line_id))
+    if getattr(e, "trip_value", None) is None:                      # alerts stored before brief 240 carry no number: say what we do know
+        return {"why": f"{LABELS[e.kind]}. Rule {e.rule}.", "why_rule_id": e.rule, "tune_link": tune}
+    w = alert_quality.why(e.kind, e.trip_value, e.threshold_value, rule_id=e.rule, link=e.deep_link, line_id=str(e.line_id))
+    return {"why": w.text, "why_rule_id": w.rule_id, "tune_link": w.tune_link}
 
 
 def rules_out(line_id: UUID, role: str, saved: list) -> AlertRulesOut:

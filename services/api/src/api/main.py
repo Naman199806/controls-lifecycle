@@ -88,6 +88,7 @@ from .routes.projects import router as projects_router
 from .routes.readiness import router as readiness_router
 from .routes.line_members import router as line_members_router
 from .routes.alerts_rules import router as alerts_rules_router
+from .routes.alerts_quality import router as alerts_quality_router
 from .routes.case_studies import router as case_studies_router
 from .routes.loi import router as loi_router
 from .routes.roi import router as roi_router
@@ -165,7 +166,7 @@ def create_app() -> FastAPI:
         tenant_admin_router, connections_router, partners_router, plans_router,
         it_review_router, embed_router, chat_router, day_one_router, references_router, answer_feedback_router,
         line_hub_router, sandbox_router, cockpit_router, ai_usage_router, moc_router, projects_router, project_health_router,
-        readiness_router, line_members_router, alerts_rules_router,
+        readiness_router, line_members_router, alerts_rules_router, alerts_quality_router,
         case_studies_router, loi_router, roi_router, doctor_router, focus_router, pipeline_router,
         table_import_router, pilot_week_router, adoption_router, derived_stops_router,
         back_up_time_router, input_checks_router, what_changed_router,

@@ -341,6 +341,14 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "POST /alerts/mutes": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /alerts/mutes/{mute_id}/end": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
  "POST /alerts/read": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1104,6 +1112,10 @@
   "why": "outside the matrix: an API scope decides"
  },
  "POST /me/alerts/{alert_id}/ack": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /me/alerts/{alert_id}/resolve": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
@@ -1894,6 +1906,10 @@
   "why": "outside the matrix: an API scope decides"
  },
  "PUT /ai-usage/budget": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /alerts/line-settings/{line_id}": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
