@@ -17,35 +17,36 @@
   --color-sidebar-ink: #c9d1db;
   --color-sidebar-active: #1f262d;
   --color-line: #dde1e7;          /* default border */
-  --color-line-strong: #c3c9d2;
+  --color-line-strong: #868f9c;
   --color-ink: #121820;           /* primary text */
   --color-ink-muted: #556171;     /* secondary text */
-  --color-ink-faint: #8792a1;     /* hints, placeholders */
+  --color-ink-faint: #5f6b7a;     /* hints, placeholders */
 
   /* Brand accent: signal amber, used sparingly (primary action, focus, active nav) */
   --color-accent: #e8890c;
-  --color-accent-strong: #c46f00;
+  --color-accent-strong: #9a5600;
   --color-accent-soft: #fdf1e0;
   --color-accent-ink: #1a1206;
+  --color-focus: #9a5600;          /* focus ring: 3:1 on every surface */
 
   /* Lifecycle status (Rockwell-style vocabulary, also used for other vendors) */
-  --color-status-active: #1f8a4c;
+  --color-status-active: #17703c;
   --color-status-active-soft: #e3f4ea;
-  --color-status-mature: #2f6fd0;
+  --color-status-mature: #2559ad;
   --color-status-mature-soft: #e6eefb;
-  --color-status-eol: #c77700;
+  --color-status-eol: #8f5400;
   --color-status-eol-soft: #fdf0dc;
-  --color-status-discontinued: #c2342b;
+  --color-status-discontinued: #a82a22;
   --color-status-discontinued-soft: #fbe6e4;
-  --color-status-unknown: #6b7685;
+  --color-status-unknown: #566170;
   --color-status-unknown-soft: #eceef1;
 
   /* Feedback */
-  --color-danger: #c2342b;
+  --color-danger: #a82a22;
   --color-danger-soft: #fbe6e4;
-  --color-success: #1f8a4c;
+  --color-success: #17703c;
   --color-success-soft: #e3f4ea;
-  --color-info: #2f6fd0;
+  --color-info: #2559ad;
   --color-info-soft: #e6eefb;
 
   /* Shape and depth */
@@ -66,7 +67,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -117,3 +118,84 @@ button:active:not(:disabled) { transform: scale(0.98); }
 
 /* Measurements read in mono, tabular. */
 .measure { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* ===== Brief 248: the system, made explicit. Names above stay; these are added. ===== */
+
+/* One scale each. Spacing is the 4-pt grid (Tailwind's --spacing step, so p-1 = 4px, p-3 = 12px).
+   Type has six steps; figures are tabular everywhere (body sets "tnum"). 3xl and up exist only for the
+   marketing landing and are flagged by the design lint rule inside the app.
+   Radius has three steps (sm controls' insets, md controls, lg cards; rounded-full for pills and dots).
+   Elevation has two: shadow-card (resting) and shadow-pop (menus, dialogs). */
+@theme {
+  --spacing: 0.25rem;
+  --text-xs: 0.75rem;   --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;    --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.25rem;   --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;   --text-2xl--line-height: 2rem;
+
+  /* Status roles shared by the andon stripe, StatusDot and Badge. Aliases: change the source once. */
+  --color-status-running: var(--color-status-active);
+  --color-status-running-soft: var(--color-status-active-soft);
+  --color-status-stopped: var(--color-status-discontinued);
+  --color-status-stopped-soft: var(--color-status-discontinued-soft);
+  --color-status-idle: var(--color-status-mature);
+  --color-status-idle-soft: var(--color-status-mature-soft);
+  --color-status-warning: var(--color-status-eol);
+  --color-status-warning-soft: var(--color-status-eol-soft);
+}
+
+/* Dark theme: same names, new values. Set data-theme="dark" on any element (the style guide does, per preview). */
+[data-theme="dark"] {
+  color-scheme: dark;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  --color-canvas: #0e1216;
+  --color-surface: #161b21;
+  --color-surface-sunken: #1d242c;
+  --color-sidebar: #0a0d10;
+  --color-sidebar-ink: #c9d1db;
+  --color-sidebar-active: #1a2128;
+  --color-line: #2a323b;
+  --color-line-strong: #6b7685;
+  --color-ink: #e8ecf1;
+  --color-ink-muted: #a7b1be;
+  --color-ink-faint: #8f9aa8;
+  --color-accent: #f0a030;
+  --color-accent-strong: #f5b45a;
+  --color-accent-soft: #2e2412;
+  --color-accent-ink: #1a1206;
+  --color-focus: #f0a030;
+  --color-status-active: #4cc47c;
+  --color-status-active-soft: #12301f;
+  --color-status-mature: #6fa0f0;
+  --color-status-mature-soft: #16253f;
+  --color-status-eol: #f0a93c;
+  --color-status-eol-soft: #33250c;
+  --color-status-discontinued: #ff8077;
+  --color-status-discontinued-soft: #3a1815;
+  --color-status-unknown: #a0abb9;
+  --color-status-unknown-soft: #232a32;
+  --color-danger: #ff8077;
+  --color-danger-soft: #3a1815;
+  --color-success: #4cc47c;
+  --color-success-soft: #12301f;
+  --color-info: #6fa0f0;
+  --color-info-soft: #16253f;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-pop: 0 8px 24px rgb(0 0 0 / 0.5);
+}
+
+/* Density (Me > Settings): comfortable is the default. Compact tightens tables and lists on screens that have a
+   pointer and room (md and up); the floor phone keeps full-size targets. */
+:root { --cell-y: 0.5rem; --list-y: 0.75rem; }
+@media (min-width: 768px) {
+  [data-density="compact"] { --cell-y: 0.25rem; --list-y: 0.375rem; }
+}
+@utility cell-y { padding-block: var(--cell-y); }
+@utility list-y { padding-block: var(--list-y); }
+
+.andon-idle { --andon: var(--color-status-idle); }
+.andon-running { --andon: var(--color-status-running); }
+.andon-stopped { --andon: var(--color-status-stopped); }
