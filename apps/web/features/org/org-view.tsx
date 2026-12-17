@@ -13,14 +13,15 @@ import { getOrg, movePosition } from "./api";
 import { canMove } from "./logic";
 import { DepartmentsPanel, HealthPanel, ImportPanel, OrgList } from "./panels";
 import { PositionDialog } from "./position-dialog";
+import { OrgChart } from "./org-chart";
 import { OrgTree } from "./tree";
 import type { PositionView } from "./types";
 
-type Tab = "tree" | "list" | "import" | "health" | "departments";
+type Tab = "chart" | "tree" | "list" | "import" | "health" | "departments";
 
 export function OrgSettings() {
   const { data: view, error, reload } = useLoad(getOrg, []);
-  const [tab, setTab] = useState<Tab>("tree");
+  const [tab, setTab] = useState<Tab>("chart");
   const [open, setOpen] = useState<{ position: PositionView | null } | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [fail, setFail] = useState<unknown>(null);
@@ -34,7 +35,7 @@ export function OrgSettings() {
     if (!view || !canMove(view.positions, id, to)) { setFail("That would make a reporting loop."); return; }
     try { await movePosition(id, to); saved("Moved, with everyone under them."); } catch (e) { setFail(e); }
   }
-  const tabs: [Tab, string][] = [["tree", "Tree"], ["list", "List"],
+  const tabs: [Tab, string][] = [["chart", "Chart"], ["tree", "Tree"], ["list", "List"],
     ...(view.me.can_edit ? [["import", "Import CSV"] as [Tab, string]] : []),
     ...(view.me.sees_all ? [["health", "Org health"] as [Tab, string]] : []), ["departments", "Departments"]];
   const show = (p: PositionView) => setOpen({ position: p });
@@ -62,6 +63,9 @@ export function OrgSettings() {
       <div className="space-y-3 px-4 py-3">
         {note && <Notice tone="success" role="status">{note}</Notice>}
         {fail != null && <ErrorNotice error={fail} />}
+        {tab === "chart" && (view.positions.length
+          ? <OrgChart view={view} canEdit={view.me.can_edit} onOpen={show} onChanged={reload} />
+          : <EmptyState title="No positions yet" body={view.me.can_edit ? "Add a position, or import your people from a CSV file." : "An admin has not put you in the org chart yet."} />)}
         {tab === "tree" && (view.positions.length
           ? <OrgTree positions={view.positions} departments={view.departments} canEdit={view.me.can_edit} onOpen={show} onMove={move} />
           : <NextStep step="importOrg" title="No positions yet" why="The org chart decides who owns each line and who sees what."
