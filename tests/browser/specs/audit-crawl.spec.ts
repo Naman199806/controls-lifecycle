@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { badText, crawl, format, normalise } from "../audit/crawl";
+import { badText, crawl, format, mainRendered, normalise } from "../audit/crawl";
 import { appRoutes, seedUrl, seedUrls } from "../audit/routes";
 
 /**
@@ -34,6 +34,26 @@ test.describe("audit crawl helpers", () => {
 });
 
 test.describe.configure({ retries: 0 });   // a crawl retry would not fit in the CI job; the crawl reports every finding at once
+
+// Brief 239: no persona meets a page that renders nothing. Seed routes only: the link crawl above covers the rest.
+for (const persona of ["engineer", "manager", "maintenance", "quality", "controls"]) {
+  test(`as ${persona}: every page renders something within 5 s`, async ({ browser }) => {
+    test.setTimeout(8 * 60_000);
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await context.addInitScript((who) => window.localStorage.setItem("cl.persona.v1", JSON.stringify({ persona: who })), persona);
+    const queue = seedUrls();
+    const blank: string[] = [];
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      const page = await context.newPage();
+      for (let url = queue.shift(); url; url = queue.shift()) {
+        await page.goto(url, { waitUntil: "domcontentloaded" });
+        await page.waitForFunction(mainRendered, null, { timeout: 5_000 }).catch(() => blank.push(url));
+      }
+    }));
+    await context.close();
+    expect(blank, `blank as ${persona}: ${blank.join(", ")}`).toEqual([]);
+  });
+}
 
 for (const width of WIDTHS) {
   test(`crawl at ${width}px: no broken page`, async ({ browser }, info) => {

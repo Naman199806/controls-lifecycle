@@ -6,6 +6,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Badge, Button, ButtonLink, Card, CardHeader, cx, EmptyState, Field, Input, PageHeader, Select } from "@/components/ui/primitives";
+import { PageSkeleton } from "@/components/ui/skeleton";
 import { Loading } from "@/components/ui/states";
 import { PeopleStack, StatusBadge } from "@/features/tickets/bits";
 import { ageText, KIND_LABEL } from "@/features/tickets/logic";
@@ -20,7 +21,7 @@ export function DepartmentQueue({ department }: { department: DepartmentKey }) {
   const [adding, setAdding] = useState<Kind | null>(null);
   const nowMs = useNowMs();
   const lines = [...new Map((places.data ?? []).map((p) => [p.line_id, p.line])).entries()];
-  if (!q.ready) return <Loading label="Loading the queue…" />;
+  if (!q.ready) return <PageSkeleton label="Loading the queue" heading />;
   const late = q.rows.filter((r) => r.breaches > 0).length;
   // Leadership raises an escalation by hand here; everyone else raises one from a row.
   const kinds = kindsFor(department);
@@ -46,7 +47,11 @@ export function DepartmentQueue({ department }: { department: DepartmentKey }) {
         </div>
       )}
       {adding && <RequestForm key={adding.key} kind={adding} lines={lines} onSend={async (form, line) => { if (await q.create(adding.key, form, line)) setAdding(null); }} />}
-      {q.error && <p role="alert" className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-ink">{q.error}</p>}
+      {q.error && (
+        <div role="alert" className="flex flex-wrap items-center gap-2 rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-ink">
+          <span>{q.error}</span><Button size="sm" onClick={() => window.location.reload()}>Try again</Button>
+        </div>
+      )}
 
       {q.rows.length === 0 ? <EmptyState title="Nothing open" body="Open work for this department shows here." /> : (
         <ul aria-label="Open work" className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">

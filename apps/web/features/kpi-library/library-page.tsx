@@ -5,7 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, PageHeader, Table, Td, Th, cx } from "@/components/ui/primitives";
-import { SkeletonRows } from "@/features/plants/skeleton-list";
+import { PageSkeleton } from "@/components/ui/skeleton";
+import { NextStep } from "@/features/empty-states";
 import { useLoad } from "@/features/plants/use-load";
 import { kpiLibrary, KPI_USE_API } from "./api";
 import { CustomForm } from "./custom-form";
@@ -18,7 +19,7 @@ export function LibraryPage() {
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   if (ctx.error != null) return <ErrorNotice error={ctx.error} />;
-  if (!ctx.data) return <SkeletonRows rows={8} label="Loading the KPI library" />;
+  if (!ctx.data) return <PageSkeleton shape="table" label="Loading the KPI library" heading />;
   const lib = ctx.data;
   const dept = lib.departments.find((d) => d.key === wanted) ?? lib.departments[1];
   const kpis = lib.kpis.filter((k) => k.department_key === dept.key);
@@ -44,6 +45,11 @@ export function LibraryPage() {
           </Link>
         ))}
       </nav>
+      {!lib.computed_at && (
+        <div className="mb-4">
+          <NextStep step="tagStops" title="No KPI has been computed yet" why="Stop reasons are what many KPIs here are counted from, so losses have a cause you can act on." />
+        </div>
+      )}
       <Card>
         <div className="overflow-x-auto">
           <Table>

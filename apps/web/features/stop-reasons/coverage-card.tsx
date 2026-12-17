@@ -17,7 +17,7 @@ const TONE = { good: "success", warn: "accent", bad: "danger", none: "neutral" }
 export function StopReasonCoverageCard({ lineId }: { lineId: string }) {
   const cov = useLoad(() => getCoverage(lineId, 7), [lineId]);
   if (cov.error != null) return <ErrorNotice error={cov.error} />;
-  if (!cov.data) return <Skeleton className="mb-4 h-24" />;
+  if (!cov.data) return <Skeleton className="mb-4 h-52" />;
   const c = cov.data;
   const tone = coverageTone(c.pct);
   const shown = c.shifts.filter((s) => s.downtime_minutes > 0).slice(-6);

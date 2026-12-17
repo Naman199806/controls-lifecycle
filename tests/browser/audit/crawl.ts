@@ -47,15 +47,26 @@ export function badText(text: string): string | undefined {
   return undefined;
 }
 
+/**
+ * Brief 239: has <main> drawn anything of the page itself? Placeholders, screen-reader-only words and the tabs or
+ * banners around a page do not count.
+ */
+export function mainRendered(): boolean {
+  const main = document.querySelector("main");
+  if (!main) return false;
+  const skip = '[data-skeleton], .sr-only, nav, [role="status"]:has([data-skeleton])';
+  const real = (el: Element | null) => !!el && !el.closest(skip) && el.getClientRects().length > 0;
+  const texts = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+  for (let n = texts.nextNode(); n; n = texts.nextNode()) if (n.textContent?.trim() && real(n.parentElement)) return true;
+  return [...main.querySelectorAll("img, svg, canvas, video, input, button")].some(real);
+}
+
 /** Checks one already-loaded page. Returns the internal links on it. */
 export async function inspect(page: Page, url: string, findings: Finding[]): Promise<string[]> {
   const report = (kind: Finding["kind"], detail: string) => findings.push({ url, kind, detail });
   // A slow CI runner can measure a page before its first render (seen on /walkdown, /devices, /floor/labels):
   // give <main> up to 5 s to fill. A page that stays empty is still reported.
-  await page.waitForFunction(() => {
-    const m = document.querySelector("main");
-    return !!m && (m.innerText.trim().length > 0 || m.querySelector("img,svg,canvas,video,input,button") !== null);
-  }, null, { timeout: 5_000 }).catch(() => undefined);
+  const rendered = await page.waitForFunction(mainRendered, null, { timeout: 5_000 }).then(() => true, () => false);
   const state = await page.evaluate(() => {
     const main = document.querySelector("main");
     const doc = document.documentElement;
@@ -86,7 +97,6 @@ export async function inspect(page: Page, url: string, findings: Finding[]): Pro
       });
     return {
       hasMain: !!main,
-      mainEmpty: main ? main.innerText.trim().length === 0 && main.querySelector("img,svg,canvas,video,input,button") === null : true,
       scrollWidth: doc.scrollWidth,
       clientWidth: doc.clientWidth,
       notFound: /^404\b/.test(title) || /could not be found/i.test(title) || /^404$/.test(h1.trim()),
@@ -96,7 +106,7 @@ export async function inspect(page: Page, url: string, findings: Finding[]): Pro
     };
   });
   if (state.notFound) report("not-found", "Next.js 404 page");
-  if (state.mainEmpty) report("empty-main", state.hasMain ? "<main> has no content" : "no <main> element");
+  if (!rendered) report("empty-main", state.hasMain ? "<main> has no content after 5 s" : "no <main> element");
   if (state.scrollWidth > state.clientWidth + 1) {
     report("horizontal-scroll", `scrollWidth ${state.scrollWidth} > ${state.clientWidth}; widest: ${state.wide.join(", ")}`);
   }

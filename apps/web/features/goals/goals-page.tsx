@@ -6,8 +6,9 @@ import { useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Details } from "@/components/ui/page-parts";
-import { Button, Card, EmptyState, Field, PageHeader, Select } from "@/components/ui/primitives";
-import { Loading } from "@/components/ui/states";
+import { Button, Card, Field, PageHeader, Select } from "@/components/ui/primitives";
+import { PageSkeleton } from "@/components/ui/skeleton";
+import { NextStep } from "@/features/empty-states";
 import { useLoad } from "@/features/plants/use-load";
 import { closePeriod, copyForward, getMeta, listGoals, saveSettings } from "./api";
 import { GoalPanel, StatusBadge } from "./goal-panel";
@@ -69,8 +70,9 @@ export function GoalsPage() {
         </div>
       )}
       {period?.closed_at && <p className="mb-3 text-sm text-ink-muted">{period.name} is closed and read-only.</p>}
-      {!list.data && !list.error && <Loading />}
-      {list.data && rows.length === 0 && <EmptyState title="No goals yet" body="Start with a company or plant goal, then split it down." />}
+      {!list.data && !list.error && <PageSkeleton label="Loading goals" />}
+      {list.data && rows.length === 0 && <NextStep step="setGoal" title="No goals yet" why="Start with a company or plant goal, then split it down, so each person sees what their work moves."
+        allowed={period?.closed_at || !meta.data ? false : undefined} onAction={() => setAdding(true)} />}
       {rows.length > 0 && (
         <Card>
           <ul aria-label="Goal cascade" className="divide-y divide-line">
