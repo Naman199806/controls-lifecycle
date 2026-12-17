@@ -1,6 +1,6 @@
 /** Pure helpers for the line KPI page and dashboard tiles (unit-tested, no React). */
 import { pointsText } from "../metric-source/format";
-import type { KpiChange, KpiLoss, KpiOee, LineKpis } from "./types";
+import type { KpiChange, KpiOee, LineKpis } from "./types";
 
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
@@ -12,26 +12,6 @@ export function changeText(c: KpiChange): string {
   if (c.oee_points == null) return "No previous period to compare";
   if (c.direction === "flat") return "No change vs previous period";
   return `${pointsText(c.oee_points)} vs previous period`;
-}
-
-export interface ParetoBar { loss: KpiLoss; width: number; cumulative: number }
-
-/** Bar widths relative to the biggest loss (0..1), with the cumulative share for the 80/20 read. */
-export function paretoBars(losses: KpiLoss[]): ParetoBar[] {
-  const max = losses.reduce((m, l) => Math.max(m, l.minutes), 0);
-  return losses.map((loss) => ({ loss, width: max ? loss.minutes / max : 0, cumulative: loss.cumulative_share }));
-}
-
-export interface TrendPoint { x: number; y: number | null; day: KpiOee }
-
-/** OEE per day mapped to an SVG box (y = 0 at the top, 100% OEE). A day without counts has y null. */
-export function trendPoints(days: KpiOee[], width: number, height: number): TrendPoint[] {
-  const step = days.length > 1 ? width / (days.length - 1) : 0;
-  return days.map((day, i) => ({
-    x: days.length > 1 ? i * step : width / 2,
-    y: day.oee == null ? null : height - Math.min(Math.max(day.oee, 0), 1) * height,
-    day,
-  }));
 }
 
 export function dayLabel(iso: string): string {

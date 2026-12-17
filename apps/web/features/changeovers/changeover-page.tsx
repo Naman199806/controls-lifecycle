@@ -10,6 +10,7 @@ import { useLoad } from "@/features/plants/use-load";
 import { createProject } from "@/features/projects/api";
 import { changeovers } from "./api";
 import { againstPlan, mins, pairKey, pairLabel, parseSteps, projectPrefill, STATUS_TEXT, stepsText, trend } from "./logic";
+import { HBar } from "@/components/charts";
 import type { Entry, Op, Overview, Pair, StepStat, Week } from "./types";
 
 const AREA = "w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink";
@@ -23,7 +24,7 @@ function Bars({ items, label }: { items: { key: string; name: string; value: num
       {items.map((i) => (
         <li key={i.key} className="grid grid-cols-[6.5rem_1fr_auto] items-center gap-2 text-sm">
           <span className="text-ink-muted">{i.name}</span>
-          <span className="h-3 rounded bg-surface-sunken"><span className="block h-3 rounded bg-accent" style={{ width: `${(i.value / max) * 100}%` }} /></span>
+          <HBar value={i.value} max={max} height="h-3" />
           <span className="tabular-nums text-ink">{i.text}</span>
         </li>
       ))}

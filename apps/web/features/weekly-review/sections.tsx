@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/primitives";
 import { MetricValue } from "@/components/metric/metric-value";
 import { fromRatio, minutesText, ratioText, signedMetric } from "@/features/metric-source/format";
 import { barWidths, changedLabel, changedValue, compareText, points, tone } from "./logic";
+import { HBar } from "@/components/charts";
 import type { Review, SourceLink } from "./types";
 
 const TONE_CLASS = { success: "text-success", danger: "text-danger", neutral: "text-ink-muted" } as const;
@@ -85,7 +86,7 @@ export function LossesSection({ r }: { r: Review }) {
               <span className="font-medium text-ink">{it.rank}. {it.label} {it.no_reason && <Badge tone="danger">No reason</Badge>}</span>
               <span className="tabular-nums text-ink">{minutesText(it.minutes)} <span className="text-ink-muted">· {it.stops} stops · {ratioText(it.share)}</span></span>
             </div>
-            <div className="h-2.5 rounded bg-surface-sunken" aria-hidden><div className="h-2.5 rounded bg-accent-strong" style={{ width: `${widths[i]}%` }} /></div>
+            <HBar value={widths[i]} max={100} height="h-2.5" />
             <p className="text-xs text-ink-muted">{it.rows.length > 0 ? `${it.rows.join(", ")}${it.rows_total > it.rows.length ? ` and ${it.rows_total - it.rows.length} more` : ""} · ` : ""}<Source s={it.source} /></p>
           </li>
         ))}
