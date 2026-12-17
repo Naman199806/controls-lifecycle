@@ -31,7 +31,7 @@ export function Timeline({ title, caption, spans, start, end, tz = "UTC", shiftS
     <ChartFrame title={title} caption={caption ?? "plant time"} shape="timeline" loading={loading} empty={empty} isEmpty={spans.length === 0} table={table} className={className} testId={testId}>
       {() => (
         <div className="relative">
-          <svg viewBox={`0 0 ${W} ${H}`} role="group" tabIndex={0} onKeyDown={onKeyDown} onBlur={() => setActive(null)} onMouseLeave={() => setActive(null)}
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" tabIndex={0} onKeyDown={onKeyDown} onBlur={() => setActive(null)} onMouseLeave={() => setActive(null)}
             aria-label={`${title}. Use the arrow keys to move between spans.`} className="h-auto w-full rounded outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
             {ticks.map((t) => (
               <g key={t.t}>

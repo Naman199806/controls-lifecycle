@@ -55,7 +55,7 @@ export function LineTrend({ title, caption, series, unit, kpi, goal, goalLabel =
       hasEvents={timed && events.length > 0} className={className} testId={testId}>
       {({ showEvents }) => (
         <div className="relative">
-          <svg viewBox={`0 0 ${W} ${H}`} role="group" tabIndex={0} onKeyDown={onKeyDown} onBlur={() => setActive(null)} onMouseLeave={() => setActive(null)}
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" tabIndex={0} onKeyDown={onKeyDown} onBlur={() => setActive(null)} onMouseLeave={() => setActive(null)}
             aria-label={`${title}. Use the arrow keys to move between points${hrefs.some(Boolean) ? ", Enter to open the source" : ""}.`}
             className="h-auto w-full rounded outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
             {niceTicks(dom.min, dom.max).filter((v) => v <= dom.max).map((v) => (

@@ -28,7 +28,7 @@ test.describe("chart kit", () => {
     await page.goto(PAGE);
     await page.locator("summary", { hasText: "OEE per day" }).click();
     const chart = page.locator('figure[data-chart="line"]').filter({ visible: true }).first();
-    const plot = chart.getByRole("group", { name: /arrow keys/ });
+    const plot = chart.getByRole("img", { name: /arrow keys/ });
     await plot.focus();
     await page.keyboard.press("ArrowRight");
     await expect(chart.getByRole("tooltip")).toContainText("%");
