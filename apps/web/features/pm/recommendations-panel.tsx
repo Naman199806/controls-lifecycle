@@ -3,6 +3,7 @@
  *  applied. Accepted changes leave as a CSV for the CMMS (read-only toward the CMMS). */
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
+import { optimistic } from "@/lib/api/optimistic";
 import { Badge, Button, Card, EmptyState, Input, Select } from "@/components/ui/primitives";
 import { analyseLine, decide, exportCmmsCsv } from "./api";
 import { ACTION_LABEL, ACTION_TONE, PATTERN_LABEL, intervalChange, sortRecommendations } from "./logic";
@@ -11,12 +12,18 @@ import type { PmRecommendation } from "./types";
 function RecCard({ r, onChange }: { r: PmRecommendation; onChange: (r: PmRecommendation) => void }) {
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<unknown>(null);
+  const [failure, setFailure] = useState("");
+  /** Shows the decision at once; a refusal puts the card back as it was and says why (brief 260). */
   const run = async (accept: boolean) => {
-    setBusy(true); setError(null);
-    try { onChange(await decide(r.id, accept, accept ? undefined : reason.trim())); setRejecting(false); }
-    catch (e) { setError(e); } finally { setBusy(false); }
+    const why = accept ? undefined : reason.trim();
+    setFailure(""); setRejecting(false);
+    const res = await optimistic({
+      apply: () => onChange({ ...r, status: accept ? "accepted" : "rejected", decision_reason: why ?? null, decided_at: new Date().toISOString() }),
+      rollback: () => onChange(r),
+      commit: () => decide(r.id, accept, why),
+      reconcile: onChange,
+    });
+    if (!res.ok) setFailure(res.error);
   };
   const thin = r.data_status === "not_enough_data";
   return (
@@ -59,21 +66,21 @@ function RecCard({ r, onChange }: { r: PmRecommendation; onChange: (r: PmRecomme
         <div className="mt-3 flex flex-wrap items-end gap-2">
           {!rejecting ? (
             <>
-              <Button variant="primary" size="sm" disabled={busy} onClick={() => run(true)}>Accept</Button>
-              <Button size="sm" disabled={busy} onClick={() => setRejecting(true)}>Reject</Button>
+              <Button variant="primary" size="sm" onClick={() => run(true)}>Accept</Button>
+              <Button size="sm" onClick={() => setRejecting(true)}>Reject</Button>
             </>
           ) : (
             <>
               <label className="sr-only" htmlFor={`why-${r.id}`}>Why reject</label>
               <Input id={`why-${r.id}`} className="h-10 min-w-0 flex-1 md:h-9" placeholder="Why reject (required)"
                 value={reason} onChange={(e) => setReason(e.target.value)} maxLength={1000} />
-              <Button size="sm" variant="danger" disabled={busy || !reason.trim()} onClick={() => run(false)}>Reject</Button>
+              <Button size="sm" variant="danger" disabled={!reason.trim()} onClick={() => run(false)}>Reject</Button>
               <Button size="sm" variant="ghost" onClick={() => setRejecting(false)}>Cancel</Button>
             </>
           )}
         </div>
       )}
-      {error != null && <ErrorNotice className="mt-2" error={error} />}
+      {failure && <p role="alert" className="mt-2 text-sm text-danger">{failure} It is back as it was.</p>}
     </li>
   );
 }

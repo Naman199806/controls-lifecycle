@@ -65,3 +65,16 @@ say why in the description.
 }
 ```
 <!-- first-load:end -->
+
+## Instant writes and look-ahead (brief 260)
+
+- Writes show first. `apps/web/lib/api/optimistic.ts` wraps the pattern (apply, call, reconcile or roll back with the
+  server's words beside the control). Used by ticket changes (`features/tickets/server-store.ts`, `rollback.ts`), PM task
+  and recommendation decisions, alert acknowledge and resolve, the line book General-section edit, and the project board
+  move. Round answers were already kept on the phone as the person walks; they stay that way.
+- `changeLog` keeps overlapping changes apart: a refused older change never undoes a newer one.
+- Hover or focus on a sidebar link or list row prefetches the route and, for ticket rows, the ticket read
+  (`lib/api/prefetch.ts`, `warm.ts`). The warm answer is used once within 15 s. `useLoad` already keeps the last data while it refetches.
+- Test hook (offline demo only): `localStorage["racklore.test.api"] = {"delay":1500,"fail":["pm.review"]}` slows or fails the mock calls
+  (`lib/api/mock-latency.ts`); `specs/instant.spec.ts` uses it.
+- Budgets in `perf-budget.spec.ts`: a status change paints in under 100 ms and a sidebar click in under 300 ms (strict under PERF_STRICT).
