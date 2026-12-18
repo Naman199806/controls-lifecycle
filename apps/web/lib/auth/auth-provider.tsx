@@ -52,8 +52,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let fired = false;
     setSessionExpiredHandler(() => {
       if (fired || window.location.pathname.startsWith("/login")) return;
-      fired = true;
-      router.replace(loginUrlFor(window.location.pathname, window.location.search));
+      // A 401 can also be a request sent before the token was ready (right after sign-in). Only a session that is
+      // really gone or past its expiry sends the person to sign in again.
+      void supabaseBrowser().then(async (sb) => {
+        const session = sb ? (await sb.auth.getSession()).data.session : null;
+        const live = session != null && (session.expires_at ?? 0) * 1000 > Date.now();
+        if (live || fired) return;
+        fired = true;
+        router.replace(loginUrlFor(window.location.pathname, window.location.search));
+      });
     });
     return () => setSessionExpiredHandler(undefined);
   }, [router, signedIn]);

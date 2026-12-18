@@ -67,14 +67,13 @@ test("the gate catches what it should and lets expected statuses through", async
   const findings: ConsoleFinding[] = [];
   watch(page, () => "/probe", findings);
   await page.goto("/plants", { waitUntil: "domcontentloaded" });
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     console.error("Warning: Each child in a list should have a unique \"key\" prop.");
     console.warn("Warning: Text content did not match. Server: a Client: b");
     console.error("plain error");
-    void fetch("/definitely-missing-265");
-    void fetch("/definitely-missing-265.json");
+    await Promise.all([fetch("/definitely-missing-265"), fetch("/definitely-missing-265.json")]);
   });
-  await page.waitForTimeout(1_000);
+  await expect.poll(() => findings.filter((f) => f.kind === "react-warning").length).toBe(2);
   const kinds = findings.map((f) => f.kind);
   expect(kinds.filter((k) => k === "react-warning")).toHaveLength(2);
   expect(kinds).toContain("console-error");
