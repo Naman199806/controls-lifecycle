@@ -9,6 +9,8 @@ import { useEffect, useMemo, useRef, useState, type ClipboardEvent } from "react
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Badge, Button, ButtonLink, Card, CardHeader, cx, EmptyState, Field, Select } from "@/components/ui/primitives";
 import { Loading } from "@/components/ui/states";
+import { CloseWithFix } from "@/features/fault-history/close-with-fix";
+import { LastTimePanel } from "@/features/fault-history/last-time-panel";
 import { formatDowntime } from "@/features/work-orders/logic";
 import { AttachmentView, FilePicker, pastedFiles, toAttachment } from "./attachments";
 import { Avatar, KindBadge, PriorityBadge, RichText, StatusBadge } from "./bits";
@@ -82,6 +84,10 @@ export function TicketPage({ id }: { id: string }) {
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <main className="min-w-0 space-y-4">
+          {t.machine_id && <LastTimePanel ticketId={t.id} machineId={t.machine_id} faultCode={t.fault_code} />}
+          {t.status === "done" && t.close_reason === "fixed" && t.machine_id && (
+            <CloseWithFix ticket={{ id: t.id, number: t.number, title: t.title, machineId: t.machine_id, faultCode: t.fault_code, alarmText: null }} />
+          )}
           <Card>
             <CardHeader title="Timeline" subtitle="The description, then comments and changes in time order." />
             <ol aria-label="Timeline" className="divide-y divide-line">
