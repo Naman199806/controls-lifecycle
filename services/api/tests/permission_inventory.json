@@ -277,6 +277,10 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "PATCH /review-meetings/{meeting_id}/items/{item_id}": {
+  "status": "scope_only",
+  "why": "the weekly review meeting (brief 241): an API scope decides; the agenda owner is checked in the store"
+ },
  "PATCH /shift-reports/{report_id}": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1639,6 +1643,36 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "POST /review-meetings": {
+  "status": "scope_only",
+  "why": "the weekly review meeting (brief 241): an API scope decides; the agenda owner is checked in the store"
+ },
+ "POST /review-meetings/{meeting_id}/actions": {
+  "actions": [
+   "tickets.create"
+  ],
+  "status": "checked"
+ },
+ "POST /review-meetings/{meeting_id}/carried/{action_id}": {
+  "status": "scope_only",
+  "why": "the weekly review meeting (brief 241): an API scope decides; the agenda owner is checked in the store"
+ },
+ "POST /review-meetings/{meeting_id}/close": {
+  "status": "scope_only",
+  "why": "the weekly review meeting (brief 241): an API scope decides; the agenda owner is checked in the store"
+ },
+ "POST /review-meetings/{meeting_id}/items": {
+  "status": "scope_only",
+  "why": "the weekly review meeting (brief 241): an API scope decides; the agenda owner is checked in the store"
+ },
+ "POST /review-meetings/{meeting_id}/start": {
+  "status": "scope_only",
+  "why": "the weekly review meeting (brief 241): an API scope decides; the agenda owner is checked in the store"
+ },
+ "POST /review-meetings/{meeting_id}/summary/send": {
+  "status": "scope_only",
+  "why": "the weekly review meeting (brief 241): an API scope decides; the agenda owner is checked in the store"
+ },
  "POST /review/{extraction_id}/confirm": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -2266,6 +2300,14 @@
  "PUT /references/call": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /review-meetings/{meeting_id}/attendance": {
+  "status": "scope_only",
+  "why": "the weekly review meeting (brief 241): an API scope decides; the agenda owner is checked in the store"
+ },
+ "PUT /review-meetings/{meeting_id}/order": {
+  "status": "scope_only",
+  "why": "the weekly review meeting (brief 241): an API scope decides; the agenda owner is checked in the store"
  },
  "PUT /roadmap-scenarios/{scenario_id}": {
   "status": "scope_only",

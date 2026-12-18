@@ -13,9 +13,11 @@ import { getLine, getPlant } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { LineTabs } from "@/features/lines/line-tabs";
+import { Tabs } from "@/components/ui/tabs";
+import { ReviewView } from "@/features/review/review-view";
 import { getReview } from "./api";
 import { SECTION_TITLE, neighbour, reviewHref, statusBadges } from "./logic";
-import { MeetingMode } from "./meeting-mode";
+import { MeetingPanel } from "./meeting-panel";
 import { BookSection, ChangedCard, FixesSection, LossesSection, ProjectsSection, SummarySection, TicketsSection, TrustNotice } from "./sections";
 import type { Review, SectionKey } from "./types";
 
@@ -49,7 +51,8 @@ function Inner() {
   const router = useRouter();
   const week = q.get("week");
   const meeting = q.get("meeting") === "1";
-  const [meetingOn, setMeetingOn] = useState(meeting);
+  const [tab, setTab] = useState(meeting ? "meeting" : q.get("tab") ?? "review");
+  const [starts, setStarts] = useState(meeting ? 1 : 0);   // each press of "Start meeting mode" opens the meeting again
   const meetingButton = useRef<HTMLButtonElement>(null);
   const ctx = useLoad(async () => { const line = await getLine(id); return { line, plant: await getPlant(line.plant_id) }; }, [id]);
   const review = useLoad(() => getReview(id, week), [id, week]);
@@ -71,7 +74,7 @@ function Inner() {
           action={r && (
             <div className="flex flex-wrap items-center gap-2">
               <Button size="sm" onClick={() => window.print()} className="min-h-11 md:min-h-0">Save as PDF</Button>
-              <Button ref={meetingButton} size="sm" variant="primary" onClick={() => setMeetingOn(true)} className="min-h-11 md:min-h-0">Start meeting mode</Button>
+              <Button ref={meetingButton} size="sm" variant="primary" onClick={() => { setTab("meeting"); setStarts((n) => n + 1); }} className="min-h-11 md:min-h-0">Start meeting mode</Button>
             </div>)} />
         <LineTabs lineId={line.id} />
       </div>
@@ -93,8 +96,11 @@ function Inner() {
                 <Button size="sm" disabled={!newer} onClick={() => newer && router.push(reviewHref(id, newer))} className="min-h-11 md:min-h-0" aria-label="Next week">Later →</Button>
               </nav>
             </div>
-            <ReviewBody r={r} />
-            {meetingOn && <MeetingMode review={r} onExit={() => { setMeetingOn(false); requestAnimationFrame(() => meetingButton.current?.focus()); }} />}
+            <Tabs label="Weekly review" value={tab} onValueChange={setTab} items={[
+              { value: "review", label: "The week", panel: <ReviewBody r={r} /> },
+              { value: "meeting", label: "Agenda and meeting", panel: <MeetingPanel key={`${r.report.week.monday}-${starts}`} scope={{ kind: "line", ref: id, name: line.name, plantId: line.plant_id }} week={r.report.week.monday} review={r} startOpen={starts > 0} /> },
+              { value: "queue", label: "Needs review", panel: <ReviewView /> },
+            ]} />
           </div>
         )}
       <p className="mt-6 text-xs text-ink-faint" data-print-hide><Link href={`/lines/${encodeURIComponent(line.id)}/kpis`} className="underline-offset-2 hover:underline">Open the full KPI page</Link></p>
