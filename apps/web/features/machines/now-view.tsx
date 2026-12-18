@@ -13,6 +13,8 @@ import { Menu } from "@/components/ui/menu";
 import { Answer, Details, KeyNumber, KeyNumbers, PageQuestion, StatusDot, type DotState } from "@/components/ui/page-parts";
 import { Badge, Button, ButtonLink, Input, Skeleton } from "@/components/ui/primitives";
 import { CopyRackloreLink } from "@/features/embed/copy-link";
+import { LastTimePanel } from "@/features/fault-history/last-time-panel";
+import { RepeatFaultsView } from "@/features/fault-history/repeat-view";
 import { listIncidents, openActionItems } from "@/features/incidents/api";
 import { newIncidentHref } from "@/features/incidents/logic";
 import { askLine } from "@/features/line-assistant/api";
@@ -129,6 +131,9 @@ export function MachineNowPage({ machine, line }: { machine: Machine; line: Line
         </div>
         <AskMachine machine={machine} line={line} />
       </div>
+
+      <LastTimePanel machineId={machine.id} className="mb-5" />
+      <div className="mb-5"><RepeatFaultsView lineId={line.id} /></div>
 
       <UsageDue machineId={machine.id} />
       <KeyFactsOnHome machine={machine.id} />

@@ -84,3 +84,18 @@ test("prefillCode takes ?code=, else ?fault=, trimmed and capped", () => {
   assert.equal(prefillCode({ code: null, fault: null }), "");
   assert.equal(prefillCode({ code: null, fault: "x".repeat(60) }).length, 40);
 });
+
+test("brief 266: the work order link carries the machine and the fault code, and a way back", async () => {
+  const { workOrderHref } = await import("./logic");
+  const href = workOrderHref("mach-press", "E-415");
+  const q = new URL(href, "http://x").searchParams;
+  assert.equal(new URL(href, "http://x").pathname, "/tickets/new");
+  assert.equal(q.get("kind"), "work_order");
+  assert.equal(q.get("machine"), "mach-press");
+  assert.equal(q.get("from"), "fault");
+  assert.equal(q.get("fault"), "E-415");
+  assert.equal(q.get("back"), "/machines/mach-press/troubleshoot?code=E-415");
+  const none = new URL(workOrderHref("mach-press"), "http://x").searchParams;
+  assert.equal(none.get("fault"), null);
+  assert.equal(none.get("back"), "/machines/mach-press/troubleshoot");
+});
