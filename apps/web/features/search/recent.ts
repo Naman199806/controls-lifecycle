@@ -11,6 +11,8 @@ export const RECENT_MAX = 8;
 export const PINS_MAX = 12;
 const RECENT_KEY = "cl.search-recent.v1";
 const PINS_KEY = "cl.search-pins.v1";
+const QUERIES_KEY = "cl.search-queries.v1";
+const PINNED_QUERIES_KEY = "cl.search-pinned-queries.v1";
 
 export interface PinnedLine { id: string; name: string }
 
@@ -62,4 +64,38 @@ export function togglePin(line: PinnedLine, s: StorageLike | null = store()): Pi
 /** A catalog number the way the API normalizes it: upper case, letters and digits only ("1756-enbt" = "1756 ENBT"). */
 export function normalizeCatalog(s: string): string {
   return s.toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
+// Brief 263: the words people typed. Recent searches (last 8, newest first) and pinned searches (up to 8, kept until unpinned).
+export const QUERIES_MAX = 8;
+export const MIN_QUERY = 2;
+const isQuery = (v: unknown): v is string => typeof v === "string" && v.trim().length >= MIN_QUERY && v.length <= 100;
+const cleanQuery = (q: string) => q.trim().replace(/\s+/g, " ");
+const sameQuery = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+
+export function readRecentSearches(s: StorageLike | null = store()): string[] {
+  return read(QUERIES_KEY, isQuery, s).slice(0, QUERIES_MAX);
+}
+
+/** Newest first, no duplicates (case ignored), at most 8. Too-short words are not remembered. Returns the new list. */
+export function pushRecentSearch(query: string, s: StorageLike | null = store()): string[] {
+  const q = cleanQuery(query);
+  if (!isQuery(q)) return readRecentSearches(s);
+  const next = [q, ...readRecentSearches(s).filter((x) => !sameQuery(x, q))].slice(0, QUERIES_MAX);
+  try { s?.setItem(QUERIES_KEY, JSON.stringify(next)); } catch { /* storage full or blocked */ }
+  return next;
+}
+
+export function readPinnedSearches(s: StorageLike | null = store()): string[] {
+  return read(PINNED_QUERIES_KEY, isQuery, s).slice(0, QUERIES_MAX);
+}
+
+/** Pin when absent, unpin when present. Returns the new list. */
+export function togglePinnedSearch(query: string, s: StorageLike | null = store()): string[] {
+  const q = cleanQuery(query);
+  const cur = readPinnedSearches(s);
+  if (!isQuery(q)) return cur;
+  const next = cur.some((x) => sameQuery(x, q)) ? cur.filter((x) => !sameQuery(x, q)) : [...cur, q].slice(-QUERIES_MAX);
+  try { s?.setItem(PINNED_QUERIES_KEY, JSON.stringify(next)); } catch { /* storage full or blocked */ }
+  return next;
 }

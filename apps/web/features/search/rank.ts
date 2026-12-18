@@ -6,6 +6,10 @@
  * (punctuation and case ignored, for catalog numbers and fault codes) 55, label substring 40, keyword 30,
  * sublabel 20 / 10. Every word must match somewhere. Whole-query bonuses: exact label +200, label starts
  * with the query +50. Ties: kind priority, then shorter label, then alphabetical.
+ *
+ * Brief 263: a word that matches nothing directly is tried as a synonym or abbreviation ("VFD" for "drive", 80% of
+ * the score) and then as a typo (one slip in a word of 4 to 7 letters, two from 8: label 35, keyword 22, sublabel
+ * 12), so a misspelling ranks below every real match. See ./fuzzy.ts.
  */
 import { ADD_DATA_CARDS, cardHref } from "../../components/shell/add-data-cards";
 import { moduleHref, NAV_ITEMS, pageHiddenForRole } from "../../components/shell/nav-items";
@@ -13,8 +17,10 @@ import { lineDestinations, type RoleView } from "../lines/tabs";
 import { defaultCanOpen, type CanOpen } from "../sidebar-prefs/logic";
 import { PAGES } from "../sidebar-prefs/pages";
 import { machineDestinations } from "../machines/tabs";
+import { compactOf, foldPhrases, isNear, synonymsOf } from "./fuzzy";
 
-export type SearchKind = "action" | "page" | "machine" | "line" | "plant" | "fault" | "alarm" | "catalog" | "workorder" | "incident" | "hmi" | "help";
+export type SearchKind = "action" | "page" | "machine" | "line" | "plant" | "fault" | "alarm" | "catalog" | "workorder" | "incident" | "hmi" | "help"
+  | "sop" | "ticket" | "person" | "book" | "answer";
 
 export interface SearchItem {
   kind: SearchKind;
@@ -24,19 +30,22 @@ export interface SearchItem {
   keywords?: string[];
   /** A key that does the same thing without the palette (shown beside the row). */
   shortcut?: string;
+  /** A saved search (recent or pinned): Enter puts these words back in the box instead of opening a page. */
+  search?: string;
 }
 
-export const KIND_ORDER: SearchKind[] = ["action", "page", "machine", "line", "plant", "hmi", "fault", "alarm", "catalog", "workorder", "incident", "help"];
+export const KIND_ORDER: SearchKind[] = ["answer", "action", "page", "machine", "line", "plant", "hmi", "fault", "alarm", "catalog", "sop", "workorder", "ticket", "incident", "person", "book", "help"];
 export const KIND_LABEL: Record<SearchKind, string> = {
   action: "Actions", page: "Pages", machine: "Machines", line: "Lines", plant: "Plants", fault: "Fault codes", alarm: "Alarm texts", catalog: "Parts and catalog numbers",
   workorder: "Work orders", incident: "Stops", hmi: "HMI screens", help: "Help",
+  sop: "SOPs", ticket: "Tickets", person: "People", book: "Line book", answer: "Answer",
 };
 
 const lower = (s: string) => s.toLowerCase();
 const compact = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const words = (s: string) => lower(s).split(/[^a-z0-9]+/).filter(Boolean);
 
-function wordScore(w: string, item: SearchItem): number {
+function directScore(w: string, item: SearchItem): number {
   const label = lower(item.label);
   const cw = compact(w);
   let best = 0;
@@ -52,11 +61,32 @@ function wordScore(w: string, item: SearchItem): number {
   return 0;
 }
 
+/** Typo tolerance: the word is a slip of a word in the label (35), a keyword (22) or the sublabel (12). */
+function fuzzyScore(w: string, item: SearchItem): number {
+  const cw = compactOf(w);
+  if (cw.length < 4) return 0;
+  if (words(item.label).some((x) => isNear(cw, x))) return 35;
+  // Catalog numbers and fault codes are one token once punctuation is gone ("1756-L83E" for "1756 L83E").
+  if (cw.length >= 5 && (item.kind === "catalog" || item.kind === "fault") && isNear(cw, item.label)) return 35;
+  if ((item.keywords ?? []).some((k) => words(k).some((x) => isNear(cw, x)))) return 22;
+  if (words(item.sublabel ?? "").some((x) => isNear(cw, x))) return 12;
+  return 0;
+}
+
+function wordScore(w: string, item: SearchItem): number {
+  const direct = directScore(w, item);
+  if (direct) return direct;
+  let syn = 0;
+  for (const alt of synonymsOf(w)) syn = Math.max(syn, directScore(alt, item));
+  if (syn) return Math.max(1, Math.round(syn * 0.8));
+  return fuzzyScore(w, item);
+}
+
 export function scoreItem(item: SearchItem, query: string): number {
   const q = lower(query.trim());
   if (!q) return 0;
   let total = 0;
-  for (const w of q.split(/\s+/)) {
+  for (const w of foldPhrases(q).split(/\s+/).filter(Boolean)) {
     const s = wordScore(w, item);
     if (!s) return 0;
     total += s;

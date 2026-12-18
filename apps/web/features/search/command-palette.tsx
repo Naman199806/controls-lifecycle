@@ -11,12 +11,15 @@ import { usePersona } from "@/features/personas/persona-provider";
 import { useRole } from "@/features/roles";
 import { useCanOpen } from "@/features/sidebar-prefs/access";
 import { helpSearchItems } from "../help/pages";
-import { loadSearchIndex } from "./load";
+import { detectAnswer, faultAnswer, partAnswer } from "./answers";
+import { loadFaultFixes, loadPartCard, loadSearchIndex } from "./load";
 import { KIND_LABEL, pageEntries, rankSearch, type SearchItem } from "./rank";
 import { resolveActions } from "./actions/resolve";
 import { useActionAccess, useTicketInContext } from "./actions/use-actions";
 import { SHORTCUTS } from "./shortcut-keys";
-import { pushRecent, readPins, readRecent, togglePin, type PinnedLine } from "./recent";
+import {
+  pushRecent, pushRecentSearch, readPinnedSearches, readPins, readRecent, readRecentSearches, togglePin, togglePinnedSearch, type PinnedLine,
+} from "./recent";
 
 export interface PaletteContext { lineId?: string | null; machineId?: string | null; machineLineId?: string | null }
 
@@ -40,6 +43,9 @@ function PaletteDialog({ onClose, context, seed }: { onClose: () => void; contex
   const [q, setQ] = useState(seed);
   const [recent] = useState<SearchItem[]>(() => readRecent());
   const [pins, setPins] = useState<PinnedLine[]>(() => readPins());
+  const [recentQ] = useState<string[]>(() => readRecentSearches());
+  const [pinnedQ, setPinnedQ] = useState<string[]>(() => readPinnedSearches());
+  const [answer, setAnswer] = useState<{ key: string; title: string; rows: SearchItem[] } | null>(null);
   const [active, setActive] = useState(0);
   const [index, setIndex] = useState<{ items: SearchItem[]; loading: boolean; failed: boolean }>({ items: [], loading: true, failed: false });
 
@@ -71,6 +77,20 @@ function PaletteDialog({ onClose, context, seed }: { onClose: () => void; contex
   const actionHits = useMemo(
     () => (showHelp ? [] : resolveActions(q, { lineId: context.lineId ?? context.machineLineId, machineId: context.machineId, ticketId }, known, access)),
     [q, showHelp, context, ticketId, known, access]);
+  // Brief 263: one exact fault code or part number gets an answer card (fixes, line book page / stock, where used, alternates).
+  const ask = useMemo(() => (!showHelp && q.trim() && !index.loading ? detectAnswer(q, index.items) : null), [q, showHelp, index.loading, index.items]);
+  const askKey = ask ? JSON.stringify(ask) : "";
+  useEffect(() => {
+    if (!ask) return;
+    let live = true;
+    const timer = setTimeout(() => {
+      const card = ask.kind === "fault" ? loadFaultFixes(ask.code, ask.machineIds).then((fixes) => faultAnswer(ask, fixes)) : loadPartCard(ask.catalog).then(partAnswer);
+      card.then((a) => { if (live) setAnswer({ key: askKey, ...a }); }, () => { /* no card: the results below still work */ });
+    }, 120);
+    return () => { live = false; clearTimeout(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- askKey is the serialized ask
+  }, [askKey]);
+  const shownAnswer = ask && answer?.key === askKey ? answer : null;
   const results = useMemo(() => {
     const query = q.trim();
     if (!query || showHelp) return [];
@@ -87,18 +107,22 @@ function PaletteDialog({ onClose, context, seed }: { onClose: () => void; contex
     const toItem = (h: (typeof actionHits)[number]): SearchItem => ({ kind: "action", label: h.label, sublabel: h.sublabel, href: h.href, shortcut: h.shortcut });
     add("here", "Here", actionHits.filter((h) => h.here).map(toItem));
     add("actions", "Actions", actionHits.filter((h) => !h.here).map(toItem));
+    if (shownAnswer && q.trim()) add("answer", shownAnswer.title, shownAnswer.rows);
     if (q.trim()) {
       for (const kind of uniqueKinds(results).filter((k) => k !== "action")) add(kind, KIND_LABEL[kind], results.filter((r) => r.kind === kind));
     } else {
       // Before typing: your pinned lines, the last 8 things you opened, then the main places.
+      const saved = (list: string[], note: string) => list.map((s): SearchItem => ({ kind: "answer", label: s, sublabel: note, href: "", search: s }));
+      add("pinned-q", "Pinned searches", saved(pinnedQ, "Pinned search"));
       add("pinned", "Pinned lines", pins.map((p): SearchItem => ({ kind: "line", label: p.name, href: `/lines/${encodeURIComponent(p.id)}`, sublabel: "Pinned" })));
+      add("recent-q", "Recent searches", saved(recentQ.filter((s) => !pinnedQ.some((p) => p.toLowerCase() === s.toLowerCase())), "Search again"));
       add("recent", "Recent", recent);
       add("go", "Go to", pages.filter((p) => p.sublabel === "Menu" || p.sublabel?.startsWith("Line ›")).slice(0, 12));
     }
     let n = 0;
     for (const g of out) for (const it of g.items) it.n = n++;
     return out;
-  }, [results, q, pins, recent, pages, actionHits]);
+  }, [results, q, pins, recent, pages, actionHits, shownAnswer, pinnedQ, recentQ]);
   const flat = useMemo(() => grouped.flatMap((g) => g.items.map((i) => i.item)), [grouped]);
   const current = Math.min(active, Math.max(flat.length - 1, 0));
 
@@ -108,7 +132,8 @@ function PaletteDialog({ onClose, context, seed }: { onClose: () => void; contex
 
   function go(item: SearchItem | undefined) {
     if (!item) return;
-    if (item.kind !== "action") pushRecent(item);
+    if (item.search) { setQ(item.search); setActive(0); input.current?.focus(); return; }
+    if (item.kind !== "action") { pushRecent(item); pushRecentSearch(q); }
     onClose();
     router.push(item.href);
   }
@@ -118,6 +143,9 @@ function PaletteDialog({ onClose, context, seed }: { onClose: () => void; contex
     if (item && id) setPins(togglePin({ id: decodeURIComponent(id), name: item.label }));
   }
 
+  const queryPinned = pinnedQ.some((p) => p.toLowerCase() === q.trim().replace(/\s+/g, " ").toLowerCase());
+  const pinQuery = (query: string) => setPinnedQ(togglePinnedSearch(query));
+
   function onKey(e: React.KeyboardEvent) {
     if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => (flat.length ? (Math.min(a, flat.length - 1) + 1) % flat.length : 0)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => (flat.length ? (Math.min(a, flat.length - 1) - 1 + flat.length) % flat.length : 0)); }
@@ -125,6 +153,7 @@ function PaletteDialog({ onClose, context, seed }: { onClose: () => void; contex
     else if (e.key === "End" && e.ctrlKey) { e.preventDefault(); setActive(Math.max(flat.length - 1, 0)); }
     else if (e.key === "Enter") { e.preventDefault(); go(flat[current]); }
     else if (e.altKey && e.key.toLowerCase() === "p") { e.preventDefault(); pin(flat[current]); }
+    else if (e.altKey && e.key.toLowerCase() === "s") { e.preventDefault(); pinQuery(q); }
     else if (e.key === "Escape") { e.preventDefault(); onClose(); }
     else if (e.key === "Tab") { e.preventDefault(); } // focus stays in the dialog: one field, arrows move
   }
@@ -145,6 +174,12 @@ function PaletteDialog({ onClose, context, seed }: { onClose: () => void; contex
             aria-activedescendant={flat.length ? optId(current) : undefined} aria-label="Search machines, lines, parts, fault codes and pages"
             placeholder="Machines, lines, catalog numbers, fault codes, pages…"
             className="h-12 min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-ink-faint focus:outline-none md:text-sm" />
+          {q.trim().length >= 2 && !showHelp && (
+            <button type="button" aria-pressed={queryPinned} aria-label={queryPinned ? "Unpin this search" : "Pin this search"} onClick={() => { pinQuery(q); input.current?.focus(); }}
+              className={cx("grid size-8 shrink-0 place-items-center rounded-md text-sm hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent", queryPinned ? "text-accent" : "text-ink-faint")}>
+              {queryPinned ? "★" : "☆"}
+            </button>
+          )}
           <button type="button" onClick={onClose}
             className="h-8 shrink-0 rounded-md border border-line px-2 text-xs text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
             Esc<span className="sr-only"> to close search</span>
@@ -180,6 +215,11 @@ function PaletteDialog({ onClose, context, seed }: { onClose: () => void; contex
                     </span>
                     {item.shortcut && <kbd className="shrink-0 rounded border border-line bg-surface-sunken px-1.5 py-0.5 font-sans text-xs text-ink-muted">{item.shortcut}</kbd>}
                     {item.sublabel && <span className="max-w-[50%] shrink-0 truncate text-xs text-ink-muted">{item.sublabel}</span>}
+                    {item.search && pinnedQ.some((p) => p.toLowerCase() === item.search!.toLowerCase()) && (
+                      <button type="button" tabIndex={-1} aria-pressed aria-label={`Unpin search ${item.search}`}
+                        onClick={(e) => { e.stopPropagation(); pinQuery(item.search!); }}
+                        className="grid size-8 shrink-0 place-items-center rounded-md text-xs text-accent hover:bg-surface-sunken">★</button>
+                    )}
                     {lineIdOf(item) && (() => {
                       const pinned = pins.some((p) => encodeURIComponent(p.id) === lineIdOf(item));
                       return (
@@ -202,7 +242,7 @@ function PaletteDialog({ onClose, context, seed }: { onClose: () => void; contex
             : showHelp ? "Shortcuts. Clear the ? to search again."
             : q.trim() && flat.length === 0 ? `Nothing matches “${q.trim()}”.`
             : q.trim() ? `${flat.length} result${flat.length === 1 ? "" : "s"}. Arrow keys to move, Enter to open.`
-            : "Type to search, or an action like “ticket L3 conveyor jam”. ? lists shortcuts. Alt P pins a line."}
+            : "Type to search, or an action like “ticket L3 conveyor jam”. ? lists shortcuts. Alt P pins a line, Alt S pins a search."}
         </div>
       </div>
     </div>

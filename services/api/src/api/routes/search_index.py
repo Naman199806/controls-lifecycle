@@ -99,3 +99,92 @@ def list_plant_devices(plant_id: UUID, cursor: Optional[str] = None, limit: int 
     with tenant_db(principal) as s:
         page = bulk.plant_devices(s, plant_id, cursor=cursor, limit=limit)
         return DevicePage(items=[device_out(d) for d in page.items], next_cursor=page.next_cursor)
+
+
+# ---- brief 263: more to find, and the part answer card ---------------------------------------------------------------
+
+class DocOut(BaseModel):
+    kind: str                               # sop | ticket | book | person
+    label: str
+    href: str
+    sublabel: Optional[str] = None
+    keywords: list[str] = []
+    plant_id: Optional[str] = None
+
+
+class SearchDocsOut(BaseModel):
+    items: list[DocOut]
+
+
+class PartStock(BaseModel):
+    plant_id: str
+    plant: str
+    on_hand: int
+    min_qty: int
+    bin: Optional[str] = None
+
+
+class PartUse(BaseModel):
+    machine_id: str
+    machine: str
+    line: str
+    plant_id: str
+    qty: int
+    critical: bool
+
+
+class PartAlternate(BaseModel):
+    catalog_number: str
+    series: Optional[str] = None
+    kind: str
+    source_url: str                         # a successor without a source is never returned
+
+
+class PartCardOut(BaseModel):
+    catalog_number: str
+    series: Optional[str] = None
+    stock: list[PartStock]
+    used: list[PartUse]
+    alternates: list[PartAlternate]
+
+
+def _snip(text: str, n: int = 120) -> str:
+    return text if len(text) <= n else text[: n - 1].rstrip() + "…"
+
+
+@router.get("/search/docs", response_model=SearchDocsOut)
+def search_docs(principal=Depends(require("plant:read"))) -> SearchDocsOut:
+    """SOP titles, tickets, line book text and people (name and role only) for the palette. Row-level security hides other
+    companies and restricted tickets and pages; people are cut to the seats the caller can see in the org chart."""
+    from store import access, search_docs as docs
+
+    out: list[DocOut] = []
+    with tenant_db(principal) as s:
+        seen = access.facts(s).visible_people
+        for r in docs.sops(s):
+            out.append(DocOut(kind="sop", label=r["title"], href=f"/lines/{r['line_id']}/sops/{r['id']}",
+                              sublabel=f"SOP · {r['line']} · {r['status']}", keywords=["sop", "procedure"], plant_id=str(r["plant_id"])))
+        for r in docs.tickets(s):
+            out.append(DocOut(kind="ticket", label=r["title"], href=f"/tickets/{r['id']}", plant_id=str(r["plant_id"]),
+                              sublabel=" · ".join(x for x in (f"#{r['number']}", r["machine"], r["status"]) if x),
+                              keywords=[str(r["number"])] + ([r["fault_code"]] if r["fault_code"] else [])))
+        for r in docs.book_text(s):
+            out.append(DocOut(kind="book", label=f"{r['page']}: {r['section']}", href=f"/book/{r['page_id']}", plant_id=str(r["plant_id"]),
+                              sublabel=_snip(r["text"]) or "Line book", keywords=[r["text"]] if r["text"] else []))
+        for r in docs.people(s, seen):
+            out.append(DocOut(kind="person", label=r["name"], href=f"/people/{r['id']}", sublabel=r["role"],
+                              plant_id=str(r["plant_id"]) if r["plant_id"] else None))
+    return SearchDocsOut(items=out)
+
+
+@router.get("/search/part", response_model=PartCardOut)
+def search_part(catalog_number: str = Query(min_length=2, max_length=100), principal=Depends(require("plant:read"))) -> PartCardOut:
+    from store import search_docs as docs
+
+    with tenant_db(principal) as s:
+        card = docs.part_card(s, catalog_number)
+    return PartCardOut(
+        catalog_number=card["catalog_number"], series=card["series"],
+        stock=[PartStock(**{**x, "plant_id": str(x["plant_id"])}) for x in card["stock"]],
+        used=[PartUse(**{**x, "machine_id": str(x["machine_id"]), "plant_id": str(x["plant_id"])}) for x in card["used"]],
+        alternates=[PartAlternate(**x) for x in card["alternates"]])

@@ -14094,6 +14094,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/search/docs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Docs
+         * @description SOP titles, tickets, line book text and people (name and role only) for the palette. Row-level security hides other
+         *     companies and restricted tickets and pages; people are cut to the seats the caller can see in the org chart.
+         */
+        get: operations["search_docs_search_docs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/search/index": {
         parameters: {
             query?: never;
@@ -14103,6 +14124,23 @@ export interface paths {
         };
         /** Search Index */
         get: operations["search_index_search_index_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/search/part": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search Part */
+        get: operations["search_part_search_part_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -22694,6 +22732,24 @@ export interface components {
             key: "D0" | "D1" | "D2" | "D3" | "D4" | "D5" | "D6" | "D7" | "D8";
             /** Title */
             title: string;
+        };
+        /** DocOut */
+        DocOut: {
+            /** Href */
+            href: string;
+            /**
+             * Keywords
+             * @default []
+             */
+            keywords: string[];
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Plant Id */
+            plant_id?: string | null;
+            /** Sublabel */
+            sublabel?: string | null;
         };
         /** DoctorCheckOut */
         DoctorCheckOut: {
@@ -34638,6 +34694,17 @@ export interface components {
             /** Term */
             term: string;
         };
+        /** PartAlternate */
+        PartAlternate: {
+            /** Catalog Number */
+            catalog_number: string;
+            /** Kind */
+            kind: string;
+            /** Series */
+            series?: string | null;
+            /** Source Url */
+            source_url: string;
+        };
         /** PartAvailabilityOut */
         PartAvailabilityOut: {
             /** Base Catalog Number */
@@ -34680,6 +34747,19 @@ export interface components {
              * @description e.g. "3 in Storeroom A (bin 12)" or "None in stock: 10-day lead time"
              */
             summary: string;
+        };
+        /** PartCardOut */
+        PartCardOut: {
+            /** Alternates */
+            alternates: components["schemas"]["PartAlternate"][];
+            /** Catalog Number */
+            catalog_number: string;
+            /** Series */
+            series?: string | null;
+            /** Stock */
+            stock: components["schemas"]["PartStock"][];
+            /** Used */
+            used: components["schemas"]["PartUse"][];
         };
         /** PartCreate */
         PartCreate: {
@@ -34911,6 +34991,19 @@ export interface components {
             /** Why */
             why: string[];
         };
+        /** PartStock */
+        PartStock: {
+            /** Bin */
+            bin?: string | null;
+            /** Min Qty */
+            min_qty: number;
+            /** On Hand */
+            on_hand: number;
+            /** Plant */
+            plant: string;
+            /** Plant Id */
+            plant_id: string;
+        };
         /** PartUpdate */
         PartUpdate: {
             /** Parameters */
@@ -34919,6 +35012,21 @@ export interface components {
             };
             /** Title */
             title: string;
+        };
+        /** PartUse */
+        PartUse: {
+            /** Critical */
+            critical: boolean;
+            /** Line */
+            line: string;
+            /** Machine */
+            machine: string;
+            /** Machine Id */
+            machine_id: string;
+            /** Plant Id */
+            plant_id: string;
+            /** Qty */
+            qty: number;
         };
         /** PartUsedIn */
         PartUsedIn: {
@@ -42658,6 +42766,11 @@ export interface components {
             risk_reduction: number;
             /** Year */
             year: number;
+        };
+        /** SearchDocsOut */
+        SearchDocsOut: {
+            /** Items */
+            items: components["schemas"]["DocOut"][];
         };
         /** SearchHit */
         SearchHit: {
@@ -80740,6 +80853,26 @@ export interface operations {
             };
         };
     };
+    search_docs_search_docs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchDocsOut"];
+                };
+            };
+        };
+    };
     search_index_search_index_get: {
         parameters: {
             query?: never;
@@ -80756,6 +80889,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SearchIndexOut"];
+                };
+            };
+        };
+    };
+    search_part_search_part_get: {
+        parameters: {
+            query: {
+                catalog_number: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartCardOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
