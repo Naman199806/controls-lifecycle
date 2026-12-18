@@ -5,7 +5,8 @@ POST   /plants/{plant_id}/ticket-views           save a view (saving under the s
 GET    /ticket-views/{view_id}                   the view behind a shared link
 DELETE /ticket-views/{view_id}                   my own view (admins: any)
 GET    /plants/{plant_id}/ticket-list-extras     per ticket: the department SLA timer and the linked stop, cursor paged
-POST   /plants/{plant_id}/ticket-batches         one bulk change on up to 200 tickets
+POST   /plants/{plant_id}/ticket-batches         one bulk change on up to 200 tickets (assign, label, due, status, priority, project)
+POST   /plants/{plant_id}/ticket-batches/preview  the same change as a dry run: each ticket before and after, or why it is skipped
 POST   /ticket-batches/{batch_id}/undo           put that batch back, once
 GET    /me/ticket-mentions                       comments that @named me (Me › Alerts)
 
@@ -28,7 +29,8 @@ from .tickets import CloseReason, PersonIn, Status, WaitReason, _check_labels
 
 router = APIRouter(tags=["ticket-views"])
 #: The matrix action (brief 206) each bulk change needs.
-NEEDS = {"assign": "tickets.assign", "status": "tickets.close", "label": "tickets.create", "due": "tickets.create", "project": "projects.edit"}
+NEEDS = {"assign": "tickets.assign", "status": "tickets.close", "label": "tickets.create", "due": "tickets.create", "project": "projects.edit",
+         "priority": "tickets.create"}
 
 
 class TicketViewIn(BaseModel):
@@ -63,7 +65,8 @@ class TicketExtrasOut(BaseModel):
 class TicketBatchIn(BaseModel):
     your_name: str = Field(min_length=1, max_length=120)
     ticket_ids: list[UUID] = Field(min_length=1, max_length=200)
-    action: Literal["assign", "label", "due", "project", "status"]
+    action: Literal["assign", "label", "due", "project", "status", "priority"]
+    priority: Optional[Literal["urgent", "high", "normal", "low"]] = None
     assignee: Optional[PersonIn] = None
     label: Optional[str] = Field(default=None, max_length=30)
     due_on: Optional[date] = None
@@ -81,6 +84,20 @@ class TicketSkippedOut(BaseModel):
 class TicketBatchOut(BaseModel):
     batch_id: UUID
     changed: int
+    skipped: list[TicketSkippedOut]
+
+
+class TicketBatchPreviewRowOut(BaseModel):
+    ticket_id: UUID
+    number: int
+    title: str
+    before: dict[str, Any]
+    after: dict[str, Any]
+
+
+class TicketBatchPreviewOut(BaseModel):
+    changed: int
+    items: list[TicketBatchPreviewRowOut]
     skipped: list[TicketSkippedOut]
 
 
@@ -111,6 +128,13 @@ def _db(principal: Any, scope: str) -> Iterator[Any]:
         raise HTTPException(403, "This is for signed-in people.")
     with tenant_db(principal) as s:
         yield s
+
+
+def _value(body: TicketBatchIn) -> dict[str, Any]:
+    who = body.assignee
+    return {"assignee": (who.user_id, who.name.strip()) if who else None, "label": body.label, "due_on": body.due_on,
+            "project_id": body.project_id, "status": body.status, "wait_reason": body.wait_reason, "close_reason": body.close_reason,
+            "priority": body.priority}
 
 
 def _view(v: dict[str, Any]) -> TicketViewOut:
@@ -153,8 +177,7 @@ def list_extras(plant_id: UUID, cursor: Optional[UUID] = None, limit: int = Quer
 def run_batch(plant_id: UUID, body: TicketBatchIn, principal=Depends(require("plant:write")),
               resolver: PermissionResolver = Depends(get_permission_resolver)) -> TicketBatchOut:
     who = body.assignee
-    value = {"assignee": (who.user_id, who.name.strip()) if who else None, "label": body.label, "due_on": body.due_on,
-             "project_id": body.project_id, "status": body.status, "wait_reason": body.wait_reason, "close_reason": body.close_reason}
+    value = _value(body)
     if not resolver.allowed(principal, NEEDS[body.action]):
         raise forbidden(NEEDS[body.action])
     with _db(principal, "plant:write") as s:
@@ -162,6 +185,18 @@ def run_batch(plant_id: UUID, body: TicketBatchIn, principal=Depends(require("pl
             _check_labels(s, principal, resolver, [body.label or ""], plant_id=plant_id)
         return TicketBatchOut(**_repo().run_batch(s, plant_id, (UUID(str(principal.user_id)), body.your_name.strip()), body.ticket_ids,
                                             body.action, value))
+
+
+@router.post("/plants/{plant_id}/ticket-batches/preview", response_model=TicketBatchPreviewOut)
+def preview_batch(plant_id: UUID, body: TicketBatchIn, principal=Depends(require("plant:write")),
+                  resolver: PermissionResolver = Depends(get_permission_resolver)) -> TicketBatchPreviewOut:
+    """Writes nothing: the real batch runs inside a savepoint that is rolled back, so what you see is what Apply does."""
+    if not resolver.allowed(principal, NEEDS[body.action]):
+        raise forbidden(NEEDS[body.action])
+    with _db(principal, "plant:write") as s:
+        got = _repo().preview_batch(s, plant_id, (UUID(str(principal.user_id)), body.your_name.strip()), body.ticket_ids, body.action, _value(body))
+    return TicketBatchPreviewOut(changed=got["changed"], items=[TicketBatchPreviewRowOut(**i) for i in got["items"]],
+                            skipped=[TicketSkippedOut(**x) for x in got["skipped"]])
 
 
 @router.post("/ticket-batches/{batch_id}/undo", response_model=TicketBatchOut)

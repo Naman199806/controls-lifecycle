@@ -1,5 +1,5 @@
 /** Machines and HMI screens index (brief 167): search and line filter over the machines the caller can see. Pure. */
-export interface IndexMachine { id: string; name: string; lineId: string; lineName: string; plantName: string }
+export interface IndexMachine { id: string; name: string; lineId: string; lineName: string; plantName: string; criticality?: number | null }
 
 export type IndexKind = "machines" | "hmi";
 

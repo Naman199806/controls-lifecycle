@@ -65,8 +65,9 @@ export interface DataTableProps<T> {
   maxHeightClass?: string;
   /** Checkbox column, `x` to select, and the bulk bar. */
   selectable?: boolean;
-  /** Bulk bar content for the selected row ids; it is shown while something is selected. */
-  bulkBar?: (ids: string[], clear: () => void) => ReactNode;
+  /** Bulk bar content for the selected row ids; it is shown while something is selected. `rows` are the selected rows
+   *  themselves (brief 261), so a bulk action can name them in its preview without looking them up. */
+  bulkBar?: (ids: string[], clear: () => void, rows: T[]) => ReactNode;
   /** Called whenever the selection changes (so a page can keep its own bulk bar). */
   onSelectionChange?: (ids: string[]) => void;
   /** A "⋯" menu at the end of each row. */
@@ -161,6 +162,11 @@ export function DataTable<T>(p: DataTableProps<T>) {
   const live = useMemo(() => pruneSelection(selected, shownIds), [selected, shownIds]);
   const picked = useMemo(() => shownIds.filter((id) => live.has(id)), [shownIds, live]);
   const onSel = p.onSelectionChange;
+  const pickedRows = useMemo(() => {
+    const want = new Set(picked);
+    return (rows ?? []).filter((r) => want.has(p.rowId(r)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [picked, rows]);
   const pickedKey = picked.join("\u0000");
   useEffect(() => { onSel?.(pickedKey ? pickedKey.split("\u0000") : []); }, [pickedKey, onSel]);
   const clearSel = () => commit(new Set());
@@ -487,7 +493,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
       {hasRows && picked.length > 0 && p.bulkBar && (
         <div role="region" aria-label="Bulk actions" data-testid="dt-bulk" className="sticky top-2 z-30 flex flex-wrap items-center gap-3 rounded-lg border border-accent bg-accent-soft p-3 shadow-card">
           <p className="text-sm font-medium text-ink"><span data-testid="dt-selected-count">{picked.length}</span> selected</p>
-          {p.bulkBar(picked, clearSel)}
+          {p.bulkBar(picked, clearSel, pickedRows)}
           <Button size="sm" variant="ghost" className="ml-auto" onClick={clearSel}>Clear selection</Button>
         </div>
       )}

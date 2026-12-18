@@ -21,7 +21,7 @@ from .notification_events import EventIn, emit
 from .session import TenantSession
 from .walkdowns import uuid7
 
-ACTIONS = ("assign", "label", "due", "project", "status")
+ACTIONS = ("assign", "label", "due", "project", "status", "priority")
 SCOPES = ("personal", "team")
 MAX_BATCH = 200
 MAX_VIEWS = 100
@@ -110,12 +110,13 @@ def _snapshot(s: TenantSession, t: Mapping[str, Any]) -> dict[str, Any]:
         "assignees": sorted([[str(a["user_id"]), a["name"]] for a in t["assignees"]]),
         "labels": list(t["labels"]),
         "due_on": t["due_on"].isoformat() if t["due_on"] else None,
+        "priority": t["priority"],
         "status": t["status"], "wait_reason": t["wait_reason"], "close_reason": t["close_reason"],
         "duplicate_of": str(t["duplicate_of"]) if t["duplicate_of"] else None,
     }
 
 
-_FIELD = {"assign": "assignees", "label": "labels", "due": "due_on", "status": "status"}
+_FIELD = {"assign": "assignees", "label": "labels", "due": "due_on", "status": "status", "priority": "priority"}
 
 
 def changed_since(action: str, after: Mapping[str, Any], current: Mapping[str, Any]) -> bool:
@@ -187,6 +188,10 @@ def _apply(s: TenantSession, t: Mapping[str, Any], action: str, by: tickets.Pers
         if t["due_on"] == due:
             return False
         tickets.update_fields(s, tid, by, due_on=due)
+    elif action == "priority":
+        if t["priority"] == value.get("priority"):
+            return False
+        tickets.update_fields(s, tid, by, priority=value.get("priority"))
     else:
         if t["status"] == value["status"]:
             return False
@@ -204,6 +209,8 @@ def run_batch(s: TenantSession, plant_id: UUID, by: tickets.Person, ticket_ids: 
         raise _bad("TICKET_BATCH_SIZE", f"Pick 1 to {MAX_BATCH} tickets.")
     if action == "status" and value.get("status") not in tickets.STATUSES:
         raise _bad("TICKET_STATUS_UNKNOWN", "That status does not exist.")
+    if action == "priority" and value.get("priority") not in tickets.PRIORITIES:
+        raise _bad("TICKET_PRIORITY_UNKNOWN", "That priority does not exist.")
     if value.get("close_reason") == "duplicate":
         raise _bad("TICKET_BATCH_DUPLICATE", "Close duplicates one at a time: each names its own original.")
     if action == "project" and not value.get("project_id"):
@@ -231,6 +238,35 @@ def run_batch(s: TenantSession, plant_id: UUID, by: tickets.Person, ticket_ids: 
     return {"batch_id": batch_id, "changed": len(items), "skipped": skipped}
 
 
+class _PreviewDone(Exception):
+    """Carries a dry run's answer out of the savepoint that is rolled back."""
+
+    def __init__(self, result: dict[str, Any]) -> None:
+        self.result = result
+
+
+def preview_batch(s: TenantSession, plant_id: UUID, by: tickets.Person, ticket_ids: Sequence[UUID], action: str,
+                  value: Mapping[str, Any]) -> dict[str, Any]:
+    """What ``run_batch`` would do, ticket by ticket (number, title, before, after, or why it is skipped), with nothing kept.
+
+    It runs the real batch inside a savepoint and rolls the savepoint back, so a preview and the change cannot disagree and no
+    timeline line, notice or batch row is left behind."""
+    try:
+        with s.conn.begin_nested():
+            got = run_batch(s, plant_id, by, ticket_ids, action, value)
+            batch = one_or_none(s, "select items from ticket_batch where id = :id", id=got["batch_id"])
+            items = []
+            for it in (json.loads(batch.items) if isinstance(batch.items, str) else batch.items):
+                if "moved" in it:
+                    continue
+                t = tickets.get(s, UUID(it["ticket_id"]))
+                items.append({"ticket_id": UUID(it["ticket_id"]), "number": t["number"], "title": t["title"], "before": it["before"], "after": it["after"]})
+            raise _PreviewDone({"changed": got["changed"], "items": items, "skipped": got["skipped"]})
+    except _PreviewDone as done:
+        return done.result
+    raise AssertionError("unreachable")  # pragma: no cover
+
+
 def _restore(s: TenantSession, tid: UUID, action: str, before: Mapping[str, Any], by: tickets.Person) -> None:
     if action == "assign":
         tickets.set_assignees(s, tid, by, [(UUID(u), n) for u, n in before["assignees"]])
@@ -238,6 +274,8 @@ def _restore(s: TenantSession, tid: UUID, action: str, before: Mapping[str, Any]
         tickets.update_fields(s, tid, by, labels=before["labels"])
     elif action == "due":
         tickets.update_fields(s, tid, by, due_on=date.fromisoformat(before["due_on"]) if before["due_on"] else None)
+    elif action == "priority":
+        tickets.update_fields(s, tid, by, priority=before["priority"])
     else:
         tickets.set_status(s, tid, by, before["status"], wait_reason=before["wait_reason"], close_reason=before["close_reason"],
                            duplicate_of=UUID(before["duplicate_of"]) if before["duplicate_of"] else None)

@@ -1427,6 +1427,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/bulk/copy-line": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copy Line */
+        post: operations["copy_line_bulk_copy_line_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bulk/paste": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Paste */
+        post: operations["paste_bulk_paste_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bulk/{batch_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo */
+        post: operations["undo_bulk__batch_id__undo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/bulletin-alerts": {
         parameters: {
             query?: never;
@@ -4688,6 +4739,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/bulk/machines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bulk Machines */
+        post: operations["bulk_machines_lines__line_id__bulk_machines_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/bulk/pm-tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bulk Pm Tasks */
+        post: operations["bulk_pm_tasks_lines__line_id__bulk_pm_tasks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/change-requests": {
         parameters: {
             query?: never;
@@ -5741,6 +5826,23 @@ export interface paths {
          * @description Accepted recommendations for the CMMS. People import this file; this app never writes to the CMMS.
          */
         get: operations["export_csv_lines__line_id__pm_export_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/pm/owners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pm Owners */
+        get: operations["pm_owners_lines__line_id__pm_owners_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -12027,6 +12129,26 @@ export interface paths {
         put?: never;
         /** Run Batch */
         post: operations["run_batch_plants__plant_id__ticket_batches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/ticket-batches/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Batch
+         * @description Writes nothing: the real batch runs inside a savepoint that is rolled back, so what you see is what Apply does.
+         */
+        post: operations["preview_batch_plants__plant_id__ticket_batches_preview_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -18682,12 +18804,313 @@ export interface components {
             /** Volume Mm3 */
             volume_mm3: number | null;
         };
+        /** BulkCopyIn */
+        BulkCopyIn: {
+            /**
+             * From Line Id
+             * Format: uuid
+             */
+            from_line_id: string;
+            /**
+             * Keys
+             * @description Items to copy; none = every new or differing one
+             */
+            keys?: string[] | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "pm_plan" | "round_checklist" | "stop_reasons";
+            /**
+             * Preview
+             * @default true
+             */
+            preview: boolean;
+            /**
+             * To Line Id
+             * Format: uuid
+             */
+            to_line_id: string;
+            /**
+             * Your Name
+             * @default
+             */
+            your_name: string;
+        };
+        /** BulkCopyItemOut */
+        BulkCopyItemOut: {
+            /** Changes */
+            changes: components["schemas"]["BulkFieldChangeOut"][];
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "differs" | "same" | "blocked";
+            /** Why */
+            why?: string | null;
+        };
+        /** BulkCopyOut */
+        BulkCopyOut: {
+            /** Change Ref */
+            change_ref?: string | null;
+            /**
+             * Copied
+             * @default 0
+             */
+            copied: number;
+            /**
+             * How
+             * @enum {string}
+             */
+            how: "direct" | "change_request";
+            /** Items */
+            items: components["schemas"]["BulkCopyItemOut"][];
+            /** Kind */
+            kind: string;
+            /** Note */
+            note?: string | null;
+            /** Preview */
+            preview: boolean;
+            /**
+             * Skipped
+             * @default []
+             */
+            skipped: {
+                [key: string]: unknown;
+            }[];
+            /** Summary */
+            summary: {
+                [key: string]: number;
+            };
+        };
+        /** BulkEditOut */
+        BulkEditOut: {
+            /**
+             * Batch Id
+             * @description Set once the change is made and something changed: pass it to undo
+             */
+            batch_id?: string | null;
+            /**
+             * Blocked Fields
+             * @description Fields the caller's role may not change, with why; left out of every row
+             */
+            blocked_fields: {
+                [key: string]: string;
+            };
+            /**
+             * Changed
+             * @default 0
+             */
+            changed: number;
+            /** Preview */
+            preview: boolean;
+            /** Rows */
+            rows: components["schemas"]["BulkRowOut"][];
+            /** Skipped */
+            skipped: components["schemas"]["BulkSkippedOut"][];
+            summary: components["schemas"]["BulkSummaryOut"];
+        };
+        /** BulkFieldChangeOut */
+        BulkFieldChangeOut: {
+            /** After */
+            after?: unknown;
+            /** Before */
+            before?: unknown;
+            /** Field */
+            field: string;
+        };
+        /** BulkMachineEditIn */
+        BulkMachineEditIn: {
+            /** Criticality */
+            criticality: number;
+            /** Ids */
+            ids: string[];
+            /**
+             * Preview
+             * @default false
+             */
+            preview: boolean;
+        };
+        /** BulkOwnerOut */
+        BulkOwnerOut: {
+            /** Name */
+            name: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /** BulkPasteIn */
+        BulkPasteIn: {
+            /**
+             * Mapping
+             * @description Column heading -> field. Left out: the fixed synonym table decides
+             */
+            mapping?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Preview
+             * @default true
+             */
+            preview: boolean;
+            /**
+             * Scope Id
+             * Format: uuid
+             * @description The line (PM tasks, machines) or the plant (spares)
+             */
+            scope_id: string;
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "pm" | "spares" | "machines";
+            /** Text */
+            text: string;
+        };
+        /** BulkPasteOut */
+        BulkPasteOut: {
+            /**
+             * Good
+             * @default []
+             */
+            good: components["schemas"]["BulkPasteRowOut"][];
+            /** Headers */
+            headers: string[];
+            /** Mapping */
+            mapping: {
+                [key: string]: string;
+            };
+            /** Preview */
+            preview: boolean;
+            /** Problems */
+            problems: string[];
+            /**
+             * Rejected
+             * @default []
+             */
+            rejected: components["schemas"]["BulkPasteRejectedOut"][];
+            /** Row Count */
+            row_count: number;
+            /** Target */
+            target: string;
+            /**
+             * Would Add
+             * @default 0
+             */
+            would_add: number;
+            /**
+             * Would Update
+             * @default 0
+             */
+            would_update: number;
+            /**
+             * Written
+             * @default 0
+             */
+            written: number;
+        };
+        /** BulkPasteRejectedOut */
+        BulkPasteRejectedOut: {
+            /** Message */
+            message: string;
+            /** Row */
+            row: number;
+        };
+        /** BulkPasteRowOut */
+        BulkPasteRowOut: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "add" | "update";
+            /** Label */
+            label: string;
+            /** Row */
+            row: number;
+        };
+        /** BulkPersonIn */
+        BulkPersonIn: {
+            /** Name */
+            name: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /** BulkPmEditIn */
+        BulkPmEditIn: {
+            /**
+             * Clear Owner
+             * @default false
+             */
+            clear_owner: boolean;
+            /** Ids */
+            ids: string[];
+            /** Interval Days */
+            interval_days?: number | null;
+            /** Interval Hours */
+            interval_hours?: number | null;
+            owner?: components["schemas"]["BulkPersonIn"] | null;
+            /**
+             * Preview
+             * @default false
+             */
+            preview: boolean;
+        };
+        /** BulkRowOut */
+        BulkRowOut: {
+            /** Changes */
+            changes: components["schemas"]["BulkFieldChangeOut"][];
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Skipped */
+            skipped?: string | null;
+        };
+        /** BulkSkippedOut */
+        BulkSkippedOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Message */
+            message: string;
+        };
+        /** BulkSummaryOut */
+        BulkSummaryOut: {
+            /** Already */
+            already: number;
+            /** Skipped */
+            skipped: number;
+            /** Will Change */
+            will_change: number;
+        };
         /** BulkTicketsIn */
         BulkTicketsIn: {
             /** Status */
             status?: string | null;
             /** Ticket Ids */
             ticket_ids: string[];
+        };
+        /** BulkUndoOut */
+        BulkUndoOut: {
+            /**
+             * Batch Id
+             * Format: uuid
+             */
+            batch_id: string;
+            /** Changed */
+            changed: number;
+            /** Skipped */
+            skipped: components["schemas"]["BulkSkippedOut"][];
         };
         /** BulletinAlertOut */
         BulletinAlertOut: {
@@ -46775,7 +47198,7 @@ export interface components {
              * Action
              * @enum {string}
              */
-            action: "assign" | "label" | "due" | "project" | "status";
+            action: "assign" | "label" | "due" | "project" | "status" | "priority";
             assignee?: components["schemas"]["api__routes__tickets__PersonIn"] | null;
             /** Close Reason */
             close_reason?: ("fixed" | "not_a_problem" | "duplicate" | "wont_fix") | null;
@@ -46783,6 +47206,8 @@ export interface components {
             due_on?: string | null;
             /** Label */
             label?: string | null;
+            /** Priority */
+            priority?: ("urgent" | "high" | "normal" | "low") | null;
             /** Project Id */
             project_id?: string | null;
             /** Status */
@@ -46805,6 +47230,35 @@ export interface components {
             changed: number;
             /** Skipped */
             skipped: components["schemas"]["TicketSkippedOut"][];
+        };
+        /** TicketBatchPreviewOut */
+        TicketBatchPreviewOut: {
+            /** Changed */
+            changed: number;
+            /** Items */
+            items: components["schemas"]["TicketBatchPreviewRowOut"][];
+            /** Skipped */
+            skipped: components["schemas"]["TicketSkippedOut"][];
+        };
+        /** TicketBatchPreviewRowOut */
+        TicketBatchPreviewRowOut: {
+            /** After */
+            after: {
+                [key: string]: unknown;
+            };
+            /** Before */
+            before: {
+                [key: string]: unknown;
+            };
+            /** Number */
+            number: number;
+            /**
+             * Ticket Id
+             * Format: uuid
+             */
+            ticket_id: string;
+            /** Title */
+            title: string;
         };
         /** TicketDetailOut */
         TicketDetailOut: {
@@ -53785,6 +54239,103 @@ export interface operations {
             };
         };
     };
+    copy_line_bulk_copy_line_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkCopyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkCopyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    paste_bulk_paste_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkPasteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkPasteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undo_bulk__batch_id__undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkUndoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_alerts_bulletin_alerts_get: {
         parameters: {
             query?: {
@@ -60531,6 +61082,76 @@ export interface operations {
             };
         };
     };
+    bulk_machines_lines__line_id__bulk_machines_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkMachineEditIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkEditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bulk_pm_tasks_lines__line_id__bulk_pm_tasks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkPmEditIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkEditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_crs_lines__line_id__change_requests_get: {
         parameters: {
             query?: {
@@ -62999,6 +63620,39 @@ export interface operations {
                 };
                 content: {
                     "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pm_owners_lines__line_id__pm_owners_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["BulkOwnerOut"];
+                    };
                 };
             };
             /** @description Validation Error */
@@ -76298,6 +76952,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TicketBatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_batch_plants__plant_id__ticket_batches_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketBatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketBatchPreviewOut"];
                 };
             };
             /** @description Validation Error */
