@@ -375,6 +375,15 @@ export const mockBook = {
       return pageOut(db, p);
     });
   },
+  async archivePage(id: string, archived: boolean): Promise<Page> {
+    await pause();
+    return tx(async (db) => {
+      const p = pageOr404(db, id, getActor());
+      if (p.kind !== "free") throw new BookError("BOOK_CONTENT_INVALID", "Only free pages can be archived: plant, line and machine pages stay.");
+      p.archived = archived; p.updated_at = nowIso();
+      return pageOut(db, p);
+    });
+  },
   async addSection(pageId: string, type: string, title?: string): Promise<Section> {
     await pause();
     return tx(async (db) => {

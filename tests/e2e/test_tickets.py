@@ -121,3 +121,39 @@ def test_stop_to_verified_ticket_with_a_photo(engine, monkeypatch):
     as_("lead")
     closed = c.get(f"/plants/{plant}/tickets", params={"tab": "closed"}).json()
     assert [x["code"] for x in closed["items"]] == ["#1001"] and (closed["open"], closed["closed"]) == (0, 1)
+
+
+def test_close_and_reopen_are_undone_on_the_server(engine, monkeypatch):
+    """Brief 254: the web's 10-second Undo on a ticket posts the status it had before. Close then Undo puts it back
+    (and clears the close reason); reopen then Undo closes it again; every step is on the timeline."""
+    from store import lines, plants, tenant_session
+    from v3_harness import make_client, principal
+
+    from api.routes import tickets
+
+    with engine.begin() as conn:
+        tenant = str(conn.execute(text("insert into tenant (name) values ('E2E undo tickets') returning id")).scalar_one())
+        user = str(uuid.uuid4())
+        conn.execute(text("insert into auth.users (id) values (:u)"), {"u": user})
+        conn.execute(text("insert into tenant_member (tenant_id, user_id, role) values (:t, :u, 'owner')"), {"t": tenant, "u": user})
+    with tenant_session(engine, tenant, user) as s:
+        plant = plants.create(s, "Plant U").id
+        line = lines.create(s, plant, "Line U").id
+    monkeypatch.setattr("api.db.get_engine", lambda: engine)
+    c, who = make_client(tickets.router)
+    who.current = principal(tenant=tenant, user=user, scopes=WRITE)
+
+    t = c.post(f"/plants/{plant}/tickets", json={"title": "Guard door sensor", "your_name": "Lead", "owner": {"user_id": user, "name": "Lead"},
+                                                 "kind": "work_order", "line_id": str(line)}).json()
+    status = lambda s_: c.post(f"/tickets/{t['id']}/status", json={"your_name": "Lead", "status": s_})
+    assert status("in_progress").status_code == 200
+    closed = status("done").json()
+    assert closed["status"] == "done"
+    undone = status("in_progress").json()                       # Undo of Close
+    assert undone["status"] == "in_progress" and not undone.get("close_reason")
+    assert status("done").json()["status"] == "done"
+    assert status("in_progress").json()["status"] == "in_progress"   # Reopen
+    assert status("done").json()["status"] == "done"                 # Undo of Reopen
+    assert [e["text"] for e in c.get(f"/tickets/{t['id']}").json()["events"] if e["kind"] == "status"] == [
+        "Status: New → In progress", "Status: In progress → Done", "Status: Done → In progress",
+        "Status: In progress → Done", "Status: Done → In progress", "Status: In progress → Done"]

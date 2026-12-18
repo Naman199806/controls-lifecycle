@@ -6,6 +6,7 @@ import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { MeHub } from "@/features/me-hub/me-hub";
 import { Overview } from "@/features/me-hub/overview";
 import { PageSkeleton } from "@/components/ui/skeleton";
+import { DisplaySettings } from "@/features/settings-forms/display-settings";
 
 // Brief 245: only the tab on screen is loaded; the others come on demand (with 239's skeleton while they do).
 const tabLoading = () => <PageSkeleton shape="cards" />;
@@ -29,7 +30,7 @@ export default function MePage() {
           contribution: <ContributionTab />,
           goals: <><Development /><GoalsRoute /></>,
           alerts: <div className="space-y-4"><MentionsCard /><AlertsPage /></div>,
-          setup: <WelcomePage />,
+          setup: <div className="space-y-4"><DisplaySettings /><WelcomePage /></div>,
         }} />
       </ErrorBoundary>
     </Suspense>

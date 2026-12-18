@@ -16,6 +16,7 @@ import {
 } from "@/features/sidebar-prefs/logic";
 import { canonicalKey, PAGES, pageByKey } from "@/features/sidebar-prefs/pages";
 import { useSidebar } from "@/features/sidebar-prefs/provider";
+import { useUndo } from "@/features/undo";
 import type { Plant } from "@/lib/types";
 import { Icon } from "./icons";
 
@@ -56,6 +57,7 @@ export function CustomizePanel() {
 
 function Pinned() {
   const { view, ctx, save } = useSidebar();
+  const undoable = useUndo();
   const [drag, setDrag] = useState<string | null>(null);
   const [said, setSaid] = useState("");
   const move = (pin: ResolvedPin, target: ResolvedPin, at: number, from?: HTMLButtonElement) => {
@@ -116,7 +118,7 @@ function Pinned() {
                   </span>
                 ) : (
                   <Button type="button" size="sm" className={cx("w-20", TOUCH, home && "invisible")} aria-label={`Unpin ${p.label}`}
-                    onClick={() => save(unpinPage(view.saved, p.key, ctx))}>Unpin</Button>
+                    onClick={() => { const before = view.saved; save(unpinPage(before, p.key, ctx)); undoable(`Unpinned ${p.label}.`, async () => save(before)); }}>Unpin</Button>
                 )}
               </span>
             </li>

@@ -7,6 +7,7 @@ import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, ButtonLink, Card, CardHeader, PageHeader, Stat } from "@/components/ui/primitives";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
+import { ImportMapping } from "./import-mapping";
 import { getChecklist, getDashboard, lockBaseline } from "./api";
 import { STATUS_LABEL, STATUS_TONE, daysLabel, fixHref, summaryLine } from "./logic";
 import type { DashboardLine, PilotReady } from "./types";
@@ -96,6 +97,7 @@ export function PilotDashboard() {
             </ul>
           </Card>
           {open && <Checklist key={open} lineId={open} />}
+          <ImportMapping />
         </>
       )}
     </div>
