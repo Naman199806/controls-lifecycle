@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { paint } from "./settle";
 
 /**
  * Demo use cases (brief 133) in mock mode: /use-cases lists five stories, each card opens a guided walkthrough whose
@@ -14,7 +15,7 @@ const shot = async (page: Page, name: string) => {
   const vp = page.viewportSize() ?? { width: 1440, height: 900 };
   for (const [w, h, tag] of [[1440, 900, "desktop-1440"], [390, 844, "mobile-390"]] as const) {
     await page.setViewportSize({ width: w, height: h });
-    await page.waitForTimeout(250);
+    await paint(page);
     await page.screenshot({ path: `${SHOT_DIR}/${name}-${tag}.png`, fullPage: true });
   }
   await page.setViewportSize(vp);

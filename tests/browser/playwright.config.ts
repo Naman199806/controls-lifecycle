@@ -31,7 +31,12 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],
+  // CI: the flaky-summary reporter lists every test that only passed on its retry (brief 269). FLAKE_JSON=<file> adds a JSON report.
+  reporter: [
+    ["list"],
+    ...(process.env.CI ? ([["html", { open: "never" }], ["./reporters/flaky-summary.ts"]] as const) : []),
+    ...(process.env.FLAKE_JSON ? ([["json", { outputFile: process.env.FLAKE_JSON }]] as const) : []),
+  ],
   use: {
     screenshot: "only-on-failure",
     trace: "on-first-retry",

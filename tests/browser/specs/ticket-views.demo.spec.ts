@@ -110,7 +110,7 @@ test.describe("keyboard", () => {
 });
 
 test.describe("mentions", () => {
-  test("pick a person with the suggester; my own mentions are in Me > Alerts", async ({ page }) => {
+  test("pick a person with the suggester; my own mentions are in Me, Alerts", async ({ page }) => {
     await open(page, "/tickets/seed-3");
     await page.getByRole("combobox", { name: "Mention someone" }).click();
     await page.getByRole("option", { name: /Maria Gomez/ }).click();

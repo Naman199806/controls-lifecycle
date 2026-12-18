@@ -49,7 +49,7 @@ for (const list of LISTS) {
       await expect(head()).toHaveAttribute("aria-sort", "descending");
     });
 
-    test("filters with the search box, says '<shown> of <all>', and clears", async ({ page }) => {
+    test("filters with the search box, says 'shown of all', and clears", async ({ page }) => {
       const total = await rowsOf(page, list.table).count();
       expect(total).toBeGreaterThan(0);
       const box = table(page, list.table).getByRole("searchbox");

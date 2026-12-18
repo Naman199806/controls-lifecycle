@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { draftSaved } from "./settle";
 import { resolve } from "node:path";
 
 /**
@@ -76,7 +77,7 @@ test.describe("import mapping", () => {
 
     // A valid change that is only a draft: Shift is kept as a note.
     await shift.selectOption({ label: "Note" });
-    await page.waitForTimeout(900);                                                         // the draft is saved after a short pause
+    await draftSaved(page);                                                         // the draft is saved after a short pause
     await page.reload();
     await open();
     const offer = page.getByRole("status").filter({ hasText: /Restore your draft from \d\d:\d\d\?/ });

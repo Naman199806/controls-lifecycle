@@ -51,13 +51,14 @@ test.describe("instant writes", () => {
   test("PM suggestion: accepted for good when the server agrees", async ({ page }) => {
     await engineer(page);
     await api(page, { delay: SLOW_MS });
+    await page.clock.install();                  // the server's delay runs on the page clock: we move it, not wait for it
     await page.goto("/machines/mach-robot/pm?view=tasks");
     const card = page.locator("li").filter({ hasText: "AI suggestion" }).filter({ visible: true }).first();
     const title = (await card.getByRole("heading", { level: 3 }).textContent()) ?? "";
     await card.getByRole("button", { name: "Accept task" }).click();
     await expect(page.getByRole("heading", { name: /Review queue/ })).toHaveCount(0, { timeout: SHOWS_AT_ONCE_MS });
     await expect(page.getByText(title).first()).toBeVisible();
-    await page.waitForTimeout(SLOW_MS + 500);
+    await page.clock.runFor(SLOW_MS + 500);
     await expect(page.getByText(title).first()).toBeVisible();   // still there after the server answered
   });
 
