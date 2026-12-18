@@ -41,13 +41,14 @@ test("machines: the column chooser reorders columns and the CSV follows the orde
   await expect(rows(page).first()).toBeVisible();
   await t(page).getByText("Columns", { exact: true }).click();
   await t(page).getByRole("button", { name: "Move Line up" }).click();
-  const heads = await t(page).getByRole("columnheader").allInnerTexts();
+  // The selection column (brief 261) has no header text and is not exported.
+  const heads = (await t(page).getByRole("columnheader").allInnerTexts()).filter((h) => h.trim() !== "");
   const [dl] = await Promise.all([page.waitForEvent("download"), t(page).getByRole("button", { name: "Export CSV" }).click()]);
   const first = readFileSync(await dl.path(), "utf8").replace(/^﻿/, "").split("\r\n")[0].split(",");
   expect(first.map((h) => h.trim())).toEqual(heads.map((h) => h.replace(/[↑↓]/g, "").trim()));
   await page.reload();
   await expect(rows(page).first()).toBeVisible();
-  const again = await t(page).getByRole("columnheader").allInnerTexts();
+  const again = (await t(page).getByRole("columnheader").allInnerTexts()).filter((h) => h.trim() !== "");
   expect(again.map((h) => h.replace(/[↑↓]/g, "").trim())).toEqual(heads.map((h) => h.replace(/[↑↓]/g, "").trim()));
 });
 

@@ -5,7 +5,9 @@ import { Popover } from "@base-ui/react/popover";
 import { useEffect, type MouseEvent } from "react";
 import { definitionOf } from "@/features/metric-source/definitions";
 import { formatMetric, signedMetric } from "@/features/metric-source/format";
-import { ExplainPanel } from "@/features/metric-source/explain-panel";
+import dynamic from "next/dynamic";
+/* The explanation renders only once a number is clicked: loaded on demand (first-load budget, docs/perf.md). */
+const ExplainPanel = dynamic(() => import("@/features/metric-source/explain-panel").then((m) => m.ExplainPanel), { ssr: false });
 import { noteReading } from "@/features/metric-source/readings";
 import { statusOf, tooltipText, type MetricOwner, type MetricStatus } from "@/features/metric-source/reading";
 
@@ -45,7 +47,7 @@ export function MetricValue({ kpi, value, owner, period, status, coverage, hint,
     <Popover.Root>
       <Popover.Trigger nativeButton={false} render={<span role="button" tabIndex={0} />} onClick={own} onKeyDown={(e) => { if (e.key === " ") e.stopPropagation(); }}
         data-metric={kpi} data-owner={owner?.id} data-period={period} data-status={state} data-explainable="" aria-label={`${text}. Explain this number`}
-        title={title} className={`cursor-pointer underline decoration-dotted decoration-ink-faint underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${className ?? ""}`}>
+        title={title} className={`cursor-pointer max-md:py-4 underline decoration-dotted decoration-ink-faint underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${className ?? ""}`}>
         {text}
       </Popover.Trigger>
       <Popover.Portal>

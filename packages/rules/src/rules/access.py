@@ -98,7 +98,7 @@ _TOOL = "A specialist tool: only the departments named use it. Others can ask a 
 PAGES: tuple[Page, ...] = (
     _p("home", "Home", _EVERY, ["/"]),
     _p("me", "Me", _OWN, ["/me", "/welcome/*"]),
-    _p("my-scorecard", "My scorecard", _OWN, ["/me/scorecard"]),
+    _p("my-scorecard", "My scorecard", _OWN, ["/me/scorecard", "/me/scorecard/wins", "/me/scorecard/papercuts"]),
     _p("my-contribution", "My contribution", _OWN),
     _p("my-goals", "My goals", _OWN),
     _p("my-alerts", "My alerts", _OWN, ["/me/alerts"]),

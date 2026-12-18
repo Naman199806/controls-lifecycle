@@ -21,6 +21,7 @@ def _forget_notifications(engine):
     yield
     with engine.begin() as conn:
         conn.execute(text("delete from notification_event where dedupe_key like 'dq:%'"))
+        conn.execute(text("delete from routing_rule where team_id in (select id from team where name = 'Controls')"))
         conn.execute(text("delete from team where name = 'Controls'"))      # members go with it
 
 

@@ -20,7 +20,10 @@ import {
   applyView, COLUMNS, keyAction, linkedPlace, matchesPreset, moveCursor, NO_PRESET, presetActive, sameView, SLA_LABEL, slaState,
   starterViews, type Column, type ViewConfig,
 } from "@/features/ticket-views/logic";
-import { BulkEditDialog, type EditTarget } from "@/features/bulk/edit-dialog";
+import dynamic from "next/dynamic";
+import type { EditTarget } from "@/features/bulk/edit-dialog";
+/* Opens only after a bulk selection: loaded on demand to keep /tickets inside its first-load budget (docs/perf.md). */
+const BulkEditDialog = dynamic(() => import("@/features/bulk/edit-dialog").then((m) => m.BulkEditDialog), { ssr: false });
 import { buildTicketTarget } from "@/features/bulk/ticket-target";
 import { useBulk } from "@/features/ticket-views/use-bulk";
 import { useCurrentView, useListExtras, useTicketViews } from "@/features/ticket-views/use-views";
