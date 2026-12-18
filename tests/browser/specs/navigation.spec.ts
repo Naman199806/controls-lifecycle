@@ -176,13 +176,15 @@ test.describe("navigation", () => {
     await expect(page).toHaveURL(/\/add-data$/);
   });
 
-  test("phone: bottom bar, More opens the menu, voice button on line pages", async ({ page }) => {
+  test("phone: bottom bar, More opens the menu, capture button on every page, voice inside it", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/lines/${LINE.id}`);
     const bar = page.getByRole("navigation", { name: "Phone" });
     await expect(bar.getByRole("link")).toHaveText(["Home", "Lines", "Incidents"]);
     await expect(bar.getByRole("button")).toHaveText(["Search", "More"]);
-    await expect(page.getByRole("link", { name: "Voice mode for this line" })).toHaveAttribute("href", `/voice/${LINE.id}`);
+    await page.getByRole("button", { name: "Capture", exact: true }).click();
+    await expect(page.getByRole("dialog", { name: "Capture" }).getByRole("link", { name: "Voice mode" })).toHaveAttribute("href", `/voice/${LINE.id}`);
+    await page.keyboard.press("Escape");
     await bar.getByRole("button", { name: "More" }).click();
     const drawer = page.getByRole("dialog", { name: "Navigation" });
     // the same sections; one shuts and opens again on a tap
