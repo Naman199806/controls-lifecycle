@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { draftSaved } from "./settle";
 
 /** Brief 252: forms that forgive. Mock project (offline web build). Not run locally; CI runs it. */
 
@@ -27,7 +28,7 @@ test.describe("new ticket form", () => {
     await as(page);
     await page.goto("/tickets/new");
     await page.getByLabel("Description (optional)").fill("Belt slips after the first shift");
-    await page.waitForTimeout(900); // the draft saves after a short pause
+    await draftSaved(page); // the draft saves after a short pause
     await page.reload();
     await expect(page.getByText(/Restore your draft from \d\d:\d\d\?/)).toBeVisible();
     await page.getByRole("button", { name: "Restore" }).click();

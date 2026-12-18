@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { quiet } from "./settle";
 
 /**
  * Brief 251, mock mode: glove targets on the floor pages, the sunlight theme, the line-side screen at TV sizes,
@@ -88,7 +89,7 @@ test.describe("line-side screen token", () => {
     page.on("request", (r) => { if (!["GET", "HEAD", "OPTIONS"].includes(r.method()) && !r.url().includes("/_next/")) writes.push(`${r.method()} ${r.url()}`); });
     await page.goto("/screen/line-4?t=emb_samplescreentoken01");
     await expect(page.getByTestId("line-screen")).toBeVisible();
-    await page.waitForTimeout(1500);
+    await quiet(page);
     expect(writes).toEqual([]);
     await page.reload();                                            // remembered on this screen
     await expect(page.getByTestId("line-screen")).toBeVisible();

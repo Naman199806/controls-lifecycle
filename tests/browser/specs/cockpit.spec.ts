@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { paint } from "./settle";
 
 /**
  * Line owner cockpit (brief 123) in mock mode at 1440 and 390: the line overview opens on how the line is doing and
@@ -11,7 +12,7 @@ const shot = async (page: Page, name: string) => {
   const vp = page.viewportSize() ?? { width: 1440, height: 900 };
   for (const [w, h, tag] of [[1440, 900, "desktop-1440"], [390, 844, "mobile-390"]] as const) {
     await page.setViewportSize({ width: w, height: h });
-    await page.waitForTimeout(250);
+    await paint(page);
     await page.screenshot({ path: `../../docs/screenshots/123/${name}-${tag}.png`, fullPage: true });
   }
   await page.setViewportSize(vp);

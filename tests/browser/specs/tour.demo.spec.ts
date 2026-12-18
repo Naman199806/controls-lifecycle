@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { paint } from "./settle";
 
 /**
  * The first-day tour (brief 176, was "Show me Racklore" of brief 137): at most six steps from Home to Review. It is
@@ -32,7 +33,7 @@ async function expectSpotlightOn(page: Page, target: ReturnType<Page["locator"]>
 
 async function shot(page: Page, name: string) {
   if (!SHOTS) return;
-  await page.waitForTimeout(400);
+  await paint(page);
   const w = page.viewportSize()?.width ?? 1440;
   await page.screenshot({ path: `../../docs/screenshots/176/${name}-${w}.png` });
 }

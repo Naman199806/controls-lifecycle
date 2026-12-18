@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { paint } from "./settle";
 
 /**
  * Briefs 162, 221 and 231: a sidebar people can find things in. Mock project (offline web build).
@@ -33,7 +34,7 @@ async function ready(page: Page) {
 async function shoot(page: Page, name: string) {
   if (!SHOTS) return;
   await page.mouse.move(1200, 10);
-  await page.waitForTimeout(200);
+  await paint(page);
   await page.screenshot({ path: `${shotsDir}/${name}-${page.viewportSize()?.width}.png` });
 }
 

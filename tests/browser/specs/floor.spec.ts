@@ -22,7 +22,7 @@ async function printAndGetCode(page: Page, machine = "Filler PLC cell"): Promise
 }
 
 test.describe("floor app", () => {
-  test("scan -> card -> log -> offline queue -> sync", async ({ page, context }) => {
+  test("scan, card, log, offline queue, sync", async ({ page, context }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const code = await printAndGetCode(page);
     await shot(page, "labels-phone");

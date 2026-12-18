@@ -31,7 +31,7 @@ async function openFillerMachine(page: Page, d: ReturnType<typeof demoData>) {
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 test.describe("investor demo", () => {
-  test("plants -> line -> filler machine: devices with risk and spare coverage", async ({ page }, info) => {
+  test("plants, line, filler machine: devices with risk and spare coverage", async ({ page }, info) => {
     const d = demoData(info.project.name);
     await openFillerMachine(page, d);
 

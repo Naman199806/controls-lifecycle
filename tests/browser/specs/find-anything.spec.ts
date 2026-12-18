@@ -82,7 +82,7 @@ test.describe("find anything", () => {
     await expect(results(page).getByRole("option").first()).toContainText(LINE.name);
   });
 
-  test("breadcrumbs: Plant › Line › Machine › tab, each clickable, back to my line", async ({ page }) => {
+  test("breadcrumbs: Plant, Line, Machine, tab, each clickable, back to my line", async ({ page }) => {
     await page.goto(`/machines/${MACHINE.id}/troubleshoot`);
     const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
     await expect(crumbs.getByRole("link", { name: "Akron Assembly" })).toBeVisible();
