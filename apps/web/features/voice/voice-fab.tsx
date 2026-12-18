@@ -6,11 +6,19 @@
  * "sending when online" badge once for the whole shell. Hidden on the voice pages themselves.
  */
 import { cx } from "@/components/ui/primitives";
-import dynamic from "next/dynamic";
+import { lazy, Suspense, useSyncExternalStore } from "react";
 import { openCapture } from "@/features/capture/capture-state";
 
-/* The sheet, toasts and offline badge load after first paint: they are not on screen until used (bundle budget, docs/perf.md). */
-const CaptureHost = dynamic(() => import("@/features/capture/quick-capture").then((m) => m.CaptureHost), { ssr: false });
+/* The sheet, toasts and offline badge load after first paint: they are not on screen until used (bundle budget,
+ * docs/perf.md). React.lazy behind a mounted flag, not next/dynamic with ssr:false, which breaks Next's instant-UI
+ * validation of the shell on every route. */
+const CaptureHost = lazy(() => import("@/features/capture/quick-capture").then((m) => ({ default: m.CaptureHost })));
+
+const noSubscribe = () => () => {};
+/** False on the server and during hydration, true in the browser afterwards. */
+function useMounted(): boolean {
+  return useSyncExternalStore(noSubscribe, () => true, () => false);
+}
 
 export function voiceHref(lineId: string | null | undefined): string {
   return lineId ? `/voice/${encodeURIComponent(lineId)}` : "/voice";
@@ -18,9 +26,10 @@ export function voiceHref(lineId: string | null | undefined): string {
 
 export function VoiceFab({ lineId, pathname }: { lineId: string | null; onHub?: boolean; pathname: string }) {
   const onVoice = pathname === "/voice" || pathname.startsWith("/voice/");
+  const mounted = useMounted();
   return (
     <>
-      <CaptureHost pathname={pathname} lineId={lineId} />
+      {mounted && <Suspense fallback={null}><CaptureHost pathname={pathname} lineId={lineId} /></Suspense>}
       {!onVoice && (
         <button type="button" onClick={() => openCapture()} aria-label="Capture" title="Capture a stop, fault, idea, note or photo" data-shell-chrome data-capture-fab
           className={cx(
