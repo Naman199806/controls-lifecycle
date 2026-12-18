@@ -36,7 +36,7 @@ export function CaptureHost({ pathname, lineId }: { pathname: string; lineId: st
     <>
       {sheet.open && <CaptureSheet key={sheet.kind ?? "pick"} initialKind={sheet.kind} pathname={pathname} lineId={lineId} />}
       {queue.length > 0 && <Flusher count={queue.length} />}
-      <div data-shell-chrome className="pointer-events-none fixed inset-x-0 bottom-36 z-50 flex flex-col items-end gap-2 px-4 md:bottom-6 md:right-24 md:items-end md:px-0 md:left-auto" aria-live="polite">
+      <div data-shell-chrome data-capture-host className="pointer-events-none fixed inset-x-0 bottom-36 z-50 flex flex-col items-end gap-2 px-4 md:bottom-6 md:right-24 md:items-end md:px-0 md:left-auto" aria-live="polite">
         {queue.length > 0 && (
           <span data-testid="capture-badge" role="status" className="pointer-events-auto rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-ink shadow-pop">
             {queueBadge(queue.length)}

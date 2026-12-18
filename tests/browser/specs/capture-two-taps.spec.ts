@@ -85,6 +85,8 @@ test.describe("capture in two taps @ 390", () => {
   test("with no signal it waits, says so, and sends when back online", async ({ page, context }) => {
     await page.goto(`/lines/${LINE}`);
     await page.evaluate(() => window.localStorage.removeItem("cl.capture.queue.v1"));
+    // The sheet loads after first paint (bundle budget); let it arrive before the signal drops.
+    await page.waitForFunction(() => document.querySelector("[data-capture-host]") !== null);
     await context.setOffline(true);
     await page.getByRole("button", { name: "Capture", exact: true }).click();
     await sheet(page).getByRole("button", { name: /^Stop/ }).click();

@@ -6,7 +6,11 @@
  * "sending when online" badge once for the whole shell. Hidden on the voice pages themselves.
  */
 import { cx } from "@/components/ui/primitives";
-import { CaptureHost, openCapture } from "@/features/capture/quick-capture";
+import dynamic from "next/dynamic";
+import { openCapture } from "@/features/capture/capture-state";
+
+/* The sheet, toasts and offline badge load after first paint: they are not on screen until used (bundle budget, docs/perf.md). */
+const CaptureHost = dynamic(() => import("@/features/capture/quick-capture").then((m) => m.CaptureHost), { ssr: false });
 
 export function voiceHref(lineId: string | null | undefined): string {
   return lineId ? `/voice/${encodeURIComponent(lineId)}` : "/voice";
