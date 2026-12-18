@@ -30,7 +30,7 @@ export function StudyView({ study, approvedLine }: { study: EvidenceStudy; appro
     <article className="space-y-3" aria-label="Case study">
       <header className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">{shownName(study)}</p>
+          <p className="text-xs font-medium text-ink-muted">{shownName(study)}</p>
           <h3 className="mt-0.5 text-lg font-semibold text-ink">{study.title}</h3>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}

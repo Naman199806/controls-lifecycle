@@ -334,8 +334,8 @@ function TicketList({ tickets, today, selected, onToggle, onAll, columns, extras
             <div className="flex shrink-0 flex-col items-end gap-1.5 text-xs text-ink-muted">
               <PeopleStack owner={t.owner} assignees={t.assignees} />
               <span className="flex items-center gap-2">
-                {commentCount(t) > 0 && <span aria-label={`${commentCount(t)} comments`} title="Comments">💬 {commentCount(t)}</span>}
-                {t.attachments.length > 0 && <span aria-label={`${t.attachments.length} files`} title="Files">📎 {t.attachments.length}</span>}
+                {commentCount(t) > 0 && <span aria-label={`${commentCount(t)} comments`} title="Comments">{commentCount(t)} comments</span>}
+                {t.attachments.length > 0 && <span aria-label={`${t.attachments.length} files`} title="Files">{t.attachments.length} files</span>}
                 {has("age") && <span data-testid="age" title={`Opened ${t.created_at}`}>{nowMs ? ageText(t.created_at, now) : ""}</span>}
               </span>
             </div>

@@ -77,7 +77,7 @@ export function MatrixView() {
                                 onChange={() => setEdit({ base: data.matrix, rows: toggleCell(draft, row.action, r.id) })} className="h-4 w-4 accent-[var(--accent)]" />
                             ) : (
                               <span aria-label={text} title={cellText(c)} className={c.allowed ? "text-ink" : "text-ink-faint"}>
-                                {c.allowed ? (c.locked ? "✓ 🔒" : "✓") : c.tightened ? "✕" : "–"}
+                                {c.allowed ? (c.locked ? "✓ locked" : "✓") : c.tightened ? "✕" : "–"}
                               </span>
                             )}
                           </Td>
@@ -90,7 +90,7 @@ export function MatrixView() {
             </div>
           </section>
         ))}
-        <p className="text-xs text-ink-faint">✓ allowed · – not allowed by default · ✕ removed by an admin · 🔒 safety rule, always kept. Owners and admins can always do everything. Always-admin actions: change permissions, manage links, read the audit trail.</p>
+        <p className="text-xs text-ink-faint">✓ allowed · – not allowed by default · ✕ removed by an admin · locked = safety rule, always kept. Owners and admins can always do everything. Always-admin actions: change permissions, manage links, read the audit trail.</p>
       </div>
     </Card>
   );

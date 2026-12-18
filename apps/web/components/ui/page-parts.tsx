@@ -107,12 +107,45 @@ export function Chip({ on, onClick, children, count }: { on: boolean; onClick: (
 
 /** Status dot with its words beside it (colour is never the only signal). */
 export type DotState = "running" | "stopped" | "idle" | "unknown";
-const DOT: Record<DotState, string> = { running: "bg-success", stopped: "bg-danger", idle: "bg-status-mature", unknown: "bg-status-unknown" };
+const DOT: Record<DotState, string> = { running: "bg-status-running", stopped: "bg-status-stopped", idle: "bg-status-idle", unknown: "bg-status-unknown" };
 export function StatusDot({ state, label }: { state: DotState; label?: ReactNode }) {
   return (
     <span className="inline-flex items-center gap-1.5">
       <span aria-hidden className={cx("size-2.5 shrink-0 rounded-full", DOT[state])} />
       {label != null && <span>{label}</span>}
     </span>
+  );
+}
+
+/** A metric with its unit, period and trend: the shared tile for KPIs outside the three-tile fold (brief 248). */
+export function MetricCard({ label, value, unit, period, trend, state }: {
+  label: ReactNode; value: ReactNode; unit?: ReactNode; period?: ReactNode;
+  /** One line comparing to the baseline: "down from 386 min". Words, not just an arrow. */
+  trend?: ReactNode;
+  /** The andon stripe: only for a real machine or line state. */
+  state?: "running" | "warning" | "stopped";
+}) {
+  return (
+    <div className={cx("rounded-lg border border-line bg-surface px-4 py-3 shadow-card", state && `andon andon-${state === "running" ? "run" : state === "warning" ? "warn" : "stop"}`)} data-metric-card>
+      <div className="text-xs font-medium text-ink-muted">{label}{period && <span> · {period}</span>}</div>
+      <div className="mt-1 flex items-baseline gap-1">
+        <span className="text-2xl font-semibold tabular-nums text-ink">{value}</span>
+        {unit && <span className="text-sm text-ink-muted">{unit}</span>}
+      </div>
+      {trend && <div className="mt-0.5 text-xs text-ink-muted">{trend}</div>}
+    </div>
+  );
+}
+
+/** The one next step on a page that has finished its job: what to do now, and why, in one sentence. */
+export function NextStep({ title, why, action }: { title: ReactNode; why?: ReactNode; action: ReactNode }) {
+  return (
+    <aside aria-label="Next step" data-next-step className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface-sunken px-4 py-3">
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-ink">{title}</p>
+        {why && <p className="mt-0.5 text-sm text-ink-muted">{why}</p>}
+      </div>
+      <div className="flex shrink-0 items-center gap-2">{action}</div>
+    </aside>
   );
 }
