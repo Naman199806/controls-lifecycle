@@ -28022,6 +28022,113 @@
         "title": "ImportTemplatesOut",
         "type": "object"
       },
+      "InboxEntryIn": {
+        "properties": {
+          "item_id": {
+            "description": "The inbox's own key, e.g. alert:<id>",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Item Id",
+            "type": "string"
+          },
+          "snapshot": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Short copy of the item for the Done list",
+            "title": "Snapshot"
+          },
+          "state": {
+            "description": "open puts the item back in the inbox",
+            "enum": [
+              "done",
+              "snoozed",
+              "open"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Required for snoozed; at most 30 days ahead",
+            "title": "Until"
+          }
+        },
+        "required": [
+          "item_id",
+          "state"
+        ],
+        "title": "InboxEntryIn",
+        "type": "object"
+      },
+      "InboxEntryOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "item_id": {
+            "title": "Item Id",
+            "type": "string"
+          },
+          "snapshot": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot"
+          },
+          "state": {
+            "enum": [
+              "done",
+              "snoozed"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          }
+        },
+        "required": [
+          "item_id",
+          "state",
+          "until",
+          "at",
+          "snapshot"
+        ],
+        "title": "InboxEntryOut",
+        "type": "object"
+      },
       "InboxOut": {
         "properties": {
           "items": {
@@ -28041,6 +28148,40 @@
           "unread"
         ],
         "title": "InboxOut",
+        "type": "object"
+      },
+      "InboxStateIn": {
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/InboxEntryIn"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Entries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "title": "InboxStateIn",
+        "type": "object"
+      },
+      "InboxStateOut": {
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/InboxEntryOut"
+            },
+            "title": "Entries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "title": "InboxStateOut",
         "type": "object"
       },
       "IncidentActionOut": {
@@ -127948,6 +128089,67 @@
           }
         },
         "summary": "My Inbox",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/me/inbox/state": {
+      "get": {
+        "operationId": "my_inbox_state_me_inbox_state_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxStateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Inbox State",
+        "tags": [
+          "notifications"
+        ]
+      },
+      "put": {
+        "description": "Own rows only: Done and Snooze are a personal choice, so plant:read is enough (like your persona).",
+        "operationId": "set_my_inbox_state_me_inbox_state_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InboxStateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxStateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set My Inbox State",
         "tags": [
           "notifications"
         ]

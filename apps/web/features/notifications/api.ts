@@ -57,6 +57,11 @@ function seed(): MockDb {
         figures: [{ id: "on-hand", label: "On hand", text: "1756-L73/B: 1 on hand, minimum 2", value: 1, source: "storeroom" }] }),
       row(5, { kind: "my_work", channel: "email", subject: "My work today: Filler line 1", user_id: "0193b000-0000-7000-8000-0000000000a3",
         figures: [{ id: "due-today", label: "Actions due today", text: "Actions due today 2", value: 2, source: "incident actions" }] }),
+      // The same jam three times (brief 258): the inbox folds these into one row.
+      ...[["13:10", 7], ["13:42", 8], ["14:02", 9]].map(([hm, i]) => {
+        const at = `2026-12-08T${hm}:00.000Z`;
+        return row(i as number, { kind: "alert", channel: "in_app", subject: "Filler 2 jam on Filler line 1", link: "/lines/line-a1", figures: [], created_at: at, sent_at: at });
+      }),
       row(6, { kind: "line_daily", channel: "slack", user_id: null, subject: "Daily line digest: Filler line 1", status: "failed", attempts: 0,
         error: "slack is not configured for this company", sent_at: null }),
     ],

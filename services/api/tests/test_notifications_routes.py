@@ -174,6 +174,6 @@ def test_scopes():
     mine = {k: v for k, v in got.items() if k[1].startswith("/me/")}
     shared = {("GET", "/notifications/settings")}                         # every member may read the plant setting
     admin = {k: v for k, v in got.items() if k[1].startswith("/notifications/") and k not in shared}
-    assert set(mine.values()) == {"plant:read"} and len(mine) == 8        # own settings, modes and inbox: a preference
+    assert set(mine.values()) == {"plant:read"} and len(mine) == 10       # own settings, modes, inbox and its done/snooze state: a preference
     assert set(admin.values()) == {"plant:write"} and len(admin) == 8     # channels, tests, plant setting, the log
     assert got[("GET", "/notifications/settings")] == "plant:read"

@@ -6,6 +6,8 @@ PUT    /me/notifications                        save my settings (kinds sent are
 DELETE /me/notifications                        back to my persona's defaults
 GET    /me/inbox                                my in-app notifications, newest first (?unread=true)
 POST   /me/inbox/{id}/read                      mark one read
+GET    /me/inbox/state                          my Done and Snooze choices on inbox items (brief 258)
+PUT    /me/inbox/state                          mark items done, snooze them until a time, or put them back
 GET    /notifications/channels                  owner/admin: email (SMTP), Teams, Slack settings; URLs masked
 PUT    /notifications/channels/{channel}        owner/admin: save one channel (an SMTP password is never accepted:
                                                 give password_env, the env var the worker reads)
@@ -37,6 +39,7 @@ from uuid import UUID
 import store
 import store.notification_events as ne  # noqa: F401  (registers the module; store/__init__.py is lead-owned)
 import store.notification_rules as R
+import store.inbox_state  # noqa: F401  (registers store.inbox_state; store/__init__.py is lead-owned)
 import store.notifications  # noqa: F401  (registers store.notifications; store/__init__.py is lead-owned)
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
@@ -257,6 +260,51 @@ def my_inbox(unread: bool = False, limit: int = Query(50, ge=1, le=200),
         items = store.notifications.inbox(s, unread_only=unread, limit=limit)
         unread_n = len(store.notifications.inbox(s, unread_only=True, limit=200))
     return InboxOut(items=[delivery_out(d) for d in items], unread=unread_n)
+
+
+# ---- done and snooze on inbox items (brief 258) ------------------------------------------------------------------
+
+class InboxEntryIn(BaseModel):
+    item_id: str = Field(min_length=1, max_length=200, description="The inbox's own key, e.g. alert:<id>")
+    state: Literal["done", "snoozed", "open"] = Field(description="open puts the item back in the inbox")
+    until: Optional[datetime] = Field(default=None, description="Required for snoozed; at most 30 days ahead")
+    snapshot: Optional[dict[str, Any]] = Field(default=None, description="Short copy of the item for the Done list")
+
+
+class InboxStateIn(BaseModel):
+    entries: list[InboxEntryIn] = Field(min_length=1, max_length=100)
+
+
+class InboxEntryOut(BaseModel):
+    item_id: str
+    state: Literal["done", "snoozed"]
+    until: Optional[datetime]
+    at: datetime
+    snapshot: Optional[dict[str, Any]]
+
+
+class InboxStateOut(BaseModel):
+    entries: list[InboxEntryOut]
+
+
+def _state_out(entries) -> InboxStateOut:
+    return InboxStateOut(entries=[InboxEntryOut(item_id=e.item_id, state=e.state, until=e.until, at=e.at,
+                                                snapshot=e.snapshot) for e in entries])
+
+
+@router.get("/me/inbox/state", response_model=InboxStateOut)
+def my_inbox_state(principal=Depends(require("plant:read"))) -> InboxStateOut:
+    with tenant_db(principal) as s:
+        return _state_out(store.inbox_state.list_state(s))
+
+
+@router.put("/me/inbox/state", response_model=InboxStateOut)
+def set_my_inbox_state(body: InboxStateIn, principal=Depends(require("plant:read"))) -> InboxStateOut:
+    """Own rows only: Done and Snooze are a personal choice, so plant:read is enough (like your persona)."""
+    es = [store.inbox_state.EntryIn(item_id=e.item_id, state=e.state, until=e.until, snapshot=e.snapshot)
+          for e in body.entries]
+    with tenant_db(principal) as s:
+        return _state_out(store.inbox_state.put_state(s, es))
 
 
 @router.post("/me/inbox/{delivery_id}/read", status_code=204)

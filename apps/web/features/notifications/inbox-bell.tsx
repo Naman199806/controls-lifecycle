@@ -5,12 +5,15 @@ import { cx } from "@/components/ui/primitives";
 import { badgeCount } from "./inbox-logic";
 import { useInbox } from "./use-inbox";
 
-/** The bell in the header: one count for everything that needs me (my role's view). Quiet hours mute the badge. */
+/**
+ * The bell in the header: one count for what needs me (my role's view). FYI items (reports, what changed) are in the
+ * inbox but never counted; items held by quiet hours or off-shift are not counted either, except safety and critical.
+ */
 export function InboxBell({ className }: { className?: string }) {
-  const { forMe, quiet } = useInbox();
-  const n = forMe?.length ?? 0;
+  const { counted, quiet } = useInbox();
+  const n = counted?.length ?? 0;
   return (
-    <Link href="/alerts/inbox" data-testid="inbox-bell" aria-label={n ? `Inbox, ${n} need attention${quiet ? " (quiet hours)" : ""}` : "Inbox, nothing needs attention"}
+    <Link href="/alerts/inbox" data-testid="inbox-bell" aria-label={n ? `Inbox, ${n} need${n === 1 ? "s" : ""} you${quiet ? " (only safety and critical items while quiet)" : ""}` : "Inbox, nothing needs you"}
       className={cx("relative flex h-10 min-w-10 items-center justify-center gap-1 rounded-md px-2 text-sidebar-ink hover:bg-sidebar-active hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent", className)}>
       <Icon name="alerts" className="size-5" />
       {n > 0 && (
