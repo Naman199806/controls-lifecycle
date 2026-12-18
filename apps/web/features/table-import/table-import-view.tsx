@@ -7,6 +7,7 @@
  * database and nothing is written back to any plant system.
  */
 import { useMemo, useState } from "react";
+import { UnsavedGuard } from "@/components/form";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, ButtonLink, Card, Field, Input, Select, Skeleton, Stat, Table, Td, Th, cx } from "@/components/ui/primitives";
 import { importTable, previewTable } from "./api";
@@ -87,6 +88,8 @@ export function TableImportView({ lineId, lineName }: { lineId: string; lineName
 
   return (
     <div className="space-y-4">
+      {/* Column choices the person made are lost on leaving until the import runs (brief 252). */}
+      <UnsavedGuard dirty={Object.keys(edits).length > 0 && !result} />
       <Card className="px-4 py-4 sm:px-6">
         <h2 className="text-sm font-semibold text-ink">1. The table, as you have it</h2>
         <p className="mt-1 text-sm text-ink-muted">

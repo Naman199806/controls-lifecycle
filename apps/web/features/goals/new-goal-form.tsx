@@ -2,9 +2,18 @@
 /** Propose my own goal, or set one for a report (under `parent` when splitting a goal down). */
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Button, Field, Input, Select } from "@/components/ui/primitives";
+import { Form, FormField, SaveBar, UnsavedGuard, isNumber, maxLen, useForm, type Schema } from "@/components/form";
+import { Input, Select } from "@/components/ui/primitives";
 import { createGoal } from "./api";
 import type { Goal, Meta, NewGoal, OwnerKind } from "./types";
+
+const SCHEMA: Schema<GoalValues> = {
+  title: { label: "Goal", required: true, rules: [maxLen(200)] },
+  kpi: { label: "Measure", required: true, rules: [maxLen(80)] },
+  baseline: { label: "Starting value", required: true, rules: [isNumber] },
+  target: { label: "Target", required: true, rules: [isNumber] },
+};
+interface GoalValues extends Record<string, string> { who: string; title: string; kpi: string; unit: string; baseline: string; target: string; due: string }
 
 interface Choice { key: string; label: string; kind: OwnerKind; id: string; name: string }
 
@@ -26,18 +35,15 @@ function choices(meta: Meta, parent?: Goal): Choice[] {
 
 export function NewGoalForm({ meta, parent, onSaved }: { meta: Meta; parent?: Goal; onSaved: () => void }) {
   const options = choices(meta, parent);
-  const [who, setWho] = useState(options[0]?.key ?? "");
-  const [title, setTitle] = useState(parent?.title ?? "");
-  const [kpi, setKpi] = useState(parent?.kpi_key ?? "downtime_minutes");
-  const [unit, setUnit] = useState(parent?.unit ?? "min");
-  const [baseline, setBaseline] = useState("");
-  const [target, setTarget] = useState("");
-  const [due, setDue] = useState(parent?.due ?? "");
+  const form = useForm<GoalValues>("goal", SCHEMA, {
+    who: options[0]?.key ?? "", title: parent?.title ?? "", kpi: parent?.kpi_key ?? "downtime_minutes", unit: parent?.unit ?? "min",
+    baseline: "", target: "", due: parent?.due ?? "",
+  });
+  const { who, title, kpi, unit, baseline, target, due } = form.values;
   const [err, setErr] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   if (!options.length) return <p className="text-sm text-ink-muted">Nobody reports to you, so there is nobody to split this to.</p>;
-  async function save(e: React.FormEvent) {
-    e.preventDefault();
+  const save = form.handleSubmit(async () => {
     const c = options.find((o) => o.key === who)!;
     const body: NewGoal = {
       owner_kind: c.kind, owner_id: c.id, title: title.trim(), kpi_key: kpi.trim() || null, unit: unit.trim(),
@@ -45,21 +51,23 @@ export function NewGoalForm({ meta, parent, onSaved }: { meta: Meta; parent?: Go
       person_name: c.kind === "person" || c.kind === "team" ? c.name : undefined, owner_name: c.name,
     };
     setBusy(true); setErr(null);
-    try { await createGoal(body); onSaved(); } catch (x) { setErr(x); } finally { setBusy(false); }
-  }
+    try { await createGoal(body); form.markSaved(); onSaved(); } catch (x) { setErr(x); } finally { setBusy(false); }
+  });
+  const f = form.fieldId;
   return (
-    <form onSubmit={save} className="space-y-3" aria-label={parent ? "Split goal" : "New goal"}>
-      <Field label="For"><Select value={who} onChange={(e) => setWho(e.target.value)}>{options.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}</Select></Field>
-      <Field label="Goal"><Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} required /></Field>
+    <Form onSubmit={save} summary={form.summary} summaryRef={form.summaryRef} label={parent ? "Split goal" : "New goal"}>
+      <UnsavedGuard dirty={form.dirty} />
+      <FormField id={f("who")} label="For" required><Select {...form.bind("who")}>{options.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}</Select></FormField>
+      <FormField id={f("title")} label="Goal" required error={form.errorFor("title")}><Input {...form.bind("title")} maxLength={200} /></FormField>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Measure (KPI key)"><Input value={kpi} onChange={(e) => setKpi(e.target.value)} maxLength={80} required /></Field>
-        <Field label="Unit"><Input value={unit} onChange={(e) => setUnit(e.target.value)} maxLength={20} /></Field>
-        <Field label="Starting value"><Input type="number" step="any" value={baseline} onChange={(e) => setBaseline(e.target.value)} required /></Field>
-        <Field label="Target"><Input type="number" step="any" value={target} onChange={(e) => setTarget(e.target.value)} required /></Field>
+        <FormField id={f("kpi")} label="Measure (KPI key)" required error={form.errorFor("kpi")}><Input {...form.bind("kpi")} maxLength={80} /></FormField>
+        <FormField id={f("unit")} label="Unit"><Input {...form.bind("unit")} maxLength={20} /></FormField>
+        <FormField id={f("baseline")} label="Starting value" required error={form.errorFor("baseline")}><Input type="number" step="any" {...form.bind("baseline")} /></FormField>
+        <FormField id={f("target")} label="Target" required error={form.errorFor("target")}><Input type="number" step="any" {...form.bind("target")} /></FormField>
       </div>
-      <Field label="By (empty: end of the period)"><Input type="date" value={due} onChange={(e) => setDue(e.target.value)} /></Field>
+      <FormField id={f("due")} label="By (empty: end of the period)"><Input type="date" {...form.bind("due")} /></FormField>
       {err != null && <ErrorNotice error={err} />}
-      <Button type="submit" variant="primary" disabled={busy}>Save goal</Button>
-    </form>
+      <SaveBar busy={busy} label="Save goal" />
+    </Form>
   );
 }

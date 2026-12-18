@@ -1,6 +1,7 @@
 "use client";
 /** Show and edit the six kinds of section content (brief 202): rich text, table, checklist, photos, contacts, links. */
 import Link from "next/link";
+import { DraftNotice, useDraft } from "@/components/form";
 import { Button, Input, cx } from "@/components/ui/primitives";
 import { RichText } from "@/features/tickets/bits";
 import { emptyContent, newId } from "./logic";
@@ -65,17 +66,25 @@ const Empty = () => <p className="text-sm text-ink-muted">Nothing here yet.</p>;
 type Setter = (c: Content) => void;
 
 export function ContentEditor({ kind, value, onChange, label }: { kind: ContentKind; value: Content; onChange: Setter; label: string }) {
-  if (kind === "rich_text") {
-    return (
-      <textarea aria-label={label} value={String(value.text ?? "")} rows={8} maxLength={20000} onChange={(e) => onChange({ text: e.target.value })}
-        className="w-full rounded-md border border-line-strong bg-surface p-2 text-sm text-ink focus:border-accent focus:outline-none" />
-    );
-  }
+  if (kind === "rich_text") return <RichTextEditor label={label} value={value} onChange={onChange} />;
   if (kind === "table") return <TableEditor value={value} onChange={onChange} label={label} />;
   if (kind === "checklist") return <ListEditor label={label} items={(value.items ?? []) as CheckItem[]} fields={[{ k: "text", placeholder: "Step" }]} blank={() => ({ id: newId(), text: "", done: false })} onChange={(items) => onChange({ items })} />;
   if (kind === "gallery") return <ListEditor label={label} items={(value.items ?? []) as GalleryItem[]} fields={[{ k: "name", placeholder: "File name" }, { k: "caption", placeholder: "Caption" }]} blank={() => ({ id: newId(), name: "", url: "", caption: "" })} onChange={(items) => onChange({ items })} />;
   if (kind === "contacts") return <ListEditor label={label} items={(value.people ?? []) as Contact[]} fields={[{ k: "name", placeholder: "Name" }, { k: "role", placeholder: "Role" }, { k: "shift", placeholder: "Shift" }, { k: "phone", placeholder: "Phone" }, { k: "email", placeholder: "Email" }]} blank={() => ({ id: newId(), name: "", role: "", phone: "", email: "", shift: "" })} onChange={(people) => onChange({ people })} />;
   return <ListEditor label={label} items={(value.items ?? []) as LinkItem[]} fields={[{ k: "label", placeholder: "Label" }, { k: "url", placeholder: "/tickets or https://…" }]} blank={() => ({ id: newId(), label: "", kind: "url", ref: "", url: "" })} onChange={(items) => onChange({ items })} />;
+}
+
+/** Long text autosaves a local draft, so a closed tab or a lost connection does not lose the edit (brief 252). */
+function RichTextEditor({ label, value, onChange }: { label: string; value: Content; onChange: Setter }) {
+  const text = String(value.text ?? "");
+  const draft = useDraft(`line-book:${label}`, text, (t) => onChange({ text: t }));
+  return (
+    <div className="space-y-2">
+      <DraftNotice text={draft.offerText} onRestore={draft.restore} onDiscard={draft.discard} />
+      <textarea aria-label={label} value={text} rows={8} maxLength={20000} onChange={(e) => onChange({ text: e.target.value })}
+        className="w-full rounded-md border border-line-strong bg-surface p-2 text-sm text-ink focus:border-accent focus:outline-none" />
+    </div>
+  );
 }
 
 function ListEditor<T extends { id: string }>({ label, items, fields, blank, onChange }: {

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { FormField } from "@/components/form";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, EmptyState, Field, Input, Select, Td, Th } from "@/components/ui/primitives";
 import type { InviteIn } from "@/lib/types";
@@ -24,6 +25,8 @@ function InviteForm({ tenantId, onInvited }: { tenantId: string; onInvited: (inv
   const [role, setRole] = useState<Role>("member");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const [touched, setTouched] = useState(false);
+  const emailError = touched && email.trim() && !/^\S+@\S+\.\S+$/.test(email.trim()) ? "Enter an email like tech@example.com." : null;
   return (
     <form className="space-y-3 px-4 py-3" onSubmit={async (e) => {
       e.preventDefault();
@@ -35,9 +38,9 @@ function InviteForm({ tenantId, onInvited }: { tenantId: string; onInvited: (inv
       } catch (err) { setError(err); } finally { setBusy(false); }
     }}>
       <div className="grid gap-3 sm:grid-cols-[1fr_10rem_auto] sm:items-end">
-        <Field label="Email">
-          <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tech@example.com" autoComplete="off" />
-        </Field>
+        <FormField id="invite-email" label="Email" required error={emailError}>
+          <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} onBlur={() => setTouched(true)} placeholder="tech@example.com" autoComplete="off" />
+        </FormField>
         <Field label="Role">
           <Select value={role} onChange={(e) => setRole(e.target.value as Role)}>
             <option value="member">Member</option>

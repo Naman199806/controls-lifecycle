@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { FormField } from "@/components/form";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, cx, EmptyState, Field, Input, Td, Th } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
@@ -16,6 +17,8 @@ function CreateKeyDialog({ open, onClose, onCreated }: { open: boolean; onClose:
   const [error, setError] = useState<unknown>(null);
   const [created, setCreated] = useState<{ key: string; name: string } | null>(null);
   const invalid = validateKeyInput(name, scopes);
+  const [nameTouched, setNameTouched] = useState(false);
+  const dirty = name !== "" || scopes.length !== 1 || scopes[0] !== "read";
   const toggle = (s: string) => setScopes((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : [...cur, s]));
 
   function close() {
@@ -35,7 +38,7 @@ function CreateKeyDialog({ open, onClose, onCreated }: { open: boolean; onClose:
   }
 
   return (
-    <Dialog open={open} onClose={close} title="Create API key"
+    <Dialog open={open} dirty={dirty && !busy} onClose={close} title="Create API key"
       description="Keys let machines (the on-site collector, scripts) call the API for this company. Give each key the least it needs.">
       <form className="space-y-4" onSubmit={async (e) => {
         e.preventDefault();
@@ -47,9 +50,10 @@ function CreateKeyDialog({ open, onClose, onCreated }: { open: boolean; onClose:
           onCreated();
         } catch (err) { setError(err); } finally { setBusy(false); }
       }}>
-        <Field label="Name" hint="Where the key runs, so you know what breaks if you revoke it.">
-          <Input required maxLength={200} value={name} onChange={(e) => setName(e.target.value)} placeholder="Collector – Akron line 3 PC" autoFocus />
-        </Field>
+        <FormField id="api-key-name" label="Name" required hint="Where the key runs, so you know what breaks if you revoke it."
+          error={nameTouched && !name.trim() ? "Give the key a name, for example the collector PC it runs on." : null}>
+          <Input required maxLength={200} value={name} onChange={(e) => setName(e.target.value)} onBlur={() => setNameTouched(true)} placeholder="Collector – Akron line 3 PC" autoFocus />
+        </FormField>
         <fieldset>
           <legend className="mb-1 text-xs font-medium text-ink">Scopes</legend>
           <div className="grid grid-cols-2 gap-1 sm:grid-cols-3">
