@@ -269,7 +269,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
               </ul>
               <form className="flex gap-1 border-t border-line pt-2" onSubmit={(e) => { e.preventDefault(); if (!viewName.trim()) return; storeViews(addView(views, viewName, prefs, `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`)); setViewName(""); }}>
                 <Input aria-label="Name of this view" placeholder="Name this view" maxLength={40} value={viewName} onChange={(e) => setViewName(e.target.value)} />
-                <Button type="submit" data-read-ok disabled={!viewName.trim()}>Save view</Button>
+                <Button type="submit" data-read-ok disabled={!viewName.trim()} className="max-md:min-h-11">Save view</Button>
               </form>
             </div>
           </details>

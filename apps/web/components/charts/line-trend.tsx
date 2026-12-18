@@ -2,6 +2,7 @@
 /** A trend over time. Time runs left to right in plant time, the goal is a dashed line, worse-than-goal points
  *  take the warning colour (by the KPI's direction), no second axis, series are labelled at their line end. */
 import { markColor, SERIES_COLORS, SERIES_DASH, TOKEN, toneAgainst, ANNOTATION } from "@/features/chart-theme";
+import { MAX_SERIES } from "@/features/chart-theme";
 import { formatMetric } from "@/features/metric-source/format";
 import { ChartFrame, Tip, type ChartEmpty } from "./frame";
 import { linear, thinLabels, timeTicks, valueDomain, niceTicks } from "./scale";
@@ -26,7 +27,7 @@ export interface LineTrendProps extends ChartMeta {
 }
 
 export function LineTrend({ title, caption, series, unit, kpi, goal, goalLabel = "Goal", tz = "UTC", shiftStarts, events = [], loading, empty, hideTitle, className, testId }: LineTrendProps) {
-  const shown = series.slice(0, 5);
+  const shown = series.slice(0, MAX_SERIES);
   const main = shown.find((s) => !s.reference) ?? shown[0];
   const timed = shown.every((s) => s.points.every((p) => p.t != null)) && shown.some((s) => s.points.length > 0);
   const isEmpty = !shown.some((s) => s.points.some((p) => p.value != null));
