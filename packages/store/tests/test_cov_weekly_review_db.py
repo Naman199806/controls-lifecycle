@@ -18,6 +18,14 @@ TODAY = NOW.date()
 MONDAY = TODAY - timedelta(days=TODAY.weekday())
 
 
+@pytest.fixture(autouse=True)
+def _no_events_left(engine):
+    """The review summary emits a notification event; another test counts them per tenant."""
+    yield
+    with engine.begin() as conn:
+        conn.execute(text("delete from notification_event"))
+
+
 def tag() -> str:
     return uuid.uuid4().hex[:6]
 
