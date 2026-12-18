@@ -7,20 +7,23 @@
  */
 import { cx } from "@/components/ui/primitives";
 import dynamic from "next/dynamic";
+import { useMounted } from "./use-mounted";
 import { openCapture } from "@/features/capture/capture-state";
 
 /* The sheet, toasts and offline badge load after first paint: they are not on screen until used (bundle budget, docs/perf.md). */
-const CaptureHost = dynamic(() => import("@/features/capture/quick-capture").then((m) => m.CaptureHost), { ssr: false });
+const CaptureHost = dynamic(() => import("@/features/capture/quick-capture").then((m) => m.CaptureHost));
+
 
 export function voiceHref(lineId: string | null | undefined): string {
   return lineId ? `/voice/${encodeURIComponent(lineId)}` : "/voice";
 }
 
 export function VoiceFab({ lineId, pathname }: { lineId: string | null; onHub?: boolean; pathname: string }) {
+  const mounted = useMounted();
   const onVoice = pathname === "/voice" || pathname.startsWith("/voice/");
   return (
     <>
-      <CaptureHost pathname={pathname} lineId={lineId} />
+      {mounted && <CaptureHost pathname={pathname} lineId={lineId} />}
       {!onVoice && (
         <button type="button" onClick={() => openCapture()} aria-label="Capture" title="Capture a stop, fault, idea, note or photo" data-shell-chrome data-capture-fab
           className={cx(

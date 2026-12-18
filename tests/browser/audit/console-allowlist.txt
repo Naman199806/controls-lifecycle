@@ -1,0 +1,4 @@
+# Brief 265: console messages the crawl ignores. Third-party noise only, one per line: `regex | reason`.
+# Anything from our own code is fixed at its root, never listed here.
+Download the React DevTools | React's dev-build hint to install a browser extension; not our code
+Could not validate that a segment in your UI has instant navigation | Next 16.3 dev-server insight, dev builds only (never in `next start`). PageGuard (brief 230) holds the page back until the viewer is known, by design, so Next cannot validate that segment. Open question in the 265 PR.
