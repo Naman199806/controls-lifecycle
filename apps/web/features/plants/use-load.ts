@@ -1,4 +1,5 @@
 "use client";
+import { withFailure } from "@/lib/api/failure-mode";
 import { useEffect, useRef, useState } from "react";
 import { noteRetry } from "../../components/ui/load-retry";
 
@@ -12,7 +13,7 @@ export function useLoad<T>(fn: () => Promise<T>, deps: unknown[]) {
   const key = JSON.stringify(deps);
   useEffect(() => {
     let live = true;
-    fnRef.current().then((d) => { if (live) { setData(d); setError(null); } }, (e) => {
+    withFailure(() => fnRef.current()).then((d) => { if (live) { setData(d); setError(null); } }, (e) => {
       if (!live) return;
       noteRetry(e, () => setTick((t) => t + 1));
       setError(e);

@@ -2,7 +2,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
-import { setAccessTokenProvider } from "@/lib/api/client";
+import { setAccessTokenProvider, setSessionExpiredHandler } from "@/lib/api/client";
+import { loginUrlFor } from "./session-expiry";
 import { AUTH_ENABLED } from "./config";
 import { supabaseBrowser } from "./browser-client";
 
@@ -43,6 +44,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const router = useRouter();
+  // Session ended mid-task: sign in again, then land on this same page. Drafts live in local storage, so they are still there.
+  useEffect(() => {
+    if (!AUTH_ENABLED) return;
+    let fired = false;
+    setSessionExpiredHandler(() => {
+      if (fired) return;
+      fired = true;
+      router.replace(loginUrlFor(window.location.pathname, window.location.search));
+    });
+    return () => setSessionExpiredHandler(undefined);
+  }, [router]);
   const signOut = async () => {
     await (await supabaseBrowser())?.auth.signOut();
     router.replace("/login");
