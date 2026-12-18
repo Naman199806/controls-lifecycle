@@ -17,7 +17,10 @@ import { Tabs } from "@/components/ui/tabs";
 import { ReviewView } from "@/features/review/review-view";
 import { getReview } from "./api";
 import { SECTION_TITLE, neighbour, reviewHref, statusBadges } from "./logic";
+import { useMe } from "@/features/tickets/store";
 import { MeetingPanel } from "./meeting-panel";
+import { MeetingMode } from "./meeting-mode";
+import { useMeeting } from "./use-meeting";
 import { BookSection, ChangedCard, FixesSection, LossesSection, ProjectsSection, SummarySection, TicketsSection, TrustNotice } from "./sections";
 import type { Review, SectionKey } from "./types";
 
@@ -52,10 +55,14 @@ function Inner() {
   const week = q.get("week");
   const meeting = q.get("meeting") === "1";
   const [tab, setTab] = useState(meeting ? "meeting" : q.get("tab") ?? "review");
-  const [starts, setStarts] = useState(meeting ? 1 : 0);   // each press of "Start meeting mode" opens the meeting again
+  const [modeOpen, setModeOpen] = useState(meeting);
+  const me = useMe();
   const meetingButton = useRef<HTMLButtonElement>(null);
   const ctx = useLoad(async () => { const line = await getLine(id); return { line, plant: await getPlant(line.plant_id) }; }, [id]);
   const review = useLoad(() => getReview(id, week), [id, week]);
+  // the meeting is opened (and its agenda built) only when someone looks at the agenda or starts the meeting
+  const meet = useMeeting({ kind: "line", ref: id, name: ctx.data?.line.name, plantId: ctx.data?.line.plant_id }, review.data?.report.week.monday ?? null, me.name,
+    !!ctx.data && !!review.data && (tab === "meeting" || modeOpen));
   if (ctx.error != null) return <ErrorNotice error={ctx.error} />;
   if (!ctx.data) return <SkeletonRows rows={6} label="Loading line" />;
   const { line, plant } = ctx.data;
@@ -74,7 +81,7 @@ function Inner() {
           action={r && (
             <div className="flex flex-wrap items-center gap-2">
               <Button size="sm" onClick={() => window.print()} className="min-h-11 md:min-h-0">Save as PDF</Button>
-              <Button ref={meetingButton} size="sm" variant="primary" onClick={() => { setTab("meeting"); setStarts((n) => n + 1); }} className="min-h-11 md:min-h-0">Start meeting mode</Button>
+              <Button ref={meetingButton} size="sm" variant="primary" onClick={() => setModeOpen(true)} className="min-h-11 md:min-h-0">Start meeting mode</Button>
             </div>)} />
         <LineTabs lineId={line.id} />
       </div>
@@ -98,9 +105,10 @@ function Inner() {
             </div>
             <Tabs label="Weekly review" value={tab} onValueChange={setTab} items={[
               { value: "review", label: "The week", panel: <ReviewBody r={r} /> },
-              { value: "meeting", label: "Agenda and meeting", panel: <MeetingPanel key={`${r.report.week.monday}-${starts}`} scope={{ kind: "line", ref: id, name: line.name, plantId: line.plant_id }} week={r.report.week.monday} review={r} startOpen={starts > 0} /> },
+              { value: "meeting", label: "Agenda and meeting", panel: <MeetingPanel meet={meet} onStart={() => setModeOpen(true)} /> },
               { value: "queue", label: "Needs review", panel: <ReviewView /> },
             ]} />
+            {modeOpen && meet.meeting && <MeetingMode api={meet} review={r} onExit={() => { setModeOpen(false); requestAnimationFrame(() => meetingButton.current?.focus()); }} />}
           </div>
         )}
       <p className="mt-6 text-xs text-ink-faint" data-print-hide><Link href={`/lines/${encodeURIComponent(line.id)}/kpis`} className="underline-offset-2 hover:underline">Open the full KPI page</Link></p>

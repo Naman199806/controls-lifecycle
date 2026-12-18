@@ -7,7 +7,7 @@ import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { PageQuestion } from "@/components/ui/page-parts";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
-import { MeetingPanel } from "./meeting-panel";
+import { MeetingHost } from "./meeting-panel";
 import type { ScopeKind } from "./meeting-types";
 
 function Inner({ kind }: { kind: Exclude<ScopeKind, "line"> }) {
@@ -28,7 +28,7 @@ function Inner({ kind }: { kind: Exclude<ScopeKind, "line"> }) {
       ) : (
         <>
           <p className="mb-3 text-sm text-ink-muted">Week of <input aria-label="Pick a week" type="date" className="h-9 rounded-md border border-line-strong bg-surface px-2" value={week ?? ""} onChange={(e) => router.push(`?${new URLSearchParams({ ...(plant ? { plant } : {}), ...(e.target.value ? { week: e.target.value } : {}) })}`)} /> (any day of the week; empty is the last finished week)</p>
-          <MeetingPanel scope={scope} week={week} startOpen={q.get("meeting") === "1"} />
+          <MeetingHost scope={scope} week={week} startOpen={q.get("meeting") === "1"} />
         </>
       )}
     </div>

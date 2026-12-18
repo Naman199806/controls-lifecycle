@@ -19,12 +19,12 @@ export function useMeeting(scope: Scope, week: string | null, authorName: string
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, enabled]);
-  const reload = useCallback(async () => { if (meeting) setMeeting(await api.getMeeting(meeting.id)); }, [meeting]);
+  const reload = useCallback(async () => { if (meeting) setMeeting(await api.getMeeting(meeting.id)); }, [meeting, setMeeting]);
   const act = useCallback(async (fn: (id: string) => Promise<unknown>) => {
     if (!meeting) return;
     await fn(meeting.id);
     setMeeting(await api.getMeeting(meeting.id));
-  }, [meeting]);
+  }, [meeting, setMeeting]);
   return {
     meeting, error, reload, setMeeting,
     attendance: (people: Person[]) => act((id) => api.setAttendance(id, people)),

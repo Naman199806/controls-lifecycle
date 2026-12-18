@@ -13,7 +13,7 @@ import type { Scope } from "./meeting-types";
 import { MeetingMode } from "./meeting-mode";
 import { SummaryView } from "./summary-view";
 import type { Review } from "./types";
-import { useMeeting } from "./use-meeting";
+import { useMeeting, type MeetingApi } from "./use-meeting";
 
 const NEW_ITEM: Schema<{ title: string }> = { title: { label: "The item", required: true } };
 
@@ -32,10 +32,23 @@ function AddItem({ onAdd }: { onAdd: (title: string) => Promise<void> }) {
   );
 }
 
-export function MeetingPanel({ scope, week, review, startOpen = false }: { scope: Scope; week: string | null; review?: Review; startOpen?: boolean }) {
+/** Focus goes back to the button that opened meeting mode, so the keyboard is not left on the page body. */
+const focusStart = () => requestAnimationFrame(() => (document.querySelector('[data-testid="start-meeting"]') as HTMLElement | null)?.focus());
+
+/** The agenda, then meeting mode over it. Used where nothing else needs to open the meeting (department and plant pages). */
+export function MeetingHost({ scope, week, review, startOpen = false }: { scope: Scope; week: string | null; review?: Review; startOpen?: boolean }) {
   const me = useMe();
   const meet = useMeeting(scope, week, me.name);
   const [mode, setMode] = useState(startOpen);
+  return (
+    <>
+      <MeetingPanel meet={meet} onStart={() => setMode(true)} />
+      {mode && meet.meeting && <MeetingMode api={meet} review={review} onExit={() => { setMode(false); focusStart(); }} />}
+    </>
+  );
+}
+
+export function MeetingPanel({ meet, onStart }: { meet: MeetingApi; onStart: () => void }) {
   if (meet.error != null) return <ErrorNotice error={meet.error} />;
   const m = meet.meeting;
   if (!m) return <SkeletonRows rows={5} label="Building the agenda" />;
@@ -52,7 +65,7 @@ export function MeetingPanel({ scope, week, review, startOpen = false }: { scope
             <span>{m.items.filter((i) => !i.hidden).length} items · about {clock(m.planned_seconds)}{m.owner_name ? ` · owner ${m.owner_name}` : ""}</span>
           </p>
         </div>
-        <Button variant="primary" onClick={() => setMode(true)} className="min-h-11" data-testid="start-meeting">{closed ? "Open the meeting" : m.status === "live" ? "Resume meeting mode" : "Start meeting mode"}</Button>
+        <Button variant="primary" onClick={onStart} className="min-h-11" data-testid="start-meeting">{closed ? "Open the meeting" : m.status === "live" ? "Resume meeting mode" : "Start meeting mode"}</Button>
       </div>
       {m.items.some((i) => i.kind === "last_actions") && (
         <Card aria-label="Last week's actions"><CardHeader title="Last week's actions" /><div className="px-4 py-3"><CarriedList meetingId={m.id} carried={m.carried} locked={closed} onClosed={() => void meet.reload()} /></div></Card>
@@ -80,7 +93,6 @@ export function MeetingPanel({ scope, week, review, startOpen = false }: { scope
       {m.quiet.length > 0 && <p className="text-sm text-ink-muted" data-testid="quiet">Checked and clear this week: {m.quiet.join(", ")}.</p>}
       {owner ? <AddItem onAdd={async (t) => { await meet.addItem(t); }} /> : !closed && <p className="text-sm text-ink-muted">Only {m.owner_name || "the owner"} reorders or adds items.</p>}
       {closed && <Card><CardHeader title="Summary" /><div className="px-4 py-3"><SummaryView meeting={m} onSent={() => void meet.reload()} /></div></Card>}
-      {mode && <MeetingMode api={meet} review={review} onExit={() => setMode(false)} />}
     </div>
   );
 }
