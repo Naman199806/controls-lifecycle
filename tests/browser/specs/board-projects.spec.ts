@@ -49,7 +49,7 @@ test.describe("project board", () => {
   test("a planned shutdown from a template: starter items, tickets by #, table sums, timeline with window and markers, done", async ({ page }) => {
     await page.goto("/lines/line-a1/projects");
     await page.getByLabel("Title", { exact: true }).fill("Annual shutdown 2027");
-    await page.getByLabel("Owner", { exact: true }).fill("Erin Walsh");
+    await page.getByRole("textbox", { name: "Owner", exact: true }).fill("Erin Walsh");
     await page.getByLabel("Start from").selectOption({ label: "Planned shutdown" });
     await page.getByLabel("Start date").fill("2027-01-11");
     await page.getByLabel("Due date").fill("2027-01-17");

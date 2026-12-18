@@ -29,6 +29,9 @@ export const book = {
   createPage: (plantId: string, body: { title: string; restricted?: boolean; sections?: string[] }): Promise<Page> =>
     API_CONFIGURED ? api.post(`/plants/${enc(plantId)}/book/pages`, { body: { ...body, your_name: who() } }) : mockBook.createPage(plantId, body),
   patchPage: (id: string, body: { title?: string; restricted?: boolean }): Promise<Page> => API_CONFIGURED ? api.patch(`/book/pages/${enc(id)}`, { body }) : mockBook.patchPage(id, body),
+  /** Archive hides a free page from the lists and keeps everything on it; `archived: false` restores it (this is what Undo calls). */
+  archivePage: (id: string, archived: boolean): Promise<Page> =>
+    API_CONFIGURED ? api.post(`/book/pages/${enc(id)}/archive`, { body: { archived } }) : mockBook.archivePage(id, archived),
   addSection: (pageId: string, type: string, title?: string): Promise<Section> =>
     API_CONFIGURED ? api.post(`/book/pages/${enc(pageId)}/sections`, { body: { type, title: title || null, your_name: who() } }) : mockBook.addSection(pageId, type, title),
   saveSection: (id: string, body: { content: Content; title?: string | null; base_version?: number | null; summary?: string }): Promise<Section> =>

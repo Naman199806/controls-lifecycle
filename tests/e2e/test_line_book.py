@@ -259,3 +259,31 @@ def test_history_export_and_isolation(plant, client):
     assert c.get(f"/book/pages/{page['id']}").status_code == 404
     assert c.get(f"/book/changes/{ch['id']}").status_code == 404
     assert c.get(f"/plants/{plant['plant']}/book/search", params={"q": "Fill volume"}).status_code == 404
+
+
+def test_archive_a_free_page_and_undo_puts_it_back(plant, client):
+    """Brief 254: archiving acts at once and the 10-second Undo calls the same route with archived=false.
+    Nothing is deleted: the page leaves the lists while archived, keeps its sections, and is listed again when restored."""
+    c, who = client
+    name = _as(who, plant, "admin")
+    made = c.post(f"/plants/{plant['plant']}/book/pages", json={"title": "Shift handover notes", "your_name": name, "sections": ["notes"]})
+    assert made.status_code == 201, made.text
+    page = made.json()
+
+    def listed() -> bool:
+        return any(p["id"] == page["id"] for p in c.get(f"/plants/{plant['plant']}/book").json()["pages"])
+
+    assert listed() and page["archived"] is False
+    gone = c.post(f"/book/pages/{page['id']}/archive", json={"archived": True})
+    assert gone.status_code == 200 and gone.json()["archived"] is True
+    assert not listed()                                                                  # hidden from the lists
+    kept = c.get(f"/book/pages/{page['id']}").json()
+    assert kept["archived"] is True and len(kept["sections"]) == len(page["sections"])   # nothing deleted
+    back = c.post(f"/book/pages/{page['id']}/archive", json={"archived": False})         # what Undo calls
+    assert back.status_code == 200 and back.json()["archived"] is False
+    assert listed()
+    # a member without write access cannot archive
+    from v3_harness import principal
+    t, u, _ = plant["op"]
+    who.current = principal(tenant=t, user=u, scopes=frozenset({"plant:read"}))
+    assert c.post(f"/book/pages/{page['id']}/archive", json={"archived": True}).status_code == 403

@@ -6,12 +6,14 @@ import { API_CONFIGURED } from "@/lib/api";
 import { Copilot } from "@/features/copilot/copilot";
 import { useStoreroom } from "@/features/storeroom/use-storeroom";
 import { SparesCell } from "@/features/storeroom/spares-cell";
+import { DataTable, type Column } from "@/components/ui/data-table";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, Button, ButtonLink, Card, EmptyState, Input, PageHeader, Select, Skeleton, StatusPill, Td, Th, cx } from "@/components/ui/primitives";
-import { lifecycleOf, STATUS_RANK } from "@/features/risk/lifecycle";
+import { Badge, Button, ButtonLink, Card, EmptyState, Input, PageHeader, Select, Skeleton, StatusPill, cx } from "@/components/ui/primitives";
+import { lifecycleOf } from "@/features/risk/lifecycle";
 import { DEMO_LIFECYCLE, LifecycleSourceNote } from "@/features/risk/lifecycle-source";
 import { devicesToCsv } from "@/lib/csv";
 import type { Device } from "@/lib/types";
+import { deviceColumns } from "./device-columns";
 import { groupByMachine, type MachineGroup } from "./group-by-machine";
 import { deviceHref, storedIdFor } from "@/features/plants/device-ref";
 import { loadDeviceIndex } from "@/features/plants/device-index-load";
@@ -22,23 +24,7 @@ import { buildEquipmentRows, categoryOptions, filterEquipment } from "./plant-eq
 import { EquipmentSection, loadPlantEquipment } from "./equipment-section";
 import { PartChip } from "@/components/parts/part-chip";
 
-type Key = "status" | "name" | "catalog_number" | "series" | "firmware" | "slot" | "address" | "inhibited";
-const HEADERS: [Key, string][] = [
-  ["status", "Status"], ["catalog_number", "Catalog no."], ["name", "Name"], ["series", "Series"], ["firmware", "Firmware"],
-  ["slot", "Slot"], ["address", "Address"], ["inhibited", "Inhibited"],
-];
-
 const statusOf = (d: Device) => lifecycleOf(d.catalog_number, DEMO_LIFECYCLE).status;
-
-function cmp(a: Device, b: Device, k: Key): number {
-  // "status" ascending means worst first (risk order), then slot.
-  if (k === "status") return STATUS_RANK[statusOf(b)] - STATUS_RANK[statusOf(a)] || cmp(a, b, "slot");
-  const x = a[k], y = b[k];
-  if (x == null && y == null) return 0;
-  if (x == null) return 1; // blanks last
-  if (y == null) return -1;
-  return typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true });
-}
 
 function LoadingView() {
   return (
@@ -63,7 +49,6 @@ export function InstalledBaseView() {
   const shownEquipment = useMemo(() => filterEquipment(equipmentRows, category, q), [equipmentRows, category, q]);
   const showDevices = matchesCategory("plc_cell", category);
   const { items, matches, rejected, busy, error, csvInput, upload: uploadStoreroom } = useStoreroom(result.devices);
-  const [sort, setSort] = useState<{ k: Key; dir: 1 | -1 }>({ k: "status", dir: 1 });
   // Device pages are addressed by stored id. Until the index loads, names show without a link.
   const index = useLoad(loadDeviceIndex, []);
   const idx = index.data ?? (index.error != null ? new Map<string, string>() : null);
@@ -80,9 +65,25 @@ export function InstalledBaseView() {
     const needle = q.trim().toLowerCase();
     return result.devices
       .filter((d) => (!onlyInhibited || d.inhibited) && (!onlyNoSpare || byName.get(d.name)?.match_type === "no_spare") &&
-        (!needle || [d.name, d.catalog_number, d.raw_catalog_number, d.address, d.firmware, d.parent].some((v) => v?.toLowerCase().includes(needle))))
-      .sort((a, b) => cmp(a, b, sort.k) * sort.dir);
-  }, [result, q, onlyInhibited, onlyNoSpare, byName, sort]);
+        (!needle || [d.name, d.catalog_number, d.raw_catalog_number, d.address, d.firmware, d.parent].some((v) => v?.toLowerCase().includes(needle))));
+  }, [result, q, onlyInhibited, onlyNoSpare, byName]);
+
+  const columns = useMemo<Column<Device>[]>(() => {
+    const cells: Record<string, Column<Device>["cell"]> = {
+      status: (d) => <StatusPill status={statusOf(d)} />,
+      catalog: (d) => <PartChip catalog={d.catalog_number} />,
+      name: (d) => <DeviceLink d={d} storedId={linkOf(d)} />,
+      series: (d) => <span className="text-ink-muted">{d.series ?? "—"}</span>,
+      firmware: (d) => <span className="font-mono text-xs">{d.firmware ?? "—"}</span>,
+      slot: (d) => <span className="tabular-nums">{d.slot ?? "—"}</span>,
+      address: (d) => <span className="font-mono text-xs">{d.address ?? "—"}</span>,
+      inhibited: (d) => (d.inhibited ? <Badge tone="accent">Inhibited</Badge> : <span className="text-ink-muted">No</span>),
+      spares: (d) => <SparesCell m={byName.get(d.name)} />,
+    };
+    const base = deviceColumns({ statusOf, spareOf: (d) => byName.get(d.name)?.match_type ?? null });
+    return base.map((c) => ({ ...c, cell: cells[c.id] }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [byName, idx]);
 
   // Machines are grouped from the full device list so a filter never breaks a parent chain.
   const groups = useMemo(() => groupByMachine(result.devices, matches), [result, matches]);
@@ -171,61 +172,9 @@ export function InstalledBaseView() {
               <span className="text-xs tabular-nums text-ink-muted">{g.devices.length} devices</span>
               {matches && <CoverageSummary g={g} />}
             </div>
-            <div className="hidden overflow-x-auto md:block">
-              <table className="w-full border-collapse text-sm">
-                <thead>
-                  <tr>
-                    {HEADERS.map(([k, label]) => (
-                      <Th key={k} scope="col" aria-sort={sort.k === k ? (sort.dir === 1 ? "ascending" : "descending") : "none"}>
-                        <button onClick={() => setSort((s) => ({ k, dir: s.k === k && s.dir === 1 ? -1 : 1 }))} className="inline-flex items-center gap-1 hover:text-ink">
-                          {label}{sort.k === k ? <span aria-hidden>{sort.dir === 1 ? "▲" : "▼"}</span> : ""}
-                        </button>
-                      </Th>
-                    ))}
-                    <Th scope="col">Spares</Th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {groupRows.map((d) => (
-                    <tr key={d.name} className="hover:bg-surface-sunken">
-                      <Td><StatusPill status={statusOf(d)} /></Td>
-                      <Td><PartChip catalog={d.catalog_number} /></Td>
-                      <Td><DeviceLink d={d} storedId={linkOf(d)} /></Td>
-                      <Td className="text-ink-muted">{d.series ?? "—"}</Td>
-                      <Td className="font-mono text-xs">{d.firmware ?? "—"}</Td>
-                      <Td className="tabular-nums">{d.slot ?? "—"}</Td>
-                      <Td className="font-mono text-xs">{d.address ?? "—"}</Td>
-                      <Td>{d.inhibited ? <Badge tone="accent">Inhibited</Badge> : <span className="text-ink-muted">No</span>}</Td>
-                      <Td><SparesCell m={byName.get(d.name)} /></Td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <ul className="divide-y divide-line md:hidden">
-              {groupRows.map((d) => (
-                <li key={d.name} className="px-4 py-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <PartChip catalog={d.catalog_number} />
-                      <div><DeviceLink d={d} storedId={linkOf(d)} /></div>
-                    </div>
-                    <StatusPill status={statusOf(d)} />
-                  </div>
-                  <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-                    <dt className="text-ink-muted">Slot / address</dt><dd className="font-mono text-ink">{[d.slot != null ? `Slot ${d.slot}` : null, d.address].filter(Boolean).join(" · ") || "—"}</dd>
-                    <dt className="text-ink-muted">Firmware</dt><dd className="font-mono text-ink">{d.firmware ?? "—"}</dd>
-                    <dt className="text-ink-muted">Series</dt><dd className="text-ink">{d.series ?? "—"}</dd>
-                  </dl>
-                  {(d.inhibited || byName.has(d.name)) && (
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                      {d.inhibited && <Badge tone="accent">Inhibited</Badge>}
-                      {byName.has(d.name) && <SparesCell m={byName.get(d.name)} />}
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <DataTable<Device> tableId={`installed-base-${g.machine}`} label={`Devices of ${g.machine}`} noun={{ one: "device", many: "devices" }} chrome="table"
+              columns={columns} rows={groupRows} rowId={(d) => d.name} rowTestId="device-row" maxHeightClass="max-h-none"
+              defaultSort={{ id: "status", dir: "asc" }} savedViews={false} />
           </section>
         );
       })}

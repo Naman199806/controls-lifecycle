@@ -2,28 +2,26 @@
 /** Projects of a line, with a plant roll-up (brief 124): status, owner, due date, budget vs actual, target KPI. */
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { DataTable, type Column } from "@/components/ui/data-table";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, Button, Card, EmptyState, Field, Input, Select, Stat, Table, Td, Th } from "@/components/ui/primitives";
+import { Badge, Button, Card, EmptyState, Field, Input, Select, Stat } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { addMilestone, createProject, getProject, listLineProjects, listPlantProjects } from "./api";
 import { useTickets, useToday } from "@/features/tickets/store";
 import { useHealth } from "@/features/project-health/api";
 import { HealthBadge } from "@/features/project-health/badge";
-import { nextMilestone, progress, progressText, riskReasons, toRows, type Progress } from "./board-logic";
+import { nextMilestone, progress, riskReasons, toRows } from "./board-logic";
 import { applyTemplate, useAllBoards } from "./board-store";
 import { buildFromTemplate, TEMPLATES, TEMPLATE_KEYS, type TemplateKey } from "./templates";
-import type { MilestoneLite } from "./board-types";
+import { projectColumns, type Info } from "./project-columns";
 import {
-  KINDS, KIND_LABEL, KPIS, KPI_LABEL, STATUSES, STATUS_LABEL, STATUS_TONE, budgetLine, dueLabel, money, parseAmount, targetLine,
+  KINDS, KIND_LABEL, KPIS, KPI_LABEL, STATUSES, STATUS_LABEL, STATUS_TONE, budgetLine, dueLabel, money, parseAmount,
 } from "./logic";
 import type { Kind, Kpi, Project, Status } from "./types";
 
 const enc = encodeURIComponent;
 const href = (p: Project) => `/lines/${enc(p.line_id)}/projects/${enc(p.id)}`;
-
-/** What the list adds to each project: progress, the next milestone, and why it is flagged at risk (brief 201). */
-export interface Info { progress: Progress; next: MilestoneLite | null; risks: string[]; plantWide: boolean }
 
 function NewProject({ lineId, onDone }: { lineId: string; onDone: (p: Project) => void }) {
   const [template, setTemplate] = useState<TemplateKey>("blank");
@@ -85,51 +83,28 @@ function NewProject({ lineId, onDone }: { lineId: string; onDone: (p: Project) =
 
 function ProjectTable({ items, showLine, info }: { items: Project[]; showLine: boolean; info: Record<string, Info> }) {
   const health = useHealth(items.map((p) => p.id), items.map((p) => p.updated_at + p.status).join());
+  const columns = useMemo<Column<Project>[]>(() => {
+    const cells: Record<string, Column<Project>["cell"]> = {
+      project: (p) => (
+        <>
+          <Link className="font-medium text-accent-strong hover:underline" href={href(p)}>{p.title}</Link>
+          <div className="text-xs text-ink-muted">{KIND_LABEL[p.kind]}{info[p.id]?.plantWide ? " · Plant-wide" : ""}</div>
+          {info[p.id]?.risks.length ? <span className="block text-xs font-medium text-danger">At risk: {info[p.id].risks.join("; ")}</span> : null}
+        </>
+      ),
+      status: (p) => <Badge tone={STATUS_TONE[p.status]}>{STATUS_LABEL[p.status]}</Badge>,
+      health: (p) => <HealthBadge value={health[p.id]} />,
+      due: (p) => <span className={p.overdue ? "text-danger" : ""}>{dueLabel(p)}</span>,
+      budget: (p) => <span className={p.over_budget ? "text-danger" : ""}>{budgetLine(p)}</span>,
+      next: (p) => (info[p.id]?.next ? `${info[p.id].next!.title}, ${info[p.id].next!.due_date}` : <span className="text-ink-faint">None</span>),
+      result: (p) => p.result_headline ?? <span className="text-ink-faint">Not measured</span>,
+    };
+    return projectColumns({ info, health, showLine }).map((c) => ({ ...c, cell: cells[c.id] }));
+  }, [info, health, showLine]);
   return (
-    <>
-      <div className="hidden md:block">
-        <Table aria-label="Projects">
-          <thead><tr><Th>Project</Th>{showLine && <Th>Line</Th>}<Th>Status</Th><Th>Health</Th><Th>Owner</Th><Th>Due</Th><Th>Budget vs actual</Th><Th>Progress</Th><Th>Next milestone</Th><Th>Target KPI</Th><Th>Result</Th></tr></thead>
-          <tbody>
-            {items.map((p) => (
-              <tr key={p.id}>
-                <Td><Link className="font-medium text-accent-strong hover:underline" href={href(p)}>{p.title}</Link>
-                  <div className="text-xs text-ink-muted">{KIND_LABEL[p.kind]}{info[p.id]?.plantWide ? " · Plant-wide" : ""}</div>
-                  {info[p.id]?.risks.length ? <span className="block text-xs font-medium text-danger">At risk: {info[p.id].risks.join("; ")}</span> : null}</Td>
-                {showLine && <Td>{p.line_name}</Td>}
-                <Td><Badge tone={STATUS_TONE[p.status]}>{STATUS_LABEL[p.status]}</Badge></Td>
-                <Td className="max-w-64"><HealthBadge value={health[p.id]} /></Td>
-                <Td>{p.owner_name}</Td>
-                <Td className={p.overdue ? "text-danger" : ""}>{dueLabel(p)}</Td>
-                <Td className={p.over_budget ? "text-danger" : ""}>{budgetLine(p)}</Td>
-                <Td>{info[p.id] ? progressText(info[p.id].progress) : ""}</Td>
-                <Td>{info[p.id]?.next ? `${info[p.id].next!.title}, ${info[p.id].next!.due_date}` : <span className="text-ink-faint">None</span>}</Td>
-                <Td>{targetLine(p)}</Td>
-                <Td>{p.result_headline ?? <span className="text-ink-faint">Not measured</span>}</Td>
-              </tr>
-            ))}
-          </tbody>
-        </Table>
-      </div>
-      <ul aria-label="Projects" className="space-y-2 md:hidden">
-        {items.map((p) => (
-          <li key={p.id}><Card className="space-y-1 px-4 py-3">
-            <Link className="text-sm font-semibold text-accent-strong hover:underline" href={href(p)}>{p.title}</Link>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-              <Badge tone={STATUS_TONE[p.status]}>{STATUS_LABEL[p.status]}</Badge><span>{KIND_LABEL[p.kind]}</span>
-              {showLine && <span>{p.line_name}</span>}<span>{p.owner_name}</span>
-            </div>
-            <div><HealthBadge value={health[p.id]} /></div>
-            <p className={p.overdue ? "text-xs text-danger" : "text-xs text-ink-muted"}>Due: {dueLabel(p)}</p>
-            <p className={p.over_budget ? "text-xs text-danger" : "text-xs text-ink-muted"}>{budgetLine(p)}</p>
-            <p className="text-xs text-ink-muted">{info[p.id] ? progressText(info[p.id].progress) : ""}{info[p.id]?.next ? ` · next: ${info[p.id].next!.title}, ${info[p.id].next!.due_date}` : ""}</p>
-            {info[p.id]?.risks.length ? <p className="text-xs font-medium text-danger">At risk: {info[p.id].risks.join("; ")}</p> : null}
-            <p className="text-xs text-ink-muted">{targetLine(p)}</p>
-            {p.result_headline && <p className="text-xs font-medium text-ink">{p.result_headline}</p>}
-          </Card></li>
-        ))}
-      </ul>
-    </>
+    <DataTable<Project> tableId="projects" label="Projects" noun={{ one: "project", many: "projects" }} columns={columns} rows={items}
+      rowId={(p) => p.id} rowTestId="project-row" csvName="projects" maxHeightClass="max-h-none"
+      emptyText={{ title: "No projects match" }} />
   );
 }
 

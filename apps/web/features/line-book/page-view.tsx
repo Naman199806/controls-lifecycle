@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, EmptyState, Field, PageHeader, Select } from "@/components/ui/primitives";
+import { useUndo } from "@/features/undo";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { AcksPanel } from "./acks";
@@ -32,6 +33,7 @@ function PageBody({ page, reload }: { page: Page; reload: () => void }) {
   const [type, setType] = useState("notes");
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
+  const undoable = useUndo();
   const crumbs = [
     { label: "Line book", href: `/book?plant=${enc(page.plant_id)}` },
     ...page.path.map((p, i) => ({ label: p.name, href: i === page.path.length - 1 ? undefined : p.kind === "line" ? `/lines/${enc(p.id)}` : p.kind === "machine" ? `/machines/${enc(p.id)}` : `/plants/${enc(p.id)}` })),
@@ -43,6 +45,14 @@ function PageBody({ page, reload }: { page: Page; reload: () => void }) {
   async function add() {
     setError("");
     try { await book.addSection(page.id, type); setAdding(false); reload(); } catch (e) { setError(errText(e)); }
+  }
+  /** Archiving acts at once and keeps everything; Undo restores the page on the server. */
+  async function archive(next: boolean) {
+    setError("");
+    try {
+      await book.archivePage(page.id, next); reload();
+      if (next) undoable(`Archived ${page.title}.`, async () => { await book.archivePage(page.id, false); reload(); });
+    } catch (e) { setError(errText(e)); }
   }
   async function exportHistory(format: "csv" | "pdf") {
     setNote(""); setError("");
@@ -56,6 +66,7 @@ function PageBody({ page, reload }: { page: Page; reload: () => void }) {
         description={`Owner: ${page.owner_name ?? "not set"} · updated ${whenText(page.updated_at)}. Everyone in the plant can read this page${page.restricted ? ", except it is Restricted to its owner, listed people and admins" : ""}.`}
         actions={<>{!BOOK_USE_API && <Badge tone="info">Sample data</Badge>}{page.restricted && <Badge tone="accent">Restricted</Badge>}</>} />
       <div className="mb-4"><ActorBar /></div>
+      {page.archived && <p role="status" className="mb-4 rounded-md border border-line bg-surface-sunken px-3 py-2 text-sm text-ink" data-testid="archived-banner">This page is archived. It is hidden from the lists and nothing on it was deleted.</p>}
       {page.unacknowledged > 0 && (
         <p role="status" className="mb-4 rounded-md border border-accent/40 bg-accent-soft px-3 py-2 text-sm text-ink" data-testid="unacked-banner">
           {page.unacknowledged} {page.unacknowledged === 1 ? "person hasn't" : "people haven't"} acknowledged a change on this page.
@@ -79,6 +90,9 @@ function PageBody({ page, reload }: { page: Page; reload: () => void }) {
             </>
           ) : <Button onClick={() => setAdding(true)}>Add a section</Button>}
           <span className="ml-auto flex flex-wrap items-center gap-2">
+            {page.kind === "free" && (page.archived
+              ? <Button size="sm" variant="ghost" onClick={() => void archive(false)}>Restore page</Button>
+              : <Button size="sm" variant="ghost" onClick={() => void archive(true)}>Archive page</Button>)}
             <Button size="sm" variant="ghost" onClick={() => void exportHistory("csv")}>Export history (CSV)</Button>
             <Button size="sm" variant="ghost" onClick={() => void exportHistory("pdf")}>Export history (PDF)</Button>
             <Link href={`/book?plant=${enc(page.plant_id)}&tab=approvals`} className="text-sm font-medium text-accent-strong hover:underline">Approvals</Link>

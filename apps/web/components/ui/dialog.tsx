@@ -28,12 +28,21 @@ export function useReturnFocus(open: boolean) {
   return () => (opener?.isConnected ? opener : true);
 }
 
-/** Closing (Escape, outside click, the X) asks first when `dirty`. Saving should clear `dirty` before it closes. */
-export function guardedClose(dirty: boolean | undefined, onOpenChange: (open: boolean) => void) {
-  return (next: boolean) => {
-    if (!next && dirty && !window.confirm(LEAVE_MESSAGE)) return;
+/**
+ * Closing (Escape, outside click, the X) asks first when `dirty`, in the same dialog kit (no window.confirm).
+ * Render `leaveDialog` next to the dialog; `onOpenChange` is the guarded handler. Saving should clear `dirty` before it closes.
+ */
+export function useLeaveGuard(dirty: boolean | undefined, onOpenChange: (open: boolean) => void) {
+  const [asking, setAsking] = useState(false);
+  const guarded = (next: boolean) => {
+    if (!next && dirty) { setAsking(true); return; }
     onOpenChange(next);
   };
+  const leaveDialog = (
+    <ConfirmDialog open={asking} onOpenChange={setAsking} title="Leave without saving?" description={LEAVE_MESSAGE}
+      confirmLabel="Leave without saving" cancelLabel="Keep editing" danger onConfirm={() => { setAsking(false); onOpenChange(false); }} />
+  );
+  return { onOpenChange: guarded, leaveDialog };
 }
 
 export function Dialog({ open, onOpenChange, title, description, children, className, sheet, dirty }: {
@@ -45,8 +54,11 @@ export function Dialog({ open, onOpenChange, title, description, children, class
   dirty?: boolean;
 }) {
   const finalFocus = useReturnFocus(open);
+  const guard = useLeaveGuard(dirty, onOpenChange);
   return (
-    <BaseDialog.Root open={open} onOpenChange={guardedClose(dirty, onOpenChange)}>
+    <>
+      {guard.leaveDialog}
+      <BaseDialog.Root open={open} onOpenChange={guard.onOpenChange}>
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className={BACKDROP} />
         <BaseDialog.Popup finalFocus={finalFocus} className={cx(sheet ? SHEET : PANEL, className)}>
@@ -56,7 +68,8 @@ export function Dialog({ open, onOpenChange, title, description, children, class
           <BaseDialog.Close render={<Button variant="ghost" size="sm" className="absolute right-3 top-3 min-h-11 min-w-11 md:min-h-0 md:min-w-0" aria-label="Close" />}>✕</BaseDialog.Close>
         </BaseDialog.Popup>
       </BaseDialog.Portal>
-    </BaseDialog.Root>
+      </BaseDialog.Root>
+    </>
   );
 }
 

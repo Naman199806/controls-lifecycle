@@ -2,54 +2,35 @@
 /** Per-line quality evidence (brief 101): 8D/3D reports, SOP approvals, PFMEA versions and training sign-offs mapped to
  *  IATF 16949 / ISO 9001 clauses by a fixed table. Auditors decide conformity; this shows where the records are. */
 import { useState } from "react";
+import { DataTable, type Column } from "@/components/ui/data-table";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, Button, Card, CardHeader, EmptyState, Stat, Td, Th } from "@/components/ui/primitives";
+import { Badge, Button, Card, CardHeader, Stat } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
 import { ListSkeleton, Notice } from "@/features/tenants/settings-ui";
 import { exportEvidenceZip, getEvidence } from "./api";
-import { EVIDENCE_KIND, coverageGaps, evidenceCounts, fmtTime, sourceNote } from "./logic";
+import { CLAUSE_COLUMNS, EVIDENCE_COLUMNS, evidenceState } from "./evidence-columns";
+import { EVIDENCE_KIND, coverageGaps, evidenceCounts, sourceNote } from "./logic";
 import type { ClauseCoverage, EvidenceItem } from "./types";
 
-function ClauseTable({ rows }: { rows: ClauseCoverage[] }) {
+const CLAUSE_CELLS: Record<string, Column<ClauseCoverage>["cell"]> = {
+  standard: (c) => <span className="text-ink-muted">{c.standard}</span>,
+  clause: (c) => <span className="font-mono text-xs">{c.clause}</span>,
+  records: (c) => (c.records > 0 ? <span className="tabular-nums">{c.records}</span> : <Badge tone="danger">No evidence</Badge>),
+};
+const CLAUSE_TABLE_COLUMNS: Column<ClauseCoverage>[] = CLAUSE_COLUMNS.map((c) => ({ ...c, cell: CLAUSE_CELLS[c.id] }));
+
+function ClauseTable({ rows, tableId, label }: { rows: ClauseCoverage[]; tableId: string; label: string }) {
   return (
-    <>
-      <ul className="space-y-2 md:hidden">
-        {rows.map((c) => (
-          <li key={c.standard + c.clause} className="flex items-start justify-between gap-2 rounded-md border border-line px-3 py-2 text-sm">
-            <span className="min-w-0"><span className="font-mono text-xs text-ink-muted">{c.standard.split(":")[0]} {c.clause}</span><span className="block">{c.title}</span></span>
-            {c.records > 0 ? <Badge tone="success">{c.records} record{c.records === 1 ? "" : "s"}</Badge> : <Badge tone="danger">No evidence</Badge>}
-          </li>
-        ))}
-      </ul>
-      <div className="hidden overflow-hidden rounded-lg border border-line md:block">
-        <table className="w-full border-collapse text-sm">
-          <thead><tr><Th>Standard</Th><Th>Clause</Th><Th>Title</Th><Th className="text-right">Approved records</Th></tr></thead>
-          <tbody>{rows.map((c) => (
-            <tr key={c.standard + c.clause} className="last:[&>td]:border-b-0">
-              <Td className="whitespace-nowrap text-ink-muted">{c.standard}</Td>
-              <Td className="font-mono text-xs">{c.clause}</Td>
-              <Td>{c.title}</Td>
-              <Td className="text-right">{c.records > 0 ? <span className="tabular-nums">{c.records}</span> : <Badge tone="danger">No evidence</Badge>}</Td>
-            </tr>))}
-          </tbody>
-        </table>
-      </div>
-    </>
+    <DataTable<ClauseCoverage> tableId={tableId} label={label} noun={{ one: "clause", many: "clauses" }} columns={CLAUSE_TABLE_COLUMNS}
+      rows={rows} rowId={(c) => c.standard + c.clause} rowTestId="clause-row" csvName={tableId} maxHeightClass="max-h-none" savedViews={false} />
   );
 }
 
-function ItemRow({ it }: { it: EvidenceItem }) {
-  return (
-    <li className="flex flex-col gap-1 py-3 sm:flex-row sm:items-start sm:gap-4">
-      <div className="sm:w-44"><Badge tone={it.approved ? "success" : "neutral"}>{it.approved ? "✓ Approved" : `○ ${it.status.replace(/_/g, " ")}`}</Badge></div>
-      <div className="min-w-0 flex-1">
-        <p className="font-medium text-ink">{it.title}{it.version != null && <span className="ml-1 text-xs font-normal text-ink-muted">v{it.version}</span>}</p>
-        <p className="text-xs text-ink-muted">{EVIDENCE_KIND[it.kind]} · {it.clauses.map((c) => `${c.standard.startsWith("IATF") ? "IATF" : "ISO"} ${c.clause}`).join(", ")}</p>
-      </div>
-      <p className="text-xs tabular-nums text-ink-muted">{it.approved_at ? `Approved ${fmtTime(it.approved_at)}` : "Not approved yet"}</p>
-    </li>
-  );
-}
+const EVIDENCE_CELLS: Record<string, Column<EvidenceItem>["cell"]> = {
+  status: (it) => <Badge tone={it.approved ? "success" : "neutral"}>{evidenceState(it)}</Badge>,
+  record: (it) => <span className="font-medium text-ink">{it.title}{it.version != null && <span className="ml-1 text-xs font-normal text-ink-muted">v{it.version}</span>}</span>,
+};
+const EVIDENCE_TABLE_COLUMNS: Column<EvidenceItem>[] = EVIDENCE_COLUMNS.map((c) => ({ ...c, cell: EVIDENCE_CELLS[c.id] }));
 
 export function EvidenceView({ lineId }: { lineId: string }) {
   const ev = useLoad(() => getEvidence(lineId), [lineId]);
@@ -93,14 +74,16 @@ export function EvidenceView({ lineId }: { lineId: string }) {
       <Card>
         <CardHeader title="Records" subtitle="Only approved records count as evidence. Drafts are listed so gaps are visible." />
         <div className="px-4">
-          {d.items.length === 0
-            ? <div className="py-3"><EmptyState title="No quality records on this line yet" body="Approve an 8D or 3D report from an incident, an SOP, or a PFMEA version and it appears here, mapped to its clauses." /></div>
-            : <ul className="divide-y divide-line">{d.items.map((it) => <ItemRow key={it.kind + it.id} it={it} />)}</ul>}
+          <div className="py-3">
+            <DataTable<EvidenceItem> tableId="evidence-records" label="Evidence records" noun={{ one: "record", many: "records" }} columns={EVIDENCE_TABLE_COLUMNS}
+              rows={d.items} rowId={(it) => it.kind + it.id} rowTestId="evidence-row" csvName="evidence-records" maxHeightClass="max-h-none"
+              emptyText={{ title: "No quality records on this line yet", body: "Approve an 8D or 3D report from an incident, an SOP, or a PFMEA version and it appears here, mapped to its clauses." }} />
+          </div>
         </div>
       </Card>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <Card><CardHeader title="IATF 16949:2016" subtitle="Clause titles as published. The mapping is a fixed table, not AI." /><div className="px-4 py-3"><ClauseTable rows={iatf} /></div></Card>
-        <Card><CardHeader title="ISO 9001:2015" /><div className="px-4 py-3"><ClauseTable rows={iso} /></div></Card>
+        <Card><CardHeader title="IATF 16949:2016" subtitle="Clause titles as published. The mapping is a fixed table, not AI." /><div className="px-4 py-3"><ClauseTable rows={iatf} tableId="evidence-iatf" label="IATF 16949 clauses" /></div></Card>
+        <Card><CardHeader title="ISO 9001:2015" /><div className="px-4 py-3"><ClauseTable rows={iso} tableId="evidence-iso" label="ISO 9001 clauses" /></div></Card>
       </div>
     </div>
   );

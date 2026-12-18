@@ -13630,6 +13630,220 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/review-meetings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find Meeting
+         * @description The meeting of a scope and week if one was opened (404 otherwise): lets a page show it without making one.
+         */
+        get: operations["find_meeting_review_meetings_get"];
+        put?: never;
+        /** Open Meeting */
+        post: operations["open_meeting_review_meetings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/review-meetings/{meeting_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Meeting */
+        get: operations["get_meeting_review_meetings__meeting_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/review-meetings/{meeting_id}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Action
+         * @description A decision is kept as written. An action needs an owner and may have a due date; it becomes a ticket on the same step.
+         */
+        post: operations["add_action_review_meetings__meeting_id__actions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/review-meetings/{meeting_id}/attendance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Attendance */
+        put: operations["attendance_review_meetings__meeting_id__attendance_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/review-meetings/{meeting_id}/carried/{action_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close Carried */
+        post: operations["close_carried_review_meetings__meeting_id__carried__action_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/review-meetings/{meeting_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close */
+        post: operations["close_review_meetings__meeting_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/review-meetings/{meeting_id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Item */
+        post: operations["add_item_review_meetings__meeting_id__items_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/review-meetings/{meeting_id}/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Item */
+        patch: operations["patch_item_review_meetings__meeting_id__items__item_id__patch"];
+        trace?: never;
+    };
+    "/review-meetings/{meeting_id}/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Order */
+        put: operations["order_review_meetings__meeting_id__order_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/review-meetings/{meeting_id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start */
+        post: operations["start_review_meetings__meeting_id__start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/review-meetings/{meeting_id}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Summary */
+        get: operations["summary_review_meetings__meeting_id__summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/review-meetings/{meeting_id}/summary/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Summary
+         * @description One event through the notification pipeline (204) to everyone who was there. After the meeting is closed, once.
+         */
+        post: operations["send_summary_review_meetings__meeting_id__summary_send_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/review/pending": {
         parameters: {
             query?: never;
@@ -40224,6 +40438,268 @@ export interface components {
              * @description True when the proposal passed its deterministic checks; unverified proposals can only be rejected.
              */
             verified: boolean;
+        };
+        /** ReviewMtgActionIn */
+        ReviewMtgActionIn: {
+            /**
+             * Author Name
+             * @description Who raised it (shown on the ticket)
+             * @default
+             */
+            author_name: string;
+            /** Due On */
+            due_on?: string | null;
+            /** Item Id */
+            item_id?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "decision" | "action";
+            owner?: components["schemas"]["ReviewMtgPersonIn"] | null;
+            /** Text */
+            text: string;
+        };
+        /** ReviewMtgActionOut */
+        ReviewMtgActionOut: {
+            /** Due On */
+            due_on: string | null;
+            /** Id */
+            id: string;
+            /** Item Id */
+            item_id: string | null;
+            /** Kind */
+            kind: string;
+            /** Outcome */
+            outcome: string;
+            /** Outcome Reason */
+            outcome_reason: string;
+            /** Owner Id */
+            owner_id: string | null;
+            /** Owner Name */
+            owner_name: string;
+            /** Text */
+            text: string;
+            /** Ticket Id */
+            ticket_id: string | null;
+            /** Ticket Number */
+            ticket_number: string | null;
+        };
+        /** ReviewMtgAttendanceIn */
+        ReviewMtgAttendanceIn: {
+            /** People */
+            people: components["schemas"]["ReviewMtgPersonIn"][];
+        };
+        /** ReviewMtgCarriedOut */
+        ReviewMtgCarriedOut: {
+            /** Due On */
+            due_on: string | null;
+            /**
+             * From Week
+             * Format: date
+             */
+            from_week: string;
+            /** Id */
+            id: string;
+            /** Owner Name */
+            owner_name: string;
+            /** Reason */
+            reason: string;
+            /** State */
+            state: string;
+            /** Text */
+            text: string;
+            /** Ticket Id */
+            ticket_id: string | null;
+            /** Ticket Number */
+            ticket_number: string | null;
+        };
+        /** ReviewMtgCloseIn */
+        ReviewMtgCloseIn: {
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "done" | "late" | "dropped";
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+        };
+        /** ReviewMtgItemAddIn */
+        ReviewMtgItemAddIn: {
+            /**
+             * Planned Seconds
+             * @default 120
+             */
+            planned_seconds: number;
+            /** Title */
+            title: string;
+        };
+        /** ReviewMtgItemOut */
+        ReviewMtgItemOut: {
+            /** Added By Owner */
+            added_by_owner: boolean;
+            /** Facts */
+            facts: {
+                [key: string]: unknown;
+            }[];
+            /** Hidden */
+            hidden: boolean;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Notes */
+            notes: string;
+            /** Planned Seconds */
+            planned_seconds: number;
+            /** Position */
+            position: number;
+            /** Rule */
+            rule: string;
+            /** Spent Seconds */
+            spent_seconds: number;
+            /** Title */
+            title: string;
+        };
+        /** ReviewMtgItemPatchIn */
+        ReviewMtgItemPatchIn: {
+            /** Hidden */
+            hidden?: boolean | null;
+            /** Notes */
+            notes?: string | null;
+            /** Planned Seconds */
+            planned_seconds?: number | null;
+            /** Spent Seconds */
+            spent_seconds?: number | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** ReviewMtgMeetingOut */
+        ReviewMtgMeetingOut: {
+            /** Actions */
+            actions: components["schemas"]["ReviewMtgActionOut"][];
+            /** Attendees */
+            attendees: {
+                [key: string]: unknown;
+            }[];
+            /** Carried */
+            carried: components["schemas"]["ReviewMtgCarriedOut"][];
+            /** Closed At */
+            closed_at: string | null;
+            /** Created */
+            created: boolean;
+            /** Id */
+            id: string;
+            /** Is Owner */
+            is_owner: boolean;
+            /** Items */
+            items: components["schemas"]["ReviewMtgItemOut"][];
+            /** Owner Name */
+            owner_name: string;
+            /** Planned Seconds */
+            planned_seconds: number;
+            /** Plant Id */
+            plant_id: string;
+            /** Quiet */
+            quiet: string[];
+            /**
+             * Scope Kind
+             * @enum {string}
+             */
+            scope_kind: "line" | "department" | "plant";
+            /** Scope Name */
+            scope_name: string;
+            /** Scope Ref */
+            scope_ref: string;
+            /** Started At */
+            started_at: string | null;
+            /** Status */
+            status: string;
+            /** Summary Sent At */
+            summary_sent_at: string | null;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
+        };
+        /** ReviewMtgOrderIn */
+        ReviewMtgOrderIn: {
+            /** Item Ids */
+            item_ids: string[];
+        };
+        /** ReviewMtgPersonIn */
+        ReviewMtgPersonIn: {
+            /** Id */
+            id?: string | null;
+            /** Name */
+            name: string;
+        };
+        /** ReviewMtgScopeIn */
+        ReviewMtgScopeIn: {
+            /**
+             * Author Name
+             * @description Who sets the meeting up (its owner)
+             * @default
+             */
+            author_name: string;
+            /**
+             * Plant Id
+             * @description Needed for a department
+             */
+            plant_id?: string | null;
+            /**
+             * Scope Kind
+             * @enum {string}
+             */
+            scope_kind: "line" | "department" | "plant";
+            /**
+             * Scope Ref
+             * @description Line id, department key or plant id
+             */
+            scope_ref: string;
+            /**
+             * Week
+             * @description Any day of the week reviewed; default the last finished week
+             */
+            week?: string | null;
+        };
+        /** ReviewMtgSentOut */
+        ReviewMtgSentOut: {
+            /** Sent */
+            sent: boolean;
+            /** Sent At */
+            sent_at: string | null;
+        };
+        /** ReviewMtgSummaryOut */
+        ReviewMtgSummaryOut: {
+            /** Actions */
+            actions: {
+                [key: string]: unknown;
+            }[];
+            /** Attendees */
+            attendees: string[];
+            /** Carried */
+            carried: {
+                [key: string]: unknown;
+            }[];
+            /** Decisions */
+            decisions: string[];
+            /** Final */
+            final: boolean;
+            /** Items */
+            items: {
+                [key: string]: unknown;
+            }[];
+            /** Sent At */
+            sent_at: string | null;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
         };
         /** ReviewOut */
         ReviewOut: {
@@ -79203,6 +79679,440 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SensorOptionsOut"];
+                };
+            };
+        };
+    };
+    find_meeting_review_meetings_get: {
+        parameters: {
+            query: {
+                scope_kind: "line" | "department" | "plant";
+                scope_ref: string;
+                plant_id?: string | null;
+                week?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewMtgMeetingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_meeting_review_meetings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewMtgScopeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewMtgMeetingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_meeting_review_meetings__meeting_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewMtgMeetingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_action_review_meetings__meeting_id__actions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewMtgActionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewMtgActionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    attendance_review_meetings__meeting_id__attendance_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewMtgAttendanceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewMtgMeetingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_carried_review_meetings__meeting_id__carried__action_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: string;
+                action_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewMtgCloseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewMtgActionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_review_meetings__meeting_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewMtgMeetingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_item_review_meetings__meeting_id__items_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewMtgItemAddIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewMtgItemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_item_review_meetings__meeting_id__items__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewMtgItemPatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewMtgItemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    order_review_meetings__meeting_id__order_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewMtgOrderIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewMtgItemOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_review_meetings__meeting_id__start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewMtgMeetingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    summary_review_meetings__meeting_id__summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewMtgSummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_summary_review_meetings__meeting_id__summary_send_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewMtgSentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

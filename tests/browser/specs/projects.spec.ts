@@ -37,7 +37,7 @@ test.describe("engineering projects", () => {
 
     // a new project
     await page.getByLabel("Title", { exact: true }).fill("Servo starwheel retrofit");
-    await page.getByLabel("Owner", { exact: true }).fill("Erin Walsh");
+    await page.getByRole("textbox", { name: "Owner", exact: true }).fill("Erin Walsh");
     await page.getByLabel("Budget", { exact: true }).fill("22000");
     await page.getByLabel("Baseline", { exact: true }).fill("70");
     await page.getByLabel("Target", { exact: true }).fill("73");

@@ -1,0 +1,115 @@
+{
+ "note": "Golden strings for formatMetric (apps/web/features/metric-source/format.ts) and reports.packs.format_metric. Both test suites read this file.",
+ "cases": [
+  [
+   70.6,
+   "%",
+   "71%"
+  ],
+  [
+   9.45,
+   "%",
+   "9.5%"
+  ],
+  [
+   9.04,
+   "%",
+   "9.0%"
+  ],
+  [
+   85,
+   "%",
+   "85%"
+  ],
+  [
+   0,
+   "%",
+   "0.0%"
+  ],
+  [
+   412.4,
+   "min",
+   "412 min"
+  ],
+  [
+   412.6,
+   "minutes",
+   "413 min"
+  ],
+  [
+   0,
+   "min",
+   "0 min"
+  ],
+  [
+   1,
+   "stops",
+   "1 stop"
+  ],
+  [
+   2.5,
+   "stops",
+   "2.5 stops"
+  ],
+  [
+   3,
+   "stops",
+   "3 stops"
+  ],
+  [
+   12500.4,
+   "cost",
+   "$12,500"
+  ],
+  [
+   -80,
+   "cost",
+   "-$80"
+  ],
+  [
+   4.256,
+   "$/min",
+   "$4.26/min"
+  ],
+  [
+   42,
+   "$/min",
+   "$42/min"
+  ],
+  [
+   5,
+   "h",
+   "5.0 h"
+  ],
+  [
+   1.234,
+   "",
+   "1.23"
+  ],
+  [
+   null,
+   "%",
+   "No data yet"
+  ],
+  [
+   null,
+   "min",
+   "No data yet"
+  ],
+  [
+   0.05,
+   "%",
+   "0.1%"
+  ],
+  [
+   99.95,
+   "%",
+   "100%"
+  ],
+  [
+   1234.5,
+   "cost",
+   "$1,235"
+  ]
+ ]
+}

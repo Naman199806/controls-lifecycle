@@ -85,8 +85,9 @@ test.describe("my notifications", () => {
     await expect(panel.getByLabel("Email mode")).toHaveValue("assigned");
     await expect(panel.getByLabel("Text message mode")).toHaveValue("off");
     await panel.getByLabel("Text message mode").selectOption("assigned");
-    await expect(panel.getByText("Add your mobile number to get text messages.")).toBeVisible();
-    await expect(panel.getByRole("button", { name: "Save how I hear about it" })).toBeDisabled();
+    await panel.getByLabel("My mobile number").focus();
+    await panel.getByLabel("My mobile number").blur();                       // the error shows after leaving the field
+    await expect(panel.getByText("Add your mobile number to get text messages.").first()).toBeVisible();
     await panel.getByLabel("My mobile number").fill("+15551234567");
     await panel.getByLabel("Email mode").selectOption("digest");
     await panel.getByRole("button", { name: "Save how I hear about it" }).click();

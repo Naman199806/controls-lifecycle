@@ -233,7 +233,7 @@ SIDEBAR: dict[str, tuple[tuple[str, Optional[str]], ...]] = {
 #: Pages with no role: sign-in, first run, other audiences, and links whose token is the access.
 PUBLIC_ROUTES = (
     "/login", "/auth/*", "/invite/*", "/try/*", "/embed/*", "/it-review/*", "/oem/*", "/onboard", "/onboarding",
-    "/unsubscribe", "/design", "/hmi/*", "/tickets/board/*", "/tickets/guest/*", "/floor/t/*",
+    "/unsubscribe", "/unsubscribe/*", "/design", "/hmi/*", "/tickets/board/*", "/tickets/guest/*", "/floor/t/*",
     "/settings/case-studies/approve/*", "/admin/go-live/target",
 )
 

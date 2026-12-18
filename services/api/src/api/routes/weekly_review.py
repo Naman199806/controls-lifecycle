@@ -114,4 +114,6 @@ def weekly_review(line_id: UUID, week: Optional[date] = Query(default=None, desc
     return assemble(loaded, now)
 
 
+from . import weekly_review_meeting  # noqa: E402,F401  (adds the meeting endpoints, brief 241, to this router)
+
 __all__ = ["router"]

@@ -1,8 +1,9 @@
 "use client";
 /** The approval matrix (brief 202): which section types are General or Controlled and which teams (brief 200) must approve each. */
 import { useState } from "react";
+import { Form, FormField, SaveBar, UnsavedGuard, maxLen, useForm, type Schema } from "@/components/form";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, Button, Card, CardHeader, Field } from "@/components/ui/primitives";
+import { Badge, Button, Card, CardHeader } from "@/components/ui/primitives";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { useIsAdmin } from "@/features/teams/use-admin";
@@ -11,6 +12,25 @@ import { errText, useActor } from "./bits";
 import type { TypeRule } from "./types";
 import Link from "next/link";
 
+const WHY_SCHEMA: Schema<{ why: string }> = { why: { label: "The reason", required: true, rules: [maxLen(2000)] } };
+
+/** Asking to make a Controlled section type General: the reason is required, and leaving with text typed asks first. */
+function MakeGeneralForm({ type, onSend, onCancel }: { type: TypeRule; onSend: (why: string) => Promise<unknown>; onCancel: () => void }) {
+  const form = useForm("make-general", WHY_SCHEMA, { why: "" });
+  const [busy, setBusy] = useState(false);
+  return (
+    <Form label="Make a section type General" onSubmit={form.handleSubmit(async (v) => { setBusy(true); try { await onSend(v.why); } finally { setBusy(false); } })}
+      summary={form.summary} summaryRef={form.summaryRef} className="space-y-2 border-t border-line p-4">
+      <UnsavedGuard dirty={form.dirty} />
+      <p className="text-sm text-ink">Turning {type.label} into a General section needs approval from {type.team_names.join(", ")}.</p>
+      <FormField id={form.fieldId("why")} label="Why should it stop needing approval?" required error={form.errorFor("why")}>
+        <textarea aria-label="Reason to make it General" {...form.bind("why")} rows={2} maxLength={2000} className="w-full rounded-md border border-line-strong bg-surface p-2 text-sm text-ink focus:border-accent focus:outline-none" />
+      </FormField>
+      <SaveBar busy={busy} dirty={form.dirty} label="Ask for approval" onCancel={onCancel} />
+    </Form>
+  );
+}
+
 export function SettingsPanel({ plantId }: { plantId: string }) {
   const admin = useIsAdmin();
   const actor = useActor();
@@ -18,7 +38,6 @@ export function SettingsPanel({ plantId }: { plantId: string }) {
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const [asking, setAsking] = useState<TypeRule | null>(null);
-  const [why, setWhy] = useState("");
   if (error != null) return <ErrorNotice error={error} />;
   if (!data) return <SkeletonRows rows={6} label="Loading settings" />;
 
@@ -52,12 +71,8 @@ export function SettingsPanel({ plantId }: { plantId: string }) {
             </tr>))}</tbody>
         </table>
       </div>
-      {asking && (
-        <form className="space-y-2 border-t border-line p-4" aria-label="Make a section type General" onSubmit={(e) => { e.preventDefault(); if (why.trim()) void run(async () => { const c = await book.makeGeneral(plantId, asking.key, why); setAsking(null); setWhy(""); return `Sent for approval as ${c.ref}.`; }, ""); }}>
-          <p className="text-sm text-ink">Turning {asking.label} into a General section needs approval from {asking.team_names.join(", ")}.</p>
-          <Field label="Why should it stop needing approval?"><textarea aria-label="Reason to make it General" value={why} onChange={(e) => setWhy(e.target.value)} rows={2} maxLength={2000} className="w-full rounded-md border border-line-strong bg-surface p-2 text-sm text-ink focus:border-accent focus:outline-none" /></Field>
-          <div className="flex gap-2"><Button type="submit" variant="primary" disabled={!why.trim()}>Ask for approval</Button><Button type="button" variant="ghost" onClick={() => setAsking(null)}>Cancel</Button></div>
-        </form>)}
+      {asking && <MakeGeneralForm key={asking.key} type={asking} onCancel={() => setAsking(null)}
+        onSend={(why) => run(async () => { const c = await book.makeGeneral(plantId, asking.key, why); setAsking(null); return `Sent for approval as ${c.ref}.`; }, "")} />}
       <div className="space-y-1 border-t border-line px-4 py-3 text-xs text-ink-muted">
         <p>{data.source}</p>
         <p>Fixed rules only: Racklore never decides a change is safe, and an approved setpoint is a record and an instruction to people, not a write to a PLC or MES. <Link href={`/tickets/teams`} className="font-medium text-accent-strong hover:underline">Edit teams and who is on them</Link>.</p>
