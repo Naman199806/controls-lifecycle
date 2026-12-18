@@ -8401,6 +8401,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/inbox/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Inbox State */
+        get: operations["my_inbox_state_me_inbox_state_get"];
+        /**
+         * Set My Inbox State
+         * @description Own rows only: Done and Snooze are a personal choice, so plant:read is enough (like your persona).
+         */
+        put: operations["set_my_inbox_state_me_inbox_state_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/inbox/{delivery_id}/read": {
         parameters: {
             query?: never;
@@ -26039,12 +26060,69 @@ export interface components {
             /** Templates */
             templates: components["schemas"]["ImportTemplateOut"][];
         };
+        /** InboxEntryIn */
+        InboxEntryIn: {
+            /**
+             * Item Id
+             * @description The inbox's own key, e.g. alert:<id>
+             */
+            item_id: string;
+            /**
+             * Snapshot
+             * @description Short copy of the item for the Done list
+             */
+            snapshot?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * State
+             * @description open puts the item back in the inbox
+             * @enum {string}
+             */
+            state: "done" | "snoozed" | "open";
+            /**
+             * Until
+             * @description Required for snoozed; at most 30 days ahead
+             */
+            until?: string | null;
+        };
+        /** InboxEntryOut */
+        InboxEntryOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Item Id */
+            item_id: string;
+            /** Snapshot */
+            snapshot: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "done" | "snoozed";
+            /** Until */
+            until: string | null;
+        };
         /** InboxOut */
         InboxOut: {
             /** Items */
             items: components["schemas"]["DeliveryOut"][];
             /** Unread */
             unread: number;
+        };
+        /** InboxStateIn */
+        InboxStateIn: {
+            /** Entries */
+            entries: components["schemas"]["InboxEntryIn"][];
+        };
+        /** InboxStateOut */
+        InboxStateOut: {
+            /** Entries */
+            entries: components["schemas"]["InboxEntryOut"][];
         };
         /** IncidentActionOut */
         IncidentActionOut: {
@@ -68668,6 +68746,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InboxOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_inbox_state_me_inbox_state_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxStateOut"];
+                };
+            };
+        };
+    };
+    set_my_inbox_state_me_inbox_state_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InboxStateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxStateOut"];
                 };
             };
             /** @description Validation Error */
