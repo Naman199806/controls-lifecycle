@@ -39,15 +39,31 @@ export async function listExtras(): Promise<Map<string, Extra>> {
 
 export interface BatchResult { batch_id: string; changed: number; skipped: { ticket_id: string; message: string }[] }
 
-export async function runBatch(a: BulkAction, ticketIds: string[], yourName: string): Promise<BatchResult> {
-  const id = await plant();
-  if (!id) throw new Error("Add a plant first.");
-  const value = a.action === "assign" ? { assignee: a.assignee ? { user_id: a.assignee.id, name: a.assignee.name } : null }
+/** What each bulk action sends besides the ticket ids. */
+function batchValue(a: BulkAction): Record<string, unknown> {
+  return a.action === "assign" ? { assignee: a.assignee ? { user_id: a.assignee.id, name: a.assignee.name } : null }
     : a.action === "label" ? { label: a.label }
     : a.action === "due" ? { due_on: a.due_on }
     : a.action === "project" ? { project_id: a.project_id }
+    : a.action === "priority" ? { priority: a.priority }
     : { status: a.status, wait_reason: a.wait_reason ?? null, close_reason: a.close_reason ?? null };
-  return api.post<BatchResult>(`/plants/${enc(id)}/ticket-batches`, { body: { your_name: yourName, ticket_ids: ticketIds, action: a.action, ...value } });
+}
+
+export async function runBatch(a: BulkAction, ticketIds: string[], yourName: string): Promise<BatchResult> {
+  const id = await plant();
+  if (!id) throw new Error("Add a plant first.");
+  return api.post<BatchResult>(`/plants/${enc(id)}/ticket-batches`, { body: { your_name: yourName, ticket_ids: ticketIds, action: a.action, ...batchValue(a) } });
+}
+/** The batch as a dry run (brief 261): each ticket before and after, or why it is skipped. Nothing is kept on the server. */
+export interface BatchPreview {
+  changed: number;
+  items: { ticket_id: string; number: number; title: string; before: Record<string, unknown>; after: Record<string, unknown> }[];
+  skipped: { ticket_id: string; message: string }[];
+}
+export async function previewBatch(a: BulkAction, ticketIds: string[], yourName: string): Promise<BatchPreview> {
+  const id = await plant();
+  if (!id) throw new Error("Add a plant first.");
+  return api.post<BatchPreview>(`/plants/${enc(id)}/ticket-batches/preview`, { body: { your_name: yourName, ticket_ids: ticketIds, action: a.action, ...batchValue(a) } });
 }
 export const undoBatch = (batchId: string, yourName: string) => api.post<BatchResult>(`/ticket-batches/${enc(batchId)}/undo`, { body: { your_name: yourName } });
 

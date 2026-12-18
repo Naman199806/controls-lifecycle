@@ -20,6 +20,11 @@ import {
   applyView, COLUMNS, keyAction, linkedPlace, matchesPreset, moveCursor, NO_PRESET, presetActive, sameView, SLA_LABEL, slaState,
   starterViews, type Column, type ViewConfig,
 } from "@/features/ticket-views/logic";
+import dynamic from "next/dynamic";
+import type { EditTarget } from "@/features/bulk/edit-dialog";
+/* Opens only after a bulk selection: loaded on demand to keep /tickets inside its first-load budget (docs/perf.md). */
+const BulkEditDialog = dynamic(() => import("@/features/bulk/edit-dialog").then((m) => m.BulkEditDialog), { ssr: false });
+import { buildTicketTarget } from "@/features/bulk/ticket-target";
 import { useBulk } from "@/features/ticket-views/use-bulk";
 import { useCurrentView, useListExtras, useTicketViews } from "@/features/ticket-views/use-views";
 import { ViewsBar } from "@/features/ticket-views/views-bar";
@@ -28,6 +33,7 @@ import {
   activeFilterCount, ageText, facetCounts, isClosed, isOverdue, KIND_LABEL, matches, overdueCount, PRIORITY_LABEL,
   sortTickets, STATUS_LABEL, tabCounts, ticketsToCsv, type Dim,
 } from "./logic";
+import { warmGet } from "@/lib/api/warm";
 import { SERVER_MODE } from "./server-store";
 import { useFilters, useNotices, useNowMs, usePeople, usePlaces, useSort, useTickets, useToday, useViewer } from "./store";
 import {
@@ -67,6 +73,9 @@ export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: 
   const access = useAccessView();
   const extras = useListExtras(tickets);
   const bulk = useBulk(tickets, act);
+  const [editTarget, setEditTarget] = useState<EditTarget | null>(null);
+  const latest = useRef(tickets);
+  useEffect(() => { latest.current = tickets; }, [tickets]);
   const [cursor, setCursor] = useState(-1);
   const [focus, setFocus] = useState<FocusWanted | null>(null);
   const { notices, unread, markRead } = useNotices();
@@ -256,8 +265,9 @@ export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: 
         ))}
       </div>
 
-      {picked.length > 0 && <BulkBar count={picked.length} focus={focus} run={(x) => void bulk.run(x, picked)} onClear={() => { setSelected(new Set()); setFocus(null); }} />}
+      {picked.length > 0 && <BulkBar count={picked.length} focus={focus} run={(x) => void bulk.run(x, picked)} onEditSeveral={() => setEditTarget(buildTicketTarget({ tickets, ids: picked, people, act, current: () => latest.current }))} onClear={() => { setSelected(new Set()); setFocus(null); }} />}
       {bulk.done && <UndoBar done={bulk.done} undo={() => void bulk.undo()} clear={bulk.clear} setDone={bulk.setDone} />}
+      {editTarget && <BulkEditDialog open onOpenChange={(o) => { if (!o) setEditTarget(null); }} target={editTarget} onDone={() => setSelected(new Set())} />}
       {error && (
         <div role="alert" className="flex flex-wrap items-center gap-2 rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-ink">
           <span>{error}</span><Button size="sm" onClick={() => window.location.reload()}>Try again</Button>
@@ -324,7 +334,7 @@ function TicketList({ tickets, today, selected, onToggle, onAll, columns, extras
   const sel = useMemo(() => ({ ids: selected, onChange: (next: Set<string>) => { if (next.size === 0 || next.size === ids.size) onAll(next.size > 0); else for (const id of ids) if (next.has(id) !== selected.has(id)) onToggle(id); } }), [selected, ids, onAll, onToggle]);
   return (
     <DataTable<Ticket> tableId="tickets" label="Tickets" noun={{ one: "ticket", many: "tickets" }} chrome="table" columns={cols} rows={tickets} rowId={(t) => t.id}
-      rowHref={(t) => `/tickets/${encodeURIComponent(t.id)}`} rowTestId="ticket-row" selectable selection={sel} cursorIndex={cursor} externalKeys
+      rowHref={(t) => `/tickets/${encodeURIComponent(t.id)}`} onRowIntent={(t) => warmGet(`/tickets/${encodeURIComponent(t.id)}`)} rowTestId="ticket-row" selectable selection={sel} cursorIndex={cursor} externalKeys
       selectLabel={(t) => `Select ${t.number}`} selectAllLabel="Select all shown" maxHeightClass="max-h-[75vh]" />
   );
 }

@@ -4,6 +4,7 @@
  *  Offline (no API configured) they serve the generated demo line (./demo-data), keep decisions in memory for the
  *  session, and refuse what needs the rules (analysis, PFMEA scoring) or a file (exports). */
 import { api, API_CONFIGURED, createClient } from "@/lib/api";
+import { mockPause } from "@/lib/api/mock-latency";
 import { DEMO_PFMEA, DEMO_PM_OVERVIEW, DEMO_PM_RECOMMENDATIONS, DEMO_PM_TASKS } from "./demo-data";
 import type {
   AnalyseResult, LinePm, ManualSuggestResult, PfmeaItem, PfmeaPage, PfmeaRow, PmRecommendation, PmTask,
@@ -45,7 +46,7 @@ export async function analyseLine(lineId: string, windowDays: number): Promise<A
 
 export async function decide(id: string, accept: boolean, reason?: string): Promise<PmRecommendation> {
   if (!API_CONFIGURED) {
-    await pause(150);
+    await mockPause("pm.decide");
     const cur = demoRecs().find((r) => r.id === id);
     if (!cur) throw new Error("Recommendation not found");
     const next: PmRecommendation = { ...cur, status: accept ? "accepted" : "rejected", decision_reason: reason ?? null,
@@ -59,12 +60,21 @@ export async function decide(id: string, accept: boolean, reason?: string): Prom
 export async function listTasks(lineId: string): Promise<PmTask[]> {
   if (!API_CONFIGURED) { await pause(150); return lineId === DEMO_LINE ? demoTasks() : []; }
   const r = await api.get<{ items: PmTask[] }>(`/lines/${enc(lineId)}/pm/tasks`, { query: { limit: 200 } });
-  return r.items;
+  // Owners are Racklore's own (brief 261); a failure here must never hide the tasks themselves.
+  const owners = await api.get<Record<string, { user_id: string; name: string }>>(`/lines/${enc(lineId)}/pm/owners`).catch(() => ({} as Record<string, { user_id: string; name: string }>));
+  return r.items.map((t) => (owners[t.id] ? { ...t, owner: owners[t.id] } : t));
 }
+
+/** Offline demo only (brief 261): bulk edit changes the in-memory sample tasks, and undo puts the values back. */
+export function demoEditTasks(ids: string[], patch: Partial<Pick<PmTask, "interval_days" | "interval_hours" | "owner">>): void {
+  const set = new Set(ids);
+  tasks = demoTasks().map((t) => (set.has(t.id) ? { ...t, ...patch } : t));
+}
+export function demoTask(id: string): PmTask | undefined { return demoTasks().find((t) => t.id === id); }
 
 export async function reviewTask(id: string, accept: boolean, reason?: string): Promise<PmTask> {
   if (!API_CONFIGURED) {
-    await pause(150);
+    await mockPause("pm.review");
     const cur = demoTasks().find((t) => t.id === id);
     if (!cur) throw new Error("Task not found");
     const next: PmTask = { ...cur, status: accept ? "active" : "rejected", review_reason: reason ?? null, label: null,

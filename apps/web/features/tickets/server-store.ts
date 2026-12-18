@@ -12,6 +12,8 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { listLines, listMachines, listPlants } from "@/features/plants/api";
 import { api, API_CONFIGURED, ApiError } from "@/lib/api";
+import { changeLog } from "@/lib/api/optimistic";
+import { refusalText, restoreTicket } from "./rollback";
 import { applyBulk, noticesFor, type Change, type NewTicket, type Notice } from "./logic";
 import {
   callsFor, loadOrder, mergeRows, newTicketBody, ticketFromApi, uploadIdFor, withUploadRetry, type ApiTicket, type Call, type Names,
@@ -45,6 +47,8 @@ export async function plant(): Promise<string | null> {
 /** Loads answer in any order: see `loadOrder`. Keys are ticket ids, plus LIST for the list. */
 const order = loadOrder();
 const LIST = "list";
+/** Which change to a ticket is the newest, so a refused older one does not undo a newer one (brief 260). */
+const changes = changeLog();
 
 /** Machine and line names for the rows (the API sends ids). Loaded once, in the background. */
 let namesLoading = false;
@@ -143,14 +147,19 @@ export function actServer(ids: string[], change: Change, me: Person, people: Per
   res.tickets.forEach((t, i) => { if (t !== before[i]) notes.push(...noticesFor(before[i], t, change, me, at, uid)); });
   void (async () => {
     for (const t of changed) {
+      const token = changes.begin(t.id);
       try {
         const files = change.kind === "comment" ? change.attachments ?? [] : change.kind === "attach" ? change.attachments : [];
         const fileIds: string[] = [];
         for (const f of files) { const up = await uploadFile(t.id, f, me); if (up.added) fileIds.push(up.added); }
         for (const call of callsFor(change.kind === "comment" ? { ...change, people: change.people ?? people } : change, t, me, fileIds)) await send(call);
+        changes.done(token);
         await finish(t.id);
       } catch (e) {
-        set({ error: message(e) });
+        // Put the ticket back to what it was at once, say why, then take the server's version.
+        const undone = changes.isLatest(token);
+        set({ tickets: restoreTicket(state.tickets, before, t.id, undone), error: refusalText(message(e), t.number, undone) });
+        changes.done(token);
         await loadTicket(t.id);
       }
     }

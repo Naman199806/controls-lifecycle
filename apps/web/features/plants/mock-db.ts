@@ -113,6 +113,12 @@ export const mockOps = {
     db.machines.push(m);
     return m;
   },
+  /** Brief 261: bulk criticality on the offline sample machines. Returns the machines it changed. */
+  setCriticality(db: MockDb, ids: string[], value: number | null): Machine[] {
+    const hit = db.machines.filter((m) => ids.includes(m.id));
+    for (const m of hit) m.criticality = value;
+    return hit;
+  },
   createStoreroom(db: MockDb, plantId: string, body: { name: string }): Storeroom {
     const s: Storeroom = { id: nextId(db, "store"), plant_id: plantId, name: cleanName(body.name) };
     db.storerooms.push(s);

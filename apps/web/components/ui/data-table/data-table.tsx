@@ -36,6 +36,8 @@ export interface DataTableProps<T> {
   rowId: (row: T) => string;
   /** Row click, Enter and the first column's link go here. */
   rowHref?: (row: T) => string;
+  /** Hover or focus on a row: start loading what opening it will read (brief 260). The route itself is prefetched for rowHref. */
+  onRowIntent?: (row: T) => void;
   /** Row click and Enter call this instead (a master/detail list). */
   onRowOpen?: (row: T) => void;
   /** The row that is selected (master/detail). */
@@ -65,8 +67,9 @@ export interface DataTableProps<T> {
   maxHeightClass?: string;
   /** Checkbox column, `x` to select, and the bulk bar. */
   selectable?: boolean;
-  /** Bulk bar content for the selected row ids; it is shown while something is selected. */
-  bulkBar?: (ids: string[], clear: () => void) => ReactNode;
+  /** Bulk bar content for the selected row ids; it is shown while something is selected. `rows` are the selected rows
+   *  themselves (brief 261), so a bulk action can name them in its preview without looking them up. */
+  bulkBar?: (ids: string[], clear: () => void, rows: T[]) => ReactNode;
   /** Called whenever the selection changes (so a page can keep its own bulk bar). */
   onSelectionChange?: (ids: string[]) => void;
   /** A "⋯" menu at the end of each row. */
@@ -161,6 +164,11 @@ export function DataTable<T>(p: DataTableProps<T>) {
   const live = useMemo(() => pruneSelection(selected, shownIds), [selected, shownIds]);
   const picked = useMemo(() => shownIds.filter((id) => live.has(id)), [shownIds, live]);
   const onSel = p.onSelectionChange;
+  const pickedRows = useMemo(() => {
+    const want = new Set(picked);
+    return (rows ?? []).filter((r) => want.has(p.rowId(r)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [picked, rows]);
   const pickedKey = picked.join("\u0000");
   useEffect(() => { onSel?.(pickedKey ? pickedKey.split("\u0000") : []); }, [pickedKey, onSel]);
   const clearSel = () => commit(new Set());
@@ -186,6 +194,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
     else if (p.rowHref) router.push(p.rowHref(row));
   };
   const clickable = !!(p.onRowOpen || p.rowHref);
+  const intent = (row: T) => { if (p.rowHref) router.prefetch(p.rowHref(row)); p.onRowIntent?.(row); };
 
   function sortBy(c: Column<T>) {
     if (c.sortable === false) return;
@@ -361,6 +370,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                   <Fragment key={id}>
                     <tr data-testid={p.rowTestId ?? "dt-row"} data-row-index={i} aria-rowindex={i + 2} tabIndex={i === at ? 0 : -1} aria-current={sel || i === p.cursorIndex ? "true" : undefined} aria-selected={selCol ? picks : undefined}
                       style={virtual ? { height: rowH } : undefined}
+                      onPointerEnter={() => intent(r)} onFocus={() => intent(r)}
                       onClick={(e) => { setActive(i); if (clickable && !isInteractive(e.target)) open(r); }}
                       className={cx("outline-none focus-visible:bg-accent-soft", virtual && "[&>td]:truncate", clickable && "cursor-pointer", sel || picks ? "bg-accent-soft" : "bg-surface hover:bg-surface-sunken", i === p.cursorIndex && "ring-2 ring-inset ring-accent")}>
                       {selCol && (
@@ -414,7 +424,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
             );
             const box = "block min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-surface px-4 py-3 shadow-card text-left";
             return (
-              <li key={id} data-testid={p.rowTestId ?? "dt-card"} className="min-w-0">
+              <li key={id} data-testid={p.rowTestId ?? "dt-card"} className="min-w-0" onPointerEnter={() => intent(r)} onFocus={() => intent(r)}>
                 <div className="flex items-stretch gap-2">
                   {selCol && <input type="checkbox" aria-label={p.selectLabel ? p.selectLabel(r) : `Select ${noun.one}`} checked={live.has(id)} onChange={() => commit(toggleId(live, id))} className="mt-4 size-5 shrink-0" />}
                   {p.rowHref ? <Link href={p.rowHref(r)} className={box}>{inner}</Link>
@@ -487,7 +497,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
       {hasRows && picked.length > 0 && p.bulkBar && (
         <div role="region" aria-label="Bulk actions" data-testid="dt-bulk" className="sticky top-2 z-30 flex flex-wrap items-center gap-3 rounded-lg border border-accent bg-accent-soft p-3 shadow-card">
           <p className="text-sm font-medium text-ink"><span data-testid="dt-selected-count">{picked.length}</span> selected</p>
-          {p.bulkBar(picked, clearSel)}
+          {p.bulkBar(picked, clearSel, pickedRows)}
           <Button size="sm" variant="ghost" className="ml-auto" onClick={clearSel}>Clear selection</Button>
         </div>
       )}

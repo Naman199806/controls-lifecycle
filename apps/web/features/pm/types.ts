@@ -36,6 +36,8 @@ export interface PmTask {
   review_reason: string | null;
   reviewed_at: string | null;
   label?: string | null;
+  /** Who looks after the task (brief 261). Null: nobody named yet. Racklore's own record; the CMMS is never written. */
+  owner?: { user_id: string; name: string } | null;
   created_at: string;
 }
 

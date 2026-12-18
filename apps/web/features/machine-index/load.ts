@@ -7,7 +7,7 @@ export async function loadAllMachines(): Promise<IndexMachine[]> {
   const perPlant = await Promise.all(plants.map(async (p) => {
     const lines = await listLines(p.id);
     return Promise.all(lines.map(async (l) => (await listMachines(l.id)).map((m) => ({
-      id: m.id, name: m.name, lineId: l.id, lineName: l.name, plantName: p.name,
+      id: m.id, name: m.name, lineId: l.id, lineName: l.name, plantName: p.name, criticality: m.criticality,
     }))));
   }));
   return perPlant.flat(2);

@@ -7,6 +7,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
+import { optimistic } from "@/lib/api/optimistic";
 import { Badge, Button, Card, EmptyState, Field, Input, PageHeader, Select } from "@/components/ui/primitives";
 import { listLines, listPlants } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
@@ -43,13 +44,22 @@ function PushCard() {
   );
 }
 
-function AlertCard({ e, onChanged }: { e: AlertEvent; onChanged: () => void }) {
+function AlertCard({ e: fromServer, onChanged }: { e: AlertEvent; onChanged: () => void }) {
+  // Brief 260: "I've got it" and "Resolved" show at once; `patch` is what the person just did, dropped if the server refuses.
+  const [patch, setPatch] = useState<Partial<AlertEvent>>({});
+  const [refused, setRefused] = useState("");
+  const e: AlertEvent = { ...fromServer, ...patch };
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<unknown>(null);
   const [asking, setAsking] = useState(false);
   const [comment, setComment] = useState("");
   const [done, setDone] = useState<string | null>(null);
   const open = e.acknowledged_at == null;
+  async function mark(change: Partial<AlertEvent>, call: () => Promise<AlertEvent>) {
+    setRefused("");
+    const r = await optimistic({ apply: () => setPatch(change), rollback: () => setPatch({}), commit: call });
+    if (r.ok) onChanged(); else setRefused(r.error);
+  }
   async function run(fn: () => Promise<unknown>) {
     setBusy(true); setErr(null);
     try { await fn(); onChanged(); } catch (x) { setErr(x); } finally { setBusy(false); }
@@ -80,6 +90,7 @@ function AlertCard({ e, onChanged }: { e: AlertEvent; onChanged: () => void }) {
         </Field>
       )}
       {err != null && <ErrorNotice error={err} />}
+      {refused && <p role="alert" className="text-sm text-danger">{refused} Nothing was changed.</p>}
       <div className="flex flex-wrap gap-2">
         {e.change_request_id && open && !done && !asking && (
           <>
@@ -97,8 +108,8 @@ function AlertCard({ e, onChanged }: { e: AlertEvent; onChanged: () => void }) {
         )}
         <Link className="inline-flex min-h-10 items-center rounded-md border border-line-strong bg-surface px-3 text-sm font-medium text-ink hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-accent"
           href={safeLink(e.deep_link)}>Open</Link>
-        {open && !asking && <Button variant="primary" disabled={busy} className="min-h-10" onClick={() => run(() => ackAlert(e.id))}>I&apos;ve got it</Button>}
-        {!open && e.state !== "resolved" && !asking && <Button variant="secondary" disabled={busy} className="min-h-10" onClick={() => run(() => resolveAlert(e.id))}>Resolved</Button>}
+        {open && !asking && <Button variant="primary" disabled={busy} className="min-h-10" onClick={() => void mark({ acknowledged_at: new Date().toISOString() }, () => ackAlert(e.id))}>I&apos;ve got it</Button>}
+        {!open && e.state !== "resolved" && !asking && <Button variant="secondary" disabled={busy} className="min-h-10" onClick={() => void mark({ state: "resolved" }, () => resolveAlert(e.id))}>Resolved</Button>}
       </div>
       <p className="text-xs text-ink-faint">Rule {e.rule}. {e.source}</p>
     </Card>

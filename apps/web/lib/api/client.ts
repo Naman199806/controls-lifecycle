@@ -3,6 +3,7 @@
 import type { paths } from "./schema";
 import { markServerUp } from "./server-status";
 import { withRetry, type RetryOptions } from "./retry";
+import { takeWarm, warmKey } from "./prefetch";
 import {
   FIRST_CALL_TIMEOUT_MS, DOWN_MESSAGE, WOKE_RESEND_MESSAGE, healthProbe, isColdSignal, isFirstContact, waitForWake,
 } from "./wake";
@@ -79,6 +80,8 @@ export function createClient(opts: ClientOptions = {}) {
 
   function request<T>(method: Method, path: string, o: RequestOptions = {}): Promise<T> {
     if (method !== "get") return requestOnce<T>(method, path, o);
+    // Brief 260: a hover or focus already asked for this read: use that answer (once, while fresh).
+    if (!o.signal && !opts.fetch) { const hit = takeWarm<T>(warmKey(path, o.query)); if (hit) return hit; }
     return withRetry(() => requestOnce<T>(method, path, o), o.signal, opts.retry);
   }
 

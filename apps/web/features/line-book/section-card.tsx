@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Badge, Button, Card, Field, Input } from "@/components/ui/primitives";
+import { optimistic } from "@/lib/api/optimistic";
 import { book } from "./api";
 import { ContentEditor, ContentView, DiffTable, TextDiff } from "./content";
 import { enc, errText } from "./bits";
@@ -10,17 +11,23 @@ import { whenText } from "./logic";
 import { ProposeChange } from "./propose-change";
 import type { Diff, Section, Version } from "./types";
 
-export function SectionCard({ section, plantId, onChanged, line, machine }: { section: Section; plantId: string; onChanged: () => void; line?: string; machine?: string }) {
+export function SectionCard({ section: saved, plantId, onChanged, line, machine }: { section: Section; plantId: string; onChanged: () => void; line?: string; machine?: string }) {
+  // Brief 260: a General edit shows at once; `local` is what the person just saved, dropped when the server refuses.
+  const [local, setLocal] = useState<{ content: Section["content"]; title: string; for_version: number } | null>(null);
+  const section: Section = local && local.for_version === saved.version ? { ...saved, content: local.content, title: local.title } : saved;
   const [mode, setMode] = useState<"view" | "edit" | "propose" | "history">("view");
   const [draft, setDraft] = useState(section.content);
   const [title, setTitle] = useState(section.title);
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
 
   async function save() {
-    setError(""); setBusy(true);
-    try { await book.saveSection(section.id, { content: draft, title, base_version: section.version }); setMode("view"); onChanged(); }
-    catch (e) { setError(errText(e)); } finally { setBusy(false); }
+    setError("");
+    const r = await optimistic({
+      apply: () => { setLocal({ content: draft, title, for_version: saved.version }); setMode("view"); },
+      rollback: () => { setLocal(null); setMode("edit"); },   // back in the editor with the words still in it
+      commit: () => book.saveSection(saved.id, { content: draft, title, base_version: saved.version }),
+    });
+    if (r.ok) onChanged(); else setError(errText(r.cause));
   }
 
   return (
@@ -43,7 +50,7 @@ export function SectionCard({ section, plantId, onChanged, line, machine }: { se
             <Field label="Section title"><Input aria-label="Section title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} /></Field>
             <ContentEditor kind={section.content_kind} value={draft} onChange={setDraft} label={`Edit ${section.title}`} />
             {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-            <div className="flex gap-2"><Button type="submit" variant="primary" disabled={busy}>Save</Button><Button type="button" variant="ghost" onClick={() => { setMode("view"); setError(""); }}>Cancel</Button></div>
+            <div className="flex gap-2"><Button type="submit" variant="primary">Save</Button><Button type="button" variant="ghost" onClick={() => { setMode("view"); setError(""); }}>Cancel</Button></div>
             <p className="text-xs text-ink-muted">General sections are published as soon as you save. Every edit stays in the history with who and when, and anyone can put an older version back.</p>
           </form>
         ) : mode === "propose" ? (

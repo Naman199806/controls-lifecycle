@@ -6,17 +6,17 @@ import { useLoad } from "@/features/plants/use-load";
 import { listPlantProjects } from "@/features/projects/api";
 import { useBoard } from "@/features/projects/board-store";
 import type { BulkAction } from "../tickets/bulk";
-import { CLOSE_LABEL, STATUS_LABEL, WAIT_LABEL } from "../tickets/logic";
+import { CLOSE_LABEL, PRIORITY_LABEL, STATUS_LABEL, WAIT_LABEL } from "../tickets/logic";
 import { usePlantId } from "../tickets/pickers/data";
 import { usePeople } from "../tickets/store";
-import { CLOSE_REASONS, STATUSES, UNASSIGNED, WAIT_REASONS, type CloseReason, type TicketStatus, type WaitReason } from "../tickets/types";
+import { CLOSE_REASONS, PRIORITIES, STATUSES, UNASSIGNED, WAIT_REASONS, type CloseReason, type Priority, type TicketStatus, type WaitReason } from "../tickets/types";
 import type { Done } from "./use-bulk";
 
 export interface FocusWanted { field: "assign" | "label" | "close"; n: number }
 const FOCUS = { assign: "Assign selected to", label: "Add label to selected", close: "Close selected as" };
 const L = "mb-1 block text-xs font-medium text-ink";
 
-export function BulkBar({ count, run, onClear, focus }: { count: number; run: (a: BulkAction) => void; onClear: () => void; focus: FocusWanted | null }) {
+export function BulkBar({ count, run, onClear, focus, onEditSeveral }: { count: number; run: (a: BulkAction) => void; onClear: () => void; focus: FocusWanted | null; onEditSeveral?: () => void }) {
   const people = usePeople();
   const plantId = usePlantId();
   const projects = useLoad(async () => (plantId ? (await listPlantProjects(plantId)).items : []), [plantId]);
@@ -46,6 +46,11 @@ export function BulkBar({ count, run, onClear, focus }: { count: number; run: (a
       <label className="block"><span className={L}>Due date</span>
         <span className="flex gap-2"><Input type="date" aria-label="Due date for selected" value={due} onChange={(e) => setDue(e.target.value)} />
           <Button disabled={!due} onClick={() => { run({ action: "due", due_on: due }); setDue(""); }}>Set</Button></span></label>
+      <label className="block"><span className={L}>Priority</span>
+        <Select aria-label="Set priority of selected" value="" onChange={(e) => { const v = e.target.value as Priority | ""; if (v) run({ action: "priority", priority: v }); }}>
+          <option value="">Choose a priority…</option>
+          {PRIORITIES.map((p) => <option key={p} value={p}>{PRIORITY_LABEL[p]}</option>)}
+        </Select></label>
       <label className="block"><span className={L}>Move to project</span>
         <Select aria-label="Move selected to project" value="" onChange={(e) => {
           const p = projects.data?.find((x) => x.id === e.target.value);
@@ -77,6 +82,7 @@ export function BulkBar({ count, run, onClear, focus }: { count: number; run: (a
           <option value="">Pick one</option>
           {reasons.map((r) => <option key={r} value={r}>{CLOSE_LABEL[r]}</option>)}
         </Select></label>
+      {onEditSeveral && <Button variant="primary" onClick={onEditSeveral}>Change several things…</Button>}
       <Button variant="ghost" onClick={onClear}>Clear selection</Button>
     </div>
   );
