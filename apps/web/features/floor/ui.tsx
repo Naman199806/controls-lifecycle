@@ -11,8 +11,9 @@ import { useT } from "@/lib/i18n/use-locale";
 import { cacheAgeLabel } from "./logic";
 import type { FloorSpare } from "./types";
 import { useFloorSync } from "./use-floor-sync";
+import { StatusMark } from "./glove-ui";
 
-const BIG = "inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border-2 px-4 text-base font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
+const BIG = "inline-flex min-h-14 items-center justify-center gap-2 rounded-lg border-2 px-4 text-base font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
 const TONE = {
   primary: "border-transparent bg-accent text-accent-ink hover:bg-accent-strong hover:text-white",
   secondary: "border-ink/70 bg-surface text-ink hover:bg-surface-sunken",
@@ -48,7 +49,7 @@ export function PartBadge({ spare }: { spare: FloorSpare }) {
   return (
     <span className={cx("inline-flex items-center gap-1.5 rounded-md border-2 px-2 py-1 text-sm font-semibold tabular-nums",
       none ? "border-danger text-danger" : "border-success text-success")}>
-      {none ? t("floor.none_on_shelf") : t("floor.on_shelf", { n: spare.on_shelf })}
+      <span aria-hidden="true">{none ? "■" : "●"}</span>{none ? t("floor.none_on_shelf") : t("floor.on_shelf", { n: spare.on_shelf })}
       {where && <span className="font-normal text-ink">· {where.storeroom}{where.bin ? ` ${where.bin}` : ""}</span>}
     </span>
   );
@@ -76,10 +77,10 @@ export function SyncBar() {
   }
   return (
     <div role="status" aria-live="polite" data-testid="sync-bar"
-      className={cx("flex min-h-12 items-center justify-between gap-3 rounded-lg border-2 px-3 py-1.5 text-base font-semibold", tone)}>
-      <span>{text}{rejected ? t("floor.sync_not_accepted", { n: rejected }) : ""}</span>
+      className={cx("flex min-h-14 items-center justify-between gap-3 rounded-lg border-2 px-3 py-1.5 text-base font-semibold", tone)}>
+      <span className="flex flex-wrap items-center gap-x-3"><StatusMark status={!s.online || s.status === "offline" ? "offline" : s.pending || rejected ? "warn" : "ok"} label="" className="[&>span:last-child]:hidden" /><span>{text}{rejected ? t("floor.sync_not_accepted", { n: rejected }) : ""}</span></span>
       {s.pending > 0 && s.online && s.status !== "syncing" && (
-        <button type="button" onClick={() => void s.sync()} className="min-h-10 rounded-md border-2 border-ink/70 bg-surface px-3 text-sm">{t("floor.send_now")}</button>
+        <button type="button" onClick={() => void s.sync()} className="min-h-14 rounded-md border-2 border-ink/70 bg-surface px-3 text-sm">{t("floor.send_now")}</button>
       )}
     </div>
   );

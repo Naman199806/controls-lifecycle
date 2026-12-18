@@ -10,6 +10,7 @@ import { useState } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Button, Card, CardHeader, Field, Input, PageHeader, Select } from "@/components/ui/primitives";
 import { Loading } from "@/components/ui/states";
+import { DraftNotice, UnsavedGuard, useDraft } from "@/components/form";
 import { formatDowntime } from "@/features/work-orders/logic";
 import { AttachmentView, FilePicker, pastedFiles, toAttachment } from "./attachments";
 import { defaultOwner, KIND_LABEL, prefillFromQuery, PRIORITY_LABEL, TicketError } from "./logic";
@@ -36,7 +37,10 @@ export function NewTicketView() {
   const [files, setFiles] = useState<Attachment[]>([]);
   const [more, setMore] = useState(false);
   const [error, setError] = useState("");
+  const [titleTouched, setTitleTouched] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const [made, setMade] = useState<{ id: string; number: string } | null>(null);
+  const draft = useDraft("ticket-description", description, setDescription);
   if (!places.data && !places.error) return <Loading label="Loading machines…" />;
 
   const machineId = machine ?? prefill.machine_id ?? "";
@@ -46,6 +50,8 @@ export function NewTicketView() {
   const effectiveTitle = title ?? prefill.title;
   const effectiveKind = kind ?? prefill.kind;
   const effectivePriority = priority ?? (prefill.fault_code ? "high" : "normal");
+  const titleError = (titleTouched || submitted) && !effectiveTitle.trim() ? "Title is required." : null;
+  const dirty = (title !== null && title !== prefill.title) || description !== "" || files.length > 0 || labels !== "" || due !== "";
   const valid = effectiveTitle.trim().length > 0 && !!people.find((p) => p.id === ownerId);
   const src = prefill.source;
   const label = place && src.kind !== "manual" ? src.label.replace(/^Machine$/, place.machine) : src.label;
@@ -66,8 +72,10 @@ export function NewTicketView() {
           Made <Link className="font-medium text-accent-strong underline" href={`/tickets/${encodeURIComponent(made.id)}`}>{made.number}</Link>. Make another below.
         </p>
       )}
+      <UnsavedGuard dirty={dirty && !made} />
       <form onSubmit={async (e) => {
         e.preventDefault();
+        setSubmitted(true);
         if (!valid) return;
         try {
           const t = await create({
@@ -77,7 +85,7 @@ export function NewTicketView() {
             machine_id: machineId || null, machine_name: place?.machine ?? null, line_id: place?.line_id ?? null, line_name: place?.line ?? null,
             source: { ...src, label }, fault_code: prefill.fault_code, stop_minutes: prefill.stop_minutes, cause: prefill.cause, cause_source: prefill.cause_source,
           });
-          setError("");
+          setError(""); draft.clear();
           if (more) {
             setMade({ id: t.id, number: t.number }); setTitle(""); setDescription(""); setFiles([]); setLabels(""); setDue(""); setAssignee("");
           } else router.push(`/tickets/${encodeURIComponent(t.id)}`);
@@ -86,7 +94,11 @@ export function NewTicketView() {
         <Card>
           <CardHeader title="The problem" />
           <div className="grid gap-4 px-4 py-4 sm:grid-cols-2">
-            <div className="sm:col-span-2"><Field label="Title"><Input value={effectiveTitle} onChange={(e) => setTitle(e.target.value)} maxLength={200} required /></Field></div>
+            <div className="sm:col-span-2">
+              <Field label="Title (required)"><Input value={effectiveTitle} onChange={(e) => setTitle(e.target.value)} onBlur={() => setTitleTouched(true)} maxLength={200} required aria-invalid={titleError ? true : undefined} aria-describedby={titleError ? "ticket-title-error" : undefined} /></Field>
+              {titleError && <p id="ticket-title-error" role="alert" className="mt-1 text-xs font-medium text-danger">{titleError}</p>}
+            </div>
+            <div className="sm:col-span-2"><DraftNotice text={draft.offerText} onRestore={draft.restore} onDiscard={draft.discard} /></div>
             <div className="sm:col-span-2">
               <Field label="Description (optional)" hint="Plain text. **bold**, - lists, @Name and #1042 work here too.">
                 <textarea aria-label="Description (optional)" value={description} rows={4} maxLength={4000} onChange={(e) => setDescription(e.target.value)}

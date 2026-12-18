@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { RegisterFloorSw } from "@/features/floor/register-sw";
+import { FloorChrome } from "@/features/floor/floor-chrome";
 
 /** Floor app (brief 110): installable (manifest), works offline (service worker scoped to /floor). */
 export const metadata: Metadata = {
@@ -19,7 +20,7 @@ export default function FloorLayout({ children }: LayoutProps<"/floor">) {
   return (
     <>
       <RegisterFloorSw />
-      {children}
+      <FloorChrome>{children}</FloorChrome>
     </>
   );
 }

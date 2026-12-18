@@ -1,9 +1,10 @@
 "use client";
 /** Audit trail (brief 101): search by person, line, date and text; CSV export. Used company-wide in Settings and
  *  per line (`lineId` fixed). The trail is append-only: this screen only reads it. */
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, Button, Card, EmptyState, Field, Input, Select, Td, Th, cx } from "@/components/ui/primitives";
+import { DataTable, type Column } from "@/components/ui/data-table";
+import { Badge, Button, Card, EmptyState, Field, Input, Select, cx } from "@/components/ui/primitives";
 import { listLines, listPlants } from "@/features/plants/api";
 import { useLoad } from "@/features/plants/use-load";
 import { ListSkeleton, Notice } from "@/features/tenants/settings-ui";
@@ -68,6 +69,21 @@ export function AuditTrail({ lineId, title = "Audit trail" }: { lineId?: string;
   const [note, setNote] = useState<string | null>(null);
   const effective: AuditFilters = lineId ? { ...filters, line_id: lineId } : filters;
   const key = JSON.stringify(effective);
+  const columns = useMemo<Column<AuditEntry>[]>(() => [
+    { id: "when", header: "When", value: (e) => fmtTime(e.at), sortValue: (e) => Date.parse(e.at) || 0, phone: 2, className: "whitespace-nowrap tabular-nums text-ink-muted" },
+    { id: "who", header: "Who", value: (e) => personLabel(e.user_id, people), filter: "select", phone: 3, className: "whitespace-nowrap" },
+    { id: "what", header: "What", value: (e) => actionLabel(e), phone: 1, searchText: (e) => `${e.target_id ?? ""} ${e.request_id ?? ""}`,
+      cell: (e) => (
+        <>
+          <div className="flex flex-wrap items-center gap-2"><span className="font-medium">{actionLabel(e)}</span><SourceBadge e={e} /></div>
+          <Detail e={e} />
+          {e.target_id && <p className="max-w-[28rem] truncate font-mono text-xs text-ink-faint" title={e.target_id}>{e.target_table ? `${e.target_table.replace(/_/g, " ")} ` : ""}{e.target_id}</p>}
+        </>
+      ) },
+    ...(lineId ? [] : [{ id: "line", header: "Line", value: (e: AuditEntry) => (e.line_id ? lineNames[e.line_id] ?? "Line" : ""), filter: "select" as const, className: "whitespace-nowrap text-ink-muted" }]),
+    { id: "request", header: "Request", value: (e) => e.request_id ?? "", defaultHidden: false,
+      cell: (e) => <span className="whitespace-nowrap">{e.request_id ? <span className="font-mono text-xs text-ink-faint" title={e.request_id}>{e.request_id.slice(0, 13)}…</span> : "–"} <StatusCode code={e.status_code} /></span> },
+  ], [people, lineNames, lineId]);
   const first = useLoad(() => searchAudit(JSON.parse(key) as AuditFilters), [key]);
   const mine = extra?.key === key ? extra : null;
   const items = first.data ? [...first.data.items, ...(mine?.items ?? [])] : null;
@@ -151,44 +167,8 @@ export function AuditTrail({ lineId, title = "Audit trail" }: { lineId?: string;
             body="The trail starts recording as soon as people confirm, approve, lock out or change settings. Try a wider date range." />
         ) : items && (
           <>
-            <ul className="space-y-2 md:hidden">
-              {items.map((e) => (
-                <li key={e.id} className="rounded-lg border border-line bg-surface px-4 py-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="min-w-0 break-words font-medium text-ink">{actionLabel(e)}</p>
-                    <SourceBadge e={e} />
-                  </div>
-                  <p className="mt-1 text-xs text-ink-muted">{personLabel(e.user_id, people)} · {fmtTime(e.at)}</p>
-                  {e.line_id && !lineId && <p className="text-xs text-ink-muted">{lineNames[e.line_id] ?? "Line"}</p>}
-                  <div className="mt-1"><Detail e={e} /></div>
-                  {e.request_id && <p className="mt-1 truncate font-mono text-xs text-ink-faint">req {e.request_id} <StatusCode code={e.status_code} /></p>}
-                </li>
-              ))}
-            </ul>
-            <div className="hidden overflow-hidden rounded-lg border border-line md:block">
-              <table className="w-full border-collapse text-sm">
-                <thead><tr><Th>When</Th><Th>Who</Th><Th>What</Th>{!lineId && <Th>Line</Th>}<Th>Request</Th></tr></thead>
-                <tbody>
-                  {items.map((e) => (
-                    <tr key={e.id} className="align-top last:[&>td]:border-b-0">
-                      <Td className="whitespace-nowrap tabular-nums text-ink-muted">{fmtTime(e.at)}</Td>
-                      <Td className="whitespace-nowrap">{personLabel(e.user_id, people)}</Td>
-                      <Td>
-                        <div className="flex flex-wrap items-center gap-2"><span className="font-medium">{actionLabel(e)}</span><SourceBadge e={e} /></div>
-                        <Detail e={e} />
-                        {e.target_id && <p className="max-w-[28rem] truncate font-mono text-xs text-ink-faint" title={e.target_id}>
-                          {e.target_table ? `${e.target_table.replace(/_/g, " ")} ` : ""}{e.target_id}</p>}
-                      </Td>
-                      {!lineId && <Td className="whitespace-nowrap text-ink-muted">{e.line_id ? lineNames[e.line_id] ?? "Line" : "–"}</Td>}
-                      <Td className="whitespace-nowrap">
-                        {e.request_id ? <span className="font-mono text-xs text-ink-faint" title={e.request_id}>{e.request_id.slice(0, 13)}…</span> : "–"}
-                        {" "}<StatusCode code={e.status_code} />
-                      </Td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <DataTable<AuditEntry> tableId={lineId ? "line-audit" : "audit"} label="Audit trail" noun={{ one: "entry", many: "entries" }}
+              csvLabel="Download shown rows" columns={columns} rows={items} rowId={(e) => String(e.id)} defaultSort={{ id: "when", dir: "desc" }} />
             {cursor && <div className="mt-3 flex justify-center"><Button onClick={more} disabled={busy === "more"}>{busy === "more" ? "Loading…" : "Load more"}</Button></div>}
           </>
         )}

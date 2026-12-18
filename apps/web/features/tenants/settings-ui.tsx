@@ -3,46 +3,23 @@
  * Small building blocks for the settings and review screens that components/ui does not have yet.
  * Candidates for "Promote to components/ui" (brief 47 owns that folder).
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { Dialog as UiDialog } from "@/components/ui/dialog";
 import { Button, cx, Skeleton } from "@/components/ui/primitives";
 
-/** Modal dialog on the native <dialog>: focus trap, Escape and backdrop come from the browser. */
-export function Dialog({ open, title, description, onClose, children, footer }: {
+/** Modal dialog. Delegates to the one Base UI dialog (brief 252): one focus trap, Escape closes, focus returns to the opener. */
+export function Dialog({ open, title, description, onClose, children, footer, dirty }: {
   open: boolean; title: ReactNode; description?: ReactNode; onClose: () => void; children?: ReactNode; footer?: ReactNode;
+  /** Unsaved edits inside: closing asks first. */
+  dirty?: boolean;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const opener = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (!open) {
-      if (d.open) d.close();
-      return;
-    }
-    // Most callers unmount the dialog instead of closing it, which skips the browser's own focus
-    // return: give focus back to the opener ourselves (brief 112, focus lost after closing). The
-    // opener is taken only when the dialog really opens, so a re-run of this effect keeps it.
-    if (!d.open) {
-      opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      d.showModal();
-    }
-    return () => { if (opener.current?.isConnected) opener.current.focus(); };
-  }, [open]);
   return (
-    <dialog ref={ref} onClose={onClose} onCancel={(e) => { e.preventDefault(); onClose(); }}
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-lg border border-line bg-surface p-0 text-ink shadow-pop backdrop:bg-ink/40">
-      {open && (
-        <div className="space-y-4 px-5 py-4">
-          <div>
-            <h2 className="text-base font-semibold text-ink">{title}</h2>
-            {description && <p className="mt-1 text-sm text-ink-muted">{description}</p>}
-          </div>
-          {children}
-          {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-3">{footer}</div>}
-        </div>
-      )}
-    </dialog>
+    <UiDialog open={open} onOpenChange={(o) => { if (!o) onClose(); }} title={title} description={description} dirty={dirty}>
+      <div className="space-y-4">
+        {children}
+        {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-3">{footer}</div>}
+      </div>
+    </UiDialog>
   );
 }
 

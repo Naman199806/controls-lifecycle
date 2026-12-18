@@ -7,8 +7,16 @@ import { waitingLabel } from "./outbox";
 import { ReasonsWaitingBadge } from "../stop-reasons/stops-view";
 import { useWaitingRounds } from "../rounds/outbox";
 import { DisplayToggles, InstallBanner, NotifyMe } from "./settings-bar";
+import { ThumbDock } from "./glove-ui";
 
 const TILE = "flex min-h-[56px] items-center justify-center rounded-lg border-2 px-4 py-4 text-lg font-bold text-center focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent";
+
+/** The three floor tasks, in thumb reach at the bottom of the screen. */
+const DOCK = [
+  { id: "dock-stop", href: "/floor/stops", label: "Tag a stop", primary: true },
+  { id: "dock-round", href: "/floor/rounds", label: "Do a round" },
+  { id: "dock-changeover", href: "/floor/changeover", label: "Start a changeover" },
+];
 
 export function FloorHome({ go }: { go: (v: string) => void }) {
   const { items } = useOutbox();
@@ -21,7 +29,7 @@ export function FloorHome({ go }: { go: (v: string) => void }) {
     { v: "book", label: "Line book for this machine" },
   ];
   return (
-    <div className="space-y-4" data-testid="floor-home">
+    <div className="space-y-4 pb-28" data-testid="floor-home">
       <InstallBanner />
       {items.length > 0 && (
         <p role="status" data-testid="outbox-badge" className="rounded-lg border-2 border-accent bg-accent-soft px-3 py-2 text-base font-semibold text-ink">{waitingLabel(items.length)}</p>
@@ -39,6 +47,9 @@ export function FloorHome({ go }: { go: (v: string) => void }) {
         <Link href="/departments/continuous_improvement/work/idea" data-testid="floor-idea-tile" className={cx(TILE, "border-ink/70 bg-surface text-ink")}>I have an idea</Link>
       </div>
       <DisplayToggles />
+      <ThumbDock label="Floor tasks">
+        {DOCK.map((x) => <Link key={x.href} href={x.href} data-testid={x.id} className={cx(TILE, "floor-target px-2 text-base", x.primary ? "border-transparent bg-accent text-accent-ink" : "border-ink bg-surface text-ink")}>{x.label}</Link>)}
+      </ThumbDock>
       <div className="flex flex-wrap items-center gap-2"><NotifyMe /><Link href="/floor/labels" className="min-h-12 content-center px-2 text-sm font-semibold underline">Print labels</Link></div>
     </div>
   );

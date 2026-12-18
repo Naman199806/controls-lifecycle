@@ -6,6 +6,7 @@ import { AppShell } from "@/components/shell/app-shell";
 import { AuthProvider } from "@/lib/auth/auth-provider";
 import { TenantProvider } from "@/features/tenants/tenant-provider";
 import { TourProvider } from "@/features/tour";
+import { UndoProvider } from "@/features/undo";
 import { OfflineBar } from "@/features/offline";
 import { Suspense } from "react";
 import { PageGuard } from "@/features/access";
@@ -25,8 +26,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AuthProvider>
         <TenantProvider>
         <TourProvider>
+        <UndoProvider>
         {/* Brief 230: who may open this page. The server checks the same matrix. */}
         <AppShell><Suspense fallback={<PageSkeleton heading />}><PageGuard>{children}</PageGuard></Suspense></AppShell>
+        </UndoProvider>
         </TourProvider>
         </TenantProvider>
         </AuthProvider>

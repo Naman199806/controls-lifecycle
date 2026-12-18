@@ -13,13 +13,13 @@
     "app/add-data/table/page.tsx": {
       "arbitrary-value": 1
     },
+    "app/cad/[id]/page.tsx": {
+      "arbitrary-value": 1
+    },
     "app/cad/new/page.tsx": {
       "arbitrary-value": 1
     },
     "app/cad/page.tsx": {
-      "arbitrary-value": 1
-    },
-    "app/cad/[id]/page.tsx": {
       "arbitrary-value": 1
     },
     "app/company/page.tsx": {
@@ -35,22 +35,22 @@
     "app/floor/layout.tsx": {
       "hex-colour": 1
     },
-    "app/hmi/setup/[machineId]/page.tsx": {
-      "arbitrary-value": 1
-    },
     "app/hmi/[machineId]/page.tsx": {
       "off-scale-font": 1
     },
-    "app/incidents/new/page.tsx": {
-      "arbitrary-value": 1
-    },
-    "app/incidents/page.tsx": {
+    "app/hmi/setup/[machineId]/page.tsx": {
       "arbitrary-value": 1
     },
     "app/incidents/[id]/page.tsx": {
       "arbitrary-value": 1
     },
     "app/incidents/[id]/report/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/incidents/new/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/incidents/page.tsx": {
       "arbitrary-value": 1
     },
     "app/lines/[id]/ask/page.tsx": {
@@ -77,10 +77,10 @@
     "app/lines/[id]/pm/page.tsx": {
       "arbitrary-value": 1
     },
-    "app/lines/[id]/projects/page.tsx": {
+    "app/lines/[id]/projects/[projectId]/page.tsx": {
       "arbitrary-value": 1
     },
-    "app/lines/[id]/projects/[projectId]/page.tsx": {
+    "app/lines/[id]/projects/page.tsx": {
       "arbitrary-value": 1
     },
     "app/lines/[id]/proposals/page.tsx": {
@@ -99,10 +99,10 @@
     "app/lines/[id]/skills/page.tsx": {
       "arbitrary-value": 1
     },
-    "app/lines/[id]/sops/page.tsx": {
+    "app/lines/[id]/sops/[sopId]/page.tsx": {
       "arbitrary-value": 1
     },
-    "app/lines/[id]/sops/[sopId]/page.tsx": {
+    "app/lines/[id]/sops/page.tsx": {
       "arbitrary-value": 1
     },
     "app/lines/[id]/story/page.tsx": {
@@ -114,19 +114,16 @@
     "app/machines/[id]/page.tsx": {
       "arbitrary-value": 1
     },
-    "app/migrate/page.tsx": {
+    "app/migrate/[id]/page.tsx": {
       "arbitrary-value": 1
     },
-    "app/migrate/[id]/page.tsx": {
+    "app/migrate/page.tsx": {
       "arbitrary-value": 1
     },
     "app/onboard/page.tsx": {
       "arbitrary-value": 1
     },
     "app/plant/[id]/page.tsx": {
-      "arbitrary-value": 1
-    },
-    "app/plants/page.tsx": {
       "arbitrary-value": 1
     },
     "app/plants/[id]/overview/page.tsx": {
@@ -141,16 +138,25 @@
     "app/plants/[id]/sharing/page.tsx": {
       "arbitrary-value": 1
     },
-    "app/reports/page.tsx": {
+    "app/plants/page.tsx": {
       "arbitrary-value": 1
     },
     "app/reports/[scope]/[id]/page.tsx": {
       "arbitrary-value": 1
     },
+    "app/reports/page.tsx": {
+      "arbitrary-value": 1
+    },
     "app/review/page.tsx": {
       "arbitrary-value": 1
     },
+    "app/screen/layout.tsx": {
+      "hex-colour": 1
+    },
     "app/settings/layout.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/sourcing/[id]/page.tsx": {
       "arbitrary-value": 1
     },
     "app/sourcing/new/page.tsx": {
@@ -162,17 +168,33 @@
     "app/sourcing/suppliers/page.tsx": {
       "arbitrary-value": 1
     },
-    "app/sourcing/[id]/page.tsx": {
-      "arbitrary-value": 1
-    },
     "app/work-orders/devices/[id]/page.tsx": {
       "arbitrary-value": 1
     },
-    "components/metric/metric-card.tsx": {
+    "components/charts/bars.tsx": {
+      "off-scale-font": 4
+    },
+    "components/charts/heat-strip.tsx": {
+      "off-scale-font": 2,
+      "arbitrary-value": 1
+    },
+    "components/charts/line-trend.tsx": {
       "off-scale-font": 1
     },
-    "components/metric/metric-trend.tsx": {
+    "components/charts/sparkline.tsx": {
       "arbitrary-value": 1
+    },
+    "components/charts/stacked.tsx": {
+      "off-scale-font": 2
+    },
+    "components/charts/timeline.tsx": {
+      "off-scale-font": 2
+    },
+    "components/form/field.tsx": {
+      "uppercase-tracked": 1
+    },
+    "components/metric/metric-card.tsx": {
+      "off-scale-font": 1
     },
     "components/shell/app-shell.tsx": {
       "arbitrary-value": 3
@@ -193,7 +215,7 @@
       "arbitrary-value": 2
     },
     "components/ui/data-table/data-table.tsx": {
-      "arbitrary-value": 2
+      "arbitrary-value": 5
     },
     "components/ui/dialog.tsx": {
       "arbitrary-value": 4
@@ -217,7 +239,7 @@
       "arbitrary-value": 1
     },
     "features/alerts/alerts-view.tsx": {
-      "arbitrary-value": 2
+      "arbitrary-value": 3
     },
     "features/assets/import-view.tsx": {
       "arbitrary-value": 2
@@ -236,9 +258,6 @@
     },
     "features/compliance/line-shell.tsx": {
       "arbitrary-value": 1
-    },
-    "features/contribution/charts.tsx": {
-      "off-scale-font": 3
     },
     "features/contribution/one-pager-view.tsx": {
       "arbitrary-value": 2
@@ -267,11 +286,11 @@
     "features/fault-trace/rung-view.tsx": {
       "arbitrary-value": 1
     },
-    "features/floor/display-provider.tsx": {
-      "hex-colour": 5
-    },
     "features/floor/floor-home.tsx": {
       "arbitrary-value": 1
+    },
+    "features/floor/glove-ui.tsx": {
+      "arbitrary-value": 3
     },
     "features/focus/focus-home.tsx": {
       "off-scale-font": 1,
@@ -371,6 +390,10 @@
     "features/line-members/members-page.tsx": {
       "arbitrary-value": 1
     },
+    "features/line-screen/screen.tsx": {
+      "hex-colour": 1,
+      "off-scale-font": 14
+    },
     "features/line-setup/line-map-card.tsx": {
       "arbitrary-value": 1
     },
@@ -394,6 +417,9 @@
     },
     "features/machine-index/machine-index.tsx": {
       "arbitrary-value": 1
+    },
+    "features/machines/downtime-view.tsx": {
+      "arbitrary-value": 2
     },
     "features/machines/history-view.tsx": {
       "arbitrary-value": 1
@@ -466,7 +492,7 @@
       "off-scale-font": 4
     },
     "features/org/panels.tsx": {
-      "arbitrary-value": 2
+      "arbitrary-value": 1
     },
     "features/org/position-dialog.tsx": {
       "arbitrary-value": 1
@@ -561,16 +587,19 @@
     "features/teams/board-view.tsx": {
       "arbitrary-value": 2
     },
-    "features/tenants/settings-ui.tsx": {
+    "features/tickets/attachments.tsx": {
       "arbitrary-value": 1
     },
-    "features/tickets/attachments.tsx": {
+    "features/tickets/tickets-view.tsx": {
       "arbitrary-value": 1
     },
     "features/tour/tour-provider.tsx": {
       "arbitrary-value": 5
     },
     "features/troubleshoot/troubleshoot-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/undo/undo-provider.tsx": {
       "arbitrary-value": 1
     },
     "features/use-cases/use-cases-view.tsx": {

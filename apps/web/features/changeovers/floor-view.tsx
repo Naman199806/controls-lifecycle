@@ -13,6 +13,7 @@ import { BigButton, BigLink } from "../floor/ui";
 import { changeovers, isSampleMode } from "./api";
 import { applyOps, mins, pairLabel, tickedMinutes, type Queued } from "./logic";
 import { discardOp, queueOp, useChangeoverOutbox } from "./outbox";
+import { HoldButton } from "../floor/glove-ui";
 import type { Floor, Run } from "./types";
 
 const uuid = () => crypto.randomUUID();
@@ -109,7 +110,7 @@ function LineFloor({ lineId }: { lineId: string }) {
       </p>
       {bad.map((x) => (
         <div key={x.client_id} role="alert" className="rounded-lg border-2 border-danger px-3 py-2 text-base">
-          Not saved: {x.error} <button type="button" className="min-h-12 px-2 underline" onClick={() => discardOp(x.client_id)}>Discard</button>
+          Not saved: {x.error} <HoldButton data-testid="discard-hold" onConfirm={() => discardOp(x.client_id)}>Discard</HoldButton>
         </div>
       ))}
       {runs.map((r) => <Running key={r.run_id} run={r} add={add} />)}

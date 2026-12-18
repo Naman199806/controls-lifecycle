@@ -5,20 +5,20 @@ import { definitionOf } from "../metric-source/definitions";
 /** Each role: the CSS variable the browser paints with, and its hex (used only by the colour-blind check and
  *  by tests that compare it with globals.css). */
 export const TOKEN = {
-  info: { css: "var(--color-info)", hex: "#2f6fd0", token: "--color-info" },
+  info: { css: "var(--color-info)", hex: "#2559ad", token: "--color-info" },
   accent: { css: "var(--color-accent)", hex: "#e8890c", token: "--color-accent" },
   ink: { css: "var(--color-ink)", hex: "#121820", token: "--color-ink" },
   slate: { css: "var(--color-ink-muted)", hex: "#556171", token: "--color-ink-muted" },
-  faint: { css: "var(--color-ink-faint)", hex: "#8792a1", token: "--color-ink-faint" },
-  warn: { css: "var(--color-danger)", hex: "#c2342b", token: "--color-danger" },
-  good: { css: "var(--color-success)", hex: "#1f8a4c", token: "--color-success" },
+  faint: { css: "var(--color-ink-faint)", hex: "#5f6b7a", token: "--color-ink-faint" },
+  warn: { css: "var(--color-danger)", hex: "#a82a22", token: "--color-danger" },
+  good: { css: "var(--color-success)", hex: "#17703c", token: "--color-success" },
   grid: { css: "var(--color-line)", hex: "#dde1e7", token: "--color-line" },
   surface: { css: "var(--color-surface)", hex: "#ffffff", token: "--color-surface" },
 } as const;
 
-/** At most five series colours, in the order they are handed out. The warning colour is never one of them:
+/** At most four series colours (faint left the set when 248 darkened it to near slate), in the order they are handed out. The warning colour is never one of them:
  *  red is only ever "worse". Chosen so every pair stays apart under protan, deutan and tritan vision. */
-export const SERIES_ROLES = ["info", "accent", "ink", "slate", "faint"] as const;
+export const SERIES_ROLES = ["info", "accent", "ink", "slate"] as const;
 export const MAX_SERIES = SERIES_ROLES.length;
 export const SERIES_COLORS: string[] = SERIES_ROLES.map((r) => TOKEN[r].css);
 export const SERIES_HEX: string[] = SERIES_ROLES.map((r) => TOKEN[r].hex);
