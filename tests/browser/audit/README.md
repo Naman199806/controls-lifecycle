@@ -37,3 +37,11 @@ cd tests/browser && LIVE_API=1 LIVE_API_URL=http://localhost:8077 npx playwright
 On pgserver (no Supabase grants) the seed's placeholder `auth.users` insert needs
 `grant select, insert on auth.users to public` on that throwaway database first.
 Results of the December 2026 run: `docs/qa/bug-bash-2026-12.md`.
+
+## Clean console (brief 265)
+
+`specs/clean-console.spec.ts` visits every route in the access matrix as each of the 8 departments at 390 and 1440 px
+and fails on any console error or warning, page error, failed request, 4xx/5xx other than 403/404, and React
+hydration/key warnings. Third-party noise goes in `audit/console-allowlist.txt` (`regex | reason`, reason required).
+React warnings only exist in dev builds, so also run it against `next dev` (mock env) now and then:
+`MOCK_PORT=<dev port> ERROR_PORT=<dev port> npx playwright test specs/clean-console.spec.ts --project=mock`.
