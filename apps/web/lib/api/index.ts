@@ -1,4 +1,4 @@
-export { api, createClient, ApiError, setAccessTokenProvider, setActiveTenantId, getActiveTenantId } from "./client";
+export { api, createClient, ApiError, setAccessTokenProvider, setSessionExpiredHandler, setActiveTenantId, getActiveTenantId } from "./client";
 export type { ClientOptions, RequestOptions, paths } from "./client";
 export * from "./services";
 export { JobInterruptedError, isJobInterrupted, INTERRUPTED_CODE } from "./jobs";

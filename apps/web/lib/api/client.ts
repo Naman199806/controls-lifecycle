@@ -56,6 +56,12 @@ export function setAccessTokenProvider(fn: (() => Promise<string | null>) | unde
   defaultTokenProvider = fn;
 }
 
+let sessionExpiredHandler: (() => void) | undefined;
+/** Registered by the auth provider: called once when the API says the session is over (401). */
+export function setSessionExpiredHandler(fn: (() => void) | undefined) {
+  sessionExpiredHandler = fn;
+}
+
 export interface RequestOptions {
   query?: Record<string, string | number | boolean | undefined>;
   body?: unknown;
@@ -155,6 +161,10 @@ export function createClient(opts: ClientOptions = {}) {
     const rid = res.headers.get("X-Request-ID") ?? requestId;
     // Any HTTP answer from our API (not the host's proxy) means the server is awake.
     if (res.status !== 502 && res.status !== 503 && res.status !== 504) markServerUp();
+    if (res.status === 401 && sessionExpiredHandler) {
+      sessionExpiredHandler();
+      throw new ApiError("SESSION_EXPIRED", "Your session ended. Sign in again to carry on.", 401, rid);
+    }
     if (!res.ok) {
       let code = `HTTP_${res.status}`;
       let message = `Request failed (${res.status})`;
