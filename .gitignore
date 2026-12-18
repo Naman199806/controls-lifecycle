@@ -19,3 +19,7 @@ rehearsal-report.md
 
 .public-data/
 tests/browser/access-report/
+
+# coverage output
+.coverage
+.cov-*

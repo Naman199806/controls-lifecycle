@@ -434,6 +434,7 @@ def start_launch(body: OnboardingLaunchIn, principal=WRITE) -> PersonOnboardingO
         plant = _my_plant(org, u, {}, s)
         if plant is None:
             raise HTTPException(409, "Add a plant first.")
+        ob.sign_in(s)         # before the work is made: step 3 counts records made since sign-in
         if one_or_none(s, "select 1 as x from department_work where tenant_id = :t and plant_id = :p and kind_key = "
                           "'gate_review' and details ->> 'launch' = :l limit 1", t=s.tenant_id, p=plant,
                        l=body.product.strip()) is None:
@@ -447,7 +448,6 @@ def start_launch(body: OnboardingLaunchIn, principal=WRITE) -> PersonOnboardingO
             for element in elements[:ob.MAX_ITEMS]:
                 department_work.create(s, UUID(plant), "ppap_item", {
                     "element": f"{element} ({product})", "due_on": due, "status": "not_started"}, by)
-        ob.sign_in(s)
         ob.refresh_step3(s, u, "npi")
         return _overview(s, org, principal)
 

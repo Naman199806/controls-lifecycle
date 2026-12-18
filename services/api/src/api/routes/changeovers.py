@@ -403,8 +403,8 @@ def link_project(line_id: UUID, body: ChangeoverProjectLink, principal=WRITE) ->
 
 @router.post("/changeovers/sync", response_model=ChangeoverSyncOut)
 def sync(body: ChangeoverSyncIn, principal=WRITE) -> ChangeoverSyncOut:
-    import store
     from store import changeovers as db
+    from store.errors import StoreError, StoreInvalidInput
 
     _need(principal, "plant:write")
     user, latest = _user(principal), _now() + timedelta(minutes=5)
@@ -414,20 +414,20 @@ def sync(body: ChangeoverSyncIn, principal=WRITE) -> ChangeoverSyncOut:
             status, message = "saved", None
             try:
                 if i.at.tzinfo is None or i.at > latest:
-                    raise store.StoreInvalidInput("That time is in the future or has no time zone.")
+                    raise StoreInvalidInput("That time is in the future or has no time zone.")
                 if i.op == "start":
                     if not db.start_run(s, i.line_id, user, i.run_id, from_product=i.from_product.strip(),
                                         to_product=i.to_product.strip(), started_at=i.at):
                         status = "duplicate"
                 elif i.op in ("step", "undo"):
                     if not i.step_id:
-                        raise store.StoreInvalidInput("A step tick needs a step.")
+                        raise StoreInvalidInput("A step tick needs a step.")
                     if not db.add_tap(s, i.run_id, user, client_id=i.client_id, step_id=i.step_id, at=i.at, undo=i.op == "undo"):
                         status = "duplicate"
                 else:
                     db.update_run(s, i.run_id, {"finished_at": i.at} if i.op == "finish" else
                                   {"crew": i.crew, "notes": i.notes, "planned_minutes": i.planned_minutes})
-            except store.StoreError as e:
+            except StoreError as e:
                 status, message = "rejected", e.message
             out.append(ChangeoverOpResult(client_id=i.client_id, status=status, message=message))
     return ChangeoverSyncOut(results=out)
