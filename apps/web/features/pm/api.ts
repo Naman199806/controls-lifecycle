@@ -4,6 +4,7 @@
  *  Offline (no API configured) they serve the generated demo line (./demo-data), keep decisions in memory for the
  *  session, and refuse what needs the rules (analysis, PFMEA scoring) or a file (exports). */
 import { api, API_CONFIGURED, createClient } from "@/lib/api";
+import { mockPause } from "@/lib/api/mock-latency";
 import { DEMO_PFMEA, DEMO_PM_OVERVIEW, DEMO_PM_RECOMMENDATIONS, DEMO_PM_TASKS } from "./demo-data";
 import type {
   AnalyseResult, LinePm, ManualSuggestResult, PfmeaItem, PfmeaPage, PfmeaRow, PmRecommendation, PmTask,
@@ -45,7 +46,7 @@ export async function analyseLine(lineId: string, windowDays: number): Promise<A
 
 export async function decide(id: string, accept: boolean, reason?: string): Promise<PmRecommendation> {
   if (!API_CONFIGURED) {
-    await pause(150);
+    await mockPause("pm.decide");
     const cur = demoRecs().find((r) => r.id === id);
     if (!cur) throw new Error("Recommendation not found");
     const next: PmRecommendation = { ...cur, status: accept ? "accepted" : "rejected", decision_reason: reason ?? null,
@@ -64,7 +65,7 @@ export async function listTasks(lineId: string): Promise<PmTask[]> {
 
 export async function reviewTask(id: string, accept: boolean, reason?: string): Promise<PmTask> {
   if (!API_CONFIGURED) {
-    await pause(150);
+    await mockPause("pm.review");
     const cur = demoTasks().find((t) => t.id === id);
     if (!cur) throw new Error("Task not found");
     const next: PmTask = { ...cur, status: accept ? "active" : "rejected", review_reason: reason ?? null, label: null,

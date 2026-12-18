@@ -10,6 +10,7 @@
  */
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { api, ApiError, API_CONFIGURED } from "@/lib/api";
+import { changeLog } from "@/lib/api/optimistic";
 import { moveItem as moveItemIn, statusLabel } from "./board-logic";
 import type { BoardConfig, Health, Item, Layout, StatusPost, View, ViewConfig } from "./board-types";
 import { boardFromApi, emptyServerBoard, itemBody, itemPatchBody, type ApiBoard, type StoredBoard } from "./board-map";
@@ -31,9 +32,16 @@ const message = (e: unknown) => (e instanceof ApiError ? e.message : e instanceo
 const idMap = new Map<string, string>();
 const real = (id: string | null | undefined): string | null => (id ? idMap.get(id) ?? id : null);
 const queues = new Map<string, Promise<unknown>>();
+/** The newest move per project, so a refused older move does not undo a newer one (brief 260). */
+const moves = changeLog();
 /** One project's changes go to the server one after another. */
-function enqueue(projectId: string, fn: () => Promise<void>) {
-  const next = (queues.get(projectId) ?? Promise.resolve()).then(fn).catch(async (e) => { set({ error: message(e) }); await loadBoard(projectId); });
+function enqueue(projectId: string, fn: () => Promise<void>, undo?: () => string) {
+  const next = (queues.get(projectId) ?? Promise.resolve()).then(fn).catch(async (e) => {
+    // Brief 260: put the card back where it was at once (when nothing newer touched the board), say why, then reload.
+    const back = undo?.();
+    set({ error: back ? `${message(e)} ${back}` : message(e) });
+    await loadBoard(projectId);
+  });
   queues.set(projectId, next);
 }
 
@@ -113,8 +121,15 @@ export function useServerBoard(projectId: string, title: string, blank: BoardCon
       });
     },
     move: (id, status, beforeId = null) => {
+      const was = state.boards[projectId]?.items;
+      const mine = moves.begin(projectId);
       m((b) => ({ ...b, items: moveItemIn(b.items, id, status, beforeId) }));
-      enqueue(projectId, async () => { const rid = real(id); if (rid) await post(`/project-items/${enc(rid)}/move`, { status, before_id: real(beforeId) }); });
+      enqueue(projectId, async () => { const rid = real(id); if (rid) await post(`/project-items/${enc(rid)}/move`, { status, before_id: real(beforeId) }); moves.done(mine); }, () => {
+        if (!was || !moves.isLatest(mine)) return "";
+        moves.done(mine);
+        change(projectId, (b) => ({ ...b, items: was }), blank, title);
+        return "The card is back where it was.";
+      });
     },
     remove: (id) => {
       m((b) => ({ ...b, items: b.items.filter((i) => i.id !== id) }));
@@ -154,7 +169,7 @@ export function useServerBoard(projectId: string, title: string, blank: BoardCon
       m((b) => ({ ...b, posts: [p, ...b.posts] }));
       enqueue(projectId, async () => { await post(`/projects/${enc(projectId)}/status-posts`, { health, note: p.note, author_name: by || "Unknown" }); await loadBoard(projectId); });
     },
-  }), [data, s.error, m, projectId, swap, post]);
+  }), [data, s.error, m, projectId, swap, post, blank, title]);
 }
 
 /** Boards of the projects on screen (the list shows progress and risk for each). */

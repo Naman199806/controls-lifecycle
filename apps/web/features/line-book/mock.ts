@@ -5,6 +5,7 @@
  * returning the same shapes as the API. Teams and who is on them come from brief 200's config. Nothing here is customer data and
  * nothing is written to a PLC, MES or CMMS: an approved setpoint is a record and an instruction to people.
  */
+import { mockPause } from "@/lib/api/mock-latency";
 import { loadRoutingConfig } from "@/features/teams/config-store";
 import { BOSS, ME, PEOPLE } from "@/features/tickets/seed";
 import { getLine, getMachine, getPlant, listLines, listMachines } from "@/features/plants/api";
@@ -396,7 +397,7 @@ export const mockBook = {
     });
   },
   async saveSection(id: string, body: { content: Content; title?: string | null; base_version?: number | null; summary?: string }): Promise<Section> {
-    await pause();
+    await mockPause("book.save", 80);
     return tx(async (db) => {
       const s = sectionOr404(db, id); const r = rules(db)[s.type];
       if (r.controlled) throw new BookError("BOOK_SECTION_CONTROLLED", `${r.label} is a Controlled section: propose a change and the teams that own it approve it.`);

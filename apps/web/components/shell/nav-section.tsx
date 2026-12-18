@@ -10,6 +10,7 @@
  * Brief 231: five sections (Me, My area, Work, Know, Setup), open unless the person shut them.
  */
 import Link from "next/link";
+import { useIntent } from "@/lib/api/warm";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { cx } from "@/components/ui/primitives";
 import { badgeText } from "@/features/alerts/logic";
@@ -68,9 +69,10 @@ export function NavLink({ item, activeKey, badges, lineId, onNavigate, collapsed
   const active = navKey(item) === activeKey;
   const locked = !!(item as { locked?: boolean }).locked;
   const badge = itemBadge(item, badges);
+  const intent = useIntent();   // brief 260: hover or focus loads the page before the click
   return (
     <li>
-      <Link href={moduleHref(item, lineId, me)} onClick={onNavigate} aria-current={active ? "page" : undefined}
+      <Link href={moduleHref(item, lineId, me)} onClick={onNavigate} {...intent(moduleHref(item, lineId, me))} aria-current={active ? "page" : undefined}
         title={collapsed ? item.label : undefined}
         className={cx(
           "relative flex h-10 items-center gap-3 rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:h-9",

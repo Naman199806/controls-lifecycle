@@ -4,21 +4,17 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
+import { optimistic } from "@/lib/api/optimistic";
 import { Badge, Button, Card, CardHeader, EmptyState, Input, Table, Td, Th } from "@/components/ui/primitives";
 import { importTasksCsv, reviewTask, tasksFromCmms } from "./api";
 import { KIND_LABEL, SOURCE_LABEL, interval, tasksByStatus } from "./logic";
 import type { PmTask } from "./types";
 
-function Suggestion({ t, onChange }: { t: PmTask; onChange: (t: PmTask) => void }) {
+function Suggestion({ t, failure, onReview }: { t: PmTask; failure?: string; onReview: (t: PmTask, accept: boolean, reason?: string) => void }) {
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-  const run = async (accept: boolean) => {
-    setBusy(true); setError(null);
-    try { onChange(await reviewTask(t.id, accept, accept ? undefined : reason.trim())); }
-    catch (e) { setError(e); } finally { setBusy(false); }
-  };
+  // The task leaves the queue at once; a refusal brings it back here with `failure` beside the buttons (brief 260).
+  const run = (accept: boolean) => onReview(t, accept, accept ? undefined : reason.trim());
   const c = t.citation;
   return (
     <li className="rounded-lg border border-line bg-surface px-4 py-3">
@@ -41,20 +37,20 @@ function Suggestion({ t, onChange }: { t: PmTask; onChange: (t: PmTask) => void 
       <div className="mt-3 flex flex-wrap items-end gap-2">
         {!rejecting ? (
           <>
-            <Button size="sm" variant="primary" disabled={busy} onClick={() => run(true)}>Accept task</Button>
-            <Button size="sm" disabled={busy} onClick={() => setRejecting(true)}>Reject</Button>
+            <Button size="sm" variant="primary" onClick={() => run(true)}>Accept task</Button>
+            <Button size="sm" onClick={() => setRejecting(true)}>Reject</Button>
           </>
         ) : (
           <>
             <label className="sr-only" htmlFor={`rej-${t.id}`}>Why reject</label>
             <Input id={`rej-${t.id}`} className="h-10 min-w-0 flex-1 md:h-9" placeholder="Why reject (required)"
               value={reason} onChange={(e) => setReason(e.target.value)} maxLength={1000} />
-            <Button size="sm" variant="danger" disabled={busy || !reason.trim()} onClick={() => run(false)}>Reject</Button>
+            <Button size="sm" variant="danger" disabled={!reason.trim()} onClick={() => run(false)}>Reject</Button>
             <Button size="sm" variant="ghost" onClick={() => setRejecting(false)}>Cancel</Button>
           </>
         )}
       </div>
-      {error != null && <ErrorNotice className="mt-2" error={error} />}
+      {failure && <p role="alert" className="mt-2 text-sm text-danger">{failure} The task is back in the queue.</p>}
     </li>
   );
 }
@@ -101,6 +97,18 @@ export function TasksPanel({ lineId, tasks, onChange, onImported }: {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const [failed, setFailed] = useState<Record<string, string>>({});
+  /** Accept or reject shows at once; a refusal puts the task back in the queue with the reason. */
+  const review = async (t: PmTask, accept: boolean, reason?: string) => {
+    setFailed((f) => Object.fromEntries(Object.entries(f).filter(([id]) => id !== t.id)));
+    const r = await optimistic({
+      apply: () => onChange({ ...t, status: accept ? "active" : "rejected", review_reason: reason ?? null, label: null, reviewed_at: new Date().toISOString() }),
+      rollback: () => onChange(t),
+      commit: () => reviewTask(t.id, accept, reason),
+      reconcile: onChange,
+    });
+    if (!r.ok) setFailed((f) => ({ ...f, [t.id]: r.error }));
+  };
   const run = async (fn: () => Promise<{ created: number; updated: number; rejected: { row: number; reason: string }[] }>) => {
     setBusy(true); setError(null); setMsg(null);
     try {
@@ -115,7 +123,7 @@ export function TasksPanel({ lineId, tasks, onChange, onImported }: {
         <Card>
           <CardHeader title={`Review queue · ${g.suggested.length}`}
             subtitle="Read from OEM manuals by AI. Check the quoted line, then accept or reject each task." />
-          <ul className="space-y-3 px-4 py-3">{g.suggested.map((t) => <Suggestion key={t.id} t={t} onChange={onChange} />)}</ul>
+          <ul className="space-y-3 px-4 py-3">{g.suggested.map((t) => <Suggestion key={t.id} t={t} failure={failed[t.id]} onReview={review} />)}</ul>
         </Card>
       )}
       <Card>

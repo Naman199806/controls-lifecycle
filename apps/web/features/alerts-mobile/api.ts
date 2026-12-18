@@ -1,6 +1,7 @@
 /** Line owner on the phone (brief 129) services. Read-only toward plant systems: alerts read facts, approvals go through
  *  the Line Hub review endpoint. Offline (no API configured) they run on the in-memory mock in ./mock. */
 import { api, API_CONFIGURED } from "@/lib/api";
+import { mockPause } from "@/lib/api/mock-latency";
 import { review } from "@/features/line-hub/api";
 import * as M from "./mock";
 import type { AlertEvent, AlertPage, AlertRuleBody, AlertRules, ReviewDecision } from "./types";
@@ -18,12 +19,12 @@ export async function listAlerts(openOnly = false): Promise<AlertPage> {
 }
 
 export async function ackAlert(id: string): Promise<AlertEvent> {
-  if (!API_CONFIGURED) { await pause(); return M.mockAck(id); }
+  if (!API_CONFIGURED) { await mockPause("alert.ack"); return M.mockAck(id); }
   return api.post<AlertEvent>(`/me/alerts/${enc(id)}/ack`);
 }
 
 export async function resolveAlert(id: string): Promise<AlertEvent> {
-  if (!API_CONFIGURED) { await pause(); return M.mockResolve(id); }
+  if (!API_CONFIGURED) { await mockPause("alert.resolve"); return M.mockResolve(id); }
   return api.post<AlertEvent>(`/me/alerts/${enc(id)}/resolve`);
 }
 

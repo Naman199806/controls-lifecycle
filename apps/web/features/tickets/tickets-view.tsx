@@ -28,6 +28,7 @@ import {
   activeFilterCount, ageText, facetCounts, isClosed, isOverdue, KIND_LABEL, matches, overdueCount, PRIORITY_LABEL,
   sortTickets, STATUS_LABEL, tabCounts, ticketsToCsv, type Dim,
 } from "./logic";
+import { warmGet } from "@/lib/api/warm";
 import { SERVER_MODE } from "./server-store";
 import { useFilters, useNotices, useNowMs, usePeople, usePlaces, useSort, useTickets, useToday, useViewer } from "./store";
 import {
@@ -324,7 +325,7 @@ function TicketList({ tickets, today, selected, onToggle, onAll, columns, extras
   const sel = useMemo(() => ({ ids: selected, onChange: (next: Set<string>) => { if (next.size === 0 || next.size === ids.size) onAll(next.size > 0); else for (const id of ids) if (next.has(id) !== selected.has(id)) onToggle(id); } }), [selected, ids, onAll, onToggle]);
   return (
     <DataTable<Ticket> tableId="tickets" label="Tickets" noun={{ one: "ticket", many: "tickets" }} chrome="table" columns={cols} rows={tickets} rowId={(t) => t.id}
-      rowHref={(t) => `/tickets/${encodeURIComponent(t.id)}`} rowTestId="ticket-row" selectable selection={sel} cursorIndex={cursor} externalKeys
+      rowHref={(t) => `/tickets/${encodeURIComponent(t.id)}`} onRowIntent={(t) => warmGet(`/tickets/${encodeURIComponent(t.id)}`)} rowTestId="ticket-row" selectable selection={sel} cursorIndex={cursor} externalKeys
       selectLabel={(t) => `Select ${t.number}`} selectAllLabel="Select all shown" maxHeightClass="max-h-[75vh]" />
   );
 }
