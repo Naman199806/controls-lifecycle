@@ -125,6 +125,11 @@ export async function createMachine(lineId: string, body: MachineIn): Promise<Ma
   return api.post<Machine>(`/lines/${enc(lineId)}/machines`, { body });
 }
 
+/** Offline demo only (brief 261): set criticality on sample machines. Signed in, the bulk route does this on the server. */
+export async function demoSetCriticality(ids: string[], value: number | null): Promise<void> {
+  withDb((db) => mockOps.setCriticality(db, ids, value));
+}
+
 export async function listMachineDevices(machineId: string): Promise<StoredDevice[]> {
   if (!API_CONFIGURED) return withDb((db) => [...mockOps.listDevices(db, machineId)]);
   return all<StoredDevice>(`/machines/${enc(machineId)}/devices`);

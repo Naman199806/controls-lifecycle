@@ -20,6 +20,8 @@ import {
   applyView, COLUMNS, keyAction, linkedPlace, matchesPreset, moveCursor, NO_PRESET, presetActive, sameView, SLA_LABEL, slaState,
   starterViews, type Column, type ViewConfig,
 } from "@/features/ticket-views/logic";
+import { BulkEditDialog, type EditTarget } from "@/features/bulk/edit-dialog";
+import { buildTicketTarget } from "@/features/bulk/ticket-target";
 import { useBulk } from "@/features/ticket-views/use-bulk";
 import { useCurrentView, useListExtras, useTicketViews } from "@/features/ticket-views/use-views";
 import { ViewsBar } from "@/features/ticket-views/views-bar";
@@ -68,6 +70,9 @@ export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: 
   const access = useAccessView();
   const extras = useListExtras(tickets);
   const bulk = useBulk(tickets, act);
+  const [editTarget, setEditTarget] = useState<EditTarget | null>(null);
+  const latest = useRef(tickets);
+  useEffect(() => { latest.current = tickets; }, [tickets]);
   const [cursor, setCursor] = useState(-1);
   const [focus, setFocus] = useState<FocusWanted | null>(null);
   const { notices, unread, markRead } = useNotices();
@@ -257,8 +262,9 @@ export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: 
         ))}
       </div>
 
-      {picked.length > 0 && <BulkBar count={picked.length} focus={focus} run={(x) => void bulk.run(x, picked)} onClear={() => { setSelected(new Set()); setFocus(null); }} />}
+      {picked.length > 0 && <BulkBar count={picked.length} focus={focus} run={(x) => void bulk.run(x, picked)} onEditSeveral={() => setEditTarget(buildTicketTarget({ tickets, ids: picked, people, act, current: () => latest.current }))} onClear={() => { setSelected(new Set()); setFocus(null); }} />}
       {bulk.done && <UndoBar done={bulk.done} undo={() => void bulk.undo()} clear={bulk.clear} setDone={bulk.setDone} />}
+      {editTarget && <BulkEditDialog open onOpenChange={(o) => { if (!o) setEditTarget(null); }} target={editTarget} onDone={() => setSelected(new Set())} />}
       {error && (
         <div role="alert" className="flex flex-wrap items-center gap-2 rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-ink">
           <span>{error}</span><Button size="sm" onClick={() => window.location.reload()}>Try again</Button>

@@ -7,6 +7,7 @@ import {
   Badge, Button, ButtonLink, Card, CardHeader, EmptyState, Field, PageHeader, Select, Skeleton, Stat,
   StatusPill, cx,
 } from "@/components/ui/primitives";
+import { PasteButton } from "@/features/bulk/bulk-bars";
 import { useLoad } from "@/features/plants/use-load";
 import { availability } from "@/features/parts/api";
 import { catalogKey } from "@/features/parts/logic";
@@ -102,6 +103,7 @@ export function SparesView({ mock, plant: plantParam }: { mock?: string | null; 
         title="Spares to buy"
         description="Which spares to buy first for a plant, how many, and why. Targets come from how many are installed, machine criticality, lifecycle status and failure history; only exact catalog number and series matches count as on the shelf."
         actions={<>
+          {plantId && <PasteButton target="spares" scopeId={plantId} onDone={() => recs.reload()} label="Paste stock from Excel" />}
           <div className="w-full sm:w-64">
             <label htmlFor="spares-plant" className="sr-only">Plant</label>
             <Select id="spares-plant" value={plantId ?? ""} disabled={!plants.data}

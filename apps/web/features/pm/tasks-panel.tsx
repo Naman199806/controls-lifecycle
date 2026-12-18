@@ -2,10 +2,15 @@
 /** PM tasks of the line: the review queue (AI suggestions read from manuals, each citing its page and quote),
  *  then the active tasks. Tasks come from the CMMS sync, a CSV, a manual or a person; nothing is written back. */
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { DataTable, type Column } from "@/components/ui/data-table";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { optimistic } from "@/lib/api/optimistic";
-import { Badge, Button, Card, CardHeader, EmptyState, Input, Table, Td, Th } from "@/components/ui/primitives";
+import { Badge, Button, Card, CardHeader, EmptyState, Input } from "@/components/ui/primitives";
+import { PasteButton, PmBulkBar } from "@/features/bulk/bulk-bars";
+import { CopyLineDialog } from "@/features/bulk/copy-line";
+import { listMachines } from "@/features/plants/api";
+import { useLoad } from "@/features/plants/use-load";
 import { importTasksCsv, reviewTask, tasksFromCmms } from "./api";
 import { KIND_LABEL, SOURCE_LABEL, interval, tasksByStatus } from "./logic";
 import type { PmTask } from "./types";
@@ -55,37 +60,21 @@ function Suggestion({ t, failure, onReview }: { t: PmTask; failure?: string; onR
   );
 }
 
-function TaskTable({ tasks }: { tasks: PmTask[] }) {
+function TaskTable({ tasks, lineId, onChanged }: { tasks: PmTask[]; lineId: string; onChanged: () => void }) {
+  const columns = useMemo<Column<PmTask>[]>(() => [
+    { id: "machine", header: "Machine", value: (t) => t.machine_name ?? "", filter: "select", pinned: true, phone: 2 },
+    { id: "task", header: "Task", value: (t) => t.title, phone: 1 },
+    { id: "kind", header: "Kind", value: (t) => KIND_LABEL[t.kind], filter: "select" },
+    { id: "interval", header: "Interval", value: (t) => interval(t.interval_days, t.interval_hours), sortValue: (t) => t.interval_days ?? (t.interval_hours ? t.interval_hours / 24 : 1e9), phone: 3 },
+    { id: "owner", header: "Owner", value: (t) => t.owner?.name ?? "", filter: "select", cell: (t) => t.owner?.name ?? <span className="text-ink-faint">nobody yet</span> },
+    { id: "codes", header: "Fault codes", value: (t) => t.fault_codes.join(", "), cell: (t) => t.fault_codes.length ? <span className="font-mono text-xs">{t.fault_codes.join(", ")}</span> : <span className="text-ink-faint">whole machine</span>, defaultHidden: true },
+    { id: "source", header: "Source", value: (t) => SOURCE_LABEL[t.source], filter: "select", defaultHidden: true },
+    { id: "cmms", header: "CMMS id", value: (t) => (t.external_id?.startsWith("desc:") ? "" : t.external_id ?? ""), defaultHidden: true },
+  ], []);
   return (
-    <>
-      <div className="hidden md:block">
-        <Table>
-          <thead><tr><Th>Machine</Th><Th>Task</Th><Th>Kind</Th><Th>Interval</Th><Th>Fault codes</Th><Th>Source</Th><Th>CMMS id</Th></tr></thead>
-          <tbody>
-            {tasks.map((t) => (
-              <tr key={t.id}>
-                <Td className="whitespace-nowrap">{t.machine_name}</Td>
-                <Td className="font-medium">{t.title}</Td>
-                <Td>{KIND_LABEL[t.kind]}</Td>
-                <Td className="whitespace-nowrap tabular-nums">{interval(t.interval_days, t.interval_hours)}</Td>
-                <Td className="font-mono text-xs">{t.fault_codes.length ? t.fault_codes.join(", ") : <span className="font-sans text-ink-faint">whole machine</span>}</Td>
-                <Td>{SOURCE_LABEL[t.source]}</Td>
-                <Td className="font-mono text-xs">{t.external_id?.startsWith("desc:") ? "—" : t.external_id ?? "—"}</Td>
-              </tr>
-            ))}
-          </tbody>
-        </Table>
-      </div>
-      <ul className="space-y-2 md:hidden">
-        {tasks.map((t) => (
-          <li key={t.id} className="rounded-lg border border-line bg-surface px-4 py-3">
-            <div className="text-sm font-medium text-ink">{t.title}</div>
-            <div className="text-xs text-ink-muted">{t.machine_name} · {KIND_LABEL[t.kind]} · {interval(t.interval_days, t.interval_hours)}</div>
-            <div className="mt-1 text-xs text-ink-faint">{SOURCE_LABEL[t.source]}{t.external_id && !t.external_id.startsWith("desc:") && <> · <span className="font-mono">{t.external_id}</span></>}</div>
-          </li>
-        ))}
-      </ul>
-    </>
+    <DataTable<PmTask> tableId="pm-tasks" label="PM tasks" noun={{ one: "PM task", many: "PM tasks" }} columns={columns} rows={tasks} rowId={(t) => t.id}
+      csvName={`pm-tasks-${lineId}`} selectable chrome="table" maxHeightClass="max-h-96"
+      bulkBar={(ids) => <PmBulkBar lineId={lineId} ids={ids} onDone={onChanged} />} />
   );
 }
 
@@ -109,6 +98,8 @@ export function TasksPanel({ lineId, tasks, onChange, onImported }: {
     });
     if (!r.ok) setFailed((f) => ({ ...f, [t.id]: r.error }));
   };
+  const [copying, setCopying] = useState(false);
+  const machines = useLoad(async () => (await listMachines(lineId)).map((m) => m.name), [lineId]);
   const run = async (fn: () => Promise<{ created: number; updated: number; rejected: { row: number; reason: string }[] }>) => {
     setBusy(true); setError(null); setMsg(null);
     try {
@@ -135,6 +126,8 @@ export function TasksPanel({ lineId, tasks, onChange, onImported }: {
           <div className="flex flex-wrap gap-2">
             <input ref={file} type="file" accept=".csv,text/csv" className="sr-only" aria-label="PM task CSV"
               onChange={(e) => { const f = e.target.files?.[0]; if (f) run(() => importTasksCsv(lineId, f)); e.target.value = ""; }} />
+            <PasteButton target="pm" scopeId={lineId} machines={machines.data ?? []} onDone={onImported} label="Paste from Excel" />
+            <Button size="sm" disabled={busy} onClick={() => setCopying(true)}>Copy plan to another line…</Button>
             <Button size="sm" disabled={busy} onClick={() => file.current?.click()}>Import CSV</Button>
             <Button size="sm" disabled={busy} onClick={() => run(() => tasksFromCmms(lineId))}>Read from CMMS sync</Button>
           </div>
@@ -145,10 +138,11 @@ export function TasksPanel({ lineId, tasks, onChange, onImported }: {
           {g.active.length === 0 ? (
             <EmptyState title="No PM tasks on this line"
               body="Import a CSV (machine, title, kind, interval_days, fault_codes, task_id) or read them from the CMMS sync." />
-          ) : <TaskTable tasks={g.active} />}
+          ) : <TaskTable tasks={g.active} lineId={lineId} onChanged={onImported} />}
           {g.other.length > 0 && <p className="mt-3 text-xs text-ink-faint">{g.other.length} rejected or retired tasks are kept for the record.</p>}
         </div>
       </Card>
+      {copying && <CopyLineDialog open onOpenChange={setCopying} fromLineId={lineId} onDone={onImported} />}
     </div>
   );
 }

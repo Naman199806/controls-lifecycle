@@ -433,6 +433,18 @@
   "needs": "line_book.edit_general",
   "status": "pending"
  },
+ "POST /bulk/copy-line": {
+  "status": "scope_only",
+  "why": "brief 261: scope; a round checklist copy checks line_book.edit_general or line_book.propose_change inside, and a controlled checklist or a live plant's stop reasons become a draft change request"
+ },
+ "POST /bulk/paste": {
+  "status": "scope_only",
+  "why": "brief 261: scope, like the imports it previews; every row is checked by the same store rules and a bad row is listed, not stored"
+ },
+ "POST /bulk/{batch_id}/undo": {
+  "status": "scope_only",
+  "why": "brief 261: own row: only the person who made the bulk edit reads or undoes it (row-level security on bulk_batch)"
+ },
  "POST /bulletin-alerts/{match_id}/decision": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -778,6 +790,14 @@
  "POST /lines/{line_id}/ask": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/bulk/machines": {
+  "status": "scope_only",
+  "why": "brief 261: scope; rows on another line or that the caller cannot open are skipped and listed; one undo"
+ },
+ "POST /lines/{line_id}/bulk/pm-tasks": {
+  "status": "scope_only",
+  "why": "brief 261: scope plus per-field checks inside (the owner needs tickets.assign and is left out for a role without it); rows the caller cannot open are skipped and listed; one undo"
  },
  "POST /lines/{line_id}/change-requests": {
   "status": "scope_only",
@@ -1468,6 +1488,10 @@
  "POST /plants/{plant_id}/ticket-batches": {
   "status": "scope_only",
   "why": "brief 237: the route checks the matrix action for the chosen bulk action (assign, close, create, projects.edit)"
+ },
+ "POST /plants/{plant_id}/ticket-batches/preview": {
+  "status": "scope_only",
+  "why": "brief 261: dry run of the ticket batch; it checks the same matrix action as the batch itself inside (tickets.assign, tickets.close, tickets.create, projects.edit) and writes nothing"
  },
  "POST /plants/{plant_id}/ticket-views": {
   "status": "scope_only",
