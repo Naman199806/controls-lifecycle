@@ -245,7 +245,7 @@ export const NAV_SECTIONS: NavSection[] = [
 export const SECTION_ITEMS: NavItem[] = [HOME_ITEM, ...NAV_SECTIONS.flatMap((s) => s.items)];
 
 /** Top-level app folders that are public, sign-in or chrome-free: not in the sidebar on purpose. */
-export const PUBLIC_FOLDERS = ["login", "auth", "invite", "try", "embed", "onboard", "onboarding", "oem", "design", "workspace", "me", "unsubscribe"];
+export const PUBLIC_FOLDERS = ["login", "auth", "invite", "try", "embed", "screen", "onboard", "onboarding", "oem", "design", "workspace", "me", "unsubscribe"];
 
 /** The module a path belongs to, the longest matching address winning (/floor/rounds is Operator rounds), or null. */
 export function sectionItem(pathname: string | null | undefined): NavItem | null {

@@ -119,7 +119,11 @@ test.describe("find anything", () => {
   test("the sidebar's Go to… hands what it cannot find to the same search", async ({ page }) => {
     await page.goto(`/lines/${LINE.id}`);
     const goTo = page.getByRole("navigation", { name: "Primary" }).getByRole("searchbox", { name: "Go to…" });
-    await goTo.fill("E-415");
+    await page.waitForLoadState("networkidle");   // typed before hydration, the value is lost
+    await expect(async () => {
+      await goTo.fill("E-415");
+      await expect(page.getByRole("button", { name: /Search everything for/ })).toBeVisible({ timeout: 1500 });
+    }).toPass({ timeout: 15_000 });
     await page.getByRole("button", { name: /Search everything for/ }).click();
     await expect(box(page)).toHaveValue("E-415");
     await expect(results(page).getByRole("option").filter({ hasText: "E-415" }).first()).toBeVisible();

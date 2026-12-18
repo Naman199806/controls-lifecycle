@@ -16,6 +16,7 @@ import { BigButton, BigLink } from "../floor/ui";
 import { getLineQueue, getMachineQueue, isSampleMode, mergeStops, splitStop } from "./api";
 import { agoLabel, atTimeOnDayOf, defaultSplitAt, mergeChoices, minutesLabel, newClientId, searchReasons, stopKey, timeOfDay, visibleStops, waitingText } from "./logic";
 import { useReasonOutbox } from "./reason-outbox";
+import { HoldButton, SwipeRow } from "../floor/glove-ui";
 import type { QueuedReason, StopQueue, StopQueueItem, StopReasonChoice } from "./types";
 
 const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -95,7 +96,7 @@ export function StopReasonsView({ machineId, lineId }: { machineId: string | nul
           !online || outbox.waiting.length ? "border-accent bg-accent-soft text-ink" : "border-success bg-success-soft text-ink")}>
         <span>{!online ? (outbox.waiting.length ? `No signal. ${waitingText(outbox.waiting.length)}` : "No signal. Reasons you give are saved on this phone.")
           : outbox.waiting.length ? waitingText(outbox.waiting.length) : "All reasons sent."}</span>
-        {outbox.waiting.length > 0 && online && <button type="button" onClick={() => void outbox.flush()} className="min-h-10 rounded-md border-2 border-ink/70 bg-surface px-3 text-sm">Send now</button>}
+        {outbox.waiting.length > 0 && online && <button type="button" onClick={() => void outbox.flush()} className="min-h-14 rounded-md border-2 border-ink/70 bg-surface px-3 text-sm">Send now</button>}
       </div>
       {q.cached && <p className="rounded-lg border-2 border-ink/40 px-3 py-2 text-base text-ink-muted" data-testid="stops-cached">Saved on this phone at {clock(q.cached.at)}. Newer stops show once you have signal.</p>}
       {notice && <p role="status" className="rounded-lg border-2 border-success bg-success-soft px-3 py-2 text-base font-semibold text-ink" data-testid="reason-saved">{notice}</p>}
@@ -104,7 +105,7 @@ export function StopReasonsView({ machineId, lineId }: { machineId: string | nul
           {rejected.map((x) => (
             <li key={x.client_id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-danger bg-danger-soft px-3 py-2 text-base text-ink">
               <span>{x.reason_label}: {x.error}</span>
-              <BigButton tone="danger" onClick={() => { outbox.discard(x.client_id); setGiven((g) => { const n = new Set(g); n.delete(stopKey(x)); return n; }); reload(); }}>Remove</BigButton>
+              <HoldButton data-testid="remove-hold" onConfirm={() => { outbox.discard(x.client_id); setGiven((g) => { const n = new Set(g); n.delete(stopKey(x)); return n; }); reload(); }}>Remove</HoldButton>
             </li>
           ))}
         </ul>
@@ -153,7 +154,9 @@ function StopCard({ stop, data, stops, open, onOpen, onGive, onChanged, onNotice
           <div className="rounded-lg border-2 border-info bg-info-soft px-3 py-2" data-testid="suggestion">
             <p className="text-base font-semibold text-ink">{sug.text}</p>
             <p className="text-sm text-ink-muted">{sug.basis} Tap to confirm, or pick another reason.</p>
-            <BigButton tone="primary" className="mt-2 w-full" onClick={() => void onGive(stop, sugReason, { note: "", photo: null, confirmed: true })}>Confirm: {sugReason.label}</BigButton>
+            <SwipeRow hint="Or swipe right to confirm." onSwipe={(d) => { if (d === "right") void onGive(stop, sugReason, { note: "", photo: null, confirmed: true }); }}>
+              <BigButton tone="primary" className="mt-2 w-full" onClick={() => void onGive(stop, sugReason, { note: "", photo: null, confirmed: true })}>Confirm: {sugReason.label}</BigButton>
+            </SwipeRow>
           </div>
         )}
         <div className="flex flex-wrap gap-2">

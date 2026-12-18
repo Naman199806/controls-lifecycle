@@ -212,3 +212,31 @@ a:is(.text-accent, .text-accent-strong):not(.no-underline, [class*="px-"], [clas
   text-decoration-line: underline;
   text-underline-offset: 2px;
 }
+/* Brief 251: the floor layer. Glove mode (56 px targets, 12 px gaps) and the sunlight theme (7:1 and better).
+   Both apply only inside the floor wrappers (data-floor-*), never to the desktop screens. */
+[data-floor-glove="on"] {
+  --floor-target: 56px;
+  --floor-gap: 12px;
+}
+[data-floor-glove="on"] :where(button, a[href], summary, select, input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]), textarea, [role="button"], [role="tab"]) {
+  min-height: var(--floor-target);
+}
+[data-floor-glove="on"] :where(button, a[href], [role="button"]) { min-width: var(--floor-target); }
+[data-floor-glove="on"] :where(.flex, .grid):has(> :where(button, a[href], label, [role="button"])) { gap: var(--floor-gap); }
+[data-floor-glove="on"] :where(input[type="checkbox"], input[type="radio"]) { width: 28px; height: 28px; }
+/* No hover-only actions on touch: whatever hover reveals is always shown. */
+@media (hover: none) {
+  [data-floor-glove="on"] .group-hover\:opacity-100, [data-floor-glove="on"] [data-hover-reveal] { opacity: 1 !important; visibility: visible !important; }
+}
+[data-floor-contrast="on"] {
+  --color-canvas: #ffffff; --color-surface: #ffffff; --color-surface-sunken: #ececec;
+  --color-ink: #000000; --color-ink-muted: #262626; --color-ink-faint: #333333; --color-line: #000000; --color-line-strong: #000000;
+  --color-accent: #7a2e00; --color-accent-strong: #5c2200; --color-accent-soft: #fff1e6; --color-accent-ink: #ffffff;
+  --color-danger: #8a0000; --color-danger-soft: #ffe9e9; --color-success: #00471c; --color-success-soft: #e6f6ec;
+  --color-info: #00348a; --color-info-soft: #e7eefc;
+}
+[data-floor-contrast="on"] :focus-visible { outline: 4px solid #000; outline-offset: 2px; }
+
+/* Line-side screen (/screen/{line}): type big enough for 5 m; the content drifts slowly so no pixel stays lit. */
+.screen-drift { transition: transform 2s var(--ease-out-soft); }
+@media (prefers-reduced-motion: reduce) { .screen-drift { transition: none; } }
