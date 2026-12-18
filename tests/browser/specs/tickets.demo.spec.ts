@@ -376,6 +376,7 @@ test.describe("new ticket and the whole flow", () => {
     await expect(page.getByLabel("Owner (accountable)")).toHaveValue("me"); // no machine owner known: starts as you
     await expect(page.getByLabel("Owner (accountable)").locator("option[value='']")).toHaveCount(0);
     await page.getByLabel("Kind").selectOption({ label: "Controls check" });
+    await page.getByRole("button", { name: /^More/ }).click();
     await page.getByLabel("Labels (optional)").fill("safety, PM");
     await page.getByLabel("Create more").check();
     await page.getByRole("button", { name: "Create ticket" }).click();
