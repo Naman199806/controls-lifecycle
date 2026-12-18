@@ -190,7 +190,8 @@ def test_change_requests_and_outbox(engine, tenants, a, b, plant):
         po.queue_email(s, "a@example.com", "S" * 300, "B" * 5000)
         po.queue_email(s, "b@example.com", "Two", "Body")
         due = po.due_emails(s, limit=10)
-        assert len(due) == 2 and len(due[0]["subject"]) == 200 and len(due[0]["body"]) == 4000
+        by_email = {d["email"]: d for d in due}   # the order of two rows queued together is not defined
+        assert len(due) == 2 and len(by_email["a@example.com"]["subject"]) == 200 and len(by_email["a@example.com"]["body"]) == 4000
         po.finish_email(s, due[0]["id"], True)
         po.finish_email(s, due[1]["id"], False)
         assert po.due_emails(s) == []
