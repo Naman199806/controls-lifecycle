@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, type TestInfo } from "@playwright/test";
+import { paint } from "../specs/settle";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
@@ -171,7 +172,7 @@ export class Journey {
   async shoot(name: string) {
     if (!DOC_SHOTS) return;
     mkdirSync(DOC_SHOT_DIR, { recursive: true });
-    await this.page.waitForTimeout(300);
+    await paint(this.page);
     await this.page.screenshot({ path: join(DOC_SHOT_DIR, `${this.slug(this.name)}-${name}-${this.width}.png`) });
   }
 

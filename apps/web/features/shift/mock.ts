@@ -230,3 +230,12 @@ export function mockUpdateAction(id: string, patch: Partial<MeetingAction>): Mee
   });
   return actions.find((a) => a.id === id)!;
 }
+
+/** The report behind one overview row: its own id and shift, so two shifts on a day never share a key (brief 265). */
+export function mockReportById(id: string, lineId = "line-a1", lineName = "Filler line 1"): ShiftReport {
+  const base = mockReport(lineId, lineName);
+  const row = mockOverview(lineId, lineName).reports.find((r) => r.id === id);
+  if (!row || row.id === base.id) return base;
+  return { ...base, id: row.id, href: row.href, shift_name: row.shift_name, shift_day: row.shift_day, start_at: row.start_at,
+    end_at: row.end_at, status: row.status };
+}

@@ -22,7 +22,7 @@ import { FixesPanel } from "./fixes-panel";
 import { askTroubleshoot, countPendingFaultCodes, listFaultCodes, uploadFaultManual } from "./api";
 import {
   MAX_QUESTION, aiNote, askProblem, citationNumbers, fileProblem, fmtDowntime,
-  jobSummary, likelihoodOf, matchCodes, orderedCitations, orderedSafety, prefillCode,
+  jobSummary, likelihoodOf, matchCodes, orderedCitations, orderedSafety, prefillCode, workOrderHref,
 } from "./logic";
 import type { AnswerItem, FaultJobResult, SafetyLine, TroubleshootAnswer } from "./types";
 import { PartChip } from "@/components/parts/part-chip";
@@ -343,7 +343,7 @@ export function TroubleshootView({ machineId }: { machineId: string }) {
       ]} />
       <PageHeader title={machine.name} eyebrow={<>{line.name} · {plant.name}</>}
         description="Ask about a fault code or a symptom. Answers come from this machine's manuals, fault tables, parts and work orders, and cite them. Read-only: nothing is written to the machine."
-        actions={<span className="flex flex-wrap gap-2"><ButtonLink href={`/machines/${encodeURIComponent(machine.id)}/fault-trace${code ? `?code=${encodeURIComponent(code)}` : ""}`} size="sm">Show PLC logic</ButtonLink><OpenIncidentLink machineId={machine.id} source="troubleshoot" code={code || undefined} /></span>} />
+        actions={<span className="flex flex-wrap gap-2"><ButtonLink href={`/machines/${encodeURIComponent(machine.id)}/fault-trace${code ? `?code=${encodeURIComponent(code)}` : ""}`} size="sm">Show PLC logic</ButtonLink><OpenIncidentLink machineId={machine.id} source="troubleshoot" code={code || undefined} /><ButtonLink href={workOrderHref(machine.id, code || undefined)} size="sm">Create work order</ButtonLink></span>} />
       <MachineTabs machineId={machine.id} lineId={line.id} />
       {code && <div className="mb-4"><ConfirmedKnowledge machineId={machine.id} faultCode={code} /></div>}
 

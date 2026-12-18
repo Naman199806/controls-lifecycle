@@ -59,3 +59,11 @@ test("old URLs go to the handover", () => {
   assert.equal(legacyRedirect("l1", null), "/lines/l1/shift?view=day");
   assert.equal(legacyRedirect("l1", "tv"), "/lines/l1/shift?view=day&screen=tv");
 });
+
+test("each shift of the day has its own mock report id (no duplicate React keys on the daily view)", async () => {
+  const { mockOverview, mockReportById } = await import("./mock");
+  const rows = mockOverview("line-a1", "Filler line 1").reports;
+  const ids = rows.map((r) => mockReportById(r.id).id);
+  assert.deepEqual(ids, rows.map((r) => r.id));
+  assert.equal(new Set(ids).size, rows.length);
+});

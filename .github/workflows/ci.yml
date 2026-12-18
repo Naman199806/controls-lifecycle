@@ -55,7 +55,7 @@ jobs:
       - run: pip install -e ../../packages/parser -e ../../packages/rules -e ../../packages/ai -e ../../packages/jobqueue -e ../../packages/store -e ../../packages/cad -e ../../packages/reports -e ../../packages/integrations/copia -e ../../packages/integrations/sparetech
       - run: pip install -e ../worker  # test-only: in-process job dispatcher
       - run: pip install -e ".[dev]"
-      - run: pytest -q
+      - run: pytest -q --cov=api --cov-fail-under=92   # coverage floor (docs/coverage.md): only goes up
 
   integrations:
     if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
@@ -96,7 +96,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -e ../parser
       - run: pip install -e ".[dev]"
-      - run: pytest -q
+      - run: pytest -q --cov=rules --cov-fail-under=97   # coverage floor (docs/coverage.md): only goes up
 
   db:
     if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
@@ -136,7 +136,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -e ../parser -e ../rules
       - run: pip install -e ".[dev]"
-      - run: pytest -q -rs   # Postgres RLS tests run via testcontainers (Docker is available on runners)
+      - run: pytest -q -rs --cov=store --cov-fail-under=94   # coverage floor (docs/coverage.md): only goes up; Postgres RLS tests run via testcontainers (Docker is available on runners)
 
   collector:
     if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
@@ -239,7 +239,7 @@ jobs:
           python tests/stack/stack.py db --database-url postgresql://postgres:postgres@localhost:5432/migrations_check
       - run: pytest -q -rs tests/e2e tests/stack
       # API route tests that need Postgres (they skip in the api job, which has no database).
-      - run: pytest -q -rs -p no:cacheprovider services/api/tests/test_pilot_week_db.py services/api/tests/test_day_one_routes_db.py
+      - run: pytest -q -rs -p no:cacheprovider services/api/tests/test_pilot_week_db.py services/api/tests/test_day_one_routes_db.py services/api/tests/test_cov_back_up_time_routes.py services/api/tests/test_cov_bulk_routes.py services/api/tests/test_cov_go_live_routes.py services/api/tests/test_cov_goals_routes.py services/api/tests/test_cov_hmi_routes.py services/api/tests/test_cov_line_members_routes.py services/api/tests/test_cov_line_setup_routes.py services/api/tests/test_cov_partners_routes.py services/api/tests/test_cov_permissions_routes.py services/api/tests/test_cov_report_schedules_routes.py services/api/tests/test_cov_sandbox_routes.py services/api/tests/test_cov_weekly_review_meeting_routes.py services/api/tests/test_cov_what_changed_routes.py services/api/tests/test_hmi_routes.py services/api/tests/test_line_members_routes.py services/api/tests/test_line_setup_routes.py services/api/tests/test_partners_routes.py
 
   stack:
     # API + inline jobs (worker code) + Postgres + built web app, and the browser specs in tests/browser/specs/stack.
@@ -325,4 +325,5 @@ jobs:
           cache-dependency-path: apps/web/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - run: npm run test:coverage   # web logic floor (docs/coverage.md)
       - run: npm run build

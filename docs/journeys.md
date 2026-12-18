@@ -129,3 +129,33 @@ Closed since brief 144: no Results page (brief 141 added it), "Onboard this line
 below the cockpit (brief 143: the Overview answers first, the onboarding is in More actions), the pilot tracker
 sample line ("Akron bottling", no longer on the line owner's path), no list of repeat stops (brief 149:
 `/work-orders/stops`, though nothing links to it yet).
+
+## Department journeys (brief 266)
+
+One journey per department in `docs/departments.md`, each crossing modules, each run at 1440 and 390 on the mock build.
+They find things by role and label only. Each file opens one address (the department's own queue or Home) and clicks the rest.
+A department that has no role in the Role menu (Process engineering, Continuous improvement, NPI) is set the way
+`access-by-role.spec.ts` sets it: `rl.access.viewer` in localStorage, then it opens its queue.
+
+| Spec | Department | The three tasks |
+|---|---|---|
+| `maintenance-department` | Maintenance and reliability | An alert opens its fault, then becomes a work order that carries the fault code; the order is closed as fixed with the fix written down; the machines list (Fault history) opens each machine's last fixes, and the next work order for that fault shows the fix as "last time". |
+| `quality` | Quality | The hold in the Quality queue; a rework ticket for it; a controlled line-book setting is proposed, approved by Controls, Quality and Production, and published as version 2. |
+| `controls` | Controls and automation | What changed lists a PLC change with no request; the program diff opens; an engineering change request is raised for it and is in the change register. |
+| `production` | Production | An operator round finds a low reading and raises a ticket; a stop is logged in two taps and opens as a ticket; a changeover is run on the floor and is in the line's log. |
+| `plant-leadership` | Plant leadership | The scorecard opens a line's story; the plant page names the departments at risk and opens one; the goals list and the department page agree. |
+| `process-engineering` | Process engineering | An engineering change is approved by Quality and Production; a new request cannot be approved by whoever asked for it; it is in the ticket list. |
+| `continuous-improvement` | Continuous improvement | An idea is sent in three taps; it is in the queue with its author; the queue leads on to all tickets. |
+| `npi` | NPI / launch | An issue past its SLA shows; a PPAP item is added with a due date; it is a ticket. |
+
+The two most important ones also run on the real API: `tests/browser/specs/stack/z-department-journeys.stack.ts`
+(Maintenance's fix is shown "last time", and Process engineering's requester cannot approve their own change).
+
+### Breaks found by the department journeys
+
+| Break | Fix |
+|---|---|
+| The fault-history cards of brief 242 (last time, close with a fix, repeat faults) were not on any page, so a fix could never be written down from a ticket. Five of the six `fault-history.demo.spec.ts` scenarios skipped, saying they waited for the lead to mount them. | Mounted: "Last time" and "Close with a fix" on the ticket page, "Last time" and the repeat faults on the machine's Now page. All six scenarios now run. |
+| The sidebar entry **Fault history** opened the Line book. | It opens Machines, where each machine shows its last fixes (`components/shell/nav-items.ts`, unit test). |
+| An alert's troubleshoot page had no way to make a work order: the person retyped the machine and the fault, so the fault code was lost and the fix could not be found later. | A **Create work order** button opens the ticket form with the machine and fault code filled in (`workOrderHref`, unit test). |
+| Line-book sections had no accessible name, so a person using a screen reader could not tell them apart. | Each section is a named region. |

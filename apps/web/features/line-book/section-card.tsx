@@ -31,7 +31,7 @@ export function SectionCard({ section: saved, plantId, onChanged, line, machine 
   }
 
   return (
-    <Card data-testid="section" data-section-type={section.type} data-controlled={section.controlled ? "true" : "false"} id={`section-${section.id}`}>
+    <Card role="region" aria-label={section.title} data-testid="section" data-section-type={section.type} data-controlled={section.controlled ? "true" : "false"} id={`section-${section.id}`}>
       <div className="flex flex-wrap items-start gap-2 border-b border-line px-4 py-3">
         <div className="min-w-0 flex-1">
           <h2 className="text-base font-semibold text-ink [overflow-wrap:anywhere]">{section.title}</h2>

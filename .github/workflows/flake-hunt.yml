@@ -1,0 +1,162 @@
+name: Flake hunt
+
+# Brief 269: one-off (and on demand) search for flaky tests. The browser mock project runs 5 times over with no retries,
+# the e2e and stack suites 3 times; every test that failed at least once is listed in the run summary.
+# Run it from the Actions tab (workflow_dispatch). It also runs when this file changes on a PR, so the first hunt happens
+# with the brief that adds it. Not part of the normal CI.
+on:
+  workflow_dispatch:
+    inputs:
+      repeat:
+        description: "Times to repeat each browser test"
+        default: "5"
+  pull_request:
+    paths:
+      - ".github/workflows/flake-hunt.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flake-hunt-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    env:
+      CI: "true"
+      NEXT_PUBLIC_INGEST_URL: ""
+      NEXT_PUBLIC_SUPABASE_URL: ""
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ""
+      NEXT_TELEMETRY_DISABLED: "1"
+      FLAKE_JSON: hunt-${{ matrix.shard }}.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            apps/web/package-lock.json
+            tests/browser/package-lock.json
+      - run: npm ci
+        working-directory: apps/web
+      - run: npm run build
+        working-directory: apps/web
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: tests/browser
+      - name: Run every mock + journeys test repeatedly, no retries
+        working-directory: tests/browser
+        env:
+          SKIP_WEB_BUILD: "1"
+        run: npx playwright test --project=mock --project=journeys --workers=3 --retries=0 --repeat-each=${{ inputs.repeat || 5 }} --shard=${{ matrix.shard }}/6
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hunt-browser-${{ matrix.shard }}
+          path: tests/browser/hunt-*.json
+          retention-days: 14
+
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      STORE_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tests/e2e/requirements.txt
+      - run: pip install -r tests/e2e/requirements.txt
+      - name: e2e + stack, three times
+        run: |
+          : > failures.txt
+          for i in 1 2 3; do
+            pytest -q -rf -p no:cacheprovider tests/e2e tests/stack | tee run-$i.log || true
+            grep '^FAILED' run-$i.log | sed "s/^/run $i: /" >> failures.txt || true
+          done
+          {
+            echo "### e2e + stack: tests that failed at least once in 3 runs"
+            if [ -s failures.txt ]; then echo '```'; cat failures.txt; echo '```'; else echo "none"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      STACK_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tests/e2e/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            apps/web/package-lock.json
+            tests/browser/package-lock.json
+      - run: pip install -r tests/e2e/requirements.txt
+      - run: npm ci
+        working-directory: apps/web
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: tests/browser
+      - name: Full-stack browser specs, three times (no retries)
+        run: |
+          : > stack-failures.txt
+          for i in 1 2 3; do
+            CI=1 python tests/stack/stack.py run 2>&1 | tee stack-$i.log || true
+            grep -E '^\s+[0-9]+\) ' stack-$i.log | sed "s/^/run $i: /" >> stack-failures.txt || true
+          done
+          {
+            echo "### stack browser specs: failures in 3 runs"
+            if [ -s stack-failures.txt ]; then echo '```'; cat stack-failures.txt; echo '```'; else echo "none"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  report:
+    needs: [browser, python, stack]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: hunt-browser-*
+          path: hunt
+      - name: List every browser test that failed at least once
+        run: |
+          node tests/browser/scripts/flake-report.mjs hunt --weights shard-weights.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-weights
+          path: shard-weights.json

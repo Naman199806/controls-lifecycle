@@ -55,7 +55,9 @@ test.describe("papercuts", () => {
   test("the shortcut stays quiet while typing, and the bare ? still belongs to Help", async ({ page }) => {
     await page.goto(PAPERCUTS);
     await expect(page.getByRole("button", { name: "Flag a papercut" })).toBeVisible();
-    await page.waitForTimeout(1500);
+    await openByKey(page);                       // the shortcut is live: the page has hydrated
+    await page.keyboard.press("Escape");
+    await expect(dialog(page)).toHaveCount(0);
     await page.getByRole("combobox", { name: "Filter by status" }).focus();
     await page.keyboard.press("Alt+Shift+Slash");
     await expect(dialog(page)).toHaveCount(0);

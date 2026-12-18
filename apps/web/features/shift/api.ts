@@ -16,7 +16,7 @@ export async function getShiftOverview(lineId: string, lineName: string): Promis
 }
 
 export async function getShiftReport(id: string): Promise<ShiftReport> {
-  if (!API_CONFIGURED) { await pause(120); return { ...mock.mockReport() }; }
+  if (!API_CONFIGURED) { await pause(120); return { ...mock.mockReportById(id) }; }
   return api.get<ShiftReport>(`/shift-reports/${enc(id)}`);
 }
 

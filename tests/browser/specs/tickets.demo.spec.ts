@@ -323,7 +323,7 @@ test.describe("ticket page @ 1440", () => {
 });
 
 test.describe("new ticket and the whole flow", () => {
-  test("stop -> ticket -> comment with a photo -> assigned -> in progress -> done -> verified", async ({ page }) => {
+  test("stop, ticket, comment with a photo, assigned, in progress, done, verified", async ({ page }) => {
     await as(page);
     await page.goto("/tickets/new?from=stop&machine=mach-press&stop=inc-42&fault=E-101&minutes=45&cause=Worn%20encoder%20cable&cause_source=Stop%20inc-42%2C%20fix%20note&back=/incidents/inc-42");
     await expect(page.getByLabel("Title")).toHaveValue("Fault E-101 on Cap press");

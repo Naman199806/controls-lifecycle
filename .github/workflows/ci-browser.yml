@@ -19,16 +19,58 @@ permissions:
   contents: read
 
 jobs:
-  browser-mock:
+  # Brief 269: the production build is made once (the Next build cache is kept between runs) and every job below
+  # downloads it, instead of each of the shards building the same app again.
+  build:
     if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    # Brief 112: the crawl (3 widths) and the per-route interaction audit run in the mock project too;
-    # three shards (the crawl grew with briefs 116-120) keep each job well under the timeout on a 2-core runner.
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_INGEST_URL: ""
+      NEXT_PUBLIC_SUPABASE_URL: ""
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ""
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Install web app
+        working-directory: apps/web
+        run: npm ci
+      - name: Next build cache
+        uses: actions/cache@v4
+        with:
+          path: apps/web/.next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('apps/web/package-lock.json') }}-${{ hashFiles('apps/web/**/*.ts', 'apps/web/**/*.tsx', 'apps/web/**/*.css') }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('apps/web/package-lock.json') }}-
+      - name: Build web app (mock mode)
+        working-directory: apps/web
+        run: npm run build
+      - name: Keep the build for the test jobs
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-build-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            apps/web/.next
+            !apps/web/.next/cache
+          include-hidden-files: true
+          retention-days: 1
+
+  browser-mock:
+    needs: build
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Four shards, balanced by how long each TEST takes (scripts/shard-files.mjs reads tests/browser/shard-weights.json),
+    # not by count: the crawl specs are a few cases that run for minutes.
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     env:
       CI: "true"
       # Mock mode: blank every API / Supabase setting (the Playwright config blanks them too).
@@ -36,6 +78,9 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: ""
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ""
       NEXT_TELEMETRY_DISABLED: "1"
+      SKIP_WEB_BUILD: "1"   # reuse the downloaded build
+      FLAKY_LABEL: mock-${{ matrix.shard }}
+      FLAKE_JSON: report-${{ matrix.shard }}.json
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,28 +94,43 @@ jobs:
       - name: Install web app
         working-directory: apps/web
         run: npm ci
-      - name: Build web app (mock mode)
-        working-directory: apps/web
-        run: npm run build
+      - name: Download the build
+        uses: actions/download-artifact@v4
+        with:
+          name: web-build-${{ github.run_id }}-${{ github.run_attempt }}
+          path: apps/web/.next
 
       - name: Install browser tests
         working-directory: tests/browser
         run: npm ci
+      - name: Playwright version
+        id: pw
+        working-directory: tests/browser
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Playwright browser cache
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
       - name: Install Chromium
         working-directory: tests/browser
-        run: npx playwright install --with-deps chromium
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then npx playwright install-deps chromium; else npx playwright install --with-deps chromium; fi
 
+      - name: Pick this shard's tests (balanced by duration)
+        working-directory: tests/browser
+        run: node scripts/shard-files.mjs ${{ matrix.shard }} 4 shard-tests.txt
       - name: Run Playwright (mock project)
         working-directory: tests/browser
-        env:
-          SKIP_WEB_BUILD: "1"   # reuse the build above
-        run: npx playwright test --project=mock --workers=3 --shard=${{ matrix.shard }}/3
+        run: npx playwright test --project=mock --workers=3 --test-list shard-tests.txt
 
       - name: Run Playwright (persona journeys)
         if: matrix.shard == 1
         working-directory: tests/browser
         env:
-          SKIP_WEB_BUILD: "1"
+          FLAKE_JSON: report-journeys.json
+          FLAKY_LABEL: journeys
         run: npx playwright test --project=journeys --workers=2
 
       - name: Upload the access audit tables (brief 230)
@@ -79,6 +139,18 @@ jobs:
         with:
           name: access-audit-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: tests/browser/access-report/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      # Timings of every test: feed them to `node scripts/flake-report.mjs <dir> --weights shard-weights.json` to rebalance.
+      - name: Upload timings and the flaky list
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: timings-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            tests/browser/report-*.json
+            tests/browser/flaky-tests/
           retention-days: 14
           if-no-files-found: ignore
 
@@ -93,10 +165,23 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  # Brief 269: the guards that cost seconds (no new fixed waits in specs).
+  browser-lint:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node tests/browser/scripts/check-no-fixed-waits.mjs
+
   # Brief 245: the speed budget gets a runner to itself (one job, one worker, no other shard), measures each page 3 times
   # and enforces the median (PERF_STRICT=1). The same job holds the bundle guard: no measured route's first-load JS may
   # grow more than 10% over the figure in docs/perf.md.
   browser-perf:
+    needs: build
     if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -118,18 +203,31 @@ jobs:
       - name: Install web app
         working-directory: apps/web
         run: npm ci
-      - name: Build web app (mock mode)
-        working-directory: apps/web
-        run: npm run build
+      - name: Download the build
+        uses: actions/download-artifact@v4
+        with:
+          name: web-build-${{ github.run_id }}-${{ github.run_attempt }}
+          path: apps/web/.next
       - name: First-load JS guard (docs/perf.md)
         working-directory: apps/web
         run: node scripts/check-first-load.mjs
       - name: Install browser tests
         working-directory: tests/browser
         run: npm ci
+      - name: Playwright version
+        id: pw
+        working-directory: tests/browser
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Playwright browser cache
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
       - name: Install Chromium
         working-directory: tests/browser
-        run: npx playwright install --with-deps chromium
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then npx playwright install-deps chromium; else npx playwright install --with-deps chromium; fi
       - name: Run Playwright (performance budgets, strict, median of 3)
         working-directory: tests/browser
         env:

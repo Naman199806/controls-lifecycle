@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { type Finding as CrawlFinding, listen } from "./crawl";
 
 /**
@@ -37,6 +37,11 @@ async function mutations(page: Page): Promise<number> {
   return page.evaluate(() => (window as unknown as { __audit?: { n: number } }).__audit?.n ?? 1).catch(() => 1);
 }
 
+/** Done as soon as the page moved or changed after a click; a control that does nothing costs the whole budget. */
+async function answered(page: Page, url: string, budget = 350): Promise<void> {
+  await expect.poll(async () => page.url() !== url || (await mutations(page)) > 0, { timeout: budget, intervals: [25, 50, 100] }).toBe(true).catch(() => {});
+}
+
 const openDialogs = (page: Page) => page.locator('[role="dialog"]:visible, [role="alertdialog"]:visible, dialog[open]');
 const openMenus = (page: Page) => page.locator('[role="menu"]:visible, [role="listbox"]:visible');
 
@@ -44,14 +49,14 @@ const openMenus = (page: Page) => page.locator('[role="menu"]:visible, [role="li
 export async function closeOverlays(page: Page): Promise<boolean> {
   if ((await openDialogs(page).count()) === 0 && (await openMenus(page).count()) === 0) return true;
   await page.keyboard.press("Escape");
-  await page.waitForTimeout(150);
+  await expect.poll(() => openDialogs(page).count(), { timeout: 500 }).toBe(0).catch(() => {});
   await page.locator('[role="menu"]:visible').first().waitFor({ state: "hidden", timeout: 1_000 }).catch(() => {});
   if ((await openDialogs(page).count()) === 0) return true;
   const dlg = openDialogs(page).last();
   const close = dlg.getByRole("button", { name: /^(close|cancel|done|back|×|✕)/i }).first();
   if (await close.count()) {
     await close.click({ timeout: 2_000 }).catch(() => {});
-    await page.waitForTimeout(150);
+    await expect.poll(() => openDialogs(page).count(), { timeout: 500 }).toBe(0).catch(() => {});
   }
   return (await openDialogs(page).count()) === 0;
 }
@@ -105,7 +110,7 @@ async function clickOne(page: Page, url: string, c: Control, findings: Finding[]
   } catch {
     return; // covered or detached after an earlier click: not this control's fault
   }
-  await page.waitForTimeout(350);
+  await answered(page, before);
   const [pop, dl, fc] = await Promise.all([popup, download, chooser]);
   await pop?.close().catch(() => {});
   const changed = page.url() !== before || (await mutations(page)) > 0 || !!pop || !!dl || !!fc;
@@ -148,7 +153,7 @@ async function clickOne(page: Page, url: string, c: Control, findings: Finding[]
       await item.click({ timeout: 2_000 }).catch(() => {});
       // A menu link navigates client-side; a slow CI runner can take longer than a fixed pause, so wait for the URL.
       // Done as soon as the page moved or changed; a slow runner gets up to 3 s.
-      for (let t = 0; t < 3_000 && page.url() === at && (await mutations(page)) === 0; t += 100) await page.waitForTimeout(100);
+      await answered(page, at, 3_000);
       if (page.url() === at && (await mutations(page)) === 0 && !QUIET.test(name)) {
         findings.push({ url, kind: "dead-button", detail: `menu item "${c.name} › ${name}" did nothing` });
       }
@@ -226,7 +231,7 @@ async function forms(page: Page, url: string, findings: Finding[]) {
       const before = page.url();
       await arm(page);
       await submit.click({ timeout: 2_000 }).catch(() => {});
-      await page.waitForTimeout(400);
+      await answered(page, before, 400);
       const changed = page.url() !== before || (await mutations(page)) > 0;
       // Empty submit may be stopped by native validation (fine); otherwise something must answer.
       if (!changed && !blocked && !emptySearch) findings.push({ url, kind: "dead-form", detail: `form "${label}" (${mode}) gave no response` });
@@ -248,7 +253,7 @@ async function selects(page: Page, url: string, findings: Finding[]) {
     const values = await s.locator("option:not([disabled])").evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value)).catch(() => [] as string[]);
     for (const v of values.slice(0, 4)) {
       await s.selectOption(v, { timeout: 1_000 }).catch(() => {});
-      await page.waitForTimeout(150);
+      await answered(page, page.url(), 150);
     }
     if (new URL(page.url()).pathname !== new URL(url, page.url()).pathname) await page.goto(url, { waitUntil: "networkidle" });
   }

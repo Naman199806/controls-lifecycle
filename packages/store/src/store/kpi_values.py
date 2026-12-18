@@ -71,12 +71,17 @@ def goal_statuses(s: TenantSession) -> Optional[Callable[[str, Optional[str]], l
     members = [r.user_id for r in rows(s, "select user_id from tenant_member where tenant_id = :t limit 2000",
                                        t=s.tenant_id)]
     placed = [(u, d) for u in members if (d := _call(org.department_of, s, u)) is not None]
+    if hasattr(goals, "goals_for"):
+        goals_for: Callable[[Any], Any] = lambda user_id: _call(goals.goals_for, s, user_id)
+    else:                                       # the real module: ``goals_for`` lives on the Goals class, over its repo
+        everyone = goals.SqlRepo(s).goals()
+        goals_for = lambda user_id: [g for g in everyone if str(g.person_id) == str(user_id)]
 
     def statuses(key: str, plant_id: Optional[str]) -> list[str]:
         got = {}
         for user_id, dept in placed:
             if dept.key == key and (plant_id is None or dept.plant_id is None or str(dept.plant_id) == plant_id):
-                got.update({g.id: g.status for g in _call(goals.goals_for, s, user_id)})
+                got.update({g.id: g.status for g in goals_for(user_id)})
         return list(got.values())
 
     return statuses

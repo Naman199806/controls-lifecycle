@@ -187,7 +187,7 @@ export const NAV_SECTIONS: NavSection[] = [
     { key: "book", href: "/book", label: "Line book", icon: "book", also: ["/lines/book"], seg: "book" },
     // Brief 246: department entries that open the nearest existing page until their own page is built (`match: []`: they
     // never claim an address, so the page keeps lighting its own entry).
-    { key: "fault-history", href: "/book", label: "Fault history", icon: "book", match: [] },
+    { key: "fault-history", href: "/machines", label: "Fault history", icon: "book", match: [] },
     { key: "launches", href: "/projects", label: "Launches", icon: "work", match: [] },
     { key: "ideas", href: "/projects", label: "Ideas", icon: "improve", match: [] },
   ] },

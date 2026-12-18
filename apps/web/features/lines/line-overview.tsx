@@ -118,7 +118,7 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
           )}
         </section>
 
-        <section aria-labelledby="loss-h" className="min-w-0 rounded-lg border border-line bg-surface px-4 py-3 shadow-card">
+        <section aria-labelledby="loss-h" className="min-w-0 max-lg:order-first rounded-lg border border-line bg-surface px-4 py-3 shadow-card">
           <h2 id="loss-h" className="text-sm font-semibold text-ink">Biggest loss{home.data?.loss_window ? <span className="font-normal text-ink-muted"> · {home.data.loss_window.label}</span> : null}</h2>
           {!home.data ? <SkeletonRows rows={2} label="Loading the biggest loss" /> : !top ? (
             <p className="mt-2 text-sm text-ink-muted">No repeated fault yet. Import the line&apos;s work orders (<Link className="text-accent-strong underline" href="/add-data">Add data</Link>) to see what costs the most time.</p>

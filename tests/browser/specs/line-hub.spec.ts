@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { paint } from "./settle";
 
 /**
  * Line Hub (brief 121) in mock mode, playing the four sample people with "View as":
@@ -13,7 +14,7 @@ const shot = async (page: Page, name: string) => {
   const vp = page.viewportSize() ?? { width: 1440, height: 900 };
   for (const [w, h, tag] of [[1440, 900, "desktop-1440"], [390, 844, "mobile-390"]] as const) {
     await page.setViewportSize({ width: w, height: h });
-    await page.waitForTimeout(250);
+    await paint(page);
     await page.screenshot({ path: `../../docs/screenshots/121/${name}-${tag}.png`, fullPage: true });
   }
   await page.setViewportSize(vp);
@@ -26,7 +27,7 @@ async function viewAs(page: Page, who: string) {
 }
 
 test.describe("line hub", () => {
-  test("draft -> publish -> backup approves while the owner is away -> floor reads it -> handover", async ({ page }) => {
+  test("draft, publish, backup approves while the owner is away, floor reads it, handover", async ({ page }) => {
     await page.goto(LINE);
     await expect(page.getByRole("heading", { name: "Line main", level: 1 })).toBeVisible();
     await expect(page.getByRole("status").filter({ hasText: "Olga Novak is away" })).toContainText("Ben Okafor is covering reviews and questions.");

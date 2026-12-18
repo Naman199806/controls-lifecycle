@@ -31,7 +31,12 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],
+  // CI: the flaky-summary reporter lists every test that only passed on its retry (brief 269). FLAKE_JSON=<file> adds a JSON report.
+  reporter: [
+    ["list"],
+    ...(process.env.CI ? ([["html", { open: "never" }], ["./reporters/flaky-summary.ts"]] as const) : []),
+    ...(process.env.FLAKE_JSON ? ([["json", { outputFile: process.env.FLAKE_JSON }]] as const) : []),
+  ],
   use: {
     screenshot: "only-on-failure",
     trace: "on-first-retry",
@@ -39,7 +44,7 @@ export default defineConfig({
   },
   projects: [
 
-    { name: "mock", testMatch: /(demo|cross-integration|navigation|personas|floor|audit-crawl|audit-interactions|line-hub|forms-finish|cockpit|create-flows|projects|machine-record|use-cases|kpi-check|sidebar|tidy-navigation|ui-regressions|first-pages-polish|find-anything|explain|fix-on-phone|home-by-role|work-orders-use|inbox|calm-inbox|data-table|data-table-tools|role-nav|ask-the-line|fix-check|invite-team|teams-routing|offline|error-boundary|go-live|permissions|floor-phone|line-book|weekly-review|stop-reasons|loss-tree|data-quality|base-ui-primitives|case-study-builder|operator-rounds|rollup|changeover|usage-pm|my-team|goals|department-work|kpi-library|org|person-onboarding|contribution|plant-hub|my-lines|me-hub|access-by-role|empty-states|perf-budget|project-health|pilot-ready|design-system|a11y-crawl|smart-defaults|capture-two-taps|palette-actions|bulk|search-answers|instant)\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: `http://localhost:${MOCK_PORT}` } },
+    { name: "mock", testMatch: /(demo|cross-integration|navigation|personas|floor|audit-crawl|audit-interactions|line-hub|forms-finish|cockpit|create-flows|projects|machine-record|use-cases|kpi-check|sidebar|tidy-navigation|ui-regressions|first-pages-polish|find-anything|explain|fix-on-phone|home-by-role|work-orders-use|inbox|calm-inbox|data-table|data-table-tools|role-nav|ask-the-line|fix-check|invite-team|teams-routing|offline|error-boundary|go-live|permissions|floor-phone|line-book|weekly-review|stop-reasons|loss-tree|data-quality|base-ui-primitives|case-study-builder|operator-rounds|rollup|changeover|usage-pm|my-team|goals|department-work|kpi-library|org|person-onboarding|contribution|plant-hub|my-lines|me-hub|access-by-role|empty-states|perf-budget|project-health|pilot-ready|design-system|a11y-crawl|smart-defaults|capture-two-taps|palette-actions|bulk|search-answers|instant|clean-console)\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: `http://localhost:${MOCK_PORT}` } },
     // Timing budgets run alone (`--workers=1`): next to the crawl they would measure the runner, not the page.
     { name: "perf", testMatch: /perf-budget\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: `http://localhost:${MOCK_PORT}` } },
     { name: "journeys", testDir: "./specs/journeys", testMatch: /\.journey\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: `http://localhost:${MOCK_PORT}` } },

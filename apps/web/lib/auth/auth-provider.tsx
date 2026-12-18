@@ -2,7 +2,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
-import { setAccessTokenProvider } from "@/lib/api/client";
+import { setAccessTokenProvider, setSessionExpiredHandler } from "@/lib/api/client";
+import { loginUrlFor } from "./session-expiry";
 import { AUTH_ENABLED } from "./config";
 import { supabaseBrowser } from "./browser-client";
 
@@ -43,6 +44,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const router = useRouter();
+  // Session ended mid-task: sign in again, then land on this same page. Drafts live in local storage, so they are still there.
+  // Only while someone is signed in: a 401 before sign-in (or on the sign-in page) is not an expired session.
+  const signedIn = user != null;
+  useEffect(() => {
+    if (!AUTH_ENABLED || !signedIn) return;
+    let fired = false;
+    setSessionExpiredHandler(() => {
+      if (fired || window.location.pathname.startsWith("/login")) return;
+      // A 401 can also be a request sent before the token was ready (right after sign-in). Only a session that is
+      // really gone or past its expiry sends the person to sign in again.
+      void supabaseBrowser().then(async (sb) => {
+        const session = sb ? (await sb.auth.getSession()).data.session : null;
+        const live = session != null && (session.expires_at ?? 0) * 1000 > Date.now();
+        if (live || fired) return;
+        fired = true;
+        router.replace(loginUrlFor(window.location.pathname, window.location.search));
+      });
+    });
+    return () => setSessionExpiredHandler(undefined);
+  }, [router, signedIn]);
   const signOut = async () => {
     await (await supabaseBrowser())?.auth.signOut();
     router.replace("/login");
