@@ -279,6 +279,7 @@
   "/me/alerts/{alert_id}": "own",
   "/me/deliveries": "own",
   "/me/inbox": "own",
+  "/me/inbox/state": "own",
   "/me/kpis": "own",
   "/me/notification-modes": "own",
   "/me/notifications": "own",

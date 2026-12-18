@@ -121,7 +121,7 @@ def test_a_period_is_claimed_once_however_many_ticks_run(a, svc, tenants):
         first = rs.claim_send(ss, t, sub, "2026-W52", NOW)
         assert first is not None and rs.claim_send(ss, t, sub, "2026-W52", NOW) is None
         assert rs.claim_send(ss, t, sub, "2027-W01", NOW) is not None
-        assert [p.period_key for p in rs.pending(ss, t)] == ["2026-W52", "2027-W01"]
+        assert sorted(p.period_key for p in rs.pending(ss, t)) == ["2026-W52", "2027-W01"]   # same scheduled_for: id breaks the tie
 
 
 def test_the_send_log_and_retry(a, member, svc, tenants):

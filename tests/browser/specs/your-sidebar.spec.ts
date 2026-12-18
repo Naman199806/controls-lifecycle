@@ -209,17 +209,18 @@ test.describe("your sidebar @ 1440", () => {
     await expect(pinned(page)).toHaveText(["Home", "Incidents", "Capture a fix", "Floor view"]);
   });
 
-  test("New ticket in the header and on C, not while typing", async ({ page }) => {
+  test("Capture in the header and on C opens the sheet, not while typing", async ({ page }) => {
     await as(page);
     await page.goto("/reports");
     await ready(page);
-    await expect(page.locator("[data-new-ticket]").filter({ visible: true })).toHaveAttribute("href", "/tickets/new");
+    await expect(page.locator("[data-new-ticket]").filter({ visible: true })).toHaveText(/Capture/);
     await primary(page).getByRole("searchbox", { name: "Go to…" }).press("c");
-    await expect(page).toHaveURL(/\/reports$/);
+    await expect(page.getByRole("dialog", { name: "Capture" })).toHaveCount(0);
     await primary(page).getByRole("searchbox", { name: "Go to…" }).fill("");
     await page.getByRole("main").click({ position: { x: 5, y: 5 } });
     await page.keyboard.press("c");
-    await expect(page).toHaveURL(/\/tickets\/new$/);
+    await expect(page.getByRole("dialog", { name: "Capture" })).toBeVisible();
+    await expect(page).toHaveURL(/\/reports$/);
   });
 
   test("the collapsed rail shows the pins and one flyout per section", async ({ page }) => {
@@ -239,7 +240,7 @@ test.describe("your sidebar @ 390", () => {
   test("the phone menu uses the same pins and customizes full screen", async ({ page }) => {
     await as(page, { pins: [{ key: "home" }, { key: "spares", label: "Shelf" }] });
     await page.goto("/");
-    await expect(page.getByRole("banner").locator("[data-new-ticket]")).toBeVisible();
+    await expect(page.locator("[data-capture-fab]")).toBeVisible();
     await page.getByRole("navigation", { name: "Phone" }).getByRole("button", { name: "More" }).click();
     const drawer = page.getByRole("dialog", { name: "Navigation" });
     await expect(drawer.locator("[data-nav-pins] a")).toHaveText(["Home", "Shelf"]);

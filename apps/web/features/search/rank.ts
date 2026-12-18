@@ -14,7 +14,7 @@ import { defaultCanOpen, type CanOpen } from "../sidebar-prefs/logic";
 import { PAGES } from "../sidebar-prefs/pages";
 import { machineDestinations } from "../machines/tabs";
 
-export type SearchKind = "page" | "machine" | "line" | "plant" | "fault" | "alarm" | "catalog" | "workorder" | "incident" | "hmi" | "help";
+export type SearchKind = "action" | "page" | "machine" | "line" | "plant" | "fault" | "alarm" | "catalog" | "workorder" | "incident" | "hmi" | "help";
 
 export interface SearchItem {
   kind: SearchKind;
@@ -22,11 +22,13 @@ export interface SearchItem {
   href: string;
   sublabel?: string;
   keywords?: string[];
+  /** A key that does the same thing without the palette (shown beside the row). */
+  shortcut?: string;
 }
 
-export const KIND_ORDER: SearchKind[] = ["page", "machine", "line", "plant", "hmi", "fault", "alarm", "catalog", "workorder", "incident", "help"];
+export const KIND_ORDER: SearchKind[] = ["action", "page", "machine", "line", "plant", "hmi", "fault", "alarm", "catalog", "workorder", "incident", "help"];
 export const KIND_LABEL: Record<SearchKind, string> = {
-  page: "Pages", machine: "Machines", line: "Lines", plant: "Plants", fault: "Fault codes", alarm: "Alarm texts", catalog: "Parts and catalog numbers",
+  action: "Actions", page: "Pages", machine: "Machines", line: "Lines", plant: "Plants", fault: "Fault codes", alarm: "Alarm texts", catalog: "Parts and catalog numbers",
   workorder: "Work orders", incident: "Stops", hmi: "HMI screens", help: "Help",
 };
 

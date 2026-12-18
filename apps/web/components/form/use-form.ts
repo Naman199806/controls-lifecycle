@@ -12,6 +12,8 @@ export function useForm<V extends Record<string, string>>(formId: string, schema
   const order = useMemo(() => Object.keys(schema), [schema]);
   const summaryRef = useRef<HTMLDivElement>(null);
   const set = useCallback(<K extends keyof V>(key: K, value: V[K]) => setValues((v) => ({ ...v, [key]: value })), []);
+  /** Prefill after mount (smart defaults): changes the values and the saved baseline, so the form is not "unsaved". */
+  const prefill = useCallback((part: Partial<V>) => { setValues((v) => ({ ...v, ...part })); setSaved((v) => ({ ...v, ...part })); }, []);
   const bind = (key: keyof V & string) => ({
     value: values[key], onChange: (e: { target: { value: string } }) => set(key, e.target.value as V[typeof key]),
     onBlur: () => setTouched((t) => ({ ...t, [key]: true })),
@@ -26,7 +28,7 @@ export function useForm<V extends Record<string, string>>(formId: string, schema
     await save(values);
   };
   return {
-    values, set, bind, errors, errorFor, summary, summaryRef, handleSubmit, fieldId: (k: string) => fieldId(formId, k),
+    values, set, prefill, bind, errors, errorFor, summary, summaryRef, handleSubmit, fieldId: (k: string) => fieldId(formId, k),
     dirty: isDirty(saved, values), markSaved: () => setSaved(values), reset: () => { setValues(saved); setTouched({}); setSubmitted(false); },
   };
 }

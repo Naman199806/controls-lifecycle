@@ -11,6 +11,9 @@ import { ErrorNotice } from "@/components/ui/error-notice";
 import { Skeleton } from "@/components/ui/primitives";
 import { cx } from "@/components/ui/primitives";
 import { getMachine } from "@/features/plants/api";
+import { hintText, resolveDefaults } from "@/features/smart-defaults/logic";
+import { useSmartDefaults } from "@/features/smart-defaults/use-smart-defaults";
+import { useMe } from "@/features/tickets/store";
 import { useLoad } from "@/features/plants/use-load";
 import { BigButton, BigLink } from "../floor/ui";
 import { getLineQueue, getMachineQueue, isSampleMode, mergeStops, splitStop } from "./api";
@@ -68,6 +71,14 @@ export function StopReasonsView({ machineId, lineId }: { machineId: string | nul
   const stops = useMemo(() => (data ? visibleStops(data.stops, outbox.queue).filter((s) => !given.has(stopKey(s))) : []), [data, outbox.queue, given]);
   const rejected = outbox.queue.filter((x) => x.status === "rejected");
   const reload = useCallback(() => setBump((n) => n + 1), []);
+  const me = useMe();
+  const sd = useSmartDefaults("stop-reason", me.id);
+  /** The reason I gave last on this machine (else anywhere, else the team's usual), when it is still in the plant's list. */
+  const lastReason = (machineId: string): { reason: StopReasonChoice; hint: string } | null => {
+    const r = resolveDefaults({ fields: ["reason"], context: {}, entries: sd.entries, user: me.id, now: sd.now, noun: "reason", scope: { machine: machineId } }).reason;
+    const reason = r && data?.reasons.find((x) => x.id === r.value);
+    return r && reason ? { reason, hint: hintText(r) } : null;
+  };
 
   async function give(stop: StopQueueItem, reason: StopReasonChoice, extra: { note: string; photo: Blob | null; confirmed: boolean }) {
     const photoId = extra.photo ? newClientId() : null;
@@ -77,6 +88,7 @@ export function StopReasonsView({ machineId, lineId }: { machineId: string | nul
     };
     setPanel(null);
     setGiven((g) => new Set(g).add(stopKey(stop)));
+    sd.remember({ reason: reason.id, machine: stop.machine_id });
     await outbox.add(item, extra.photo);
     setNotice(`${reason.label} saved for ${stop.machine_name}.`);
   }
@@ -120,7 +132,7 @@ export function StopReasonsView({ machineId, lineId }: { machineId: string | nul
             {stops.map((s) => (
               <StopCard key={`${s.stop_id}:${s.segment}`} stop={s} data={data} stops={stops} open={panel?.stop === s ? panel.kind : null}
                 onOpen={(kind) => { setNotice(null); setPanel(kind ? { kind, stop: s } : null); }}
-                onGive={give} onChanged={reload} onNotice={setNotice} />
+                onGive={give} onChanged={reload} onNotice={setNotice} last={lastReason(s.machine_id)} />
             ))}
           </ul>
         )}
@@ -128,7 +140,8 @@ export function StopReasonsView({ machineId, lineId }: { machineId: string | nul
   );
 }
 
-function StopCard({ stop, data, stops, open, onOpen, onGive, onChanged, onNotice }: {
+function StopCard({ stop, data, stops, open, onOpen, onGive, onChanged, onNotice, last }: {
+  last?: { reason: StopReasonChoice; hint: string } | null;
   stop: StopQueueItem; data: StopQueue; stops: StopQueueItem[]; open: "reason" | "merge" | "split" | null;
   onOpen: (k: "reason" | "merge" | "split" | null) => void;
   onGive: (s: StopQueueItem, r: StopReasonChoice, x: { note: string; photo: Blob | null; confirmed: boolean }) => Promise<void>;
@@ -165,7 +178,7 @@ function StopCard({ stop, data, stops, open, onOpen, onGive, onChanged, onNotice
           {!stop.running && !stop.split && (stop.minutes ?? 0) >= 2 && <BigButton aria-expanded={open === "split"} onClick={() => onOpen(open === "split" ? null : "split")} className="flex-1">Two causes: split</BigButton>}
         </div>
       </div>
-      {open === "reason" && <ReasonPicker data={data} onPick={(r, x) => onGive(stop, r, x)} />}
+      {open === "reason" && <ReasonPicker data={data} last={last} onPick={(r, x) => onGive(stop, r, x)} />}
       {open === "merge" && <MergePanel stop={stop} others={near} data={data} onDone={(n) => { onOpen(null); onNotice(n); onChanged(); }} />}
       {open === "split" && <SplitPanel stop={stop} onDone={() => { onOpen(null); onNotice("Split in two. Give each part its reason."); onChanged(); }} />}
     </li>
@@ -173,7 +186,7 @@ function StopCard({ stop, data, stops, open, onOpen, onGive, onChanged, onNotice
 }
 
 /** Two taps: this panel opens on the first, a tile is the second. Note and photo are optional and come before the tap. */
-function ReasonPicker({ data, onPick }: { data: StopQueue; onPick: (r: StopReasonChoice, x: { note: string; photo: Blob | null; confirmed: boolean }) => Promise<void> }) {
+function ReasonPicker({ data, onPick, last }: { last?: { reason: StopReasonChoice; hint: string } | null; data: StopQueue; onPick: (r: StopReasonChoice, x: { note: string; photo: Blob | null; confirmed: boolean }) => Promise<void> }) {
   const [search, setSearch] = useState("");
   const [more, setMore] = useState(false);
   const [note, setNote] = useState("");
@@ -191,6 +204,12 @@ function ReasonPicker({ data, onPick }: { data: StopQueue; onPick: (r: StopReaso
   return (
     <div className="space-y-3 border-t-2 border-ink/30 px-4 py-3" data-testid="reason-picker">
       {data.sample_tree && <p className="text-sm text-ink-muted">Sample reasons. The plant&apos;s own loss tree replaces these when it is set up.</p>}
+      {last && (
+        <div data-testid="reason-last">
+          <BigButton tone="primary" className="w-full" onClick={() => tap(last.reason)}>Same as last time: {last.reason.label}</BigButton>
+          <p className="mt-1 text-sm text-ink-muted">{last.hint}</p>
+        </div>
+      )}
       <div role="group" aria-label="Most used reasons" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {data.tiles.map((r) => (
           <button key={r.id} type="button" onClick={() => tap(r)} data-testid="reason-tile" title={r.path}

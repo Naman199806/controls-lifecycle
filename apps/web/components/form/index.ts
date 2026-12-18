@@ -6,3 +6,5 @@ export { DraftNotice } from "./draft-notice";
 export { required, maxLen, isNumber, validate, type Schema } from "./logic";
 export { useFieldErrors } from "./use-field-errors";
 export { isDirty, type SummaryItem } from "./logic";
+export { FromHint } from "./default-hint";
+export { MoreFields, shouldOpen } from "./more-fields";

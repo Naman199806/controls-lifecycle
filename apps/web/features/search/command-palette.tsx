@@ -13,6 +13,9 @@ import { useCanOpen } from "@/features/sidebar-prefs/access";
 import { helpSearchItems } from "../help/pages";
 import { loadSearchIndex } from "./load";
 import { KIND_LABEL, pageEntries, rankSearch, type SearchItem } from "./rank";
+import { resolveActions } from "./actions/resolve";
+import { useActionAccess, useTicketInContext } from "./actions/use-actions";
+import { SHORTCUTS } from "./shortcut-keys";
 import { pushRecent, readPins, readRecent, togglePin, type PinnedLine } from "./recent";
 
 export interface PaletteContext { lineId?: string | null; machineId?: string | null; machineLineId?: string | null }
@@ -57,21 +60,35 @@ function PaletteDialog({ onClose, context, seed }: { onClose: () => void; contex
   const { admin } = usePersona();
   const can = useCanOpen();
   const pages = useMemo(() => pageEntries(context, { role, admin }, can), [context, role, admin, can]);
+  const access = useActionAccess();
+  const ticketId = useTicketInContext();
+  const idOf = (href: string, root: string) => decodeURIComponent(new RegExp("^/" + root + "/([^/?#]+)").exec(href)?.[1] ?? "");
+  const known = useMemo(() => ({
+    lines: index.items.filter((i) => i.kind === "line").map((i) => ({ id: idOf(i.href, "lines"), name: i.label })).filter((p) => p.id),
+    machines: index.items.filter((i) => i.kind === "machine").map((i) => ({ id: idOf(i.href, "machines"), name: i.label, lineId: null as string | null })).filter((p) => p.id),
+  }), [index.items]);
+  const showHelp = q.trim() === "?";
+  const actionHits = useMemo(
+    () => (showHelp ? [] : resolveActions(q, { lineId: context.lineId ?? context.machineLineId, machineId: context.machineId, ticketId }, known, access)),
+    [q, showHelp, context, ticketId, known, access]);
   const results = useMemo(() => {
     const query = q.trim();
-    if (!query) return [];
+    if (!query || showHelp) return [];
     const ranked = rankSearch([...pages, ...HELP_ITEMS, ...index.items], query, { perKind: 6, limit: 30 });
     if (looksLikePart(query)) {
       ranked.push({ kind: "catalog", label: `Look up “${query}” in Spares`, href: `/spares?catalog=${encodeURIComponent(query)}`, sublabel: "Catalog" });
     }
     return ranked;
-  }, [q, pages, index.items]);
+  }, [q, showHelp, pages, index.items]);
 
   const grouped = useMemo(() => {
     const out: Group[] = [];
     const add = (key: string, label: string, list: SearchItem[]) => { if (list.length) out.push({ key, label, items: list.map((item) => ({ item, n: 0 })) }); };
+    const toItem = (h: (typeof actionHits)[number]): SearchItem => ({ kind: "action", label: h.label, sublabel: h.sublabel, href: h.href, shortcut: h.shortcut });
+    add("here", "Here", actionHits.filter((h) => h.here).map(toItem));
+    add("actions", "Actions", actionHits.filter((h) => !h.here).map(toItem));
     if (q.trim()) {
-      for (const kind of uniqueKinds(results)) add(kind, KIND_LABEL[kind], results.filter((r) => r.kind === kind));
+      for (const kind of uniqueKinds(results).filter((k) => k !== "action")) add(kind, KIND_LABEL[kind], results.filter((r) => r.kind === kind));
     } else {
       // Before typing: your pinned lines, the last 8 things you opened, then the main places.
       add("pinned", "Pinned lines", pins.map((p): SearchItem => ({ kind: "line", label: p.name, href: `/lines/${encodeURIComponent(p.id)}`, sublabel: "Pinned" })));
@@ -81,7 +98,7 @@ function PaletteDialog({ onClose, context, seed }: { onClose: () => void; contex
     let n = 0;
     for (const g of out) for (const it of g.items) it.n = n++;
     return out;
-  }, [results, q, pins, recent, pages]);
+  }, [results, q, pins, recent, pages, actionHits]);
   const flat = useMemo(() => grouped.flatMap((g) => g.items.map((i) => i.item)), [grouped]);
   const current = Math.min(active, Math.max(flat.length - 1, 0));
 
@@ -91,7 +108,7 @@ function PaletteDialog({ onClose, context, seed }: { onClose: () => void; contex
 
   function go(item: SearchItem | undefined) {
     if (!item) return;
-    pushRecent(item);
+    if (item.kind !== "action") pushRecent(item);
     onClose();
     router.push(item.href);
   }
@@ -134,6 +151,19 @@ function PaletteDialog({ onClose, context, seed }: { onClose: () => void; contex
           </button>
         </div>
         <ul ref={list} id={listId} role="listbox" aria-label="Search results" className="min-h-0 flex-1 overflow-y-auto py-1">
+          {showHelp && (
+            <li role="presentation" data-palette-help>
+              <p className="px-3 pb-1 pt-2 text-xs font-semibold text-ink-faint">Shortcuts</p>
+              <dl className="px-3 pb-2">
+                {SHORTCUTS.map((sc) => (
+                  <div key={sc.keys} className="flex items-start gap-3 py-1.5">
+                    <dt className="w-24 shrink-0"><kbd className="rounded border border-line bg-surface-sunken px-1.5 py-0.5 font-sans text-xs text-ink">{sc.keys}</kbd></dt>
+                    <dd className="text-sm text-ink-muted">{sc.does}</dd>
+                  </div>
+                ))}
+              </dl>
+            </li>
+          )}
           {grouped.map((g) => (
             <li key={g.key} role="presentation">
               <p aria-hidden className="px-3 pb-1 pt-2 text-xs font-semibold text-ink-faint">
@@ -148,6 +178,7 @@ function PaletteDialog({ onClose, context, seed }: { onClose: () => void; contex
                     <span className={cx("min-w-0 flex-1 truncate", (item.kind === "catalog" || item.kind === "fault") && !item.label.includes(" ") ? "font-mono text-sm" : "text-sm")}>
                       {item.label}
                     </span>
+                    {item.shortcut && <kbd className="shrink-0 rounded border border-line bg-surface-sunken px-1.5 py-0.5 font-sans text-xs text-ink-muted">{item.shortcut}</kbd>}
                     {item.sublabel && <span className="max-w-[50%] shrink-0 truncate text-xs text-ink-muted">{item.sublabel}</span>}
                     {lineIdOf(item) && (() => {
                       const pinned = pins.some((p) => encodeURIComponent(p.id) === lineIdOf(item));
@@ -168,9 +199,10 @@ function PaletteDialog({ onClose, context, seed }: { onClose: () => void; contex
         <div className="border-t border-line px-3 py-2 text-xs text-ink-muted" aria-live="polite">
           {index.loading ? "Loading machines, parts and fault codes…"
             : index.failed ? "Could not load machines and parts. Pages are still searchable."
+            : showHelp ? "Shortcuts. Clear the ? to search again."
             : q.trim() && flat.length === 0 ? `Nothing matches “${q.trim()}”.`
             : q.trim() ? `${flat.length} result${flat.length === 1 ? "" : "s"}. Arrow keys to move, Enter to open.`
-            : "Type to search. Arrow keys to move, Enter to open. Alt P pins a line."}
+            : "Type to search, or an action like “ticket L3 conveyor jam”. ? lists shortcuts. Alt P pins a line."}
         </div>
       </div>
     </div>

@@ -10,25 +10,25 @@ test.describe("shift handover", () => {
   test("a handover with open stops: what stopped, what is open, notes, copy as text", async ({ page }) => {
     await page.goto(`${LINE}/shift`);
     await expect(page.getByRole("heading", { name: "Shift handover", level: 1 })).toBeVisible();
-    await expect(page.getByText("40 min unplanned in 3 stops")).toBeVisible();
+    await expect(page.getByText("40 min unplanned in 3 stops").first()).toBeVisible();
     await expect(page.getByText("Top loss 1: Filler 1, Bottle jam, 30 min in 2 stops").first()).toBeVisible();
     await expect(page.getByText("Incident open: Infeed jam on Filler 1").first()).toBeVisible();
     await expect(page.getByText("Open action: Replace infeed cam").first()).toBeVisible();
     await expect(page.getByText("Part used: 1756-IF16").first()).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Notes from the outgoing supervisor" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Print" })).toBeVisible();
     await page.getByText("Copy as text", { exact: true }).last().click();
     await expect(page.getByLabel("Handover as text")).toHaveValue(/What stopped[\s\S]*Still open[\s\S]*Notes from the outgoing supervisor/);
+    await page.getByText("Shift facts by section").click();
+    await expect(page.getByRole("heading", { name: "Notes from the outgoing supervisor" })).toBeVisible();
   });
 
   test("outgoing signs, incoming acknowledges with one tap; who and when are recorded", async ({ page }) => {
     await page.goto(`${LINE}/shift`);
-    await page.getByText("Full shift report: SQDC, edit and sign").click();
-    await page.getByLabel("Your name").first().fill("Ana");
-    await page.getByLabel("Safety events this shift").fill("0");
-    await page.getByLabel("Lead notes for the next shift").fill("Cam is worn, replace it first");
-    await page.getByRole("button", { name: "Save changes" }).click();
-    await page.getByRole("button", { name: "Sign the report" }).click();
+    await page.getByLabel("Add a note").fill("Cam is worn, replace it first");
+    await page.getByRole("button", { name: "Add note" }).click();
+    await page.getByLabel("Your name (outgoing)").fill("Ana");
+    await page.getByLabel("Safety events (outgoing)").fill("0");
+    await page.getByRole("button", { name: "Send handover" }).click();
     await expect(page.getByText("Signed: waiting for the incoming lead").first()).toBeVisible();
 
     await page.getByLabel("Your name").filter({ visible: true }).first().fill("Raj");
