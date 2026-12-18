@@ -57,3 +57,9 @@ export async function withFailure<T>(run: () => Promise<T>): Promise<T> {
   await new Promise((r) => setTimeout(r, f.mode === "timeout" ? 400 : 50));
   throw failureError(f.mode);
 }
+
+/** True when an API error message carries no specific reason ("Not Found"), so the page may say it in plain words instead. */
+export function isGenericReason(message: string | null | undefined): boolean {
+  const m = (message ?? "").trim();
+  return m === "" || /^(not found|forbidden|request failed\b.*|http \d+.*)$/i.test(m);
+}

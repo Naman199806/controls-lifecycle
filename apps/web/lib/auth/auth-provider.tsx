@@ -45,16 +45,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const router = useRouter();
   // Session ended mid-task: sign in again, then land on this same page. Drafts live in local storage, so they are still there.
+  // Only while someone is signed in: a 401 before sign-in (or on the sign-in page) is not an expired session.
+  const signedIn = user != null;
   useEffect(() => {
-    if (!AUTH_ENABLED) return;
+    if (!AUTH_ENABLED || !signedIn) return;
     let fired = false;
     setSessionExpiredHandler(() => {
-      if (fired) return;
+      if (fired || window.location.pathname.startsWith("/login")) return;
       fired = true;
       router.replace(loginUrlFor(window.location.pathname, window.location.search));
     });
     return () => setSessionExpiredHandler(undefined);
-  }, [router]);
+  }, [router, signedIn]);
   const signOut = async () => {
     await (await supabaseBrowser())?.auth.signOut();
     router.replace("/login");

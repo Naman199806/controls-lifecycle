@@ -75,7 +75,9 @@ WEAKEST = frozenset({"cpk", "ppk"})
 
 
 def evaluate(key: str, parts: Parts) -> Optional[float]:
-    return FORMULAS[key](parts)
+    """The KPI's value, or None when it can't be stated (a near-zero divisor makes inf or nan: no number is better than a wrong one)."""
+    v = FORMULAS[key](parts)
+    return v if v is None or math.isfinite(v) else None
 
 
 def rollup(key: str, parts: Sequence[Parts], over: Literal["time", "owners"] = "owners") -> Optional[float]:

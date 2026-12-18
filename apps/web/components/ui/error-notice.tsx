@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ApiError } from "@/lib/api";
+import { isGenericReason } from "@/lib/api/failure-mode";
 import { retryFor } from "./load-retry";
 import { NextStep } from "./page-parts";
 
@@ -11,8 +12,10 @@ function plainMessage(e: ApiError): string {
   if (e.code === "CLIENT_NETWORK") return "Cannot reach the server. Check your connection, then try again.";
   if (e.code === "CLIENT_TIMEOUT") return "This is taking too long. The server may be busy.";
   if (isExpired(e)) return "Your session ended. Sign in again to carry on.";
-  if (e.status === 403) return "You do not have access to this.";
-  if (e.status === 404) return "We could not find that.";
+  // A specific reason from the API ("This label was revoked") says more than any generic line: keep it.
+  const generic = isGenericReason(e.message);
+  if (e.status === 403 && generic) return "You do not have access to this.";
+  if (e.status === 404 && generic) return "We could not find that.";
   return e.message;
 }
 
