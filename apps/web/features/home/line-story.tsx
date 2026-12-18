@@ -106,7 +106,7 @@ export function LineStory({ lineId, lineName }: { lineId: string; lineName: stri
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader title="OEE trend" subtitle={`Daily OEE, last ${trend.length} days`} />
-          <div className="px-4 py-3">{trend.length ? <OeeTrendChart days={trend} /> : <p className="text-sm text-ink-muted">No KPI data yet.</p>}</div>
+          <div className="px-4 py-3">{trend.length ? <OeeTrendChart days={trend} lineId={lineId} /> : <p className="text-sm text-ink-muted">No KPI data yet.</p>}</div>
         </Card>
         <Card>
           <CardHeader title="Where the time went" subtitle="Unplanned stop minutes by reason this week" />

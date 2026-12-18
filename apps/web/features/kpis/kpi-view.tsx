@@ -80,7 +80,7 @@ export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: D
         <Card>
           <CardHeader title="OEE per day" subtitle={`${windowText(data.window)} · previous period ${ratioText(data.previous.oee)}`} />
           <div className="px-2 py-3 sm:px-4">
-            {data.trend.length ? <OeeTrendChart days={data.trend} /> : <p className="text-sm text-ink-muted">No production counts in this period.</p>}
+            {data.trend.length ? <OeeTrendChart days={data.trend} lineId={lineId} /> : <p className="text-sm text-ink-muted">No production counts in this period.</p>}
           </div>
         </Card>
         <Card>

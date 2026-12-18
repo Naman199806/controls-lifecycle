@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DEMO_LINE_KPIS, DEMO_SUMMARY } from "./demo-data";
-import { changeText, emptyLineKpis, fileProblem, paretoBars, trendPoints } from "./logic";
+import { changeText, emptyLineKpis, fileProblem } from "./logic";
 
 test("percent and points formatting", () => {
   assert.equal(changeText({ oee_points: 2.46, availability_points: null, performance_points: null, quality_points: null, direction: "up" }),
@@ -13,22 +13,6 @@ test("percent and points formatting", () => {
 });
 
 test("minutes read as hours past an hour", () => {
-});
-
-test("pareto bars scale to the biggest loss and keep the cumulative line", () => {
-  const bars = paretoBars(DEMO_LINE_KPIS.pareto_reason);
-  assert.equal(bars[0].width, 1);
-  assert.ok(bars.every((b, i) => i === 0 || b.width <= bars[i - 1].width));
-  assert.ok(Math.abs(bars[bars.length - 1].cumulative - 1) < 1e-9);
-  assert.deepEqual(paretoBars([]), []);
-});
-
-test("trend points: one per day with OEE, gaps for days without counts", () => {
-  const pts = trendPoints(DEMO_LINE_KPIS.trend, 300, 100);
-  assert.equal(pts.length, DEMO_LINE_KPIS.trend.length);
-  assert.ok(pts.every((p) => p.x >= 0 && p.x <= 300 && p.y !== null && p.y >= 0 && p.y <= 100));
-  const gap = trendPoints([{ ...DEMO_LINE_KPIS.trend[0], oee: null }], 300, 100);
-  assert.equal(gap[0].y, null);
 });
 
 test("demo data is consistent: OEE = A x P x Q and the summary matches the line", () => {

@@ -12,6 +12,7 @@ import { useTickets } from "../tickets/store";
 import { getCompliance, linkTrend, listRounds, setSchedule } from "./api";
 import { contentToRows, limitsLabel } from "./logic";
 import { TemplateEditor, type Editing } from "./template-editor";
+import { MiniBars } from "@/components/charts";
 import type { Frequency, Round, Status, Team, Totals, Trend } from "./types";
 
 const SELECT = "min-h-11 rounded-md border border-ink/40 bg-surface px-2 text-sm text-ink";
@@ -105,11 +106,7 @@ function Compliance({ plantId, lineId }: { plantId: string; lineId: string }) {
                     <p className="font-semibold">{t.machine_name}: {t.label}</p>
                     <p className="text-ink-muted">{t.count} time{t.count === 1 ? "" : "s"} · last {t.last_answer} on {new Date(t.last_at).toLocaleDateString()}</p>
                   </div>
-                  <ol aria-label="Findings per week, oldest first" className="flex h-10 items-end gap-1">
-                    {t.weeks.map((n, i) => (
-                      <li key={i} className="w-3 rounded-sm bg-danger" style={{ height: `${n ? Math.max(15, (100 * n) / Math.max(...t.weeks)) : 4}%` }}><span className="sr-only">{n}</span></li>
-                    ))}
-                  </ol>
+                  <MiniBars values={t.weeks} label="Findings per week, oldest first" />
                 </div>
                 <p className="flex flex-wrap gap-3">
                   {t.ticket_id && <Link className="font-semibold underline" href={`/tickets/${encodeURIComponent(t.ticket_id)}`}>Ticket {t.ticket_number}</Link>}
