@@ -2964,6 +2964,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/fault-history/explain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Explain */
+        post: operations["explain_fault_history_explain_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fault-history/last-time": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Last Time */
+        get: operations["last_time_fault_history_last_time_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/floor/logs/{log_id}/photo": {
         parameters: {
             query?: never;
@@ -6006,6 +6040,23 @@ export interface paths {
         };
         /** Line Readiness */
         get: operations["line_readiness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/repeat-faults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Repeat Faults */
+        get: operations["line_repeat_faults_lines__line_id__repeat_faults_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -11300,6 +11351,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/plants/{plant_id}/fault-fix-stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fault Fix Stats */
+        get: operations["fault_fix_stats_plants__plant_id__fault_fix_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/plants/{plant_id}/lines": {
         parameters: {
             query?: never;
@@ -15599,6 +15667,41 @@ export interface paths {
         put?: never;
         /** Add Comment */
         post: operations["add_comment_tickets__ticket_id__comments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tickets/{ticket_id}/fault-fix": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Fault Fix */
+        get: operations["get_fault_fix_tickets__ticket_id__fault_fix_get"];
+        /** Put Fault Fix */
+        put: operations["put_fault_fix_tickets__ticket_id__fault_fix_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tickets/{ticket_id}/fault-fix/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Skip Fault Fix */
+        post: operations["skip_fault_fix_tickets__ticket_id__fault_fix_skip_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -24196,6 +24299,16 @@ export interface components {
             /** Source */
             source: string;
         };
+        /** ExplainLineOut */
+        ExplainLineOut: {
+            /**
+             * Cites
+             * @description Fix ids from the list the panel shows
+             */
+            cites: string[];
+            /** Text */
+            text: string;
+        };
         /** ExportList */
         ExportList: {
             /** Items */
@@ -24399,6 +24512,43 @@ export interface components {
              * Format: date-time
              */
             started_at: string;
+        };
+        /** FaultFixIn */
+        FaultFixIn: {
+            /**
+             * Cause
+             * @default
+             */
+            cause: string;
+            /**
+             * Fix Text
+             * @default
+             */
+            fix_text: string;
+            /** Minutes */
+            minutes?: number | null;
+            /** Parts */
+            parts?: string[];
+            /** Your Name */
+            your_name: string;
+        };
+        /** FaultFixOut */
+        FaultFixOut: {
+            /** Answered */
+            answered: ("fixed" | "skipped") | null;
+            /** Cause */
+            cause: string;
+            /** Fix Text */
+            fix_text: string;
+            /** Minutes */
+            minutes: number | null;
+            /** Parts */
+            parts: string[];
+            /**
+             * Ticket Id
+             * Format: uuid
+             */
+            ticket_id: string;
         };
         /** FaultOut */
         FaultOut: {
@@ -24816,24 +24966,6 @@ export interface components {
             /** Whys */
             whys?: components["schemas"]["Why"][];
         };
-        /** FixOut */
-        FixOut: {
-            /** Done At */
-            done_at?: string | null;
-            /** Fault Code */
-            fault_code?: string | null;
-            /** Fix */
-            fix: string;
-            /** Id */
-            id: string;
-            /**
-             * Source
-             * @enum {string}
-             */
-            source: "incident" | "work_order";
-            /** Title */
-            title: string;
-        };
         /** FixSopOut */
         FixSopOut: {
             /** Fault Code */
@@ -24938,7 +25070,7 @@ export interface components {
              */
             fetched_at: string;
             /** Fixes */
-            fixes: components["schemas"]["FixOut"][];
+            fixes: components["schemas"]["api__routes__floor__FixOut"][];
             /** Line Main */
             line_main?: components["schemas"]["FloorLineMainOut"][];
             machine: components["schemas"]["FloorMachineOut"];
@@ -28951,23 +29083,6 @@ export interface components {
              * @description Only these machines (default all)
              */
             machine_ids?: string[] | null;
-        };
-        /** LastTimeOut */
-        LastTimeOut: {
-            /** Closed At */
-            closed_at: string | null;
-            /** Description */
-            description: string | null;
-            /** Downtime Minutes */
-            downtime_minutes: number | null;
-            /** Failure Code */
-            failure_code: string | null;
-            /** Opened At */
-            opened_at: string | null;
-            /** Source */
-            source: string;
-            /** Work Order */
-            work_order: string;
         };
         /** LayoutOut */
         LayoutOut: {
@@ -40456,6 +40571,61 @@ export interface components {
             /** Without Downtime */
             without_downtime: number;
         };
+        /** RepeatItemOut */
+        RepeatItemOut: {
+            /** Alarm Text */
+            alarm_text: string | null;
+            /** Days Between */
+            days_between: number[];
+            /** Fault Code */
+            fault_code: string | null;
+            /**
+             * Last Fix
+             * @enum {string}
+             */
+            last_fix: "held" | "watching" | "unfixed";
+            /**
+             * Last Occurred At
+             * Format: date-time
+             */
+            last_occurred_at: string;
+            /** Machine */
+            machine: string | null;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Recurrences */
+            recurrences: number;
+            /** Tickets */
+            tickets: {
+                [key: string]: unknown;
+            }[];
+            /** Times */
+            times: number;
+        };
+        /** RepeatOut */
+        RepeatOut: {
+            /** Items */
+            items: components["schemas"]["RepeatItemOut"][];
+            /** Lookback Days */
+            lookback_days: number;
+            /**
+             * Method
+             * @default fault-match-2026-12
+             */
+            method: string;
+            /** Recurrences */
+            recurrences: number;
+            /**
+             * Repeat Faults
+             * @description How many faults came back (the count 224's repeat-faults KPI reads)
+             */
+            repeat_faults: number;
+            /**
+             * Window Days
+             * @default 30
+             */
+            window_days: number;
+        };
         /** ReplacementOut */
         ReplacementOut: {
             /** Catalog Number */
@@ -44140,11 +44310,6 @@ export interface components {
             /** Sop Href */
             sop_href?: string | null;
         };
-        /** SkipIn */
-        SkipIn: {
-            /** Reason */
-            reason: string;
-        };
         /** SlotsOut */
         SlotsOut: {
             /** Catalog Number */
@@ -45166,6 +45331,19 @@ export interface components {
             /** Step */
             step?: number | null;
         };
+        /** StatsOut */
+        StatsOut: {
+            /** Closed */
+            closed: number;
+            /** Days */
+            days: number;
+            /** Not Asked */
+            not_asked: number;
+            /** Skipped */
+            skipped: number;
+            /** Written */
+            written: number;
+        };
         /** StatusChangeOut */
         StatusChangeOut: {
             /**
@@ -45973,6 +46151,17 @@ export interface components {
             kind: string;
             /** Name */
             name: string;
+        };
+        /** SubjectIn */
+        SubjectIn: {
+            /** Alarm Text */
+            alarm_text?: string | null;
+            /** Fault Code */
+            fault_code?: string | null;
+            /** Machine Id */
+            machine_id?: string | null;
+            /** Ticket Id */
+            ticket_id?: string | null;
         };
         /** SuccessorOption */
         SuccessorOption: {
@@ -48083,7 +48272,7 @@ export interface components {
              * Last Time
              * @description Similar past work orders: what fixed it last time
              */
-            last_time: components["schemas"]["LastTimeOut"][];
+            last_time: components["schemas"]["api__routes__troubleshoot__LastTimeOut"][];
             /**
              * Machine Id
              * Format: uuid
@@ -49746,6 +49935,83 @@ export interface components {
             start: string;
         };
         /** ExplainOut */
+        api__routes__fault_history__ExplainOut: {
+            /**
+             * Ai Status
+             * @enum {string}
+             */
+            ai_status: "ok" | "not_configured" | "failed" | "no_fixes";
+            /** Label */
+            label: string;
+            /** Lines */
+            lines: components["schemas"]["ExplainLineOut"][];
+            /** Message */
+            message: string | null;
+        };
+        /** FixOut */
+        api__routes__fault_history__FixOut: {
+            /** Cause */
+            cause: string;
+            /** Fix Text */
+            fix_text: string;
+            /**
+             * Fixed At
+             * Format: date-time
+             */
+            fixed_at: string;
+            /** Fixed By */
+            fixed_by: string;
+            /**
+             * Href
+             * @description The original ticket
+             */
+            href: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Minutes */
+            minutes: number | null;
+            /** Parts */
+            parts: string[];
+            /**
+             * Rule
+             * @enum {string}
+             */
+            rule: "machine_code" | "model_code" | "alarm_text";
+            /**
+             * Ticket Id
+             * Format: uuid
+             */
+            ticket_id: string;
+            /** Ticket Number */
+            ticket_number: number;
+            /** Title */
+            title: string;
+            /** Why */
+            why: string;
+        };
+        /** LastTimeOut */
+        api__routes__fault_history__LastTimeOut: {
+            /** Alarm Text */
+            alarm_text: string | null;
+            /** Fault Code */
+            fault_code: string | null;
+            /** Items */
+            items: components["schemas"]["api__routes__fault_history__FixOut"][];
+            /**
+             * Method
+             * @default fault-match-2026-12
+             */
+            method: string;
+        };
+        /** SkipIn */
+        api__routes__fault_history__SkipIn: {
+            /** Your Name */
+            your_name: string;
+        };
+        /** ExplainOut */
         api__routes__fault_trace__ExplainOut: {
             /** Ai Status */
             ai_status: string;
@@ -49772,6 +50038,24 @@ export interface components {
             summary: string;
             /** Tag */
             tag: string | null;
+        };
+        /** FixOut */
+        api__routes__floor__FixOut: {
+            /** Done At */
+            done_at?: string | null;
+            /** Fault Code */
+            fault_code?: string | null;
+            /** Fix */
+            fix: string;
+            /** Id */
+            id: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "incident" | "work_order";
+            /** Title */
+            title: string;
         };
         /** ActionOut */
         api__routes__incidents__ActionOut: {
@@ -50211,6 +50495,11 @@ export interface components {
             teams: components["schemas"]["TeamRef"][];
             /** Types */
             types: components["schemas"]["TypeOut"][];
+        };
+        /** SkipIn */
+        api__routes__line_hub__SkipIn: {
+            /** Reason */
+            reason: string;
         };
         /** CheckOut */
         api__routes__line_setup__CheckOut: {
@@ -51251,6 +51540,23 @@ export interface components {
              * @description True when the row came from another machine of the same model
              */
             shared_by_model: boolean;
+        };
+        /** LastTimeOut */
+        api__routes__troubleshoot__LastTimeOut: {
+            /** Closed At */
+            closed_at: string | null;
+            /** Description */
+            description: string | null;
+            /** Downtime Minutes */
+            downtime_minutes: number | null;
+            /** Failure Code */
+            failure_code: string | null;
+            /** Opened At */
+            opened_at: string | null;
+            /** Source */
+            source: string;
+            /** Work Order */
+            work_order: string;
         };
         /** RecordOut */
         api__routes__walkdowns__RecordOut: {
@@ -57494,6 +57800,73 @@ export interface operations {
             };
         };
     };
+    explain_fault_history_explain_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubjectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["api__routes__fault_history__ExplainOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    last_time_fault_history_last_time_get: {
+        parameters: {
+            query?: {
+                ticket_id?: string | null;
+                machine_id?: string | null;
+                fault_code?: string | null;
+                alarm_text?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["api__routes__fault_history__LastTimeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     log_photo_floor_logs__log_id__photo_get: {
         parameters: {
             query?: never;
@@ -60514,7 +60887,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SkipIn"];
+                "application/json": components["schemas"]["api__routes__line_hub__SkipIn"];
             };
         };
         responses: {
@@ -64136,6 +64509,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReadinessOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_repeat_faults_lines__line_id__repeat_faults_get: {
+        parameters: {
+            query?: {
+                lookback_days?: number;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepeatOut"];
                 };
             };
             /** @description Validation Error */
@@ -75189,6 +75595,39 @@ export interface operations {
             };
         };
     };
+    fault_fix_stats_plants__plant_id__fault_fix_stats_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_lines_plants__plant_id__lines_get: {
         parameters: {
             query?: {
@@ -84460,6 +84899,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TicketDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_fault_fix_tickets__ticket_id__fault_fix_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaultFixOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_fault_fix_tickets__ticket_id__fault_fix_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FaultFixIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaultFixOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    skip_fault_fix_tickets__ticket_id__fault_fix_skip_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["api__routes__fault_history__SkipIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaultFixOut"];
                 };
             };
             /** @description Validation Error */

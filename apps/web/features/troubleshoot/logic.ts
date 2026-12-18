@@ -104,3 +104,12 @@ export function jobSummary(r: FaultJobResult): string[] {
   if (r.ai_status === "not_configured") out.push("AI is not set up: only the tables were read.");
   return out;
 }
+
+/** Brief 266: "Create work order" on a troubleshoot answer. The ticket form opens with the machine and the fault code
+ *  already on it, so the fix written when it closes is found the next time that fault comes back. */
+export function workOrderHref(machineId: string, code?: string): string {
+  const q = new URLSearchParams({ kind: "work_order", machine: machineId });
+  if (code) { q.set("from", "fault"); q.set("fault", code); }
+  q.set("back", `/machines/${machineId}/troubleshoot${code ? `?code=${code}` : ""}`);
+  return `/tickets/new?${q.toString()}`;
+}

@@ -160,3 +160,11 @@ test("legacy sidebar per persona (focus More is built from it)", () => {
   assert.deepEqual(labels(navGroups("maintenance", { admin: false })), [["My work", "Incidents", "Line book"], ["Find a part", "Spares"]]);
   assert.deepEqual(navGroups(null), NAV_GROUPS);
 });
+
+/* ---------- Brief 266: a sidebar entry opens the page its name says ---------- */
+
+test("brief 266: Fault history opens the machines (where the last fixes show), not the line book", () => {
+  const item = mod("Fault history");
+  assert.equal(item.href, "/machines");
+  assert.notEqual(item.href, mod("Line book").href);
+});

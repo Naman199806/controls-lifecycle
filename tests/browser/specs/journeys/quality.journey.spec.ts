@@ -45,13 +45,19 @@ for (const size of WIDTHS) {
       });
 
       await j.step("Controls, Quality and Production approve; it is published", async () => {
-        await actAs("Dev Patel");
-        await page.getByRole("button", { name: "Approve for Controls" }).click();
-        await actAs("Lena Fischer");
-        await page.getByRole("button", { name: "Approve for Quality" }).click();
+        // The demo has no sign-in: pick the person for each team, and wait for the approval to show before the next.
+        const approve = async (who: string, team: string, nth: number) => {
+          await actAs(who);
+          const button = page.getByRole("button", { name: `Approve for ${team}` });
+          await expect(button).toBeVisible();
+          await button.click();
+          await expect(page.getByText("Approved", { exact: true })).toHaveCount(nth);
+        };
+        await approve("Dev Patel", "Controls", 1);
+        await approve("Lena Fischer", "Quality", 2);
         await actAs("Tom Hughes");
         await page.getByRole("button", { name: "Approve for Production" }).click();
-        await expect(page.getByText("Published as version 2")).toBeVisible();
+        await expect(page.getByText("Published as version 2").first()).toBeVisible();
       });
     });
   });

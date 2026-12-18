@@ -22210,6 +22210,29 @@
         "title": "Excluded",
         "type": "object"
       },
+      "ExplainLineOut": {
+        "properties": {
+          "cites": {
+            "description": "Fix ids from the list the panel shows",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Cites",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "cites"
+        ],
+        "title": "ExplainLineOut",
+        "type": "object"
+      },
       "ExportList": {
         "properties": {
           "items": {
@@ -22831,6 +22854,114 @@
           "minutes"
         ],
         "title": "FaultEventOut",
+        "type": "object"
+      },
+      "FaultFixIn": {
+        "properties": {
+          "cause": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Cause",
+            "type": "string"
+          },
+          "fix_text": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Fix Text",
+            "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "parts": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Parts",
+            "type": "array"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name"
+        ],
+        "title": "FaultFixIn",
+        "type": "object"
+      },
+      "FaultFixOut": {
+        "properties": {
+          "answered": {
+            "anyOf": [
+              {
+                "enum": [
+                  "fixed",
+                  "skipped"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered"
+          },
+          "cause": {
+            "title": "Cause",
+            "type": "string"
+          },
+          "fix_text": {
+            "title": "Fix Text",
+            "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "parts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "ticket_id": {
+            "format": "uuid",
+            "title": "Ticket Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "answered",
+          "cause",
+          "fix_text",
+          "parts",
+          "minutes"
+        ],
+        "title": "FaultFixOut",
         "type": "object"
       },
       "FaultOut": {
@@ -23978,61 +24109,6 @@
         "title": "FiveWhy",
         "type": "object"
       },
-      "FixOut": {
-        "properties": {
-          "done_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Done At"
-          },
-          "fault_code": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Fault Code"
-          },
-          "fix": {
-            "title": "Fix",
-            "type": "string"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "source": {
-            "enum": [
-              "incident",
-              "work_order"
-            ],
-            "title": "Source",
-            "type": "string"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          }
-        },
-        "required": [
-          "source",
-          "id",
-          "title",
-          "fix"
-        ],
-        "title": "FixOut",
-        "type": "object"
-      },
       "FixSopOut": {
         "properties": {
           "fault_code": {
@@ -24257,7 +24333,7 @@
           },
           "fixes": {
             "items": {
-              "$ref": "#/components/schemas/FixOut"
+              "$ref": "#/components/schemas/api__routes__floor__FixOut"
             },
             "title": "Fixes",
             "type": "array"
@@ -35347,84 +35423,6 @@
           }
         },
         "title": "LabelsIn",
-        "type": "object"
-      },
-      "LastTimeOut": {
-        "properties": {
-          "closed_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Closed At"
-          },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Description"
-          },
-          "downtime_minutes": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Downtime Minutes"
-          },
-          "failure_code": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Failure Code"
-          },
-          "opened_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Opened At"
-          },
-          "source": {
-            "title": "Source",
-            "type": "string"
-          },
-          "work_order": {
-            "title": "Work Order",
-            "type": "string"
-          }
-        },
-        "required": [
-          "work_order",
-          "opened_at",
-          "closed_at",
-          "description",
-          "failure_code",
-          "downtime_minutes",
-          "source"
-        ],
-        "title": "LastTimeOut",
         "type": "object"
       },
       "LayoutOut": {
@@ -68784,6 +68782,148 @@
         "title": "RepeatFaultOut",
         "type": "object"
       },
+      "RepeatItemOut": {
+        "properties": {
+          "alarm_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alarm Text"
+          },
+          "days_between": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Days Between",
+            "type": "array"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "last_fix": {
+            "enum": [
+              "held",
+              "watching",
+              "unfixed"
+            ],
+            "title": "Last Fix",
+            "type": "string"
+          },
+          "last_occurred_at": {
+            "format": "date-time",
+            "title": "Last Occurred At",
+            "type": "string"
+          },
+          "machine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "recurrences": {
+            "title": "Recurrences",
+            "type": "integer"
+          },
+          "tickets": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Tickets",
+            "type": "array"
+          },
+          "times": {
+            "title": "Times",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "machine_id",
+          "machine",
+          "fault_code",
+          "alarm_text",
+          "times",
+          "recurrences",
+          "days_between",
+          "last_fix",
+          "last_occurred_at",
+          "tickets"
+        ],
+        "title": "RepeatItemOut",
+        "type": "object"
+      },
+      "RepeatOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RepeatItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "lookback_days": {
+            "title": "Lookback Days",
+            "type": "integer"
+          },
+          "method": {
+            "default": "fault-match-2026-12",
+            "title": "Method",
+            "type": "string"
+          },
+          "recurrences": {
+            "title": "Recurrences",
+            "type": "integer"
+          },
+          "repeat_faults": {
+            "description": "How many faults came back (the count 224's repeat-faults KPI reads)",
+            "title": "Repeat Faults",
+            "type": "integer"
+          },
+          "window_days": {
+            "default": 30,
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lookback_days",
+          "repeat_faults",
+          "recurrences",
+          "items"
+        ],
+        "title": "RepeatOut",
+        "type": "object"
+      },
       "ReplacementOut": {
         "properties": {
           "catalog_number": {
@@ -79223,21 +79363,6 @@
         "title": "SkillOut",
         "type": "object"
       },
-      "SkipIn": {
-        "properties": {
-          "reason": {
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Reason",
-            "type": "string"
-          }
-        },
-        "required": [
-          "reason"
-        ],
-        "title": "SkipIn",
-        "type": "object"
-      },
       "SlotsOut": {
         "properties": {
           "catalog_number": {
@@ -82064,6 +82189,39 @@
         "title": "StationsIn",
         "type": "object"
       },
+      "StatsOut": {
+        "properties": {
+          "closed": {
+            "title": "Closed",
+            "type": "integer"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "not_asked": {
+            "title": "Not Asked",
+            "type": "integer"
+          },
+          "skipped": {
+            "title": "Skipped",
+            "type": "integer"
+          },
+          "written": {
+            "title": "Written",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "days",
+          "closed",
+          "written",
+          "skipped",
+          "not_asked"
+        ],
+        "title": "StatsOut",
+        "type": "object"
+      },
       "StatusChangeOut": {
         "properties": {
           "changed_at": {
@@ -84495,6 +84653,60 @@
           "change"
         ],
         "title": "StructureChangeOut",
+        "type": "object"
+      },
+      "SubjectIn": {
+        "properties": {
+          "alarm_text": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alarm Text"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "ticket_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Id"
+          }
+        },
+        "title": "SubjectIn",
         "type": "object"
       },
       "SuccessorOption": {
@@ -90641,7 +90853,7 @@
           "last_time": {
             "description": "Similar past work orders: what fixed it last time",
             "items": {
-              "$ref": "#/components/schemas/LastTimeOut"
+              "$ref": "#/components/schemas/api__routes__troubleshoot__LastTimeOut"
             },
             "title": "Last Time",
             "type": "array"
@@ -95111,6 +95323,203 @@
         "title": "GapOut",
         "type": "object"
       },
+      "api__routes__fault_history__ExplainOut": {
+        "properties": {
+          "ai_status": {
+            "enum": [
+              "ok",
+              "not_configured",
+              "failed",
+              "no_fixes"
+            ],
+            "title": "Ai Status",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ExplainLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "required": [
+          "ai_status",
+          "message",
+          "label",
+          "lines"
+        ],
+        "title": "ExplainOut",
+        "type": "object"
+      },
+      "api__routes__fault_history__FixOut": {
+        "properties": {
+          "cause": {
+            "title": "Cause",
+            "type": "string"
+          },
+          "fix_text": {
+            "title": "Fix Text",
+            "type": "string"
+          },
+          "fixed_at": {
+            "format": "date-time",
+            "title": "Fixed At",
+            "type": "string"
+          },
+          "fixed_by": {
+            "title": "Fixed By",
+            "type": "string"
+          },
+          "href": {
+            "description": "The original ticket",
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "parts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "rule": {
+            "enum": [
+              "machine_code",
+              "model_code",
+              "alarm_text"
+            ],
+            "title": "Rule",
+            "type": "string"
+          },
+          "ticket_id": {
+            "format": "uuid",
+            "title": "Ticket Id",
+            "type": "string"
+          },
+          "ticket_number": {
+            "title": "Ticket Number",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ticket_id",
+          "ticket_number",
+          "title",
+          "rule",
+          "why",
+          "cause",
+          "fix_text",
+          "parts",
+          "minutes",
+          "fixed_by",
+          "fixed_at",
+          "href"
+        ],
+        "title": "FixOut",
+        "type": "object"
+      },
+      "api__routes__fault_history__LastTimeOut": {
+        "properties": {
+          "alarm_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alarm Text"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__fault_history__FixOut"
+            },
+            "maxItems": 3,
+            "title": "Items",
+            "type": "array"
+          },
+          "method": {
+            "default": "fault-match-2026-12",
+            "title": "Method",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fault_code",
+          "alarm_text",
+          "items"
+        ],
+        "title": "LastTimeOut",
+        "type": "object"
+      },
+      "api__routes__fault_history__SkipIn": {
+        "properties": {
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name"
+        ],
+        "title": "SkipIn",
+        "type": "object"
+      },
       "api__routes__fault_trace__ExplainOut": {
         "properties": {
           "ai_status": {
@@ -95189,6 +95598,61 @@
           "dropped"
         ],
         "title": "ExplainOut",
+        "type": "object"
+      },
+      "api__routes__floor__FixOut": {
+        "properties": {
+          "done_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done At"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "fix": {
+            "title": "Fix",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "incident",
+              "work_order"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "id",
+          "title",
+          "fix"
+        ],
+        "title": "FixOut",
         "type": "object"
       },
       "api__routes__incidents__ActionOut": {
@@ -96483,6 +96947,21 @@
           "types"
         ],
         "title": "SettingsOut",
+        "type": "object"
+      },
+      "api__routes__line_hub__SkipIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "SkipIn",
         "type": "object"
       },
       "api__routes__line_setup__CheckOut": {
@@ -99349,6 +99828,84 @@
           "shared_by_model"
         ],
         "title": "FaultCodeOut",
+        "type": "object"
+      },
+      "api__routes__troubleshoot__LastTimeOut": {
+        "properties": {
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "downtime_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Downtime Minutes"
+          },
+          "failure_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Code"
+          },
+          "opened_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened At"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "work_order": {
+            "title": "Work Order",
+            "type": "string"
+          }
+        },
+        "required": [
+          "work_order",
+          "opened_at",
+          "closed_at",
+          "description",
+          "failure_code",
+          "downtime_minutes",
+          "source"
+        ],
+        "title": "LastTimeOut",
         "type": "object"
       },
       "api__routes__walkdowns__RecordOut": {
@@ -109371,6 +109928,148 @@
         ]
       }
     },
+    "/fault-history/explain": {
+      "post": {
+        "operationId": "explain_fault_history_explain_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubjectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__fault_history__ExplainOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Explain",
+        "tags": [
+          "fault-history"
+        ]
+      }
+    },
+    "/fault-history/last-time": {
+      "get": {
+        "operationId": "last_time_fault_history_last_time_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ticket_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ticket Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "machine_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Machine Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fault_code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fault Code"
+            }
+          },
+          {
+            "in": "query",
+            "name": "alarm_text",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Alarm Text"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__fault_history__LastTimeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Last Time",
+        "tags": [
+          "fault-history"
+        ]
+      }
+    },
     "/floor/logs/{log_id}/photo": {
       "get": {
         "operationId": "log_photo_floor_logs__log_id__photo_get",
@@ -113840,7 +114539,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SkipIn"
+                "$ref": "#/components/schemas/api__routes__line_hub__SkipIn"
               }
             }
           },
@@ -120312,6 +121011,61 @@
         "summary": "Line Readiness",
         "tags": [
           "readiness"
+        ]
+      }
+    },
+    "/lines/{line_id}/repeat-faults": {
+      "get": {
+        "operationId": "line_repeat_faults_lines__line_id__repeat_faults_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lookback_days",
+            "required": false,
+            "schema": {
+              "default": 90,
+              "maximum": 365,
+              "minimum": 7,
+              "title": "Lookback Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepeatOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Repeat Faults",
+        "tags": [
+          "fault-history"
         ]
       }
     },
@@ -137711,6 +138465,61 @@
         ]
       }
     },
+    "/plants/{plant_id}/fault-fix-stats": {
+      "get": {
+        "operationId": "fault_fix_stats_plants__plant_id__fault_fix_stats_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Fault Fix Stats",
+        "tags": [
+          "fault-history"
+        ]
+      }
+    },
     "/plants/{plant_id}/lines": {
       "get": {
         "operationId": "list_lines_plants__plant_id__lines_get",
@@ -151566,6 +152375,153 @@
         "summary": "Add Comment",
         "tags": [
           "tickets"
+        ]
+      }
+    },
+    "/tickets/{ticket_id}/fault-fix": {
+      "get": {
+        "operationId": "get_fault_fix_tickets__ticket_id__fault_fix_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultFixOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Fault Fix",
+        "tags": [
+          "fault-history"
+        ]
+      },
+      "put": {
+        "operationId": "put_fault_fix_tickets__ticket_id__fault_fix_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FaultFixIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultFixOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Fault Fix",
+        "tags": [
+          "fault-history"
+        ]
+      }
+    },
+    "/tickets/{ticket_id}/fault-fix/skip": {
+      "post": {
+        "operationId": "skip_fault_fix_tickets__ticket_id__fault_fix_skip_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/api__routes__fault_history__SkipIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultFixOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Skip Fault Fix",
+        "tags": [
+          "fault-history"
         ]
       }
     },
