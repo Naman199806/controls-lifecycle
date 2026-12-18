@@ -3,11 +3,14 @@
  *  supervisor's notes, and a one-tap acknowledgement by the incoming supervisor. Print and copy as text.
  *  The full shift report (SQDC, edit, sign) stays one click away under "Full shift report". */
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, Input } from "@/components/ui/primitives";
 import { acknowledgeShiftReport } from "./api";
 import { buildHandover, handoverText, type Handover } from "./handover";
+import { ComposedHandover, HandoverScreen } from "./handover-composed";
+import { parseComposed, type DraftLine } from "./handover-draft";
+import { HandoverEditor } from "./handover-editor";
 import { reportStatusText, windowText } from "./logic";
 import { ReportView } from "./report-view";
 import type { Fact, ShiftReport } from "./types";
@@ -50,6 +53,10 @@ export function HandoverView({ report, onChange, extraWatch = [] }: { report: Sh
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [copied, setCopied] = useState(false);
+  const [tv, setTv] = useState(false);
+  const extra = useMemo<DraftLine[]>(() => extraWatch.map((f) => ({ id: `process:${f.id}`, kind: "process", text: f.text, href: f.href, source: "What changed on this line since last week" })), [extraWatch]);
+  const sent = parseComposed(report.lead_notes);
+  const head = h.stopped.minutes != null ? `${h.stopped.minutes} min unplanned in ${h.stopped.count} stops` : `${h.stopped.count} stops`;
 
   async function acknowledge() {
     const who = name.trim();
@@ -81,6 +88,7 @@ export function HandoverView({ report, onChange, extraWatch = [] }: { report: Sh
         </div>
         <div className="flex flex-wrap gap-2 print:hidden">
           <Button onClick={copy} aria-live="polite">{copied ? "Copied" : "Copy as text"}</Button>
+          {report.status !== "draft" && <Button onClick={() => setTv(true)}>Show on the line screen</Button>}
           <Button onClick={() => window.print()}>Print</Button>
         </div>
       </Card>
@@ -108,8 +116,20 @@ export function HandoverView({ report, onChange, extraWatch = [] }: { report: Sh
         </Card>
       )}
 
-      <HandoverSections report={report} h={h} />
+      {report.status === "draft" ? <HandoverEditor report={report} onChange={onChange} head={head} extra={extra} /> : (
+        <Card aria-label="Handover">
+          <CardHeader title="Handed over" subtitle="What the outgoing engineer kept, pinned items first" />
+          <div className="px-4 py-3"><ComposedHandover sections={sent} /></div>
+        </Card>
+      )}
+      {tv && <HandoverScreen title={`${report.line.name} · shift ${report.shift_name} handover`}
+        subtitle={`${report.shift_day}${report.signed_name ? ` · from ${report.signed_name}` : ""}${report.acknowledged_name ? ` · taken over by ${report.acknowledged_name}` : ""}`}
+        sections={sent} onClose={() => setTv(false)} />}
 
+      <details className="print:hidden">
+        <summary className="cursor-pointer text-sm text-ink-muted">Shift facts by section</summary>
+        <div className="mt-3"><HandoverSections report={report} h={h} /></div>
+      </details>
       <details className="print:hidden">
         <summary className="cursor-pointer text-sm text-ink-muted">Copy as text</summary>
         <textarea readOnly value={handoverText(report, h)} rows={14} aria-label="Handover as text" onFocus={(e) => e.currentTarget.select()}
