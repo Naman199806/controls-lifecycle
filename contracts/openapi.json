@@ -18621,6 +18621,59 @@
         "title": "DisciplineSpec",
         "type": "object"
       },
+      "DocOut": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "keywords": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Keywords",
+            "type": "array"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Id"
+          },
+          "sublabel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sublabel"
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "href"
+        ],
+        "title": "DocOut",
+        "type": "object"
+      },
       "DoctorCheckOut": {
         "properties": {
           "detail": {
@@ -52553,6 +52606,40 @@
         "title": "ParetoBar",
         "type": "object"
       },
+      "PartAlternate": {
+        "properties": {
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "series": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "catalog_number",
+          "kind",
+          "source_url"
+        ],
+        "title": "PartAlternate",
+        "type": "object"
+      },
       "PartAvailabilityOut": {
         "properties": {
           "base_catalog_number": {
@@ -52668,6 +52755,54 @@
           "other_plants_summary"
         ],
         "title": "PartAvailabilityOut",
+        "type": "object"
+      },
+      "PartCardOut": {
+        "properties": {
+          "alternates": {
+            "items": {
+              "$ref": "#/components/schemas/PartAlternate"
+            },
+            "title": "Alternates",
+            "type": "array"
+          },
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "series": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series"
+          },
+          "stock": {
+            "items": {
+              "$ref": "#/components/schemas/PartStock"
+            },
+            "title": "Stock",
+            "type": "array"
+          },
+          "used": {
+            "items": {
+              "$ref": "#/components/schemas/PartUse"
+            },
+            "title": "Used",
+            "type": "array"
+          }
+        },
+        "required": [
+          "catalog_number",
+          "stock",
+          "used",
+          "alternates"
+        ],
+        "title": "PartCardOut",
         "type": "object"
       },
       "PartCreate": {
@@ -53410,6 +53545,45 @@
         "title": "PartResult",
         "type": "object"
       },
+      "PartStock": {
+        "properties": {
+          "bin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bin"
+          },
+          "min_qty": {
+            "title": "Min Qty",
+            "type": "integer"
+          },
+          "on_hand": {
+            "title": "On Hand",
+            "type": "integer"
+          },
+          "plant": {
+            "title": "Plant",
+            "type": "string"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plant_id",
+          "plant",
+          "on_hand",
+          "min_qty"
+        ],
+        "title": "PartStock",
+        "type": "object"
+      },
       "PartUpdate": {
         "properties": {
           "parameters": {
@@ -53440,6 +53614,44 @@
           "title"
         ],
         "title": "PartUpdate",
+        "type": "object"
+      },
+      "PartUse": {
+        "properties": {
+          "critical": {
+            "title": "Critical",
+            "type": "boolean"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "machine": {
+            "title": "Machine",
+            "type": "string"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "machine_id",
+          "machine",
+          "line",
+          "plant_id",
+          "qty",
+          "critical"
+        ],
+        "title": "PartUse",
         "type": "object"
       },
       "PartUsedIn": {
@@ -75675,6 +75887,22 @@
           "reason"
         ],
         "title": "Scheduled",
+        "type": "object"
+      },
+      "SearchDocsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DocOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "SearchDocsOut",
         "type": "object"
       },
       "SearchHit": {
@@ -146119,6 +146347,28 @@
         ]
       }
     },
+    "/search/docs": {
+      "get": {
+        "description": "SOP titles, tickets, line book text and people (name and role only) for the palette. Row-level security hides other\ncompanies and restricted tickets and pages; people are cut to the seats the caller can see in the org chart.",
+        "operationId": "search_docs_search_docs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchDocsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Search Docs",
+        "tags": [
+          "search"
+        ]
+      }
+    },
     "/search/index": {
       "get": {
         "operationId": "search_index_search_index_get",
@@ -146135,6 +146385,50 @@
           }
         },
         "summary": "Search Index",
+        "tags": [
+          "search"
+        ]
+      }
+    },
+    "/search/part": {
+      "get": {
+        "operationId": "search_part_search_part_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "catalog_number",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 2,
+              "title": "Catalog Number",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartCardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Search Part",
         "tags": [
           "search"
         ]
