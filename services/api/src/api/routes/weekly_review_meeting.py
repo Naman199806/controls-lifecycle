@@ -187,7 +187,7 @@ def _problem(status: int, code: str, message: str) -> JSONResponse:
 def _fail(e: Exception) -> JSONResponse:
     if isinstance(e, M.MeetingError):
         return _problem(422, e.code, e.message)
-    return _problem(403, getattr(e, "code", "FORBIDDEN"), str(e))
+    return _problem(403, "REVIEW_MEETING_OWNER_ONLY", str(e))
 
 
 def _reviewed_week(s: Any, sw: Any, scope: Any, when: Optional[date], now: datetime) -> date:

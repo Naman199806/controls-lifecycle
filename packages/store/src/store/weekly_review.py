@@ -16,11 +16,9 @@ from datetime import date, datetime, timedelta
 from typing import Any, Mapping, Optional, Protocol, Sequence
 from uuid import UUID
 
-from parser import AppError
-
 from . import kpis
 from ._sql import execute, one_or_none, require_visible, rows
-from .errors import StoreInvalidInput, StoreInvalidTransition, StoreNotFound
+from .errors import StoreError, StoreInvalidInput, StoreInvalidTransition, StoreNotFound
 from .session import TenantSession
 from .walkdowns import uuid7
 
@@ -403,8 +401,8 @@ def _require_owner(s: TenantSession, meeting: dict[str, Any], *, admin: bool = F
         raise MeetingForbidden("Only the owner of this meeting can change its agenda.")
 
 
-class MeetingForbidden(AppError):
-    code = "REVIEW_MEETING_OWNER_ONLY"
+class MeetingForbidden(StoreError):
+    """Only the owner of a meeting changes its agenda. The API answers 403 REVIEW_MEETING_OWNER_ONLY."""
 
 
 def _open(s: TenantSession, meeting_id: UUID) -> dict[str, Any]:
