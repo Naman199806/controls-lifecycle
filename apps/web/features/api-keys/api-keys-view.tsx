@@ -1,13 +1,15 @@
 "use client";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { FormField } from "@/components/form";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, Button, Card, cx, EmptyState, Field, Input, Td, Th } from "@/components/ui/primitives";
+import { DataTable, type Column } from "@/components/ui/data-table";
+import { Badge, Button, Card, cx, EmptyState, Input } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
-import { ConfirmDialog, CopyField, Dialog, ListSkeleton, Notice } from "@/features/tenants/settings-ui";
+import { ConfirmDialog, CopyField, Dialog, Notice } from "@/features/tenants/settings-ui";
 import type { ApiKey } from "@/lib/types";
 import { createKey, listKeys, revokeKey } from "./api";
-import { GRANTABLE_SCOPES, isRevoked, lastUsedLabel, sortKeys, validateKeyInput } from "./logic";
+import { KEY_COLUMNS } from "./columns";
+import { GRANTABLE_SCOPES, isRevoked, sortKeys, validateKeyInput } from "./logic";
 
 /** Create form, then the one-time key in the same dialog. */
 function CreateKeyDialog({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: () => void }) {
@@ -97,6 +99,16 @@ export function ApiKeysView() {
   }
 
   const keys = data ? sortKeys(data) : null;
+  const columns = useMemo<Column<ApiKey>[]>(() => {
+    const cells: Record<string, Column<ApiKey>["cell"]> = {
+      name: (k) => <span className={cx("font-medium", isRevoked(k) && "text-ink-muted")}>{k.name}</span>,
+      prefix: (k) => <span className="font-mono text-xs">{k.prefix}…</span>,
+      scopes: (k) => <Scopes scopes={k.scopes} />,
+      status: (k) => <KeyStatus k={k} />,
+      actions: (k) => (isRevoked(k) ? null : <Button size="sm" variant="danger" onClick={() => setRevoking(k)}>Revoke</Button>),
+    };
+    return KEY_COLUMNS.map((c) => ({ ...c, cell: cells[c.id] }));
+  }, []);
   const createBtn = <Button variant="primary" onClick={() => setCreating(true)}>Create API key</Button>;
 
   return (
@@ -111,49 +123,12 @@ export function ApiKeysView() {
         </div>
         <div className="px-4 py-3">
           {revokeError != null && <div className="mb-3"><ErrorNotice error={revokeError} /></div>}
-          {error != null ? <ErrorNotice error={error} /> : !keys ? <ListSkeleton label="Loading API keys" /> : keys.length === 0 ? (
-            <EmptyState title="No API keys yet"
+          <DataTable<ApiKey> tableId="api-keys" label="API keys" noun={{ one: "key", many: "keys" }} columns={columns} rows={keys} error={error}
+            rowId={(k) => k.id} rowTestId="api-key-row" csvName="api-keys" maxHeightClass="max-h-none"
+            toolbar={keys && keys.length > 0 ? createBtn : undefined}
+            empty={<EmptyState title="No API keys yet"
               body="Create a key for each machine that sends files, such as the collector PC on a line. You see the key once, then paste it into the collector."
-              action={createBtn} />
-          ) : (
-            <>
-              <ul className="space-y-2 md:hidden">
-                {keys.map((k) => (
-                  <li key={k.id} className={cx("rounded-lg border border-line px-4 py-3", isRevoked(k) ? "bg-surface-sunken text-ink-muted" : "bg-surface")}>
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="truncate font-medium">{k.name}</p>
-                        <p className="font-mono text-xs text-ink-muted">{k.prefix}…</p>
-                      </div>
-                      <KeyStatus k={k} />
-                    </div>
-                    <div className="mt-2"><Scopes scopes={k.scopes} /></div>
-                    <div className="mt-2 flex items-center justify-between text-xs text-ink-muted">
-                      <span title={k.last_used_at ?? ""}>Last used: {lastUsedLabel(k)}</span>
-                      {!isRevoked(k) && <Button variant="danger" className="h-10" onClick={() => setRevoking(k)}>Revoke</Button>}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <div className="hidden overflow-hidden rounded-lg border border-line md:block">
-                <table className="w-full border-collapse text-sm">
-                  <thead><tr><Th>Name</Th><Th>Prefix</Th><Th>Scopes</Th><Th>Last used</Th><Th>Status</Th><Th><span className="sr-only">Actions</span></Th></tr></thead>
-                  <tbody>
-                    {keys.map((k) => (
-                      <tr key={k.id} className={cx("last:[&>td]:border-b-0", isRevoked(k) && "text-ink-faint")}>
-                        <Td className={cx("font-medium", isRevoked(k) && "text-ink-muted")}>{k.name}</Td>
-                        <Td className="font-mono text-xs">{k.prefix}…</Td>
-                        <Td><Scopes scopes={k.scopes} /></Td>
-                        <Td className="tabular-nums" title={k.last_used_at ?? ""}>{lastUsedLabel(k)}</Td>
-                        <Td><KeyStatus k={k} /></Td>
-                        <Td className="text-right">{!isRevoked(k) && <Button size="sm" variant="danger" onClick={() => setRevoking(k)}>Revoke</Button>}</Td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </>
-          )}
+              action={createBtn} />} />
         </div>
       </Card>
 

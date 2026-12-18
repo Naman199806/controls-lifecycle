@@ -15,7 +15,7 @@ test.describe("projects that report themselves", () => {
   test("an APQP template project, its weekly update and a close-out with a reason", async ({ page }) => {
     await page.goto("/lines/line-a1/projects");
     await page.getByLabel("Title", { exact: true }).fill("Cap launch 2027");
-    await page.getByLabel("Owner", { exact: true }).fill("Erin Walsh");
+    await page.getByRole("textbox", { name: "Owner", exact: true }).fill("Erin Walsh");
     await page.getByLabel("Start from").selectOption({ label: "APQP launch with PPAP" });
     await page.getByLabel("Start date").fill("2027-01-04");
     await page.getByLabel("Due date", { exact: true }).fill("2027-06-30");
