@@ -1,6 +1,7 @@
 /** The shortcut list and key decoding (pure, unit-tested). The handlers live in ./shortcuts.tsx. */
 export const SHORTCUTS: { keys: string; does: string }[] = [
   { keys: "Ctrl K", does: "Search machines, lines, parts, fault codes, alarms, work orders and pages" },
+  { keys: "Ctrl K, ?", does: "In search: list these shortcuts. Type “ticket L3 conveyor jam” to start a ticket with the line and title filled in" },
   { keys: "g then h", does: "Go home" },
   { keys: "g then l", does: "Go to my line" },
   { keys: "g then w", does: "Go to my work" },
