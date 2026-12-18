@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { EmptyState, PageHeader } from "@/components/ui/primitives";
+import { ButtonLink, EmptyState, PageHeader } from "@/components/ui/primitives";
 import { loadAllLines } from "@/features/personas/all-lines";
 import { listPlants } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
@@ -43,7 +43,7 @@ function Inner() {
 export default function ReportsPage() {
   return (
     <div className="mx-auto max-w-[1100px]">
-      <PageHeader title="Reports" description="Plant reports to share, and each line's weekly story." />
+      <PageHeader title="Reports" description="Plant reports to share, and each line's weekly story." actions={<ButtonLink href="/reports/schedules" variant="primary">Schedule reports</ButtonLink>} />
       <Suspense fallback={<SkeletonRows rows={5} />}><Inner /></Suspense>
     </div>
   );
