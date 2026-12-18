@@ -131,6 +131,7 @@ def test_the_api_shows_progress_forecast_and_takes_hand_readings(a, tenants, mon
     from store.errors import StoreInvalidInput
 
     monkeypatch.setattr(route, "tenant_db", lambda _principal: a())
+    monkeypatch.setattr(route, "_now", lambda: NOW)   # same day as the test's TODAY, even across midnight
     who = NS(user_id=tenants[0].user_id)
     with a() as s:
         p = plants.create(s, f"API plant {uuid.uuid4().hex[:6]}")

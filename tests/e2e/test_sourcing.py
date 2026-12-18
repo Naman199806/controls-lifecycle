@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import re
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -24,7 +24,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "services" / "api" / "tests"))
 
-TODAY = date.today()
+TODAY = datetime.now(timezone.utc).date()   # the API dates in UTC
 
 REPLY_REFURB = """Hello,
 RE: Request for quote {ref}
