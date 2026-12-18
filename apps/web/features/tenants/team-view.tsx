@@ -1,15 +1,17 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FormField } from "@/components/form";
+import { DataTable, type Column } from "@/components/ui/data-table";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, Button, Card, CardHeader, EmptyState, Field, Input, Select, Td, Th } from "@/components/ui/primitives";
+import { Badge, Button, Card, CardHeader, EmptyState, Field, Input, Select } from "@/components/ui/primitives";
 import type { InviteIn } from "@/lib/types";
 import { inviteMember, listMembers, removeMember } from "./api";
 import {
   addPendingInvite, canManageMembers, expiresLabel, HANDOVER_PATH, inviteLink, isHandoverRequired, memberErrorMessage, memberLabel,
   removeBlock, type MemberProfile, type PendingInvite,
 } from "./logic";
+import { MEMBER_COLUMNS } from "./member-columns";
 import { ConfirmDialog, CopyButton, CopyField, ListSkeleton, Notice } from "./settings-ui";
 import { useTenant } from "./tenant-provider";
 
@@ -105,12 +107,33 @@ export function TeamView() {
     return () => { live = false; };
   }, [tenantId, tick]);
 
+  const manage = canManageMembers(active?.role);
+  const columns = useMemo<Column<MemberProfile>[]>(() => {
+    const cells: Record<string, Column<MemberProfile>["cell"]> = {
+      name: (m) => {
+        const { primary } = memberLabel(m);
+        const hasName = !!m.name?.trim();
+        return <span className="font-medium">{hasName ? primary : <span className="font-normal text-ink-muted">{m.email ? "No name set" : primary}</span>}{m.user_id === userId && <span className="ml-2 text-xs font-normal text-ink-muted">(you)</span>}</span>;
+      },
+      email: (m) => <span className="text-ink-muted">{m.email?.trim() || <span className="text-ink-faint">Not shared</span>}</span>,
+      role: (m) => <RoleBadge role={m.role} />,
+      actions: (m) => {
+        const self = m.user_id === userId;
+        const block = members ? removeBlock(members, m.user_id) : null;
+        return (manage || self) ? (
+          <Button size="sm" variant={block ? "ghost" : "danger"} aria-disabled={!!block} title={block ?? ""} onClick={() => askRemove(m)}>{self ? "Leave" : "Remove"}</Button>
+        ) : null;
+      },
+    };
+    return MEMBER_COLUMNS.map((c) => ({ ...c, cell: cells[c.id] }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [members, userId, manage]);
+
   if (!active) {
     return tenants === null ? <ListSkeleton label="Loading team" /> : (
       <EmptyState title="You are not in a company yet" body="Create a company, or open the invite link a colleague sent you to join theirs." />
     );
   }
-  const manage = canManageMembers(active.role);
 
   function askRemove(m: MemberProfile) {
     if (!members) return;
@@ -156,7 +179,6 @@ export function TeamView() {
       <section aria-labelledby="members-title" className="space-y-2">
         <div className="flex items-baseline justify-between">
           <h2 id="members-title" className="text-sm font-semibold text-ink">Members</h2>
-          {members && <span className="text-xs tabular-nums text-ink-muted">{members.length} {members.length === 1 ? "person" : "people"}</span>}
         </div>
         {removeError && (
           <Notice tone="danger">
@@ -164,66 +186,9 @@ export function TeamView() {
             {needsHandover && <> <Link href={HANDOVER_PATH} className="font-medium underline">Hand over their work</Link></>}
           </Notice>
         )}
-        {error != null ? <ErrorNotice error={error} /> : !members ? <ListSkeleton label="Loading members" /> : members.length === 0 ? (
-          <EmptyState title="No members yet" body="Invite a colleague above. Once they open the link and sign in, they appear here." />
-        ) : (
-          <>
-            {/* Phones: stacked cards */}
-            <ul className="space-y-2 md:hidden">
-              {members.map((m) => {
-                const { primary, secondary } = memberLabel(m);
-                const self = m.user_id === userId;
-                const block = removeBlock(members, m.user_id);
-                return (
-                  <li key={m.user_id} className="rounded-lg border border-line bg-surface px-4 py-3 shadow-card">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="truncate font-medium text-ink">{primary}{self && <span className="ml-2 text-xs font-normal text-ink-muted">(you)</span>}</p>
-                        {secondary && <p className="truncate text-xs text-ink-muted">{secondary}</p>}
-                      </div>
-                      <RoleBadge role={m.role} />
-                    </div>
-                    {(manage || self) && (
-                      <div className="mt-2 flex justify-end">
-                        <Button variant={block ? "ghost" : "danger"} aria-disabled={!!block} title={block ?? ""} onClick={() => askRemove(m)} className="h-10">
-                          {self ? "Leave company" : "Remove"}
-                        </Button>
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-            {/* Desktop: table */}
-            <div className="hidden overflow-hidden rounded-lg border border-line bg-surface md:block">
-              <table className="w-full border-collapse text-sm">
-                <thead><tr><Th>Name</Th><Th>Email</Th><Th>Role</Th><Th className="text-right"><span className="sr-only">Actions</span></Th></tr></thead>
-                <tbody>
-                  {members.map((m) => {
-                    const { primary } = memberLabel(m);
-                    const self = m.user_id === userId;
-                    const block = removeBlock(members, m.user_id);
-                    const hasName = !!m.name?.trim();
-                    return (
-                      <tr key={m.user_id} className="last:[&>td]:border-b-0">
-                        <Td className="font-medium">{hasName ? primary : <span className="font-normal text-ink-muted">{m.email ? "No name set" : primary}</span>}{self && <span className="ml-2 text-xs font-normal text-ink-muted">(you)</span>}</Td>
-                        <Td className="text-ink-muted">{m.email?.trim() || <span className="text-ink-faint">Not shared</span>}</Td>
-                        <Td><RoleBadge role={m.role} /></Td>
-                        <Td className="text-right">
-                          {(manage || self) && (
-                            <Button size="sm" variant={block ? "ghost" : "danger"} aria-disabled={!!block} title={block ?? ""} onClick={() => askRemove(m)}>
-                              {self ? "Leave" : "Remove"}
-                            </Button>
-                          )}
-                        </Td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
+        <DataTable<MemberProfile> tableId="team-members" label="Members" noun={{ one: "person", many: "people" }} columns={columns}
+          rows={members} error={error} rowId={(m) => m.user_id} rowTestId="member-row" csvName="members" maxHeightClass="max-h-none"
+          emptyText={{ title: "No members yet", body: "Invite a colleague above. Once they open the link and sign in, they appear here." }} />
       </section>
 
       <ConfirmDialog open={!!pending} busy={busy} onClose={() => setPending(null)} onConfirm={confirmRemove}
