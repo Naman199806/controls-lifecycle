@@ -8,13 +8,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, Button, Card, CardHeader, EmptyState, Field, Input, Select, Table, Td, Th } from "@/components/ui/primitives";
+import { DataTable, type Column } from "@/components/ui/data-table";
+import { Badge, Button, Card, CardHeader, EmptyState, Field, Input, Select } from "@/components/ui/primitives";
 import { listLines, listPlants } from "@/features/plants/api";
 import { useLoad } from "@/features/plants/use-load";
 import { Dialog, ListSkeleton, Notice } from "@/features/tenants/settings-ui";
 import { createConnection, listConnections } from "./api";
 import { KINDS, STATUS_TEXT, agoText, kindLabel, labelProblem } from "./logic";
-import type { ConnectionKind } from "./types";
+import type { Connection, ConnectionKind } from "./types";
 
 export const READ_ONLY = "Read-only, outbound only: the collector on your network reads tags, topics or rows and sends them out over HTTPS. Nothing is ever written to a PLC, broker, historian or MES.";
 
@@ -78,6 +79,15 @@ function NewConnection({ open, onClose }: { open: boolean; onClose: () => void }
   );
 }
 
+const CONNECTION_COLUMNS: Column<Connection>[] = [
+  { id: "line", header: "Line", value: (c) => c.line_name, pinned: true, phone: 1, filter: "select" },
+  { id: "status", header: "Status", value: (c) => STATUS_TEXT[c.status].label, phone: 2, filter: "select", cell: (c) => <Badge tone={STATUS_TEXT[c.status].tone}>{STATUS_TEXT[c.status].label}</Badge> },
+  { id: "kind", header: "Source", value: (c) => kindLabel(c.kind), filter: "select" },
+  { id: "endpoint", header: "Endpoint", value: (c) => c.endpoint_label },
+  { id: "mapped", header: "Signals", unit: "count", numeric: true, value: (c) => c.mapped },
+  { id: "seen", header: "Last value", phone: 3, value: (c) => agoText(c.last_seen), sortValue: (c) => (c.last_seen ? Date.parse(c.last_seen) || 0 : 0) },
+];
+
 export function ConnectionsView() {
   const conns = useLoad(() => listConnections(), []);
   const [creating, setCreating] = useState(false);
@@ -100,36 +110,10 @@ export function ConnectionsView() {
             <EmptyState title="No line is connected yet" body="Connect a line's PLC, broker, historian or MES so KPIs fill in by themselves."
               action={<Button variant="primary" onClick={() => setCreating(true)}>Connect a line</Button>} />
           ) : (
-            <>
-              <div className="hidden md:block">
-                <Table>
-                  <thead><tr><Th>Line</Th><Th>Source</Th><Th>Endpoint</Th><Th>Status</Th><Th>Signals</Th><Th>Last value</Th><Th /></tr></thead>
-                  <tbody>
-                    {conns.data.map((c) => (
-                      <tr key={c.id}>
-                        <Td className="font-medium text-ink">{c.line_name}</Td>
-                        <Td>{kindLabel(c.kind)}</Td>
-                        <Td>{c.endpoint_label}</Td>
-                        <Td><Badge tone={STATUS_TEXT[c.status].tone}>{STATUS_TEXT[c.status].label}</Badge></Td>
-                        <Td className="tabular-nums">{c.mapped}</Td>
-                        <Td className="text-ink-muted">{agoText(c.last_seen)}</Td>
-                        <Td><Link className="text-sm text-accent-strong hover:underline" href={`/settings/integrations/connections?id=${encodeURIComponent(c.id)}`}>Open</Link></Td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </Table>
-              </div>
-              <ul className="divide-y divide-line md:hidden">
-                {conns.data.map((c) => (
-                  <li key={c.id}>
-                    <Link className="flex min-h-10 flex-col gap-1 px-4 py-3" href={`/settings/integrations/connections?id=${encodeURIComponent(c.id)}`}>
-                      <span className="flex items-center justify-between gap-2"><span className="font-medium text-ink">{c.line_name}</span><Badge tone={STATUS_TEXT[c.status].tone}>{STATUS_TEXT[c.status].label}</Badge></span>
-                      <span className="text-xs text-ink-muted">{kindLabel(c.kind)} · {c.endpoint_label} · {c.mapped} signals · {agoText(c.last_seen)}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </>
+            <div className="p-3">
+              <DataTable<Connection> tableId="connections" label="Live connections" noun={{ one: "connection", many: "connections" }}
+                columns={CONNECTION_COLUMNS} rows={conns.data} rowId={(c) => c.id} rowHref={(c) => `/settings/integrations/connections?id=${encodeURIComponent(c.id)}`} />
+            </div>
           )}
       </Card>
       <NewConnection open={creating} onClose={() => setCreating(false)} />

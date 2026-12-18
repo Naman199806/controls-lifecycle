@@ -38,7 +38,7 @@ export interface Column<T> {
   className?: string;
 }
 
-export interface Prefs { sort: Sort | null; query: string; filters: Record<string, string>; hidden: string[]; density: Density }
+export interface Prefs { sort: Sort | null; query: string; filters: Record<string, string>; hidden: string[]; density: Density; /** Column ids in the chosen order (missing ids follow in table order). */ order: string[] }
 export const PHONE_CARD_COLUMNS = 3;
 
 const isEmpty = (v: Cell) => v === null || v === undefined || v === "" || (typeof v === "number" && Number.isNaN(v));
@@ -141,7 +141,7 @@ export function phoneColumns<T>(visible: Column<T>[], _hidden: Set<string>): Col
 
 export const prefsKey = (tableId: string, userId: string | null | undefined) => `cl.table.v1.${tableId}.${userId || "anon"}`;
 export const defaultPrefs = <T,>(cols: Column<T>[], sort: Sort | null = null): Prefs => ({
-  sort, query: "", filters: {}, hidden: cols.filter((c) => c.defaultHidden && !c.pinned).map((c) => c.id), density: "comfortable",
+  sort, query: "", filters: {}, hidden: cols.filter((c) => c.defaultHidden && !c.pinned).map((c) => c.id), density: "comfortable", order: [],
 });
 export const mergePrefs = (p: Prefs, patch: Partial<Prefs>): Prefs => ({ ...p, ...patch });
 
@@ -161,5 +161,131 @@ export function parsePrefs<T>(raw: string | null, cols: Column<T>[]): Prefs | nu
   }
   const pinned = new Set(cols.filter((c) => c.pinned).map((c) => c.id));
   const hidden = Array.isArray(r.hidden) ? r.hidden.filter((x): x is string => typeof x === "string" && ids.has(x) && !pinned.has(x)) : [];
-  return { sort, query: typeof r.query === "string" ? r.query.slice(0, 200) : "", filters, hidden, density: r.density === "compact" ? "compact" : "comfortable" };
+  const order = Array.isArray(r.order) ? [...new Set(r.order.filter((x): x is string => typeof x === "string" && ids.has(x)))] : [];
+  return { sort, query: typeof r.query === "string" ? r.query.slice(0, 200) : "", filters, hidden, density: r.density === "compact" ? "compact" : "comfortable", order };
+}
+
+// ---- Brief 250: order, chips, selection, virtual rows, keyboard, announcements -------------------------------------
+
+/** Columns in the chosen order; ids not in `order` (new columns) follow in table order, unknown ids are ignored. */
+export function orderColumns<T>(cols: Column<T>[], order: string[]): Column<T>[] {
+  if (order.length === 0) return cols;
+  const byId = new Map(cols.map((c) => [c.id, c]));
+  const first = order.map((id) => byId.get(id)).filter((c): c is Column<T> => !!c);
+  const seen = new Set(first.map((c) => c.id));
+  return [...first, ...cols.filter((c) => !seen.has(c.id))];
+}
+/** Move one column up (-1) or down (+1) in the full order. An edge move returns the order unchanged. */
+export function moveColumn<T>(cols: Column<T>[], order: string[], id: string, by: -1 | 1): string[] {
+  const ids = orderColumns(cols, order).map((c) => c.id);
+  const i = ids.indexOf(id), j = i + by;
+  if (i < 0 || j < 0 || j >= ids.length) return ids;
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  return ids;
+}
+
+export interface Chip { key: string; label: string }
+/** One removable chip per active search or column filter: "Line: A". */
+export function filterChips<T>(cols: Column<T>[], query: string, filters: Record<string, string>): Chip[] {
+  const out: Chip[] = [];
+  if (query.trim()) out.push({ key: "q", label: `Search: ${query.trim()}` });
+  for (const c of cols) if ((filters[c.id] ?? "") !== "") out.push({ key: c.id, label: `${c.header}: ${filters[c.id]}` });
+  return out;
+}
+export function removeChip(query: string, filters: Record<string, string>, key: string): { query: string; filters: Record<string, string> } {
+  if (key === "q") return { query: "", filters };
+  const f = { ...filters }; delete f[key];
+  return { query, filters: f };
+}
+
+/** The sentence a screen reader hears after a search or filter changes. */
+export function announce(shown: number, total: number, noun: { one: string; many: string }): string {
+  if (total === 0) return `No ${noun.many}`;
+  if (shown === 0) return `No ${noun.many} match`;
+  return `${countLabel(shown, total, noun)} shown`;
+}
+
+/** Selection only keeps ids that are still shown. */
+export const pruneSelection = (sel: Set<string>, shownIds: string[]): Set<string> => {
+  const live = new Set(shownIds);
+  const next = new Set([...sel].filter((id) => live.has(id)));
+  return next.size === sel.size ? sel : next;
+};
+export const toggleId = (sel: Set<string>, id: string): Set<string> => { const n = new Set(sel); if (n.has(id)) n.delete(id); else n.add(id); return n; };
+export const allSelected = (sel: Set<string>, shownIds: string[]) => shownIds.length > 0 && shownIds.every((id) => sel.has(id));
+
+export type NavKey = "down" | "up" | "first" | "last" | "select" | "open" | null;
+/** What a key does on a row: arrows and j/k move, Home/End jump, x selects, Enter or space opens. */
+export function navKey(key: string, jk = true): NavKey {
+  if (key === "ArrowDown" || (jk && key === "j")) return "down";
+  if (key === "ArrowUp" || (jk && key === "k")) return "up";
+  if (key === "Home") return "first";
+  if (key === "End") return "last";
+  if (key === "x") return "select";
+  if (key === "Enter" || key === " ") return "open";
+  return null;
+}
+export const stepIndex = (at: number, key: NavKey, n: number): number =>
+  n === 0 ? 0 : Math.max(0, Math.min(n - 1, key === "down" ? at + 1 : key === "up" ? at - 1 : key === "first" ? 0 : key === "last" ? n - 1 : at));
+
+/** Rows are drawn by window at or above this many rows; below it every row is in the page. */
+export const VIRTUAL_FROM = 200;
+export const rowHeight = (d: Density) => (d === "compact" ? 32 : 44);
+export interface Window { start: number; end: number; padTop: number; padBottom: number }
+/** Which rows to draw for a scroll position. `end` is exclusive. Rows are a fixed height. */
+export function virtualWindow(total: number, scrollTop: number, viewport: number, rowH: number, overscan = 8): Window {
+  if (total === 0 || rowH <= 0) return { start: 0, end: 0, padTop: 0, padBottom: 0 };
+  const top = Math.max(0, scrollTop);
+  const start = Math.max(0, Math.min(total - 1, Math.floor(top / rowH) - overscan));
+  const end = Math.max(start + 1, Math.min(total, Math.ceil((top + viewport) / rowH) + overscan));
+  return { start, end, padTop: start * rowH, padBottom: (total - end) * rowH };
+}
+/** Scroll offset that brings row `i` into view, or null when it already is. */
+export function scrollToRow(i: number, scrollTop: number, viewport: number, rowH: number, headerH = 0): number | null {
+  const top = i * rowH, bottom = top + rowH;
+  if (top < scrollTop) return top;
+  if (bottom > scrollTop + viewport - headerH) return bottom - viewport + headerH;
+  return null;
+}
+
+/** Phone card: the 3 main fields up front, everything else behind the expand control. */
+export function cardSplit<T>(visible: Column<T>[]): { main: Column<T>[]; more: Column<T>[] } {
+  const main = phoneColumns(visible, new Set());
+  const ids = new Set(main.map((c) => c.id));
+  return { main, more: visible.filter((c) => !ids.has(c.id) && !c.noExport) };
+}
+
+// ---- Saved views (brief 250): named sets of sort, filters, columns and density, kept in this browser -----------------
+
+export interface SavedView { id: string; name: string; prefs: Prefs }
+export const MAX_VIEWS = 12;
+export const viewsKey = (tableId: string, userId: string | null | undefined) => `cl.table.views.v1.${tableId}.${userId || "anon"}`;
+
+/** Read stored views; each one is cleaned against the columns as they are now, bad data gives []. */
+export function parseViews<T>(raw: string | null, cols: Column<T>[]): SavedView[] {
+  if (!raw) return [];
+  let o: unknown;
+  try { o = JSON.parse(raw); } catch { return []; }
+  if (!Array.isArray(o)) return [];
+  const out: SavedView[] = [];
+  for (const v of o) {
+    if (!v || typeof v !== "object") continue;
+    const r = v as { id?: unknown; name?: unknown; prefs?: unknown };
+    if (typeof r.id !== "string" || typeof r.name !== "string" || !r.name.trim()) continue;
+    const prefs = parsePrefs(JSON.stringify(r.prefs ?? null), cols);
+    if (prefs) out.push({ id: r.id, name: r.name.trim().slice(0, 40), prefs });
+  }
+  return out.slice(0, MAX_VIEWS);
+}
+/** Add a view; the same name replaces the old one. The search text is kept, the newest view goes first. */
+export function addView(views: SavedView[], name: string, prefs: Prefs, id: string): SavedView[] {
+  const n = name.trim().slice(0, 40);
+  if (!n) return views;
+  const rest = views.filter((v) => v.name.toLowerCase() !== n.toLowerCase());
+  return [{ id, name: n, prefs }, ...rest].slice(0, MAX_VIEWS);
+}
+export const removeView = (views: SavedView[], id: string): SavedView[] => views.filter((v) => v.id !== id);
+/** The current prefs equal a saved view (so the menu can mark it as on). */
+export function sameView(a: Prefs, b: Prefs): boolean {
+  return JSON.stringify([a.sort, a.query.trim(), a.filters, a.hidden, a.order, a.density]) === JSON.stringify([b.sort, b.query.trim(), b.filters, b.hidden, b.order, b.density]);
 }

@@ -1,7 +1,8 @@
 "use client";
 /** The list, CSV import, Org health and departments tabs of Settings > Org (brief 223). */
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
+import { DataTable, type Column } from "@/components/ui/data-table";
 import { Badge, Button, Input, Table, Td, Th } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
 import { ListSkeleton, Notice } from "@/features/tenants/settings-ui";
@@ -10,30 +11,20 @@ import { CSV_TEMPLATE, LEVEL_LABEL, personName } from "./logic";
 import type { ImportPreview, OrgView, PositionView } from "./types";
 
 export function OrgList({ view, onOpen }: { view: OrgView; onOpen: (p: PositionView) => void }) {
-  const [q, setQ] = useState("");
-  const dept = new Map(view.departments.map((d) => [d.id, d.name]));
-  const plant = new Map(view.targets.plants.map((p) => [p.id, p.name]));
-  const rows = view.positions.filter((p) => `${personName(p)} ${p.title} ${p.email ?? ""} ${dept.get(p.department_id ?? "") ?? ""}`
-    .toLowerCase().includes(q.trim().toLowerCase()));
+  const dept = useMemo(() => new Map(view.departments.map((d) => [d.id, d.name])), [view.departments]);
+  const plant = useMemo(() => new Map(view.targets.plants.map((p) => [p.id, p.name])), [view.targets.plants]);
+  const columns = useMemo<Column<PositionView>[]>(() => [
+    { id: "person", header: "Person", pinned: true, phone: 1, value: (p) => personName(p), searchText: (p) => `${p.email ?? ""}`,
+      cell: (p) => <button type="button" className="min-h-9 text-left font-medium text-ink underline-offset-2 hover:underline" onClick={() => onOpen(p)}>{personName(p)}</button> },
+    { id: "title", header: "Title", phone: 2, value: (p) => p.title },
+    { id: "department", header: "Department", phone: 3, filter: "select", value: (p) => dept.get(p.department_id ?? "") ?? "Not set" },
+    { id: "plant", header: "Plant", filter: "select", value: (p) => plant.get(p.plant_id ?? "") ?? "Company" },
+    { id: "level", header: "Level", filter: "select", value: (p) => LEVEL_LABEL[p.level] },
+    { id: "manager", header: "Reports to", value: (p) => p.manager_name ?? "" },
+  ], [dept, plant, onOpen]);
   return (
-    <div className="space-y-2">
-      <Input aria-label="Search people" placeholder="Search name, title or department" value={q} onChange={(e) => setQ(e.target.value)} />
-      <Table className="min-w-[44rem]">
-        <thead><tr><Th>Person</Th><Th>Title</Th><Th>Department</Th><Th>Plant</Th><Th>Level</Th><Th>Reports to</Th></tr></thead>
-        <tbody>
-          {rows.map((p) => (
-            <tr key={p.id}>
-              <Td><button type="button" className="min-h-9 text-left font-medium text-ink underline-offset-2 hover:underline" onClick={() => onOpen(p)}>{personName(p)}</button></Td>
-              <Td>{p.title}</Td>
-              <Td>{dept.get(p.department_id ?? "") ?? "Not set"}</Td>
-              <Td>{plant.get(p.plant_id ?? "") ?? "Company"}</Td>
-              <Td>{LEVEL_LABEL[p.level]}</Td>
-              <Td>{p.manager_name ?? ""}</Td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
-    </div>
+    <DataTable<PositionView> tableId="org-people" label="People" noun={{ one: "person", many: "people" }} columns={columns} rows={view.positions}
+      rowId={(p) => p.id} onRowOpen={onOpen} defaultSort={{ id: "person", dir: "asc" }} emptyText={{ title: "No people yet" }} />
   );
 }
 
