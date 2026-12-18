@@ -128,6 +128,8 @@ function StatusControl({ t, all, apply }: { t: Ticket; all: Ticket[]; apply: (c:
     setError(msg ?? "");
     // Closing acts at once; Undo puts the ticket back to the status it had.
     if (!msg && c.kind === "status" && c.to === "done" && t.status !== "done") undoable(`Closed ${t.number}.`, async () => { const m = apply(before); if (m) throw new Error(m); });
+    // Reopening acts at once too; Undo closes it again, as it was.
+    else if (!msg && c.kind === "status" && isClosed(t) && c.to !== "done" && c.to !== "verified") undoable(`Reopened ${t.number}.`, async () => { const m = apply(before); if (m) throw new Error(m); });
     return !msg;
   };
   const reset = () => { setWanting(false); setWait(""); setCloseAs(""); setDup(""); };

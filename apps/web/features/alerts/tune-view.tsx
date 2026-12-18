@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { Form, FormField, SaveBar, SavedNotice, UnsavedGuard, useFieldErrors } from "@/components/form";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, EmptyState, Field, Input, PageHeader, Select } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
 import { useUndo } from "@/features/undo";
 import { createMute, endMute, getLineSettings, listLineChoices, listMutes, muteAudit, saveLineSettings } from "./quality-api";
-import { KINDS, KIND_LABEL, KIND_UNIT, MUTE_HOURS, muteHoursLabel, untilLabel, validateMute, validateSettings, windowLabel } from "./quality-logic";
+import { settingsErrors, settingsOrder } from "./settings-errors";
+import { KINDS, KIND_LABEL, KIND_UNIT, MUTE_HOURS, muteHoursLabel, untilLabel, validateMute, windowLabel } from "./quality-logic";
 import type { AlertKind, LineSettingsBody, QuietWindow } from "./quality-types";
 
 function offsetFromBrowser(): number { return -new Date().getTimezoneOffset(); }
@@ -87,19 +89,20 @@ export function TuneView({ initialKind, initialLine }: { initialKind: string | n
   const loaded = useLoad(async () => (current ? getLineSettings(current) : null), [current]);
   const [edit, setEdit] = useState<LineSettingsBody | null>(null);
   const [err, setErr] = useState<unknown>(null);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const body: LineSettingsBody | null = edit ?? (loaded.data ? {
     dedupe_window_minutes: loaded.data.dedupe_window_minutes, chatter_limit_per_hour: loaded.data.chatter_limit_per_hour,
     manager_escalate_minutes: loaded.data.manager_escalate_minutes, utc_offset_minutes: loaded.data.utc_offset_minutes,
     thresholds: loaded.data.thresholds, quiet_windows: loaded.data.quiet_windows } : null);
-  const problem = body ? validateSettings(body) : null;
-  const set = (p: Partial<LineSettingsBody>) => body && setEdit({ ...body, ...p });
+  const errors = body ? settingsErrors(body) : {};
+  const fe = useFieldErrors("line-settings", errors, body ? settingsOrder(body) : []);
+  const set = (p: Partial<LineSettingsBody>) => { if (body) { setEdit({ ...body, ...p }); setSaved(false); } };
   const setWindow = (i: number, w: Partial<QuietWindow>) => body && set({ quiet_windows: body.quiet_windows.map((x, j) => (j === i ? { ...x, ...w } : x)) });
   async function save() {
     if (!body) return;
-    setBusy(true); setErr(null); setMsg(null);
-    try { await saveLineSettings(current, { ...body, utc_offset_minutes: offsetFromBrowser() }); setEdit(null); loaded.reload(); setMsg("Saved. These apply from the next check."); }
+    setBusy(true); setErr(null); setSaved(false);
+    try { await saveLineSettings(current, { ...body, utc_offset_minutes: offsetFromBrowser() }); setEdit(null); loaded.reload(); fe.reset(); setSaved(true); }
     catch (e) { setErr(e); } finally { setBusy(false); }
   }
   return (
@@ -110,7 +113,7 @@ export function TuneView({ initialKind, initialLine }: { initialKind: string | n
       {lines.data && lines.data.length === 0 && <EmptyState title="No lines yet" body="Add a line, then tune when it alerts." />}
       {lines.data && lines.data.length > 0 && (
         <Field label="Line">
-          <Select aria-label="Line" value={current} onChange={(e) => { setPicked(e.target.value); setEdit(null); setMsg(null); }}>
+          <Select aria-label="Line" value={current} onChange={(e) => { setPicked(e.target.value); setEdit(null); setSaved(false); fe.reset(); }}>
             {lines.data.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
           </Select>
         </Field>
@@ -118,15 +121,16 @@ export function TuneView({ initialKind, initialLine }: { initialKind: string | n
       {initialKind && <p role="status" className="rounded-md bg-info-soft px-3 py-2 text-sm text-info">Tuning: {KIND_LABEL[initialKind]}. Change its threshold below.</p>}
       {loaded.error != null && <ErrorNotice error={loaded.error} />}
       {body && (
-        <>
+        <Form label="Line settings" onSubmit={fe.handleSubmit(save)} summary={fe.summary} summaryRef={fe.summaryRef} className="space-y-4">
+          <UnsavedGuard dirty={edit != null} />
           <Card aria-label="Thresholds" className="space-y-2 px-4 py-3">
             <CardHeader title="Thresholds for this line" subtitle="The owner is alerted at these numbers. A person's own saved rule still wins. Leave blank for the role default." />
             <div className="grid gap-2 sm:grid-cols-2">
               {KINDS.filter((k) => k !== "critical_spare_below_min").map((k) => (
-                <Field key={k} label={`${KIND_LABEL[k]} (${KIND_UNIT[k]})${k === initialKind ? " · tuning this" : ""}`}>
-                  <Input aria-label={`${KIND_LABEL[k]} threshold`} type="number" inputMode="decimal" min={0} value={body.thresholds[k] ?? ""}
+                <FormField key={k} id={fe.id(`threshold-${k}`)} label={`${KIND_LABEL[k]} (${KIND_UNIT[k]})${k === initialKind ? " · tuning this" : ""}`} error={fe.errorFor(`threshold-${k}`)}>
+                  <Input aria-label={`${KIND_LABEL[k]} threshold`} type="number" inputMode="decimal" min={0} value={body.thresholds[k] ?? ""} onBlur={() => fe.touch(`threshold-${k}`)}
                     onChange={(e) => { const t = { ...body.thresholds }; if (e.target.value === "") delete t[k]; else t[k] = Number(e.target.value); set({ thresholds: t }); }} />
-                </Field>
+                </FormField>
               ))}
             </div>
           </Card>
@@ -135,35 +139,34 @@ export function TuneView({ initialKind, initialLine }: { initialKind: string | n
             {body.quiet_windows.length === 0 && <p className="text-sm text-ink-muted">No quiet hours on this line.</p>}
             {body.quiet_windows.map((w, i) => (
               <div key={i} className="grid items-end gap-2 sm:grid-cols-4">
-                <Field label="Shift"><Input aria-label={`Quiet shift ${i + 1}`} value={w.shift} maxLength={40} onChange={(e) => setWindow(i, { shift: e.target.value })} /></Field>
-                <Field label="From"><Input aria-label={`Quiet from ${i + 1}`} type="time" value={w.start} onChange={(e) => setWindow(i, { start: e.target.value })} /></Field>
-                <Field label="Until"><Input aria-label={`Quiet until ${i + 1}`} type="time" value={w.end} onChange={(e) => setWindow(i, { end: e.target.value })} /></Field>
-                <Button variant="ghost" className="min-h-10" onClick={() => set({ quiet_windows: body.quiet_windows.filter((_, j) => j !== i) })}>Remove</Button>
+                <FormField id={fe.id(`window-${i}`)} label="Shift" required error={fe.errorFor(`window-${i}`)}><Input aria-label={`Quiet shift ${i + 1}`} value={w.shift} maxLength={40} onBlur={() => fe.touch(`window-${i}`)} onChange={(e) => setWindow(i, { shift: e.target.value })} /></FormField>
+                <FormField id={`${fe.id(`window-${i}`)}-from`} label="From" required><Input aria-label={`Quiet from ${i + 1}`} type="time" value={w.start} onBlur={() => fe.touch(`window-${i}`)} onChange={(e) => setWindow(i, { start: e.target.value })} /></FormField>
+                <FormField id={`${fe.id(`window-${i}`)}-until`} label="Until" required><Input aria-label={`Quiet until ${i + 1}`} type="time" value={w.end} onBlur={() => fe.touch(`window-${i}`)} onChange={(e) => setWindow(i, { end: e.target.value })} /></FormField>
+                <Button type="button" variant="ghost" className="min-h-10" onClick={() => set({ quiet_windows: body.quiet_windows.filter((_, j) => j !== i) })}>Remove</Button>
                 <p className="text-xs text-ink-faint sm:col-span-4">{windowLabel(w)}</p>
               </div>
             ))}
             {body.quiet_windows.length < 6 && (
-              <Button variant="secondary" className="min-h-10" onClick={() => set({ quiet_windows: [...body.quiet_windows, { shift: "Night", start: "22:00", end: "06:00" }] })}>Add a quiet window</Button>
+              <Button type="button" variant="secondary" className="min-h-10" onClick={() => set({ quiet_windows: [...body.quiet_windows, { shift: "Night", start: "22:00", end: "06:00" }] })}>Add a quiet window</Button>
             )}
           </Card>
           <Card aria-label="Grouping and escalation" className="space-y-2 px-4 py-3">
             <CardHeader title="Grouping and escalation" subtitle="The same rule on the same line within the window is one alert with a count." />
             <div className="grid gap-2 sm:grid-cols-3">
-              <Field label="Group repeats within (min)"><Input aria-label="Group repeats within" type="number" min={1} max={1440} value={body.dedupe_window_minutes}
-                onChange={(e) => set({ dedupe_window_minutes: Number(e.target.value) })} /></Field>
-              <Field label="Chattering above (fires per hour)"><Input aria-label="Chattering limit" type="number" min={1} max={600} value={body.chatter_limit_per_hour}
-                onChange={(e) => set({ chatter_limit_per_hour: Number(e.target.value) })} /></Field>
-              <Field label="Tell the owner's manager after (min)"><Input aria-label="Manager escalation" type="number" min={1} max={10080} value={body.manager_escalate_minutes}
-                onChange={(e) => set({ manager_escalate_minutes: Number(e.target.value) })} /></Field>
+              <FormField id={fe.id("dedupe")} label="Group repeats within (min)" required error={fe.errorFor("dedupe")}><Input aria-label="Group repeats within" type="number" min={1} max={1440} value={body.dedupe_window_minutes} onBlur={() => fe.touch("dedupe")}
+                onChange={(e) => set({ dedupe_window_minutes: Number(e.target.value) })} /></FormField>
+              <FormField id={fe.id("chatter")} label="Chattering above (fires per hour)" required error={fe.errorFor("chatter")}><Input aria-label="Chattering limit" type="number" min={1} max={600} value={body.chatter_limit_per_hour} onBlur={() => fe.touch("chatter")}
+                onChange={(e) => set({ chatter_limit_per_hour: Number(e.target.value) })} /></FormField>
+              <FormField id={fe.id("escalate")} label="Tell the owner's manager after (min)" required error={fe.errorFor("escalate")}><Input aria-label="Manager escalation" type="number" min={1} max={10080} value={body.manager_escalate_minutes} onBlur={() => fe.touch("escalate")}
+                onChange={(e) => set({ manager_escalate_minutes: Number(e.target.value) })} /></FormField>
             </div>
             <p className="text-xs text-ink-faint">An alert nobody acknowledges goes to the owner&apos;s manager once. An acknowledged, resolved or muted alert never does.</p>
           </Card>
-          {problem && <p role="alert" className="text-sm text-danger">{problem}</p>}
           {err != null && <ErrorNotice error={err} />}
-          {msg && <p role="status" className="text-sm text-success">{msg}</p>}
-          <Button variant="primary" className="min-h-10" disabled={busy || problem != null || edit == null} onClick={save}>Save line settings</Button>
+          <SavedNotice show={saved} what="Line settings" />
+          <SaveBar busy={busy} dirty={edit != null} label="Save line settings" />
           <p className="text-xs text-ink-faint">{loaded.data?.source}</p>
-        </>
+        </Form>
       )}
       {current && <MuteCard lineId={current} onChanged={() => undefined} />}
     </div>
