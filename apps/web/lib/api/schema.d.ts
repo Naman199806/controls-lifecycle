@@ -39754,7 +39754,7 @@ export interface components {
              * Id
              * @enum {string}
              */
-            id: "azure" | "google";
+            id: "azure" | "google" | "saml" | "oidc";
             /** Name */
             name: string;
         };
@@ -45741,7 +45741,7 @@ export interface components {
              */
             enforced: boolean;
             /** Provider */
-            provider?: ("azure" | "google") | null;
+            provider?: ("azure" | "google" | "saml" | "oidc") | null;
             /** Provider Name */
             provider_name?: string | null;
             /** Sso */
@@ -45760,7 +45760,7 @@ export interface components {
              * Provider
              * @enum {string}
              */
-            provider: "azure" | "google";
+            provider: "azure" | "google" | "saml" | "oidc";
         };
         /** SsoSettingsOut */
         SsoSettingsOut: {
@@ -45774,7 +45774,7 @@ export interface components {
              */
             enforced: boolean;
             /** Provider */
-            provider?: ("azure" | "google") | null;
+            provider?: ("azure" | "google" | "saml" | "oidc") | null;
             /** Provider Name */
             provider_name?: string | null;
             /** Providers */

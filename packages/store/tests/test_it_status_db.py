@@ -25,6 +25,8 @@ def test_audit_and_collector_facts_are_scoped_to_the_company(engine, a, b):
         s.conn.execute(text("insert into audit_log (tenant_id, action) select :t, 'x'"), {"t": s.tenant_id})
         f = it_status.audit_facts(s)
         assert f.append_only and f.entries_30d == before_a + 1 and f.newest is not None
-        assert it_status.collector_facts(s).connections == 0
+        # other tests in this module share the company, so count what RLS lets A see rather than assume none
+        mine = s.conn.execute(text("select count(*) from connection")).scalar()
+        assert it_status.collector_facts(s).connections == mine
     with b() as s:
         assert it_status.audit_facts(s).entries_30d == before_b       # A's entry is invisible to B

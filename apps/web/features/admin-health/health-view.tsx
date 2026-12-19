@@ -5,6 +5,7 @@
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, EmptyState, PageHeader, Stat, Table, Td, Th } from "@/components/ui/primitives";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
+import { useState } from "react";
 import { useLoad } from "@/features/plants/use-load";
 import { getAdminHealth } from "./api";
 import { LEVEL_LABEL, LEVEL_TONE, ago, percent, slowestLine } from "./logic";
@@ -101,10 +102,11 @@ function Body({ h }: { h: AdminHealth }) {
 
 export function HealthView() {
   const { data, error, reload } = useLoad(getAdminHealth, []);
+  const [checked, setChecked] = useState(false);
   return (
     <div>
       <PageHeader title="Health checks" description="Know about an error, a stale connection or a slow page before the plant calls."
-        actions={<Button size="sm" onClick={reload}>Refresh</Button>} />
+        actions={<span className="flex items-center gap-2">{checked && <span role="status" className="text-xs text-ink-muted">Checked just now</span>}<Button size="sm" onClick={() => { setChecked(true); reload(); }}>Refresh</Button></span>} />
       {error ? <ErrorNotice error={error} /> : data ? <Body h={data} /> : <SkeletonRows rows={4} />}
     </div>
   );

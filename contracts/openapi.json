@@ -65566,7 +65566,9 @@
           "id": {
             "enum": [
               "azure",
-              "google"
+              "google",
+              "saml",
+              "oidc"
             ],
             "title": "Id",
             "type": "string"
@@ -82510,7 +82512,9 @@
               {
                 "enum": [
                   "azure",
-                  "google"
+                  "google",
+                  "saml",
+                  "oidc"
                 ],
                 "type": "string"
               },
@@ -82558,7 +82562,9 @@
           "provider": {
             "enum": [
               "azure",
-              "google"
+              "google",
+              "saml",
+              "oidc"
             ],
             "title": "Provider",
             "type": "string"
@@ -82598,7 +82604,9 @@
               {
                 "enum": [
                   "azure",
-                  "google"
+                  "google",
+                  "saml",
+                  "oidc"
                 ],
                 "type": "string"
               },

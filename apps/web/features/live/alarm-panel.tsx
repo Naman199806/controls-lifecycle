@@ -12,7 +12,7 @@ function Tile({ label, value, hint }: { label: string; value: string; hint?: str
     <div className="rounded-md border border-line bg-surface px-3 py-2">
       <dt className="text-xs text-ink-muted">{label}</dt>
       <dd className="text-lg font-semibold tabular-nums text-ink">{value}</dd>
-      {hint && <p className="text-xs text-ink-faint">{hint}</p>}
+      {hint && <dd className="text-xs text-ink-faint">{hint}</dd>}
     </div>
   );
 }

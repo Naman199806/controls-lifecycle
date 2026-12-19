@@ -85,7 +85,7 @@ export function LineCard({ card, signOff, onDecide }: {
             <div className="flex flex-wrap gap-2">
               <Button type="button" variant="primary" size="sm" className="min-h-11 md:min-h-0" disabled={card.status !== "ok"} onClick={() => act("approve")}>Approve these numbers</Button>
               <Button type="button" size="sm" className="min-h-11 md:min-h-0" onClick={() => act("dispute")}>Dispute</Button>
-              <Button type="button" size="sm" className="min-h-11 md:min-h-0" onClick={() => act("comment")}>Add comment</Button>
+              <Button type="button" size="sm" className="min-h-11 md:min-h-0" disabled={!comment.trim()} onClick={() => act("comment")}>Add comment</Button>
             </div>
           </form>
         )}

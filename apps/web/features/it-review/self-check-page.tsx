@@ -3,12 +3,14 @@
  *  Each line says what was measured and which file proves it; a check that cannot be measured says so. */
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader } from "@/components/ui/primitives";
+import { useState } from "react";
 import { useLoad } from "@/features/plants/use-load";
 import { getSelfCheck, SELF_CHECK_USES_API } from "./api";
 import { overallLine, sortChecks, statusBadge } from "./logic";
 
 export function SelfCheckPage() {
   const { data, error, reload } = useLoad(getSelfCheck, []);
+  const [checked, setChecked] = useState(false);
   return (
     <div className="mx-auto w-full max-w-4xl space-y-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
@@ -16,7 +18,7 @@ export function SelfCheckPage() {
           <h1 className="text-xl font-semibold text-ink">IT review: live status</h1>
           <p className="mt-1 text-sm text-ink-muted">Measured when you opened this page. Nothing here changes anything.</p>
         </div>
-        <Button onClick={reload}>Check again</Button>
+        <span className="flex items-center gap-2">{checked && <span role="status" className="text-xs text-ink-muted">Checked just now</span>}<Button onClick={() => { setChecked(true); reload(); }}>Check again</Button></span>
       </header>
       {!SELF_CHECK_USES_API && <p role="note" className="rounded-md bg-info-soft px-3 py-2 text-sm text-info">Sample data: connect the API to see your own status.</p>}
       {error != null && <ErrorNotice error={error} />}

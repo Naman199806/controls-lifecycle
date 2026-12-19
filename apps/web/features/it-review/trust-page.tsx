@@ -74,7 +74,7 @@ export function TrustPage() {
 
       <Card>
         <CardHeader title="Sub-processors" subtitle={ON_SITE_NOTE} />
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Sub-processors table">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Sub-processors, what they do, which data and where</caption>
             <thead className="text-xs text-ink-muted"><tr><th scope="col" className="px-4 py-2">Sub-processor</th><th scope="col" className="px-4 py-2">Purpose</th><th scope="col" className="px-4 py-2">Data</th><th scope="col" className="px-4 py-2">Region</th></tr></thead>
