@@ -93,3 +93,17 @@ def test_access_rules():
     assert r.visible_plants(["p1", "p2"], is_admin=False, is_operations=False, role="maintenance", team_plants={"p2"}) == []
     assert r.company_allowed(is_admin=False, is_operations=True) and r.company_allowed(is_admin=True, is_operations=False)
     assert not r.company_allowed(is_admin=False, is_operations=False)
+
+
+def test_totals_are_the_formula_over_summed_parts_not_a_weighted_mean_of_percentages():
+    """Brief 273: a long line with a poor run rate and a short one with a good rate. Performance is ideal time over run
+    time summed, so the line that ran longer counts more than its planned time says."""
+    big = line("big", oee=0.5, ppt=1000, parts=dict(planned_production_minutes=1000, run_minutes=900, ideal_minutes=360,
+                                                   good_count=900, total_count=1000))
+    small = line("small", oee=0.9, ppt=500, parts=dict(planned_production_minutes=500, run_minutes=250, ideal_minutes=240,
+                                                      good_count=480, total_count=500))
+    got = r.totals([big, small])
+    assert got["availability"] == round(1150 / 1500, 6)
+    assert got["performance"] == round(600 / 1150, 6)            # not (0.4*1000 + 0.96*500) / 1500
+    assert got["quality"] == round(1380 / 1500, 6)
+    assert got["oee"] == round(1150 / 1500 * 600 / 1150 * 1380 / 1500, 6)

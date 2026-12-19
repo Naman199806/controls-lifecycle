@@ -3,7 +3,8 @@ stay apart). Pure: no I/O, no clock, no LLM. Every number comes from the fixed f
 existing rules (``rules.kpi``, ``repeat_faults``, ``spc``).
 
 A week is computed from the week's own inputs, not from its daily results, so weighting is by time and count.
-Periods are UTC days and Monday weeks."""
+Periods are plant-local days and Monday weeks (brief 273): the zone of the line's shift calendar, the same one the weekly
+review and the roll-up use. An owner over several lines uses the zone most of its lines are in."""
 from __future__ import annotations
 
 import uuid
@@ -11,6 +12,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Any, Optional
+from zoneinfo import ZoneInfo
 
 from .. import data_quality, kpi, repeat_faults
 from .catalog import DEFS, DEPARTMENTS
@@ -38,7 +40,8 @@ class Data:
     parameters: Sequence[Any] = ()       # machine_id, lsl, usl, samples [(ts, value)]
     projects: Sequence[Any] = ()         # id, kind, line_id, machine_ids, status, due_date, completed_on, result
     milestones: Sequence[Any] = ()       # project_kind, line_id, due_date, done_on
-    trust: Sequence[Any] = ()            # line_id, day, trusted, rated, kpis
+    trust: Sequence[Any] = ()            # line_id, day (local), trusted, rated, kpis
+    line_tz: Mapping[str, str] = field(default_factory=dict)   # line id -> IANA zone of its shift calendar; none = UTC
 
 
 @dataclass(frozen=True)
@@ -77,17 +80,49 @@ class Scope:
     name: str = ""
 
 
+def zone(tz: Optional[str]) -> ZoneInfo:
+    try:
+        return ZoneInfo(tz or "UTC")
+    except Exception:  # noqa: BLE001 - an unknown zone name falls back to UTC, never fails a number
+        return ZoneInfo("UTC")
+
+
+def local_midnight(d: date, tz: Optional[str]) -> datetime:
+    """The UTC instant plant-local midnight starts ``d``."""
+    return datetime.combine(d, time.min, tzinfo=zone(tz)).astimezone(timezone.utc)
+
+
 @dataclass(frozen=True)
 class Window:
     start: datetime
     end: datetime
     current: bool
+    tz: str = "UTC"
+
+    @property
+    def first_day(self) -> date:
+        return self.start.astimezone(zone(self.tz)).date()
+
+    @property
+    def end_day(self) -> date:
+        return self.end.astimezone(zone(self.tz)).date()
 
     def on(self, d: Optional[date]) -> bool:
-        return d is not None and self.start.date() <= d < self.end.date()
+        return d is not None and self.first_day <= d < self.end_day
 
     def at(self, t: Optional[datetime]) -> bool:
         return t is not None and self.start <= t < self.end
+
+    def day_of(self, t: datetime) -> date:
+        return t.astimezone(zone(self.tz)).date()
+
+    def days(self) -> list["Window"]:
+        """One window per plant-local day (a day with a clock change is 23 or 25 hours long)."""
+        out, d = [], self.first_day
+        while d < self.end_day:
+            out.append(Window(local_midnight(d, self.tz), local_midnight(d + timedelta(days=1), self.tz), False, self.tz))
+            d += timedelta(days=1)
+        return out
 
 
 def department_owner_id(tenant_id: Any, key: str, plant_id: Any) -> str:
@@ -181,9 +216,9 @@ def production_parts(ix: _Index, w: Window) -> dict[str, float]:
 
 def _data_days(ix: _Index, w: Window, runs: Optional[Sequence[Any]] = None) -> tuple[set, set]:
     """(line-days with counts, line-days with anything logged)."""
-    counted = {(str(r.line_id), r.started_at.date()) for r in (ix.runs if runs is None else runs)
+    counted = {(str(r.line_id), w.day_of(r.started_at)) for r in (ix.runs if runs is None else runs)
                if w.at(r.started_at)}
-    active = counted | {(str(s.line_id), s.started_at.date()) for s in ix.stops if w.at(s.started_at)}
+    active = counted | {(str(s.line_id), w.day_of(s.started_at)) for s in ix.stops if w.at(s.started_at)}
     return counted, active
 
 
@@ -309,7 +344,7 @@ def _measure(key: str, ix: _Index, scope: Scope, w: Window, today: date, goals: 
         holds = [t for t in ix.tickets if t.kind == "quality_hold" and t.created_at < w.end]
         if not holds:
             return {}, 0.0, "No quality hold has been recorded."
-        return {"open_count": sum(t.closed_on is None or t.closed_on >= w.end.date() for t in holds)}, 100.0, ""
+        return {"open_count": sum(t.closed_on is None or t.closed_on >= w.end_day for t in holds)}, 100.0, ""
     if key == "data_trust":
         days = [t for t in ix.trust if w.on(t.day) and t.rated]
         if not days:
@@ -344,7 +379,7 @@ def _measure(key: str, ix: _Index, scope: Scope, w: Window, today: date, goals: 
     if key in ("open_eng_changes", "ppap_status"):
         if work_counts is None or not w.current:
             return {}, 0.0, ""
-        counts = work_counts(scope.department_key or "", scope.plant_id, w.start.date())
+        counts = work_counts(scope.department_key or "", scope.plant_id, w.first_day)
         n = counts.get("eng_change" if key == "open_eng_changes" else "ppap_item")
         n = n.get("open") if isinstance(n, Mapping) else n
         return ({"open_count": float(n)}, 100.0, "") if n is not None else ({}, 0.0, "")
@@ -368,18 +403,27 @@ def trust_rows(inputs: Sequence[Any], *, now: datetime) -> list[Any]:
     return out
 
 
-def windows(now: datetime, days: int, weeks: int) -> list[tuple[str, date, Window]]:
-    today = now.astimezone(timezone.utc).date()
+def windows(now: datetime, days: int, weeks: int, tz: str = "UTC") -> list[tuple[str, date, Window]]:
+    """The last ``days`` plant-local days and ``weeks`` Monday weeks, ending with the one that holds ``now``."""
+    today = now.astimezone(zone(tz)).date()
 
     def at(d: date) -> datetime:
-        return datetime.combine(d, time.min, tzinfo=timezone.utc)
+        return local_midnight(d, tz)
 
-    out = [("day", d, Window(at(d), at(d + timedelta(days=1)), d == today))
+    out = [("day", d, Window(at(d), at(d + timedelta(days=1)), d == today, tz))
            for d in (today - timedelta(days=i) for i in range(days - 1, -1, -1))]
     monday = today - timedelta(days=today.weekday())
-    out += [("week", d, Window(at(d), at(d + timedelta(days=7)), d == monday))
+    out += [("week", d, Window(at(d), at(d + timedelta(days=7)), d == monday, tz))
             for d in (monday - timedelta(weeks=i) for i in range(weeks - 1, -1, -1))]
     return out
+
+
+def scope_tz(scope: Scope, line_tz: Mapping[str, str]) -> str:
+    """The zone an owner's periods are read in: its lines' zone, or the one most of them are in (ties: by name)."""
+    seen: dict[str, int] = {}
+    for ln in scope.line_ids:
+        seen[line_tz.get(ln) or "UTC"] = seen.get(line_tz.get(ln) or "UTC", 0) + 1
+    return min(seen, key=lambda z: (-seen[z], z)) if seen else "UTC"
 
 
 def compute_all(data: Data, *, tenant_id: Any, now: datetime, days: int = 14, weeks: int = 8,
@@ -388,10 +432,12 @@ def compute_all(data: Data, *, tenant_id: Any, now: datetime, days: int = 14, we
     """Every KPI (and custom KPI) of every owner, per day and per week."""
     from .custom import base_measures, custom_value
 
-    today = now.astimezone(timezone.utc).date()
-    spans = windows(now, days, weeks)
+    spans_by_zone: dict[str, list[tuple[str, date, Window]]] = {}
     out: list[Value] = []
     for scope in scopes(data, tenant_id):
+        tz = scope_tz(scope, data.line_tz)
+        spans = spans_by_zone.setdefault(tz, windows(now, days, weeks, tz))
+        today = now.astimezone(zone(tz)).date()
         ix = _Index(data, scope)
         dept = scope.department_key
         defs = [d for d in DEFS if scope.kind in d.owner_kinds and dept in (None, d.department_key)]

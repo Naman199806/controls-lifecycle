@@ -15,6 +15,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from types import SimpleNamespace
 from typing import Any, Optional
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import text
 
@@ -104,11 +105,31 @@ def _midnight(d: date) -> datetime:
     return datetime.combine(d, time.min, tzinfo=timezone.utc)
 
 
+def _zone(tz: Optional[str]) -> ZoneInfo:
+    try:
+        return ZoneInfo(tz or "UTC")
+    except Exception:  # noqa: BLE001 - an unknown zone name reads as UTC
+        return ZoneInfo("UTC")
+
+
+def _local_midnight(d: date, tz: Optional[str]) -> datetime:
+    return datetime.combine(d, time.min, tzinfo=_zone(tz)).astimezone(timezone.utc)
+
+
+def line_zones(s: TenantSession) -> dict[str, str]:
+    """Line id -> the IANA zone of its shift calendar. A line without a calendar is read in UTC."""
+    return {str(r.line_id): r.tz for r in rows(s, "select line_id, tz from line_shift_calendar limit :n", n=MAX_ROWS)}
+
+
 def load_data(s: TenantSession, *, now: datetime, weeks: int = 8) -> dict[str, Any]:
-    """The keyword arguments of ``rules.kpi_library.Data`` (and ``trust_inputs``), bounded."""
+    """The keyword arguments of ``rules.kpi_library.Data`` (and ``trust_inputs``), bounded.
+
+    Periods are plant-local (brief 273), so the rows are read from a day before the first local week to a day after the
+    last: a zone is up to 14 hours from UTC."""
     today = now.astimezone(timezone.utc).date()
-    first = today - timedelta(days=today.weekday(), weeks=weeks - 1)
-    start, end = _midnight(first - timedelta(days=28)), _midnight(today + timedelta(days=7))
+    first = today - timedelta(days=today.weekday() + 1, weeks=weeks - 1)
+    start, end = _midnight(first - timedelta(days=28)), _midnight(today + timedelta(days=8))
+    zones = line_zones(s)
     n = MAX_ROWS
     out: dict[str, Any] = {
         "plants": _ns(rows(s, "select id, name from plant order by name limit :n", n=n)),
@@ -136,6 +157,7 @@ def load_data(s: TenantSession, *, now: datetime, weeks: int = 8) -> dict[str, A
         "projects": _ns(rows(s, "select id, kind, line_id, machine_ids, status, due_date, completed_on, result "
                                 "from project where status = 'done' and completed_on >= :d limit :n",
                              d=start.date(), n=n)),
+        "line_tz": zones,
         "milestones": _ns(rows(s, "select p.kind as project_kind, p.line_id, m.due_date, m.done_on "
                                   "from project_milestone m join project p on p.id = m.project_id "
                                   "where m.due_date >= :d and p.status <> 'dropped' limit :n", d=start.date(), n=n)),
@@ -150,9 +172,13 @@ def load_data(s: TenantSession, *, now: datetime, weeks: int = 8) -> dict[str, A
 
     trust = []
     for r in rows(s, "select distinct line_id from connection where status = 'on' limit 200"):
+        tz = zones.get(str(r.line_id))
+        local_today = now.astimezone(_zone(tz)).date()
         for back in range(TRUST_DAYS):
-            day = today - timedelta(days=back)
-            a, b = _midnight(day), min(_midnight(day + timedelta(days=1)), now)
+            day = local_today - timedelta(days=back)
+            a, b = _local_midnight(day, tz), min(_local_midnight(day + timedelta(days=1), tz), now)
+            if a >= b:
+                continue
             got = data_quality.line_inputs(s, r.line_id, a, b)
             if got.samples:
                 trust.append(SimpleNamespace(line_id=str(r.line_id), day=day, start=a, end=b, inputs=got))

@@ -1,6 +1,8 @@
 """Plant and company roll-up (brief 219): the pure maths. No database, no model.
 
-* Totals are weighted by planned production time: ``sum(kpi_i * ppt_i) / sum(ppt_i)``. Never a plain average.
+* Totals are the formula over the summed parts (brief 273): availability = sum of run / sum of planned production time,
+  performance = sum of ideal / sum of run, quality = sum good / sum total, OEE = their product. Never an average of
+  percentages. A line that gives only ratios (no parts) is weighted by planned production time.
 * A line is left out of totals when its week is "not yet trusted" (brief 212's rule, plus brief 214's "check this").
 * In the company view a whole plant is left out when any of its lines with data is not trusted.
 * "Where to help": OEE at least 3 points under its earlier level in BOTH of the last two weeks, reason coverage under
@@ -11,6 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Mapping, Optional, Sequence
 
+from rules.kpi_library import rollup as _parts_rollup
 from store.loss_tree_rules import BIG_LOSSES
 
 OEE_FALL_POINTS = 3.0
@@ -46,6 +49,8 @@ class LineFacts:
     projects_at_risk: int
     losses: Mapping[str, float] = field(default_factory=dict)            # big loss key -> stop minutes
     reasons_minutes: Mapping[str, float] = field(default_factory=dict)   # reason label -> unplanned minutes
+    parts: Mapping[str, float] = field(default_factory=dict)             # the week's OEE inputs (rules.kpi_library names)
+    week_parts: tuple[Mapping[str, float], ...] = ()                     # the same for each of ``weeks``
 
 
 def line_status(f: LineFacts) -> str:
@@ -60,14 +65,34 @@ def _weighted(pairs: Sequence[tuple[Optional[float], float]]) -> Optional[float]
     return None if total <= 0 else round(sum(v * w for v, w in got) / total, 6)
 
 
+_LIB = {"availability": "availability", "performance": "performance", "quality": "quality_rate", "oee": "oee"}
+
+
+def _over_parts(parts: Sequence[Mapping[str, float]], key: str) -> Optional[float]:
+    got = _parts_rollup(_LIB[key], [p for p in parts if p])
+    return None if got is None else round(got / 100, 6)
+
+
+def _kpi_total(lines: Sequence[LineFacts], key: str) -> Optional[float]:
+    if lines and all(f.parts for f in lines if f.has_data and getattr(f, key) is not None):
+        return _over_parts([f.parts for f in lines], key)
+    return _weighted([(getattr(f, key), f.ppt_minutes) for f in lines])
+
+
+def _trend_at(lines: Sequence[LineFacts], i: int) -> Optional[float]:
+    if lines and all(len(f.week_parts) == len(f.weeks) for f in lines):
+        return _over_parts([f.week_parts[i] for f in lines], "oee")
+    return _weighted([f.weeks[i] for f in lines])
+
+
 def _sum(lines: Sequence[LineFacts]) -> dict[str, Any]:
     """Totals over exactly these lines."""
     down = sum(f.downtime_minutes for f in lines if f.coverage_pct is not None)
     with_reason = sum(f.with_reason_minutes for f in lines if f.coverage_pct is not None)
     n = max((len(f.weeks) for f in lines), default=5)
     return {
-        **{k: _weighted([(getattr(f, k), f.ppt_minutes) for f in lines]) for k in KPIS},
-        "trend": [_weighted([f.weeks[i] for f in lines]) for i in range(max(0, n - 4), n)],
+        **{k: _kpi_total(lines, k) for k in KPIS},
+        "trend": [_trend_at(lines, i) for i in range(max(0, n - 4), n)],
         "planned_minutes": round(sum(f.ppt_minutes for f in lines), 1),
         "downtime_minutes": round(sum(f.downtime_minutes for f in lines), 1),
         "recovered_minutes": round(sum(f.recovered_minutes for f in lines), 1),

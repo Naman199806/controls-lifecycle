@@ -198,12 +198,19 @@ def line_facts(s: Any, principal: Any, line: Any, plant_name: str, now: datetime
             reasons.append(f"Data health says check this: {', '.join(bad)}")
 
     periods, stops = wr.periods_from(inputs["runs"]), wr.stops_from(inputs["events"])
-    weeks = []
+    def parts_of(o: Any) -> dict[str, float]:
+        i = o.inputs if o else None
+        return {} if i is None else {"planned_production_minutes": i.planned_production_minutes,
+                                     "run_minutes": i.run_minutes, "ideal_minutes": i.ideal_output_minutes,
+                                     "good_count": i.good_count, "total_count": i.total_count}
+
+    weeks, week_parts = [], []
     for i in range(4, -1, -1):
         w = wr.shifted(week, -i)
         mine = [p for p in periods if w.start <= p.start < w.end]
         o = kpi.oee(mine, stops) if mine else None
         weeks.append((o.oee if o else None, o.inputs.planned_production_minutes if o else 0.0))
+        week_parts.append(parts_of(o))
     mine = [p for p in periods if week.start <= p.start < week.end]
     cur = kpi.oee(mine, stops) if mine else None
     values = {k: (getattr(cur, k) if cur else None) for k in R.KPIS}
@@ -235,7 +242,8 @@ def line_facts(s: Any, principal: Any, line: Any, plant_name: str, now: datetime
         coverage_pct=cov.pct, recovered_minutes=float(rep["fixes"]["week_minutes"]), trust_reasons=tuple(reasons),
         has_data=bool(mine) or bool(loss_stops), sample=bool(line.sample), open_tickets=open_tickets,
         overdue_tickets=overdue, projects_at_risk=len(rep["projects"]["at_risk"]),
-        losses=LT.minutes_by_loss(loss_stops, tree["nodes"], tree["entries"]), reasons_minutes=by_reason)
+        losses=LT.minutes_by_loss(loss_stops, tree["nodes"], tree["entries"]), reasons_minutes=by_reason,
+        parts=parts_of(cur), week_parts=tuple(week_parts))
 
 
 class SqlSource:
