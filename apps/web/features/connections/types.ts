@@ -57,3 +57,20 @@ export interface Health {
   buffered: number | null; warnings: string[]; alert: string | null; signals: SignalHealth[];
 }
 export interface ConnEvent { kind: string; detail: Record<string, unknown>; at: string }
+
+/** Tags that map themselves (brief 281): suggestions read from the PLC program, with the evidence for each. */
+export type ProgramRole = "run_state" | "good_count" | "fault_code" | "cycle_complete" | "e_stop";
+export interface ProgramEvidence { kind: string; text: string; source: string }
+export interface ProgramCandidate {
+  address: string; tag: string; role: ProgramRole; score: number; evidence: ProgramEvidence[];
+  data_type: string | null; polarity: "true_means_ok" | "true_means_stopped" | null; notes: string[];
+}
+export interface ProgramMachine {
+  machine: string; machine_id: string | null; machine_name: string | null;
+  roles: Partial<Record<ProgramRole, ProgramCandidate[]>>;
+}
+export interface ProgramSuggestions { source: string; machines: ProgramMachine[]; warnings: string[] }
+/** The 10-minute live check per machine and role. */
+export type CheckStatus = "confirmed" | "flagged" | "insufficient" | "no_data";
+export interface RoleCheck { status: CheckStatus; reasons: string[] }
+export type MachineChecks = Record<string, { status: CheckStatus; roles: Partial<Record<ProgramRole, RoleCheck>> }>;
