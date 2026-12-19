@@ -156,7 +156,7 @@ def test_sso_settings_get_put_delete_and_the_lockout_guard(env):
     sso_user(env)
     ok = c.put("/settings/security/sso", json={"provider": "azure", "domain": " ACME.com ", "enforced": True})
     assert ok.status_code == 200 and ok.json()["domain"] == "acme.com" and ok.json()["enforced"] and ok.json()["session_sso"]
-    assert ok.json()["provider_name"] == "Microsoft Entra ID" and {p["id"] for p in ok.json()["providers"]} == {"azure", "google"}
+    assert ok.json()["provider_name"] == "Microsoft Entra ID" and {p["id"] for p in ok.json()["providers"]} == {"azure", "google", "saml", "oidc"}
     assert c.get("/settings/security/sso").json()["configured"] is True
     off = c.put("/settings/security/sso", json={"provider": "google", "domain": "acme.com"})          # not enforced: no guard
     assert off.json()["enforced"] is False

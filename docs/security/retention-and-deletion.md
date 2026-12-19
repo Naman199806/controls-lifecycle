@@ -34,8 +34,9 @@ Code: `services/api/src/api/routes/tenant_admin.py`, `packages/store/src/store/t
 2. **7-day hold.** The database sets the hold from its own clock; nobody in your company can shorten it, mark
    the request executed, or back-date it (trigger `deletion_request_guard`). Any owner or admin can cancel it
    during the hold. The request, and a cancel, are in the audit trail.
-3. After the hold, our service role executes it (`store.tenant_admin.execute_deletion`): every company table
-   is deleted in one transaction, the audit trail included.
+3. After the hold, our operator runs `scripts/execute_deletions.py --execute` (service role), which calls
+   `store.tenant_admin.execute_deletion`: every company table is deleted in one transaction, the audit trail
+   included. Step by step: [runbook-export-delete.md](runbook-export-delete.md).
 4. A **proof of deletion** stays (`tenant_deletion_log`): the company id and name, who asked and when, when it
    ran, and the number of rows removed per table. No content.
 5. Stored files under the company prefix are removed from object storage by the operator, and backups age

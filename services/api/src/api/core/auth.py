@@ -28,6 +28,7 @@ from typing import Literal, Protocol, runtime_checkable
 
 from fastapi import Depends, HTTPException, Request
 
+from . import deprovision
 from . import sso as sso_mod
 from .request_id import tenant_id_var
 
@@ -224,10 +225,27 @@ def _sso_required() -> HTTPException:
 
 class Authenticator:
     def __init__(self, config: AuthConfig | None = None, key_store: KeyStore | None = None,
-                 sso_policies: "sso_mod.PolicyLookup | None" = None):
+                 sso_policies: "sso_mod.PolicyLookup | None" = None,
+                 active_members: "deprovision.ActiveLookup | None" = None):
         self.config = config or AuthConfig.from_env()
         self.key_store = key_store
         self.sso_policies = sso_policies
+        self.active_members = active_members
+
+    def _enforce_membership(self, principal: Principal) -> None:
+        """Brief 276: a person the identity provider deprovisioned (SCIM) or who was removed loses access within
+        minutes, even while their access token is still valid. Fails closed."""
+        if self.active_members is None:
+            return
+        try:
+            ok = self.active_members(str(principal.tenant_id), str(principal.user_id))
+        except Exception as e:  # noqa: BLE001 - never let someone through that we could not check
+            log.warning("membership unavailable", extra={"error": type(e).__name__})
+            raise HTTPException(503, "Sign-in policy is unavailable; try again shortly") from None
+        if not ok:
+            log.info("auth rejected", extra={"reason": "access revoked"})
+            raise HTTPException(401, "Your access to this organization has ended. Ask your administrator.",
+                                headers={"WWW-Authenticate": 'Bearer error="access_revoked"'})
 
     def _enforce_sso(self, claims: dict, principal: Principal) -> None:
         if self.sso_policies is None:
@@ -265,6 +283,7 @@ class Authenticator:
             except _Invalid as e:
                 raise _unauthorized(str(e))
             self._enforce_sso(claims, principal)
+            self._enforce_membership(principal)
             return principal
 
         if api_key is not None:
@@ -365,13 +384,20 @@ def _sso_policy_lookup() -> "sso_mod.PolicyLookup | None":
     return sso_mod.policy_lookup_for_url(url)
 
 
+def _active_members_lookup() -> "deprovision.ActiveLookup | None":
+    """Membership / deprovisioning check from the database (cached 60 s), or None without DATABASE_URL."""
+    url = os.environ.get("DATABASE_URL", "").strip()
+    return deprovision.lookup_for_url(url) if url else None
+
+
 def get_authenticator() -> Authenticator:
     """Per-request authenticator (cheap: env read + cached key store and SSO policies). Tests override
     this with `app.dependency_overrides[get_authenticator]`."""
     env_keys = key_store_from_env()
     db_keys = _persistent_key_store()
     keys = ChainKeyStore(db_keys, env_keys) if db_keys is not None else env_keys
-    return Authenticator(AuthConfig.from_env(), keys, sso_policies=_sso_policy_lookup())
+    return Authenticator(AuthConfig.from_env(), keys, sso_policies=_sso_policy_lookup(),
+                         active_members=_active_members_lookup())
 
 
 def require(scope: str | None = None, authenticator: Authenticator | None = None):
