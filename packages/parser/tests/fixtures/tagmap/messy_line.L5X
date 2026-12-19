@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<!-- Synthetic test file for brief 281: untidy naming, abbreviations and decoys. Not from a real plant. -->
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="33.01" TargetName="Old_Line" TargetType="Controller" ContainsContext="false">
+  <Controller Use="Target" Name="Old_Line" ProcessorType="1756-L73" MajorRev="33" MinorRev="11">
+    <Modules>
+      <Module Name="Local" CatalogNumber="1756-L73" Vendor="1" ProductType="14" ProductCode="166" Major="33" Minor="11" ParentModule="Local" ParentModPortId="1" Inhibited="false">
+        <Ports><Port Id="1" Address="0" Type="ICP" Upstream="false"><Bus Size="10"/></Port></Ports>
+      </Module>
+    </Modules>
+    <Tags/>
+    <Programs>
+      <Program Name="Wrapper">
+        <Tags>
+          <Tag Name="Wrp_Run" TagType="Base" DataType="BOOL"/>
+          <Tag Name="Wrp_Run_Req" TagType="Base" DataType="BOOL"/>
+          <Tag Name="Wrp_Cnt" TagType="Base" DataType="DINT"/>
+          <Tag Name="Wrp_Cnt_Rej" TagType="Base" DataType="DINT"/>
+          <Tag Name="Wrp_Flt" TagType="Base" DataType="DINT"/>
+          <Tag Name="Wrp_Flt_Present" TagType="Base" DataType="BOOL"/>
+          <Tag Name="Wrp_Cyc" TagType="Base" DataType="BOOL"/>
+          <Tag Name="Wrp_Estp" TagType="Base" DataType="BOOL"/>
+          <Tag Name="Wrp_Ack" TagType="Base" DataType="BOOL"/>
+          <Tag Name="Wrp_Eye" TagType="Base" DataType="BOOL"/>
+          <Tag Name="Wrp_Ons" TagType="Base" DataType="BOOL"/>
+        </Tags>
+        <Routines>
+          <Routine Name="Main" Type="RLL">
+            <RLLContent>
+              <Rung Number="0" Type="N"><Text><![CDATA[XIC(Wrp_Run_Req)OTE(Wrp_Run);]]></Text></Rung>
+              <Rung Number="1" Type="N"><Text><![CDATA[XIC(Wrp_Run)XIC(Wrp_Eye)ONS(Wrp_Ons)ADD(Wrp_Cnt,1,Wrp_Cnt);]]></Text></Rung>
+              <Rung Number="2" Type="N"><Text><![CDATA[XIC(Wrp_Run)XIC(Wrp_Eye)XIC(Rej_Gate)ADD(Wrp_Cnt_Rej,1,Wrp_Cnt_Rej);]]></Text></Rung>
+              <Rung Number="3" Type="N"><Text><![CDATA[XIC(Wrp_Eye)ONS(Wrp_Ons)OTE(Wrp_Cyc);]]></Text></Rung>
+              <Rung Number="4" Type="N"><Text><![CDATA[XIC(Jam)MOV(7,Wrp_Flt);]]></Text></Rung>
+              <Rung Number="5" Type="N"><Text><![CDATA[XIC(Wrp_Estp)OTU(Wrp_Run);]]></Text></Rung>
+            </RLLContent>
+          </Routine>
+        </Routines>
+      </Program>
+    </Programs>
+  </Controller>
+</RSLogix5000Content>

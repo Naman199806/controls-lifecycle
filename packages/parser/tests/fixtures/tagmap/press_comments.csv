@@ -1,0 +1,8 @@
+Device,Comment
+M100,Press running
+D200,Good parts count
+D210,Reject count
+D300,Fault code
+M110,Cycle complete pulse
+X0,Emergency stop OK
+M120,Run command

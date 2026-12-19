@@ -154,6 +154,27 @@ pip install -e packages/parser -e services/collector[dev]
 pytest services/collector     # no network: respx mocks HTTP, time is injected
 ```
 
+## Tags map themselves (brief 281)
+
+Racklore reads the PLC program (L5X, AML tag table, GX device comments) and proposes, per machine, the tag for
+**running state, part count, fault code or word, cycle-complete pulse and e-stop**. Fixed rules only
+(`parser.tagmap.rules`); each suggestion carries its evidence: the name word, the tag comment, the data type and
+the rung that counts, pulses or interlocks it. AI never picks a tag.
+
+1. **Review on one screen** (Connections wizard, "Map signals"): Accept all, fix the few, save. Saving stores the
+   roles the API knows and downloads `signal-map.toml`.
+2. **Use it on the collector:** put `signal-map.toml` next to the connection config and set
+   `signal_map_file = "signal-map.toml"`. The runner then subscribes those addresses instead of asking the API.
+   The file has no key that writes; unknown keys are refused.
+3. **Confirm with live values:** `python -m collector.mapping watch --config line1.toml --map signal-map.toml
+   --minutes 10 --out checks.json` reads the candidates for 10 minutes (subscribe only). A running bit that toggles
+   with a count that only goes up is *confirmed*; a stuck bit, a count that goes down or stays flat while running,
+   or an e-stop that reads active while the machine runs is *flagged* with the reason. Exit code 3 means something
+   was flagged.
+
+Read-only: nothing here writes a tag, downloads a program, changes a mode or acknowledges an alarm
+(`tests/sources/test_no_writes.py` scans `collector.mapping`, including `signal_map.py` and `watch.py`).
+
 ## Test before you connect to a plant
 
 See [docs/connect/test-before-plant.md](connect/test-before-plant.md): bad-day scenarios against a simulated line with ground truth, and a read-only soak on your own demo equipment.

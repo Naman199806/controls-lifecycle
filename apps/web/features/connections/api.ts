@@ -2,7 +2,10 @@
  *  the connection, the signal map and the KPI rules. Offline (no API configured) everything runs on ./mock. */
 import { api, API_CONFIGURED } from "@/lib/api";
 import { seededMockStore } from "./mock";
-import type { BrowseResult, ConnEvent, Connection, ConnectionKind, Health, MapItem, Preview } from "./types";
+import { programChecksMock, programSuggestionsMock } from "./program-mock";
+import type {
+  BrowseResult, ConnEvent, Connection, ConnectionKind, Health, MachineChecks, MapItem, Preview, ProgramSuggestions,
+} from "./types";
 
 const enc = encodeURIComponent;
 let mock: ReturnType<typeof seededMockStore> | null = null;
@@ -76,4 +79,24 @@ export async function getHealth(id: string): Promise<Health> {
 export async function listEvents(id: string): Promise<ConnEvent[]> {
   if (!API_CONFIGURED) return offline().events(id);
   return (await api.get<{ items: ConnEvent[] }>(`/connections/${enc(id)}/events`)).items;
+}
+
+/** Tags that map themselves (brief 281). Suggestions come from the program export the line already uploaded. */
+export async function getProgramSuggestions(id: string): Promise<ProgramSuggestions | null> {
+  if (!API_CONFIGURED) return programSuggestionsMock();
+  try {
+    return await api.get<ProgramSuggestions>(`/connections/${enc(id)}/mapping/suggestions`);
+  } catch {
+    return null;                                  // no program uploaded for this line yet: the name-based editor still works
+  }
+}
+
+/** The collector's latest 10-minute watch of the saved candidates, or null when none has run. */
+export async function getMappingChecks(id: string): Promise<MachineChecks | null> {
+  if (!API_CONFIGURED) return programChecksMock();
+  try {
+    return await api.get<MachineChecks>(`/connections/${enc(id)}/mapping/checks`);
+  } catch {
+    return null;
+  }
 }

@@ -18,6 +18,7 @@ import {
   simulateCollectorTest,
 } from "./api";
 import { READ_ONLY } from "./connections-view";
+import { ProgramMapping } from "./program-mapping";
 import {
   HEALTH_TEXT, ROLES, STATE_TEXT, STATUS_TEXT, STEPS, agoText, currentStep, draftRows,
   kindLabel, mapBody, mapProblems, roleLabel, timeline, type MapRow,
@@ -90,7 +91,12 @@ function MapStep({ c, onSaved }: { c: Connection; onSaved: () => void }) {
   if (data.error != null) return <ErrorNotice error={data.error} />;
   if (!data.data) return <ListSkeleton rows={5} label="Loading signals" />;
   const ms = data.data.b.machines.length ? data.data.b.machines : (machines.data ?? []).map((m) => ({ id: m.id, name: m.name }));
-  return <MapEditor key={`${c.id}-${ms.length}`} c={c} machines={ms} initial={draftRows(data.data.b, data.data.saved)} onSaved={onSaved} />;
+  return (
+    <div className="space-y-4">
+      <ProgramMapping c={c} machines={ms} onSaved={onSaved} />
+      <MapEditor key={`${c.id}-${ms.length}`} c={c} machines={ms} initial={draftRows(data.data.b, data.data.saved)} onSaved={onSaved} />
+    </div>
+  );
 }
 
 function MapEditor({ c, machines: ms, initial, onSaved }: {

@@ -1,0 +1,96 @@
+<?xml version="1.0"?>
+<!-- Synthetic test file for brief 281 (tags map themselves). Not from a real plant. -->
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="33.01" TargetName="Pack_Line" TargetType="Controller" ContainsContext="false">
+  <Controller Use="Target" Name="Pack_Line" ProcessorType="1756-L83E" MajorRev="33" MinorRev="11">
+    <DataTypes>
+      <DataType Name="Palletizer_UDT" Family="NoFamily" Class="User">
+        <Members>
+          <Member Name="Running" DataType="BOOL" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write"><Description><![CDATA[Palletizer in production]]></Description></Member>
+          <Member Name="CasesStacked" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write"><Description><![CDATA[Cases stacked, total count]]></Description></Member>
+          <Member Name="FaultCode" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write"/>
+          <Member Name="CycleDone" DataType="BOOL" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write"/>
+          <Member Name="EStopOK" DataType="BOOL" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write"/>
+          <Member Name="RunCmd" DataType="BOOL" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write"/>
+          <Member Name="SpeedSP" DataType="REAL" Dimension="0" Radix="Float" Hidden="false" ExternalAccess="Read/Write"/>
+        </Members>
+      </DataType>
+    </DataTypes>
+    <Modules>
+      <Module Name="Local" CatalogNumber="1756-L83E" Vendor="1" ProductType="14" ProductCode="166" Major="33" Minor="11" ParentModule="Local" ParentModPortId="1" Inhibited="false">
+        <Ports><Port Id="1" Address="0" Type="ICP" Upstream="false"><Bus Size="10"/></Port></Ports>
+      </Module>
+      <Module Name="DI_Slot1" CatalogNumber="1756-IB16/A" Vendor="1" ProductType="7" ProductCode="9" Major="3" Minor="1" ParentModule="Local" ParentModPortId="1" Inhibited="false">
+        <Ports><Port Id="1" Address="1" Type="ICP" Upstream="true"/></Ports>
+      </Module>
+    </Modules>
+    <Tags>
+      <Tag Name="Palletizer" TagType="Base" DataType="Palletizer_UDT" Constant="false"/>
+      <Tag Name="Line_Safety_Ok" TagType="Alias" AliasFor="Local:1:I.Data.0"><Description><![CDATA[Line safety relay healthy]]></Description></Tag>
+      <Tag Name="Plant_Clock" TagType="Base" DataType="DINT"/>
+    </Tags>
+    <Programs>
+      <Program Name="Filler">
+        <Tags>
+          <Tag Name="Filler_Running" TagType="Base" DataType="BOOL"><Description><![CDATA[Filler running (in production)]]></Description></Tag>
+          <Tag Name="Filler_Run_Cmd" TagType="Base" DataType="BOOL"><Description><![CDATA[HMI start command]]></Description></Tag>
+          <Tag Name="Good_Count" TagType="Base" DataType="DINT"><Description><![CDATA[Good bottles filled]]></Description></Tag>
+          <Tag Name="Reject_Count" TagType="Base" DataType="DINT"><Description><![CDATA[Rejected bottles]]></Description></Tag>
+          <Tag Name="Count_Preset" TagType="Base" DataType="DINT"/>
+          <Tag Name="Fault_Code" TagType="Base" DataType="DINT"><Description><![CDATA[Active fault number for the HMI]]></Description></Tag>
+          <Tag Name="Fault_Reset" TagType="Base" DataType="BOOL"/>
+          <Tag Name="Cycle_Complete" TagType="Base" DataType="BOOL"><Description><![CDATA[One-scan pulse at end of fill cycle]]></Description></Tag>
+          <Tag Name="Cycle_Timer" TagType="Base" DataType="TIMER"/>
+          <Tag Name="Cycle_ONS" TagType="Base" DataType="BOOL"/>
+          <Tag Name="EStop_Pressed" TagType="Base" DataType="BOOL"><Description><![CDATA[Filler emergency stop pressed]]></Description></Tag>
+          <Tag Name="Fill_Done" TagType="Base" DataType="BOOL"/>
+        </Tags>
+        <Routines>
+          <Routine Name="Main" Type="RLL">
+            <RLLContent>
+              <Rung Number="0" Type="N"><Comment><![CDATA[Filler runs when started and e-stop is healthy]]></Comment><Text><![CDATA[XIC(Filler_Run_Cmd)XIC(Line_Safety_Ok)OTE(Filler_Running);]]></Text></Rung>
+              <Rung Number="1" Type="N"><Comment><![CDATA[Count every good bottle while running]]></Comment><Text><![CDATA[XIC(Filler_Running)XIC(Fill_Done)ONS(Cycle_ONS)ADD(Good_Count,1,Good_Count);]]></Text></Rung>
+              <Rung Number="2" Type="N"><Text><![CDATA[XIC(Fill_Done)ONS(Cycle_ONS)OTE(Cycle_Complete);]]></Text></Rung>
+              <Rung Number="3" Type="N"><Text><![CDATA[XIC(Fill_Done)XIC(Reject_Flag)ADD(Reject_Count,1,Reject_Count);]]></Text></Rung>
+              <Rung Number="4" Type="N"><Text><![CDATA[XIC(Overfill)MOV(21,Fault_Code);]]></Text></Rung>
+              <Rung Number="5" Type="N"><Text><![CDATA[XIC(NoBottle)MOV(22,Fault_Code);]]></Text></Rung>
+              <Rung Number="6" Type="N"><Text><![CDATA[XIC(EStop_Pressed)OTU(Filler_Running);]]></Text></Rung>
+            </RLLContent>
+          </Routine>
+        </Routines>
+      </Program>
+      <Program Name="Capper">
+        <Tags>
+          <Tag Name="Capper_Running" TagType="Base" DataType="BOOL"/>
+          <Tag Name="Parts_Counter" TagType="Base" DataType="COUNTER"><Description><![CDATA[Capped bottles]]></Description></Tag>
+          <Tag Name="Alarm" TagType="Base" DataType="BOOL" Dimensions="32"><Description><![CDATA[HMI alarm bits]]></Description></Tag>
+          <Tag Name="Capper_Idle" TagType="Base" DataType="BOOL"/>
+          <Tag Name="Cap_Present" TagType="Base" DataType="BOOL"/>
+          <Tag Name="Jam" TagType="Base" DataType="BOOL"/>
+          <Tag Name="Capper_Cycle_Done" TagType="Base" DataType="BOOL"/>
+          <Tag Name="Capper_EStop" TagType="Base" DataType="BOOL"><Description><![CDATA[Capper e-stop]]></Description></Tag>
+        </Tags>
+        <Routines>
+          <Routine Name="Main" Type="RLL">
+            <RLLContent>
+              <Rung Number="0" Type="N"><Text><![CDATA[XIC(Cap_Present)XIC(Capper_Running)CTU(Parts_Counter,?,?);]]></Text></Rung>
+              <Rung Number="1" Type="N"><Text><![CDATA[XIC(Jam)OTE(Alarm[3]);]]></Text></Rung>
+              <Rung Number="2" Type="N"><Text><![CDATA[XIC(Parts_Counter.DN)ONS(Capper_Cycle_Done)OTE(Capper_Cycle_Done);]]></Text></Rung>
+              <Rung Number="3" Type="N"><Text><![CDATA[XIC(Capper_EStop)XIC(Capper_Running)OTE(Capper_Idle);]]></Text></Rung>
+            </RLLContent>
+          </Routine>
+        </Routines>
+      </Program>
+      <Program Name="Palletizer_Main">
+        <Tags/>
+        <Routines>
+          <Routine Name="Main" Type="RLL">
+            <RLLContent>
+              <Rung Number="0" Type="N"><Text><![CDATA[XIC(Palletizer.RunCmd)XIC(Line_Safety_Ok)OTE(Palletizer.Running);]]></Text></Rung>
+              <Rung Number="1" Type="N"><Text><![CDATA[XIC(Palletizer.Running)XIC(Plant_Clock)ADD(Palletizer.CasesStacked,1,Palletizer.CasesStacked);]]></Text></Rung>
+            </RLLContent>
+          </Routine>
+        </Routines>
+      </Program>
+    </Programs>
+  </Controller>
+</RSLogix5000Content>

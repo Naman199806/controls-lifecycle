@@ -1,0 +1,52 @@
+{
+  "packaging_line.L5X": {
+    "Filler": {
+      "run_state": "Filler_Running",
+      "good_count": "Good_Count",
+      "fault_code": "Fault_Code",
+      "cycle_complete": "Cycle_Complete",
+      "e_stop": "EStop_Pressed"
+    },
+    "Capper": {
+      "run_state": "Capper_Running",
+      "good_count": "Parts_Counter",
+      "fault_code": "Alarm",
+      "cycle_complete": "Capper_Cycle_Done",
+      "e_stop": "Capper_EStop"
+    },
+    "Palletizer_Main": {
+      "run_state": "Palletizer.Running",
+      "good_count": "Palletizer.CasesStacked",
+      "fault_code": "Palletizer.FaultCode",
+      "cycle_complete": "Palletizer.CycleDone",
+      "e_stop": "Palletizer.EStopOK"
+    }
+  },
+  "tank_station.aml": {
+    "Mixer_1": {
+      "run_state": "Mixer_Running",
+      "good_count": "Batch_Good_Count",
+      "fault_code": "Mixer_Fault_Code",
+      "cycle_complete": "Mixer_Cycle_Complete",
+      "e_stop": "EStop_Active"
+    }
+  },
+  "press_comments.csv": {
+    "press_comments.csv": {
+      "run_state": "Press running",
+      "good_count": "Good parts count",
+      "fault_code": "Fault code",
+      "cycle_complete": "Cycle complete pulse",
+      "e_stop": "Emergency stop OK"
+    }
+  },
+  "messy_line.L5X": {
+    "Wrapper": {
+      "run_state": "Wrp_Run",
+      "good_count": "Wrp_Cnt",
+      "fault_code": "Wrp_Flt",
+      "cycle_complete": "Wrp_Cyc",
+      "e_stop": "Wrp_Estp"
+    }
+  }
+}
