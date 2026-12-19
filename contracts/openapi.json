@@ -943,6 +943,64 @@
         "title": "ActualKpis",
         "type": "object"
       },
+      "AdminHealthOut": {
+        "properties": {
+          "error_total": {
+            "title": "Error Total",
+            "type": "integer"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorGroupOut"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "warn",
+              "bad"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "synthetic": {
+            "items": {
+              "$ref": "#/components/schemas/SyntheticRunOut"
+            },
+            "title": "Synthetic",
+            "type": "array"
+          },
+          "synthetic_stale": {
+            "title": "Synthetic Stale",
+            "type": "boolean"
+          },
+          "tenants": {
+            "items": {
+              "$ref": "#/components/schemas/TenantHealthOut"
+            },
+            "title": "Tenants",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "status",
+          "error_total",
+          "errors",
+          "synthetic",
+          "synthetic_stale",
+          "tenants"
+        ],
+        "title": "AdminHealthOut",
+        "type": "object"
+      },
       "AdoptionChannelOut": {
         "properties": {
           "channel": {
@@ -21890,6 +21948,85 @@
           "lifecycle_status"
         ],
         "title": "EquipmentRiskOut",
+        "type": "object"
+      },
+      "ErrorGroupOut": {
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "error_type": {
+            "title": "Error Type",
+            "type": "string"
+          },
+          "fingerprint": {
+            "title": "Fingerprint",
+            "type": "string"
+          },
+          "first_seen": {
+            "format": "date-time",
+            "title": "First Seen",
+            "type": "string"
+          },
+          "last_seen": {
+            "format": "date-time",
+            "title": "Last Seen",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "request_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Request Ids",
+            "type": "array"
+          },
+          "route": {
+            "title": "Route",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "api",
+              "web"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "tenant_count": {
+            "title": "Tenant Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fingerprint",
+          "source",
+          "error_type",
+          "route",
+          "message",
+          "code",
+          "count",
+          "first_seen",
+          "last_seen",
+          "request_ids",
+          "tenant_count"
+        ],
+        "title": "ErrorGroupOut",
         "type": "object"
       },
       "EstimateIn": {
@@ -65429,7 +65566,9 @@
           "id": {
             "enum": [
               "azure",
-              "google"
+              "google",
+              "saml",
+              "oidc"
             ],
             "title": "Id",
             "type": "string"
@@ -80080,6 +80219,43 @@
         "title": "SlotsOut",
         "type": "object"
       },
+      "SlowPageOut": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "api",
+              "web"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "p95_ms": {
+            "title": "P95 Ms",
+            "type": "number"
+          },
+          "route": {
+            "title": "Route",
+            "type": "string"
+          },
+          "samples": {
+            "title": "Samples",
+            "type": "integer"
+          },
+          "slow": {
+            "title": "Slow",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "route",
+          "kind",
+          "p95_ms",
+          "samples",
+          "slow"
+        ],
+        "title": "SlowPageOut",
+        "type": "object"
+      },
       "SopCreateIn": {
         "properties": {
           "fault_code": {
@@ -82336,7 +82512,9 @@
               {
                 "enum": [
                   "azure",
-                  "google"
+                  "google",
+                  "saml",
+                  "oidc"
                 ],
                 "type": "string"
               },
@@ -82384,7 +82562,9 @@
           "provider": {
             "enum": [
               "azure",
-              "google"
+              "google",
+              "saml",
+              "oidc"
             ],
             "title": "Provider",
             "type": "string"
@@ -82424,7 +82604,9 @@
               {
                 "enum": [
                   "azure",
-                  "google"
+                  "google",
+                  "saml",
+                  "oidc"
                 ],
                 "type": "string"
               },
@@ -86289,6 +86471,122 @@
         "title": "SyncOut",
         "type": "object"
       },
+      "SyntheticCheckIn": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Detail",
+            "type": "string"
+          },
+          "ms": {
+            "default": 0,
+            "maximum": 600000.0,
+            "minimum": 0.0,
+            "title": "Ms",
+            "type": "number"
+          },
+          "name": {
+            "maxLength": 80,
+            "title": "Name",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "ok"
+        ],
+        "title": "SyntheticCheckIn",
+        "type": "object"
+      },
+      "SyntheticCheckOut": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "ms": {
+            "title": "Ms",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "ok",
+          "detail",
+          "ms"
+        ],
+        "title": "SyntheticCheckOut",
+        "type": "object"
+      },
+      "SyntheticRunIn": {
+        "additionalProperties": false,
+        "properties": {
+          "alerted": {
+            "default": false,
+            "title": "Alerted",
+            "type": "boolean"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/SyntheticCheckIn"
+            },
+            "maxItems": 20,
+            "title": "Checks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "checks"
+        ],
+        "title": "SyntheticRunIn",
+        "type": "object"
+      },
+      "SyntheticRunOut": {
+        "properties": {
+          "alerted": {
+            "title": "Alerted",
+            "type": "boolean"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/SyntheticCheckOut"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "at",
+          "ok",
+          "checks",
+          "alerted"
+        ],
+        "title": "SyntheticRunOut",
+        "type": "object"
+      },
       "TableImportAiOut": {
         "properties": {
           "dropped": {
@@ -89249,6 +89547,47 @@
         "title": "TemplateOut",
         "type": "object"
       },
+      "TenantConnectionsOut": {
+        "properties": {
+          "down": {
+            "title": "Down",
+            "type": "integer"
+          },
+          "fresh": {
+            "title": "Fresh",
+            "type": "integer"
+          },
+          "newest_seen": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Newest Seen"
+          },
+          "on": {
+            "title": "On",
+            "type": "integer"
+          },
+          "stale": {
+            "title": "Stale",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "on",
+          "fresh",
+          "stale",
+          "down",
+          "newest_seen"
+        ],
+        "title": "TenantConnectionsOut",
+        "type": "object"
+      },
       "TenantCreate": {
         "properties": {
           "name": {
@@ -89262,6 +89601,82 @@
           "name"
         ],
         "title": "TenantCreate",
+        "type": "object"
+      },
+      "TenantHealthOut": {
+        "properties": {
+          "collector_last_seen": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collector Last Seen"
+          },
+          "connections": {
+            "$ref": "#/components/schemas/TenantConnectionsOut"
+          },
+          "error_rate": {
+            "title": "Error Rate",
+            "type": "number"
+          },
+          "error_reports": {
+            "title": "Error Reports",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "parts": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/api__routes__admin_health__PartOut"
+            },
+            "title": "Parts",
+            "type": "object"
+          },
+          "requests": {
+            "title": "Requests",
+            "type": "integer"
+          },
+          "slowest": {
+            "items": {
+              "$ref": "#/components/schemas/SlowPageOut"
+            },
+            "title": "Slowest",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "warn",
+              "bad"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "name",
+          "status",
+          "parts",
+          "connections",
+          "collector_last_seen",
+          "requests",
+          "error_rate",
+          "slowest",
+          "error_reports"
+        ],
+        "title": "TenantHealthOut",
         "type": "object"
       },
       "TenantList": {
@@ -93321,6 +93736,98 @@
         "title": "WatchOut",
         "type": "object"
       },
+      "WebErrorIn": {
+        "properties": {
+          "message": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Message",
+            "type": "string"
+          },
+          "name": {
+            "default": "Error",
+            "maxLength": 80,
+            "title": "Name",
+            "type": "string"
+          },
+          "path": {
+            "default": "/",
+            "maxLength": 500,
+            "title": "Path",
+            "type": "string"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          }
+        },
+        "title": "WebErrorIn",
+        "type": "object"
+      },
+      "WebTelemetryIn": {
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/WebErrorIn"
+            },
+            "maxItems": 10,
+            "title": "Errors",
+            "type": "array"
+          },
+          "timings": {
+            "items": {
+              "$ref": "#/components/schemas/WebTimingIn"
+            },
+            "maxItems": 20,
+            "title": "Timings",
+            "type": "array"
+          }
+        },
+        "title": "WebTelemetryIn",
+        "type": "object"
+      },
+      "WebTelemetryOut": {
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accepted"
+        ],
+        "title": "WebTelemetryOut",
+        "type": "object"
+      },
+      "WebTimingIn": {
+        "properties": {
+          "ms": {
+            "maximum": 600000.0,
+            "minimum": 0.0,
+            "title": "Ms",
+            "type": "number"
+          },
+          "path": {
+            "maxLength": 500,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "ms"
+        ],
+        "title": "WebTimingIn",
+        "type": "object"
+      },
       "WeekOut": {
         "properties": {
           "answers": {
@@ -95506,6 +96013,30 @@
           "your_name"
         ],
         "title": "YourNameIn",
+        "type": "object"
+      },
+      "api__routes__admin_health__PartOut": {
+        "properties": {
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "warn",
+              "bad",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "line"
+        ],
+        "title": "PartOut",
         "type": "object"
       },
       "api__routes__bulletins__ImportIn": {
@@ -101438,6 +101969,68 @@
         "summary": "Doctor",
         "tags": [
           "doctor"
+        ]
+      }
+    },
+    "/admin/health": {
+      "get": {
+        "operationId": "admin_health_admin_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHealthOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Admin Health",
+        "tags": [
+          "admin-health"
+        ]
+      }
+    },
+    "/admin/health/synthetic": {
+      "post": {
+        "operationId": "report_synthetic_run_admin_health_synthetic_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyntheticRunIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyntheticRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Report Synthetic Run",
+        "tags": [
+          "admin-health"
         ]
       }
     },
@@ -152938,6 +153531,48 @@
         "summary": "Remove Team",
         "tags": [
           "routing"
+        ]
+      }
+    },
+    "/telemetry/web": {
+      "post": {
+        "description": "Browser errors and page timings. Fields are fixed; free text is scrubbed again here, whatever the client did.",
+        "operationId": "web_telemetry_telemetry_web_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebTelemetryIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebTelemetryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Web Telemetry",
+        "tags": [
+          "admin-health"
         ]
       }
     },

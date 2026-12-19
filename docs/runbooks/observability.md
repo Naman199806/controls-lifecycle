@@ -58,3 +58,13 @@ Useful queries:
   or the dispatcher is not wrapped with `metered_dispatcher` / `traced_dispatcher`.
 - `/metrics` returns 401: add it to the auth exempt paths, or scrape with an API key
   (see the PR's open question).
+
+## Pilot health: errors, synthetic checks, per-tenant view (brief 279)
+Self-hosted and always on; no new paid service. Sentry above still works beside it.
+- **Error reports:** every 5xx or unhandled API error and every browser error (`apps/web/lib/telemetry`) is stored with its
+  request id, the route template and a cut message, **scrubbed** (`api/core/scrub.py`: e-mails, tokens, passwords, connection
+  strings, IPs, phones, user folders, data file names) and grouped by fingerprint. Bounded: 200 groups, 5 request ids each.
+  The log is per API process, like `/metrics`.
+- **`GET /admin/health`** (admin scope; page: Admin > Health checks): error groups, the latest synthetic runs and one row per
+  tenant: connections fresh/stale/down, collector last seen, error rate and slowest pages. Thresholds: `api/core/tenant_health.py`.
+- **Synthetic checks:** `ops/synthetic/README.md`. **Incident runbooks and the game day:** `docs/runbooks/incidents/`, `python ops/gameday.py`.

@@ -36,7 +36,8 @@ from .session import ServiceSession, TenantSession
 from .tenants import TenantForbidden
 
 #: Supabase Auth provider id -> what the admin sees. Microsoft Entra ID is Supabase's ``azure`` provider.
-PROVIDERS: dict[str, str] = {"azure": "Microsoft Entra ID", "google": "Google Workspace"}
+PROVIDERS: dict[str, str] = {"azure": "Microsoft Entra ID", "google": "Google Workspace",
+                             "saml": "SAML 2.0 (Entra ID, Okta, other)", "oidc": "OpenID Connect (Okta, other)"}
 DELETION_HOLD = timedelta(days=7)
 EXPORT_LINK_TTL = timedelta(hours=24)
 MAX_EXPORT_TTL = timedelta(days=7)

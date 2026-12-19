@@ -313,6 +313,10 @@
   "status": "scope_only",
   "why": "anyone signed in may ask to open a page: it makes a ticket to an admin, one open request per page (brief 230)"
  },
+ "POST /admin/health/synthetic": {
+  "status": "scope_only",
+  "why": "platform admins only (admin scope); the synthetic checker reports a run (brief 279), kept in a bounded in-process list"
+ },
  "POST /admin/lois": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1874,6 +1878,10 @@
  "POST /suggestions/{suggestion_id}/reject": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "POST /telemetry/web": {
+  "status": "scope_only",
+  "why": "any signed-in user reports a browser error or page timing (brief 279); fixed fields only, scrubbed, never changes plant data"
  },
  "POST /tenant/deletion-requests": {
   "status": "scope_only",
