@@ -116,10 +116,13 @@ def _projects(s: TenantSession, line_id: UUID) -> list[dict[str, Any]]:
 
 def _book(s: TenantSession, line_id: UUID, start: datetime, end: datetime) -> list[dict[str, Any]]:
     return [{"id": str(r.id), "ref": r.ref, "title": r.title, "published_at": r.published_at.isoformat(), "kind": r.kind}
-            for r in rows(s, "select c.id, c.ref, c.title, c.published_at, c.kind from book_change c "
-                             "left join book_section sec on sec.id = c.section_id "
-                             "join book_page p on p.id = coalesce(c.page_id, sec.page_id) "
-                             "where p.line_id = :l and c.status = 'published' and c.published_at >= :a and c.published_at < :b "
+            # the line's pages first, then the week's changes on them: joining every change to its page under RLS
+            # read the whole book (brief 274 load test: 370 ms on one line)
+            for r in rows(s, "with pg as (select id from book_page where line_id = :l), "
+                             "sec as (select bs.id from book_section bs where bs.page_id in (select id from pg)) "
+                             "select c.id, c.ref, c.title, c.published_at, c.kind from book_change c "
+                             "where c.status = 'published' and c.published_at >= :a and c.published_at < :b "
+                             "and (c.page_id in (select id from pg) or (c.page_id is null and c.section_id in (select id from sec))) "
                              "order by c.published_at, c.id limit :n", l=line_id, a=start, b=end, n=MAX_BOOK)]
 
 
