@@ -9,6 +9,7 @@ import {
 } from "./logic";
 import type { LineLive, LiveMachine, LiveParameter, LiveState } from "./types";
 import { troubleshootHref } from "@/features/parts/links";
+import { LineAlarmPanel } from "./alarm-panel";
 
 const SOURCE: Record<string, string> = { mqtt: "MQTT", opcua: "OPC UA" };
 
@@ -135,6 +136,7 @@ export function LiveLineView({ data, focusMachine }: { data: LineLive; focusMach
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {sortMachines(data.machines).map((m) => <MachineTile key={m.id} m={m} asOf={data.as_of} now={now} focused={m.id === focusMachine} />)}
       </div>
+      <LineAlarmPanel lineId={data.line.id} machineNames={data.machines.map((m) => m.name)} />
       <p className="text-xs text-ink-faint">Running today: {data.running_basis}</p>
     </div>
   );
