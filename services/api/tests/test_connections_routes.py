@@ -304,3 +304,53 @@ def test_scopes_collector_key_uploads_but_cannot_map(env, monkeypatch):
     viewer = {"X-API-Key": "k-read"}
     assert http.get(f"/connections/{cid}", headers=viewer).status_code == 200
     assert http.post(f"/connections/{cid}/collector/signals", headers=viewer, json={"items": []}).status_code == 403
+
+
+# ---- edge that never loses data (brief 283) ------------------------------------------------------------
+
+def _batch(cid, c, items, **extra):
+    return c.post(f"/connections/{cid}/collector/signals",
+                  json={"items": [{"address": a, "ts": iso(ts), "value": v} for a, ts, v in items], **extra})
+
+
+def test_a_resent_batch_is_stored_once_and_reported_as_a_replay(env):
+    c, _who, _conns, _kpis, _inc, ids = env
+    cid = wizard_to_mapped(c, ids)
+    items = [("ns=2;s=Filler3.State", t(7, 58), 1), ("ns=2;s=Filler3.Good", t(7, 58), 10)]
+    first = _batch(cid, c, items, batch_id="b" * 32, seq=1).json()
+    again = _batch(cid, c, items, batch_id="b" * 32, seq=1).json()          # the answer was lost, the collector resends
+    assert (first["accepted"], first["replayed"], first["batch_id"]) == (2, False, "b" * 32)
+    assert (again["accepted"], again["duplicates"], again["replayed"]) == (0, 2, True)
+
+
+def test_a_late_batch_is_valid_and_marked_as_backfill(env):
+    c, _who, _conns, _kpis, _inc, ids = env
+    cid = wizard_to_mapped(c, ids)
+    out = _batch(cid, c, [("ns=2;s=Filler3.State", t(3), 1)], batch_id="c" * 32, late=True).json()
+    assert (out["accepted"], out["late"]) == (1, 1)
+    live = _batch(cid, c, [("ns=2;s=Filler3.State", t(7, 59), 0)], batch_id="d" * 32).json()
+    assert (live["accepted"], live["late"]) == (1, 0)
+
+
+def test_edge_health_from_the_collector_shows_in_data_health(env):
+    c, _who, _conns, _kpis, _inc, ids = env
+    cid = wizard_to_mapped(c, ids)
+    edge = {"samples_per_minute": {str(ids["filler"]): 120}, "lag_seconds": 12.5, "buffer_depth": 40,
+            "evicted": 3, "early_evicted": 3, "last_error": "HTTP 503", "clock_skew_s": 300.0,
+            "warnings": ["the disk buffer is full: 3 value(s) younger than 7 days were dropped oldest-first."]}
+    r = c.post(f"/connections/{cid}/collector/health", json={"status": "up", "buffered": 40, "edge": edge,
+                                                            "sent_at": iso(NOW)})
+    assert r.status_code == 200
+    h = c.get(f"/connections/{cid}/health").json()
+    assert h["edge"]["samples_per_minute"] == {str(ids["filler"]): 120} and h["edge"]["buffer_depth"] == 40
+    assert any("disk buffer is full" in w for w in h["warnings"])
+    _batch(cid, c, [("ns=2;s=Filler3.State", t(7, 59), 1)], batch_id="e" * 32, edge={**edge, "buffer_depth": 0})
+    assert c.get(f"/connections/{cid}/health").json()["edge"]["buffer_depth"] == 0
+    assert c.get(f"/connections/{cid}/health").json()["collector"] == "up"       # the heartbeat fields stay
+
+
+def test_edge_health_refuses_unknown_fields(env):
+    c, _who, _conns, _kpis, _inc, ids = env
+    cid = wizard_to_mapped(c, ids)
+    r = c.post(f"/connections/{cid}/collector/health", json={"status": "up", "edge": {"write_tag": "x"}})
+    assert r.status_code == 422
