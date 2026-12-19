@@ -11,6 +11,7 @@ const ITEMS = [
   { href: "/admin/pipeline", label: "Pipeline" },
   { href: "/admin/adoption-funnel", label: "Adoption funnel" },
   { href: "/admin/nudges", label: "Nudges" },
+  { href: "/admin/health", label: "Health checks" },
   { href: "/admin/go-live", label: "Platform doctor" },
 ] as const;
 

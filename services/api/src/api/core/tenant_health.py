@@ -1,0 +1,112 @@
+"""Per-tenant pilot health (brief 279): fixed rules over counts, no AI.
+
+One row per tenant: are the connections fresh, when did the collector last report, how many errors, how fast are
+the pages. The status is the worst of the parts, and each part says why in one line so an operator can act.
+Read-only toward the plant: the SQL only reads our own ``connection`` and ``live_source`` copies.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from typing import Any, Optional
+
+STALE_AFTER = timedelta(minutes=15)  # an `on` connection with no data for this long is stale
+DOWN_AFTER = timedelta(hours=1)  # ... and this long is down
+COLLECTOR_OFFLINE_AFTER = timedelta(minutes=30)
+ERROR_RATE_WARN = 0.02
+ERROR_RATE_BAD = 0.10
+MIN_REQUESTS_FOR_RATE = 20  # a rate over a handful of requests is noise
+
+_ORDER = {"ok": 0, "warn": 1, "bad": 2, "unknown": 0}
+
+
+def connection_state(status: str, last_seen: Optional[datetime], now: datetime) -> str:
+    """fresh | stale | down | idle (not switched on) for one connection."""
+    if status != "on":
+        return "idle"
+    if last_seen is None:
+        return "down"
+    age = now - last_seen
+    return "fresh" if age < STALE_AFTER else ("stale" if age < DOWN_AFTER else "down")
+
+
+@dataclass(frozen=True)
+class Part:
+    status: str  # ok | warn | bad | unknown
+    line: str
+
+
+def connections_part(rows: list[dict], now: datetime) -> tuple[Part, dict]:
+    states = [connection_state(r["status"], r.get("last_seen"), now) for r in rows]
+    on = [s for s in states if s != "idle"]
+    counts = {"on": len(on), "fresh": on.count("fresh"), "stale": on.count("stale"), "down": on.count("down")}
+    seen = [r["last_seen"] for r in rows if r.get("last_seen") and r["status"] == "on"]
+    counts["newest_seen"] = max(seen) if seen else None
+    if not on:
+        return Part("unknown", "No connection switched on."), counts
+    if counts["down"]:
+        return Part("bad", f"{counts['down']} of {len(on)} connections down (no data for over an hour)."), counts
+    if counts["stale"]:
+        return Part("warn", f"{counts['stale']} of {len(on)} connections stale (no data for 15 minutes)."), counts
+    return Part("ok", f"All {len(on)} connections fresh."), counts
+
+
+def collector_part(last_seen: Optional[datetime], has_collector: bool, now: datetime) -> Part:
+    if not has_collector:
+        return Part("unknown", "No collector registered.")
+    if last_seen is None or now - last_seen >= COLLECTOR_OFFLINE_AFTER:
+        return Part("bad", "Collector offline: nothing received for over 30 minutes."
+                    if last_seen else "Collector registered but has never reported.")
+    return Part("ok", "Collector reporting.")
+
+
+def errors_part(stats: dict, error_reports: int) -> Part:
+    rate, n = stats["error_rate"], stats["requests"]
+    if n >= MIN_REQUESTS_FOR_RATE and rate >= ERROR_RATE_BAD:
+        return Part("bad", f"{rate:.0%} of {n} requests failed.")
+    if (n >= MIN_REQUESTS_FOR_RATE and rate >= ERROR_RATE_WARN) or error_reports:
+        return Part("warn", f"{stats['errors']} failed requests, {error_reports} error reports since the API started.")
+    return Part("ok", "No errors reported.")
+
+
+def pages_part(stats: dict) -> Part:
+    slow = [s for s in stats["slowest"] if s["slow"]]
+    if slow:
+        return Part("warn", f"{slow[0]['route']} is slow (p95 {slow[0]['p95_ms'] / 1000:.1f}s).")
+    return Part("ok", "Pages are quick.")
+
+
+def tenant_health(tenant: dict, connections: list[dict], collector_last_seen: Optional[datetime], has_collector: bool,
+                  stats: dict, error_reports: int, now: Optional[datetime] = None) -> dict:
+    now = now or datetime.now(timezone.utc)
+    conn, counts = connections_part(connections, now)
+    parts = {"connections": conn, "collector": collector_part(collector_last_seen, has_collector, now),
+             "errors": errors_part(stats, error_reports), "pages": pages_part(stats)}
+    worst = max(parts.values(), key=lambda p: _ORDER[p.status]).status
+    status = "ok" if worst == "unknown" else worst
+    return {"tenant_id": str(tenant["id"]), "name": tenant["name"], "status": status,
+            "parts": {k: {"status": p.status, "line": p.line} for k, p in parts.items()},
+            "connections": counts, "collector_last_seen": collector_last_seen,
+            "requests": stats["requests"], "error_rate": stats["error_rate"], "slowest": stats["slowest"],
+            "error_reports": error_reports}
+
+
+# ---- reads (plain SQL: this brief owns no store module; see the PR's integration notes) ----------------------------
+
+def load_rows(session: Any, limit: int = 200) -> list[dict]:
+    """Every tenant with its connections and newest collector contact. ``session`` is a store ServiceSession."""
+    from sqlalchemy import text
+    conn = session.conn if hasattr(session, "conn") else session
+    tenants = conn.execute(text("select id, name from tenant order by created_at desc limit :n"), {"n": limit}).mappings().all()
+    out = []
+    for t in tenants:
+        tid = str(t["id"])
+        cons = conn.execute(text("select status, last_seen from connection where tenant_id = :t"), {"t": tid}).mappings().all()
+        live = conn.execute(text("select count(*) as n, max(last_seen) as seen from live_source where tenant_id = :t"),
+                            {"t": tid}).mappings().one()
+        out.append({"tenant": {"id": tid, "name": t["name"]}, "connections": [dict(c) for c in cons],
+                    "collector_last_seen": live["seen"], "has_collector": bool(live["n"])})
+    return out
+
+
+__all__ = ["connection_state", "load_rows", "tenant_health"]
