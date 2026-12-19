@@ -23880,6 +23880,34 @@ export interface components {
             /** Value */
             value: string;
         };
+        /**
+         * EdgeHealthIn
+         * @description What the collector reports about itself with each batch and heartbeat (brief 283).
+         */
+        EdgeHealthIn: {
+            /** Buffer Depth */
+            buffer_depth?: number | null;
+            /** Clock Skew S */
+            clock_skew_s?: number | null;
+            /** Early Evicted */
+            early_evicted?: number | null;
+            /** Evicted */
+            evicted?: number | null;
+            /** Lag Seconds */
+            lag_seconds?: number | null;
+            /** Last Error */
+            last_error?: string | null;
+            /** Ntp Offset S */
+            ntp_offset_s?: number | null;
+            /** Oldest Buffered Ts */
+            oldest_buffered_ts?: string | null;
+            /** Samples Per Minute */
+            samples_per_minute?: {
+                [key: string]: number;
+            };
+            /** Warnings */
+            warnings?: string[];
+        };
         /** EditOut */
         EditOut: {
             /** At */
@@ -26392,6 +26420,7 @@ export interface components {
              * @default 0
              */
             buffered: number;
+            edge?: components["schemas"]["EdgeHealthIn"] | null;
             /** Error */
             error?: string | null;
             /** Sent At */
@@ -26433,6 +26462,10 @@ export interface components {
             clock_drift_seconds: number | null;
             /** Collector */
             collector: string | null;
+            /** Edge */
+            edge?: {
+                [key: string]: unknown;
+            } | null;
             /** Gaps */
             gaps: components["schemas"]["LiveGapOut"][];
             /** Last Seen */
@@ -44480,22 +44513,44 @@ export interface components {
         };
         /** SignalsIn */
         SignalsIn: {
+            /** Batch Id */
+            batch_id?: string | null;
+            edge?: components["schemas"]["EdgeHealthIn"] | null;
             /** Items */
             items: components["schemas"]["SignalItem"][];
+            /**
+             * Late
+             * @default false
+             */
+            late: boolean;
             /** Sent At */
             sent_at?: string | null;
+            /** Seq */
+            seq?: number | null;
         };
         /** SignalsOut */
         SignalsOut: {
             /** Accepted */
             accepted: number;
+            /** Batch Id */
+            batch_id?: string | null;
             /** Duplicates */
             duplicates: number;
             /** Incidents Opened */
             incidents_opened?: components["schemas"]["IncidentOpened"][];
+            /**
+             * Late
+             * @default 0
+             */
+            late: number;
             rebuilt?: components["schemas"]["Rebuilt"] | null;
             /** Received */
             received: number;
+            /**
+             * Replayed
+             * @default false
+             */
+            replayed: boolean;
             /** Unmapped */
             unmapped: number;
         };

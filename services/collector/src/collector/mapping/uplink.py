@@ -210,6 +210,9 @@ class Uplink:
                 if not items:
                     buffer.ack(b["batch_id"])
                     continue
+            if not items:                                        # an empty batch (all rows dropped earlier): nothing to send
+                buffer.ack(b["batch_id"])
+                continue
             body_items = [{"address": i["address"],
                            "ts": self._correct(i["ts"]) if i.get("ts_source") == "collector" else i["ts"],
                            "value": i["value"]} for i in items]

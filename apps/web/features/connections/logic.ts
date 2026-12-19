@@ -253,7 +253,7 @@ export function staleReason(sig: Health["signals"][number], h: Health, now = Dat
     return { code: "server_unreachable", text: "The collector cannot reach the plant server.", fix: "Check the server is running and the firewall still allows the connection." };
   }
   const st = sig.status ?? "";
-  if (/NodeId(Unknown|Invalid)|BrowseNameInvalid/.test(st)) return { code: "tag_missing", text: "The server says this tag does not exist: it was probably renamed or removed.", fix: "Browse the server again and pick the tag under its new name." };
+  if (/nodeid(unknown|invalid)|browsenameinvalid/i.test(st)) return { code: "tag_missing", text: "The server says this tag does not exist: it was probably renamed or removed.", fix: "Browse the server again and pick the tag under its new name." };
   if (/UserAccessDenied|NotReadable|AccessLevel/.test(st)) return { code: "no_access", text: "The read-only account is not allowed to read this tag.", fix: "Ask the controls engineer to give the account read access to this tag." };
   if (st.startsWith("Bad") || st.includes("Uncertain")) return { code: "bad_quality", text: `The PLC marks this value as unusable (${st}). Nothing is stored while it does.`, fix: "Check the device behind the tag (sensor, module, or the PLC program restarting)." };
   const drift = h.clock_drift_seconds;

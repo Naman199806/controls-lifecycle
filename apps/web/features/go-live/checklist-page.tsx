@@ -49,11 +49,15 @@ function Row({ i }: { i: ChecklistItem }) {
 function Afternoon({ facts, reload }: { facts: GoLiveFacts; reload: () => void }) {
   const line = useLoad(() => getLineSignals(facts.line_id), [facts.line_id, facts.signals_live, facts.shifts_with_data]);
   const a = buildAfternoon(facts, line.data ?? null);
+  const [checks, setChecks] = useState(0);
   return (
     <Card id="install-afternoon" aria-label="Install in an afternoon" data-testid="afternoon">
       <CardHeader title={`Install in an afternoon: ${a.done} of ${a.total}`}
         subtitle="Plant, lines, people, a healthy connection, the first stop and the baseline. Each turns green from your own records, not from a tick."
-        actions={<Button size="sm" className="min-h-11 md:min-h-0 print:hidden" onClick={() => { line.reload(); reload(); }}>Check again</Button>} />
+        actions={<span className="flex items-center gap-2 print:hidden">
+          {checks > 0 && <span role="status" className="text-xs text-ink-muted">Checked just now</span>}
+          <Button size="sm" className="min-h-11 md:min-h-0" onClick={() => { setChecks((n) => n + 1); line.reload(); reload(); }}>Check again</Button>
+        </span>} />
       <ul className="divide-y divide-line">
         {a.items.map((i) => (
           <li key={i.key} data-afternoon={i.key} data-afternoon-status={i.status} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
