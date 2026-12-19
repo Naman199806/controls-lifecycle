@@ -2,19 +2,29 @@
 
     GET  /connections/{id}/collector/map        the signal map a person confirmed in the wizard
     POST /connections/{id}/collector/browse     connection test result + what could be browsed
-    POST /connections/{id}/collector/signals    raw values, oldest first, at most 5000 per call
-    POST /connections/{id}/collector/health     up / down, buffered count, the collector's clock (drift check)
+    POST /connections/{id}/collector/signals    raw values, oldest first, at most 5000 per call, with a batch id
+    POST /connections/{id}/collector/health     up / down, buffered count, the collector's clock and edge health
 
 The API key goes in X-API-Key (ingest:write) and is never logged. Failures back off (base, 2x ... 15 min);
 permanent rejects (400/404/413/422) drop the batch and count it so one bad value cannot block the rest.
+
+Exactly once, in order: the buffer freezes a batch (id + rows) until the API accepts it, so a retry, or a retry after a
+restart, resends the SAME batch id (also as the Idempotency-Key header) and the API stores each (address, ts) once.
+Time: values stamped by the PLC / server keep their time; values stamped by this PC's clock (ts_source "collector")
+are shifted by the clock skew measured from the API's Date header. A batch older than `late_after_s` is flagged
+`late` (a backfill after an outage: valid data, just not live). Each batch and each health call carries the edge
+health (values per minute per machine, lag, buffer depth, last error, clock skew, NTP offset).
 """
 from __future__ import annotations
 
 import logging
 import math
+import socket
+import struct
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from typing import Any, Callable, Optional, Sequence
 
 import httpx
@@ -28,6 +38,28 @@ log = logging.getLogger("collector.connection")
 MAX_BATCH = 5_000
 MAX_BATCHES_PER_FLUSH = 50
 PERMANENT = {400, 404, 413, 422}
+LATE_AFTER_S = 300.0                     # a batch whose oldest value is older than this is a backfill
+SKEW_APPLY_S = 5.0                       # the Date header has 1 s resolution: smaller skews are noise
+SKEW_WARN_S = 60.0
+NTP_EVERY_S = 600.0
+MAX_RATE_KEYS = 200
+NTP_UNIX_DELTA = 2_208_988_800
+
+
+def sntp_offset(host: str, *, timeout: float = 2.0, port: int = 123) -> float:
+    """Seconds the NTP server is ahead of this PC's clock (one SNTP read; it never sets the clock)."""
+    packet = b"\x1b" + 47 * b"\0"
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        sock.settimeout(timeout)
+        t0 = time.time()
+        sock.sendto(packet, (host, port))
+        data, _ = sock.recvfrom(512)
+        t3 = time.time()
+    if len(data) < 48:
+        raise OSError("short NTP answer")
+    sec, frac = struct.unpack("!II", data[40:48])
+    server = sec - NTP_UNIX_DELTA + frac / 2**32
+    return server - (t0 + t3) / 2
 
 
 @dataclass(frozen=True)
@@ -46,6 +78,8 @@ class FlushResult:
     dropped: int = 0
     error: Optional[str] = None
     skipped: bool = False
+    batches: int = 0
+    late: int = 0                        # values sent in a batch flagged late (backfill after an outage)
 
 
 def _now_iso() -> str:
@@ -54,74 +88,166 @@ def _now_iso() -> str:
 
 class Uplink:
     def __init__(self, http: httpx.Client, connection_id: str, *, backoff_base: float = 5.0,
-                 clock: Callable[[], float] = time.monotonic) -> None:
+                 clock: Callable[[], float] = time.monotonic, wall: Callable[[], float] = time.time,
+                 late_after_s: float = LATE_AFTER_S, ntp_server: Optional[str] = None,
+                 ntp_query: Callable[[str], float] = sntp_offset) -> None:
         self._http = http
         self.connection_id = connection_id
         self.backoff_base = backoff_base
         self._clock = clock
+        self._wall = wall
+        self.late_after_s = late_after_s
         self._attempts = 0
         self._next = 0.0
+        self.skew_s: Optional[float] = None          # API clock minus this PC's clock, from the Date header
+        self.last_error: Optional[str] = None
+        self.ntp_server = ntp_server
+        self._ntp_query = ntp_query
+        self._ntp_next = 0.0
+        self.ntp_offset_s: Optional[float] = None
+        self.ntp_error: Optional[str] = None
+        self._buffer: Optional[SignalBuffer] = None
+        self._machine_of: dict[str, str] = {}
 
     def _path(self, what: str) -> str:
         return f"/connections/{self.connection_id}/collector/{what}"
+
+    def _note_server_time(self, r: httpx.Response, t0: float, t1: float) -> None:
+        date = r.headers.get("date")
+        if not date:
+            return
+        try:
+            server = parsedate_to_datetime(date).timestamp() + 0.5       # whole seconds: centre of the second
+        except (TypeError, ValueError):
+            return
+        self.skew_s = round(server - (t0 + t1) / 2, 1)
+
+    def _correct(self, ts: str) -> str:
+        """A collector-clock timestamp moved onto the server's clock."""
+        if self.skew_s is None or abs(self.skew_s) < SKEW_APPLY_S:
+            return ts
+        return (datetime.fromisoformat(ts) + timedelta(seconds=self.skew_s)).isoformat()
 
     def fetch_map(self) -> SignalMap:
         r = self._http.get(self._path("map"))
         r.raise_for_status()
         doc = r.json()
-        return SignalMap(status=str(doc.get("status") or ""), items=list(doc.get("items") or []))
+        m = SignalMap(status=str(doc.get("status") or ""), items=list(doc.get("items") or []))
+        self._machine_of = {str(i["address"]): str(i["machine_id"]) for i in m.items if i.get("machine_id")}
+        return m
 
     def send_browse(self, nodes: Sequence[Node], *, ok: bool, error: Optional[str] = None) -> None:
         body = {"ok": ok, "error": error, "items": [{"address": n.address, "name": n.name} for n in nodes]}
         self._http.post(self._path("browse"), json=body).raise_for_status()
 
-    def send_health(self, status: str, *, buffered: int, error: Optional[str] = None) -> None:
-        body = {"status": status, "buffered": buffered, "error": error, "sent_at": _now_iso()}
+    def check_ntp(self) -> None:
+        if not self.ntp_server or self._clock() < self._ntp_next:
+            return
+        self._ntp_next = self._clock() + NTP_EVERY_S
         try:
-            self._http.post(self._path("health"), json=body).raise_for_status()
+            self.ntp_offset_s = round(self._ntp_query(self.ntp_server), 2)
+            self.ntp_error = None
+        except (OSError, ValueError) as e:
+            self.ntp_error = f"NTP check against {self.ntp_server} failed: {type(e).__name__}"
+
+    def edge_health(self, buffer: Optional[SignalBuffer] = None) -> dict[str, Any]:
+        """What the data-health page shows for this edge: rate per machine, lag, depth, errors, clock."""
+        buf = buffer or self._buffer
+        self.check_ntp()
+        h: dict[str, Any] = {"clock_skew_s": self.skew_s, "ntp_offset_s": self.ntp_offset_s,
+                             "last_error": self.last_error}
+        warnings: list[str] = []
+        if buf is not None:
+            per: dict[str, int] = {}
+            for addr, n in buf.read_per_minute(self._wall()).items():
+                key = self._machine_of.get(addr, addr)
+                per[key] = per.get(key, 0) + n
+            top = dict(sorted(per.items(), key=lambda kv: -kv[1])[:MAX_RATE_KEYS])
+            h.update(samples_per_minute=top, lag_seconds=round(buf.lag_seconds(self._wall()), 1),
+                     buffer_depth=buf.count(), oldest_buffered_ts=buf.oldest_ts(), evicted=buf.dropped,
+                     early_evicted=buf.early_evictions)
+            if buf.eviction_warning:
+                warnings.append(buf.eviction_warning)
+        if self.skew_s is not None and abs(self.skew_s) > SKEW_WARN_S:
+            warnings.append(f"this PC's clock is {abs(self.skew_s):.0f} s {'behind' if self.skew_s > 0 else 'ahead of'} "
+                            f"the server: values it stamps are corrected, but fix the clock (NTP)")
+        if self.ntp_offset_s is not None and abs(self.ntp_offset_s) > SKEW_WARN_S:
+            warnings.append(f"this PC's clock is {abs(self.ntp_offset_s):.0f} s off NTP time")
+        if self.ntp_error:
+            warnings.append(self.ntp_error)
+        h["warnings"] = warnings
+        return h
+
+    def send_health(self, status: str, *, buffered: int, error: Optional[str] = None,
+                    buffer: Optional[SignalBuffer] = None) -> None:
+        t0 = self._wall()
+        body = {"status": status, "buffered": buffered, "error": error, "sent_at": _now_iso(),
+                "edge": self.edge_health(buffer)}
+        try:
+            r = self._http.post(self._path("health"), json=body)
+            self._note_server_time(r, t0, self._wall())
+            r.raise_for_status()
         except httpx.HTTPError:
             log.warning("connection health report failed", extra={"connection_id": self.connection_id})
 
     def flush(self, buffer: SignalBuffer) -> FlushResult:
-        """Send buffered values in batches until empty, a failure, or MAX_BATCHES_PER_FLUSH."""
+        """Send buffered values in frozen batches until empty, a failure, or MAX_BATCHES_PER_FLUSH."""
+        self._buffer = buffer
         if self._clock() < self._next:
             return FlushResult(skipped=True)
-        sent = dropped = 0
+        sent = dropped = batches = late = 0
         for _ in range(MAX_BATCHES_PER_FLUSH):
-            ids, items = buffer.batch(MAX_BATCH)
-            if not items:
+            b = buffer.next_batch(MAX_BATCH)
+            if b is None:
                 break
-            clean = [i for i in items if not (isinstance(i["value"], float) and not math.isfinite(i["value"]))]
+            ids, items = b["ids"], b["items"]
+            clean = [(n, i) for n, i in zip(ids, items)
+                     if not (isinstance(i["value"], float) and not math.isfinite(i["value"]))]
             if len(clean) != len(items):                         # left in the buffer by an older version: NaN is not JSON
-                keep = {id(i) for i in clean}
-                buffer.delete([n for n, i in zip(ids, items) if id(i) not in keep])
+                buffer.shrink(b["batch_id"], [n for n, i in zip(ids, items) if (n, i) not in clean])
                 dropped += len(items) - len(clean)
-                ids, items = [n for n, i in zip(ids, items) if id(i) in keep], clean
+                ids, items = [n for n, _ in clean], [i for _, i in clean]
                 if not items:
+                    buffer.ack(b["batch_id"])
                     continue
+            body_items = [{"address": i["address"],
+                           "ts": self._correct(i["ts"]) if i.get("ts_source") == "collector" else i["ts"],
+                           "value": i["value"]} for i in items]
+            now = self._wall() + (self.skew_s or 0.0)
+            oldest = min(datetime.fromisoformat(i["ts"]).timestamp() for i in body_items)
+            is_late = now - oldest > self.late_after_s
+            body = {"items": body_items, "sent_at": _now_iso(), "batch_id": b["batch_id"], "seq": b["seq"],
+                    "late": is_late, "edge": self.edge_health(buffer)}
+            t0 = self._wall()
             try:
-                r = self._http.post(self._path("signals"), json={"items": items, "sent_at": _now_iso()})
+                r = self._http.post(self._path("signals"), json=body, headers={"Idempotency-Key": b["batch_id"]})
             except httpx.HTTPError as e:
-                return self._fail(sent, dropped, f"{type(e).__name__}")
+                return self._fail(sent, dropped, f"{type(e).__name__}", batches, late)
+            self._note_server_time(r, t0, self._wall())
             if r.status_code in PERMANENT:
-                buffer.delete(ids)
+                buffer.ack(b["batch_id"])
                 dropped += len(ids)
+                self.last_error = f"HTTP {r.status_code}: a batch of {len(ids)} was rejected and dropped"
                 log.warning("connection batch rejected", extra={"status": r.status_code, "count": len(ids)})
                 continue
             if r.status_code >= 300:
-                return self._fail(sent, dropped, f"HTTP {r.status_code}")
-            buffer.delete(ids)
+                return self._fail(sent, dropped, f"HTTP {r.status_code}", batches, late)
+            buffer.ack(b["batch_id"])
             sent += len(ids)
+            batches += 1
+            late += len(ids) if is_late else 0
         self._attempts = 0
         self._next = 0.0
-        return FlushResult(sent=sent, dropped=dropped)
+        self.last_error = None
+        return FlushResult(sent=sent, dropped=dropped, batches=batches, late=late)
 
-    def _fail(self, sent: int, dropped: int, error: str) -> FlushResult:
+    def _fail(self, sent: int, dropped: int, error: str, batches: int = 0, late: int = 0) -> FlushResult:
         self._attempts += 1
+        self.last_error = error
         wait = backoff_seconds(self._attempts, base=self.backoff_base)
         self._next = self._clock() + wait
         log.warning("connection upload failed; values kept", extra={"error": error, "retry_in_s": wait})
-        return FlushResult(sent=sent, dropped=dropped, error=error)
+        return FlushResult(sent=sent, dropped=dropped, error=error, batches=batches, late=late)
 
 
-__all__ = ["FlushResult", "SignalMap", "Uplink"]
+__all__ = ["FlushResult", "SignalMap", "Uplink", "sntp_offset"]

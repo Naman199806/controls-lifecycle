@@ -20110,6 +20110,124 @@
         "title": "DroppedField",
         "type": "object"
       },
+      "EdgeHealthIn": {
+        "additionalProperties": false,
+        "description": "What the collector reports about itself with each batch and heartbeat (brief 283).",
+        "properties": {
+          "buffer_depth": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buffer Depth"
+          },
+          "clock_skew_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clock Skew S"
+          },
+          "early_evicted": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Early Evicted"
+          },
+          "evicted": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evicted"
+          },
+          "lag_seconds": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lag Seconds"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "ntp_offset_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ntp Offset S"
+          },
+          "oldest_buffered_ts": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldest Buffered Ts"
+          },
+          "samples_per_minute": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "maxProperties": 200,
+            "title": "Samples Per Minute",
+            "type": "object"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "title": "EdgeHealthIn",
+        "type": "object"
+      },
       "EditOut": {
         "properties": {
           "at": {
@@ -27080,6 +27198,16 @@
             "title": "Buffered",
             "type": "integer"
           },
+          "edge": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EdgeHealthIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "error": {
             "anyOf": [
               {
@@ -27211,6 +27339,18 @@
               }
             ],
             "title": "Collector"
+          },
+          "edge": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edge"
           },
           "gaps": {
             "items": {
@@ -78687,6 +78827,29 @@
       "SignalsIn": {
         "additionalProperties": false,
         "properties": {
+          "batch_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 8,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Id"
+          },
+          "edge": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EdgeHealthIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/SignalItem"
@@ -78694,6 +78857,11 @@
             "maxItems": 5000,
             "title": "Items",
             "type": "array"
+          },
+          "late": {
+            "default": false,
+            "title": "Late",
+            "type": "boolean"
           },
           "sent_at": {
             "anyOf": [
@@ -78706,6 +78874,18 @@
               }
             ],
             "title": "Sent At"
+          },
+          "seq": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seq"
           }
         },
         "required": [
@@ -78720,6 +78900,17 @@
             "title": "Accepted",
             "type": "integer"
           },
+          "batch_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Id"
+          },
           "duplicates": {
             "title": "Duplicates",
             "type": "integer"
@@ -78730,6 +78921,11 @@
             },
             "title": "Incidents Opened",
             "type": "array"
+          },
+          "late": {
+            "default": 0,
+            "title": "Late",
+            "type": "integer"
           },
           "rebuilt": {
             "anyOf": [
@@ -78744,6 +78940,11 @@
           "received": {
             "title": "Received",
             "type": "integer"
+          },
+          "replayed": {
+            "default": false,
+            "title": "Replayed",
+            "type": "boolean"
           },
           "unmapped": {
             "title": "Unmapped",
