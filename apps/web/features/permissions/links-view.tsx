@@ -9,6 +9,7 @@ import { ConfirmDialog, ListSkeleton, Notice } from "@/features/tenants/settings
 import { listLinks, revokeLink } from "./api";
 import { linkExpiry, linkLastOpened, linkTarget } from "./logic";
 import type { LinkItem } from "./types";
+import { NamedTable } from "@/components/ui/named-table";
 
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
@@ -48,7 +49,7 @@ export function LinksView() {
           <EmptyState title="No links are open" body="Make a shift-board link or a guest link from Teams. They appear here with who made them and when they expire." />
         ) : data && (
           <div className="overflow-x-auto rounded-lg border border-line">
-            <table className="w-full min-w-[44rem] border-collapse text-sm">
+            <NamedTable className="w-full min-w-[44rem] border-collapse text-sm">
               <thead><tr><Th>Link</Th><Th>Made by</Th><Th>Expires</Th><Th>Last opened</Th><Th><span className="sr-only">Actions</span></Th></tr></thead>
               <tbody>
                 {data.items.map((l) => (
@@ -69,7 +70,7 @@ export function LinksView() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </NamedTable>
           </div>
         )}
       </div>

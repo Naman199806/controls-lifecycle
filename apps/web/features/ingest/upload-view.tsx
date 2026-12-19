@@ -125,7 +125,7 @@ export function UploadView({ initialTarget, embedded = false, onImported, doneAc
               <div
                 role="button"
                 tabIndex={0}
-                aria-label="Upload a PLC project file: drop it here or press Enter to browse"
+                aria-label={busy ? `Reading ${fileName}… This usually takes a few seconds.` : "Drop a project file here or browse your computer"}
                 aria-disabled={busy || !targetReady}
                 onDragOver={(e) => { e.preventDefault(); if (!busy) setOver(true); }}
                 onDragLeave={() => setOver(false)}
@@ -141,10 +141,10 @@ export function UploadView({ initialTarget, embedded = false, onImported, doneAc
                 <span className="flex size-12 items-center justify-center rounded-full bg-surface text-ink-muted shadow-card"><UploadIcon /></span>
                 <p className="text-base font-semibold text-ink">
                   {busy ? <>Reading <span className="font-mono text-sm">{fileName}</span>…</> : "Drop a project file here"}
-                </p>
+                </p>{" "}
                 <p className="text-sm text-ink-muted">{busy ? "This usually takes a few seconds." : <>or <span className="font-medium text-accent-strong underline underline-offset-2">browse your computer</span></>}</p>
-                <input ref={input} type="file" accept={ACCEPT_ATTR} className="hidden" aria-label="PLC project file" onChange={(e) => handle(e.target.files?.[0])} />
               </div>
+              <input ref={input} type="file" accept={ACCEPT_ATTR} className="hidden" aria-label="PLC project file" onChange={(e) => handle(e.target.files?.[0])} />
 
               <JobProgress state={job} />
               {error != null && <ErrorNotice error={error} />}

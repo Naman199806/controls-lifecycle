@@ -19,6 +19,7 @@ import type { LineCtx } from "./engineering-shell";
 import { apTone, blankRow, fmtDate, revTone, statusLabel } from "./logic";
 import type { Fmea, FmeaRow, FmeaRowOut, FmeaType } from "./types";
 import { openCreated } from "@/lib/open-created";
+import { NamedTable } from "@/components/ui/named-table";
 
 const TYPES: { key: FmeaType; label: string }[] = [
   { key: "pfmea", label: "Process FMEA (PFMEA)" }, { key: "dfmea", label: "Design FMEA (DFMEA)" }, { key: "efmea", label: "Equipment FMEA" },
@@ -137,7 +138,7 @@ export function FmeaEditor({ id }: { id: string }) {
           <Button size="sm" onClick={() => run(() => download(doc.xlsx_path), true)}>Export XLSX</Button>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[2100px] border-collapse text-sm">
+          <NamedTable className="w-full min-w-[2100px] border-collapse text-sm">
             <thead>
               <tr>
                 <Th className="w-8">#</Th><Th>{doc.item_label}</Th>{TEXT_COLS.map((c) => <Th key={c.key}>{c.label}</Th>)}
@@ -181,7 +182,7 @@ export function FmeaEditor({ id }: { id: string }) {
                 );
               })}
             </tbody>
-          </table>
+          </NamedTable>
         </div>
         {cur.length === 0 && <p className="px-4 py-6 text-sm text-ink-muted">No rows yet. Add one, import a sheet, or accept a data-driven proposal below.</p>}
         <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-3">

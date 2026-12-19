@@ -5,6 +5,7 @@
 import { useMemo, useRef, useState } from "react";
 import { fmtNum, fmtTime, nearestIndex, withUnit, yScale } from "./logic";
 import type { ProcessChart } from "./types";
+import { NamedTable } from "@/components/ui/named-table";
 
 const W = 760, H = 280;
 const PAD = { l: 56, r: 92, t: 12, b: 28 };
@@ -109,14 +110,14 @@ export function ControlChart({ chart }: { chart: ProcessChart }) {
       <details className="mt-2 text-xs">
         <summary className="inline-flex min-h-10 cursor-pointer items-center text-ink-muted md:min-h-0">Show the samples as a table</summary>
         <div className="mt-2 max-h-64 overflow-auto rounded-md border border-line">
-          <table className="w-full text-left tabular-nums">
+          <NamedTable className="w-full text-left tabular-nums">
             <thead className="sticky top-0 bg-surface-sunken"><tr><th className="px-2 py-1 font-medium">Time (UTC)</th><th className="px-2 py-1 font-medium">Value</th><th className="px-2 py-1 font-medium">Flagged</th></tr></thead>
             <tbody>
               {points.map((p) => (
                 <tr key={p.ts} className="border-t border-line"><td className="px-2 py-1">{fmtTime(p.ts)}</td><td className="px-2 py-1">{withUnit(p.value, unit)}</td><td className="px-2 py-1">{p.flagged ? "Yes" : ""}</td></tr>
               ))}
             </tbody>
-          </table>
+          </NamedTable>
         </div>
       </details>
     </figure>

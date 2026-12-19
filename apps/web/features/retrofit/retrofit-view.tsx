@@ -45,7 +45,8 @@ function ChannelMap({ card, selected, onPick }: { card: IoCard; selected: number
     <ul className="grid grid-cols-4 gap-1.5 sm:grid-cols-8" aria-label={`Channels on ${card.name}`}>
       {card.channel_list.map((ch) => {
         const pickable = ch.status !== "used";
-        const label = `Channel ${ch.channel}: ${STATUS_LABEL[ch.status]}${ch.used_by.length ? ` (${ch.used_by.join("; ")})` : ""}`;
+        const word = ch.status === "verify" ? "verify" : ch.status === "used" ? "in use" : "free";
+        const label = `${ch.channel} ${word}. Channel ${ch.channel}: ${STATUS_LABEL[ch.status]}${ch.used_by.length ? ` (${ch.used_by.join("; ")})` : ""}`;
         return (
           <li key={ch.channel}>
             <button type="button" disabled={!pickable} onClick={() => onPick(ch.channel)} title={`${ch.address} · ${ch.reason}`}
@@ -53,7 +54,7 @@ function ChannelMap({ card, selected, onPick }: { card: IoCard; selected: number
               className={cx("flex h-11 w-full flex-col items-center justify-center rounded-md border text-xs tabular-nums md:h-10",
                 STATUS_CLASS[ch.status], pickable ? "hover:border-accent" : "cursor-not-allowed",
                 selected === ch.channel && "ring-2 ring-accent ring-offset-1")}>
-              <span className="font-mono font-semibold">{ch.channel}</span>
+              <span className="font-mono font-semibold">{ch.channel}</span>{" "}
               <span className="text-xs leading-none">{ch.status === "verify" ? "verify" : ch.status === "used" ? "in use" : "free"}</span>
             </button>
           </li>

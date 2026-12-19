@@ -8,6 +8,7 @@ import { Badge, Button, Card, CardHeader, EmptyState, Field, Input, Select, Stat
 import { addPerson, confirmLevel, setPersonActive } from "./api";
 import { cellOf, formatUtc, gapFor, peopleByShift, proposalCount, shiftLabel, shortSkillName, skillGroups } from "./logic";
 import type { Cell, Matrix, Person, Skill } from "./types";
+import { NamedTable } from "@/components/ui/named-table";
 
 const LEVEL_BG = ["bg-surface-sunken text-ink-faint", "bg-info-soft text-info", "bg-success-soft text-success",
   "bg-success text-surface", "bg-accent text-ink"];
@@ -18,7 +19,7 @@ function LevelChip({ cell }: { cell: Cell | undefined }) {
   return (
     <span className="inline-flex items-center gap-1">
       <span className={cx("inline-flex size-7 items-center justify-center rounded-md text-sm font-semibold tabular-nums", LEVEL_BG[lv])}
-        aria-label={`Level ${lv}: ${cell?.label ?? "Aware"}`}>{lv}</span>
+        title={`Level ${lv}: ${cell?.label ?? "Aware"}`}>{lv}</span>
       {cell?.proposed_level != null && <span className="text-xs font-medium text-accent-strong" title={`Evidence proposes level ${cell.proposed_level}`}>→{cell.proposed_level}</span>}
     </span>
   );
@@ -109,7 +110,7 @@ export function SkillsMatrix({ m, onChange }: { m: Matrix; onChange: () => void 
       ) : (
         <>
           <Card className="hidden overflow-x-auto md:block">
-            <table className="w-full border-collapse text-sm">
+            <NamedTable className="w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b border-line">
                   <th className="sticky left-0 bg-surface px-3 py-2 text-left text-xs text-ink-muted" rowSpan={2}>Person</th>
@@ -135,7 +136,7 @@ export function SkillsMatrix({ m, onChange }: { m: Matrix; onChange: () => void 
                           return (
                             <td key={s.key} className={cx("px-2 py-1.5", i === 0 && "border-l border-line", gap?.severity === "nobody" && "bg-danger-soft")}>
                               <button type="button" className="rounded-md p-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                                aria-label={`${p.name}, ${s.name}`} onClick={() => setOpen({ person: p, skill: s })}>
+                                aria-label={`${cellOf(m, p.id, s.key)?.level ?? 0}${cellOf(m, p.id, s.key)?.proposed_level != null ? `→${cellOf(m, p.id, s.key)?.proposed_level}` : ""} ${p.name}, ${s.name}`} onClick={() => setOpen({ person: p, skill: s })}>
                                 <LevelChip cell={cellOf(m, p.id, s.key)} />
                               </button>
                             </td>
@@ -146,7 +147,7 @@ export function SkillsMatrix({ m, onChange }: { m: Matrix; onChange: () => void 
                   </Fragment>
                 ))}
               </tbody>
-            </table>
+            </NamedTable>
           </Card>
           <div className="space-y-3 md:hidden">
             {m.people.map((p) => (

@@ -45,3 +45,14 @@ and fails on any console error or warning, page error, failed request, 4xx/5xx o
 hydration/key warnings. Third-party noise goes in `audit/console-allowlist.txt` (`regex | reason`, reason required).
 React warnings only exist in dev builds, so also run it against `next dev` (mock env) now and then:
 `MOCK_PORT=<dev port> ERROR_PORT=<dev port> npx playwright test specs/clean-console.spec.ts --project=mock`.
+
+## Accessibility (brief 272)
+
+| Spec | What it does | Fails on |
+|---|---|---|
+| `specs/a11y-crawl.spec.ts` | axe (WCAG 2.0/2.1 A and AA) on every route, one test per route group x width (390, 1440) x theme (light, sunlight; sunlight puts the 251 palette on `<html>` so every page is held to it) | any serious or critical finding. This is the CI gate: no allow-list, so a new finding fails the build |
+| `specs/a11y-names.spec.ts` | what a screen reader announces, same routes and widths | an icon-only control with no name, a chart with no title or no text view ("Show as table", brief 249), a table with no caption or label |
+| `specs/a11y-keyboard.spec.ts` | the top task of five departments, then the help and capture dialogs, with the keyboard only (`audit/keyboard.ts`: no click, no fill) | a Tab stop without a visible focus indicator, a keyboard trap, focus lost after a link, a dialog that does not take, keep and return focus |
+
+`audit/a11y.ts` holds the shared axe and name checks. Tables get their name from `components/ui/named-table.tsx`
+(pass `caption` or `aria-label`; otherwise the heading above the table).

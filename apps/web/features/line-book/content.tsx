@@ -6,6 +6,7 @@ import { Button, Input, cx } from "@/components/ui/primitives";
 import { RichText } from "@/features/tickets/bits";
 import { emptyContent, newId } from "./logic";
 import type { Column, Content, ContentKind, Contact, CheckItem, DiffRow, GalleryItem, LinkItem, Row } from "./types";
+import { NamedTable } from "@/components/ui/named-table";
 
 const noopId = () => null;
 const CTX = { people: [], machines: [] };
@@ -23,10 +24,10 @@ export function ContentView({ kind, content }: { kind: ContentKind; content: Con
     const cols = (content.columns ?? []) as Column[]; const rows = (content.rows ?? []) as Row[];
     if (!rows.length) return <Empty />;
     return (
-      <div className="overflow-x-auto"><table className="w-full min-w-[28rem] text-left" aria-label="Table">
+      <div className="overflow-x-auto" tabIndex={0}><NamedTable className="w-full min-w-[28rem] text-left">
         <thead><tr className="border-b border-line text-xs text-ink-muted">{cols.map((c) => <th key={c.key} scope="col" className={cx(cell, "font-medium")}>{c.label}{c.unit && <span className="ml-1 font-normal">({c.unit})</span>}</th>)}</tr></thead>
         <tbody>{rows.map((r) => <tr key={r.id} className="border-b border-line last:border-0">{cols.map((c) => <td key={c.key} className={cell}>{r.cells[c.key]}</td>)}</tr>)}</tbody>
-      </table></div>
+      </NamedTable></div>
     );
   }
   if (kind === "checklist") {
@@ -110,15 +111,15 @@ function TableEditor({ value, onChange, label }: { value: Content; onChange: Set
   const setCell = (ri: number, key: string, v: string) => onChange({ columns: cols, rows: rows.map((r, n) => (n === ri ? { ...r, cells: { ...r.cells, [key]: v } } : r)) });
   return (
     <div className="space-y-2" role="group" aria-label={label}>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[28rem] text-left">
+      <div className="overflow-x-auto" tabIndex={0}>
+        <NamedTable className="w-full min-w-[28rem] text-left">
           <thead><tr className="text-xs text-ink-muted">{cols.map((c) => <th key={c.key} scope="col" className={cx(cell, "font-medium")}>{c.label}{c.unit && ` (${c.unit})`}</th>)}<th className={cell}><span className="sr-only">Row actions</span></th></tr></thead>
           <tbody>{rows.map((r, ri) => (
             <tr key={r.id} data-testid="table-row">
               {cols.map((c) => <td key={c.key} className="px-1 py-1"><input aria-label={`${c.label}, row ${ri + 1}`} value={r.cells[c.key] ?? ""} maxLength={300} onChange={(e) => setCell(ri, c.key, e.target.value)} className={field} /></td>)}
               <td className="px-1 py-1"><Button size="sm" variant="ghost" aria-label={`Remove row ${ri + 1}`} onClick={() => onChange({ columns: cols, rows: rows.filter((_, n) => n !== ri) })}>Remove</Button></td>
             </tr>))}</tbody>
-        </table>
+        </NamedTable>
       </div>
       <Button size="sm" onClick={() => onChange({ columns: cols, rows: [...rows, { id: newId(), cells: Object.fromEntries(cols.map((c) => [c.key, ""])) }] })}>Add a row</Button>
     </div>
@@ -132,8 +133,8 @@ const ROW_STATUS: Record<DiffRow["status"], string> = { same: "", changed: "Chan
 /** The old and new side by side: changed cells highlighted, and a word for every highlight so colour is never the only cue. */
 export function DiffTable({ columns, rows }: { columns: Column[]; rows: DiffRow[] }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[32rem] text-left" aria-label="Changes, old against new" data-testid="diff-table">
+    <div className="overflow-x-auto" tabIndex={0}>
+      <NamedTable className="w-full min-w-[32rem] text-left" aria-label="Changes, old against new" data-testid="diff-table">
         <thead><tr className="border-b border-line text-xs text-ink-muted"><th className={cx(cell, "font-medium")}>Row</th>{columns.map((c) => <th key={c.key} scope="col" className={cx(cell, "font-medium")}>{c.label}</th>)}</tr></thead>
         <tbody>{rows.map((r) => (
           <tr key={r.id} data-status={r.status} className={cx("border-b border-line last:border-0", r.status === "added" && "bg-success-soft", r.status === "removed" && "bg-danger-soft")}>
@@ -148,7 +149,7 @@ export function DiffTable({ columns, rows }: { columns: Column[]; rows: DiffRow[
               );
             })}
           </tr>))}</tbody>
-      </table>
+      </NamedTable>
     </div>
   );
 }
