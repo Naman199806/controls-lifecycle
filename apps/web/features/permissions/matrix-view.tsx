@@ -9,6 +9,7 @@ import { ListSkeleton, Notice } from "@/features/tenants/settings-ui";
 import { getPermissions, savePermissions } from "./api";
 import { cellText, groupByDomain, overridesFromMatrix, roleLabel, toggleCell } from "./logic";
 import type { MatrixRow } from "./types";
+import { NamedTable } from "@/components/ui/named-table";
 
 export function MatrixView() {
   const { data, error, reload } = useLoad(getPermissions, []);
@@ -61,7 +62,7 @@ export function MatrixView() {
           <section key={g.id} aria-labelledby={`perm-${g.id}`}>
             <h3 id={`perm-${g.id}`} className="mb-1 text-xs font-semibold text-ink-muted">{g.label}</h3>
             <div className="overflow-x-auto rounded-lg border border-line">
-              <table className="w-full min-w-[40rem] border-collapse text-sm">
+              <NamedTable className="w-full min-w-[40rem] border-collapse text-sm">
                 <thead><tr><Th>What</Th>{data.roles.map((r) => <Th key={r.id} className="text-center">{r.label}</Th>)}</tr></thead>
                 <tbody>
                   {g.rows.map((row) => (
@@ -86,7 +87,7 @@ export function MatrixView() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </NamedTable>
             </div>
           </section>
         ))}

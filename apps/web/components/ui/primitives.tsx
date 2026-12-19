@@ -8,6 +8,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { PagePurposeLine } from "@/components/shell/page-purpose-line";
 import { PageHeaderHelp } from "./page-header-help";
 import { DensityApplier } from "./density";
+import { NamedTable } from "./named-table";
 import { LIFECYCLE_LABEL, toLifecycleStatus, type LifecycleStatus } from "./lifecycle";
 
 function cx(...parts: Array<string | false | null | undefined>) {
@@ -125,10 +126,10 @@ export function Stat({ label, value, hint, tone }: { label: ReactNode; value: Re
 }
 
 /* ---------- Data table ---------- */
-export function Table({ className, ...rest }: ComponentProps<"table">) {
+export function Table({ className, ...rest }: ComponentProps<"table"> & { caption?: string }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-      <table className={cx("w-full border-collapse text-sm", className)} {...rest} />
+    <div className="overflow-x-auto rounded-lg border border-line bg-surface" tabIndex={0}>
+      <NamedTable className={cx("w-full border-collapse text-sm", className)} {...rest} />
     </div>
   );
 }

@@ -1,38 +1,37 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { GROUP_NAMES, routeGroup, seedUrls } from "../audit/routes";
+import { describe, runAxe, settle, THEMES, useTheme, WIDTHS, type Finding } from "../audit/a11y";
 
 /**
- * Brief 248: axe on every page of the crawl seed, one test per route group. Zero serious or critical issues.
- * The report names rule, page and the first offending element so a failure is fixable from the log alone.
+ * Briefs 248 and 272: axe on every route of the crawl seed, one test per route group, width (390, 1440) and theme
+ * (light, sunlight). Zero serious or critical findings is the gate: CI fails on any new one. The report names rule,
+ * page, width, theme and the first offending element so a failure is fixable from the log alone.
  */
 test.describe.configure({ retries: 0 });
 
 for (const group of GROUP_NAMES) {
-  test(`axe: no serious or critical issues (${group})`, async ({ browser }, info) => {
-    test.setTimeout(10 * 60_000);
-    const urls = seedUrls().filter((u) => routeGroup(u) === group);
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-    const problems: string[] = [];
-    const queue = [...urls];
-    await Promise.all(Array.from({ length: 3 }, async () => {
-      const page = await context.newPage();
-      for (let url = queue.shift(); url; url = queue.shift()) {
-        await page.goto(url, { waitUntil: "domcontentloaded" });
-        await page.locator("main").first().waitFor({ timeout: 8_000 }).catch(() => undefined);
-        await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => undefined);
-        const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-          // label-content-name-mismatch (WCAG 2.5.3): about a dozen components set an aria-label that leaves out their visible
-          // text (week arrows, skills grid, manual page buttons, record checklist, retrofit channels, org chart seats, import
-          // drop zones). Fixing them is per-component work for the owners of those pages; tracked in the PR, not a token issue.
-          .disableRules(["label-content-name-mismatch"]).analyze();
-        for (const v of violations.filter((x) => x.impact === "serious" || x.impact === "critical")) {
-          problems.push(`${v.id} (${v.impact}) on ${url}: ${v.nodes.length} node(s), e.g. ${v.nodes[0]?.target.join(" ")} | ${v.nodes[0]?.failureSummary?.split("\n")[1]?.trim() ?? ""}`);
-        }
-      }
-    }));
-    await context.close();
-    await info.attach(`axe-${group}.txt`, { body: problems.join("\n") || "clean", contentType: "text/plain" });
-    expect(problems, `${problems.length} problem(s) across ${urls.length} pages:\n${problems.join("\n")}`).toEqual([]);
-  });
+  for (const width of WIDTHS) {
+    for (const theme of THEMES) {
+      test(`axe: no serious or critical issues (${group}, ${width}px, ${theme})`, async ({ browser }, info) => {
+        test.setTimeout(10 * 60_000);
+        const urls = seedUrls().filter((u) => routeGroup(u) === group);
+        const context = await browser.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, hasTouch: width < 600 });
+        const problems: Finding[] = [];
+        const queue = [...urls];
+        await Promise.all(Array.from({ length: 3 }, async () => {
+          const page = await context.newPage();
+          await useTheme(page, theme);
+          for (let url = queue.shift(); url; url = queue.shift()) {
+            await page.goto(url, { waitUntil: "domcontentloaded" });
+            await settle(page);
+            problems.push(...await runAxe(page, theme, width));
+          }
+        }));
+        await context.close();
+        const lines = problems.map(describe);
+        await info.attach(`axe-${group}-${width}-${theme}.txt`, { body: lines.join("\n") || "clean", contentType: "text/plain" });
+        expect(lines, `${lines.length} problem(s) across ${urls.length} pages:\n${lines.join("\n")}`).toEqual([]);
+      });
+    }
+  }
 }

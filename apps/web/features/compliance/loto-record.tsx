@@ -11,6 +11,7 @@ import { LotoStatusBadge, NEVER_CONTROLS } from "./loto-view";
 import { MOCK_PEOPLE } from "./mock";
 import type { LotoRecord } from "./types";
 import { API_CONFIGURED } from "@/lib/api";
+import { NamedTable } from "@/components/ui/named-table";
 
 function Step({ n, title, done, when, who, note }: { n: number; title: string; done: boolean; when?: string | null; who?: string; note?: string | null }) {
   return (
@@ -72,7 +73,7 @@ export function LotoRecordView({ recordId, machineName }: { recordId: string; ma
                 ))}
               </ul>
               <div className="hidden overflow-hidden rounded-lg border border-line md:block print:block">
-                <table className="w-full border-collapse text-sm">
+                <NamedTable className="w-full border-collapse text-sm">
                   <thead><tr><Th>#</Th><Th>Source</Th><Th>Kind</Th><Th>Isolation point</Th><Th>Method and check</Th></tr></thead>
                   <tbody>{r.energy_sources.map((s, i) => (
                     <tr key={i} className="last:[&>td]:border-b-0">
@@ -80,7 +81,7 @@ export function LotoRecordView({ recordId, machineName }: { recordId: string; ma
                       <Td>{energyLabel(s.kind)}</Td><Td>{s.isolation_point}</Td><Td className="text-ink-muted">{s.method || "–"}</Td>
                     </tr>))}
                   </tbody>
-                </table>
+                </NamedTable>
               </div>
             </div>
           </Card>

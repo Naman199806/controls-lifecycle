@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import { Badge, cx } from "@/components/ui/primitives";
 import { CHECK_LABEL, minutesText } from "./logic";
 import { checkWord, type ResultsView, type ResultStop } from "./results-view";
+import { NamedTable } from "@/components/ui/named-table";
 
 type Pick = { title: string; match: (s: ResultStop) => boolean };
 
@@ -58,7 +59,7 @@ function StopsTable({ rows, title, cut }: { rows: ResultStop[]; title: string; c
       <h3 className="border-b border-line px-3 py-2 text-xs font-semibold text-ink">Stops behind: {title} <span className="font-normal text-ink-muted">({rows.length})</span></h3>
       {rows.length === 0 ? <p className="px-3 py-2 text-sm text-ink-muted">No counted stops here.</p> : (
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <NamedTable className="w-full text-left text-sm">
             <thead className="text-xs text-ink-muted"><tr><th className="px-3 py-1.5 font-medium">Day</th><th className="px-3 py-1.5 font-medium">Machine</th><th className="px-3 py-1.5 font-medium">Reason</th><th className="px-3 py-1.5 text-right font-medium">Minutes</th><th className="px-3 py-1.5 font-medium"><span className="sr-only">Open</span></th></tr></thead>
             <tbody className="divide-y divide-line">
               {rows.map((s, i) => (
@@ -71,7 +72,7 @@ function StopsTable({ rows, title, cut }: { rows: ResultStop[]; title: string; c
                 </tr>
               ))}
             </tbody>
-          </table>
+          </NamedTable>
         </div>
       )}
       {cut > 0 && <p className="border-t border-line px-3 py-2 text-xs text-ink-muted">{cut} older stops are not listed here; every number above still counts them.</p>}
@@ -81,9 +82,9 @@ function StopsTable({ rows, title, cut }: { rows: ResultStop[]; title: string; c
 
 function NumberButton({ label, value, onClick, on }: { label: string; value: string; onClick: () => void; on: boolean }) {
   return (
-    <button type="button" onClick={onClick} aria-pressed={on} aria-label={`${label}: ${value}. Show the stops behind it`}
+    <button type="button" onClick={onClick} aria-pressed={on} aria-label={`${label} ${value}. Show the stops behind it`}
       className={cx("min-h-11 rounded-md border px-3 py-1.5 text-left text-sm md:min-h-0", on ? "border-accent bg-accent-soft" : "border-line hover:bg-surface-sunken")}>
-      <span className="block text-xs text-ink-muted">{label}</span>
+      <span className="block text-xs text-ink-muted">{label}</span>{" "}
       <span className="font-semibold tabular-nums text-ink">{value}</span>
     </button>
   );

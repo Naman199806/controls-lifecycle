@@ -149,7 +149,7 @@ function Actions({ actions, catalog, item, qty, size }: { actions: PartAction[];
     }
   }
   return (
-    <div className="flex flex-wrap items-center gap-1.5" aria-label={`Next steps for ${catalog}`}>
+    <div role="group" className="flex flex-wrap items-center gap-1.5" aria-label={`Next steps for ${catalog}`}>
       {actions.map((a) => {
         if (a.key === "work_order") {
           return (
