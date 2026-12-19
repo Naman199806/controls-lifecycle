@@ -13,7 +13,7 @@ from collector.errors import CollectorConfigError
 DEFAULT_INCLUDE = ["*.L5X", "*.l5x", "*.aml", "*.AML", "*.csv", "*.CSV"]
 _KNOWN_KEYS = {
     "api_url", "api_key_env", "credential_target", "folders", "include", "proxy", "max_file_mb",
-    "stable_seconds", "scan_interval_s", "state_dir", "allow_insecure_http", "poll_jobs",
+    "stable_seconds", "scan_interval_s", "state_dir", "allow_insecure_http", "poll_jobs", "plc",
 }
 _SECRET_KEYS = {"api_key", "key", "token", "password", "secret"}
 
@@ -31,6 +31,7 @@ class Config:
     state_dir: Path = Path("collector-state")
     credential_target: str | None = None
     poll_jobs: bool = True
+    plcs: tuple[dict, ...] = ()          # [[plc]] tables: native PLC reads (brief 280), read-only
 
     @property
     def max_file_bytes(self) -> int:
@@ -54,6 +55,27 @@ def load_config(path: str | Path, *, check_folders: bool = True) -> Config:
     except tomllib.TOMLDecodeError as e:
         raise CollectorConfigError(f"Config file is not valid TOML: {e}", details={"path": str(p)}) from e
     return parse_config(raw, base_dir=p.parent, check_folders=check_folders)
+
+
+def _parse_plcs(raw_plcs: object, errors: list[str]) -> list[dict]:
+    """Validate `[[plc]]` tables with the driver factory (unknown keys refused; there is no key that writes)."""
+    from collector.sources.plc import make_plc_source
+
+    if not isinstance(raw_plcs, list) or not all(isinstance(p, dict) for p in raw_plcs):
+        errors.append("plc must be an array of tables: [[plc]]")
+        return []
+    out = []
+    for i, p in enumerate(raw_plcs, 1):
+        label = f"plc #{i} ({p.get('name') or p.get('host')})"
+        try:
+            make_plc_source(str(p.get("kind", "")), p)
+            tags = p.get("tags", [])
+            if not isinstance(tags, list) or not all(isinstance(t, str) for t in tags):
+                raise ValueError("tags must be a list of strings")
+            out.append(dict(p))
+        except (ValueError, TypeError) as e:
+            errors.append(f"{label}: {e}")
+    return out
 
 
 def parse_config(raw: Mapping, *, base_dir: Path = Path("."), check_folders: bool = True) -> Config:
@@ -114,6 +136,8 @@ def parse_config(raw: Mapping, *, base_dir: Path = Path("."), check_folders: boo
     stable = _num("stable_seconds", 10.0, 0)
     interval = _num("scan_interval_s", 15.0, 1)
 
+    plcs = _parse_plcs(raw.get("plc", []), errors)
+
     state_dir = Path(str(raw.get("state_dir", "collector-state")))
     if not state_dir.is_absolute():
         state_dir = base_dir / state_dir
@@ -124,7 +148,8 @@ def parse_config(raw: Mapping, *, base_dir: Path = Path("."), check_folders: boo
     return Config(api_url=api_url, api_key_env=api_key_env, folders=folders, include=list(include),
                   proxy=str(proxy) if proxy else None, max_file_mb=max_mb, stable_seconds=stable,
                   scan_interval_s=interval, state_dir=state_dir,
-                  credential_target=raw.get("credential_target"), poll_jobs=bool(raw.get("poll_jobs", True)))
+                  credential_target=raw.get("credential_target"), poll_jobs=bool(raw.get("poll_jobs", True)),
+                  plcs=tuple(plcs))
 
 
 def _credential_manager(target: str) -> str | None:  # pragma: no cover - Windows only
