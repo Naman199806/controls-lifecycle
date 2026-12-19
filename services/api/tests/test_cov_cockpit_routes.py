@@ -66,6 +66,7 @@ def env(monkeypatch):
         return N(inputs=None)
 
     monkeypatch.setattr(routes, "line_context", line_context)
+    monkeypatch.setattr(routes, "_line_tz", lambda s, line_id: "UTC")          # brief 273: the plant day comes from the shift calendar
     monkeypatch.setattr(routes, "gather_line", gather)
     monkeypatch.setattr(routes.lh, "line_health", lambda inputs: fake_report())
     monkeypatch.setattr(routes.pilot_store, "line_machines", lambda s, line_id: [N(id=M1, criticality=5)])

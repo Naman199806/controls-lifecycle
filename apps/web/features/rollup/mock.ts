@@ -111,6 +111,11 @@ const PLANT_LOSSES: Record<string, Losses> = {
   ], [["Die blockage", [[D2, 605]]], ["Die change", [[D1, 400], [D2, 200]]]]),
 };
 
+/** One sample line of the roll-up, so another page's sample of the same line and week shows the same figures (brief 273). */
+export function sampleLine(lineId: string): LineRow | undefined {
+  return PLANTS.flatMap((p) => p.lines).find((l) => l.line_id === lineId);
+}
+
 export function samplePlant(plantId: string): PlantOverview {
   const p = PLANTS.find((x) => x.plant_id === plantId) ?? { plant_id: plantId, plant_name: "Plant", lines: [] };
   return {
