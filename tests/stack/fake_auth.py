@@ -39,6 +39,7 @@ class AuthUser:
     email: str
     tenant_id: str
     scopes: tuple[str, ...]
+    name: str = ""            # shown as the person's name (user_metadata.full_name), like a real account's profile
 
 
 def _b64(data: bytes) -> str:
@@ -81,12 +82,16 @@ class AuthState:
     mailbox: dict[str, str] = field(default_factory=dict)                   # email -> last magic link
     lock: threading.Lock = field(default_factory=threading.Lock)
 
+    @staticmethod
+    def metadata(u: AuthUser) -> dict:
+        return {"full_name": u.name} if u.name else {}
+
     def user_json(self, u: AuthUser) -> dict:
         return {"id": u.id, "aud": "authenticated", "role": "authenticated", "email": u.email,
                 "email_confirmed_at": "2026-01-01T00:00:00Z", "confirmed_at": "2026-01-01T00:00:00Z",
                 "app_metadata": {"provider": "email", "providers": ["email"], "tenant_id": u.tenant_id,
                                  "scopes": list(u.scopes)},
-                "user_metadata": {}, "identities": [], "created_at": "2026-01-01T00:00:00Z",
+                "user_metadata": self.metadata(u), "identities": [], "created_at": "2026-01-01T00:00:00Z",
                 "updated_at": "2026-01-01T00:00:00Z"}
 
     def session(self, u: AuthUser) -> dict:
@@ -94,7 +99,7 @@ class AuthState:
         claims = {"sub": u.id, "aud": "authenticated", "role": "authenticated", "email": u.email,
                   "iat": now, "exp": now + ACCESS_TTL, "amr": [{"method": "otp", "timestamp": now}],
                   "app_metadata": {"provider": "email", "tenant_id": u.tenant_id, "scopes": list(u.scopes)},
-                  "user_metadata": {}, "session_id": secrets.token_hex(8)}
+                  "user_metadata": self.metadata(u), "session_id": secrets.token_hex(8)}
         refresh = secrets.token_urlsafe(24)
         with self.lock:
             self.refresh[refresh] = u.email

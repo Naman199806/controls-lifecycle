@@ -119,3 +119,13 @@ def test_token_passes_the_real_api_check(auth):
     p = authn.authenticate(_Req())
     assert (p.kind, p.user_id, p.tenant_id) == ("user", USER.id, USER.tenant_id)
     assert p.has_scope("plant:write") and not p.has_scope("oem:write")
+
+
+def test_a_named_person_carries_their_name_like_a_real_profile():
+    """The web shows a person by user_metadata.full_name (else the part of the email before the @)."""
+    named = AuthUser(id=USER.id, email=USER.email, tenant_id=USER.tenant_id, scopes=USER.scopes, name="Lena Brandt")
+    state = AuthState(secret="s" * 32, users={named.email: named, "plain@lakeside.example": AuthUser(
+        id=USER.id, email="plain@lakeside.example", tenant_id=USER.tenant_id, scopes=USER.scopes)})
+    assert state.user_json(named)["user_metadata"] == {"full_name": "Lena Brandt"}
+    assert verify_hs256(state.session(named)["access_token"], state.secret)["user_metadata"] == {"full_name": "Lena Brandt"}
+    assert state.user_json(state.users["plain@lakeside.example"])["user_metadata"] == {}
