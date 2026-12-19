@@ -161,6 +161,10 @@
   "needs": "projects.edit",
   "status": "pending"
  },
+ "DELETE /report-schedules/defaults/{default_id}": {
+  "status": "scope_only",
+  "why": "admins only (store check), audited"
+ },
  "DELETE /roadmap-scenarios/{scenario_id}": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -260,6 +264,10 @@
    "permissions.edit"
   ],
   "status": "checked"
+ },
+ "PATCH /papercuts/{papercut_id}": {
+  "status": "scope_only",
+  "why": "store refuses anyone but owners and admins (403)"
  },
  "PATCH /pilots/{pilot_id}": {
   "status": "scope_only",
@@ -1183,6 +1191,10 @@
   "status": "scope_only",
   "why": "own onboarding record (brief 228); a person can only write their own row"
  },
+ "POST /me/papercuts/seen": {
+  "status": "scope_only",
+  "why": "marks the caller own replies seen"
+ },
  "POST /me/push-subscriptions": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1332,6 +1344,10 @@
    "permissions.edit"
   ],
   "status": "checked"
+ },
+ "POST /papercuts": {
+  "status": "scope_only",
+  "why": "anyone signed in can flag friction; stored as their own"
  },
  "POST /partner-links/{link_id}/confirm": {
   "status": "scope_only",
@@ -1623,6 +1639,10 @@
   "status": "scope_only",
   "why": "public by design: the token is the access"
  },
+ "POST /public/report-schedules/link": {
+  "status": "scope_only",
+  "why": "unsubscribe by signed single-use token in the email link"
+ },
  "POST /public/roi": {
   "status": "scope_only",
   "why": "public by design: the token is the access"
@@ -1670,6 +1690,14 @@
  "POST /references/call/status": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "POST /report-schedules/sends/{send_id}/retry": {
+  "status": "scope_only",
+  "why": "the caller own send; admins any (store check)"
+ },
+ "POST /report-schedules/subscriptions/{subscription_id}": {
+  "status": "scope_only",
+  "why": "the caller own subscription only"
  },
  "POST /review-meetings": {
   "status": "scope_only",
@@ -2336,6 +2364,14 @@
  "PUT /references/call": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /report-schedules/defaults": {
+  "status": "scope_only",
+  "why": "admins only (store check), audited"
+ },
+ "PUT /report-schedules/subscriptions": {
+  "status": "scope_only",
+  "why": "the caller own subscription; refused when their role cannot open the pack page"
  },
  "PUT /review-meetings/{meeting_id}/attendance": {
   "status": "scope_only",

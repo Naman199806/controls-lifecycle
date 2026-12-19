@@ -8,7 +8,7 @@ toward PLCs, MES and CMMS.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Callable, Optional, Sequence
 from uuid import UUID
 
@@ -161,7 +161,10 @@ def plant_data(s: Any, org: Any, now: datetime, rules: Rules, *, period_start: d
 # ---- pilot --------------------------------------------------------------------------------------------------------------
 
 def _day(v: Any) -> Optional[date]:
-    return None if v is None else (v.date() if isinstance(v, datetime) else v)
+    """The UTC day of a timestamp (the database session's time zone must not move the date)."""
+    if v is None or not isinstance(v, datetime):
+        return v
+    return (v.astimezone(timezone.utc) if v.tzinfo else v).date()
 
 
 def pilot_data(s: Any, org: Any, line_ids: Sequence[str], now: datetime, rules: Rules) -> dict[str, Any]:

@@ -22,8 +22,8 @@ test.describe("results a manager trusts", () => {
     await expect(chart).toBeVisible();
     await expect(panel.getByTestId("results-legend").getByText(/Pilot starts \d+ \w+/)).toBeVisible();
     expect(await chart.locator("[data-day]").count()).toBe(60);
-    await expect(panel.getByRole("button", { name: /^MTTR before: .* min\./ })).toBeVisible();
-    await expect(panel.getByRole("button", { name: /^Stops in the pilot: \d+\./ })).toBeVisible();
+    await expect(panel.getByRole("button", { name: /^MTTR before [\d.]+ min\./ })).toBeVisible();
+    await expect(panel.getByRole("button", { name: /^Stops in the pilot \d+\./ })).toBeVisible();
 
     // Every check the impact rule returns is listed, with Pass or Warning in words; nothing is collapsed.
     const fair = panel.getByTestId("results-fairness");
@@ -42,7 +42,7 @@ test.describe("results a manager trusts", () => {
     const panel = page.getByTestId("results-panel");
     await expect(panel.getByTestId("results-stops")).toHaveCount(0);
 
-    await panel.getByRole("button", { name: /^Stops in the pilot: 12\./ }).click();
+    await panel.getByRole("button", { name: /^Stops in the pilot 12\./ }).click();
     const stops = panel.getByTestId("results-stops");
     await expect(stops.getByRole("heading", { name: /stops in the pilot.*\(12\)/ })).toBeVisible();
     await expect(stops.getByRole("columnheader", { name: "Machine" })).toBeVisible();
