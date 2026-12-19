@@ -1,16 +1,30 @@
 /** Import column mapping for the pilot templates (brief 254): parse a file's first lines, check the mapping column by
  *  column, and show the first rows exactly as they would import. Pure; nothing here reads or writes the plant. */
-import type { ImportTemplate } from "./types";
+import type { ImportSource, ImportTarget } from "./types";
 
 export const PREVIEW_ROWS = 10;
 export const SKIP = "";
 /** Fields a file column can feed, per target. "notes" keeps the column's text as a note and may be used by many columns. */
-export const FIELDS: Record<ImportTemplate["target"], { key: string; label: string; required?: boolean; kind?: "date" | "number" }[]> = {
+export const FIELDS: Record<ImportTarget, { key: string; label: string; required?: boolean; kind?: "date" | "number" }[]> = {
   stops: [
     { key: "machine", label: "Machine", required: true }, { key: "start", label: "Start time", required: true, kind: "date" },
     { key: "end", label: "End time", kind: "date" }, { key: "date", label: "Date", kind: "date" },
     { key: "duration", label: "Duration (seconds)", kind: "number" }, { key: "fault_code", label: "Fault code" },
     { key: "reason", label: "Reason" }, { key: "shift", label: "Shift" }, { key: "planned", label: "Planned" }, { key: "notes", label: "Note" },
+  ],
+  lines: [
+    { key: "station", label: "Station", required: true }, { key: "machine", label: "Machine", required: true },
+    { key: "vendor", label: "Vendor" }, { key: "model", label: "Model" }, { key: "category", label: "Category" },
+    { key: "catalog_number", label: "Catalog number" }, { key: "serial", label: "Serial number" },
+    { key: "install_year", label: "Install year", kind: "number" }, { key: "criticality_class", label: "Criticality (A, B or C)" },
+    { key: "bottleneck", label: "Bottleneck (yes or no)" },
+  ],
+  people: [
+    { key: "name", label: "Name", required: true }, { key: "email", label: "Email", required: true },
+    { key: "title", label: "Job title" }, { key: "department", label: "Department" },
+  ],
+  stop_reasons: [
+    { key: "label", label: "Reason", required: true }, { key: "code", label: "Code" }, { key: "category", label: "Category" },
   ],
   work_orders: [
     { key: "external_id", label: "Work order ID" }, { key: "description", label: "Description", required: true },
@@ -19,7 +33,8 @@ export const FIELDS: Record<ImportTemplate["target"], { key: string; label: stri
     { key: "failure_code", label: "Failure code" }, { key: "notes", label: "Note" },
   ],
 };
-export const fieldLabel = (target: ImportTemplate["target"], key: string) => FIELDS[target].find((f) => f.key === key)?.label ?? key;
+const NOUN: Record<ImportTarget, string> = { stops: "a stop", work_orders: "a work order", lines: "a machine", people: "a person", stop_reasons: "a stop reason" };
+export const fieldLabel = (target: ImportTarget, key: string) => FIELDS[target].find((f) => f.key === key)?.label ?? key;
 
 export interface ParsedFile { headers: string[]; rows: string[][]; truncated: boolean }
 
@@ -50,7 +65,7 @@ export function parseCsv(text: string, maxRows = 5000): ParsedFile {
 export type Mapping = Record<string, string>;
 
 /** The template's mapping laid over this file's headers (case and spacing ignored). A column the template does not know is skipped, not guessed. */
-export function initialMapping(t: ImportTemplate, headers: string[]): Mapping {
+export function initialMapping(t: ImportSource, headers: string[]): Mapping {
   const fold = (h: string) => h.trim().toLowerCase().replace(/\s+/g, " ");
   const known = new Map(Object.entries(t.mapping).map(([h, f]) => [fold(h), f]));
   const out: Mapping = {};
@@ -59,7 +74,7 @@ export function initialMapping(t: ImportTemplate, headers: string[]): Mapping {
 }
 
 /** Errors by key: a column header for a column problem, `required:<field>` for a field nobody feeds. Plain words. */
-export function mappingErrors(target: ImportTemplate["target"], headers: string[], mapping: Mapping): Record<string, string> {
+export function mappingErrors(target: ImportTarget, headers: string[], mapping: Mapping): Record<string, string> {
   const out: Record<string, string> = {};
   const fields = FIELDS[target];
   const known = new Set(fields.map((f) => f.key));
@@ -67,7 +82,7 @@ export function mappingErrors(target: ImportTemplate["target"], headers: string[
   for (const h of headers) {
     const f = mapping[h] ?? SKIP;
     if (f === SKIP) continue;
-    if (!known.has(f)) { out[h] = `"${f}" is not something ${target === "stops" ? "a stop" : "a work order"} can hold. Pick another field or skip this column.`; continue; }
+    if (!known.has(f)) { out[h] = `"${f}" is not something ${NOUN[target]} can hold. Pick another field or skip this column.`; continue; }
     if (f !== "notes") users.set(f, [...(users.get(f) ?? []), h]);
   }
   for (const [f, cols] of users) {
@@ -77,12 +92,12 @@ export function mappingErrors(target: ImportTemplate["target"], headers: string[
   return out;
 }
 /** Column errors first (in file order), then the missing required fields. */
-export const errorOrder = (target: ImportTemplate["target"], headers: string[]) => [...headers, ...FIELDS[target].filter((f) => f.required).map((f) => `required:${f.key}`)];
+export const errorOrder = (target: ImportTarget, headers: string[]) => [...headers, ...FIELDS[target].filter((f) => f.required).map((f) => `required:${f.key}`)];
 
 export interface PreviewRow { n: number; cells: Record<string, string>; problems: string[] }
 
 /** The first rows as they will import: each field gets its column's text; "notes" columns join as "Header: value". Problems are per row, not hidden. */
-export function previewImport(target: ImportTemplate["target"], file: ParsedFile, mapping: Mapping, limit = PREVIEW_ROWS): PreviewRow[] {
+export function previewImport(target: ImportTarget, file: ParsedFile, mapping: Mapping, limit = PREVIEW_ROWS): PreviewRow[] {
   const fields = FIELDS[target];
   return file.rows.slice(0, limit).map((r, i) => {
     const cells: Record<string, string> = {};
@@ -103,7 +118,7 @@ export function previewImport(target: ImportTemplate["target"], file: ParsedFile
     return { n: i + 1, cells, problems };
   });
 }
-export const previewColumns = (target: ImportTemplate["target"], mapping: Mapping): { key: string; label: string }[] => {
+export const previewColumns = (target: ImportTarget, mapping: Mapping): { key: string; label: string }[] => {
   const used = new Set(Object.values(mapping).filter(Boolean));
   return FIELDS[target].filter((f) => used.has(f.key)).map(({ key, label }) => ({ key, label }));
 };

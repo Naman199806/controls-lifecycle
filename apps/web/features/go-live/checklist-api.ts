@@ -2,6 +2,8 @@
 import { API_CONFIGURED, api } from "@/lib/api";
 import { listPlants } from "@/features/plants/api";
 import { SAMPLE_PLANT, factsAtStep, sampleRehearsal, samplePilotHealth } from "./checklist-mock";
+import { getChecklist as getPilotReady } from "@/features/pilot-ready/api";
+import type { LineSignals } from "./afternoon";
 import type { GoLiveFacts, PilotHealth, RehearsalReport } from "./checklist-types";
 
 const STEP_KEY = "racklore.golive.sample-step";
@@ -48,4 +50,12 @@ export function resetSample(): void {
   if (typeof window === "undefined") return;
   window.sessionStorage.removeItem(STEP_KEY);
   window.sessionStorage.removeItem(REHEARSED_KEY);
+}
+
+/** The line's first stop and baseline lock, from its pilot-ready record (brief 277). Null when the plant has no line yet. */
+export async function getLineSignals(lineId: string | null): Promise<LineSignals | null> {
+  if (!lineId) return null;
+  const r = await getPilotReady(lineId);
+  const base = r.items.find((i) => i.key === "baseline");
+  return { first_stop: r.first_data, baseline_locked_on: base?.passed ? /\d{4}-\d{2}-\d{2}/.exec(base.number)?.[0] ?? "locked" : null };
 }

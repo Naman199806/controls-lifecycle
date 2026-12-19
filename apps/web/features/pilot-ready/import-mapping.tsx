@@ -4,21 +4,65 @@
  *  Nothing is sent or imported until Confirm; and nothing here writes to a plant system. */
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { useId } from "react";
 import { DraftNotice, Form, FormField, SaveBar, UnsavedGuard, useDraft, useFieldErrors } from "@/components/form";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, Card, CardHeader, Input, Select } from "@/components/ui/primitives";
+import { Badge, Button, Card, CardHeader, Input, Select } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
-import { listTemplates } from "./api";
+import { applyLines, applyPeople, applyReasons, listLineChoices, listTemplates, type ApplyResult } from "./api";
+import { PLANT_SOURCES, checkRows, importCounts, isExcel, sourceMapping, unmatchedDepartments } from "./imports";
+import { parseXlsx } from "./xlsx";
 import {
-  FIELDS, SKIP, applyDraft, errorOrder, importSummary, initialMapping, mappingErrors, parseCsv, parseDraft, previewColumns, previewImport,
+  FIELDS, SKIP, applyDraft, errorOrder, importSummary, mappingErrors, parseCsv, parseDraft, previewColumns, previewImport,
   serializeDraft, type Mapping, type ParsedFile,
 } from "./mapping";
-import type { ImportTemplate } from "./types";
+import type { ImportSource } from "./types";
 
 const colKey = (i: number) => `col-${i}`;
 
-function MappingForm({ template, file, fileName }: { template: ImportTemplate; file: ParsedFile; fileName: string }) {
-  const base = useMemo(() => initialMapping(template, file.headers), [template, file.headers]);
+/** The last step for the plant lists (brief 277): counts, the rows set aside and why, then one button that does the import. */
+function ApplyPanel({ template, file, mapping }: { template: ImportSource; file: ParsedFile; mapping: Mapping }) {
+  const checked = useMemo(() => checkRows(template.target, file, mapping), [template.target, file, mapping]);
+  const counts = importCounts(checked);
+  const lines = useLoad(() => (template.target === "lines" ? listLineChoices() : Promise.resolve([])), [template.target]);
+  const [lineId, setLineId] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<ApplyResult | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const id = useId();
+  const noun = template.target === "lines" ? "machines" : template.target === "people" ? "people" : "stop reasons";
+  const needsLine = template.target === "lines" && !lineId;
+  const unmatched = template.target === "people" ? unmatchedDepartments(checked.rows) : [];
+
+  async function run() {
+    setBusy(true); setError(null);
+    try {
+      setResult(template.target === "lines" ? await applyLines(lineId, checked.rows) : template.target === "people" ? await applyPeople(checked.rows) : await applyReasons(checked.rows));
+    } catch (e) { setError(e); } finally { setBusy(false); }
+  }
+  if (result) return <p role="status" data-testid="import-result" className="rounded-md border border-success/30 bg-success-soft px-3 py-2 text-sm text-success">{result.message}</p>;
+  return (
+    <section aria-label="Import" data-testid="import-apply" className="space-y-3 rounded-md border border-line p-3">
+      <p className="text-sm text-ink" data-testid="import-counts">{counts.ready} {noun} ready to import{counts.setAside ? `, ${counts.setAside} set aside` : ""}.</p>
+      {counts.setAside > 0 && <ul className="space-y-0.5 text-xs text-danger" aria-label="Rows set aside">
+        {counts.firstProblems.map((r) => <li key={r.n}>Row {r.n}: {r.problems.join("; ")}</li>)}
+        {counts.setAside > counts.firstProblems.length && <li>and {counts.setAside - counts.firstProblems.length} more.</li>}</ul>}
+      {unmatched.length > 0 && <p className="text-xs text-ink-muted">No department matched for: {unmatched.join(", ")}. Those people are added without one.</p>}
+      {template.target === "lines" && (
+        <FormField id={`${id}-line`} label="Add the machines to line" required hint="Stations that do not exist on the line are created.">
+          <Select aria-label="Line to add machines to" value={lineId} onChange={(e) => setLineId(e.target.value)}>
+            <option value="">Pick a line</option>
+            {(lines.data ?? []).map((l) => <option key={l.id} value={l.id}>{l.plant}: {l.name}</option>)}
+          </Select>
+        </FormField>)}
+      {error != null && <ErrorNotice error={error} />}
+      <Button type="button" onClick={() => void run()} disabled={busy || counts.ready === 0 || needsLine}>{busy ? "Importing..." : `Import ${counts.ready} ${noun}`}</Button>
+    </section>
+  );
+}
+
+function MappingForm({ template, file, fileName }: { template: ImportSource; file: ParsedFile; fileName: string }) {
+  const base = useMemo(() => sourceMapping(template, file.headers), [template, file.headers]);
   const [mapping, setMapping] = useState<Mapping>(base);
   const [confirmed, setConfirmed] = useState<number | null>(null);
   const raw = serializeDraft(template.key, mapping);
@@ -78,8 +122,9 @@ function MappingForm({ template, file, fileName }: { template: ImportTemplate; f
       </section>
 
       {confirmed != null && <p role="status" data-testid="mapping-confirmed" className="rounded-md border border-success/30 bg-success-soft px-3 py-2 text-sm text-success">
-        Mapping confirmed. Nothing has been imported yet: {confirmed} row{confirmed === 1 ? "" : "s"} are ready. Upload this file on the line&apos;s data page and this mapping will be used.{" "}
-        <Link href="/lines" className="font-medium underline">Pick a line</Link>.</p>}
+        Mapping confirmed. Nothing has been imported yet: {confirmed} row{confirmed === 1 ? "" : "s"} are ready.{" "}
+        {template.group === "plant" ? "Check the counts below, then import." : <>Upload this file on the line&apos;s data page and this mapping will be used. <Link href="/lines" className="font-medium underline">Pick a line</Link>.</>}</p>}
+      {confirmed != null && template.group === "plant" && <ApplyPanel template={template} file={file} mapping={mapping} />}
       <SaveBar dirty={dirty && confirmed == null} label="Confirm mapping" onCancel={dirty ? () => { setMapping(base); fe.reset(); } : undefined} />
     </Form>
   );
@@ -91,31 +136,32 @@ export function ImportMapping() {
   const [fileName, setFileName] = useState("");
   const [file, setFile] = useState<ParsedFile | null>(null);
   const [readError, setReadError] = useState("");
-  const template = templates.data?.find((t) => t.key === key) ?? null;
+  const all = [...PLANT_SOURCES, ...(templates.data ?? []).filter((t) => t.file_type === "CSV")];
+  const template = all.find((t) => t.key === key) ?? null;
 
   async function pick(f: File | undefined) {
     setReadError(""); setFile(null);
     if (!f) return;
     try {
-      const parsed = parseCsv(await f.text());
+      const parsed = isExcel(f.name) ? await parseXlsx(await f.arrayBuffer()) : parseCsv(await f.text());
       if (!parsed.headers.length) setReadError("This file has no header row. Export it again with the column names on the first line.");
       else { setFile(parsed); setFileName(f.name); }
-    } catch { setReadError("This file could not be read."); }
+    } catch (e) { setReadError(e instanceof Error && e.message ? e.message : "This file could not be read."); }
   }
   return (
-    <Card aria-label="Map an import file" data-testid="import-mapping">
-      <CardHeader title="Map an import file" subtitle="Pick the system and its exported CSV. You see how each column will import before anything does." />
+    <Card id="import-mapping" aria-label="Map an import file" data-testid="import-mapping">
+      <CardHeader title="Map an import file" subtitle="Pick the list or the system it came from. You see how each column will import before anything does." />
       <div className="space-y-4 p-4">
         {templates.error != null && <ErrorNotice error={templates.error} />}
         <div className="grid gap-3 sm:grid-cols-2">
           <FormField id="mapping-template" label="Exported from" required hint={template ? template.how_to_export : undefined}>
             <Select aria-label="Exported from" value={key} onChange={(e) => { setKey(e.target.value); setFile(null); }}>
               <option value="">Pick a system</option>
-              {(templates.data ?? []).filter((t) => t.file_type === "CSV").map((t) => <option key={t.key} value={t.key}>{t.name}</option>)}
+              {all.map((t) => <option key={t.key} value={t.key}>{t.name}</option>)}
             </Select>
           </FormField>
-          <FormField id="mapping-file" label="Exported CSV file" required error={readError || null} hint="Read in your browser. Only the column mapping is kept as a draft.">
-            <Input type="file" accept=".csv,text/csv" disabled={!template} onChange={(e) => void pick(e.target.files?.[0])} />
+          <FormField id="mapping-file" label={template?.file_type === "CSV" ? "Exported CSV file" : "Exported file (CSV or Excel)"} required error={readError || null} hint="Read in your browser. Only the column mapping is kept as a draft.">
+            <Input type="file" accept={template?.file_type === "CSV" ? ".csv,text/csv" : ".csv,text/csv,.xlsx"} disabled={!template} onChange={(e) => void pick(e.target.files?.[0])} />
           </FormField>
         </div>
         {template && file && <MappingForm key={`${template.key}:${fileName}`} template={template} file={file} fileName={fileName} />}
