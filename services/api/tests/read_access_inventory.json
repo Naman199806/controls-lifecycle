@@ -2,6 +2,7 @@
   "/access/matrix": "own",
   "/access/me": "own",
   "/admin/doctor": "shared",
+  "/admin/health": "shared",
   "/admin/lois": "shared",
   "/admin/lois/options": "shared",
   "/admin/lois/summary": "shared",
