@@ -49,7 +49,7 @@ export interface Preview {
 
 export interface SignalHealth {
   address: string; role: string; machine_name: string | null; last_value: string | null; last_seen: string | null;
-  stale: boolean;
+  stale: boolean; status?: string | null;
 }
 export interface Health {
   status: "ok" | "degraded" | "down"; collector: string | null; last_seen: string | null; stale: string[];
