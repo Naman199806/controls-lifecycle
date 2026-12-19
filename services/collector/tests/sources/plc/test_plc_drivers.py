@@ -2,9 +2,13 @@
 from __future__ import annotations
 
 import asyncio
+import sys
+from pathlib import Path
 import struct
 
 import pytest
+sys.path.insert(0, str(Path(__file__).parent))
+
 from sims import CipSim, McSim, ModbusSim, S7Sim
 
 from collector.sources.plc import (MitsubishiSource, ModbusSource, PollBudget, RockwellSource, SiemensSource,
