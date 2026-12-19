@@ -17353,6 +17353,152 @@
         "title": "DecisionStatusIn",
         "type": "object"
       },
+      "DefaultIn": {
+        "properties": {
+          "channel": {
+            "default": "email",
+            "enum": [
+              "email",
+              "teams",
+              "slack"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "month_day": {
+            "anyOf": [
+              {
+                "maximum": 28.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Month Day"
+          },
+          "pack_key": {
+            "enum": [
+              "line_owner_weekly",
+              "department_weekly",
+              "plant_monthly",
+              "pilot_weekly"
+            ],
+            "title": "Pack Key",
+            "type": "string"
+          },
+          "role_key": {
+            "default": "*",
+            "maxLength": 40,
+            "title": "Role Key",
+            "type": "string"
+          },
+          "time": {
+            "default": "07:00",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "title": "Time",
+            "type": "string"
+          },
+          "tz": {
+            "default": "UTC",
+            "maxLength": 64,
+            "title": "Tz",
+            "type": "string"
+          },
+          "weekday": {
+            "anyOf": [
+              {
+                "maximum": 6.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weekday"
+          }
+        },
+        "required": [
+          "pack_key"
+        ],
+        "title": "DefaultIn",
+        "type": "object"
+      },
+      "DefaultOut": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "month_day": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Month Day"
+          },
+          "pack_key": {
+            "title": "Pack Key",
+            "type": "string"
+          },
+          "role_key": {
+            "title": "Role Key",
+            "type": "string"
+          },
+          "time": {
+            "title": "Time",
+            "type": "string"
+          },
+          "weekday": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weekday"
+          }
+        },
+        "required": [
+          "id",
+          "role_key",
+          "pack_key",
+          "channel",
+          "weekday",
+          "month_day",
+          "time"
+        ],
+        "title": "DefaultOut",
+        "type": "object"
+      },
+      "DefaultsOut": {
+        "properties": {
+          "defaults": {
+            "items": {
+              "$ref": "#/components/schemas/DefaultOut"
+            },
+            "title": "Defaults",
+            "type": "array"
+          }
+        },
+        "required": [
+          "defaults"
+        ],
+        "title": "DefaultsOut",
+        "type": "object"
+      },
       "DeferIn": {
         "properties": {
           "action_id": {
@@ -52132,114 +52278,6 @@
         "title": "PackIn",
         "type": "object"
       },
-      "PackOut": {
-        "properties": {
-          "accessories_version": {
-            "title": "Accessories Version",
-            "type": "string"
-          },
-          "bom": {
-            "items": {
-              "$ref": "#/components/schemas/BomLine"
-            },
-            "title": "Bom",
-            "type": "array"
-          },
-          "card": {
-            "title": "Card",
-            "type": "string"
-          },
-          "card_catalog_number": {
-            "title": "Card Catalog Number",
-            "type": "string"
-          },
-          "channel": {
-            "$ref": "#/components/schemas/ChannelOut"
-          },
-          "checks": {
-            "items": {
-              "$ref": "#/components/schemas/Check"
-            },
-            "title": "Checks",
-            "type": "array"
-          },
-          "header": {
-            "default": "Draft for a qualified electrician. Verify against the machine's electrical drawings.",
-            "title": "Header",
-            "type": "string"
-          },
-          "machine_id": {
-            "format": "uuid",
-            "title": "Machine Id",
-            "type": "string"
-          },
-          "machine_name": {
-            "title": "Machine Name",
-            "type": "string"
-          },
-          "plc_note": {
-            "$ref": "#/components/schemas/PlcNote"
-          },
-          "policy_version": {
-            "default": "retrofit-1.0.0",
-            "title": "Policy Version",
-            "type": "string"
-          },
-          "proposal_inputs": {
-            "additionalProperties": true,
-            "description": "Summary to attach to a proposal's inputs JSON",
-            "title": "Proposal Inputs",
-            "type": "object"
-          },
-          "sensor": {
-            "$ref": "#/components/schemas/SensorSpec"
-          },
-          "signal_ok": {
-            "description": "Every check passed (output type and supply voltage)",
-            "title": "Signal Ok",
-            "type": "boolean"
-          },
-          "sketch": {
-            "$ref": "#/components/schemas/WiringSketch"
-          },
-          "svg": {
-            "description": "The wiring sketch as a standalone SVG",
-            "title": "Svg",
-            "type": "string"
-          },
-          "synthetic_data": {
-            "title": "Synthetic Data",
-            "type": "boolean"
-          },
-          "warnings": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Warnings",
-            "type": "array"
-          }
-        },
-        "required": [
-          "card",
-          "card_catalog_number",
-          "channel",
-          "sensor",
-          "checks",
-          "signal_ok",
-          "sketch",
-          "bom",
-          "plc_note",
-          "warnings",
-          "accessories_version",
-          "synthetic_data",
-          "machine_id",
-          "machine_name",
-          "svg",
-          "proposal_inputs"
-        ],
-        "title": "PackOut",
-        "type": "object"
-      },
       "PackSectionOut": {
         "properties": {
           "doc": {
@@ -52848,6 +52886,205 @@
           "unacknowledged"
         ],
         "title": "PageSummary",
+        "type": "object"
+      },
+      "PapercutIn": {
+        "properties": {
+          "page": {
+            "description": "The app path it was flagged from",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Page",
+            "type": "string"
+          },
+          "role": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Role",
+            "type": "string"
+          },
+          "screenshot": {
+            "anyOf": [
+              {
+                "maxLength": 400000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "image data URL; inputs masked",
+            "title": "Screenshot"
+          },
+          "text": {
+            "description": "One line",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "page",
+          "role"
+        ],
+        "title": "PapercutIn",
+        "type": "object"
+      },
+      "PapercutList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PapercutOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "unread_replies": {
+            "default": 0,
+            "title": "Unread Replies",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "PapercutList",
+        "type": "object"
+      },
+      "PapercutOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "has_screenshot": {
+            "title": "Has Screenshot",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "page": {
+            "title": "Page",
+            "type": "string"
+          },
+          "replied_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replied At"
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply"
+          },
+          "reply_seen": {
+            "title": "Reply Seen",
+            "type": "boolean"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "seen",
+              "planned",
+              "fixed",
+              "wont_fix"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "page",
+          "role",
+          "has_screenshot",
+          "status",
+          "reply",
+          "replied_at",
+          "reply_seen",
+          "created_at",
+          "mine"
+        ],
+        "title": "PapercutOut",
+        "type": "object"
+      },
+      "PapercutPatch": {
+        "properties": {
+          "reply": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "new",
+                  "seen",
+                  "planned",
+                  "fixed",
+                  "wont_fix"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "title": "PapercutPatch",
         "type": "object"
       },
       "ParamOut": {
@@ -67803,6 +68040,29 @@
         "title": "RecordPatch",
         "type": "object"
       },
+      "RecoveredProject": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "minutes_per_month": {
+            "title": "Minutes Per Month",
+            "type": "number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "href",
+          "minutes_per_month"
+        ],
+        "title": "RecoveredProject",
+        "type": "object"
+      },
       "Recurrence": {
         "additionalProperties": false,
         "properties": {
@@ -76712,6 +76972,56 @@
         "title": "Scheduled",
         "type": "object"
       },
+      "SchedulesOut": {
+        "properties": {
+          "channels": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Channels",
+            "type": "object"
+          },
+          "departments": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Departments",
+            "type": "array"
+          },
+          "is_admin": {
+            "title": "Is Admin",
+            "type": "boolean"
+          },
+          "packs": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__report_schedules__PackOut"
+            },
+            "title": "Packs",
+            "type": "array"
+          },
+          "subscriptions": {
+            "items": {
+              "$ref": "#/components/schemas/SubscriptionOut"
+            },
+            "title": "Subscriptions",
+            "type": "array"
+          },
+          "tz": {
+            "title": "Tz",
+            "type": "string"
+          }
+        },
+        "required": [
+          "packs",
+          "subscriptions",
+          "channels",
+          "tz",
+          "is_admin",
+          "departments"
+        ],
+        "title": "SchedulesOut",
+        "type": "object"
+      },
       "SearchDocsOut": {
         "properties": {
           "items": {
@@ -77149,6 +77459,118 @@
           "counts"
         ],
         "title": "SelectionMatchOut",
+        "type": "object"
+      },
+      "SendOut": {
+        "properties": {
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "pack_key": {
+            "title": "Pack Key",
+            "type": "string"
+          },
+          "period_key": {
+            "title": "Period Key",
+            "type": "string"
+          },
+          "scheduled_for": {
+            "format": "date-time",
+            "title": "Scheduled For",
+            "type": "string"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Bytes"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "sent",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "pack_key",
+          "channel",
+          "period_key",
+          "status",
+          "attempts",
+          "error",
+          "subject",
+          "size_bytes",
+          "scheduled_for",
+          "sent_at"
+        ],
+        "title": "SendOut",
+        "type": "object"
+      },
+      "SendsOut": {
+        "properties": {
+          "sends": {
+            "items": {
+              "$ref": "#/components/schemas/SendOut"
+            },
+            "title": "Sends",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sends"
+        ],
+        "title": "SendsOut",
         "type": "object"
       },
       "SensorChoice": {
@@ -84707,6 +85129,154 @@
           }
         },
         "title": "SubjectIn",
+        "type": "object"
+      },
+      "SubscriptionIn": {
+        "properties": {
+          "channel": {
+            "default": "email",
+            "enum": [
+              "email",
+              "teams",
+              "slack"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "month_day": {
+            "anyOf": [
+              {
+                "maximum": 28.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Month Day"
+          },
+          "pack_key": {
+            "enum": [
+              "line_owner_weekly",
+              "department_weekly",
+              "plant_monthly",
+              "pilot_weekly"
+            ],
+            "title": "Pack Key",
+            "type": "string"
+          },
+          "time": {
+            "default": "07:00",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "title": "Time",
+            "type": "string"
+          },
+          "tz": {
+            "default": "UTC",
+            "maxLength": 64,
+            "title": "Tz",
+            "type": "string"
+          },
+          "weekday": {
+            "anyOf": [
+              {
+                "maximum": 6.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weekday"
+          }
+        },
+        "required": [
+          "pack_key"
+        ],
+        "title": "SubscriptionIn",
+        "type": "object"
+      },
+      "SubscriptionOut": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "month_day": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Month Day"
+          },
+          "next_text": {
+            "title": "Next Text",
+            "type": "string"
+          },
+          "pack_key": {
+            "title": "Pack Key",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "self",
+              "default"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "paused",
+              "unsubscribed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "time": {
+            "title": "Time",
+            "type": "string"
+          },
+          "tz": {
+            "title": "Tz",
+            "type": "string"
+          },
+          "weekday": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weekday"
+          }
+        },
+        "required": [
+          "id",
+          "pack_key",
+          "channel",
+          "weekday",
+          "month_day",
+          "time",
+          "tz",
+          "status",
+          "source",
+          "next_text"
+        ],
+        "title": "SubscriptionOut",
         "type": "object"
       },
       "SuccessorOption": {
@@ -93607,6 +94177,41 @@
         "title": "Why",
         "type": "object"
       },
+      "WinOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Href"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "count",
+          "href"
+        ],
+        "title": "WinOut",
+        "type": "object"
+      },
       "Window": {
         "properties": {
           "end": {
@@ -93668,6 +94273,76 @@
           "key"
         ],
         "title": "WindowOut",
+        "type": "object"
+      },
+      "WinsOut": {
+        "properties": {
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "explain": {
+            "description": "How the recovered minutes were measured",
+            "title": "Explain",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WinOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "personal": {
+            "default": true,
+            "description": "Only you see this, unless you share your one-pager",
+            "title": "Personal",
+            "type": "boolean"
+          },
+          "recovered_minutes_per_month": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovered Minutes Per Month"
+          },
+          "recovered_projects": {
+            "items": {
+              "$ref": "#/components/schemas/RecoveredProject"
+            },
+            "title": "Recovered Projects",
+            "type": "array"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          },
+          "week": {
+            "title": "Week",
+            "type": "string"
+          }
+        },
+        "required": [
+          "week",
+          "start",
+          "end",
+          "items",
+          "recovered_minutes_per_month",
+          "recovered_projects",
+          "explain",
+          "sentence"
+        ],
+        "title": "WinsOut",
         "type": "object"
       },
       "Wire": {
@@ -98524,6 +99199,248 @@
           "url"
         ],
         "title": "SourceOut",
+        "type": "object"
+      },
+      "api__routes__report_schedules__LinkIn": {
+        "properties": {
+          "token": {
+            "maxLength": 200,
+            "minLength": 10,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "LinkIn",
+        "type": "object"
+      },
+      "api__routes__report_schedules__LinkOut": {
+        "properties": {
+          "action": {
+            "enum": [
+              "pause",
+              "unsubscribe"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "pack_title": {
+            "title": "Pack Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "pack_title",
+          "channel",
+          "done"
+        ],
+        "title": "LinkOut",
+        "type": "object"
+      },
+      "api__routes__report_schedules__PackOut": {
+        "properties": {
+          "allowed": {
+            "title": "Allowed",
+            "type": "boolean"
+          },
+          "audience": {
+            "title": "Audience",
+            "type": "string"
+          },
+          "cadence": {
+            "enum": [
+              "weekly",
+              "monthly"
+            ],
+            "title": "Cadence",
+            "type": "string"
+          },
+          "default_month_day": {
+            "title": "Default Month Day",
+            "type": "integer"
+          },
+          "default_time": {
+            "title": "Default Time",
+            "type": "string"
+          },
+          "default_weekday": {
+            "title": "Default Weekday",
+            "type": "integer"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "why": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Why"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "audience",
+          "cadence",
+          "description",
+          "allowed",
+          "why",
+          "default_weekday",
+          "default_month_day",
+          "default_time"
+        ],
+        "title": "PackOut",
+        "type": "object"
+      },
+      "api__routes__report_schedules__StatusIn": {
+        "properties": {
+          "status": {
+            "enum": [
+              "active",
+              "paused",
+              "unsubscribed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "StatusIn",
+        "type": "object"
+      },
+      "api__routes__retrofit__PackOut": {
+        "properties": {
+          "accessories_version": {
+            "title": "Accessories Version",
+            "type": "string"
+          },
+          "bom": {
+            "items": {
+              "$ref": "#/components/schemas/BomLine"
+            },
+            "title": "Bom",
+            "type": "array"
+          },
+          "card": {
+            "title": "Card",
+            "type": "string"
+          },
+          "card_catalog_number": {
+            "title": "Card Catalog Number",
+            "type": "string"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelOut"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/Check"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "header": {
+            "default": "Draft for a qualified electrician. Verify against the machine's electrical drawings.",
+            "title": "Header",
+            "type": "string"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "title": "Machine Name",
+            "type": "string"
+          },
+          "plc_note": {
+            "$ref": "#/components/schemas/PlcNote"
+          },
+          "policy_version": {
+            "default": "retrofit-1.0.0",
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "proposal_inputs": {
+            "additionalProperties": true,
+            "description": "Summary to attach to a proposal's inputs JSON",
+            "title": "Proposal Inputs",
+            "type": "object"
+          },
+          "sensor": {
+            "$ref": "#/components/schemas/SensorSpec"
+          },
+          "signal_ok": {
+            "description": "Every check passed (output type and supply voltage)",
+            "title": "Signal Ok",
+            "type": "boolean"
+          },
+          "sketch": {
+            "$ref": "#/components/schemas/WiringSketch"
+          },
+          "svg": {
+            "description": "The wiring sketch as a standalone SVG",
+            "title": "Svg",
+            "type": "string"
+          },
+          "synthetic_data": {
+            "title": "Synthetic Data",
+            "type": "boolean"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "card",
+          "card_catalog_number",
+          "channel",
+          "sensor",
+          "checks",
+          "signal_ok",
+          "sketch",
+          "bom",
+          "plc_note",
+          "warnings",
+          "accessories_version",
+          "synthetic_data",
+          "machine_id",
+          "machine_name",
+          "svg",
+          "proposal_inputs"
+        ],
+        "title": "PackOut",
         "type": "object"
       },
       "api__routes__routing__LinkIn": {
@@ -128863,7 +129780,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PackOut"
+                  "$ref": "#/components/schemas/api__routes__retrofit__PackOut"
                 }
               }
             },
@@ -130650,6 +131567,65 @@
         ]
       }
     },
+    "/me/papercuts": {
+      "get": {
+        "operationId": "mine_me_papercuts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PapercutList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mine",
+        "tags": [
+          "papercuts"
+        ]
+      }
+    },
+    "/me/papercuts/seen": {
+      "post": {
+        "operationId": "seen_me_papercuts_seen_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Seen",
+        "tags": [
+          "papercuts"
+        ]
+      }
+    },
     "/me/profile": {
       "delete": {
         "operationId": "reset_my_profile_me_profile_delete",
@@ -130971,6 +131947,56 @@
         "summary": "My Mentions",
         "tags": [
           "ticket-views"
+        ]
+      }
+    },
+    "/me/wins": {
+      "get": {
+        "operationId": "my_wins_me_wins_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "week",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 8,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Week"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WinsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "My Wins",
+        "tags": [
+          "papercuts"
         ]
       }
     },
@@ -135180,6 +136206,221 @@
         "summary": "Put Ownership",
         "tags": [
           "org"
+        ]
+      }
+    },
+    "/papercuts": {
+      "get": {
+        "description": "Owners and admins (the store refuses anyone else with a 403).",
+        "operationId": "all_papercuts_papercuts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "new",
+                    "seen",
+                    "planned",
+                    "fixed",
+                    "wont_fix"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PapercutList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "All Papercuts",
+        "tags": [
+          "papercuts"
+        ]
+      },
+      "post": {
+        "description": "Own row: flagging friction is open to every signed-in person, like picking your persona.",
+        "operationId": "flag_papercuts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PapercutIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PapercutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Flag",
+        "tags": [
+          "papercuts"
+        ]
+      }
+    },
+    "/papercuts/{papercut_id}": {
+      "patch": {
+        "operationId": "answer_papercuts__papercut_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "papercut_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Papercut Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PapercutPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PapercutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer",
+        "tags": [
+          "papercuts"
+        ]
+      }
+    },
+    "/papercuts/{papercut_id}/screenshot": {
+      "get": {
+        "operationId": "screenshot_papercuts__papercut_id__screenshot_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "papercut_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Papercut Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Screenshot",
+        "tags": [
+          "papercuts"
         ]
       }
     },
@@ -145626,6 +146867,88 @@
         ]
       }
     },
+    "/public/report-schedules/link": {
+      "get": {
+        "description": "What the link would do. Changes nothing: mail scanners open links.",
+        "operationId": "link_preview_public_report_schedules_link_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__report_schedules__LinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Link Preview",
+        "tags": [
+          "report-schedules"
+        ]
+      },
+      "post": {
+        "operationId": "link_apply_public_report_schedules_link_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/api__routes__report_schedules__LinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__report_schedules__LinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Link Apply",
+        "tags": [
+          "report-schedules"
+        ]
+      }
+    },
     "/public/roi": {
       "post": {
         "description": "Downtime cost a year, the estimated saving, the price for these lines, payback and the half-effect line.",
@@ -146814,6 +148137,367 @@
         "summary": "Set Call Status",
         "tags": [
           "references"
+        ]
+      }
+    },
+    "/report-schedules": {
+      "get": {
+        "operationId": "schedules_report_schedules_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedulesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Schedules",
+        "tags": [
+          "report-schedules"
+        ]
+      }
+    },
+    "/report-schedules/defaults": {
+      "get": {
+        "operationId": "defaults_report_schedules_defaults_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefaultsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Defaults",
+        "tags": [
+          "report-schedules"
+        ]
+      },
+      "put": {
+        "operationId": "set_default_report_schedules_defaults_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DefaultIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefaultOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Default",
+        "tags": [
+          "report-schedules"
+        ]
+      }
+    },
+    "/report-schedules/defaults/{default_id}": {
+      "delete": {
+        "operationId": "delete_default_report_schedules_defaults__default_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "default_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Default Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Default",
+        "tags": [
+          "report-schedules"
+        ]
+      }
+    },
+    "/report-schedules/preview": {
+      "get": {
+        "description": "The pack as the caller would get it now. Built in the caller's own session: a preview shows what a send would.",
+        "operationId": "preview_report_schedules_preview_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "pack",
+            "required": true,
+            "schema": {
+              "enum": [
+                "line_owner_weekly",
+                "department_weekly",
+                "plant_monthly",
+                "pilot_weekly"
+              ],
+              "title": "Pack",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Preview Report Schedules Preview Get"
+                }
+              },
+              "application/pdf": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview",
+        "tags": [
+          "report-schedules"
+        ]
+      }
+    },
+    "/report-schedules/sends": {
+      "get": {
+        "operationId": "sends_report_schedules_sends_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "everyone",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Everyone",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sends",
+        "tags": [
+          "report-schedules"
+        ]
+      }
+    },
+    "/report-schedules/sends/{send_id}/retry": {
+      "post": {
+        "operationId": "retry_report_schedules_sends__send_id__retry_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "send_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Send Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retry",
+        "tags": [
+          "report-schedules"
+        ]
+      }
+    },
+    "/report-schedules/subscriptions": {
+      "put": {
+        "operationId": "subscribe_report_schedules_subscriptions_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscriptionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Subscribe",
+        "tags": [
+          "report-schedules"
+        ]
+      }
+    },
+    "/report-schedules/subscriptions/{subscription_id}": {
+      "post": {
+        "operationId": "set_status_report_schedules_subscriptions__subscription_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subscription_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Subscription Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/api__routes__report_schedules__StatusIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Status",
+        "tags": [
+          "report-schedules"
         ]
       }
     },
