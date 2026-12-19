@@ -23,3 +23,8 @@ tests/browser/access-report/
 # coverage output
 .coverage
 .cov-*
+
+# Code-signing material never goes in the repo (docs/pilot/collector-signing.md)
+*.pfx
+*.p12
+*.snk

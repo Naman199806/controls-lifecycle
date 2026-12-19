@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Windows Installer (MSI) for the Controls Lifecycle collector, built with WiX v5 in CI (.github/workflows/collector-installer.yml):
+
+    wix build -arch x64 -d Version=0.1.0 -d DistDir=dist -o dist\ControlsLifecycleCollector-0.1.0.msi packaging\collector.wxs
+
+  What it does
+    * Installs collector.exe and collector-updater.exe to C:\Program Files\ControlsLifecycle\Collector.
+    * Registers the service ControlsLifecycleCollector by running `collector.exe service install` (one place that knows the service:
+      virtual account NT SERVICE\ControlsLifecycleCollector, no password, no local admin, restart on failure, config dir locked down).
+    * OUTBOUND ONLY: no firewall exception, no listening port, nothing to open inbound. tests/test_packaging.py enforces it.
+    * A daily scheduled task runs collector-updater.exe (auto-update with rollback). AUTOUPDATE=0 leaves the task out.
+    * Config, the encrypted API key and the queue live in C:\ProgramData\ControlsLifecycle\Collector and are NOT part of the package, so an
+      upgrade or uninstall keeps them. PURGE=1 on a silent uninstall deletes them too.
+    * Upgrade: a newer MSI replaces the files in place; the service is stopped first and started again if the collector is configured.
+
+  Silent install:   msiexec /i ControlsLifecycleCollector-0.1.0.msi /qn /l*v install.log
+  Then:             collector configure (API URL, export folders, key on stdin), then collector doctor, then collector service start
+  Silent uninstall: msiexec /x ControlsLifecycleCollector-0.1.0.msi /qn            (add PURGE=1 to delete config and queue)
+
+  Signing is a manual step, see docs/pilot/collector-signing.md. Certificates and keys are never committed.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Controls Lifecycle Collector" Manufacturer="Controls Lifecycle" Version="$(Version)"
+           UpgradeCode="6F1C2C8E-5B7A-4E2B-9B7E-3C1D7A0C5E59" Scope="perMachine" InstallerVersion="500" Compressed="yes">
+    <SummaryInformation Description="Reads controller export files and uploads them to Controls Lifecycle over outbound HTTPS. Never connects to PLCs." />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of the Controls Lifecycle Collector is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Property Id="AUTOUPDATE" Value="1" Secure="yes" />
+    <Property Id="PURGE" Secure="yes" />
+    <Launch Condition="Installed OR VersionNT64" Message="The collector needs 64-bit Windows 10 or Windows Server 2016 or later." />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="CompanyDir" Name="ControlsLifecycle">
+        <Directory Id="INSTALLFOLDER" Name="Collector" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="CommonAppDataFolder">
+      <Directory Id="DataCompanyDir" Name="ControlsLifecycle">
+        <Directory Id="DATADIR" Name="Collector" />
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="Collector" Level="1">
+      <Component Id="CollectorExe" Directory="INSTALLFOLDER" Guid="3A2B7C10-6D1E-4F52-9A33-0C5E8B7D1A01" Bitness="always64">
+        <File Id="CollectorExeFile" Source="$(DistDir)\collector.exe" KeyPath="yes" />
+        <!-- Stop the service before its exe is replaced or removed, and wait for it. -->
+        <ServiceControl Id="StopCollector" Name="ControlsLifecycleCollector" Stop="both" Wait="yes" />
+        <!-- The updater keeps the previous exe here; it is not in the package, so remove it with the rest. -->
+        <RemoveFile Id="RemoveBak" Name="collector.exe.bak" On="uninstall" />
+      </Component>
+      <Component Id="UpdaterExe" Directory="INSTALLFOLDER" Guid="3A2B7C10-6D1E-4F52-9A33-0C5E8B7D1A02" Bitness="always64">
+        <File Id="UpdaterExeFile" Source="$(DistDir)\collector-updater.exe" KeyPath="yes" />
+      </Component>
+      <Component Id="ExampleConfig" Directory="INSTALLFOLDER" Guid="3A2B7C10-6D1E-4F52-9A33-0C5E8B7D1A03" Bitness="always64">
+        <File Id="ExampleConfigFile" Source="packaging\collector.example.toml" KeyPath="yes" />
+      </Component>
+      <!-- The data folder exists after install so the service account's permissions can be set on it. Permanent: uninstall keeps it. -->
+      <Component Id="DataFolder" Directory="DATADIR" Guid="3A2B7C10-6D1E-4F52-9A33-0C5E8B7D1A04" Bitness="always64" Permanent="yes">
+        <CreateFolder />
+      </Component>
+    </Feature>
+
+    <!-- Service: registered and locked down by the exe itself (virtual account NT SERVICE\ControlsLifecycleCollector). -->
+    <CustomAction Id="ServiceInstall" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]collector.exe&quot; service install"
+                  Execute="deferred" Impersonate="no" Return="check" />
+    <CustomAction Id="ServiceStart" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]collector.exe&quot; service start --if-configured"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
+    <CustomAction Id="ServiceRemove" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]collector.exe&quot; service remove"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
+
+    <!-- Auto-update: a daily task as SYSTEM, because replacing a file in Program Files needs it. The collector service itself stays least-privilege. -->
+    <CustomAction Id="UpdateTaskCreate" Directory="INSTALLFOLDER"
+                  ExeCommand="&quot;[System64Folder]schtasks.exe&quot; /Create /F /TN &quot;Controls Lifecycle Collector Update&quot; /SC DAILY /ST 03:15 /RU SYSTEM /RL HIGHEST /TR &quot;\&quot;[INSTALLFOLDER]collector-updater.exe\&quot;&quot;"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
+    <CustomAction Id="UpdateTaskDelete" Directory="INSTALLFOLDER"
+                  ExeCommand="&quot;[System64Folder]schtasks.exe&quot; /Delete /F /TN &quot;Controls Lifecycle Collector Update&quot;"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
+
+    <!-- PURGE=1 on uninstall: delete config, the encrypted key and the queue as well. -->
+    <CustomAction Id="PurgeData" Directory="INSTALLFOLDER" ExeCommand="&quot;[System64Folder]cmd.exe&quot; /c rmdir /s /q &quot;[DATADIR]&quot;"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
+
+    <InstallExecuteSequence>
+      <Custom Action="ServiceInstall" After="InstallFiles" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+      <Custom Action="UpdateTaskCreate" After="ServiceInstall" Condition="NOT REMOVE~=&quot;ALL&quot; AND AUTOUPDATE&lt;&gt;&quot;0&quot;" />
+      <Custom Action="ServiceStart" After="UpdateTaskCreate" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+      <Custom Action="UpdateTaskDelete" Before="RemoveFiles" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="ServiceRemove" Before="RemoveFiles" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="PurgeData" After="RemoveFiles" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE AND PURGE=&quot;1&quot;" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

@@ -9,10 +9,11 @@ import { Badge, Button, ButtonLink, Card, CardHeader, PageHeader, Stat } from "@
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { API_CONFIGURED } from "@/lib/api";
-import { getFacts, getRehearsal, getSampleStep, listChoices, resetSample, runSampleRehearsal, setSampleStep } from "./checklist-api";
+import { getFacts, getLineSignals, getRehearsal, getSampleStep, listChoices, resetSample, runSampleRehearsal, setSampleStep } from "./checklist-api";
 import { SAMPLE_STEPS } from "./checklist-mock";
+import { buildAfternoon } from "./afternoon";
 import { buildChecklist } from "./checklist";
-import type { ChecklistItem, ItemStatus, RehearsalReport } from "./checklist-types";
+import type { ChecklistItem, GoLiveFacts, ItemStatus, RehearsalReport } from "./checklist-types";
 import { StopReasonCoverageCard } from "@/features/stop-reasons/coverage-card";
 
 const TONE: Record<ItemStatus, "success" | "accent" | "neutral"> = { done: "success", partial: "accent", todo: "neutral" };
@@ -41,6 +42,34 @@ function Row({ i }: { i: ChecklistItem }) {
       <ButtonLink href={i.action.href} size="sm" variant={i.status === "done" ? "secondary" : "primary"} className="min-h-11 shrink-0 self-start md:min-h-0"
         aria-label={`${i.action.label}: ${i.title}`}>{i.status === "done" ? "Open" : i.action.label}</ButtonLink>
     </li>
+  );
+}
+
+/** Six things that turn green from the plant's own records. Each shows the evidence, what is missing and one button. */
+function Afternoon({ facts, reload }: { facts: GoLiveFacts; reload: () => void }) {
+  const line = useLoad(() => getLineSignals(facts.line_id), [facts.line_id, facts.signals_live, facts.shifts_with_data]);
+  const a = buildAfternoon(facts, line.data ?? null);
+  return (
+    <Card id="install-afternoon" aria-label="Install in an afternoon" data-testid="afternoon">
+      <CardHeader title={`Install in an afternoon: ${a.done} of ${a.total}`}
+        subtitle="Plant, lines, people, a healthy connection, the first stop and the baseline. Each turns green from your own records, not from a tick."
+        actions={<Button size="sm" className="min-h-11 md:min-h-0 print:hidden" onClick={() => { line.reload(); reload(); }}>Check again</Button>} />
+      <ul className="divide-y divide-line">
+        {a.items.map((i) => (
+          <li key={i.key} data-afternoon={i.key} data-afternoon-status={i.status} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex min-w-0 items-start gap-3">
+              <Mark s={i.status} />
+              <div className="min-w-0 space-y-1">
+                <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-ink">{i.title}<Badge tone={TONE[i.status]}>{LABEL[i.status]}</Badge>{i.simulated && <Badge tone="info">Simulated</Badge>}</p>
+                <p className="text-sm text-ink-muted">{i.evidence}</p>
+                {i.missing && <p className="text-sm text-ink"><span className="font-medium">Missing: </span>{i.missing}</p>}
+              </div>
+            </div>
+            <ButtonLink href={i.action.href} size="sm" variant={i.status === "done" ? "secondary" : "primary"} className="min-h-11 shrink-0 self-start md:min-h-0"
+              aria-label={`${i.action.label}: ${i.title}`}>{i.status === "done" ? "Open" : i.action.label}</ButtonLink>
+          </li>))}
+      </ul>
+    </Card>
   );
 }
 
@@ -135,6 +164,7 @@ export function GoLivePage() {
               </p>
             )}
             {f.line_id && <StopReasonCoverageCard lineId={f.line_id} />}
+            <Afternoon facts={f} reload={facts.reload} />
             <Card aria-label="Checklist">
               <CardHeader title="Checklist" subtitle="Each item is done, partly done or to do, from real records. One button takes you where to fix it."
                 actions={sample ? <div className="flex items-center gap-2 print:hidden">
