@@ -1,0 +1,1538 @@
+[
+  {
+    "inputs": {
+      "baseline": [
+        "2027-01-04",
+        "2027-01-31"
+      ],
+      "go_live": "2027-02-01",
+      "as_of": "2027-03-14",
+      "locked_at": "2027-01-31T08:00:00+00:00",
+      "lines": [
+        {
+          "line_id": "a",
+          "name": "Line A",
+          "stops": [
+            {
+              "start": "2027-01-04T08:00:00+00:00",
+              "end": "2027-01-04T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-01-06T08:00:00+00:00",
+              "end": "2027-01-06T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-01-08T08:00:00+00:00",
+              "end": "2027-01-08T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-01-10T08:00:00+00:00",
+              "end": "2027-01-10T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s3"
+            },
+            {
+              "start": "2027-01-12T08:00:00+00:00",
+              "end": "2027-01-12T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s4"
+            },
+            {
+              "start": "2027-01-14T08:00:00+00:00",
+              "end": "2027-01-14T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s5"
+            },
+            {
+              "start": "2027-01-16T08:00:00+00:00",
+              "end": "2027-01-16T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s6"
+            },
+            {
+              "start": "2027-01-18T08:00:00+00:00",
+              "end": "2027-01-18T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s7"
+            },
+            {
+              "start": "2027-01-20T08:00:00+00:00",
+              "end": "2027-01-20T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s8"
+            },
+            {
+              "start": "2027-01-22T08:00:00+00:00",
+              "end": "2027-01-22T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s9"
+            },
+            {
+              "start": "2027-01-24T08:00:00+00:00",
+              "end": "2027-01-24T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s10"
+            },
+            {
+              "start": "2027-01-26T08:00:00+00:00",
+              "end": "2027-01-26T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s11"
+            },
+            {
+              "start": "2027-01-28T08:00:00+00:00",
+              "end": "2027-01-28T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s12"
+            },
+            {
+              "start": "2027-01-30T08:00:00+00:00",
+              "end": "2027-01-30T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s13"
+            },
+            {
+              "start": "2027-02-01T08:00:00+00:00",
+              "end": "2027-02-01T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-02-03T08:00:00+00:00",
+              "end": "2027-02-03T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-02-05T08:00:00+00:00",
+              "end": "2027-02-05T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-02-08T08:00:00+00:00",
+              "end": "2027-02-08T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-02-10T08:00:00+00:00",
+              "end": "2027-02-10T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-02-12T08:00:00+00:00",
+              "end": "2027-02-12T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-02-15T08:00:00+00:00",
+              "end": "2027-02-15T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-02-17T08:00:00+00:00",
+              "end": "2027-02-17T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-02-19T08:00:00+00:00",
+              "end": "2027-02-19T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-02-22T08:00:00+00:00",
+              "end": "2027-02-22T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-02-24T08:00:00+00:00",
+              "end": "2027-02-24T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-02-26T08:00:00+00:00",
+              "end": "2027-02-26T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-03-01T08:00:00+00:00",
+              "end": "2027-03-01T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-03-03T08:00:00+00:00",
+              "end": "2027-03-03T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-03-05T08:00:00+00:00",
+              "end": "2027-03-05T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-03-08T08:00:00+00:00",
+              "end": "2027-03-08T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-03-10T08:00:00+00:00",
+              "end": "2027-03-10T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-03-12T08:00:00+00:00",
+              "end": "2027-03-12T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "go_live": "2027-02-01",
+      "as_of": "2027-03-14",
+      "baseline_start": "2027-01-04",
+      "baseline_end": "2027-01-31",
+      "locked_at": "2027-01-31T08:00:00Z",
+      "locked_by": "Synthetic",
+      "lines": [
+        {
+          "line_id": "a",
+          "name": "Line A",
+          "status": "ok",
+          "message": "270.0 minutes recovered over 6 clean weeks.",
+          "baseline_stops": 14,
+          "baseline_minutes": 420.0,
+          "baseline_weekly_minutes": 105.0,
+          "weeks": [
+            {
+              "week": 1,
+              "start": "2027-02-01",
+              "end": "2027-02-07",
+              "stops": 3,
+              "minutes": 60.0,
+              "recovered_minutes": 45.0,
+              "flags": [],
+              "clean": true
+            },
+            {
+              "week": 2,
+              "start": "2027-02-08",
+              "end": "2027-02-14",
+              "stops": 3,
+              "minutes": 60.0,
+              "recovered_minutes": 45.0,
+              "flags": [],
+              "clean": true
+            },
+            {
+              "week": 3,
+              "start": "2027-02-15",
+              "end": "2027-02-21",
+              "stops": 3,
+              "minutes": 60.0,
+              "recovered_minutes": 45.0,
+              "flags": [],
+              "clean": true
+            },
+            {
+              "week": 4,
+              "start": "2027-02-22",
+              "end": "2027-02-28",
+              "stops": 3,
+              "minutes": 60.0,
+              "recovered_minutes": 45.0,
+              "flags": [],
+              "clean": true
+            },
+            {
+              "week": 5,
+              "start": "2027-03-01",
+              "end": "2027-03-07",
+              "stops": 3,
+              "minutes": 60.0,
+              "recovered_minutes": 45.0,
+              "flags": [],
+              "clean": true
+            },
+            {
+              "week": 6,
+              "start": "2027-03-08",
+              "end": "2027-03-14",
+              "stops": 3,
+              "minutes": 60.0,
+              "recovered_minutes": 45.0,
+              "flags": [],
+              "clean": true
+            }
+          ],
+          "clean_weeks": 6,
+          "flagged_weeks": 0,
+          "recovered_minutes": 270.0,
+          "recovered_minutes_all_weeks": 270.0,
+          "confidence": "moderate",
+          "confidence_words": "Moderate: 6 clean weeks and 18 pilot stops in them. Weekly numbers swing; look at the trend, not one week.",
+          "explanation": [
+            "Baseline 2027-01-04 to 2027-01-31: 14 stops, 420.0 min over 28 days = 105.0 min per week.",
+            "Week 1 (2027-02-01 to 2027-02-07): 105.0 - 60.0 = 45.0 min",
+            "Week 2 (2027-02-08 to 2027-02-14): 105.0 - 60.0 = 45.0 min",
+            "Week 3 (2027-02-15 to 2027-02-21): 105.0 - 60.0 = 45.0 min",
+            "Week 4 (2027-02-22 to 2027-02-28): 105.0 - 60.0 = 45.0 min",
+            "Week 5 (2027-03-01 to 2027-03-07): 105.0 - 60.0 = 45.0 min",
+            "Week 6 (2027-03-08 to 2027-03-14): 105.0 - 60.0 = 45.0 min",
+            "Headline: sum of clean weeks = 270.0 min."
+          ],
+          "digest": "7cbf7e7141ff1b18c92b35554e8e36de5cb34c6fde34f53f5729d9f73e60a03e",
+          "rule_version": "pilot-scorecard-1",
+          "source": "Racklore pilot scorecard rule pilot-scorecard-1: baseline of at least 28 days locked before go-live; weekly minutes recovered = baseline weekly stop minutes - the week's stop minutes (docs/impact-method.md); weeks where volume moved more than 20% or the line was down for other reasons are flagged and left out of the headline; at least 10 baseline stops and 2 clean weeks to compare."
+        }
+      ],
+      "rule_version": "pilot-scorecard-1",
+      "source": "Racklore pilot scorecard rule pilot-scorecard-1: baseline of at least 28 days locked before go-live; weekly minutes recovered = baseline weekly stop minutes - the week's stop minutes (docs/impact-method.md); weeks where volume moved more than 20% or the line was down for other reasons are flagged and left out of the headline; at least 10 baseline stops and 2 clean weeks to compare."
+    }
+  },
+  {
+    "inputs": {
+      "baseline": [
+        "2027-01-04",
+        "2027-01-31"
+      ],
+      "go_live": "2027-02-01",
+      "as_of": "2027-03-14",
+      "locked_at": "2027-01-31T08:00:00+00:00",
+      "lines": [
+        {
+          "line_id": "b",
+          "name": "Line B",
+          "stops": [
+            {
+              "start": "2027-01-04T08:00:00+00:00",
+              "end": "2027-01-04T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-01-06T08:00:00+00:00",
+              "end": "2027-01-06T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-01-08T08:00:00+00:00",
+              "end": "2027-01-08T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-01-10T08:00:00+00:00",
+              "end": "2027-01-10T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s3"
+            },
+            {
+              "start": "2027-01-12T08:00:00+00:00",
+              "end": "2027-01-12T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s4"
+            },
+            {
+              "start": "2027-01-14T08:00:00+00:00",
+              "end": "2027-01-14T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s5"
+            },
+            {
+              "start": "2027-01-16T08:00:00+00:00",
+              "end": "2027-01-16T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s6"
+            },
+            {
+              "start": "2027-01-18T08:00:00+00:00",
+              "end": "2027-01-18T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s7"
+            },
+            {
+              "start": "2027-01-20T08:00:00+00:00",
+              "end": "2027-01-20T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s8"
+            },
+            {
+              "start": "2027-01-22T08:00:00+00:00",
+              "end": "2027-01-22T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s9"
+            },
+            {
+              "start": "2027-01-24T08:00:00+00:00",
+              "end": "2027-01-24T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s10"
+            },
+            {
+              "start": "2027-01-26T08:00:00+00:00",
+              "end": "2027-01-26T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s11"
+            },
+            {
+              "start": "2027-01-28T08:00:00+00:00",
+              "end": "2027-01-28T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s12"
+            },
+            {
+              "start": "2027-01-30T08:00:00+00:00",
+              "end": "2027-01-30T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s13"
+            },
+            {
+              "start": "2027-02-01T08:00:00+00:00",
+              "end": "2027-02-01T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-02-03T08:00:00+00:00",
+              "end": "2027-02-03T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-02-05T08:00:00+00:00",
+              "end": "2027-02-05T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-02-08T08:00:00+00:00",
+              "end": "2027-02-08T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-02-10T08:00:00+00:00",
+              "end": "2027-02-10T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-02-12T08:00:00+00:00",
+              "end": "2027-02-12T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-02-15T08:00:00+00:00",
+              "end": "2027-02-15T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-02-17T08:00:00+00:00",
+              "end": "2027-02-17T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-02-19T08:00:00+00:00",
+              "end": "2027-02-19T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-02-22T08:00:00+00:00",
+              "end": "2027-02-22T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-02-24T08:00:00+00:00",
+              "end": "2027-02-24T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-02-26T08:00:00+00:00",
+              "end": "2027-02-26T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-03-01T08:00:00+00:00",
+              "end": "2027-03-01T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-03-03T08:00:00+00:00",
+              "end": "2027-03-03T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-03-05T08:00:00+00:00",
+              "end": "2027-03-05T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-03-08T08:00:00+00:00",
+              "end": "2027-03-08T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-03-10T08:00:00+00:00",
+              "end": "2027-03-10T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-03-12T08:00:00+00:00",
+              "end": "2027-03-12T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            }
+          ],
+          "baseline_volume": 2800,
+          "volume_by_day": {
+            "2027-02-01": 100.0,
+            "2027-02-02": 100.0,
+            "2027-02-03": 100.0,
+            "2027-02-04": 100.0,
+            "2027-02-05": 100.0,
+            "2027-02-06": 100.0,
+            "2027-02-07": 100.0,
+            "2027-02-08": 150.0,
+            "2027-02-09": 150.0,
+            "2027-02-10": 150.0,
+            "2027-02-11": 150.0,
+            "2027-02-12": 150.0,
+            "2027-02-13": 150.0,
+            "2027-02-14": 150.0,
+            "2027-02-15": 100.0,
+            "2027-02-16": 100.0,
+            "2027-02-17": 100.0,
+            "2027-02-18": 100.0,
+            "2027-02-19": 100.0,
+            "2027-02-20": 100.0,
+            "2027-02-21": 100.0,
+            "2027-02-22": 100.0,
+            "2027-02-23": 100.0,
+            "2027-02-24": 100.0,
+            "2027-02-25": 100.0,
+            "2027-02-26": 100.0,
+            "2027-02-27": 100.0,
+            "2027-02-28": 100.0,
+            "2027-03-01": 100.0,
+            "2027-03-02": 100.0,
+            "2027-03-03": 100.0,
+            "2027-03-04": 100.0,
+            "2027-03-05": 100.0,
+            "2027-03-06": 100.0,
+            "2027-03-07": 100.0,
+            "2027-03-08": 100.0,
+            "2027-03-09": 100.0,
+            "2027-03-10": 100.0,
+            "2027-03-11": 100.0,
+            "2027-03-12": 100.0,
+            "2027-03-13": 100.0,
+            "2027-03-14": 100.0
+          },
+          "other_down": [
+            [
+              "2027-02-16",
+              "planned shutdown"
+            ]
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "go_live": "2027-02-01",
+      "as_of": "2027-03-14",
+      "baseline_start": "2027-01-04",
+      "baseline_end": "2027-01-31",
+      "locked_at": "2027-01-31T08:00:00Z",
+      "locked_by": "Synthetic",
+      "lines": [
+        {
+          "line_id": "b",
+          "name": "Line B",
+          "status": "ok",
+          "message": "180.0 minutes recovered over 4 clean weeks.",
+          "baseline_stops": 14,
+          "baseline_minutes": 420.0,
+          "baseline_weekly_minutes": 105.0,
+          "weeks": [
+            {
+              "week": 1,
+              "start": "2027-02-01",
+              "end": "2027-02-07",
+              "stops": 3,
+              "minutes": 60.0,
+              "recovered_minutes": 45.0,
+              "flags": [],
+              "clean": true
+            },
+            {
+              "week": 2,
+              "start": "2027-02-08",
+              "end": "2027-02-14",
+              "stops": 3,
+              "minutes": 60.0,
+              "recovered_minutes": 45.0,
+              "flags": [
+                {
+                  "key": "volume",
+                  "message": "Production volume per day was +50% against the baseline (limit 20%)."
+                }
+              ],
+              "clean": false
+            },
+            {
+              "week": 3,
+              "start": "2027-02-15",
+              "end": "2027-02-21",
+              "stops": 3,
+              "minutes": 60.0,
+              "recovered_minutes": 45.0,
+              "flags": [
+                {
+                  "key": "other_down",
+                  "message": "Line down 1 day for other reasons (planned shutdown)."
+                }
+              ],
+              "clean": false
+            },
+            {
+              "week": 4,
+              "start": "2027-02-22",
+              "end": "2027-02-28",
+              "stops": 3,
+              "minutes": 60.0,
+              "recovered_minutes": 45.0,
+              "flags": [],
+              "clean": true
+            },
+            {
+              "week": 5,
+              "start": "2027-03-01",
+              "end": "2027-03-07",
+              "stops": 3,
+              "minutes": 60.0,
+              "recovered_minutes": 45.0,
+              "flags": [],
+              "clean": true
+            },
+            {
+              "week": 6,
+              "start": "2027-03-08",
+              "end": "2027-03-14",
+              "stops": 3,
+              "minutes": 60.0,
+              "recovered_minutes": 45.0,
+              "flags": [],
+              "clean": true
+            }
+          ],
+          "clean_weeks": 4,
+          "flagged_weeks": 2,
+          "recovered_minutes": 180.0,
+          "recovered_minutes_all_weeks": 270.0,
+          "confidence": "moderate",
+          "confidence_words": "Moderate: 4 clean weeks and 12 pilot stops in them. Weekly numbers swing; look at the trend, not one week.",
+          "explanation": [
+            "Baseline 2027-01-04 to 2027-01-31: 14 stops, 420.0 min over 28 days = 105.0 min per week.",
+            "Week 1 (2027-02-01 to 2027-02-07): 105.0 - 60.0 = 45.0 min",
+            "Week 2 (2027-02-08 to 2027-02-14): 105.0 - 60.0 = 45.0 min (flagged, not counted)",
+            "Week 3 (2027-02-15 to 2027-02-21): 105.0 - 60.0 = 45.0 min (flagged, not counted)",
+            "Week 4 (2027-02-22 to 2027-02-28): 105.0 - 60.0 = 45.0 min",
+            "Week 5 (2027-03-01 to 2027-03-07): 105.0 - 60.0 = 45.0 min",
+            "Week 6 (2027-03-08 to 2027-03-14): 105.0 - 60.0 = 45.0 min",
+            "Headline: sum of clean weeks = 180.0 min."
+          ],
+          "digest": "d029d2b9bf05ae9d51e7b236abaa25da8931ff44d6b518a99ffb68cc3a02c4c8",
+          "rule_version": "pilot-scorecard-1",
+          "source": "Racklore pilot scorecard rule pilot-scorecard-1: baseline of at least 28 days locked before go-live; weekly minutes recovered = baseline weekly stop minutes - the week's stop minutes (docs/impact-method.md); weeks where volume moved more than 20% or the line was down for other reasons are flagged and left out of the headline; at least 10 baseline stops and 2 clean weeks to compare."
+        }
+      ],
+      "rule_version": "pilot-scorecard-1",
+      "source": "Racklore pilot scorecard rule pilot-scorecard-1: baseline of at least 28 days locked before go-live; weekly minutes recovered = baseline weekly stop minutes - the week's stop minutes (docs/impact-method.md); weeks where volume moved more than 20% or the line was down for other reasons are flagged and left out of the headline; at least 10 baseline stops and 2 clean weeks to compare."
+    }
+  },
+  {
+    "inputs": {
+      "baseline": [
+        "2027-01-04",
+        "2027-01-31"
+      ],
+      "go_live": "2027-02-01",
+      "as_of": "2027-03-14",
+      "locked_at": "2027-02-03T08:00:00+00:00",
+      "lines": [
+        {
+          "line_id": "c",
+          "name": "Line C",
+          "stops": [
+            {
+              "start": "2027-01-04T08:00:00+00:00",
+              "end": "2027-01-04T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-01-06T08:00:00+00:00",
+              "end": "2027-01-06T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-01-08T08:00:00+00:00",
+              "end": "2027-01-08T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-01-10T08:00:00+00:00",
+              "end": "2027-01-10T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s3"
+            },
+            {
+              "start": "2027-01-12T08:00:00+00:00",
+              "end": "2027-01-12T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s4"
+            },
+            {
+              "start": "2027-01-14T08:00:00+00:00",
+              "end": "2027-01-14T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s5"
+            },
+            {
+              "start": "2027-01-16T08:00:00+00:00",
+              "end": "2027-01-16T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s6"
+            },
+            {
+              "start": "2027-01-18T08:00:00+00:00",
+              "end": "2027-01-18T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s7"
+            },
+            {
+              "start": "2027-01-20T08:00:00+00:00",
+              "end": "2027-01-20T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s8"
+            },
+            {
+              "start": "2027-01-22T08:00:00+00:00",
+              "end": "2027-01-22T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s9"
+            },
+            {
+              "start": "2027-01-24T08:00:00+00:00",
+              "end": "2027-01-24T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s10"
+            },
+            {
+              "start": "2027-01-26T08:00:00+00:00",
+              "end": "2027-01-26T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s11"
+            },
+            {
+              "start": "2027-01-28T08:00:00+00:00",
+              "end": "2027-01-28T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s12"
+            },
+            {
+              "start": "2027-01-30T08:00:00+00:00",
+              "end": "2027-01-30T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s13"
+            },
+            {
+              "start": "2027-02-01T08:00:00+00:00",
+              "end": "2027-02-01T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-02-03T08:00:00+00:00",
+              "end": "2027-02-03T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-02-05T08:00:00+00:00",
+              "end": "2027-02-05T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-02-08T08:00:00+00:00",
+              "end": "2027-02-08T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-02-10T08:00:00+00:00",
+              "end": "2027-02-10T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-02-12T08:00:00+00:00",
+              "end": "2027-02-12T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-02-15T08:00:00+00:00",
+              "end": "2027-02-15T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-02-17T08:00:00+00:00",
+              "end": "2027-02-17T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-02-19T08:00:00+00:00",
+              "end": "2027-02-19T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-02-22T08:00:00+00:00",
+              "end": "2027-02-22T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-02-24T08:00:00+00:00",
+              "end": "2027-02-24T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-02-26T08:00:00+00:00",
+              "end": "2027-02-26T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-03-01T08:00:00+00:00",
+              "end": "2027-03-01T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-03-03T08:00:00+00:00",
+              "end": "2027-03-03T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-03-05T08:00:00+00:00",
+              "end": "2027-03-05T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-03-08T08:00:00+00:00",
+              "end": "2027-03-08T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-03-10T08:00:00+00:00",
+              "end": "2027-03-10T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-03-12T08:00:00+00:00",
+              "end": "2027-03-12T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "go_live": "2027-02-01",
+      "as_of": "2027-03-14",
+      "baseline_start": "2027-01-04",
+      "baseline_end": "2027-01-31",
+      "locked_at": "2027-02-03T08:00:00Z",
+      "locked_by": "Synthetic",
+      "lines": [
+        {
+          "line_id": "c",
+          "name": "Line C",
+          "status": "baseline_not_locked",
+          "message": "The baseline was locked on 2027-02-03, not before go-live on 2027-02-01. Only a baseline fixed before the pilot starts counts.",
+          "baseline_stops": 14,
+          "baseline_minutes": 420.0,
+          "baseline_weekly_minutes": null,
+          "weeks": [],
+          "clean_weeks": 0,
+          "flagged_weeks": 0,
+          "recovered_minutes": null,
+          "recovered_minutes_all_weeks": null,
+          "confidence": "none",
+          "confidence_words": "Not enough to compare yet, so there is no number to lean on.",
+          "explanation": [
+            "The baseline was locked on 2027-02-03, not before go-live on 2027-02-01. Only a baseline fixed before the pilot starts counts."
+          ],
+          "digest": "10a61e3d112097a20dd8be69a886c3ddb0571ba2be4f1f940c14971a70120bb6",
+          "rule_version": "pilot-scorecard-1",
+          "source": "Racklore pilot scorecard rule pilot-scorecard-1: baseline of at least 28 days locked before go-live; weekly minutes recovered = baseline weekly stop minutes - the week's stop minutes (docs/impact-method.md); weeks where volume moved more than 20% or the line was down for other reasons are flagged and left out of the headline; at least 10 baseline stops and 2 clean weeks to compare."
+        }
+      ],
+      "rule_version": "pilot-scorecard-1",
+      "source": "Racklore pilot scorecard rule pilot-scorecard-1: baseline of at least 28 days locked before go-live; weekly minutes recovered = baseline weekly stop minutes - the week's stop minutes (docs/impact-method.md); weeks where volume moved more than 20% or the line was down for other reasons are flagged and left out of the headline; at least 10 baseline stops and 2 clean weeks to compare."
+    }
+  },
+  {
+    "inputs": {
+      "baseline": [
+        "2027-01-04",
+        "2027-01-31"
+      ],
+      "go_live": "2027-02-01",
+      "as_of": "2027-02-14",
+      "locked_at": "2027-01-31T08:00:00+00:00",
+      "lines": [
+        {
+          "line_id": "d",
+          "name": "Line D",
+          "stops": [
+            {
+              "start": "2027-01-04T08:00:00+00:00",
+              "end": "2027-01-04T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-01-06T08:00:00+00:00",
+              "end": "2027-01-06T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-01-08T08:00:00+00:00",
+              "end": "2027-01-08T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-01-10T08:00:00+00:00",
+              "end": "2027-01-10T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s3"
+            },
+            {
+              "start": "2027-01-12T08:00:00+00:00",
+              "end": "2027-01-12T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s4"
+            },
+            {
+              "start": "2027-01-14T08:00:00+00:00",
+              "end": "2027-01-14T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s5"
+            },
+            {
+              "start": "2027-01-16T08:00:00+00:00",
+              "end": "2027-01-16T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s6"
+            },
+            {
+              "start": "2027-01-18T08:00:00+00:00",
+              "end": "2027-01-18T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s7"
+            },
+            {
+              "start": "2027-01-20T08:00:00+00:00",
+              "end": "2027-01-20T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s8"
+            },
+            {
+              "start": "2027-01-22T08:00:00+00:00",
+              "end": "2027-01-22T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s9"
+            },
+            {
+              "start": "2027-01-24T08:00:00+00:00",
+              "end": "2027-01-24T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s10"
+            },
+            {
+              "start": "2027-01-26T08:00:00+00:00",
+              "end": "2027-01-26T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s11"
+            },
+            {
+              "start": "2027-01-28T08:00:00+00:00",
+              "end": "2027-01-28T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s12"
+            },
+            {
+              "start": "2027-01-30T08:00:00+00:00",
+              "end": "2027-01-30T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s13"
+            },
+            {
+              "start": "2027-02-01T08:00:00+00:00",
+              "end": "2027-02-01T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-02-03T08:00:00+00:00",
+              "end": "2027-02-03T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-02-05T08:00:00+00:00",
+              "end": "2027-02-05T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-02-08T08:00:00+00:00",
+              "end": "2027-02-08T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-02-10T08:00:00+00:00",
+              "end": "2027-02-10T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-02-12T08:00:00+00:00",
+              "end": "2027-02-12T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-02-15T08:00:00+00:00",
+              "end": "2027-02-15T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-02-17T08:00:00+00:00",
+              "end": "2027-02-17T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-02-19T08:00:00+00:00",
+              "end": "2027-02-19T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-02-22T08:00:00+00:00",
+              "end": "2027-02-22T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-02-24T08:00:00+00:00",
+              "end": "2027-02-24T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-02-26T08:00:00+00:00",
+              "end": "2027-02-26T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-03-01T08:00:00+00:00",
+              "end": "2027-03-01T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-03-03T08:00:00+00:00",
+              "end": "2027-03-03T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-03-05T08:00:00+00:00",
+              "end": "2027-03-05T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-03-08T08:00:00+00:00",
+              "end": "2027-03-08T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-03-10T08:00:00+00:00",
+              "end": "2027-03-10T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-03-12T08:00:00+00:00",
+              "end": "2027-03-12T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "go_live": "2027-02-01",
+      "as_of": "2027-02-14",
+      "baseline_start": "2027-01-04",
+      "baseline_end": "2027-01-31",
+      "locked_at": "2027-01-31T08:00:00Z",
+      "locked_by": "Synthetic",
+      "lines": [
+        {
+          "line_id": "d",
+          "name": "Line D",
+          "status": "ok",
+          "message": "90.0 minutes recovered over 2 clean weeks.",
+          "baseline_stops": 14,
+          "baseline_minutes": 420.0,
+          "baseline_weekly_minutes": 105.0,
+          "weeks": [
+            {
+              "week": 1,
+              "start": "2027-02-01",
+              "end": "2027-02-07",
+              "stops": 3,
+              "minutes": 60.0,
+              "recovered_minutes": 45.0,
+              "flags": [],
+              "clean": true
+            },
+            {
+              "week": 2,
+              "start": "2027-02-08",
+              "end": "2027-02-14",
+              "stops": 3,
+              "minutes": 60.0,
+              "recovered_minutes": 45.0,
+              "flags": [],
+              "clean": true
+            }
+          ],
+          "clean_weeks": 2,
+          "flagged_weeks": 0,
+          "recovered_minutes": 90.0,
+          "recovered_minutes_all_weeks": 90.0,
+          "confidence": "low",
+          "confidence_words": "Low: only 2 clean weeks and 6 pilot stops in them. Treat this as a first read, not a result.",
+          "explanation": [
+            "Baseline 2027-01-04 to 2027-01-31: 14 stops, 420.0 min over 28 days = 105.0 min per week.",
+            "Week 1 (2027-02-01 to 2027-02-07): 105.0 - 60.0 = 45.0 min",
+            "Week 2 (2027-02-08 to 2027-02-14): 105.0 - 60.0 = 45.0 min",
+            "Headline: sum of clean weeks = 90.0 min."
+          ],
+          "digest": "e96a333be0904ad76e64be0245c4d2bf2750eaef2e93615d0b021b710dece247",
+          "rule_version": "pilot-scorecard-1",
+          "source": "Racklore pilot scorecard rule pilot-scorecard-1: baseline of at least 28 days locked before go-live; weekly minutes recovered = baseline weekly stop minutes - the week's stop minutes (docs/impact-method.md); weeks where volume moved more than 20% or the line was down for other reasons are flagged and left out of the headline; at least 10 baseline stops and 2 clean weeks to compare."
+        }
+      ],
+      "rule_version": "pilot-scorecard-1",
+      "source": "Racklore pilot scorecard rule pilot-scorecard-1: baseline of at least 28 days locked before go-live; weekly minutes recovered = baseline weekly stop minutes - the week's stop minutes (docs/impact-method.md); weeks where volume moved more than 20% or the line was down for other reasons are flagged and left out of the headline; at least 10 baseline stops and 2 clean weeks to compare."
+    }
+  },
+  {
+    "inputs": {
+      "baseline": [
+        "2027-01-04",
+        "2027-01-31"
+      ],
+      "go_live": "2027-02-01",
+      "as_of": "2027-03-14",
+      "locked_at": "2027-01-31T08:00:00+00:00",
+      "lines": [
+        {
+          "line_id": "e",
+          "name": "Line E",
+          "stops": [
+            {
+              "start": "2027-01-04T08:00:00+00:00",
+              "end": "2027-01-04T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-01-06T08:00:00+00:00",
+              "end": "2027-01-06T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-01-08T08:00:00+00:00",
+              "end": "2027-01-08T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-01-10T08:00:00+00:00",
+              "end": "2027-01-10T08:30:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s3"
+            },
+            {
+              "start": "2027-02-01T08:00:00+00:00",
+              "end": "2027-02-01T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-02-03T08:00:00+00:00",
+              "end": "2027-02-03T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-02-05T08:00:00+00:00",
+              "end": "2027-02-05T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-02-08T08:00:00+00:00",
+              "end": "2027-02-08T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-02-10T08:00:00+00:00",
+              "end": "2027-02-10T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-02-12T08:00:00+00:00",
+              "end": "2027-02-12T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-02-15T08:00:00+00:00",
+              "end": "2027-02-15T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-02-17T08:00:00+00:00",
+              "end": "2027-02-17T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-02-19T08:00:00+00:00",
+              "end": "2027-02-19T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-02-22T08:00:00+00:00",
+              "end": "2027-02-22T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-02-24T08:00:00+00:00",
+              "end": "2027-02-24T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-02-26T08:00:00+00:00",
+              "end": "2027-02-26T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-03-01T08:00:00+00:00",
+              "end": "2027-03-01T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-03-03T08:00:00+00:00",
+              "end": "2027-03-03T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-03-05T08:00:00+00:00",
+              "end": "2027-03-05T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            },
+            {
+              "start": "2027-03-08T08:00:00+00:00",
+              "end": "2027-03-08T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F0",
+              "ref": "s0"
+            },
+            {
+              "start": "2027-03-10T08:00:00+00:00",
+              "end": "2027-03-10T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F1",
+              "ref": "s1"
+            },
+            {
+              "start": "2027-03-12T08:00:00+00:00",
+              "end": "2027-03-12T08:20:00+00:00",
+              "machine": "M1",
+              "fault_code": "F2",
+              "ref": "s2"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "go_live": "2027-02-01",
+      "as_of": "2027-03-14",
+      "baseline_start": "2027-01-04",
+      "baseline_end": "2027-01-31",
+      "locked_at": "2027-01-31T08:00:00Z",
+      "locked_by": "Synthetic",
+      "lines": [
+        {
+          "line_id": "e",
+          "name": "Line E",
+          "status": "too_few_baseline_stops",
+          "message": "Only 4 baseline stops; at least 10 are needed to compare.",
+          "baseline_stops": 4,
+          "baseline_minutes": 120.0,
+          "baseline_weekly_minutes": null,
+          "weeks": [],
+          "clean_weeks": 0,
+          "flagged_weeks": 0,
+          "recovered_minutes": null,
+          "recovered_minutes_all_weeks": null,
+          "confidence": "none",
+          "confidence_words": "Not enough to compare yet, so there is no number to lean on.",
+          "explanation": [
+            "Only 4 baseline stops; at least 10 are needed to compare."
+          ],
+          "digest": "73b77f1561c3682df1c01fc0219a8a642bcb8cd9efb01a9b05bfa69286e20273",
+          "rule_version": "pilot-scorecard-1",
+          "source": "Racklore pilot scorecard rule pilot-scorecard-1: baseline of at least 28 days locked before go-live; weekly minutes recovered = baseline weekly stop minutes - the week's stop minutes (docs/impact-method.md); weeks where volume moved more than 20% or the line was down for other reasons are flagged and left out of the headline; at least 10 baseline stops and 2 clean weeks to compare."
+        }
+      ],
+      "rule_version": "pilot-scorecard-1",
+      "source": "Racklore pilot scorecard rule pilot-scorecard-1: baseline of at least 28 days locked before go-live; weekly minutes recovered = baseline weekly stop minutes - the week's stop minutes (docs/impact-method.md); weeks where volume moved more than 20% or the line was down for other reasons are flagged and left out of the headline; at least 10 baseline stops and 2 clean weeks to compare."
+    }
+  }
+]
