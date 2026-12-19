@@ -8,7 +8,7 @@ const quiet = { requests: 240, error_rate: 0, error_reports: 0, slowest: [{ rout
 export const MOCK_HEALTH = (): AdminHealth => ({
   generated_at: at(0), status: "bad", error_total: 4,
   errors: [{
-    fingerprint: "3fc95e1d8887", source: "web", error_type: "TypeError", route: "/lines/:id/trends", message: "x is undefined",
+    fingerprint: "3fc95e1d8887", source: "web", error_type: "TypeError", route: "/lines/:id/trends", message: "Cannot read properties of null (reading 'points')",
     code: null, count: 3, first_seen: at(90), last_seen: at(12), request_ids: ["0198f2a4-7c3e-7b1a-8f00-1234567890ab"], tenant_count: 1,
   }],
   synthetic: [{ at: at(3), ok: true, alerted: false, checks: [{ name: "Sign in", ok: true, detail: "Signed in", ms: 310 }] }],
