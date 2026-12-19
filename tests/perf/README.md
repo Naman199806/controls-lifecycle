@@ -70,3 +70,32 @@ BIG_PERF_DATABASE_URL=postgresql://.../perf_big BIG_PERF_SCALE=0.1 python -m pyt
 `BIG_PERF_SCALE` shortens the history (at least 42 days); CI (`.github/workflows/perf.yml`) runs 1.0. A budget fails
 when it is exceeded by more than 20%. A page's time is the calls it waits for, run one after another (an upper bound
 for the server's share; no network or rendering). Calls made after the page shows are timed but not added.
+
+# Fast under load (brief 274)
+
+`loadseed.py` writes one company at the size of a big plant: **4 plants, 40 lines, 400 machines, 200 people, 200k stops,
+20k tickets** (full size; it reuses the set-based SQL of `plantsim.bigplant`). `loadperf.py` measures **30 routes**
+(p50/p95, SQL statements per request, N+1 flag) and EXPLAINs the slowest ten (rows read, big sequential scans), plus
+**10 pages** (the calls each waits for). `test_load.py` checks the targets (route p95 < 300 ms, page < 2 s, +20% for
+slower hardware), no N+1 (one statement shape 8+ times in a request; the cheap `select 1 from <table>` visibility checks
+don't count) and the gate: **median time (the p95 of 20 runs jumps by half on a shared machine; p95 has its own target check) or query count more than 25% worse than `baseline.json` fails**. It also asserts that
+the batched reads return what the per-item calls did.
+
+```bash
+# laptop (8 GB): the small seed, ~1 minute. Scale 0.1 = 42 days of history, 8 days of hourly production rows.
+LOAD_PERF_DATABASE_URL=postgresql://.../perf_load LOAD_PERF_SCALE=0.1 python -m pytest tests/perf/test_load.py -q
+# refresh the baseline after an honest change (same scale as CI, 0.1):  LOAD_PERF_UPDATE_BASELINE=1
+# CI nightly / manual: LOAD_PERF_SCALE=1.0 (the full seed). Job: .github/workflows/perf-load.yml
+```
+
+Results are in `tests/perf/out/load.md` (git-ignored). `baseline.json` was recorded on a laptop; the first CI run's
+`load-perf` artifact is the number to commit if CI hardware differs much (query counts are hardware independent).
+
+## What the first measurement found (scale 0.1, p95 before -> after)
+
+| route | before | after | cause and fix |
+|---|---|---|---|
+| `/search/index` | 381 ms, 128 queries (x40 repeats) | ~100-250 ms, 10 queries | one machines query per line and one fault-code query per machine; now `search_index.machines_for_lines` and `faults_for_machines` |
+| `/lines/{id}/what-changed` | 298 ms, 33 queries | ~116 ms, 14 | one work-order list per machine; now `search_index.part_orders_for_machines` |
+| `/lines/{id}/cockpit` | 365 ms, 62 queries | ~240-380 ms, 48 | line health read devices per machine (now one query), storeroom pages of 200 (now 500), and every OEE scanned all stops (now only the ones touching its window) |
+| `/lines/{id}/kpis?days=7` | 334 ms | ~180-310 ms | dominated by `rules.kpi._scan` (see integration notes) |

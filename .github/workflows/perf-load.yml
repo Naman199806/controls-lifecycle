@@ -1,0 +1,64 @@
+name: Perf (load seed)
+
+# Brief 274: 40 lines, 400 machines, 200 people, a year of stops and 20k tickets (tests/perf/loadseed.py).
+# On PRs: a smaller seed (scale 0.1 = 42 days), compared with tests/perf/baseline.json; fails when a route's p95 or
+# query count, or a page's, is more than 25% worse. Nightly: the full seed, targets only (API p95 < 300 ms, pages < 2 s).
+on:
+  schedule:
+    - cron: "47 3 * * *"
+  workflow_dispatch:
+    inputs:
+      scale:
+        description: "Seed scale (1.0 = a year, 20k tickets)"
+        default: "1.0"
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "packages/store/**"
+      - "packages/rules/**"
+      - "services/api/**"
+      - "db/migrations/**"
+      - "tests/perf/**"
+      - ".github/workflows/perf-load.yml"
+
+concurrency:
+  group: perf-load-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  load:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --shm-size=1g --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e packages/parser -e packages/rules -e packages/ai -e packages/jobqueue -e packages/store -e packages/cad -e packages/reports -e packages/integrations/copia -e packages/integrations/sparetech -e "services/api[dev]" -e services/worker
+      - name: Seed, measure, compare with the baseline
+        run: python -m pytest tests/perf/test_load.py tests/perf/test_loadperf_unit.py -q
+        env:
+          LOAD_PERF_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+          # the committed baseline is for scale 0.1; the nightly and manual runs use the full seed (targets only)
+          LOAD_PERF_SCALE: ${{ github.event_name == 'pull_request' && '0.1' || github.event.inputs.scale || '1.0' }}
+      - name: Table
+        if: always()
+        run: cat tests/perf/out/load.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Results (refresh tests/perf/baseline.json from this on CI hardware)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: load-perf
+          path: tests/perf/out/load.json

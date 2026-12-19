@@ -16,7 +16,7 @@ from parser import match_installed_base
 from rules import line_health as lh
 from store import pilot as pilot_store
 
-PAGE = 200
+PAGE = 500                    # the store's largest page: fewer round trips on a big storeroom
 MAX_LINE_DEVICES = 5000
 
 
@@ -111,8 +111,11 @@ def gather_line(s: Any, line_id: Any, *, as_of: date, max_devices: int = MAX_LIN
 
     parts: list[lh.PartIn] = []
     budget = max_devices
+    by_machine: dict = {}                       # one query for the line's devices, not one per machine
+    for d in store.search_index.devices_for_machines(s, [m.id for m in facts]):
+        by_machine.setdefault(d.machine_id, []).append(d)
     for m in facts:
-        stored = _drain(lambda c, mid=m.id: store.devices.list_by_machine(s, mid, cursor=c, limit=PAGE))
+        stored = by_machine.get(m.id, [])
         budget -= len(stored)
         if budget < 0:
             raise LineTooLarge(max_devices)
