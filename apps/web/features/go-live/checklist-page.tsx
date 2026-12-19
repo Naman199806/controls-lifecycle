@@ -40,7 +40,7 @@ function Row({ i }: { i: ChecklistItem }) {
         </div>
       </div>
       <ButtonLink href={i.action.href} size="sm" variant={i.status === "done" ? "secondary" : "primary"} className="min-h-11 shrink-0 self-start md:min-h-0"
-        aria-label={`${i.action.label}: ${i.title}`}>{i.status === "done" ? "Open" : i.action.label}</ButtonLink>
+        aria-label={`${i.status === "done" ? "Open" : i.action.label}: ${i.title}`}>{i.status === "done" ? "Open" : i.action.label}</ButtonLink>
     </li>
   );
 }
@@ -70,7 +70,7 @@ function Afternoon({ facts, reload }: { facts: GoLiveFacts; reload: () => void }
               </div>
             </div>
             <ButtonLink href={i.action.href} size="sm" variant={i.status === "done" ? "secondary" : "primary"} className="min-h-11 shrink-0 self-start md:min-h-0"
-              aria-label={`${i.action.label}: ${i.title}`}>{i.status === "done" ? "Open" : i.action.label}</ButtonLink>
+              aria-label={`${i.status === "done" ? "Open" : i.action.label}: ${i.title}`}>{i.status === "done" ? "Open" : i.action.label}</ButtonLink>
           </li>))}
       </ul>
     </Card>
