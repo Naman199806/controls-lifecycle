@@ -195,7 +195,15 @@ def _kpis(s: Any, line_id: UUID, now: datetime, rate: float) -> tuple[CockpitHea
     week = [p for p in periods if start <= p.start < now]
     prev = [p for p in periods if prev_start <= p.start < start]
     today_p = [p for p in periods if day_start <= p.start < now]
-    wk, pv, tdy = oee(week, stops, key="week"), oee(prev, stops, key="previous"), oee(today_p, stops, key="today")
+    # Each OEE scans every stop against every period, so give each one only the stops that touch its window
+    # (a stop outside it cannot change a period's time): the same numbers, a third of the work.
+    def near(ps: list, lo: datetime) -> list:
+        hi = max((p.end for p in ps), default=now)
+        return [x for x in stops if x.end > lo and x.start < hi]
+
+    wk = oee(week, near(week, start), key="week")
+    pv = oee(prev, near(prev, prev_start), key="previous")
+    tdy = oee(today_p, near(today_p, day_start), key="today")
     change = compare(wk, pv)
     wk_stops = [x for x in stops if x.end > start and x.start < now]
     has_data = bool(week or wk_stops)

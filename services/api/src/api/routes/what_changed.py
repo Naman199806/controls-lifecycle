@@ -31,7 +31,6 @@ from ..deps import require
 log = logging.getLogger("api.what_changed")
 router = APIRouter(tags=["what-changed"])
 
-MAX_ORDER_PAGES = 5                 # newest work orders per machine read for part swaps (pages of the store's max)
 MAX_RUNGS = 20
 SOURCE_LABEL = {"stops": "the line's stop log", "work_orders": "failure work orders (no stop log)",
                 "none": "no stops in either window"}
@@ -120,7 +119,7 @@ def gather(s: Any, line_id: UUID, as_of: date) -> tuple[WhatChangedOut, wc.WhatC
     from store import line_members as members_store
     from store import pilot as pilot_store
     from store import plc_versions as plc_store
-    from store import work_orders as wo_store
+    from store import search_index as bulk
 
     from ..reports.line_health import line_context
 
@@ -177,19 +176,11 @@ def gather(s: Any, line_id: UUID, as_of: date) -> tuple[WhatChangedOut, wc.WhatC
                                         note=None if plc else "No PLC program changes in these weeks."))
 
     swaps = []
-    for mid in mids:
-        cursor = None
-        for _ in range(MAX_ORDER_PAGES):
-            page = wo_store.list_by_machine(s, mid, cursor=cursor, limit=200)
-            for o in page.items:
-                at = _utc(o.closed_at or o.opened_at)
-                if o.raw_part_ref and lo <= at < b:
-                    swaps.append(wc.WhatChangedPartSwap(ref=f"work_order:{o.id}", machine=names[mid], at=at,
-                                                        part=o.part_ref or o.raw_part_ref,
-                                                        work_order=o.external_id or ""))
-            if not page.next_cursor or (page.items and _utc(page.items[-1].opened_at) < lo):
-                break
-            cursor = page.next_cursor
+    rank = {m: i for i, m in enumerate(mids)}
+    for o in sorted(bulk.part_orders_for_machines(s, mids, lo, b), key=lambda o: rank[o.machine_id]):  # one query
+        swaps.append(wc.WhatChangedPartSwap(ref=f"work_order:{o.id}", machine=names[o.machine_id],
+                                            at=_utc(o.closed_at or o.opened_at), part=o.part_ref or o.raw_part_ref,
+                                            work_order=o.external_id or ""))
     sources.append(WhatChangedSourceOut(key="part_swaps", label="Work orders that recorded a part", rows=len(swaps)))
 
     runs = [wc.WhatChangedRun(ref=f"production_run:{r.id}", start=r.started_at, shift=r.shift)
