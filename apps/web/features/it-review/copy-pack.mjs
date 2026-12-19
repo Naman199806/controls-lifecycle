@@ -1,12 +1,17 @@
 // Copies docs/security into apps/web/public/trust-pack so the /trust page can offer the files for download (brief 276).
 // Run before `next build`: `node features/it-review/copy-pack.mjs`. Only .md files; the folder is generated, not committed.
-import { cpSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const from = join(here, "..", "..", "..", "..", "docs", "security");
 const to = join(here, "..", "..", "public", "trust-pack");
+if (!existsSync(from)) {
+  // e.g. a Docker build whose context is apps/web only: the page still works, its download links just 404
+  console.warn(`copy-pack: ${from} not found; /trust will list the pack without files`);
+  process.exit(0);
+}
 rmSync(to, { recursive: true, force: true });
 mkdirSync(to, { recursive: true });
 function walk(dir, rel = "") {
