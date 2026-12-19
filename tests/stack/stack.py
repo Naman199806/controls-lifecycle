@@ -46,6 +46,8 @@ ANON_KEY = "stack-test-anon-key"                       # placeholder: the stand-
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(REPO / "scripts"))
 
+from people import ROSTER, seed_people  # noqa: E402  (needs the path edit above)
+
 
 def _log(event: str, **kw) -> None:
     print(json.dumps({"event": f"stack.{event}", **kw}), flush=True)
@@ -91,9 +93,11 @@ def seed(url: str) -> dict:
     engine = make_engine(_sqlalchemy_url(url))
     try:
         summary = seed_demo.seed(engine)
+        _log("seeded", created=summary["created"], tenant_id=str(summary["tenant_id"]))
+        people = seed_people(engine)   # one member per department, for the journeys (brief 271)
     finally:
         engine.dispose()
-    _log("seeded", created=summary["created"], tenant_id=str(summary["tenant_id"]))
+    _log("seeded_people", departments=sorted(people))
     return {"tenant_id": str(seed_demo.DEMO_TENANT_ID), "user_id": str(seed_demo.DEMO_USER_ID)}
 
 
@@ -149,8 +153,12 @@ class Stack:
 
         ids = demo_ids()
         OUT.mkdir(exist_ok=True)
-        state = AuthState(secret=self.secret, users={DEMO_EMAIL: AuthUser(
-            id=ids["user_id"], email=DEMO_EMAIL, tenant_id=ids["tenant_id"], scopes=_owner_scopes())})
+        shutil.rmtree(OUT / "auth", ignore_errors=True)   # saved browser sign-ins belong to one stack (its secret changes)
+        scopes = _owner_scopes()
+        users = {DEMO_EMAIL: AuthUser(id=ids["user_id"], email=DEMO_EMAIL, tenant_id=ids["tenant_id"], scopes=scopes)}
+        for p in ROSTER:   # one plain member per department (brief 271): what they may do is decided by the database
+            users[p.email] = AuthUser(id=str(p.user_id), email=p.email, tenant_id=ids["tenant_id"], scopes=scopes, name=p.name)
+        state = AuthState(secret=self.secret, users=users)
         self.httpd = serve(state, port=self.args.auth_port)
         self.auth = state.base_url
         _log("auth_started", url=self.auth)
@@ -180,7 +188,8 @@ class Stack:
         self.procs.append(web)
         _wait(f"{self.web}/login", "web", web, 120)
 
-        info = {"web": self.web, "api": self.api, "auth": self.auth, "email": DEMO_EMAIL, **ids}
+        people = {p.department: {"email": p.email, "name": p.name, "user_id": str(p.user_id)} for p in ROSTER}
+        info = {"web": self.web, "api": self.api, "auth": self.auth, "email": DEMO_EMAIL, "people": people, **ids}
         (OUT / "stack.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
         return info
 
@@ -203,7 +212,8 @@ class Stack:
 
 def playwright(info: dict, extra: list[str]) -> int:
     env = {**os.environ, "STACK_WEB_URL": info["web"], "STACK_API_URL": info["api"],
-           "STACK_AUTH_URL": info["auth"], "STACK_EMAIL": info["email"]}
+           "STACK_AUTH_URL": info["auth"], "STACK_EMAIL": info["email"], "STACK_PEOPLE": json.dumps(info["people"]),
+           "STACK_AUTH_DIR": str(OUT / "auth")}
     cmd = [_npx(), "playwright", "test", "-c", "specs/stack/playwright.config.ts", "--workers=1", *extra]
     return subprocess.run(cmd, cwd=BROWSER, env=env).returncode
 
