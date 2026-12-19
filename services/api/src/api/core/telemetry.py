@@ -21,7 +21,8 @@ from fastapi.responses import PlainTextResponse
 
 from jobqueue import tracing
 
-from .request_id import request_id_var
+from .request_id import request_id_var, tenant_id_var
+from .tenant_stats import TENANT_STATS
 
 log = logging.getLogger("api")
 
@@ -204,6 +205,8 @@ class MetricsMiddleware:
             REGISTRY.http_latency.observe(time.perf_counter() - start, method=method, route=tmpl, status=code)
             if code == "429":
                 REGISTRY.rate_limited.inc(route=tmpl)
+            # Brief 279: per-tenant error rate and slowest pages for /admin/health (set by auth, outlives the dependency)
+            TENANT_STATS.record(tenant_id_var.get(), tmpl, int(code), time.perf_counter() - start)
 
 
 metrics_router = APIRouter(tags=["observability"])
