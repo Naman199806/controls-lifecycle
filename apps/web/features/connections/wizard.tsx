@@ -18,11 +18,12 @@ import {
   simulateCollectorTest,
 } from "./api";
 import { READ_ONLY } from "./connections-view";
+import { ProgramMapping } from "./program-mapping";
 import {
-  HEALTH_TEXT, ROLES, STATE_TEXT, STATUS_TEXT, STEPS, agoText, currentStep, draftRows,
-  kindLabel, mapBody, mapProblems, roleLabel, timeline, type MapRow,
+  HEALTH_TEXT, ROLES, STATE_TEXT, STATUS_TEXT, STEPS, agoText, applyPatterns, currentStep, diagnosticBundle, diagnosticFilename, draftRows,
+  filterRows, kindLabel, mapBody, mapProblems, roleLabel, staleReason, timeline, type MapRow,
 } from "./logic";
-import type { Connection, Preview } from "./types";
+import type { ConnEvent, Connection, Health, Preview, SignalRole } from "./types";
 
 function Steps({ at, reached, done, onPick }: { at: number; reached: number; done: boolean; onPick: (i: number) => void }) {
   return (
@@ -90,7 +91,12 @@ function MapStep({ c, onSaved }: { c: Connection; onSaved: () => void }) {
   if (data.error != null) return <ErrorNotice error={data.error} />;
   if (!data.data) return <ListSkeleton rows={5} label="Loading signals" />;
   const ms = data.data.b.machines.length ? data.data.b.machines : (machines.data ?? []).map((m) => ({ id: m.id, name: m.name }));
-  return <MapEditor key={`${c.id}-${ms.length}`} c={c} machines={ms} initial={draftRows(data.data.b, data.data.saved)} onSaved={onSaved} />;
+  return (
+    <div className="space-y-4">
+      <ProgramMapping c={c} machines={ms} onSaved={onSaved} />
+      <MapEditor key={`${c.id}-${ms.length}`} c={c} machines={ms} initial={draftRows(data.data.b, data.data.saved)} onSaved={onSaved} />
+    </div>
+  );
 }
 
 function MapEditor({ c, machines: ms, initial, onSaved }: {
@@ -99,15 +105,45 @@ function MapEditor({ c, machines: ms, initial, onSaved }: {
   const [rows, setRows] = useState<MapRow[]>(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const [q, setQ] = useState("");
+  const [pattern, setPattern] = useState("");
+  const [patternRole, setPatternRole] = useState<SignalRole>("run_state");
+  const [bulkNote, setBulkNote] = useState<{ tone: "success" | "accent"; text: string } | null>(null);
   const problems = mapProblems(rows);
   const set = (i: number, patch: Partial<MapRow>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  const shown = filterRows(rows, q);
+  const trial = pattern.trim() ? applyPatterns(rows, [{ pattern, role: patternRole }], ms, "") : null;
+  const applyPattern = () => {
+    if (!trial) return;
+    setRows(trial.rows);
+    setBulkNote(trial.matched ? { tone: trial.problems.length ? "accent" : "success", text: `${trial.matched} signals mapped as ${roleLabel(patternRole).toLowerCase()}. Check the rows, then save.${trial.problems.length ? " " + trial.problems.join(" ") : ""}` }
+      : { tone: "accent", text: trial.problems[0] ?? "No signal matches that pattern." });
+  };
   return (
     <Card>
       <CardHeader title="Map each machine's signals" subtitle="Suggested from names. Tick each row you confirm; only ticked rows are used." />
+      {rows.length > 0 && (
+        <div className="space-y-2 border-b border-line px-4 py-3">
+          <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto]">
+            <Input aria-label="Search signals" className="h-10" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${rows.length} signals`} />
+            <span className="hidden self-center text-xs text-ink-muted md:block">or map by name</span>
+            <Input aria-label="Name pattern" className="h-10 font-mono" value={pattern} onChange={(e) => { setPattern(e.target.value); setBulkNote(null); }} placeholder="**/State   (* one folder, ** any depth)" />
+            <div className="flex gap-2">
+              <Select aria-label="Role for the pattern" className="h-10" value={patternRole} onChange={(e) => setPatternRole(e.target.value as SignalRole)}>
+                {ROLES.map((x) => <option key={x.role} value={x.role}>{x.label}</option>)}
+              </Select>
+              <Button disabled={!trial || trial.matched === 0} onClick={applyPattern}>{trial ? `Map ${trial.matched}` : "Map"}</Button>
+            </div>
+          </div>
+          {trial && trial.matched === 0 && <p className="text-xs text-ink-muted">{trial.problems[0] ?? "No signal matches that pattern yet."}</p>}
+          {bulkNote && <Notice tone={bulkNote.tone}>{bulkNote.text}</Notice>}
+          {q && <p className="text-xs text-ink-muted" aria-live="polite">{shown.length} of {rows.length} shown</p>}
+        </div>
+      )}
       {rows.length === 0 ? <EmptyState title="Nothing browsed yet" body="Run the collector's test so it can list tags, topics or columns." /> : (
         <>
         <ul className="divide-y divide-line md:hidden">
-          {rows.map((r, i) => (
+          {shown.map((r) => { const i = rows.indexOf(r); return (
             <li key={r.address} className="space-y-2 px-4 py-3">
               <label className="flex min-h-10 items-start gap-3">
                 <input type="checkbox" className="mt-0.5 h-5 w-5 accent-accent" checked={r.confirmed} onChange={(e) => set(i, { confirmed: e.target.checked })} />
@@ -124,13 +160,13 @@ function MapEditor({ c, machines: ms, initial, onSaved }: {
                 {r.role === "good_count" && <Input aria-label={`Ideal cycle time for ${r.name}`} className="col-span-2 h-10" inputMode="decimal" value={r.ideal_cycle_seconds} onChange={(e) => set(i, { ideal_cycle_seconds: e.target.value })} placeholder="Ideal cycle time, seconds" />}
               </div>
             </li>
-          ))}
+          ); })}
         </ul>
         <div className="hidden overflow-x-auto md:block">
           <Table>
             <thead><tr><Th>Use</Th><Th>Signal</Th><Th>Machine</Th><Th>Role</Th><Th>Ideal cycle (s)</Th><Th>Why suggested</Th></tr></thead>
             <tbody>
-              {rows.map((r, i) => (
+              {shown.map((r) => { const i = rows.indexOf(r); return (
                 <tr key={r.address} className={r.confirmed ? "" : "text-ink-muted"}>
                   <Td><input type="checkbox" className="h-5 w-5 accent-accent" aria-label={`Use ${r.name}`} checked={r.confirmed} onChange={(e) => set(i, { confirmed: e.target.checked })} /></Td>
                   <Td><span className="block font-medium text-ink">{r.name}</span><span className="block font-mono text-xs text-ink-faint">{r.address}</span></Td>
@@ -143,7 +179,7 @@ function MapEditor({ c, machines: ms, initial, onSaved }: {
                   <Td>{r.role === "good_count" ? <Input aria-label={`Ideal cycle time for ${r.name}`} className="h-10 w-24" inputMode="decimal" value={r.ideal_cycle_seconds} onChange={(e) => set(i, { ideal_cycle_seconds: e.target.value })} placeholder="2.0" /> : <span className="text-ink-faint">-</span>}</Td>
                   <Td className="text-xs">{r.why ? <Badge tone="info">Name match · needs your tick</Badge> : r.confirmed ? <Badge tone="success">Confirmed</Badge> : ""}{r.why && <span className="mt-1 block text-ink-faint">{r.why}</span>}</Td>
                 </tr>
-              ))}
+              ); })}
             </tbody>
           </Table>
         </div>
@@ -183,13 +219,13 @@ function Timeline({ p }: { p: Preview }) {
 }
 
 function PreviewStep({ c, onNext }: { c: Connection; onNext: () => void }) {
-  const p = useLoad(() => getPreview(c.id, 10), [c.id]);
+  const p = useLoad(() => getPreview(c.id, 5), [c.id]);
   if (p.error != null) return <ErrorNotice error={p.error} />;
   if (!p.data) return <ListSkeleton rows={5} label="Building the preview" />;
   const m = p.data.machines[0];
   return (
     <Card>
-      <CardHeader title="Preview the last 10 minutes" subtitle={`${p.data.signals} values read · nothing is saved until you turn the connection on`} actions={<Button onClick={p.reload}>Refresh</Button>} />
+      <CardHeader title="Preview the last 5 minutes" subtitle={`${p.data.signals} values read · nothing is saved until you turn the connection on`} actions={<Button onClick={p.reload}>Refresh</Button>} />
       <div className="space-y-4 px-4 py-3">
         {m ? (
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -198,7 +234,7 @@ function PreviewStep({ c, onNext }: { c: Connection; onNext: () => void }) {
             <Stat label="Good / reject" value={`${m.good} / ${m.reject}`} />
             <Stat label="MTBF / MTTR" value={`${minutesText(m.mtbf_minutes)} / ${minutesText(m.mttr_minutes)}`} />
           </div>
-        ) : <Notice tone="accent">No mapped values arrived in the last 10 minutes. Check the collector is running.</Notice>}
+        ) : <Notice tone="accent">No mapped values arrived in the last 5 minutes. Check the collector is running.</Notice>}
         <Timeline p={p.data} />
         <div className="overflow-x-auto">
           <Table>
@@ -219,6 +255,22 @@ function PreviewStep({ c, onNext }: { c: Connection; onNext: () => void }) {
         <div className="flex justify-end"><Button variant="primary" onClick={onNext}>Looks right, continue</Button></div>
       </div>
     </Card>
+  );
+}
+
+function DiagnosticButton({ c, health, events }: { c: Connection; health: NonNullable<ReturnType<typeof useLoad<Health>>["data"]>; events: ConnEvent[] }) {
+  const download = () => {
+    const blob = new Blob([JSON.stringify(diagnosticBundle(c, health, events), null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = diagnosticFilename(c); a.click();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-md border border-line px-3 py-2">
+      <Button variant="secondary" onClick={download}>Download diagnostic file</Button>
+      <p className="min-w-0 flex-1 text-xs text-ink-muted">Send this to us when something looks wrong. It holds each signal&apos;s last value, age and reason, and recent events. Passwords, keys and tokens are removed, and you can open it in any text editor first.</p>
+    </div>
   );
 }
 
@@ -243,17 +295,19 @@ function HealthPanel({ c }: { c: Connection }) {
         {h.data.signals.length > 0 && (
           <div className="overflow-x-auto">
             <Table>
-              <thead><tr><Th>Signal</Th><Th>Machine</Th><Th>Role</Th><Th>Last value</Th><Th>Seen</Th></tr></thead>
-              <tbody>{h.data.signals.map((s) => (
+              <thead><tr><Th>Signal</Th><Th>Machine</Th><Th>Role</Th><Th>Last value</Th><Th>Seen</Th><Th>Why it is stale</Th></tr></thead>
+              <tbody>{h.data.signals.map((s) => { const why = staleReason(s, h.data!); return (
                 <tr key={s.address}>
                   <Td className="font-mono text-xs">{s.address}</Td><Td>{s.machine_name}</Td><Td>{roleLabel(s.role)}</Td>
                   <Td className="font-mono tabular-nums">{s.last_value ?? "-"}</Td>
                   <Td>{s.stale ? <Badge tone="danger">Stale · {agoText(s.last_seen)}</Badge> : agoText(s.last_seen)}</Td>
+                  <Td className="max-w-80 text-xs">{why ? <><span className="block text-ink">{why.text}</span><span className="block text-ink-muted">{why.fix}</span></> : <span className="text-ink-faint">-</span>}</Td>
                 </tr>
-              ))}</tbody>
+              ); })}</tbody>
             </Table>
           </div>
         )}
+        <DiagnosticButton c={c} health={h.data} events={ev.data ?? []} />
         {ev.data && ev.data.length > 0 && (
           <details className="text-sm"><summary className="min-h-10 cursor-pointer py-2 text-ink-muted">Health log ({ev.data.length})</summary>
             <ul className="space-y-1 text-xs text-ink-muted">{ev.data.slice(0, 20).map((e, i) => <li key={i}><span className="tabular-nums">{new Date(e.at).toLocaleString()}</span> · {e.kind}</li>)}</ul>

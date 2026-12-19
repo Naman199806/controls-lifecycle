@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synthetic TIA Portal export with a PLC tag table, brief 281. Not from a real project. -->
+<CAEXFile FileName="tank_station.aml" SchemaVersion="2.15">
+  <InstanceHierarchy Name="Tank_Station">
+    <InternalElement Name="Mixer_1" ID="m1">
+      <Attribute Name="Type"><Value>Machine</Value></Attribute>
+      <InternalElement Name="Mixer_Running" ID="t1">
+        <Attribute Name="DataType"><Value>Bool</Value></Attribute>
+        <Attribute Name="LogicalAddress"><Value>%M10.0</Value></Attribute>
+        <Attribute Name="Comment"><Value>Mixer motor running</Value></Attribute>
+      </InternalElement>
+      <InternalElement Name="Batch_Good_Count" ID="t2">
+        <Attribute Name="DataType"><Value>DInt</Value></Attribute>
+        <Attribute Name="LogicalAddress"><Value>%MD20</Value></Attribute>
+        <Attribute Name="Comment"><Value>Good batches</Value></Attribute>
+      </InternalElement>
+      <InternalElement Name="Mixer_Fault_Code" ID="t3">
+        <Attribute Name="DataType"><Value>Int</Value></Attribute>
+        <Attribute Name="LogicalAddress"><Value>%MW30</Value></Attribute>
+      </InternalElement>
+      <InternalElement Name="Mixer_Cycle_Complete" ID="t4">
+        <Attribute Name="DataType"><Value>Bool</Value></Attribute>
+        <Attribute Name="LogicalAddress"><Value>%M10.1</Value></Attribute>
+      </InternalElement>
+      <InternalElement Name="EStop_Active" ID="t5">
+        <Attribute Name="DataType"><Value>Bool</Value></Attribute>
+        <Attribute Name="LogicalAddress"><Value>%I0.0</Value></Attribute>
+        <Attribute Name="Comment"><Value>Emergency stop</Value></Attribute>
+      </InternalElement>
+      <InternalElement Name="Mixer_Start_Cmd" ID="t6">
+        <Attribute Name="DataType"><Value>Bool</Value></Attribute>
+        <Attribute Name="LogicalAddress"><Value>%M10.2</Value></Attribute>
+      </InternalElement>
+    </InternalElement>
+  </InstanceHierarchy>
+</CAEXFile>

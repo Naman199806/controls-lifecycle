@@ -65,13 +65,45 @@ async def _run(cfg) -> int:
     return 0
 
 
+async def _watch(cfg, map_path: str, minutes: float, out: str | None) -> int:
+    """Read the candidates in a draft signal map for `minutes` and say which ones the live values support."""
+    import json
+
+    from collector.mapping.signal_map import load_signal_map
+    from collector.mapping.watch import report, watch_and_check
+
+    sm = load_signal_map(map_path)
+    src = make_source(cfg)
+    await src.connect()
+    try:
+        checks = await watch_and_check(src, sm, minutes=minutes, period_ms=cfg.period_ms)
+    finally:
+        await src.close()
+    rep = report(checks)
+    if out:
+        with open(out, "w", encoding="utf-8") as f:
+            json.dump(rep, f, indent=2)
+    for machine, m in rep.items():
+        print(f"{machine}: {m['status']}")
+        for role, r in m["roles"].items():
+            print(f"  {role}: {r['status']}" + "".join(f"\n    - {x}" for x in r["reasons"]))
+    return 0 if all(m["status"] == "confirmed" for m in rep.values()) else 3
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="python -m collector.mapping")
-    p.add_argument("command", choices=["test", "run"])
+    p.add_argument("command", choices=["test", "run", "watch"])
     p.add_argument("--config", required=True)
+    p.add_argument("--map", help="watch: the draft signal map (TOML) to check")
+    p.add_argument("--minutes", type=float, default=10.0, help="watch: how long to watch (default 10)")
+    p.add_argument("--out", help="watch: write the JSON report here")
     a = p.parse_args(argv)
     try:
         cfg = load_connection_config(a.config)
+        if a.command == "watch":
+            if not a.map:
+                p.error("watch needs --map")
+            return asyncio.run(_watch(cfg, a.map, a.minutes, a.out))
         return asyncio.run(_test(cfg) if a.command == "test" else _run(cfg))
     except CollectorError as e:
         print(f"{e.code}: {e}", file=sys.stderr)

@@ -148,3 +148,162 @@ export function timeline(events: { machine_id: string; start: string; end: strin
   }
   return out;
 }
+
+// ---- Brief 275: browse, bulk-map by name pattern, plain-words stale reasons, diagnostic bundle ----
+
+export interface PatternRule { pattern: string; role: SignalRole }
+export const MAX_PATTERN = 200;
+
+export interface GlobMatcher { test(text: string): boolean }
+
+/** A glob over the signal's path: `*` stays inside one folder, `**` crosses folders, `?` is one character; case-insensitive.
+ *  Matched with a table, not a regex: every other character is literal and the work is bounded by pattern x text length,
+ *  so no pattern can hang the page. null = unusable. */
+export function compileGlob(pattern: string): GlobMatcher | null {
+  const p = pattern.trim().toLowerCase();
+  if (!p || p.length > MAX_PATTERN) return null;
+  const tok: string[] = [];                       // "**", "*", "?", or one literal character
+  for (let i = 0; i < p.length; i++) {
+    if (p.startsWith("**", i)) { tok.push("**"); i++; } else tok.push(p[i]);
+  }
+  return {
+    test(text: string): boolean {
+      const t = text.slice(0, 500).toLowerCase();
+      let prev = new Array<boolean>(t.length + 1).fill(false);
+      prev[0] = true;
+      for (const k of tok) {
+        const cur = new Array<boolean>(t.length + 1).fill(false);
+        if (k === "**" || k === "*") {
+          cur[0] = prev[0];
+          for (let j = 1; j <= t.length; j++) cur[j] = prev[j] || (cur[j - 1] && (k === "**" || t[j - 1] !== "/"));
+        } else {
+          for (let j = 1; j <= t.length; j++) cur[j] = prev[j - 1] && (k === "?" ? t[j - 1] !== "/" : t[j - 1] === k);
+        }
+        prev = cur;
+      }
+      return prev[t.length];
+    },
+  };
+}
+
+/** Rows whose name or address matches a search box (every word must appear). */
+export function filterRows(rows: MapRow[], q: string): MapRow[] {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return rows;
+  return rows.filter((r) => { const hay = `${r.name} ${r.address}`.toLowerCase(); return words.every((w) => hay.includes(w)); });
+}
+
+export interface BulkResult { rows: MapRow[]; matched: number; problems: string[] }
+
+/** The machine for a signal named "Line1/Filler/State": the folder holding it, matched to a machine by name; else the fallback. */
+function machineFor(name: string, machines: { id: string; name: string }[], fallback: string): string {
+  const parts = name.split("/");
+  const folder = (parts.length > 1 ? parts[parts.length - 2] : "").toLowerCase();
+  if (folder) {
+    const hit = machines.find((m) => { const n = m.name.toLowerCase(); return n === folder || n.includes(folder) || folder.includes(n); });
+    if (hit) return hit.id;
+  }
+  return fallback;
+}
+
+/** Apply name-pattern rules to the browsed rows. First matching rule wins per row; a machine gets each role once.
+ *  Mapped rows come back ticked (the person wrote the pattern and saw the count); nothing is saved until they save. */
+export function applyPatterns(rows: MapRow[], rules: PatternRule[], machines: { id: string; name: string }[], fallbackMachineId: string): BulkResult {
+  const compiled = rules.map((r) => ({ r, rx: compileGlob(r.pattern) }));
+  const problems: string[] = compiled.filter((c) => !c.rx).map((c) => `"${c.r.pattern.slice(0, 40)}" is not a usable pattern (1 to ${MAX_PATTERN} characters).`);
+  const taken = new Map<string, string>();
+  for (const r of rows) if (r.confirmed && r.machine_id && r.role) taken.set(`${r.machine_id}|${r.role}`, r.name);
+  let matched = 0;
+  const next = rows.map((row) => {
+    const hit = compiled.find((c) => c.rx && c.rx.test(row.name));
+    if (!hit) return row;
+    const machine_id = machineFor(row.name, machines, fallbackMachineId);
+    if (!machine_id) { problems.push(`${row.name}: no machine to give it to. Pick a machine first.`); return row; }
+    const key = `${machine_id}|${hit.r.role}`;
+    const holder = taken.get(key);
+    if (holder && holder !== row.name) { problems.push(`${row.name}: ${machines.find((m) => m.id === machine_id)?.name ?? "that machine"} already has ${roleLabel(hit.r.role).toLowerCase()} from ${holder}. Narrow the pattern.`); return row; }
+    taken.set(key, row.name);
+    matched++;
+    return { ...row, machine_id, role: hit.r.role, confirmed: true, suggested: false, why: `Pattern ${hit.r.pattern}` };
+  });
+  return { rows: next, matched, problems };
+}
+
+export interface StaleReason { code: string; text: string; fix: string }
+const SKEW_WARN_S = 30;
+
+function spanText(ms: number): string {
+  const s = Math.max(0, Math.round(ms / 1000));
+  if (s < 90) return `${s} seconds`;
+  if (s < 5400) return `${Math.round(s / 60)} minutes`;
+  if (s < 172800) return `${Math.round(s / 3600)} hours`;
+  return `${Math.round(s / 86400)} days`;
+}
+
+/** Why a stale signal is stale, in plain words, most basic cause first. null when the signal is not stale.
+ *  Deterministic and mirrors integrations.plantkit.health.stale_reason; no AI. */
+export function staleReason(sig: Health["signals"][number], h: Health, now = Date.now()): StaleReason | null {
+  if (!sig.stale) return null;
+  const connAge = h.last_seen ? now - Date.parse(h.last_seen) : null;
+  if (!h.collector || connAge == null || connAge > 5 * 60_000) {
+    return { code: "collector_silent", text: `The collector has not reported${connAge == null ? " yet" : ` for ${spanText(connAge)}`}.`,
+      fix: "Check the collector service on its PC, and that it can reach the upload address." };
+  }
+  if (h.status === "down") {
+    return { code: "server_unreachable", text: "The collector cannot reach the plant server.", fix: "Check the server is running and the firewall still allows the connection." };
+  }
+  const st = sig.status ?? "";
+  if (/nodeid(unknown|invalid)|browsenameinvalid/i.test(st)) return { code: "tag_missing", text: "The server says this tag does not exist: it was probably renamed or removed.", fix: "Browse the server again and pick the tag under its new name." };
+  if (/UserAccessDenied|NotReadable|AccessLevel/.test(st)) return { code: "no_access", text: "The read-only account is not allowed to read this tag.", fix: "Ask the controls engineer to give the account read access to this tag." };
+  if (st.startsWith("Bad") || st.includes("Uncertain")) return { code: "bad_quality", text: `The PLC marks this value as unusable (${st}). Nothing is stored while it does.`, fix: "Check the device behind the tag (sensor, module, or the PLC program restarting)." };
+  const drift = h.clock_drift_seconds;
+  if (drift != null && Math.abs(drift) > SKEW_WARN_S) {
+    return { code: "clock_skew", text: `The server's clock is ${spanText(Math.abs(drift) * 1000)} ${drift > 0 ? "ahead of" : "behind"} ours, so its timestamps look old or in the future.`, fix: "Fix the PLC or server clock (NTP). Stored times shift by exactly that much until then." };
+  }
+  if (!sig.last_seen) return { code: "never_seen", text: "No value has arrived for this tag yet.", fix: "Check the tag is in the signal map and that the collector's test passed." };
+  if ((h.buffered ?? 0) > 0) return { code: "uploading_backlog", text: `${h.buffered} readings are waiting to upload; the newest are on their way.`, fix: "Nothing to do unless this does not clear: check the collector's route to the API." };
+  return { code: "no_change", text: `No new value for ${spanText(now - Date.parse(sig.last_seen))}.`, fix: "Normal for a tag that only changes when the machine does. Otherwise check the PLC program is running." };
+}
+
+const SECRET_KEY = /(pass(word|wd)?|pwd|secret|token|api[_-]?key|private[_-]?key|credential|authorization|cookie|bearer|passphrase)/i;
+const SECRET_TEXT: RegExp[] = [
+  /-----BEGIN [A-Z ]+-----[\s\S]*?(-----END [A-Z ]+-----|$)/g,
+  /\bbearer\s+[A-Za-z0-9._~+/=-]{8,}/gi,
+  /\b(password|passwd|pwd|secret|token|api[_-]?key)\s*[=:]\s*\S+/gi,
+  /(?<=:\/\/)[^/\s:@]+:[^/\s@]+(?=@)/g,
+  /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\b/g,
+  /\b[A-Za-z0-9+/]{60,}={0,2}\b/g,
+];
+export const REMOVED = "[removed]";
+
+export function redactText(s: string): string {
+  return SECRET_TEXT.reduce((acc, rx) => acc.replace(rx, REMOVED), s);
+}
+export function redactDeep(v: unknown): unknown {
+  if (typeof v === "string") return redactText(v);
+  if (Array.isArray(v)) return v.map(redactDeep);
+  if (v && typeof v === "object") {
+    return Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([k, x]) =>
+      [k, SECRET_KEY.test(k) && x !== null && x !== "" && x !== false ? REMOVED : redactDeep(x)]));
+  }
+  return v;
+}
+
+/** What the plant can send us: connection, per-signal last value and age with the stale reason, recent events. No secrets. */
+export function diagnosticBundle(c: Connection, h: Health, events: { kind: string; detail: Record<string, unknown>; at: string }[], now = Date.now()) {
+  return redactDeep({
+    generated_at: new Date(now).toISOString(),
+    note: "Made on the connection page. Passwords, keys and tokens are removed. Nothing was written to your plant.",
+    connection: { id: c.id, kind: c.kind, endpoint_label: c.endpoint_label, status: c.status, line: c.line_name, mapped: c.mapped, browsed: c.browsed,
+      last_seen: c.last_seen, collector_config: c.collector_config },
+    health: { status: h.status, collector: h.collector, last_seen: h.last_seen, clock_drift_seconds: h.clock_drift_seconds, buffered: h.buffered,
+      warnings: h.warnings, alert: h.alert, gaps: h.gaps },
+    signals: h.signals.map((s) => ({ address: s.address, role: s.role, machine: s.machine_name, last_value: s.last_value, last_seen: s.last_seen,
+      age: agoText(s.last_seen, now), stale: s.stale, status: s.status ?? null, reason: staleReason(s, h, now)?.text ?? null })),
+    events: events.slice(0, 100),
+  }) as Record<string, unknown>;
+}
+
+export function diagnosticFilename(c: Pick<Connection, "id">, now = Date.now()): string {
+  return `connection-${c.id.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 24)}-${new Date(now).toISOString().slice(0, 16).replace(/[-:T]/g, "")}.json`;
+}

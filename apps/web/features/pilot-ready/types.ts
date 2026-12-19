@@ -2,11 +2,15 @@
  *  `components["schemas"]` when the generated client is wired for this router. */
 export type LineStatus = "ready" | "in_progress" | "no_data";
 export type TemplateGroup = "cmms" | "mes";
+/** stops and work_orders come from the API templates; lines, people and stop_reasons are the 277 plant-list imports (./imports.ts). */
+export type ImportTarget = "stops" | "work_orders" | "lines" | "people" | "stop_reasons";
 
 export interface ImportTemplate {
   key: string; name: string; group: TemplateGroup; target: "stops" | "work_orders"; source_name: string; file_type: string;
   sample: string; headers: string[]; mapping: Record<string, string>; how_to_export: string;
 }
+/** What the mapping form reads: an API template, or one of the plant lists of brief 277. */
+export type ImportSource = Omit<ImportTemplate, "target" | "group"> & { target: ImportTarget; group: TemplateGroup | "plant" };
 
 export interface ReadyItem {
   key: string; title: string; passed: boolean; number: string; rule: string; fix: string | null;

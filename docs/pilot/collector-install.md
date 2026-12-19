@@ -4,7 +4,11 @@ The collector is a small Windows service. It watches folders where engineers sav
 exports and uploads new files over HTTPS. It **never connects to PLCs** and **listens on no port**.
 Reference: `docs/collector.md`. Code: `services/collector/`.
 
-Expect about 30 minutes with IT and one controls engineer present.
+Expect about 30 minutes with IT and one controls engineer present. The whole install, from "yes" to the first export seen, is
+timed in `docs/pilot/install-timing.md`.
+
+**Fast path (MSI).** Run the MSI, then `collector configure`, `collector doctor`, `collector service start` (section 6).
+The sections below explain each part for IT review.
 
 ## 1. Prerequisites
 
@@ -29,7 +33,8 @@ the doctor check with `key rejected (HTTP 403)`.
 | Outbound | Collector host | API host from `api_url` (or your proxy) | TCP 443 | Upload files, check job status |
 | Inbound | – | – | – | **None.** The collector opens no listening socket. |
 
-No other destinations: no telemetry, no update server. The only network code is the HTTPS client
+No other destinations: no telemetry and no separate update server. The daily update check (section 7) asks the same API host for
+`/collector/releases/latest` and downloads from the same host. The only network code is the HTTPS client
 (`services/collector/src/collector/client.py`) and the doctor's DNS/TLS/proxy probes
 (`services/collector/src/collector/doctor.py`).
 
@@ -129,21 +134,28 @@ queue counts.
 
 ## 6. Install the service
 
-Build or receive `collector.exe` and `collector-service.exe` (built with PyInstaller from
-`services/collector/packaging/collector.spec`) and copy them with `collector.toml` to
-`C:\Program Files\ControlsLifecycle\Collector\`.
-
-**Option A: native service (pywin32)**
+**MSI (recommended).** `ControlsLifecycleCollector-<version>.msi` is built in CI from `services/collector/packaging/collector.wxs`.
 
 ```
-setx /M COLLECTOR_CONFIG "C:\Program Files\ControlsLifecycle\Collector\collector.toml"
-collector-service.exe --startup auto install
+msiexec /i ControlsLifecycleCollector-0.1.0.msi /qn /l*v install.log
+collector configure --api-url https://<your-pilot-api-host> --folder D:\Exports\Line1 --api-key-stdin
+collector doctor
+collector service start
 ```
-Set the logon account to the service account in `services.msc`, then
-`collector-service.exe start`. Start and stop messages go to the Windows Event Log
-(`services/collector/src/collector/service.py`).
 
-**Option B: NSSM**
+What the MSI does, in the words IT will ask for:
+
+| Question | Answer |
+|---|---|
+| Account the service runs as | `NT SERVICE\ControlsLifecycleCollector`, a virtual account: no password, no local admin, not a domain account. It reads only the data folder and the export folders you grant. |
+| Inbound ports / firewall rules | None. The MSI adds no firewall rule and the collector listens on nothing. |
+| What is written where | Program files in `C:\Program Files\ControlsLifecycle\Collector`. Config, the DPAPI-encrypted key and the queue in `C:\ProgramData\ControlsLifecycle\Collector` (not part of the package). |
+| Scheduled task | One, `Controls Lifecycle Collector Update`, daily at 03:15 as SYSTEM, running `collector-updater.exe` (section 7). `AUTOUPDATE=0` on the msiexec line leaves it out. |
+| Silent uninstall | `msiexec /x ... /qn` removes the service, the task and the files and keeps config and queue. Add `PURGE=1` to delete those too. |
+| Signature | Released MSIs are signed by us; see `docs/pilot/collector-signing.md`. Check it before you deploy. |
+
+**Manual alternatives** (sites that cannot run an MSI): copy `collector.exe` and `collector.toml` to the program folder, then run
+`collector service install` (the same native service), or use NSSM:
 
 ```
 nssm install ControlsLifecycleCollector "C:\Program Files\ControlsLifecycle\Collector\collector.exe" run -c "C:\Program Files\ControlsLifecycle\Collector\collector.toml"
@@ -151,28 +163,47 @@ nssm set ControlsLifecycleCollector ObjectName .\svc-collector <password>
 nssm start ControlsLifecycleCollector
 ```
 
-Service name in both cases: `ControlsLifecycleCollector`.
+Service name in every case: `ControlsLifecycleCollector`.
 
 **Verify:** drop a known export in a watched folder. Within about `stable_seconds + scan_interval_s`
 (25 s by default) the audit log `state_dir\audit.jsonl` shows `file_queued`, then `uploaded`, then
-`job_succeeded` with a device count. The devices appear in the web app.
+`job_succeeded` with a device count. The devices appear in the web app, and the go-live checklist's
+"Connection healthy" item turns green.
 
 ## 7. Update
 
-Stop the service, replace the exe(s), start the service. The queue in `state_dir` survives, so
-nothing is lost or uploaded twice (uploads are deduplicated by SHA-256 and sent with an
-`Idempotency-Key`). There is no auto-update, so every change goes through your change control.
+**Automatic (default with the MSI).** Each night `collector-updater.exe` asks the API for the newest release. If it is newer it downloads it,
+checks size and SHA-256 (and the Authenticode signature when `require_signature = true` in `updater.toml`), runs the new exe's `--version`,
+stops the service, keeps the old exe as `collector.exe.bak`, swaps, starts, and watches the service for 30 seconds. If the service does not
+stay up, the old exe is put back and started again, and that version is not tried again until a newer one is published.
+Every step is a line in `state\update.jsonl`; the queue, config and key are never touched. Exit code 1 and `update_rolled_back` in the log
+mean a rollback happened.
+
+`updater.toml` (next to `collector.toml`, every key optional):
+
+```toml
+enabled = true               # false: never update by itself (change-controlled plants)
+require_signature = false    # true: refuse an exe without a valid Authenticode signature
+window_start_hour = 1        # local hours the update may run in; equal values mean any time
+window_end_hour = 5
+settle_s = 30                # how long the new service must stay running
+```
+
+To update by hand instead: `collector-updater.exe --check-only` says whether a release is waiting, or install the newer MSI over the old
+one (the service is stopped first; config and queue stay). The queue survives either way, so nothing is lost or uploaded twice (uploads are
+deduplicated by SHA-256 and sent with an `Idempotency-Key`).
 
 ## 8. Uninstall
 
 ```
-collector-service.exe stop
-collector-service.exe remove        # or: nssm remove ControlsLifecycleCollector confirm
+msiexec /x ControlsLifecycleCollector-0.1.0.msi /qn          (or: Settings, Apps, Controls Lifecycle Collector)
 ```
-Then delete `C:\Program Files\ControlsLifecycle\Collector\`, the state folder (keep
-`audit.jsonl` first if you want the record), the `COLLECTOR_CONFIG` / `COLLECTOR_API_KEY`
-variables and the Credential Manager entry. Ask your tenant admin to revoke the key
-(`DELETE /api-keys/{id}`), and remove the firewall rule. Your export folders are untouched.
+This stops and removes the service, the update task and the program files, including `collector.exe.bak`. Config, the encrypted key and the
+queue stay unless you add `PURGE=1`. Then ask your tenant admin to revoke the key (`DELETE /api-keys/{id}`), remove the Credential Manager
+entry if you used one, and remove any firewall rule you added for outbound 443. Your export folders are untouched.
+
+For a manual install: `collector service remove` (or `nssm remove ControlsLifecycleCollector confirm`), then delete the program folder and
+the state folder (keep `audit.jsonl` first if you want the record).
 
 ## 9. Troubleshooting
 

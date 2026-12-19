@@ -1,0 +1,59 @@
+name: plantkit-real-servers
+
+# Brief 275: the connection kit against real servers. OPC UA runs on a real OPC UA stack in-process (all three security
+# modes, username and certificate login, restart, certificate rotation, clock skew). MQTT and Sparkplug topic discovery
+# run against Mosquitto and then EMQX in containers. Read-only toward every server. Synthetic data only.
+on:
+  push:
+    paths: ["packages/integrations/plantkit/**", ".github/workflows/plantkit-real-servers.yml"]
+  pull_request:
+    paths: ["packages/integrations/plantkit/**", ".github/workflows/plantkit-real-servers.yml"]
+  schedule:
+    - cron: "41 3 * * 1"          # weekly: catches a new broker or asyncua release breaking us
+  workflow_dispatch:
+
+jobs:
+  opcua:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e packages/parser -e "packages/integrations/plantkit[dev]" amqtt
+      - run: pytest -q packages/integrations/plantkit --ignore=packages/integrations/plantkit/tests/test_mqtt_broker.py
+
+  mosquitto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e packages/parser -e "packages/integrations/plantkit[dev]"
+      - name: start Mosquitto
+        run: |
+          docker run -d --name broker -p 1883:1883 --memory 128m \
+            -v "$PWD/packages/integrations/plantkit/ci/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro" eclipse-mosquitto:2
+          sleep 3
+      - run: pytest -q packages/integrations/plantkit/tests/test_mqtt_broker.py
+        env: { PLANTKIT_MQTT_HOST: 127.0.0.1, PLANTKIT_MQTT_PORT: "1883" }
+      - if: always()
+        run: docker rm -f broker || true
+
+  emqx:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e packages/parser -e "packages/integrations/plantkit[dev]"
+      - name: start EMQX
+        run: |
+          docker run -d --name broker -p 1883:1883 --memory 1g emqx/emqx:5.8.0
+          for i in $(seq 1 40); do docker exec broker emqx ctl status >/dev/null 2>&1 && break; sleep 2; done
+      - run: pytest -q packages/integrations/plantkit/tests/test_mqtt_broker.py
+        env: { PLANTKIT_MQTT_HOST: 127.0.0.1, PLANTKIT_MQTT_PORT: "1883" }
+      - if: always()
+        run: docker rm -f broker || true

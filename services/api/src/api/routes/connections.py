@@ -165,9 +165,27 @@ class SignalItem(_In):
     value: Scalar = None
 
 
+class EdgeHealthIn(_In):
+    """What the collector reports about itself with each batch and heartbeat (brief 283)."""
+    samples_per_minute: dict[str, int] = Field(default_factory=dict, max_length=200)   # per machine id (or address)
+    lag_seconds: Optional[float] = Field(default=None, ge=0)
+    buffer_depth: Optional[int] = Field(default=None, ge=0)
+    oldest_buffered_ts: Optional[str] = Field(default=None, max_length=40)
+    evicted: Optional[int] = Field(default=None, ge=0)
+    early_evicted: Optional[int] = Field(default=None, ge=0)
+    last_error: Optional[str] = Field(default=None, max_length=500)
+    clock_skew_s: Optional[float] = None
+    ntp_offset_s: Optional[float] = None
+    warnings: list[str] = Field(default_factory=list, max_length=10)
+
+
 class SignalsIn(_In):
     items: list[SignalItem] = Field(max_length=MAX_SIGNALS)
     sent_at: Optional[AwareDatetime] = None
+    batch_id: Optional[str] = Field(default=None, min_length=8, max_length=64)   # same id on every retry of a batch
+    seq: Optional[int] = Field(default=None, ge=0)
+    late: bool = False                                                            # a backfill after an outage
+    edge: Optional[EdgeHealthIn] = None
 
 
 class Rebuilt(BaseModel):
@@ -189,6 +207,9 @@ class SignalsOut(BaseModel):
     accepted: int
     duplicates: int
     unmapped: int
+    batch_id: Optional[str] = None
+    replayed: bool = False            # every value was already stored: a resend of a batch we had accepted
+    late: int = 0                     # values accepted from a batch flagged late: valid, marked as backfill
     rebuilt: Optional[Rebuilt] = None
     incidents_opened: list[IncidentOpened] = Field(default_factory=list)
 
@@ -198,6 +219,7 @@ class HealthIn(_In):
     buffered: int = Field(default=0, ge=0)
     error: Optional[str] = Field(default=None, max_length=500)
     sent_at: Optional[AwareDatetime] = None
+    edge: Optional[EdgeHealthIn] = None
 
 
 class LiveStatusIn(_In):
@@ -245,6 +267,7 @@ class HealthOut(BaseModel):
     warnings: list[str]
     alert: Optional[str]
     signals: list[SignalHealth]
+    edge: Optional[dict[str, Any]] = None      # rate per machine, lag, buffer depth, last error, clock (brief 283)
 
 
 class PreviewEvent(BaseModel):
@@ -629,7 +652,10 @@ def health(connection_id: UUID, principal=Depends(require("plant:read"))) -> Hea
     if collector == "down" and conn.health.get("error"):
         warnings.insert(0, f"the collector reports: {conn.health['error']}")
     alert = f"Connection down: {conn.endpoint_label} ({conn.line_name or 'line'})" if status == "down" else None
-    return HealthOut(
+    edge = conn.health.get("edge") if isinstance(conn.health.get("edge"), dict) else None
+    if edge:
+        warnings += [w for w in edge.get("warnings") or [] if w not in warnings]
+    return HealthOut(edge=edge, 
         status=status, collector=collector, last_seen=h.last_seen or conn.last_seen, stale=h.stale,
         gaps=[LiveGapOut(**g.model_dump()) for g in h.gaps], clock_drift_seconds=h.clock_drift_seconds,
         buffered=conn.health.get("buffered"), warnings=warnings, alert=alert,
@@ -671,13 +697,24 @@ def _signals_sync(principal: Any, connection_id: UUID, body: SignalsIn) -> Signa
         conn = st.get(s, connection_id)
         res = st.save_signals(s, connection_id, [st.SignalIn(i.address, i.ts, i.value) for i in body.items],
                               received_at=_now())
+        if body.edge is not None:
+            _keep_edge(st, s, conn, body.edge, body.sent_at)
         rebuilt = None
         opened: list[IncidentOpened] = []
         if conn.status == "on" and res.first_ts is not None and res.accepted:
             rebuilt, new = _rebuild(st, s, conn, res.first_ts, res.last_ts)
             opened = _open_incidents(s, conn, new)
+    replayed = bool(res.received) and res.accepted == 0 and res.duplicates == res.received
     return SignalsOut(received=res.received, accepted=res.accepted, duplicates=res.duplicates,
-                      unmapped=res.unmapped, rebuilt=rebuilt, incidents_opened=opened)
+                      unmapped=res.unmapped, batch_id=body.batch_id, replayed=replayed,
+                      late=res.accepted if body.late else 0, rebuilt=rebuilt, incidents_opened=opened)
+
+
+def _keep_edge(st: Any, s: Any, conn: Any, edge: EdgeHealthIn, sent_at: Optional[datetime]) -> None:
+    """Remember the newest edge health next to the heartbeat (merge: the heartbeat fields stay)."""
+    doc = edge.model_dump()
+    doc["reported_at"] = _now().isoformat()
+    st.set_health(s, conn.id, {**conn.health, "edge": doc})
 
 
 @router.post("/connections/{connection_id}/collector/health", response_model=LiveConnectionOut)
@@ -692,6 +729,10 @@ def collector_health(connection_id: UUID, body: HealthIn,
         drift = round((now - body.sent_at).total_seconds(), 1) if body.sent_at else conn.health.get("clock_drift_seconds")
         health_ = {"collector": body.status, "buffered": body.buffered, "error": body.error,
                    "clock_drift_seconds": drift, "reported_at": now.isoformat(), "status": body.status}
+        if body.edge is not None:
+            health_["edge"] = {**body.edge.model_dump(), "reported_at": now.isoformat()}
+        elif isinstance(conn.health.get("edge"), dict):
+            health_["edge"] = conn.health["edge"]
         event = None
         if body.status == "down" and before != "down":
             event = "down"

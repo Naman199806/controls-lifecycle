@@ -1,0 +1,101 @@
+"""Shared PLC source: a read-only protocol client behind the common `Source` interface.
+
+Subclasses implement `_open`, `_close`, `_read_batch(addresses) -> {address: value | PlcError}` only. There is no
+write method anywhere: the public surface is the read-only API and tests/sources/plc/test_no_writes.py proves it.
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+from typing import Any, Optional, Sequence
+
+from collector.sources.base import Node, Source, Value, now
+from collector.sources.plc.budget import PollBudget, Throttle
+from collector.sources.plc.errors import PlcBadAddress, PlcError, PlcUnreachable
+
+log = logging.getLogger("collector.sources.plc")
+
+
+class PlcSource(Source):
+    default_port = 0
+
+    def __init__(self, host: str, *, port: Optional[int] = None, budget: Optional[PollBudget] = None,
+                 timeout_s: float = 3.0, poll_seconds: float = 1.0, throttle: Optional[Throttle] = None) -> None:
+        super().__init__()
+        self.host, self.port = host, port or self.default_port
+        self.budget = budget or PollBudget()
+        self.timeout_s = timeout_s
+        self.poll_seconds = poll_seconds
+        self._throttle = throttle or Throttle(self.budget)
+        self._up = False
+        self.requests_sent = 0
+
+    @property
+    def connected(self) -> bool:
+        return self._up
+
+    # -- protocol hooks ------------------------------------------------------------------------
+    async def _open(self) -> None: ...
+    async def _close(self) -> None: ...
+
+    async def _read_batch(self, addresses: list[str]) -> dict[str, Any]:
+        """Return {address: value}; an address that failed maps to a PlcError instance."""
+        raise NotImplementedError
+
+    # -- Source --------------------------------------------------------------------------------
+    async def connect(self) -> None:
+        async with self._throttle.connection:
+            await self._throttle.slot()
+            try:
+                await asyncio.wait_for(self._open(), self.timeout_s)
+            except (OSError, asyncio.TimeoutError) as e:
+                self._throttle.failed()
+                raise PlcUnreachable(f"cannot reach {self.kind} PLC at {self.host}:{self.port} ({type(e).__name__})") from e
+            except PlcError:
+                self._throttle.failed()
+                raise
+        self._up = True
+        self._throttle.ok()
+
+    async def check(self) -> None:
+        if not self._up:
+            raise PlcUnreachable("not connected")
+
+    async def close(self) -> None:
+        await self.unsubscribe()
+        self._up = False
+        try:
+            await self._close()
+        except Exception:
+            log.debug("plc close failed", exc_info=True)
+
+    async def browse(self, path: Optional[str] = None) -> list[Node]:
+        return []          # these protocols have no (safe, cheap) tag listing; addresses come from the signal map
+
+    async def read(self, addresses: Sequence[str]) -> list[Value]:
+        if not self._up:
+            raise PlcUnreachable("not connected")
+        out: list[Value] = []
+        for chunk in self.budget.chunks(list(dict.fromkeys(addresses))):
+            await self._throttle.slot()
+            try:
+                got = await asyncio.wait_for(self._read_batch(chunk), self.timeout_s)
+            except (OSError, asyncio.TimeoutError, asyncio.IncompleteReadError) as e:
+                self._up = False
+                self._throttle.failed()
+                raise PlcUnreachable(f"{self.kind} PLC at {self.host} stopped answering ({type(e).__name__})") from e
+            self.requests_sent += 1
+            self._throttle.ok()
+            ts = now()
+            for a in chunk:
+                v = got.get(a)
+                out.append(Value(a, None, ts, good=False) if isinstance(v, PlcError) or a not in got
+                           else Value(a, v, ts))
+        return out
+
+
+def parse_error(e: Exception) -> str:
+    return e.message if isinstance(e, PlcError) else type(e).__name__
+
+
+__all__ = ["PlcSource", "PlcBadAddress"]

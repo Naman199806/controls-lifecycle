@@ -8,6 +8,7 @@ NAMES only; the values are read on the host when the source is built and never l
     flush_interval_s = 5
     health_interval_s = 60
     map_refresh_s = 60
+    signal_map_file = "signal-map.toml"           # optional: read this local map instead of asking the API
 
     [source]                                       # one of the kinds below
     kind = "opcua"
@@ -59,6 +60,7 @@ class ConnectionConfig:
     reconnect_max_s: float = 60.0
     buffer_max_rows: int = 2_000_000
     period_ms: int = 1000
+    signal_map_file: Optional[Path] = None
     extra: dict = field(default_factory=dict)
 
 
@@ -95,6 +97,8 @@ def parse_connection_config(raw: Mapping[str, Any], *, base_dir: Path = Path("."
     for k in ("allow_list", "sqlite_path", "ca_file"):               # relative to the config file
         if src.get(k) and not Path(str(src[k])).is_absolute():
             src[k] = str(base_dir / str(src[k]))
+    smf = raw.get("signal_map_file")
+    smf_path = (Path(str(smf)) if Path(str(smf)).is_absolute() else base_dir / str(smf)) if smf else None
     state = Path(str(raw.get("state_dir") or "state"))
     return ConnectionConfig(
         api_url=api_url.rstrip("/"), api_key_env=str(raw.get("api_key_env") or "COLLECTOR_API_KEY"),
@@ -104,7 +108,7 @@ def parse_connection_config(raw: Mapping[str, Any], *, base_dir: Path = Path("."
         map_refresh_s=_num(raw, "map_refresh_s", 60, 0.01, 3600),
         reconnect_max_s=_num(raw, "reconnect_max_s", 60, 0.01, 3600),
         buffer_max_rows=int(_num(raw, "buffer_max_rows", 2_000_000, 1000, 50_000_000)),
-        period_ms=int(_num(raw, "period_ms", 1000, 50, 600_000)))
+        period_ms=int(_num(raw, "period_ms", 1000, 50, 600_000)), signal_map_file=smf_path)
 
 
 def load_connection_config(path: str | Path) -> ConnectionConfig:

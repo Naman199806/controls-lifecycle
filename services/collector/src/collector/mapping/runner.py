@@ -24,6 +24,7 @@ import httpx
 from collector.errors import CollectorConfigError
 from collector.mapping.buffer import SignalBuffer
 from collector.mapping.config import ConnectionConfig
+from collector.mapping.signal_map import load_signal_map
 from collector.mapping.uplink import SignalMap, Uplink
 from collector.sources.base import Source, Value
 
@@ -86,7 +87,7 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
                     await source.check()                         # a dead link raises here, and we reconnect below
                     if clock() >= next_map:
                         next_map = clock() + cfg.map_refresh_s
-                        m = await asyncio.to_thread(_map_or_none, uplink)
+                        m = await asyncio.to_thread(_map_or_none, uplink, cfg)
                         if m is not None and m.addresses != current:
                             await source.unsubscribe()
                             if m.addresses:
@@ -145,7 +146,13 @@ def _quiet(fn, *a, **kw) -> None:
         log.warning("connection report to the API failed", exc_info=True)
 
 
-def _map_or_none(uplink: Uplink) -> Optional[SignalMap]:
+def _map_or_none(uplink: Uplink, cfg: Optional[ConnectionConfig] = None) -> Optional[SignalMap]:
+    if cfg is not None and cfg.signal_map_file is not None:        # the map saved on this host (brief 281)
+        try:
+            return load_signal_map(cfg.signal_map_file)
+        except CollectorConfigError:
+            log.warning("could not read the local signal map; keeping the current one")
+            return None
     try:
         return uplink.fetch_map()
     except httpx.HTTPError:
