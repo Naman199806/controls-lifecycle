@@ -47,3 +47,46 @@ Collector API keys are machine credentials, not sign-ins, and are not affected.
 * `services/api/tests/test_tenant_admin_routes.py`: settings, discovery, the lock-out guard, RLS.
 * `tests/e2e/test_tenant_admin.py::test_pilot_security_signoff`: enable SSO for a domain, refuse a password
   session, sign in through the authorize URL.
+
+## SAML 2.0 and OIDC with Entra ID and Okta (brief 276)
+
+Besides the built-in Entra ID and Google OIDC buttons, a company can register **its own** identity provider as a
+SAML 2.0 or OpenID Connect "SSO provider" in Supabase Auth, with Microsoft Entra ID or Okta (or anything that
+publishes standard metadata). Provider kinds in Settings > Security: `saml` and `oidc`, next to `azure` and `google`
+(`services/api/src/api/core/sso.py`, migration `db/migrations/0248_sso_saml_scim.sql`).
+
+1. **Give the IdP our service-provider details.** Entity id, ACS URL, name-id format (email) and the `groups`
+   attribute (role mapping: [../sso-role-mapping.md](../sso-role-mapping.md)) come from
+   `service_provider_details` in `services/api/src/api/core/sso_metadata.py` (Supabase's SAML endpoints).
+2. **Paste the IdP's metadata.** SAML: the `EntityDescriptor` XML (Entra: *Federation Metadata XML*; Okta: *Identity
+   Provider metadata*). OIDC: the `.well-known/openid-configuration` document. We read it with `defusedxml`, require
+   https endpoints, refuse an endpoint on a host other than the issuer's, and show back the signing certificate
+   SHA-256 fingerprint so you can compare it with your IdP console before saving.
+3. **Sign-in** starts with `POST {supabase}/auth/v1/sso {domain}` (`enterprise_start`): Supabase finds the provider
+   from the email domain, so one button works for Entra ID or Okta. The token comes back with
+   `amr = sso/saml` or `sso/oidc` and a `sso:<provider id>` identity, which "SSO required" accepts for a `saml` or
+   `oidc` policy and refuses for passwords, other providers and addresses outside the domain.
+
+Needs a Supabase plan that includes SAML SSO; on-site GoTrue supports OIDC only (SAML on-site: **planned 2027-02-28**).
+
+### Deprovisioning: a removed person loses access within 5 minutes
+
+Wire your IdP's SCIM client (Entra *Provisioning*, Okta *Provisioning*) to `https://<api-host>/scim/v2` with a company
+API key (Settings > API keys, `plant:write`) as the bearer token. What we implement is the lifecycle step that matters
+for security:
+
+| IdP does | We do |
+|---|---|
+| unassigns the user, or sets `active=false` (PATCH) | the person is marked revoked at once |
+| deletes the user (DELETE) | same: revoked; their work history keeps its author |
+| sets `active=true` again | access returns |
+| tries to create a user (POST) | answers 501: people join by invite or first SSO sign-in, so SCIM cannot hand out access |
+
+How the 5 minutes are kept: every request from a person is checked against current membership and revocation
+(`services/api/src/api/core/deprovision.py`, wired in `core/auth.py`). The answer is cached **60 seconds**, not the
+hour an access token lives; the API instance that took the SCIM call applies it immediately, the others within
+60 seconds. If the check cannot be made the request is refused (503), never allowed. The last owner of a company cannot
+be deprovisioned (409). Tests: `services/api/tests/core/test_deprovision.py` (pins cache lifetime below the 5 minute
+promise, a mock IdP signing in over SAML and OIDC), `services/api/tests/test_scim_routes.py`,
+`packages/store/tests/test_scim_db.py`. Not yet: SCIM group push and user creation (**planned 2027-04-30**); a
+dedicated `scim:write` scope instead of `plant:write` (**planned 2027-01-31**).

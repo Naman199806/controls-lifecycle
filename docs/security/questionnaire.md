@@ -29,7 +29,8 @@ fails the build if a file cited here disappears.
 
 | # | Question | Answer | Evidence |
 |---|---|---|---|
-| C1 | SSO? | Yes: Microsoft Entra ID and Google Workspace over OpenID Connect, per company domain. | `services/api/src/api/core/sso.py`, `docs/security/sso.md` |
+| C1 | SSO? | Yes: Microsoft Entra ID, Okta (SAML 2.0 or OpenID Connect) and Google Workspace, per company domain. | `services/api/src/api/core/sso.py`, `services/api/src/api/core/sso_metadata.py`, `docs/security/sso.md` |
+| C1a | Does a removed person lose access promptly? | Yes: SCIM deprovisioning (Entra ID, Okta) revokes at once on one instance and within 60 seconds on all; the promise is 5 minutes. | `services/api/src/api/routes/scim.py`, `services/api/src/api/core/deprovision.py`, `services/api/tests/core/test_deprovision.py` |
 | C2 | Can we force SSO? | Yes: "SSO required" refuses password sessions for your company. It can only be turned on from an SSO session. | `services/api/src/api/core/auth.py`, `services/api/src/api/routes/tenant_admin.py` |
 | C3 | How are tokens verified? | Signature (HS256 or JWKS), expiry, audience, issuer; company from `app_metadata` only. | `services/api/src/api/core/auth.py`, `docs/auth.md` |
 | C4 | Roles? | Owner, admin, member. Only owners/admins manage members, SSO, export and deletion; enforced in code and again by RLS. | `packages/store/src/store/tenants.py`, `db/migrations/0037_personas.sql` |
@@ -71,3 +72,39 @@ fails the build if a file cited here disappears.
 | F4 | Performance at our scale? | Budgets tested on a 500-machine, 50,000-work-order fixture. | `tests/perf/README.md` |
 | F5 | Incident response? | Severity levels, timelines, steps. | `docs/security/incident-response.md` |
 | F6 | Can we trace one request end to end? | Yes, by `X-Request-ID` across API, worker and logs. | `services/api/src/api/core/request_id.py`, `docs/ARCHITECTURE.md` |
+
+## G. Standard questionnaire, prefilled (SIG Lite style)
+
+Domains follow the Shared Assessments SIG Lite headings so you can paste our answers into your own form. The
+**Status** column is *Met* (true today, evidence given) or *Planned* with a date. Where an answer is *Yours* it is
+the plant's own control. Nothing is marked Met without a file, test or config you can open.
+
+| # | Domain | Question | Answer | Status | Evidence |
+|---|---|---|---|---|---|
+| G1 | Risk management | Is there a documented security risk assessment? | Attacker-style review with a test for every finding; reviewed again before each pilot. | Met | `docs/security-review-2026-12.md`, `tests/security/` |
+| G2 | Security policy | Written information security policy? | Rules for engineers are in the repository and enforced by review and CI; a standalone policy document for customers is not written yet. | Planned 2027-03-31 | `CLAUDE.md`, `.github/workflows/ci.yml` |
+| G3 | Organizational security | Named security owner? | The lead architect owns security decisions; contact through the trust page. | Met | `docs/ARCHITECTURE.md`, `docs/security/incident-response.md` |
+| G4 | Asset management | Inventory of data you hold? | Yes, per table and file type, with where and how long. | Met | `docs/security/data-inventory.md` |
+| G5 | Human resources | Background checks and training? | Not covered by this pack: company policy. | Planned 2027-03-31 | `docs/compliance/soc2-controls.md` |
+| G6 | Physical security | Data-centre controls? | Inherited from the hosting providers listed as sub-processors (cloud); yours on-site. We hold no data centre. | Met (inherited) | `docs/security/sub-processors.md` |
+| G7 | Communications / ops | Change management? | Pull request review, CI on every change, additive migrations. | Met | `.github/workflows/ci.yml`, `docs/ARCHITECTURE.md` |
+| G8 | Communications / ops | Malware protection for uploads? | Files are parsed, never executed; no antivirus scan of uploads yet. | Planned 2027-03-31 | `tests/security/test_xml_entities.py` |
+| G9 | Communications / ops | Logging and monitoring? | JSON logs with request ids, no content; health and readiness endpoints; live self-check page. | Met | `services/api/src/api/core/logging.py`, `services/api/src/api/routes/it_self_check.py` |
+| G10 | Communications / ops | Alerting to our SIEM? | Not offered yet; audit trail is exportable as CSV. | Planned 2027-02-28 | `services/api/src/api/routes/audit.py` |
+| G11 | Access control | Role-based access, least privilege? | Roles per company, scoped API keys, database row-level security. | Met | `packages/store/src/store/session.py`, `services/api/src/api/routes/api_keys.py` |
+| G12 | Access control | MFA? | Through your identity provider when SSO is required (your IdP decides the factors). Not enforced for password sign-in. | Met (via IdP) | `docs/security/sso.md` |
+| G13 | Access control | Deprovisioning in a defined time? | 5 minutes after your IdP says so (SCIM). | Met | `services/api/src/api/core/deprovision.py`, `services/api/tests/test_scim_routes.py` |
+| G14 | Access control | Privileged access by your staff to our data? | Changes made through the product are audited at the database. A written operator-access policy and a quarterly access review are not in place yet. | Planned 2027-03-31 | `db/migrations/0035_audit.sql` |
+| G15 | Application security | Secure development, code review, testing? | Tests first, review, secret scan on every push, import boundaries enforced. | Met | `.github/workflows/secret-scan.yml`, `.importlinter` |
+| G16 | Application security | Input validation, injection protection? | Typed models, parameterised SQL, `defusedxml`, CSV formula guard, size limits. | Met | `tests/security/test_csv_export_guard.py`, `tests/security/test_xml_entities.py` |
+| G17 | Application security | Independent penetration test? | Not yet; internal attacker-style review only. | Planned 2027-06-30 | `docs/security-review-2026-12.md` |
+| G18 | Cryptography | Encryption in transit and at rest, key management? | TLS everywhere; at rest per provider (cloud) or your disk (on-site); keys and secrets never in the repository. | Met | `docs/security/encryption.md`, `.github/workflows/secret-scan.yml` |
+| G19 | Incident management | Documented process, customer notification time? | Yes: severities and timelines. | Met | `docs/security/incident-response.md` |
+| G20 | Business continuity | Backups, restore tests, recovery objectives? | Backups as in E6; restore steps documented; a scheduled restore drill with recorded timings is not run yet. | Planned 2027-02-28 | `docs/runbooks/deploy.md`, `deploy/onprem/backup.sh` |
+| G21 | Compliance | Certifications? | None held. SOC 2 mapping in progress; IEC 62443 and NIST CSF mapping published. | Planned 2027-09-30 | `docs/compliance/soc2-controls.md`, `docs/security/controls-mapping.md` |
+| G22 | Privacy | Where is personal data, can people export or erase it? | Names and work emails of your own users only; export and erasure as in E4 and E5. | Met | `docs/security/data-inventory.md`, `docs/security/runbook-export-delete.md` |
+| G23 | Privacy | Sub-processors, and notice of changes? | Listed with purpose, data and region; announced before they change. | Met | `docs/security/sub-processors.md` |
+| G24 | OT | Will anything be written to our PLCs, HMIs, MES or CMMS? | No. Read-only by construction and tested. | Met | `docs/security/read-only.md`, `services/collector/tests/opcua/test_opcua_readonly.py` |
+| G25 | OT | Does anything listen on our OT network? | No: outbound HTTPS only; a test fails if the collector gains a listener. | Met | `services/collector/tests/test_no_listener.py`, `docs/security/ot-network-fit.md` |
+| G26 | OT | What must we open on the firewall, and can we check beforehand? | One outbound rule (or one in-plant rule to a relay). The pre-flight tool checks it from the collector host. | Met | `docs/security/ot-network-fit.md`, `docs/security/preflight/README.md` |
+| G27 | OT | Is the pre-flight tool signed? | Release signing key not yet created; SHA-256 published until then. | Planned 2027-01-31 | `docs/security/preflight/sign.py` |
