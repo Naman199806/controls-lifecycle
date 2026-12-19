@@ -1,5 +1,6 @@
 /** Offline sample for the weekly review (no API configured). One packaging line, labelled sample everywhere; the newest
  *  week is "frozen" with one figure changed since, the older ones are live. Numbers are invented, not from a plant. */
+import { sampleLine } from "../rollup/mock";
 import type { Report, Review } from "./types";
 
 const MONDAYS = ["2026-12-07", "2026-11-30", "2026-11-23", "2026-11-16", "2026-11-09", "2026-11-02", "2026-10-26", "2026-10-19", "2026-10-12", "2026-10-05", "2026-09-28", "2026-09-21"];
@@ -17,26 +18,32 @@ function report(lineId: string, monday: string, shift: number): Report {
   const base = `/lines/${lineId}`;
   const href = `${base}/kpis?from=${monday}&to=${addDays(monday, 6)}`;
   const src = (label: string, rows: number, h = href) => ({ label, href: h, rows });
-  const k = (key: "availability" | "performance" | "quality" | "oee", label: string, v: number, last: number, avg: number) => ({
+  // the newest week of a line the roll-up also samples reads exactly what the roll-up reads (brief 273)
+  const rolled = monday === MONDAYS[0] ? sampleLine(lineId) : undefined;
+  const k = (key: "availability" | "performance" | "quality" | "oee", label: string, v0: number, last: number, avg: number) => {
+    const v = rolled?.[key] ?? v0;
+    return {
     key, label, unit: "%" as const, value: v + shift, last_week: last, avg_4w: avg, avg_weeks: 4,
     vs_last_points: Math.round((v + shift - last) * 1000) / 10, vs_avg_points: Math.round((v + shift - avg) * 1000) / 10,
     reference: "ISO 22400-2:2014; planned downtime excluded from availability", source: src("Production rows and stops of the week", 26),
-  });
+    };
+  };
   const losses = [
     ["E-STOP", "Infeed jam (E-STOP)", 142, 9], ["LBL", "Labeler web break", 96, 6], ["CIP", "Changeover: CIP late", 71, 3],
     ["NOREASON", "No reason given", 55, 11], ["FILL", "Filler low pressure", 38, 4],
   ] as const;
-  const total = 142 + 96 + 71 + 55 + 38 + 22;
+  const scale = rolled ? rolled.downtime_minutes / 424 : 1;      // the roll-up's downtime minutes for the same line and week
+  const total = Math.round(424 * scale);
   return {
     version: 1, line_id: lineId, line_name: "Packaging line 2 (sample)", sample: true, generated_at: `${addDays(monday, 7)}T12:00:00Z`,
     reference: "ISO 22400-2:2014 KPIs via rules.shift.rollup; losses from rules.kpi.pareto; weeks run Monday to Monday in plant time.",
     week: { monday, sunday: addDays(monday, 6), label: isoWeek(monday), tz: "America/Chicago", start: `${monday}T06:00:00+00:00`, end: `${addDays(monday, 7)}T06:00:00+00:00`, hours: 168 },
     kpis: [k("availability", "Availability", 0.874, 0.861, 0.869), k("performance", "Performance", 0.912, 0.918, 0.915),
            k("quality", "Quality", 0.973, 0.971, 0.969), k("oee", "OEE", 0.776, 0.767, 0.77)],
-    has_counts: true, unplanned_minutes: total - 22 + 22, stops: 33,
+    has_counts: true, unplanned_minutes: total, stops: 33,
     losses: {
-      total_minutes: total, others_minutes: 22, reference: "Unplanned stop minutes by reason (Pareto), rules.kpi.pareto",
-      items: losses.map(([key, label, m, n], i) => ({ rank: i + 1, key, label, minutes: m, stops: n, share: Math.round((m / total) * 1e4) / 1e4,
+      total_minutes: total, others_minutes: Math.round(22 * scale), reference: "Unplanned stop minutes by reason (Pareto), rules.kpi.pareto",
+      items: losses.map(([key, label, m, n], i) => ({ rank: i + 1, key, label, minutes: Math.round(m * scale), stops: n, share: Math.round((m / 424) * 1e4) / 1e4,
         no_reason: key === "NOREASON", rows: Array.from({ length: Math.min(n, 3) }, (_, j) => `stops.csv row ${j + 2}`), rows_total: n,
         source: src("Stop rows with this reason", n, `${base}/data?from=${monday}&to=${addDays(monday, 6)}`) })),
     },

@@ -8785,6 +8785,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/papercuts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mine */
+        get: operations["mine_me_papercuts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/papercuts/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Seen */
+        post: operations["seen_me_papercuts_seen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/profile": {
         parameters: {
             query?: never;
@@ -8884,6 +8918,23 @@ export interface paths {
         };
         /** My Mentions */
         get: operations["my_mentions_me_ticket_mentions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/wins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Wins */
+        get: operations["my_wins_me_wins_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -10292,6 +10343,64 @@ export interface paths {
         get?: never;
         /** Put Ownership */
         put: operations["put_ownership_org_positions__position_id__ownership_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/papercuts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * All Papercuts
+         * @description Owners and admins (the store refuses anyone else with a 403).
+         */
+        get: operations["all_papercuts_papercuts_get"];
+        put?: never;
+        /**
+         * Flag
+         * @description Own row: flagging friction is open to every signed-in person, like picking your persona.
+         */
+        post: operations["flag_papercuts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/papercuts/{papercut_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Answer */
+        patch: operations["answer_papercuts__papercut_id__patch"];
+        trace?: never;
+    };
+    "/papercuts/{papercut_id}/screenshot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Screenshot */
+        get: operations["screenshot_papercuts__papercut_id__screenshot_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -13361,6 +13470,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/report-schedules/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Link Preview
+         * @description What the link would do. Changes nothing: mail scanners open links.
+         */
+        get: operations["link_preview_public_report_schedules_link_get"];
+        put?: never;
+        /** Link Apply */
+        post: operations["link_apply_public_report_schedules_link_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/public/roi": {
         parameters: {
             query?: never;
@@ -13818,6 +13948,146 @@ export interface paths {
         put?: never;
         /** Set Call Status */
         post: operations["set_call_status_references_call_status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Schedules */
+        get: operations["schedules_report_schedules_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-schedules/defaults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Defaults */
+        get: operations["defaults_report_schedules_defaults_get"];
+        /** Set Default */
+        put: operations["set_default_report_schedules_defaults_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-schedules/defaults/{default_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Default */
+        delete: operations["delete_default_report_schedules_defaults__default_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-schedules/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview
+         * @description The pack as the caller would get it now. Built in the caller's own session: a preview shows what a send would.
+         */
+        get: operations["preview_report_schedules_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-schedules/sends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sends */
+        get: operations["sends_report_schedules_sends_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-schedules/sends/{send_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry */
+        post: operations["retry_report_schedules_sends__send_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-schedules/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Subscribe */
+        put: operations["subscribe_report_schedules_subscriptions_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-schedules/subscriptions/{subscription_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Status */
+        post: operations["set_status_report_schedules_subscriptions__subscription_id__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -22535,6 +22805,61 @@ export interface components {
              * @enum {string}
              */
             status: "received" | "cancelled";
+        };
+        /** DefaultIn */
+        DefaultIn: {
+            /**
+             * Channel
+             * @default email
+             * @enum {string}
+             */
+            channel: "email" | "teams" | "slack";
+            /** Month Day */
+            month_day?: number | null;
+            /**
+             * Pack Key
+             * @enum {string}
+             */
+            pack_key: "line_owner_weekly" | "department_weekly" | "plant_monthly" | "pilot_weekly";
+            /**
+             * Role Key
+             * @default *
+             */
+            role_key: string;
+            /**
+             * Time
+             * @default 07:00
+             */
+            time: string;
+            /**
+             * Tz
+             * @default UTC
+             */
+            tz: string;
+            /** Weekday */
+            weekday?: number | null;
+        };
+        /** DefaultOut */
+        DefaultOut: {
+            /** Channel */
+            channel: string;
+            /** Id */
+            id: string;
+            /** Month Day */
+            month_day: number | null;
+            /** Pack Key */
+            pack_key: string;
+            /** Role Key */
+            role_key: string;
+            /** Time */
+            time: string;
+            /** Weekday */
+            weekday: number | null;
+        };
+        /** DefaultsOut */
+        DefaultsOut: {
+            /** Defaults */
+            defaults: components["schemas"]["DefaultOut"][];
         };
         /** DeferIn */
         DeferIn: {
@@ -34845,61 +35170,6 @@ export interface components {
             /** Tag Name */
             tag_name?: string | null;
         };
-        /** PackOut */
-        PackOut: {
-            /** Accessories Version */
-            accessories_version: string;
-            /** Bom */
-            bom: components["schemas"]["BomLine"][];
-            /** Card */
-            card: string;
-            /** Card Catalog Number */
-            card_catalog_number: string;
-            channel: components["schemas"]["ChannelOut"];
-            /** Checks */
-            checks: components["schemas"]["Check"][];
-            /**
-             * Header
-             * @default Draft for a qualified electrician. Verify against the machine's electrical drawings.
-             */
-            header: string;
-            /**
-             * Machine Id
-             * Format: uuid
-             */
-            machine_id: string;
-            /** Machine Name */
-            machine_name: string;
-            plc_note: components["schemas"]["PlcNote"];
-            /**
-             * Policy Version
-             * @default retrofit-1.0.0
-             */
-            policy_version: string;
-            /**
-             * Proposal Inputs
-             * @description Summary to attach to a proposal's inputs JSON
-             */
-            proposal_inputs: {
-                [key: string]: unknown;
-            };
-            sensor: components["schemas"]["SensorSpec"];
-            /**
-             * Signal Ok
-             * @description Every check passed (output type and supply voltage)
-             */
-            signal_ok: boolean;
-            sketch: components["schemas"]["WiringSketch"];
-            /**
-             * Svg
-             * @description The wiring sketch as a standalone SVG
-             */
-            svg: string;
-            /** Synthetic Data */
-            synthetic_data: boolean;
-            /** Warnings */
-            warnings: string[];
-        };
         /** PackSectionOut */
         PackSectionOut: {
             /**
@@ -35106,6 +35376,79 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** PapercutIn */
+        PapercutIn: {
+            /**
+             * Page
+             * @description The app path it was flagged from
+             */
+            page: string;
+            /** Role */
+            role: string;
+            /**
+             * Screenshot
+             * @description image data URL; inputs masked
+             */
+            screenshot?: string | null;
+            /**
+             * Text
+             * @description One line
+             */
+            text: string;
+        };
+        /** PapercutList */
+        PapercutList: {
+            /** Items */
+            items: components["schemas"]["PapercutOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /**
+             * Unread Replies
+             * @default 0
+             */
+            unread_replies: number;
+        };
+        /** PapercutOut */
+        PapercutOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Has Screenshot */
+            has_screenshot: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mine */
+            mine: boolean;
+            /** Page */
+            page: string;
+            /** Replied At */
+            replied_at: string | null;
+            /** Reply */
+            reply: string | null;
+            /** Reply Seen */
+            reply_seen: boolean;
+            /** Role */
+            role: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "seen" | "planned" | "fixed" | "wont_fix";
+            /** Text */
+            text: string;
+        };
+        /** PapercutPatch */
+        PapercutPatch: {
+            /** Reply */
+            reply?: string | null;
+            /** Status */
+            status?: ("new" | "seen" | "planned" | "fixed" | "wont_fix") | null;
         };
         /** ParamOut */
         ParamOut: {
@@ -40202,6 +40545,15 @@ export interface components {
             /** Your Name */
             your_name?: string | null;
         };
+        /** RecoveredProject */
+        RecoveredProject: {
+            /** Href */
+            href: string;
+            /** Minutes Per Month */
+            minutes_per_month: number;
+            /** Title */
+            title: string;
+        };
         /** Recurrence */
         Recurrence: {
             /** Matches */
@@ -43360,6 +43712,23 @@ export interface components {
             /** Year */
             year: number;
         };
+        /** SchedulesOut */
+        SchedulesOut: {
+            /** Channels */
+            channels: {
+                [key: string]: boolean;
+            };
+            /** Departments */
+            departments: string[];
+            /** Is Admin */
+            is_admin: boolean;
+            /** Packs */
+            packs: components["schemas"]["api__routes__report_schedules__PackOut"][];
+            /** Subscriptions */
+            subscriptions: components["schemas"]["SubscriptionOut"][];
+            /** Tz */
+            tz: string;
+        };
         /** SearchDocsOut */
         SearchDocsOut: {
             /** Items */
@@ -43507,6 +43876,44 @@ export interface components {
             requirement: components["schemas"]["Requirement"];
             /** Synthetic Catalog */
             synthetic_catalog: boolean;
+        };
+        /** SendOut */
+        SendOut: {
+            /** Attempts */
+            attempts: number;
+            /** Channel */
+            channel: string;
+            /** Error */
+            error: string | null;
+            /** Id */
+            id: string;
+            /** Pack Key */
+            pack_key: string;
+            /** Period Key */
+            period_key: string;
+            /**
+             * Scheduled For
+             * Format: date-time
+             */
+            scheduled_for: string;
+            /** Sent At */
+            sent_at: string | null;
+            /** Size Bytes */
+            size_bytes: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "sent" | "failed";
+            /** Subject */
+            subject: string;
+            /** User Id */
+            user_id: string;
+        };
+        /** SendsOut */
+        SendsOut: {
+            /** Sends */
+            sends: components["schemas"]["SendOut"][];
         };
         /** SensorChoice */
         SensorChoice: {
@@ -46162,6 +46569,63 @@ export interface components {
             machine_id?: string | null;
             /** Ticket Id */
             ticket_id?: string | null;
+        };
+        /** SubscriptionIn */
+        SubscriptionIn: {
+            /**
+             * Channel
+             * @default email
+             * @enum {string}
+             */
+            channel: "email" | "teams" | "slack";
+            /** Month Day */
+            month_day?: number | null;
+            /**
+             * Pack Key
+             * @enum {string}
+             */
+            pack_key: "line_owner_weekly" | "department_weekly" | "plant_monthly" | "pilot_weekly";
+            /**
+             * Time
+             * @default 07:00
+             */
+            time: string;
+            /**
+             * Tz
+             * @default UTC
+             */
+            tz: string;
+            /** Weekday */
+            weekday?: number | null;
+        };
+        /** SubscriptionOut */
+        SubscriptionOut: {
+            /** Channel */
+            channel: string;
+            /** Id */
+            id: string;
+            /** Month Day */
+            month_day: number | null;
+            /** Next Text */
+            next_text: string;
+            /** Pack Key */
+            pack_key: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "self" | "default";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused" | "unsubscribed";
+            /** Time */
+            time: string;
+            /** Tz */
+            tz: string;
+            /** Weekday */
+            weekday: number | null;
         };
         /** SuccessorOption */
         SuccessorOption: {
@@ -49353,6 +49817,17 @@ export interface components {
              */
             text: string;
         };
+        /** WinOut */
+        WinOut: {
+            /** Count */
+            count: number;
+            /** Href */
+            href: string | null;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+        };
         /** Window */
         Window: {
             /**
@@ -49392,6 +49867,40 @@ export interface components {
              * Format: date-time
              */
             start: string;
+        };
+        /** WinsOut */
+        WinsOut: {
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /**
+             * Explain
+             * @description How the recovered minutes were measured
+             */
+            explain: string;
+            /** Items */
+            items: components["schemas"]["WinOut"][];
+            /**
+             * Personal
+             * @description Only you see this, unless you share your one-pager
+             * @default true
+             */
+            personal: boolean;
+            /** Recovered Minutes Per Month */
+            recovered_minutes_per_month: number | null;
+            /** Recovered Projects */
+            recovered_projects: components["schemas"]["RecoveredProject"][];
+            /** Sentence */
+            sentence: string;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** Week */
+            week: string;
         };
         /** Wire */
         Wire: {
@@ -51059,6 +51568,114 @@ export interface components {
             quote?: string | null;
             /** Url */
             url: string;
+        };
+        /** LinkIn */
+        api__routes__report_schedules__LinkIn: {
+            /** Token */
+            token: string;
+        };
+        /** LinkOut */
+        api__routes__report_schedules__LinkOut: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "pause" | "unsubscribe";
+            /** Channel */
+            channel: string;
+            /** Done */
+            done: boolean;
+            /** Pack Title */
+            pack_title: string;
+        };
+        /** PackOut */
+        api__routes__report_schedules__PackOut: {
+            /** Allowed */
+            allowed: boolean;
+            /** Audience */
+            audience: string;
+            /**
+             * Cadence
+             * @enum {string}
+             */
+            cadence: "weekly" | "monthly";
+            /** Default Month Day */
+            default_month_day: number;
+            /** Default Time */
+            default_time: string;
+            /** Default Weekday */
+            default_weekday: number;
+            /** Description */
+            description: string;
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** Why */
+            why: string | null;
+        };
+        /** StatusIn */
+        api__routes__report_schedules__StatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused" | "unsubscribed";
+        };
+        /** PackOut */
+        api__routes__retrofit__PackOut: {
+            /** Accessories Version */
+            accessories_version: string;
+            /** Bom */
+            bom: components["schemas"]["BomLine"][];
+            /** Card */
+            card: string;
+            /** Card Catalog Number */
+            card_catalog_number: string;
+            channel: components["schemas"]["ChannelOut"];
+            /** Checks */
+            checks: components["schemas"]["Check"][];
+            /**
+             * Header
+             * @default Draft for a qualified electrician. Verify against the machine's electrical drawings.
+             */
+            header: string;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string;
+            plc_note: components["schemas"]["PlcNote"];
+            /**
+             * Policy Version
+             * @default retrofit-1.0.0
+             */
+            policy_version: string;
+            /**
+             * Proposal Inputs
+             * @description Summary to attach to a proposal's inputs JSON
+             */
+            proposal_inputs: {
+                [key: string]: unknown;
+            };
+            sensor: components["schemas"]["SensorSpec"];
+            /**
+             * Signal Ok
+             * @description Every check passed (output type and supply voltage)
+             */
+            signal_ok: boolean;
+            sketch: components["schemas"]["WiringSketch"];
+            /**
+             * Svg
+             * @description The wiring sketch as a standalone SVG
+             */
+            svg: string;
+            /** Synthetic Data */
+            synthetic_data: boolean;
+            /** Warnings */
+            warnings: string[];
         };
         /** LinkIn */
         api__routes__routing__LinkIn: {
@@ -69138,7 +69755,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PackOut"];
+                    "application/json": components["schemas"]["api__routes__retrofit__PackOut"];
                 };
             };
             /** @description Validation Error */
@@ -70385,6 +71002,55 @@ export interface operations {
             };
         };
     };
+    mine_me_papercuts_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PapercutList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    seen_me_papercuts_seen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     my_profile_me_profile_get: {
         parameters: {
             query?: never;
@@ -70655,6 +71321,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TicketMentionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_wins_me_wins_get: {
+        parameters: {
+            query?: {
+                week?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WinsOut"];
                 };
             };
             /** @description Validation Error */
@@ -73485,6 +74182,136 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    all_papercuts_papercuts_get: {
+        parameters: {
+            query?: {
+                status?: ("new" | "seen" | "planned" | "fixed" | "wont_fix") | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PapercutList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    flag_papercuts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PapercutIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PapercutOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_papercuts__papercut_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                papercut_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PapercutPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PapercutOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    screenshot_papercuts__papercut_id__screenshot_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                papercut_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -80169,6 +80996,70 @@ export interface operations {
             };
         };
     };
+    link_preview_public_report_schedules_link_get: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["api__routes__report_schedules__LinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    link_apply_public_report_schedules_link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["api__routes__report_schedules__LinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["api__routes__report_schedules__LinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     public_roi_public_roi_post: {
         parameters: {
             query?: never;
@@ -81022,6 +81913,271 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReferenceCallOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    schedules_report_schedules_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedulesOut"];
+                };
+            };
+        };
+    };
+    defaults_report_schedules_defaults_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DefaultsOut"];
+                };
+            };
+        };
+    };
+    set_default_report_schedules_defaults_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DefaultIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DefaultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_default_report_schedules_defaults__default_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                default_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_report_schedules_preview_get: {
+        parameters: {
+            query: {
+                pack: "line_owner_weekly" | "department_weekly" | "plant_monthly" | "pilot_weekly";
+                format?: "json" | "pdf";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sends_report_schedules_sends_get: {
+        parameters: {
+            query?: {
+                everyone?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SendsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_report_schedules_sends__send_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                send_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SendOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    subscribe_report_schedules_subscriptions_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubscriptionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubscriptionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_status_report_schedules_subscriptions__subscription_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subscription_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["api__routes__report_schedules__StatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubscriptionOut"];
                 };
             };
             /** @description Validation Error */

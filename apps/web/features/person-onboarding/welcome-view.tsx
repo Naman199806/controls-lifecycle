@@ -32,7 +32,7 @@ function Patch({ data, run, busy }: Props) {
         {data.patch.map((p) => (
           <li key={`${p.kind}-${p.target_id}`} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
             <span className="text-sm text-ink"><span className="capitalize text-ink-muted">{p.kind}</span> {p.label}</span>
-            <Button variant="ghost" className={TAP} onClick={() => setWrong(p)} aria-label={`${p.label} is wrong`}>This is wrong</Button>
+            <Button variant="ghost" className={TAP} onClick={() => setWrong(p)} aria-label={`This is wrong: ${p.label}`}>This is wrong</Button>
           </li>
         ))}
       </ul>

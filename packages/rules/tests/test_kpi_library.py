@@ -300,3 +300,42 @@ def test_the_web_demo_shows_the_same_catalog():
              "module_href": lib.MODULES[d.module][1]} for d in lib.DEFS]
     assert got["kpis"] == want and got["measures"] == lib.MEASURES
     assert got["departments"] == [{"key": k, "name": n} for k, n in lib.DEPARTMENTS.items()]
+
+
+# ---- brief 273: periods are plant-local --------------------------------------------------------------------
+
+def _la(day, hour):
+    from zoneinfo import ZoneInfo
+
+    return datetime.combine(day, datetime.min.time()).replace(tzinfo=ZoneInfo("America/Los_Angeles")).astimezone(UTC) \
+        + timedelta(hours=hour)
+
+
+def test_a_plant_west_of_utc_has_its_evening_shift_in_its_own_day_and_week():
+    # Sunday 22:00 Portland is Monday 06:00 UTC: it belongs to the week and day that just ended in the plant
+    sunday, monday = date(2026, 11, 8), date(2026, 11, 9)
+    night = NS(line_id="L1", machine_id=None, shift="B", started_at=_la(sunday, 16), ended_at=_la(sunday, 24),
+               good=400, scrap=0, ideal_cycle_seconds=60)
+    d = data(runs=[night], line_tz={"L1": "America/Los_Angeles"})
+    got = compute(d, now=_la(monday, 12))
+    by_week = {v.period_start: v for v in got if v.grain == "week" and (v.kpi_key, v.owner_kind) == ("oee", "line")}
+    assert by_week[date(2026, 11, 2)].value is not None, "Sunday evening is in the week of Nov 2"
+    assert by_week[date(2026, 11, 9)].value is None, "...and not in the week of Nov 9 that UTC would put it in"
+    by_day = {v.period_start: v for v in got if v.grain == "day" and (v.kpi_key, v.owner_kind) == ("oee", "line")}
+    assert by_day[sunday].value is not None and by_day[monday].value is None
+
+
+def test_without_a_calendar_the_periods_stay_utc_days():
+    sunday = date(2026, 11, 8)
+    run_ = NS(line_id="L1", machine_id=None, shift="A", started_at=datetime(2026, 11, 9, 6, tzinfo=UTC),
+              ended_at=datetime(2026, 11, 9, 14, tzinfo=UTC), good=400, scrap=0, ideal_cycle_seconds=60)
+    got = compute(data(runs=[run_]), now=datetime(2026, 11, 10, 12, tzinfo=UTC))
+    days = {v.period_start: v for v in got if v.grain == "day" and (v.kpi_key, v.owner_kind) == ("oee", "line")}
+    assert days[date(2026, 11, 9)].value is not None and days[sunday].value is None
+
+
+def test_the_current_period_is_the_plants_today_not_utc_today():
+    # 18:00 Portland on Sunday Nov 8 is already Monday Nov 9 in UTC
+    got = compute(data(runs=[run(MON)], line_tz={"L1": "America/Los_Angeles"}), now=_la(date(2026, 11, 8), 18))
+    cur = {v.period_start for v in got if v.grain == "week" and v.kpi_key == "oee" and v.owner_kind == "line"}
+    assert max(cur) == date(2026, 11, 2), "the newest week is the plant's week"

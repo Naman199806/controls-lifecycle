@@ -176,7 +176,7 @@ function Templates({ plantId, lineId }: { plantId: string; lineId: string }) {
       {got.error != null && <ErrorNotice error={got.error} />}
       {waiting.map((s) => (
         <p key={s.id} data-testid="round-waiting" className="rounded-md border border-accent bg-accent-soft px-3 py-2 text-sm">
-          {s.title}: a change is waiting for approval. <Link className="font-semibold underline" href={`/book/pages/${encodeURIComponent(s.page_id)}`}>Open in the line book</Link>
+          {s.title}: a change is waiting for approval. <Link className="font-semibold underline" href={`/book/${encodeURIComponent(s.page_id)}`}>Open in the line book</Link>
         </p>
       ))}
       {!got.data ? <Skeleton className="h-24 w-full" /> : got.data.rounds.length === 0 ? <p className="text-sm text-ink-muted">No approved rounds yet.</p> : (

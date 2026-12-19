@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { cx } from "@/components/ui/primitives";
 import type { MachineRisk, RiskBand, RiskScore } from "@/lib/types";
+import { NamedTable } from "@/components/ui/named-table";
 
 export const BANDS: RiskBand[] = ["critical", "high", "medium", "low"];
 
@@ -66,7 +67,7 @@ export function RiskSummary({ machine, scores }: { machine: MachineRisk; scores:
                     <div className="border-t border-line bg-surface-sunken px-3 py-2 text-sm">
                       <p className="text-ink">{d.reason}</p>
                       {dev && (
-                        <table className="mt-2 w-full">
+                        <NamedTable className="mt-2 w-full">
                           <caption className="text-left text-xs text-ink-muted">
                             {dev.device_name} (<span className="font-mono">{dev.catalog_number}</span>) scores {dev.score}
                           </caption>
@@ -79,7 +80,7 @@ export function RiskSummary({ machine, scores }: { machine: MachineRisk; scores:
                               </tr>
                             ))}
                           </tbody>
-                        </table>
+                        </NamedTable>
                       )}
                     </div>
                   )}

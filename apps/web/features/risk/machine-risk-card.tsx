@@ -7,6 +7,7 @@ import type { OwnRisk } from "./machine-risk-api";
 import { BandBadge } from "./risk-summary";
 import { PartChip } from "@/components/parts/part-chip";
 import { SparetechFacts } from "@/features/partners/sparetech-facts";
+import { NamedTable } from "@/components/ui/named-table";
 
 const FACTOR_LABEL: Record<string, string> = {
   lifecycle: "Model lifecycle", key_parts: "Key spare parts", downtime_cost: "Downtime cost",
@@ -86,7 +87,7 @@ function MachineRiskBody({ eq, sample, computedAt }: { eq: EquipmentRisk; sample
           : sample ? "sample lifecycle" : "no lifecycle record yet"}
       </p>
       {factors.length > 0 && (
-        <table className="w-full text-xs">
+        <NamedTable className="w-full text-xs">
           <caption className="sr-only">Score factors</caption>
           <tbody>
             {factors.map((f) => (
@@ -97,7 +98,7 @@ function MachineRiskBody({ eq, sample, computedAt }: { eq: EquipmentRisk; sample
               </tr>
             ))}
           </tbody>
-        </table>
+        </NamedTable>
       )}
       {parts.length > 0 && (
         <div>

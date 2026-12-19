@@ -20,6 +20,10 @@ def _device() -> Device:
                   vendor="Rockwell Automation", firmware=None, parent=None, slot=0, address=None, keying=None)
 
 
+def _machines_for_lines(s, line_ids, cap):
+    return [m for ln in line_ids for m in store.machines.list(s, ln).items][:cap]
+
+
 @pytest.fixture
 def env(monkeypatch):
     db = install_fake_store(monkeypatch)
@@ -56,9 +60,9 @@ def test_search_index_collects_everything_and_hides_other_tenants(env, monkeypat
     fc = NS(id=uuid4(), code="E1", meaning="m", causes=["c"], remedy="r", source_document_id=None,
             document_filename="man.pdf", page=3, line=None, quote="q", origin="rule", machine_id=mid)
     monkeypatch.setattr(store, "search_index", NS(
+        machines_for_lines=_machines_for_lines, faults_for_machines=lambda s, ids: {mid: [fc]},
         devices_for_machines=lambda s, ids: [dev], alarms_for_machines=lambda s, ids: {mid: [alarm]},
         open_orders_for_machines=lambda s, ids: [wo]))
-    monkeypatch.setattr(store, "fault_codes", NS(list_for_machine=lambda s, m: [fc]))
 
     body = c.get("/search/index").json()
     assert [p["name"] for p in body["plants"]] == ["Plant 1"]
@@ -84,9 +88,9 @@ def test_search_index_caps_lines_and_machines(env, monkeypatch):
             ln = store.lines.create(s, p.id, f"L{n}{k}")
             store.machines.create(s, ln.id, f"M{n}{k}")
     monkeypatch.setattr(store, "search_index", NS(
+        machines_for_lines=_machines_for_lines, faults_for_machines=lambda s, ids: {},
         devices_for_machines=lambda s, ids: [], alarms_for_machines=lambda s, ids: {},
         open_orders_for_machines=lambda s, ids: []))
-    monkeypatch.setattr(store, "fault_codes", NS(list_for_machine=lambda s, m: []))
     body = c.get("/search/index").json()
     assert len(body["lines"]) == 1 and len(body["machines"]) == 1 and body["faults"] == []
 

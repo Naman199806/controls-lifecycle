@@ -38,7 +38,7 @@ function PageLink({ r, onOpen }: { r: ManualPart; onOpen: (r: ManualPart) => voi
   return (
     <button type="button" onClick={() => onOpen(r)}
       className="inline-flex min-h-10 items-center rounded-md px-1 text-sm font-medium text-accent-strong underline-offset-2 hover:underline md:min-h-0"
-      aria-label={`Open page ${r.page} of the manual for ${r.part_number}`}>
+      aria-label={`p. ${r.page}: open that page of the manual for ${r.part_number}`}>
       p. {r.page}
     </button>
   );

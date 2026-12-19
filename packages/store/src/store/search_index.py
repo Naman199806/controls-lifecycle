@@ -7,7 +7,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from uuid import UUID
 
-from . import alarm_maps, devices, work_orders
+from . import alarm_maps, devices, fault_codes, machines, work_orders
 from ._sql import paged_by_id, require_visible, rows
 from .models import StoredDevice
 from .pagination import Page
@@ -56,4 +56,49 @@ def open_orders_for_machines(s: TenantSession, machine_ids: Sequence[UUID]) -> l
                   "order by w.opened_at desc, w.id desc limit :n) x "
                   "where x.closed_at is null order by k.ord, x.opened_at desc, x.id desc",
                ids=list(machine_ids), n=MAX_ORDERS_PER_MACHINE)
+    return [work_orders._map(r) for r in got]
+
+
+def machines_for_lines(s: TenantSession, line_ids: Sequence[UUID], cap: int) -> list:
+    """The machines of each line, lines in the order given, each line's by id, the first ``cap`` in all: what a
+    ``machines.list`` call per line gave, in one query."""
+    if not line_ids or cap <= 0:
+        return []
+    got = rows(s, "select m.id, m.line_id, m.name, m.criticality, m.downtime_cost_per_hour, m.category, m.oem, m.model "
+                  "from machine m join unnest(cast(:ids as uuid[])) with ordinality as k(line_id, ord) "
+                  "on k.line_id = m.line_id order by k.ord, m.id limit :n", ids=list(line_ids), n=cap)
+    return [machines._map(r) for r in got]
+
+
+def faults_for_machines(s: TenantSession, machine_ids: Sequence[UUID]) -> dict[UUID, list]:
+    """``fault_codes.list_for_machine`` for many machines in one query (a machine's own rows and its model's, by
+    code). Machines without any are absent."""
+    if not machine_ids:
+        return {}
+    got = rows(s, "select k.machine_id as for_machine, f.id, f.machine_id, f.oem, f.model, f.code, f.code_key, "
+                  "f.meaning, f.causes, f.remedy, f.source_document_id, f.page, f.line, f.quote, f.origin, "
+                  "f.extraction_id, f.confirmed_by, f.created_at, d.filename "
+                  "from unnest(cast(:ids as uuid[])) with ordinality as k(machine_id, ord) "
+                  "join machine m on m.id = k.machine_id "
+                  "join fault_code f on (f.machine_id = m.id or (f.model is not null and lower(f.model) = "
+                  "lower(nullif(m.model, '')) and lower(coalesce(f.oem, '')) = lower(coalesce(nullif(m.oem, ''), '')))) "
+                  "left join document d on d.id = f.source_document_id "
+                  "order by k.ord, f.code_key, f.created_at, f.id", ids=list(machine_ids))
+    out: dict[UUID, list] = {}
+    for r in got:
+        bucket = out.setdefault(r.for_machine, [])
+        if len(bucket) < fault_codes.MAX_LIBRARY:
+            bucket.append(fault_codes._row(r))
+    return out
+
+
+def part_orders_for_machines(s: TenantSession, machine_ids: Sequence[UUID], since, until) -> list:
+    """Work orders of these machines that name a part and were closed (else opened) in [since, until): one query
+    where the what-changed page asked once per machine."""
+    if not machine_ids:
+        return []
+    got = rows(s, f"select {work_orders._COLS} {work_orders._FROM} where w.machine_id = any(:ids) "
+                  "and w.raw_part_ref is not null and coalesce(w.closed_at, w.opened_at) >= :a "
+                  "and coalesce(w.closed_at, w.opened_at) < :b order by w.machine_id, w.opened_at desc, w.id desc",
+               ids=list(machine_ids), a=since, b=until)
     return [work_orders._map(r) for r in got]

@@ -74,19 +74,16 @@ def validate_custom(c: CustomSpec) -> None:
 
 def base_measures(ix: Any, w: Any) -> list[dict[str, float]]:
     """The measures of one owner for each day of the window (empty dict: a day without data)."""
-    from .compute import Window, production_parts
+    from .compute import production_parts
 
     out = []
-    day = w.start
-    while day < w.end:
-        d = Window(day, day + timedelta(days=1), False)
+    for d in w.days():
         parts = production_parts(ix, d)
         if parts or any(d.at(s.started_at) for s in ix.stops):
             stops = [s for s in ix.stops if not s.planned and d.at(s.started_at)]
             parts = {**parts, "stop_count": len(stops), "unplanned_stop_minutes": round(
                 sum((s.ended_at - s.started_at).total_seconds() for s in stops) / 60, 3)}
         out.append(parts)
-        day = d.end
     return out
 
 

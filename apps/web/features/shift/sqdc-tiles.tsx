@@ -3,6 +3,7 @@
 import { Badge, Card, cx } from "@/components/ui/primitives";
 import { tileTone, trendLetter } from "./logic";
 import type { Tile, TileKey, TileStatus, TrendDay } from "./types";
+import { NamedTable } from "@/components/ui/named-table";
 
 const BORDER: Record<TileStatus, string> = {
   red: "border-l-danger", green: "border-l-success", no_data: "border-l-line-strong",
@@ -45,7 +46,7 @@ const CELL: Record<TileStatus, string> = {
 export function TrendGrid({ days, big = false }: { days: TrendDay[]; big?: boolean }) {
   return (
     <div className="overflow-x-auto">
-      <table className={cx("w-full border-separate border-spacing-1 text-center tabular-nums", big ? "text-lg" : "text-xs")}>
+      <NamedTable className={cx("w-full border-separate border-spacing-1 text-center tabular-nums", big ? "text-lg" : "text-xs")}>
         <caption className="sr-only">SQDC status per day, last 7 days</caption>
         <thead>
           <tr>
@@ -64,7 +65,7 @@ export function TrendGrid({ days, big = false }: { days: TrendDay[]; big?: boole
             </tr>
           ))}
         </tbody>
-      </table>
+      </NamedTable>
     </div>
   );
 }

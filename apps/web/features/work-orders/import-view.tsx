@@ -107,7 +107,7 @@ export function ImportView() {
             <div
               role="button"
               tabIndex={0}
-              aria-label="Add a work-order CSV: drop it here or press Enter to browse"
+              aria-label={file ? `${file.name} Drop another file to replace it` : "Drop a work-order CSV here or browse your computer"}
               aria-disabled={loading || importing}
               onDragOver={(e) => { e.preventDefault(); setOver(true); }}
               onDragLeave={() => setOver(false)}
@@ -122,13 +122,13 @@ export function ImportView() {
             >
               <p className="text-base font-semibold text-ink">
                 {file ? <span className="font-mono text-sm">{file.name}</span> : "Drop a work-order CSV here"}
-              </p>
+              </p>{" "}
               <p className="text-sm text-ink-muted">
                 {file ? "Drop another file to replace it" : <>or <span className="font-medium text-accent-strong underline underline-offset-2">browse your computer</span></>}
               </p>
-              <input ref={input} type="file" accept=".csv,.txt,text/csv" className="hidden" aria-label="Work-order CSV file"
-                onChange={(e) => choose(e.target.files?.[0])} />
             </div>
+            <input ref={input} type="file" accept=".csv,.txt,text/csv" className="hidden" aria-label="Work-order CSV file"
+                onChange={(e) => choose(e.target.files?.[0])} />
             <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4" aria-label="Supported exports">
               {SOURCES.map((s) => (
                 <li key={s.label} className="rounded-md border border-line px-3 py-2">

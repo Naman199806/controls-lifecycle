@@ -425,7 +425,7 @@ export function OrgChart({ view, canEdit, onChanged, onOpen }: Props) {
               return (
                 <div key={id} role="treeitem" data-chart-box data-position={id} aria-level={chainOf(positions, id).length}
                   aria-selected={selected === id} aria-expanded={kids ? !shut : undefined}
-                  aria-label={`${seatName(p)}, ${p.title}${d ? `, ${d.name}` : ""}`}
+                  aria-label={[seatName(p), p.title, d && !d.hidden ? d.name : "", loose.length ? `Dotted: ${loose.map((l) => l.label).join(", ")}` : "", kids > 0 ? String(kids) : ""].filter(Boolean).join(" ")}
                   tabIndex={stop ? 0 : -1} draggable={canEdit} onKeyDown={(e) => onKey(e, p)}
                   onFocus={() => setFocusId(id)} onClick={() => setSelected(id)} onDoubleClick={() => onOpen?.(p)}
                   onDragStart={(e) => { e.dataTransfer.setData("text/plain", id); e.dataTransfer.effectAllowed = "copyMove"; setDragged(id); }}
@@ -437,8 +437,8 @@ export function OrgChart({ view, canEdit, onChanged, onOpen }: Props) {
                   className={cx("absolute flex flex-col justify-center overflow-hidden rounded-lg border border-l-[6px] bg-surface px-2.5 py-1 text-left shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-accent",
                     selected === id || onChain.has(id) ? "border-accent" : "border-line", target && (hover?.plan.ok ? "bg-accent-soft ring-2 ring-accent" : "ring-2 ring-danger"),
                     dragged === id && "opacity-50", canEdit && "cursor-grab")}>
-                  <span className={cx("truncate pr-12 text-sm font-semibold", p.user_id ? "text-ink" : "text-danger")}>{seatName(p)}</span>
-                  <span className="truncate text-xs text-ink-muted">{p.title}</span>
+                  <span className={cx("truncate pr-12 text-sm font-semibold", p.user_id ? "text-ink" : "text-danger")}>{seatName(p)}</span>{" "}
+                  <span className="truncate text-xs text-ink-muted">{p.title}</span>{" "}
                   <span className="mt-0.5 flex items-center gap-1 text-[11px] text-ink-muted">
                     {d && !d.hidden && (
                       <span className="inline-flex max-w-[9rem] items-center gap-1 truncate rounded-full px-1.5 py-px text-[10px] font-medium"
@@ -447,6 +447,7 @@ export function OrgChart({ view, canEdit, onChanged, onOpen }: Props) {
                         <span className="truncate">{d.name}</span>
                       </span>
                     )}
+                    {" "}
                     {loose.length > 0 && <span className="truncate" title={loose.map((l) => l.label).join(", ")}>Dotted: {loose.map((l) => l.label).join(", ")}</span>}
                   </span>
                   <span className="absolute right-1 top-1 flex items-center gap-0.5">
@@ -458,7 +459,7 @@ export function OrgChart({ view, canEdit, onChanged, onOpen }: Props) {
                     )}
                     <button type="button" tabIndex={stop ? 0 : -1} aria-label={`Actions for ${seatName(p)}`} aria-haspopup="menu" aria-expanded={menu === id}
                       onClick={(e) => { e.stopPropagation(); setSelected(id); setMenu(menu === id ? null : id); }}
-                      className="min-h-6 rounded px-1 text-ink-muted hover:bg-accent-soft">⋯</button>
+                      className="min-h-6 rounded px-1 text-ink-muted hover:bg-accent-soft"><svg aria-hidden viewBox="0 0 16 16" className="size-4" fill="currentColor"><circle cx="3" cy="8" r="1.4" /><circle cx="8" cy="8" r="1.4" /><circle cx="13" cy="8" r="1.4" /></svg></button>
                   </span>
                 </div>
               );

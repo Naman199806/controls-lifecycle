@@ -34,6 +34,7 @@ import { ShellStateProvider, useShell } from "./shell-state";
 import { TenantMenu } from "./tenant-menu";
 import { usePendingCount } from "./use-pending-count";
 import { Wordmark } from "./wordmark";
+import { RouteFocus } from "./route-focus";
 
 /**
  * App shell (brief 103). Desktop: a left sidebar that can collapse to icons (brief 231: the pins, then Me, My area,
@@ -97,7 +98,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
       <div className="flex min-h-[calc(100vh-3.5rem)] min-w-0 flex-1 flex-col md:min-h-screen">
         <style>{HIDE_PAGE_CRUMBS}</style>
         <Suspense fallback={<div data-shell-chrome className="h-12 border-b border-line bg-surface" />}><ContextBar /></Suspense>
-        <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-4 pb-6 pt-5 md:px-8 md:py-7">
+        <main id="main" className="outline-none mx-auto w-full max-w-[1400px] flex-1 px-4 pb-6 pt-5 md:px-8 md:py-7">
           <StaleDataNote />
           <Suspense fallback={null}><RoleBanner /></Suspense>
           <Suspense fallback={null}><MergedPageTabs /></Suspense>
@@ -106,7 +107,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
         <ServerStatusFooter className="mb-24 md:mb-0" />
       </div>
 
-      <Suspense fallback={null}><ShellExtras /></Suspense>
+      <Suspense fallback={null}><RouteFocus /><ShellExtras /></Suspense>
       <CustomizePanel />
     </div>
   );

@@ -14,6 +14,7 @@ import {
   serializeDraft, type Mapping, type ParsedFile,
 } from "./mapping";
 import type { ImportTemplate } from "./types";
+import { NamedTable } from "@/components/ui/named-table";
 
 const colKey = (i: number) => `col-${i}`;
 
@@ -64,7 +65,7 @@ function MappingForm({ template, file, fileName }: { template: ImportTemplate; f
         <h3 className="text-sm font-semibold text-ink">First {preview.length} row{preview.length === 1 ? "" : "s"}, as they will import</h3>
         {cols.length === 0 ? <p className="text-sm text-ink-muted">Pick a field for at least one column to see the rows.</p> : (
           <div className="overflow-x-auto rounded-md border border-line">
-            <table className="w-full min-w-lg text-left text-xs">
+            <NamedTable className="w-full min-w-lg text-left text-xs">
               <thead><tr className="border-b border-line bg-surface-sunken text-ink-muted"><th className="px-2 py-1.5 font-medium">#</th>
                 {cols.map((c) => <th key={c.key} className="px-2 py-1.5 font-medium">{c.label}</th>)}<th className="px-2 py-1.5 font-medium">Check</th></tr></thead>
               <tbody>{preview.map((r) => (
@@ -73,7 +74,7 @@ function MappingForm({ template, file, fileName }: { template: ImportTemplate; f
                   {cols.map((c) => <td key={c.key} className="px-2 py-1.5 text-ink">{r.cells[c.key] ?? <span className="text-ink-faint">empty</span>}</td>)}
                   <td className="px-2 py-1.5">{r.problems.length ? <span className="text-danger">{r.problems.join("; ")}</span> : <Badge tone="success">OK</Badge>}</td>
                 </tr>))}</tbody>
-            </table>
+            </NamedTable>
           </div>)}
       </section>
 

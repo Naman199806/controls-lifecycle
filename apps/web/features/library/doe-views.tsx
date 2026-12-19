@@ -14,6 +14,7 @@ import type { LineCtx } from "./engineering-shell";
 import { effectBars, fmtDate, fmtNum, fmtP, parseNumbers, resultsComplete, sortedRuns } from "./logic";
 import type { Analysis, DoeStudy, Factor, Goal, ResponseDef, Results } from "./types";
 import { openCreated } from "@/lib/open-created";
+import { NamedTable } from "@/components/ui/named-table";
 
 const FRACTIONS: Record<number, number[]> = { 1: [0], 2: [0], 3: [0, 1], 4: [0, 1], 5: [0, 1, 2], 6: [0, 1, 2, 3], 7: [0, 1, 2, 3, 4] };
 
@@ -149,7 +150,7 @@ export function DoeView({ id }: { id: string }) {
           {s.process_href && <Link href={s.process_href} className="text-sm text-info underline underline-offset-2">Process parameters</Link>}
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-sm">
+          <NamedTable className="w-full border-collapse text-sm">
             <thead><tr><Th>Run</Th><Th>Std</Th>{s.factors.map((f, i) => <Th key={f.name}>{s.design.letters[i]} · {f.name}{f.unit ? ` (${f.unit})` : ""}</Th>)}{s.responses.map((r) => <Th key={r.name}>{r.name}{r.unit ? ` (${r.unit})` : ""}</Th>)}</tr></thead>
             <tbody>
               {runs.map((run) => (
@@ -171,7 +172,7 @@ export function DoeView({ id }: { id: string }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </NamedTable>
         </div>
         <div className="flex flex-wrap gap-2 border-t border-line px-4 py-3">
           <Button variant="primary" disabled={!draft || bad || busy} onClick={save}>Save and analyse</Button>

@@ -1,0 +1,177 @@
+{
+ "scale": 0.1,
+ "routes": {
+  "tenant": {
+   "p50_ms": 10.0,
+   "queries": 0
+  },
+  "profile": {
+   "p50_ms": 12.1,
+   "queries": 3
+  },
+  "focus": {
+   "p50_ms": 11.8,
+   "queries": 4
+  },
+  "review pending": {
+   "p50_ms": 9.7,
+   "queries": 2
+  },
+  "alerts unread": {
+   "p50_ms": 8.3,
+   "queries": 1
+  },
+  "alerts": {
+   "p50_ms": 8.0,
+   "queries": 2
+  },
+  "inbox": {
+   "p50_ms": 10.9,
+   "queries": 2
+  },
+  "plants": {
+   "p50_ms": 10.4,
+   "queries": 1
+  },
+  "plant lines": {
+   "p50_ms": 12.1,
+   "queries": 2
+  },
+  "line machines": {
+   "p50_ms": 10.2,
+   "queries": 2
+  },
+  "focus home": {
+   "p50_ms": 17.5,
+   "queries": 7
+  },
+  "line live": {
+   "p50_ms": 12.8,
+   "queries": 4
+  },
+  "tickets": {
+   "p50_ms": 31.5,
+   "queries": 2
+  },
+  "ticket": {
+   "p50_ms": 20.1,
+   "queries": 6
+  },
+  "ticket notices": {
+   "p50_ms": 11.3,
+   "queries": 1
+  },
+  "plant devices": {
+   "p50_ms": 13.8,
+   "queries": 2
+  },
+  "search index": {
+   "p50_ms": 85.5,
+   "queries": 10
+  },
+  "incidents": {
+   "p50_ms": 20.8,
+   "queries": 1
+  },
+  "machine incidents": {
+   "p50_ms": 12.0,
+   "queries": 1
+  },
+  "machine work orders": {
+   "p50_ms": 10.6,
+   "queries": 2
+  },
+  "machine risk": {
+   "p50_ms": 10.6,
+   "queries": 2
+  },
+  "line kpis 1d": {
+   "p50_ms": 42.2,
+   "queries": 15
+  },
+  "line kpis 7d": {
+   "p50_ms": 165.6,
+   "queries": 15
+  },
+  "weekly review": {
+   "p50_ms": 153.5,
+   "queries": 13
+  },
+  "stop coverage": {
+   "p50_ms": 35.4,
+   "queries": 5
+  },
+  "cockpit": {
+   "p50_ms": 200.9,
+   "queries": 48
+  },
+  "what changed": {
+   "p50_ms": 93.0,
+   "queries": 14
+  },
+  "line book": {
+   "p50_ms": 27.2,
+   "queries": 21
+  },
+  "problem solving": {
+   "p50_ms": 11.6,
+   "queries": 2
+  },
+  "plant": {
+   "p50_ms": 10.3,
+   "queries": 1
+  }
+ },
+ "pages": [
+  {
+   "page": "kpi tab",
+   "p50_ms": 348.0,
+   "queries": 53
+  },
+  {
+   "page": "line cockpit",
+   "p50_ms": 328.4,
+   "queries": 84
+  },
+  {
+   "page": "weekly review",
+   "p50_ms": 353.1,
+   "queries": 32
+  },
+  {
+   "page": "line home",
+   "p50_ms": 337.3,
+   "queries": 72
+  },
+  {
+   "page": "machine page",
+   "p50_ms": 346.4,
+   "queries": 72
+  },
+  {
+   "page": "plant overview",
+   "p50_ms": 325.4,
+   "queries": 49
+  },
+  {
+   "page": "tickets list",
+   "p50_ms": 254.1,
+   "queries": 19
+  },
+  {
+   "page": "search",
+   "p50_ms": 122.3,
+   "queries": 11
+  },
+  {
+   "page": "ticket detail",
+   "p50_ms": 157.4,
+   "queries": 23
+  },
+  {
+   "page": "plant lines",
+   "p50_ms": 127.6,
+   "queries": 21
+  }
+ ]
+}

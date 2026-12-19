@@ -117,7 +117,7 @@ export function AssetImportView() {
             <div
               role="button"
               tabIndex={0}
-              aria-label="Add an asset register: drop a CSV or Excel file here or press Enter to browse"
+              aria-label={file ? `${file.name} Drop another file to replace it` : "Drop an asset register here or browse your computer"}
               aria-disabled={busy}
               onDragOver={(e) => { e.preventDefault(); setOver(true); }}
               onDragLeave={() => setOver(false)}
@@ -132,13 +132,13 @@ export function AssetImportView() {
             >
               <p className="text-base font-semibold text-ink">
                 {file ? <span className="font-mono text-sm">{file.name}</span> : "Drop an asset register here"}
-              </p>
+              </p>{" "}
               <p className="text-sm text-ink-muted">
                 {file ? "Drop another file to replace it" : <>or <span className="font-medium text-accent-strong underline underline-offset-2">browse your computer</span></>}
               </p>
-              <input ref={input} type="file" accept=".csv,.txt,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                className="hidden" aria-label="Asset register file" onChange={(e) => choose(e.target.files?.[0])} />
             </div>
+            <input ref={input} type="file" accept=".csv,.txt,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                className="hidden" aria-label="Asset register file" onChange={(e) => choose(e.target.files?.[0])} />
             <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4" aria-label="Supported exports">
               {SOURCES.map((s) => (
                 <li key={s.label} className="rounded-md border border-line px-3 py-2">

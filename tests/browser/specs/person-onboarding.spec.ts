@@ -71,7 +71,7 @@ test("a skipped step stays skipped after leaving, and can be resumed", async ({ 
 
 test("a wrong patch asks the admin and changes nothing", async ({ page }) => {
   await page.goto("/welcome?as=production");
-  await page.getByRole("button", { name: "Filler line 1 is wrong" }).click();
+  await page.getByRole("button", { name: "This is wrong: Filler line 1" }).click();
   await page.getByLabel("What is wrong about Filler line 1?").fill("I moved to line 2");
   await page.getByRole("button", { name: "Ask the admin" }).click();
   await expect(page.getByText("Sent to your admin.")).toBeVisible();

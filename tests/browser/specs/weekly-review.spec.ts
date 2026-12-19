@@ -72,7 +72,7 @@ test.describe("the page @ 1440", () => {
     await expect(changed).toContainText("Unplanned downtime (min)");
     await expect(changed).toContainText("404 min");
     await expect(changed).toContainText("426 min");
-    await page.getByRole("button", { name: "Previous week" }).click();
+    await page.getByRole("button", { name: "Earlier week" }).click();
     await expect(page).toHaveURL(/week=2026-11-30/);
     await expect(page.getByTestId("week-title")).toContainText("2026-W49");
     await expect(page.getByText(/^Live numbers: not frozen yet/)).toBeVisible();

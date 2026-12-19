@@ -77,6 +77,9 @@ def _local_midnight(d: date, tz: str) -> datetime:
     return local.astimezone(UTC)
 
 
+local_midnight = _local_midnight       # public: the UTC instant a plant-local day starts
+
+
 def week_for_monday(monday: date, tz: str) -> Week:
     if monday.weekday() != 0:
         raise ValueError("a week starts on a Monday")

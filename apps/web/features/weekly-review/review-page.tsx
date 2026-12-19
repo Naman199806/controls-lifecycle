@@ -94,13 +94,13 @@ function Inner() {
                 <p className="mt-1 flex flex-wrap gap-1.5">{statusBadges(r).map((b) => <Badge key={b.key} tone={b.tone}>{b.label}</Badge>)}</p>
               </div>
               <nav aria-label="Week" className="flex items-center gap-2" data-print-hide>
-                <Button size="sm" disabled={!older} onClick={() => older && router.push(reviewHref(id, older))} className="min-h-11 md:min-h-0" aria-label="Previous week">← Earlier</Button>
+                <Button size="sm" disabled={!older} onClick={() => older && router.push(reviewHref(id, older))} className="min-h-11 md:min-h-0" aria-label="Earlier week">← Earlier</Button>
                 <label className="sr-only" htmlFor="review-week">Pick a week</label>
                 <select id="review-week" className="h-10 rounded-md border border-line-strong bg-surface px-2 text-sm md:h-8" value={r.report.week.monday}
                   onChange={(e) => router.push(reviewHref(id, e.target.value))}>
                   {r.weeks.map((w) => <option key={w.monday} value={w.monday}>{w.label}{w.snapshot ? " (frozen)" : ""}</option>)}
                 </select>
-                <Button size="sm" disabled={!newer} onClick={() => newer && router.push(reviewHref(id, newer))} className="min-h-11 md:min-h-0" aria-label="Next week">Later →</Button>
+                <Button size="sm" disabled={!newer} onClick={() => newer && router.push(reviewHref(id, newer))} className="min-h-11 md:min-h-0" aria-label="Later week">Later →</Button>
               </nav>
             </div>
             <Tabs label="Weekly review" value={tab} onValueChange={setTab} items={[

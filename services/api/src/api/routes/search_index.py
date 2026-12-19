@@ -63,7 +63,7 @@ def _take(fetch, cap: int) -> list:
 @router.get("/search/index", response_model=SearchIndexOut)
 def search_index(principal=Depends(require("plant:read"))) -> SearchIndexOut:
     import store
-    from store import fault_codes, search_index as bulk
+    from store import search_index as bulk
 
     with tenant_db(principal) as s:
         plants = _take(lambda c: store.plants.list(s, cursor=c, limit=PAGE), CAP_PLANTS)
@@ -72,21 +72,16 @@ def search_index(principal=Depends(require("plant:read"))) -> SearchIndexOut:
             if len(lines) >= CAP_LINES:
                 break
             lines += _take(lambda c: store.lines.list(s, p.id, cursor=c, limit=PAGE), CAP_LINES - len(lines))
-        machines: list = []
-        for line in lines:
-            if len(machines) >= CAP_MACHINES:
-                break
-            machines += _take(lambda c: store.machines.list(s, line.id, cursor=c, limit=PAGE),
-                              CAP_MACHINES - len(machines))
+        machines = bulk.machines_for_lines(s, [x.id for x in lines], CAP_MACHINES)
         deep = [m.id for m in machines[:CAP_DEEP]]
         devices = bulk.devices_for_machines(s, deep)
-        faults = [(m, fault_codes.list_for_machine(s, m)) for m in deep]
+        faults = bulk.faults_for_machines(s, deep)
         alarms = bulk.alarms_for_machines(s, deep)
         orders = bulk.open_orders_for_machines(s, deep)
     return SearchIndexOut(
         plants=[plant_out(p) for p in plants], lines=[line_out(x) for x in lines],
         machines=[machine_out(m) for m in machines], devices=[device_out(d) for d in devices],
-        faults=[MachineFaults(machine_id=str(m), items=[fault_out(f, m) for f in got]) for m, got in faults if got],
+        faults=[MachineFaults(machine_id=str(m), items=[fault_out(f, m) for f in got]) for m, got in faults.items()],
         alarms=[MachineAlarms(machine_id=str(m), items=[_row_out(r) for r in got]) for m, got in alarms.items()],
         work_orders=[_wo_out(w) for w in orders])
 
