@@ -107,6 +107,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Health */
+        get: operations["admin_health_admin_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/health/synthetic": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report Synthetic Run */
+        post: operations["report_synthetic_run_admin_health_synthetic_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/lois": {
         parameters: {
             query?: never;
@@ -15526,6 +15560,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/telemetry/web": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Web Telemetry
+         * @description Browser errors and page timings. Fields are fixed; free text is scrubbed again here, whatever the client did.
+         */
+        post: operations["web_telemetry_telemetry_web_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tenant/deletion-requests": {
         parameters: {
             query?: never;
@@ -16920,6 +16974,29 @@ export interface components {
             quality: number | null;
             /** Total Count */
             total_count: number;
+        };
+        /** AdminHealthOut */
+        AdminHealthOut: {
+            /** Error Total */
+            error_total: number;
+            /** Errors */
+            errors: components["schemas"]["ErrorGroupOut"][];
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "warn" | "bad";
+            /** Synthetic */
+            synthetic: components["schemas"]["SyntheticRunOut"][];
+            /** Synthetic Stale */
+            synthetic_stale: boolean;
+            /** Tenants */
+            tenants: components["schemas"]["TenantHealthOut"][];
         };
         /** AdoptionChannelOut */
         AdoptionChannelOut: {
@@ -24447,6 +24524,40 @@ export interface components {
             score: number;
             /** Weights Version */
             weights_version: string;
+        };
+        /** ErrorGroupOut */
+        ErrorGroupOut: {
+            /** Code */
+            code: string | null;
+            /** Count */
+            count: number;
+            /** Error Type */
+            error_type: string;
+            /** Fingerprint */
+            fingerprint: string;
+            /**
+             * First Seen
+             * Format: date-time
+             */
+            first_seen: string;
+            /**
+             * Last Seen
+             * Format: date-time
+             */
+            last_seen: string;
+            /** Message */
+            message: string;
+            /** Request Ids */
+            request_ids: string[];
+            /** Route */
+            route: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "api" | "web";
+            /** Tenant Count */
+            tenant_count: number;
         };
         /** EstimateIn */
         EstimateIn: {
@@ -39643,7 +39754,7 @@ export interface components {
              * Id
              * @enum {string}
              */
-            id: "azure" | "google";
+            id: "azure" | "google" | "saml" | "oidc";
             /** Name */
             name: string;
         };
@@ -44789,6 +44900,22 @@ export interface components {
             /** Value */
             value?: number | null;
         };
+        /** SlowPageOut */
+        SlowPageOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "api" | "web";
+            /** P95 Ms */
+            p95_ms: number;
+            /** Route */
+            route: string;
+            /** Samples */
+            samples: number;
+            /** Slow */
+            slow: boolean;
+        };
         /** SopCreateIn */
         SopCreateIn: {
             /** Fault Code */
@@ -45614,7 +45741,7 @@ export interface components {
              */
             enforced: boolean;
             /** Provider */
-            provider?: ("azure" | "google") | null;
+            provider?: ("azure" | "google" | "saml" | "oidc") | null;
             /** Provider Name */
             provider_name?: string | null;
             /** Sso */
@@ -45633,7 +45760,7 @@ export interface components {
              * Provider
              * @enum {string}
              */
-            provider: "azure" | "google";
+            provider: "azure" | "google" | "saml" | "oidc";
         };
         /** SsoSettingsOut */
         SsoSettingsOut: {
@@ -45647,7 +45774,7 @@ export interface components {
              */
             enforced: boolean;
             /** Provider */
-            provider?: ("azure" | "google") | null;
+            provider?: ("azure" | "google" | "saml" | "oidc") | null;
             /** Provider Name */
             provider_name?: string | null;
             /** Providers */
@@ -46981,6 +47108,58 @@ export interface components {
             /** Versions */
             versions: components["schemas"]["PlcVersionOut"][];
         };
+        /** SyntheticCheckIn */
+        SyntheticCheckIn: {
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+            /**
+             * Ms
+             * @default 0
+             */
+            ms: number;
+            /** Name */
+            name: string;
+            /** Ok */
+            ok: boolean;
+        };
+        /** SyntheticCheckOut */
+        SyntheticCheckOut: {
+            /** Detail */
+            detail: string;
+            /** Ms */
+            ms: number;
+            /** Name */
+            name: string;
+            /** Ok */
+            ok: boolean;
+        };
+        /** SyntheticRunIn */
+        SyntheticRunIn: {
+            /**
+             * Alerted
+             * @default false
+             */
+            alerted: boolean;
+            /** Checks */
+            checks: components["schemas"]["SyntheticCheckIn"][];
+        };
+        /** SyntheticRunOut */
+        SyntheticRunOut: {
+            /** Alerted */
+            alerted: boolean;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Checks */
+            checks: components["schemas"]["SyntheticCheckOut"][];
+            /** Ok */
+            ok: boolean;
+        };
         /** TableImportAiOut */
         TableImportAiOut: {
             /**
@@ -47963,10 +48142,50 @@ export interface components {
             /** Version */
             version: string;
         };
+        /** TenantConnectionsOut */
+        TenantConnectionsOut: {
+            /** Down */
+            down: number;
+            /** Fresh */
+            fresh: number;
+            /** Newest Seen */
+            newest_seen: string | null;
+            /** On */
+            on: number;
+            /** Stale */
+            stale: number;
+        };
         /** TenantCreate */
         TenantCreate: {
             /** Name */
             name: string;
+        };
+        /** TenantHealthOut */
+        TenantHealthOut: {
+            /** Collector Last Seen */
+            collector_last_seen: string | null;
+            connections: components["schemas"]["TenantConnectionsOut"];
+            /** Error Rate */
+            error_rate: number;
+            /** Error Reports */
+            error_reports: number;
+            /** Name */
+            name: string;
+            /** Parts */
+            parts: {
+                [key: string]: components["schemas"]["api__routes__admin_health__PartOut"];
+            };
+            /** Requests */
+            requests: number;
+            /** Slowest */
+            slowest: components["schemas"]["SlowPageOut"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "warn" | "bad";
+            /** Tenant Id */
+            tenant_id: string;
         };
         /** TenantList */
         TenantList: {
@@ -49440,6 +49659,45 @@ export interface components {
              */
             ttl_minutes: number;
         };
+        /** WebErrorIn */
+        WebErrorIn: {
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /**
+             * Name
+             * @default Error
+             */
+            name: string;
+            /**
+             * Path
+             * @default /
+             */
+            path: string;
+            /** Request Id */
+            request_id?: string | null;
+        };
+        /** WebTelemetryIn */
+        WebTelemetryIn: {
+            /** Errors */
+            errors?: components["schemas"]["WebErrorIn"][];
+            /** Timings */
+            timings?: components["schemas"]["WebTimingIn"][];
+        };
+        /** WebTelemetryOut */
+        WebTelemetryOut: {
+            /** Accepted */
+            accepted: number;
+        };
+        /** WebTimingIn */
+        WebTimingIn: {
+            /** Ms */
+            ms: number;
+            /** Path */
+            path: string;
+        };
         /** WeekOut */
         WeekOut: {
             /** Answers */
@@ -50259,6 +50517,16 @@ export interface components {
         YourNameIn: {
             /** Your Name */
             your_name: string;
+        };
+        /** PartOut */
+        api__routes__admin_health__PartOut: {
+            /** Line */
+            line: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "warn" | "bad" | "unknown";
         };
         /** ImportIn */
         api__routes__bulletins__ImportIn: {
@@ -52499,6 +52767,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DoctorReportOut"];
+                };
+            };
+        };
+    };
+    admin_health_admin_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminHealthOut"];
+                };
+            };
+        };
+    };
+    report_synthetic_run_admin_health_synthetic_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SyntheticRunIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyntheticRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -85192,6 +85513,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    web_telemetry_telemetry_web_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebTelemetryIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebTelemetryOut"];
+                };
             };
             /** @description Validation Error */
             422: {

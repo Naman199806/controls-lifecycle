@@ -8,7 +8,7 @@ export function safeNext(next: string | null | undefined): string {
   return next;
 }
 
-const PUBLIC_PREFIXES = ["/login", "/auth/", "/hmi/", "/sw.js", "/manifest.webmanifest", "/it-review/", "/embed/", "/screen/", "/tickets/board/", "/tickets/guest/", "/try", "/unsubscribe", "/settings/case-studies/approve", "/admin/go-live/target"];  // /hmi/{machine}?t=token: view-only, token-checked by the API
+const PUBLIC_PREFIXES = ["/login", "/auth/", "/hmi/", "/sw.js", "/manifest.webmanifest", "/it-review/", "/embed/", "/screen/", "/tickets/board/", "/tickets/guest/", "/try", "/trust", "/unsubscribe", "/settings/case-studies/approve", "/admin/go-live/target"];  // /hmi/{machine}?t=token: view-only, token-checked by the API
 
 /** Paths reachable without a session. */
 export function isPublicPath(pathname: string): boolean {

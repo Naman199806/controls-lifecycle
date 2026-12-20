@@ -22,7 +22,7 @@ export interface Finding {
 export const BAD_TEXT = [/\bundefined\b/, /\bNaN\b/, /\[object Object\]/, /Invalid Date/];
 
 /** Links the crawl never follows: downloads, sign-out and anything that sends or deletes. */
-const SKIP = [/\/logout\b/, /\/sign-?out\b/, /\.(pdf|csv|zip|png|jpe?g|svg|json|xml|l5x)$/i, /\/api\//, /\/download\b/];
+const SKIP = [/\/logout\b/, /\/sign-?out\b/, /\.(pdf|csv|zip|png|jpe?g|svg|json|xml|l5x|md)$/i, /\/api\//, /\/download\b/];
 
 /** Console noise from the browser itself, not from the app. */
 const IGNORED_CONSOLE = [/Download the React DevTools/, /favicon\.ico/, /net::ERR_NETWORK_CHANGED/];

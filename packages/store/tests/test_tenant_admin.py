@@ -34,7 +34,8 @@ def test_email_domain():
 
 
 def test_providers_are_supabase_ids_with_full_names():
-    assert ta.PROVIDERS == {"azure": "Microsoft Entra ID", "google": "Google Workspace"}
+    assert ta.PROVIDERS == {"azure": "Microsoft Entra ID", "google": "Google Workspace",
+                            "saml": "SAML 2.0 (Entra ID, Okta, other)", "oidc": "OpenID Connect (Okta, other)"}
 
 
 def test_table_csv_is_formula_safe_and_keeps_every_column():

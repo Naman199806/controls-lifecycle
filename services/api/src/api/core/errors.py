@@ -96,15 +96,26 @@ def install_error_handlers(app: FastAPI) -> None:
 
 
 
-def exception_response(exc: Exception) -> JSONResponse:
+def _report(exc: Exception, route: str, code: str | None) -> None:
+    """Brief 279: a 5xx or unhandled error goes to the scrubbed, grouped error log (never raises)."""
+    try:
+        from .error_reports import capture_exception
+        capture_exception(exc, route=route, code=code)
+    except Exception:  # reporting must never turn a clean 500 into a crash
+        log.warning("error_report_failed")
+
+
+def exception_response(exc: Exception, route: str = "unmatched") -> JSONResponse:
     code = getattr(exc, "code", None)
     if isinstance(code, str) and code:
         status = status_for(code)
         if status >= 500:
             log.error("app_error", extra={"code": code}, exc_info=exc)
+            _report(exc, route, code)
         message = str(getattr(exc, "message", "") or "Request failed")
         return _json(status, error_body(code, message), code=code)
     log.error("unhandled_exception", extra={"code": "INTERNAL"}, exc_info=exc)
+    _report(exc, route, "INTERNAL")
     return _json(500, error_body("INTERNAL", "Internal error"), code="INTERNAL")
 
 
@@ -133,7 +144,8 @@ class ErrorMiddleware:
         except Exception as exc:
             if started["v"]:
                 raise
-            await exception_response(exc)(scope, receive, send)
+            route = getattr(scope.get("route"), "path", None) or "unmatched"
+            await exception_response(exc, route)(scope, receive, send)
 
 
 __all__ = ["CODE_TO_STATUS", "HTTPException", "install_error_handlers", "status_for"]

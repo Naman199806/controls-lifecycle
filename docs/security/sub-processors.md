@@ -12,7 +12,7 @@ AI provider you choose processes the text sent to it, and nothing else leaves th
 | Upstash | job queue (Redis) | job ids and parameters, never file contents | same region | `docs/runbooks/deploy.md` |
 | Vercel or Netlify | web app hosting | none at rest | global edge | `docs/runbooks/deploy.md` |
 | Anthropic or OpenAI (optional, per company) | AI proposals and explanations | the text of one request | provider's API region | `packages/ai/src/ai/core/config.py` |
-| Your identity provider (Microsoft or Google), only if you turn SSO on | sign-in | identity claims about your own users | yours | [sso.md](sso.md) |
+| Your identity provider (Microsoft Entra ID, Okta or Google), only if you turn SSO on | sign-in | identity claims about your own users | yours | [sso.md](sso.md) |
 
 AI providers are used under their API terms (no training on API data). We keep model name, token counts and
 cost per call, never the prompt or the answer (`llm_call_log`). Changes to this list are announced to

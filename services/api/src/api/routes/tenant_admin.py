@@ -48,7 +48,7 @@ log = logging.getLogger("api.tenant_admin")
 EXPORT_MAX_FILE_BYTES = 500 * 1024 * 1024          # uploaded files in one export; the rest are listed
 DEV_LINK_SECRET = "dev-export-link-secret"          # APP_ENV dev/test only
 
-Provider = Literal["azure", "google"]
+Provider = Literal["azure", "google", "saml", "oidc"]
 
 
 # ---- schemas -------------------------------------------------------------------------------------------
@@ -289,7 +289,8 @@ def sso_discover(email: str = Query(min_length=3, max_length=320),
         return SsoDiscoverOut(sso=False)
     base = sso_core.supabase_url_from_env()
     url = sso_core.authorize_url(base, found.provider, domain=domain, email=email.strip(),
-                                 redirect_to=redirect_to) if base else None
+                                 redirect_to=redirect_to) if base and found.provider not in sso_core.ENTERPRISE_PROVIDERS \
+        else None            # SAML / OIDC providers start with POST {supabase}/auth/v1/sso (sso_core.enterprise_start)
     return SsoDiscoverOut(sso=True, provider=found.provider, provider_name=sso_core.PROVIDERS[found.provider],
                           enforced=found.enforced, authorize_url=url)
 
