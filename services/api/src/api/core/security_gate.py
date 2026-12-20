@@ -1,6 +1,6 @@
 """Dependency-audit gate (brief 295): turns pip-audit / npm audit JSON into a pass or fail for CI.
 
-    python -m api.core.security_gate --kind pip|npm --audit audit.json --allowlist .github/security-allowlist.json
+    python services/api/src/api/core/security_gate.py --kind pip|npm --audit audit.json --allowlist .github/security-allowlist.json
 
 * npm: high and critical fail, lower severities are reported only.
 * pip: pip-audit gives no severity, so every known vulnerability fails (severity "unknown" fails closed).

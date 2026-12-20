@@ -70938,6 +70938,39 @@
         "title": "ResultsView",
         "type": "object"
       },
+      "RetentionIn": {
+        "properties": {
+          "audit_retention_days": {
+            "maximum": 36500.0,
+            "minimum": 365.0,
+            "title": "Audit Retention Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "audit_retention_days"
+        ],
+        "title": "RetentionIn",
+        "type": "object"
+      },
+      "RetentionOut": {
+        "properties": {
+          "audit_retention_days": {
+            "title": "Audit Retention Days",
+            "type": "integer"
+          },
+          "min_days": {
+            "default": 365,
+            "title": "Min Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "audit_retention_days"
+        ],
+        "title": "RetentionOut",
+        "type": "object"
+      },
       "RetireIn": {
         "properties": {
           "reason": {
@@ -79193,6 +79226,25 @@
           "name"
         ],
         "title": "SignIn",
+        "type": "object"
+      },
+      "SignInIn": {
+        "properties": {
+          "method": {
+            "enum": [
+              "password",
+              "sso",
+              "magic_link",
+              "other"
+            ],
+            "title": "Method",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method"
+        ],
+        "title": "SignInIn",
         "type": "object"
       },
       "SignalHealth": {
@@ -150816,6 +150868,211 @@
         "summary": "Search Part",
         "tags": [
           "search"
+        ]
+      }
+    },
+    "/security/audit-log/export": {
+      "get": {
+        "operationId": "export_audit_log_security_audit_log_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "csv",
+              "enum": [
+                "csv",
+                "json"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "admin_change",
+                    "permission_change",
+                    "sign_in",
+                    "data_export"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          },
+          {
+            "in": "query",
+            "name": "until",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Until"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {},
+              "text/csv": {}
+            },
+            "description": "Security audit log"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Audit Log",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/security/audit-log/retention": {
+      "get": {
+        "operationId": "get_retention_security_audit_log_retention_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetentionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Retention",
+        "tags": [
+          "security"
+        ]
+      },
+      "put": {
+        "operationId": "put_retention_security_audit_log_retention_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetentionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetentionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Retention",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/security/sign-in-events": {
+      "post": {
+        "operationId": "sign_in_event_security_sign_in_events_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "title": "Response Sign In Event Security Sign In Events Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sign In Event",
+        "tags": [
+          "security"
         ]
       }
     },

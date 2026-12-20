@@ -14643,6 +14643,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/security/audit-log/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Audit Log */
+        get: operations["export_audit_log_security_audit_log_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/security/audit-log/retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Retention */
+        get: operations["get_retention_security_audit_log_retention_get"];
+        /** Put Retention */
+        put: operations["put_retention_security_audit_log_retention_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/security/sign-in-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign In Event */
+        post: operations["sign_in_event_security_sign_in_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/selection/match": {
         parameters: {
             query?: never;
@@ -41604,6 +41656,21 @@ export interface components {
             /** Stops Cut */
             stops_cut: number;
         };
+        /** RetentionIn */
+        RetentionIn: {
+            /** Audit Retention Days */
+            audit_retention_days: number;
+        };
+        /** RetentionOut */
+        RetentionOut: {
+            /** Audit Retention Days */
+            audit_retention_days: number;
+            /**
+             * Min Days
+             * @default 365
+             */
+            min_days: number;
+        };
         /** RetireIn */
         RetireIn: {
             /** Reason */
@@ -44568,6 +44635,14 @@ export interface components {
         SignIn: {
             /** Name */
             name: string;
+        };
+        /** SignInIn */
+        SignInIn: {
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "password" | "sso" | "magic_link" | "other";
         };
         /** SignalHealth */
         SignalHealth: {
@@ -83571,6 +83646,129 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PartCardOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_audit_log_security_audit_log_export_get: {
+        parameters: {
+            query?: {
+                format?: "csv" | "json";
+                category?: ("admin_change" | "permission_change" | "sign_in" | "data_export") | null;
+                since?: string | null;
+                until?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Security audit log */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_retention_security_audit_log_retention_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetentionOut"];
+                };
+            };
+        };
+    };
+    put_retention_security_audit_log_retention_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetentionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetentionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sign_in_event_security_sign_in_events_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignInIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: boolean;
+                    };
                 };
             };
             /** @description Validation Error */
