@@ -8,7 +8,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, Input } from "@/components/ui/primitives";
 import { canRecognize, listen, type Listening } from "@/features/voice/speech";
-import { editShiftReport, signShiftReport } from "./api";
+import { ApiError } from "@/lib/api";
+import { makeItem, queueOffline, useOfflineHandler, useOnline, WaitingPanel } from "../offline";
+import { editShiftReport, getShiftReport, signShiftReport } from "./api";
 import { ComposedHandover } from "./handover-composed";
 import {
   addNote, buildDraft, compose, composedText, editsKey, fitsLeadNotes, KIND_ORDER, KIND_TITLE, MAX_LEAD_NOTES, NO_EDITS, NO_SOURCES,
@@ -102,8 +104,31 @@ export function HandoverEditor({ report, onChange, head, extra }: { report: Shif
   const safetyOk = safetyN != null && Number.isInteger(safetyN) && safetyN >= 0;
   const can = !!name.trim() && safetyOk && fitsLeadNotes(text) && !busy;
 
+  const online = useOnline();
+  // Brief 294: sending the handover with no signal waits on the phone (notes and signature together, in one item).
+  useOfflineHandler("handover_signature", async (item) => {
+    const p = item.payload as { op: string; reportId: string; name: string; notes: string | null; safety: number };
+    if (p.op !== "sign" || p.reportId !== report.id) return "skip";
+    try {
+      await editShiftReport(p.reportId, { lead_notes: p.notes, safety_events: p.safety, by_name: p.name });
+      onChange(await signShiftReport(p.reportId, p.name));
+    } catch (e) {
+      if (e instanceof ApiError && (e.status === 409 || e.status === 412)) {
+        const now = await getShiftReport(p.reportId).catch(() => null);
+        if (now?.signed_name === p.name) { onChange(now); return; }   // it did get through before the signal dropped
+      }
+      throw e;
+    }
+  });
   async function send() {
     if (!can || safetyN == null) return;
+    if (!online) {
+      try {
+        await queueOffline(makeItem({ kind: "handover_signature", target: `handover:${report.id}`, label: `Send handover for shift ${report.shift_name} (${name.trim()})`,
+          payload: { op: "sign", reportId: report.id, name: name.trim(), notes: text || null, safety: safetyN } }));
+      } catch (e) { setError(e); }
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -154,6 +179,7 @@ export function HandoverEditor({ report, onChange, head, extra }: { report: Shif
         <div className="px-4 py-3"><ComposedHandover sections={sections} /></div>
       </Card>
 
+      <WaitingPanel kinds={["handover_signature"]} />
       <Card className="print:hidden">
         <CardHeader title="Send to the next shift" subtitle="Saves this as the handover notes and signs it. The incoming lead acknowledges with one tap." />
         <div className="flex flex-wrap items-end gap-3 px-4 py-3">

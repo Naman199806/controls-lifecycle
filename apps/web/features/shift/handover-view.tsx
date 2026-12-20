@@ -6,7 +6,9 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, Input } from "@/components/ui/primitives";
-import { acknowledgeShiftReport } from "./api";
+import { makeItem, queueOffline, useOfflineHandler, useOnline, WaitingPanel } from "../offline";
+import { ApiError } from "@/lib/api";
+import { acknowledgeShiftReport, getShiftReport } from "./api";
 import { buildHandover, handoverText, type Handover } from "./handover";
 import { ComposedHandover, HandoverScreen } from "./handover-composed";
 import { parseComposed, type DraftLine } from "./handover-draft";
@@ -58,9 +60,32 @@ export function HandoverView({ report, onChange, extraWatch = [] }: { report: Sh
   const sent = parseComposed(report.lead_notes);
   const head = h.stopped.minutes != null ? `${h.stopped.minutes} min unplanned in ${h.stopped.count} stops` : `${h.stopped.count} stops`;
 
+  const online = useOnline();
+  // Brief 294: the incoming supervisor's tap with no signal waits on the phone and is sent when signal returns.
+  useOfflineHandler("handover_signature", async (item) => {
+    const p = item.payload as { op: string; reportId: string; name: string };
+    if (p.op !== "acknowledge" || p.reportId !== report.id) return "skip";
+    try {
+      onChange(await acknowledgeShiftReport(p.reportId, p.name));
+    } catch (e) {
+      // The server may have got it before the signal dropped: if it is acknowledged under this name, it is done, not a conflict.
+      if (e instanceof ApiError && (e.status === 409 || e.status === 412)) {
+        const now = await getShiftReport(p.reportId).catch(() => null);
+        if (now?.acknowledged_name === p.name) { onChange(now); return; }
+      }
+      throw e;
+    }
+  });
   async function acknowledge() {
     const who = name.trim();
     if (!who) return;
+    if (!online) {
+      try {
+        await queueOffline(makeItem({ kind: "handover_signature", target: `handover:${report.id}`, label: `Acknowledge handover ${report.shift_name} (${who})`, payload: { op: "acknowledge", reportId: report.id, name: who } }));
+        setName("");
+      } catch (e) { setError(e); }
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -99,6 +124,7 @@ export function HandoverView({ report, onChange, extraWatch = [] }: { report: Sh
           Acknowledged by {report.acknowledged_name}{report.acknowledged_at && <> on {report.acknowledged_at.slice(0, 16).replace("T", " ")} UTC</>}.
         </p>
       )}
+      <WaitingPanel kinds={["handover_signature"]} />
       {report.status === "signed" && (
         <Card className="print:hidden">
           <CardHeader title="Incoming supervisor" subtitle={report.can_acknowledge

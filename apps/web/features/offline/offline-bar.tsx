@@ -2,7 +2,8 @@
 /** A quiet "Reconnecting…" bar while the browser has no network (brief 188). It leaves on its own when the
  *  connection returns, and tells the page to refresh its reads (`racklore:online` event is not needed:
  *  pages retry on the next request, and GETs already retry with backoff). */
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+import { registerOfflineSw } from "./register-sw";
 
 function subscribe(notify: () => void) {
   window.addEventListener("online", notify);
@@ -21,6 +22,7 @@ export function useOnline(): boolean {
 
 export function OfflineBar() {
   const online = useOnline();
+  useEffect(() => { registerOfflineSw(); }, []);   // brief 294: any page a technician opens once makes the floor pages available offline
   if (online) return null;
   return (
     <div role="status" aria-live="polite" data-offline-bar

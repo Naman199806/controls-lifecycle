@@ -1,15 +1,13 @@
 "use client";
-/** Registers public/sw.js for /floor only, so the floor app opens without signal. Other pages are untouched. */
+/** Registers public/sw.js so the floor app opens without signal (brief 110). Since brief 294 the worker's scope is the whole
+ *  app and it answers only the floor pages it lists (my work, capture, a machine, handover, rounds, the line screen). */
 import { useEffect } from "react";
+import { registerOfflineSw, SW_SCOPE as SCOPE, SW_URL as URL_ } from "../offline/register-sw";
 
-export const SW_URL = "/sw.js";
-export const SW_SCOPE = "/floor";
+export const SW_URL = URL_;
+export const SW_SCOPE = SCOPE;
 
 export function RegisterFloorSw() {
-  useEffect(() => {
-    if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
-    if (process.env.NODE_ENV !== "production" && !window.location.search.includes("sw=1")) return;  // dev: opt in
-    navigator.serviceWorker.register(SW_URL, { scope: SW_SCOPE }).catch(() => undefined);
-  }, []);
+  useEffect(() => { registerOfflineSw(); }, []);
   return null;
 }
