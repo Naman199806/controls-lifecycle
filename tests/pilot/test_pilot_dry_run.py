@@ -11,7 +11,7 @@ agree (273) and no sample is lost or stored twice (283):
    4 live shift      a shift over real OPC UA with the cable pulled: the stops the API stores are the stops that happened
    5 30 days         30 compressed days through the collector's store-and-forward edge (283), with the network down for
                      90 minutes, an answer lost, and a restart: not one sample lost or stored twice
-   6 live numbers    284 is not merged yet, so this hop says so (it never passes quietly)
+   6 live numbers    live OEE of the first closed shift equals the end-of-shift OEE (brief 284)
    7 weekly + score  the weekly review for each week and the pilot scorecard (278) against a locked 28-day baseline
    8 numbers agree   the same week, on the ground truth, in the rules, on the API and in the scorecard
    9 sign-off        the plant manager approves, the case-study draft and the LOI pack are exported from approved numbers only
@@ -96,7 +96,7 @@ def test_the_whole_pilot_end_to_end(monkeypatch, tmp_path):
         run.step("map", lambda h: hop_map(h, S, tmp_path))
         run.step("live_shift", lambda h: hop_live_shift(h))
         run.step("stream", lambda h: hop_stream(h, S, tmp_path))
-        run.step("live_numbers", hop_live_numbers)
+        run.step("live_numbers", lambda h: hop_live_numbers(h, S))
         run.step("proof", lambda h: hop_proof(h, S))
         run.step("agree", lambda h: hop_agree(h, S))
         run.step("signoff", lambda h: hop_signoff(h, S, out))
@@ -413,15 +413,50 @@ def hop_stream(h, S: dict, tmp_path: Path) -> None:
 
 # ---- 6 live numbers ------------------------------------------------------------------------------------------------------
 
-def hop_live_numbers(h) -> None:
-    import importlib.util
+def hop_live_numbers(h, S: dict) -> None:
+    """Brief 284 says live OEE of a closed shift equals the end-of-shift OEE. Rehearse it on what the API stored from the
+    30-day stream: the first 8 hours of stored runs, their stops, through rules.live_kpi and through rules.kpi.oee."""
+    from datetime import timedelta
 
-    for name in ("rules.live_kpi", "rules.live_oee", "rules.live"):
-        if importlib.util.find_spec(name) is not None:
-            raise HopFailure(f"{name} now exists (brief 284 merged): wire this hop to compare live OEE for a closed shift with the "
-                             "end-of-shift OEE (284 says they must be equal), then remove this guard.")
-    raise HopSkipped("brief 284 (live numbers) is not merged yet, so live OEE is not rehearsed. This hop turns into a real "
-                     "check, live OEE of a closed shift equal to the daily OEE, the day 284 lands.")
+    from plantsim.checks import stored_stops
+    from rules.kpi import Period, Stop, oee
+    from rules.live_kpi import MachineLive, StateSpan, live_line_oee, reconcile_counts
+
+    api, truth = S["api"], S["truth"]
+
+    class Ch:
+        pass
+    ch = Ch()
+    ch.cid, ch.machine_id = S["cid"], S["machine_id"]
+    runs = sorted(api.runs(S["cid"], S["machine_id"]), key=lambda r: r.started_at)
+    h.expect(bool(runs), "the API holds no production runs from the 30-day stream, so there is no shift to compare.")
+    start = runs[0].started_at
+    shift = [r for r in runs if r.ended_at <= start + timedelta(hours=8)]
+    end = shift[-1].ended_at
+    good, scrap = sum(r.good for r in shift), sum(r.scrap for r in shift)
+    ideal = shift[0].ideal_cycle_seconds
+    stops = [(max(st.start, start), min(st.end, end), st.reason_code) for st in stored_stops(api, ch)
+             if st.end > start and st.start < end]
+    mid = str(S["machine_id"])
+    spans = [StateSpan(machine_id=mid, state="stopped", start=a, end=b, reason_code=rc) for a, b, rc in stops]
+    live = live_line_oee("pilot-line", [MachineLive(mid, spans=spans, good=good, scrap=scrap, ideal_cycle_seconds=ideal)],
+                         shift_start=start, shift_end=end, as_of=end + timedelta(minutes=3), good=good, scrap=scrap,
+                         ideal_cycle_seconds=ideal)
+    daily = oee([Period(line_id="pilot-line", machine_id=None, shift="A", start=start, end=end, good=good, scrap=scrap,
+                        ideal_cycle_seconds=ideal)],
+                [Stop(line_id="pilot-line", machine_id=mid, start=a, end=b, planned=False, reason_code=rc, reason_text=None,
+                      ref="state:stopped") for a, b, rc in stops], "pilot-line",
+                normal_period_minutes=(end - start).total_seconds() / 60)
+    h.expect(live.closed, "the shift is over but live OEE still says it is open.")
+    h.agree("OEE of the first closed shift (%)", daily.oee * 100, live.oee.oee * 100, a_name="end of shift", b_name="live")
+    h.expect(live.oee.model_dump() == daily.model_dump(),
+             "live OEE of a closed shift is not identical to the end-of-shift OEE (284 says they must be equal).")
+    t_good = truth.counts_at(end)[0] - truth.counts_at(start)[0]
+    rec = reconcile_counts(live_count=good, plc_count=t_good, machine="Filler")
+    h.numbers.append({"what": "good count in the first shift", "the simulated line": t_good, "the API": good,
+                      "agree": abs(t_good - good) <= max(1, int(0.001 * t_good))})
+    h.note(f"first shift {start:%H:%M}-{end:%H:%M} UTC: {len(stops)} stops, live OEE {live.oee.oee:.1%} equals end-of-shift; "
+           f"count check against the PLC: {'agrees' if rec.ok else f'off by {rec.difference}'}")
 
 
 # ---- 7 weekly review and pilot scorecard ---------------------------------------------------------------------------------
@@ -579,7 +614,11 @@ def hop_it_check(h, S: dict, monkeypatch) -> None:
     from compliance_harness import make_tenants, migrated_engine
 
     from api.routes import it_self_check
-    from store import audit, tenant_session
+    from store import audit
+    import store
+    from store.session import tenant_session   # the real one: the hop 7 harness patches store.tenant_session with a fake
+
+    monkeypatch.setattr(store, "tenant_session", tenant_session)   # and the self-check route reads it through store
     from v3_harness import make_client, principal
 
     eng = migrated_engine()
