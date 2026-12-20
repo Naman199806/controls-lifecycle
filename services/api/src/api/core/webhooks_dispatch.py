@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 from typing import Any
+from uuid import UUID
 
 from . import webhooks
 from .webhooks import Poster
@@ -35,9 +36,7 @@ def run_once(engine: Any, *, poster: Poster | None = None, tenant_id: Any = None
         events = sum(store_webhooks.scan_tenant(s, t) for t in tenants)
     sent = delivered = retrying = failed = 0
     with service_session(engine) as s:
-        due = store_webhooks.claim_due(s, limit)
-        if tenant_id:
-            due = [d for d in due if str(d.tenant_id) == str(tenant_id)]
+        due = store_webhooks.claim_due(s, limit, UUID(str(tenant_id)) if tenant_id else None)
         for d in due:
             body = webhooks.build_body(event_id=d.event_id, event_type=d.event_type, occurred_at=d.occurred_at,
                                        payload=d.payload)

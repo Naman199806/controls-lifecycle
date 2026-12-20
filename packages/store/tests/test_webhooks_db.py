@@ -7,8 +7,34 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from sqlalchemy import text
 
-from store import webhooks
+from store import tenant_session, webhooks
 from store.errors import StoreInvalidInput, StoreNotFound
+
+
+class Fresh:
+    """A tenant of its own: the store suite shares one database across modules, so nothing here may assume an empty one."""
+
+    def __init__(self, engine, name):
+        self.tenant_id, self.user_id = uuid.uuid4(), uuid.uuid4()
+        with engine.begin() as conn:
+            conn.execute(text("insert into auth.users (id) values (:u)"), {"u": self.user_id})
+            conn.execute(text("insert into tenant (id, name) values (:t, :n)"), {"t": self.tenant_id, "n": name})
+            conn.execute(text("insert into tenant_member (tenant_id, user_id, role) values (:t, :u, 'owner')"),
+                         {"t": self.tenant_id, "u": self.user_id})
+        self._engine = engine
+
+    def __call__(self):
+        return tenant_session(self._engine, self.tenant_id, self.user_id)
+
+
+@pytest.fixture
+def ta(engine):
+    return Fresh(engine, "WH store A")
+
+
+@pytest.fixture
+def tb(engine):
+    return Fresh(engine, "WH store B")
 
 
 def _seed_stop(svc, tenant_id, minutes_ago=5):
@@ -25,7 +51,8 @@ def _seed_stop(svc, tenant_id, minutes_ago=5):
     return lid, mid, sid
 
 
-def test_secret_is_returned_once_and_never_listed(a):
+def test_secret_is_returned_once_and_never_listed(ta):
+    a = ta
     with a() as s:
         sub, secret = webhooks.create(s, "https://example.test/hook", ["stop.ended", "stop.started"], "bi")
         assert secret.startswith("whsec_") and len(secret) > 30
@@ -35,7 +62,8 @@ def test_secret_is_returned_once_and_never_listed(a):
         assert [x.id for x in webhooks.list(s).items] == [sub.id]
 
 
-def test_input_is_checked(a):
+def test_input_is_checked(ta):
+    a = ta
     with a() as s:
         with pytest.raises(StoreInvalidInput):
             webhooks.create(s, "ftp://x", ["stop.ended"])
@@ -45,7 +73,8 @@ def test_input_is_checked(a):
             webhooks.create(s, "https://x.test", [])
 
 
-def test_other_tenant_cannot_see_or_delete(a, b):
+def test_other_tenant_cannot_see_or_delete(ta, tb):
+    a, b = ta, tb
     with a() as s:
         sub, _ = webhooks.create(s, "https://example.test/a", ["stop.ended"])
     with b() as s:
@@ -56,8 +85,8 @@ def test_other_tenant_cannot_see_or_delete(a, b):
             webhooks.delete(s, sub.id)
 
 
-def test_scan_fans_out_once_and_is_idempotent(a, svc, tenants):
-    tid = tenants[0].tenant_id
+def test_scan_fans_out_once_and_is_idempotent(ta, svc):
+    a, tid = ta, ta.tenant_id
     with a() as s:
         sub, _ = webhooks.create(s, "https://example.test/stops", ["stop.ended"])
     _seed_stop(svc, tid)
@@ -70,8 +99,8 @@ def test_scan_fans_out_once_and_is_idempotent(a, svc, tenants):
         assert len(ds) == 1 and ds[0].event_type == "stop.ended" and ds[0].status == "pending"
 
 
-def test_backoff_then_failed_then_replay(a, svc, tenants):
-    tid = tenants[0].tenant_id
+def test_backoff_then_failed_then_replay(ta, svc):
+    a, tid = ta, ta.tenant_id
     with a() as s:
         sub, _ = webhooks.create(s, "https://example.test/retry", ["stop.started"])
     _seed_stop(svc, tid, minutes_ago=2)
@@ -80,7 +109,7 @@ def test_backoff_then_failed_then_replay(a, svc, tenants):
     seen = []
     for i in range(webhooks.MAX_ATTEMPTS):
         with svc() as s:
-            due = [d for d in webhooks.claim_due(s) if d.url.endswith("/retry")]
+            due = [d for d in webhooks.claim_due(s, 500) if d.tenant_id == tid]
             assert len(due) == 1, i
             seen.append(webhooks.record_attempt(s, due[0], ok=False, status=500, error="boom"))
             s.conn.execute(text("update webhook_delivery set next_attempt_at = now() where id = :i"), {"i": due[0].delivery_id})
@@ -90,16 +119,16 @@ def test_backoff_then_failed_then_replay(a, svc, tenants):
         assert d.attempts == webhooks.MAX_ATTEMPTS and len(d.log) == webhooks.MAX_ATTEMPTS and d.last_status == 500
         assert webhooks.replay(s, d.id).status == "pending"
     with svc() as s:
-        due = [x for x in webhooks.claim_due(s) if x.url.endswith("/retry")]
+        due = [x for x in webhooks.claim_due(s, 500) if x.tenant_id == tid]
         assert webhooks.record_attempt(s, due[0], ok=True, status=200, error=None) == "delivered"
 
 
-def test_paused_subscription_gets_nothing(b, svc, tenants):
-    tid = tenants[1].tenant_id
+def test_paused_subscription_gets_nothing(tb, svc):
+    b, tid = tb, tb.tenant_id
     with b() as s:
         sub, _ = webhooks.create(s, "https://example.test/paused", ["stop.ended"])
         webhooks.set_active(s, sub.id, False)
     _seed_stop(svc, tid)
     with svc() as s:
-        assert webhooks.tenants_with_subscriptions(s) == [] or tid not in webhooks.tenants_with_subscriptions(s)
+        assert tid not in webhooks.tenants_with_subscriptions(s)
         assert webhooks.scan_tenant(s, tid) == 0

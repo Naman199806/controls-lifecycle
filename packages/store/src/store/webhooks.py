@@ -267,14 +267,15 @@ def scan_tenant(s: ServiceSession, tenant_id: UUID) -> int:
     return made
 
 
-def claim_due(s: ServiceSession, limit: int = 50) -> list[DueDelivery]:
-    """Pending deliveries whose time has come, locked for this transaction (skip locked: two dispatchers never clash)."""
+def claim_due(s: ServiceSession, limit: int = 50, tenant_id: UUID | None = None) -> list[DueDelivery]:
+    """Pending deliveries whose time has come, locked for this transaction (skip locked: two dispatchers never clash).
+    ``tenant_id`` limits the pass to one tenant (the on-demand dispatch)."""
     got = rows(
         s, "select d.id, d.tenant_id, d.attempts, d.event_id, sub.url, sub.secret, e.type, e.occurred_at, e.payload "
            "from webhook_delivery d join webhook_subscription sub on sub.id = d.subscription_id and sub.active "
            "join webhook_event e on e.id = d.event_id "
-           "where d.status = 'pending' and d.next_attempt_at <= now() "
-           "order by d.next_attempt_at, d.id limit :n for update of d skip locked", n=max(1, min(limit, 500)))
+           "where d.status = 'pending' and d.next_attempt_at <= now() and (cast(:t as uuid) is null or d.tenant_id = :t) "
+           "order by d.next_attempt_at, d.id limit :n for update of d skip locked", n=max(1, min(limit, 500)), t=tenant_id)
     return [DueDelivery(delivery_id=r.id, tenant_id=r.tenant_id, url=r.url, secret=r.secret, event_id=r.event_id,
                         event_type=r.type, occurred_at=r.occurred_at, payload=r.payload, attempts=r.attempts)
             for r in got]
