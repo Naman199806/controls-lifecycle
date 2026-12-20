@@ -1,0 +1,27 @@
+# What `make dev` starts with Docker when DATABASE_URL is not set: Postgres 16 with pgvector (migration 0001 needs it) and Redis.
+# Sample data only, bound to this machine. infra/docker-compose.yml is the deployable stack; this is the development one.
+name: racklore-dev
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: controls
+      POSTGRES_PASSWORD: controls
+      POSTGRES_DB: controls
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pg-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U controls -d controls"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  pg-data:

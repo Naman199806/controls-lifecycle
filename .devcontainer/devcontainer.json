@@ -1,0 +1,26 @@
+{
+  "name": "Racklore dev (sample data)",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/racklore",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "remoteEnv": {
+    "DATABASE_URL": "postgresql://controls:controls@postgres:5432/controls",
+    "REDIS_URL": "redis://redis:6379/0"
+  },
+  "forwardPorts": [3000, 8000],
+  "portsAttributes": {
+    "3000": { "label": "web" },
+    "8000": { "label": "api (/docs)" }
+  },
+  "postCreateCommand": "python -m venv .venv && . .venv/bin/activate && make dev-install",
+  "customizations": {
+    "vscode": {
+      "settings": { "python.defaultInterpreterPath": "${containerWorkspaceFolder}/.venv/bin/python" },
+      "extensions": ["ms-python.python", "dbaeumer.vscode-eslint"]
+    }
+  }
+}

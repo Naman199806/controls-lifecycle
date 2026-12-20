@@ -16,6 +16,7 @@ asset = machine = equipment; stop = `downtime_event`. Full table in [CONTEXT.md]
 | Know what a change hits | [effects/CONTEXT.md](effects/CONTEXT.md) |
 | Know a folder's contract (reads, writes, imports, CI job) | its `CONTEXT.md`, e.g. [../packages/rules/CONTEXT.md](../packages/rules/CONTEXT.md) |
 | See the map walked cold | [walk-test.md](walk-test.md) |
+| Start on your first day (run it, one flow, first change) | [../docs/onboarding/first-day.md](../docs/onboarding/first-day.md) |
 
 ## Noun clusters (each has a generated `_index.md`)
 | Cluster | Holds |
