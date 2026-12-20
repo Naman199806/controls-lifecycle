@@ -1,26 +1,23 @@
--- 0293 A year of tags, still fast (brief 293). Expand step: nothing is dropped except the old flat copy of process_sample,
--- and that only after every row has been copied into the partitioned table in this same transaction.
+-- 0293 A year of tags, still fast (brief 293). EXPAND step only: nothing is renamed, altered or dropped.
 --
---  * process_sample becomes a table partitioned by day (native Postgres range partitioning on ts). Same columns and the
---    same primary key (parameter_id, ts); `on conflict (parameter_id, ts) do nothing` keeps working. New column `late`
---    marks a sample that arrived through a backfill (late but valid, brief 283). Rows whose day has no partition yet land
---    in process_sample_default (a safety net, drained by ts_create_day_partition); the worker creates days ahead.
+--  * tag_reading: the new home of live readings, partitioned by day (native Postgres range partitioning on ts). Same
+--    columns and primary key (parameter_id, ts) as process_sample, plus `late` (a sample that arrived through a backfill,
+--    brief 283). The store reads and writes tag_reading from this release on. process_sample stays for the release still
+--    running: a trigger mirrors what that release writes into tag_reading, and the existing rows are copied below.
+--    Contract step (a later release, "-- contract: 0293_timeseries.sql"): drop the mirror trigger and process_sample.
+--    Rows whose day has no partition yet land in tag_reading_default (a safety net; ts_create_day_partition moves them
+--    into the day when it is created, and the worker creates days ahead).
 --  * ts_minute (partitioned by month) and ts_hour: aggregates (count, sum, sum of squares, min, max) per parameter,
 --    kept up to date by store.timeseries.refresh_rollups. Averages and standard deviations are computed from them.
---  * ts_settings: per-tenant retention (raw 30 days, minute data 13 months, hourly kept by default).
+--  * ts_settings: per-tenant retention (raw 30 days, minute data 13 months, hourly kept).
 --    ts_rollup_state: how far each tenant's rollups are complete (reads fall back to raw past that point).
 --  * ts_ensure_partitions / ts_apply_retention: security-definer functions, because a tenant session cannot run DDL.
---    Partitions are never granted to API roles: they are reached only through the parent, so tenant RLS always applies.
--- Synthetic and live readings are copies of values read from plant systems; nothing here writes back to a plant.
+--    Partitions are never granted to API roles and have RLS on without a policy: they are reached only through the
+--    parent, so tenant RLS always applies.
+-- Readings are copies of values read from plant systems; nothing here writes back to a plant.
 
--- ---- 1. process_sample: flat -> partitioned by day --------------------------------------------------------------
-alter table process_sample rename to process_sample_flat;
-alter index process_sample_pkey rename to process_sample_flat_pkey;
-alter index process_sample_tenant_idx rename to process_sample_flat_tenant_idx;
-alter index process_sample_import_idx rename to process_sample_flat_import_idx;
-alter index process_sample_live_source_idx rename to process_sample_flat_live_source_idx;
-
-create table process_sample (
+-- ---- 1. tag_reading: flat -> partitioned by day --------------------------------------------------------------
+create table tag_reading (
   tenant_id       uuid not null references tenant(id) on delete cascade,
   parameter_id    uuid not null,
   ts              timestamptz not null,
@@ -33,17 +30,17 @@ create table process_sample (
   primary key (parameter_id, ts),
   foreign key (tenant_id, parameter_id) references process_parameter (tenant_id, id) on delete cascade
 ) partition by range (ts);
-create index process_sample_import_idx on process_sample (import_id) where import_id is not null;
-create index process_sample_live_source_idx on process_sample (live_source_id) where live_source_id is not null;
-create index process_sample_tenant_idx on process_sample (tenant_id);
-create index process_sample_ts_brin on process_sample using brin (ts);
+create index tag_reading_import_idx on tag_reading (import_id) where import_id is not null;
+create index tag_reading_live_source_idx on tag_reading (live_source_id) where live_source_id is not null;
+create index tag_reading_tenant_idx on tag_reading (tenant_id);
+create index tag_reading_ts_brin on tag_reading using brin (ts);
 
-alter table process_sample enable row level security;
-create policy tenant_isolation on process_sample for all to authenticated
+alter table tag_reading enable row level security;
+create policy tenant_isolation on tag_reading for all to authenticated
   using (tenant_id in (select my_tenant_ids()))
   with check (tenant_id in (select my_tenant_ids()));
 
-create table process_sample_default partition of process_sample default;
+create table tag_reading_default partition of tag_reading default;
 
 -- ---- 2. rollups, settings, state ---------------------------------------------------------------------------------
 create table ts_minute (
@@ -107,12 +104,13 @@ create policy tenant_isolation on ts_rollup_state for all to authenticated
   with check (tenant_id in (select my_tenant_ids()));
 
 -- ---- 3. partition functions ----------------------------------------------------------------------------------
--- Internal: create one day partition of process_sample (and any rows already sitting in the default partition for that
+-- Internal: create one day partition of tag_reading (and any rows already sitting in the default partition for that
 -- day are moved into it). Not granted to API roles.
 create or replace function ts_lock_down(p_table regclass) returns void
 language plpgsql set search_path = public, pg_temp as $$
 declare r text;
 begin
+  execute format('alter table %s enable row level security', p_table);
   execute format('revoke all on table %s from public', p_table);
   for r in select rolname from pg_roles where rolname in ('anon', 'authenticated') loop
     execute format('revoke all on table %s from %I', p_table, r);
@@ -122,7 +120,7 @@ end $$;
 create or replace function ts_create_day_partition(p_day date) returns boolean
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare
-  nm text := 'process_sample_p' || to_char(p_day, 'YYYYMMDD');
+  nm text := 'tag_reading_p' || to_char(p_day, 'YYYYMMDD');
   lo timestamptz := (p_day::timestamp at time zone 'UTC');
   hi timestamptz := ((p_day + 1)::timestamp at time zone 'UTC');
 begin
@@ -130,17 +128,17 @@ begin
     return false;
   end if;
   begin
-    execute format('create table %I partition of process_sample for values from (%L) to (%L)', nm, lo, hi);
+    execute format('create table %I partition of tag_reading for values from (%L) to (%L)', nm, lo, hi);
   exception when check_violation then
     -- the default partition already holds rows of this day: detach it, create the day, move the rows, re-attach
-    alter table process_sample detach partition process_sample_default;
-    execute format('create table %I partition of process_sample for values from (%L) to (%L)', nm, lo, hi);
-    insert into process_sample (tenant_id, parameter_id, ts, value, import_id, source_row, source, live_source_id, late)
+    alter table tag_reading detach partition tag_reading_default;
+    execute format('create table %I partition of tag_reading for values from (%L) to (%L)', nm, lo, hi);
+    insert into tag_reading (tenant_id, parameter_id, ts, value, import_id, source_row, source, live_source_id, late)
       select tenant_id, parameter_id, ts, value, import_id, source_row, source, live_source_id, late
-      from process_sample_default where ts >= lo and ts < hi
+      from tag_reading_default where ts >= lo and ts < hi
       on conflict (parameter_id, ts) do nothing;
-    delete from process_sample_default where ts >= lo and ts < hi;
-    alter table process_sample attach partition process_sample_default default;
+    delete from tag_reading_default where ts >= lo and ts < hi;
+    alter table tag_reading attach partition tag_reading_default default;
   end;
   perform ts_lock_down(('public.' || quote_ident(nm))::regclass);
   return true;
@@ -218,9 +216,9 @@ begin
 
   for r in
     select c.relname from pg_inherits i join pg_class c on c.oid = i.inhrelid
-    where i.inhparent = 'process_sample'::regclass and c.relname ~ '^process_sample_p[0-9]{8}$'
+    where i.inhparent = 'tag_reading'::regclass and c.relname ~ '^tag_reading_p[0-9]{8}$'
   loop
-    d := to_date(substr(r.relname, 17), 'YYYYMMDD');
+    d := to_date(substr(r.relname, 14), 'YYYYMMDD');
     p_end := ((d + 1)::timestamp at time zone 'UTC');
     continue when p_end > p_now - make_interval(days => raw_ceiling);
     if exists (select 1 from tenant te
@@ -244,7 +242,7 @@ begin
            from tenant te left join ts_settings st on st.tenant_id = te.id left join ts_rollup_state s on s.tenant_id = te.id
   loop
     if t.raw_days < raw_ceiling and t.rolled_through is not null then
-      delete from process_sample where tenant_id = t.tenant_id and import_id is null
+      delete from tag_reading where tenant_id = t.tenant_id and import_id is null
         and ts < least(p_now - make_interval(days => t.raw_days), t.rolled_through);
       get diagnostics n = row_count;
       deleted_raw := deleted_raw + n;
@@ -286,16 +284,26 @@ grant execute on function ts_ensure_partitions(timestamptz, timestamptz) to auth
 grant execute on function ts_ensure_minute_partitions(timestamptz, timestamptz) to authenticated, service_role;
 grant execute on function ts_apply_retention(timestamptz) to service_role;
 
--- ---- 5. move the existing rows, then drop the flat copy ---------------------------------------------------------------
+-- ---- 5. mirror the running release, copy what exists --------------------------------------------------------------
+create or replace function ts_mirror_sample() returns trigger
+language plpgsql set search_path = public, pg_temp as $$
+begin
+  insert into tag_reading (tenant_id, parameter_id, ts, value, import_id, source_row, source, live_source_id)
+  values (new.tenant_id, new.parameter_id, new.ts, new.value, new.import_id, new.source_row, new.source, new.live_source_id)
+  on conflict (parameter_id, ts) do nothing;
+  return null;
+end $$;
+create trigger process_sample_mirror after insert on process_sample for each row execute function ts_mirror_sample();
+
 do $$
 declare d record;
 begin
-  perform ts_lock_down('process_sample_default'::regclass);
-  for d in select distinct (ts at time zone 'UTC')::date as day from process_sample_flat loop
+  perform ts_lock_down('tag_reading_default'::regclass);
+  for d in select distinct (ts at time zone 'UTC')::date as day from process_sample loop
     perform ts_create_day_partition(d.day);
   end loop;
 end $$;
 
-insert into process_sample (tenant_id, parameter_id, ts, value, import_id, source_row, source, live_source_id)
-  select tenant_id, parameter_id, ts, value, import_id, source_row, source, live_source_id from process_sample_flat;
-drop table process_sample_flat;
+insert into tag_reading (tenant_id, parameter_id, ts, value, import_id, source_row, source, live_source_id)
+  select tenant_id, parameter_id, ts, value, import_id, source_row, source, live_source_id from process_sample
+  on conflict (parameter_id, ts) do nothing;

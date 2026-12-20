@@ -4,7 +4,7 @@ A request for [start, end) is answered from three sources that never overlap:
 
 * ``ts_hour`` for whole hours before ``cut_hour`` (only when the caller wants hourly or daily buckets),
 * ``ts_minute`` from there up to ``cut``,
-* raw ``process_sample`` rows from ``cut`` on, bucketed by minute.
+* raw ``tag_reading`` rows from ``cut`` on, bucketed by minute.
 
 ``cut`` is one hour before ``now``, but never later than the tenant's ``rolled_through``: if the worker is behind, more of
 the answer comes from raw (slower, still correct). Buckets are UTC; callers that want plant-local days pass the window
@@ -61,7 +61,7 @@ _SOURCES = """
    where parameter_id = any(cast(:ids as uuid[])) and bucket >= :min_from and bucket < :cut
   union all
   select parameter_id, date_trunc('minute', ts, 'UTC'), count(*), sum(value), sum(value * value), min(value), max(value)
-   from process_sample
+   from tag_reading
    where parameter_id = any(cast(:ids as uuid[])) and ts >= :cut and ts < :end
    group by parameter_id, date_trunc('minute', ts, 'UTC')"""
 

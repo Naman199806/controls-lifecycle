@@ -57,7 +57,7 @@ def _recompute(s: TenantSession, a: datetime, b: datetime) -> tuple[int, int]:
         insert into ts_minute (tenant_id, parameter_id, bucket, n, sum_v, sum_sq, min_v, max_v)
         select :t, parameter_id, date_trunc('minute', ts, 'UTC'), count(*), sum(value), sum(value * value),
                min(value), max(value)
-        from process_sample where tenant_id = :t and ts >= :a and ts < :b
+        from tag_reading where tenant_id = :t and ts >= :a and ts < :b
         group by parameter_id, date_trunc('minute', ts, 'UTC')
         on conflict (parameter_id, bucket) do update set tenant_id = excluded.tenant_id, n = excluded.n,
           sum_v = excluded.sum_v, sum_sq = excluded.sum_sq, min_v = excluded.min_v, max_v = excluded.max_v""",

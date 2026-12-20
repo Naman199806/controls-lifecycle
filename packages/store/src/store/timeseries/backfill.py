@@ -65,7 +65,7 @@ def backfill_samples(s: TenantSession, kind: str, machine_id: UUID, samples: Seq
     for tag, batch in by_tag.items():
         batch.sort(key=lambda x: x.ts)
         inserted += execute(s, """
-            insert into process_sample (tenant_id, parameter_id, ts, value, source, live_source_id, late)
+            insert into tag_reading (tenant_id, parameter_id, ts, value, source, live_source_id, late)
             select :t, :p, u.ts, u.v, :k, :src, true
             from unnest(cast(:ts as timestamptz[]), cast(:vs as double precision[])) as u(ts, v)
             on conflict (parameter_id, ts) do nothing""",

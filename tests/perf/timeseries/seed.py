@@ -72,13 +72,13 @@ def seed(engine) -> TsFixture:
     with engine.begin() as conn:
         conn.execute(text("select ts_ensure_partitions(:a, :b)"), {"a": now - timedelta(days=RAW_DAYS), "b": now})
         conn.execute(text("""
-            insert into process_sample (tenant_id, parameter_id, ts, value)
+            insert into tag_reading (tenant_id, parameter_id, ts, value)
             select :t, pp.id, g, 50 + 20 * sin(extract(epoch from g) / 3600.0 + k.n) + (extract(epoch from g)::bigint % 7)
             from (select id, row_number() over (order by id) as n from process_parameter where tenant_id = :t) k
             join process_parameter pp on pp.id = k.id
             cross join generate_series(cast(:a as timestamptz), cast(:b as timestamptz), make_interval(secs => :e)) g"""),
                      {"t": tid, "a": now - timedelta(days=RAW_DAYS), "b": now - timedelta(seconds=1), "e": RAW_EVERY_S})
-        conn.execute(text("analyze process_sample"))
+        conn.execute(text("analyze tag_reading"))
 
     # the real rollup code over the raw window (as the worker's first run for a tenant)
     t0 = time.monotonic()

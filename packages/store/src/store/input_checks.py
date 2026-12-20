@@ -5,7 +5,7 @@ decided about a flagged row (keep / fix / exclude, migration 0069).
   their production_run rows), a parameter's process samples. All bounded.
 * Imports: any import that feeds the numbers. ``mes`` (brief 145's stop and count tables, and the MES import:
   mes_import -> downtime_event / production_run), ``work_orders`` (brief 118 / 145: work_order_import ->
-  work_order) and ``process`` (process_import -> process_sample).
+  work_order) and ``process`` (process_import -> tag_reading).
 * Decisions: one per record. ``fix`` corrects our copy of the record (stop end, count, reading value, work-order
   downtime minutes) and keeps the old and new value; ``exclude`` leaves it out of the impact number.
 
@@ -201,7 +201,7 @@ def parameters(s: TenantSession, ids: Sequence[UUID]) -> dict[UUID, Any]:
 
 def parameter_history(s: TenantSession, parameter_id: UUID, start: datetime, end: datetime) -> list[tuple[datetime, float]]:
     """(ts, value) of one parameter in [start, end], newest first, bounded."""
-    got = rows(s, "select ts, value from process_sample where parameter_id = :p and ts >= :a and ts <= :b "
+    got = rows(s, "select ts, value from tag_reading where parameter_id = :p and ts >= :a and ts <= :b "
                   "order by ts desc limit :n", p=parameter_id, a=start, b=end, n=MAX_HISTORY)
     return [(r.ts, float(r.value)) for r in got]
 
@@ -343,9 +343,9 @@ def import_work_orders(s: TenantSession, import_id: UUID) -> RowsRead:
 
 def import_readings(s: TenantSession, import_id: UUID) -> RowsRead:
     got = _paged(s, select="x.parameter_id, p.name, p.unit, p.machine_id, x.ts, x.value, x.source_row",
-                 frm="from process_sample x join process_parameter p on p.id = x.parameter_id where x.import_id = :i",
+                 frm="from tag_reading x join process_parameter p on p.id = x.parameter_id where x.import_id = :i",
                  keys=(f"coalesce(x.source_row, {_LAST})", "x.ts", "x.parameter_id"),
-                 count_from="from process_sample where import_id = :i", import_id=import_id)
+                 count_from="from tag_reading where import_id = :i", import_id=import_id)
     return _mapped(got, lambda r: ReadingRow(r.parameter_id, r.name, r.unit, r.machine_id, r.ts, float(r.value),
                                              r.source_row))
 
@@ -374,7 +374,7 @@ def _record_line_and_value(s: TenantSession, kind: str, record_id: str) -> tuple
     try:
         if kind == "reading":
             pid, ts = record_id.split("|", 1)
-            r = one_or_none(s, "select m.line_id, x.value as v from process_sample x join process_parameter p "
+            r = one_or_none(s, "select m.line_id, x.value as v from tag_reading x join process_parameter p "
                                "on p.id = x.parameter_id join machine m on m.id = p.machine_id "
                                "where x.parameter_id = :p and x.ts = :ts", p=UUID(pid), ts=datetime.fromisoformat(ts))
         elif kind == "stop":
@@ -409,7 +409,7 @@ def _apply_fix(s: TenantSession, kind: str, record_id: str, value: float) -> Non
                    "where id = :id", v=int(value), id=UUID(record_id))
     elif kind == "reading":
         pid, ts = record_id.split("|", 1)
-        execute(s, "update process_sample set value = :v where parameter_id = :p and ts = :ts", v=value,
+        execute(s, "update tag_reading set value = :v where parameter_id = :p and ts = :ts", v=value,
                 p=UUID(pid), ts=datetime.fromisoformat(ts))
     elif kind == "work_order":
         if value < 0 or value != int(value):

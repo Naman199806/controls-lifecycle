@@ -1,8 +1,8 @@
-"""Day partitions of ``process_sample`` and month partitions of ``ts_minute`` (brief 293).
+"""Day partitions of ``tag_reading`` and month partitions of ``ts_minute`` (brief 293).
 
 A tenant session cannot run DDL, so the work is done by security-definer functions from migration 0293 that only create
 partitions inside a bounded window (70 days back, 14 ahead for raw; 30 months back, 2 ahead for minute rollups).
-Raw readings that arrive for a day with no partition yet land in ``process_sample_default`` and are moved into the day's
+Raw readings that arrive for a day with no partition yet land in ``tag_reading_default`` and are moved into the day's
 partition the moment it is created, so a missed "ahead" run never loses or strands data.
 """
 from __future__ import annotations
@@ -39,10 +39,10 @@ def ensure_minute_partitions(s: TenantSession | ServiceSession, start: datetime,
     return int(one_or_none(s, "select ts_ensure_minute_partitions(:a, :b) as n", a=_utc(start), b=_utc(end)).n)
 
 
-def list_partitions(s: TenantSession | ServiceSession, parent: str = "process_sample") -> list[str]:
-    """Partition table names of ``process_sample`` or ``ts_minute``, oldest first (the default partition last)."""
-    if parent not in ("process_sample", "ts_minute"):
-        raise ValueError("parent must be process_sample or ts_minute")
+def list_partitions(s: TenantSession | ServiceSession, parent: str = "tag_reading") -> list[str]:
+    """Partition table names of ``tag_reading`` or ``ts_minute``, oldest first (the default partition last)."""
+    if parent not in ("tag_reading", "ts_minute"):
+        raise ValueError("parent must be tag_reading or ts_minute")
     got = rows(s, """
         select c.relname from pg_inherits i join pg_class c on c.oid = i.inhrelid
         where i.inhparent = cast(:p as regclass) order by (c.relname like '%default') , c.relname""", p=parent)

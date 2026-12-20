@@ -38,7 +38,7 @@ def seed(s, tenant_id, pid, start, minutes, every_s=60):
     """One reading every ``every_s`` seconds for ``minutes`` minutes from ``start``; value depends on the timestamp."""
     ts.ensure_partitions(s, start, start + timedelta(minutes=minutes))
     s.conn.execute(text("""
-        insert into process_sample (tenant_id, parameter_id, ts, value)
+        insert into tag_reading (tenant_id, parameter_id, ts, value)
         select :t, :p, g, (extract(epoch from g)::bigint % 97) + 0.5
         from generate_series(cast(:a as timestamptz), cast(:b as timestamptz), make_interval(secs => :e)) as g
         on conflict do nothing"""), {"t": tenant_id, "p": pid, "a": start,
@@ -47,7 +47,7 @@ def seed(s, tenant_id, pid, start, minutes, every_s=60):
 
 def raw(s, pid):
     return [(r.ts, r.value) for r in s.conn.execute(
-        text("select ts, value from process_sample where parameter_id = :p order by ts"), {"p": pid})]
+        text("select ts, value from tag_reading where parameter_id = :p order by ts"), {"p": pid})]
 
 
 def truth(rows_, start, end, step):
@@ -73,15 +73,15 @@ def assert_same(a, b):
 
 def where_rows_live(s, pid):
     return {r.part: r.n for r in s.conn.execute(
-        text("select tableoid::regclass::text as part, count(*) as n from process_sample where parameter_id = :p group by 1"),
+        text("select tableoid::regclass::text as part, count(*) as n from tag_reading where parameter_id = :p group by 1"),
         {"p": pid})}
 
 
 # ---- partitions ---------------------------------------------------------------------------------------------------
 
-def test_process_sample_is_partitioned_and_old_writers_still_work(a, tenants):
+def test_tag_reading_is_partitioned_and_old_writers_still_work(a, tenants):
     with a() as s:
-        kind = s.conn.execute(text("select relkind from pg_class where relname = 'process_sample'")).scalar_one()
+        kind = s.conn.execute(text("select relkind from pg_class where relname = 'tag_reading'")).scalar_one()
         assert kind == "p"
         m = machine(s)
         t0 = NOW - timedelta(hours=2)
@@ -98,8 +98,8 @@ def test_ensure_partitions_is_idempotent_and_bounded(a):
         assert first >= 0
         assert ts.ensure_partitions(s, d, d + timedelta(days=1)) == 0
         names = ts.list_partitions(s)
-        assert names[-1] == "process_sample_default"
-        assert f"process_sample_p{d:%Y%m%d}" in names
+        assert names[-1] == "tag_reading_default"
+        assert f"tag_reading_p{d:%Y%m%d}" in names
         before = len(names)
         ts.ensure_partitions(s, NOW - timedelta(days=3000), NOW - timedelta(days=2000))      # outside the window: nothing
         assert len(ts.list_partitions(s)) == before
@@ -112,16 +112,16 @@ def test_rows_in_the_default_partition_move_into_their_day(a):
         res = live.save_samples(s, "mqtt", m.id, [live.SampleIn("Late", day + timedelta(minutes=i), float(i))
                                                   for i in range(5)])
         pid = res.parameters["Late"]
-        assert where_rows_live(s, pid) == {"process_sample_default": 5}      # nobody created that day yet
+        assert where_rows_live(s, pid) == {"tag_reading_default": 5}      # nobody created that day yet
         ts.ensure_partitions(s, day, day + timedelta(hours=1))
-        assert where_rows_live(s, pid) == {f"process_sample_p{day:%Y%m%d}": 5}
+        assert where_rows_live(s, pid) == {f"tag_reading_p{day:%Y%m%d}": 5}
         assert len(raw(s, pid)) == 5
 
 
 def test_a_tenant_cannot_read_partitions_directly(a):
     with a() as s:
         ts.ensure_ahead(s, now=NOW)
-        name = f"process_sample_p{NOW:%Y%m%d}"
+        name = f"tag_reading_p{NOW:%Y%m%d}"
     with pytest.raises(DBAPIError):
         with a() as s:
             s.conn.execute(text(f"select count(*) from {name}")).scalar_one()
@@ -177,7 +177,7 @@ def test_reads_match_the_raw_rows(a, three_days, step, span):
 def test_reads_do_not_need_raw_older_than_the_last_hour(a, three_days):
     m, p1, p2, _ = three_days
     with a() as s:
-        s.conn.execute(text("delete from process_sample where parameter_id = :p and ts < :t"),
+        s.conn.execute(text("delete from tag_reading where parameter_id = :p and ts < :t"),
                        {"p": p1, "t": NOW - timedelta(hours=1)})
         out = ts.buckets(s, [p1], NOW - timedelta(days=2), NOW, step="hour", now=NOW)
         full = ts.buckets(s, [p2], NOW - timedelta(days=2), NOW, step="hour", now=NOW)
@@ -258,7 +258,7 @@ def test_retention_drops_old_partitions_only_when_rolled_up(a, b, svc, tenants):
     with b() as s:
         mb = machine(s)
         parameters(s, mb, "OtherTenant")
-    name = f"process_sample_p{old:%Y%m%d}"
+    name = f"tag_reading_p{old:%Y%m%d}"
     with svc() as s:
         out = ts.apply_retention(s, now=NOW)
         assert out["skipped_partitions"] >= 1 and name in ts.list_partitions(s)       # nothing rolled up yet: kept
@@ -307,9 +307,9 @@ def test_imported_history_survives_retention(a, svc, tenants):
         imp = s.conn.execute(text("""insert into process_import (id, tenant_id, machine_id, filename, layout)
             values (gen_random_uuid(), :t, :m, 'h.csv', 'long') returning id"""),
                              {"t": tenants[0].tenant_id, "m": m.id}).scalar_one()
-        s.conn.execute(text("insert into process_sample (tenant_id, parameter_id, ts, value, import_id) "
+        s.conn.execute(text("insert into tag_reading (tenant_id, parameter_id, ts, value, import_id) "
                             "values (:t, :p, :ts, 1, :i)"), {"t": tenants[0].tenant_id, "p": p, "ts": old, "i": imp})
-        s.conn.execute(text("insert into process_sample (tenant_id, parameter_id, ts, value) "
+        s.conn.execute(text("insert into tag_reading (tenant_id, parameter_id, ts, value) "
                             "values (:t, :p, :ts, 2)"), {"t": tenants[0].tenant_id, "p": p,
                                                          "ts": old + timedelta(minutes=1)})
         ts.refresh_rollups(s, now=NOW)
@@ -335,10 +335,10 @@ def test_backfill_writes_to_the_right_day_without_duplicates(a, tenants):
         assert (r2.inserted, r2.duplicates) == (0, 40)
         pid = pp._ensure_parameters(s, m.id, [("Edge", None)])["Edge"]
         days = where_rows_live(s, pid)
-        assert set(days) == {f"process_sample_p{t0:%Y%m%d}", f"process_sample_p{(t0 + timedelta(days=1)):%Y%m%d}"}
+        assert set(days) == {f"tag_reading_p{t0:%Y%m%d}", f"tag_reading_p{(t0 + timedelta(days=1)):%Y%m%d}"}
         assert sum(days.values()) == 40
         assert s.conn.execute(text("select count(*) filter (where late), count(*) filter (where not late) "
-                                   "from process_sample where parameter_id = :p"), {"p": pid}).one() == (30, 10)
+                                   "from tag_reading where parameter_id = :p"), {"p": pid}).one() == (30, 10)
         out = ts.buckets(s, [pid], t0.replace(minute=0), t0 + timedelta(hours=2), step="hour", now=NOW)
         assert_same(got(out, pid), truth(raw(s, pid), t0.replace(minute=0), t0 + timedelta(hours=2), "hour"))
         assert sum(b.n for b in out) == 40                                   # the late rows are in the rollup

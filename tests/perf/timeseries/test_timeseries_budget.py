@@ -50,7 +50,7 @@ def measure(engine, fx, call, n=30):
 def test_seed_is_the_size_the_brief_asks_for(engine, fx):
     with engine.connect() as c:
         tags = c.execute(text("select count(*) from process_parameter where tenant_id = :t"), {"t": fx.tenant_id}).scalar_one()
-        parts = c.execute(text("select count(*) from pg_inherits where inhparent = 'process_sample'::regclass")).scalar_one()
+        parts = c.execute(text("select count(*) from pg_inherits where inhparent = 'tag_reading'::regclass")).scalar_one()
         days = c.execute(text("select count(distinct date_trunc('day', bucket)) from ts_hour where tenant_id = :t"),
                          {"t": fx.tenant_id}).scalar_one()
     assert tags == MACHINES * TAGS_PER_MACHINE == 500
@@ -90,16 +90,16 @@ def test_reads_stay_under_budget(engine, fx):
 
 
 def test_raw_is_only_touched_for_the_last_hour(engine, fx):
-    """EXPLAIN: a 30-day trend reads ts_hour and ts_minute, and process_sample only for the last hour."""
+    """EXPLAIN: a 30-day trend reads ts_hour and ts_minute, and tag_reading only for the last hour."""
     with tenant_session(engine, fx.tenant_id, fx.user_id) as s:
         tags = ts.parameter_ids_of(s, [UUID(fx.machine_ids[0])])
         now = fx.now
         plan = "\n".join(r[0] for r in s.conn.execute(text(f"""
-            explain (costs off) select 1 from process_sample
+            explain (costs off) select 1 from tag_reading
             where parameter_id = any(cast(:ids as uuid[])) and ts >= :cut and ts < :end"""),
                                                   {"ids": tags, "cut": now - timedelta(hours=1), "end": now}))
-        assert "Subplans Removed" in plan or plan.count("process_sample_p") <= 3       # day partitions are pruned
-        n = s.conn.execute(text("select count(*) from process_sample where parameter_id = any(cast(:ids as uuid[])) "
+        assert "Subplans Removed" in plan or plan.count("tag_reading_p") <= 3       # day partitions are pruned
+        n = s.conn.execute(text("select count(*) from tag_reading where parameter_id = any(cast(:ids as uuid[])) "
                                 "and ts >= :cut and ts < :end"), {"ids": tags, "cut": now - timedelta(hours=1),
                                                                   "end": now}).scalar_one()
         assert n <= 12 * len(tags)                                                    # an hour of 5-minute readings

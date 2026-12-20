@@ -1,6 +1,6 @@
 """Live data from on-prem collectors (OPC UA, brief 85; MQTT, brief 86): samples and machine states.
 
-* ``save_samples``: values read from a tag land in ``process_sample`` (the parameter is created by tag name
+* ``save_samples``: values read from a tag land in ``tag_reading`` (the parameter is created by tag name
   on first sight, through the same helper a historian import uses). One value per parameter and timestamp:
   a resent value is counted as a duplicate and never overwrites the stored one.
 * ``save_events``: machine state changes. ``stopped`` / ``faulted`` open a ``downtime_event`` (ended_at =
@@ -211,7 +211,7 @@ def save_samples(s: TenantSession, kind: str, machine_id: UUID, samples: Sequenc
     for tag, pid in ids.items():
         batch = sorted((x for x in first.values() if x.tag == tag), key=lambda x: x.ts)
         accepted += execute(s, """
-            insert into process_sample (tenant_id, parameter_id, ts, value, source, live_source_id)
+            insert into tag_reading (tenant_id, parameter_id, ts, value, source, live_source_id)
             select :t, :p, u.ts, u.v, :k, :src
             from unnest(cast(:ts as timestamptz[]), cast(:vs as double precision[])) as u(ts, v)
             on conflict (parameter_id, ts) do nothing""",

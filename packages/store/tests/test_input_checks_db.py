@@ -111,7 +111,7 @@ def test_fix_count_reading_and_work_order(a):
                             "imported_samples) values (:i, :t, :m, 'temps.csv', 'long', 2)"),
                        {"i": iid, "t": s.tenant_id, "m": m.id})
         for k, v in enumerate((80.0, 8.0)):
-            s.conn.execute(text("insert into process_sample (tenant_id, parameter_id, ts, value, import_id, "
+            s.conn.execute(text("insert into tag_reading (tenant_id, parameter_id, ts, value, import_id, "
                                 "source_row) values (:t, :p, :ts, :v, :i, :r)"),
                            {"t": s.tenant_id, "p": pid, "ts": T0 + timedelta(hours=k), "v": v, "i": iid, "r": k + 2})
         rs = ics.import_readings(s, iid)

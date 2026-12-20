@@ -1,6 +1,6 @@
 """Live data uploads from on-prem collectors (brief 85: OPC UA; brief 86: MQTT).
 
-POST /collector/samples   tag values for one machine -> process_sample (parameter auto-created by tag name)
+POST /collector/samples   tag values for one machine -> tag_reading (parameter auto-created by tag name)
 POST /collector/events    machine state changes -> downtime_event (stopped/faulted open one, running closes it)
 GET  /collector/sources   live sources with their tags, last_seen and newest state (settings page)
 
