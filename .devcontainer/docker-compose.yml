@@ -13,7 +13,7 @@ services:
       redis: { condition: service_healthy }
 
   postgres:
-    image: postgres:16-alpine
+    image: pgvector/pgvector:pg16
     environment:
       POSTGRES_USER: controls
       POSTGRES_PASSWORD: controls

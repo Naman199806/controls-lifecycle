@@ -7,7 +7,7 @@
     python scripts/dev/dev.py link               print a fresh sign-in link for the demo owner
 
 What runs (everything on 127.0.0.1 / localhost, synthetic data only, nothing writes to a plant system):
-  postgres, redis     your DATABASE_URL / REDIS_URL, else `docker compose` (infra/docker-compose.yml)
+  postgres, redis     your DATABASE_URL / REDIS_URL, else `docker compose` (scripts/dev/compose.yml, pgvector)
   migrate + seed      tests/stack/stack.py (the real-stack harness): every db/migrations file, then the demo tenant
   api                 uvicorn api.main:app on :8000, sign-in checked with a per-run secret
   worker              celery worker when Redis exists; otherwise jobs run inside the API (JOBS_MODE=inline)
@@ -36,7 +36,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 WEB = REPO / "apps" / "web"
 STATE = REPO / ".dev"
-COMPOSE = REPO / "infra" / "docker-compose.yml"
+COMPOSE = HERE / "compose.yml"
 LABEL = "Sample line (simulated)"
 KEY_NAME = "dev sample-line collector"
 COMPOSE_DB = "postgresql://controls:controls@localhost:5432/controls"
