@@ -84,6 +84,7 @@ jobs:
         with:
           image-ref: controls-${{ matrix.name }}:scan
           severity: HIGH,CRITICAL
+          scanners: vuln          # secrets are gitleaks (secret-scan.yml); vendored SDK sources trip the secret scanner
           ignore-unfixed: true
           exit-code: "1"
           trivyignores: .trivyignore.yaml
