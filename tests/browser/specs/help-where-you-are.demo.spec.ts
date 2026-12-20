@@ -84,7 +84,7 @@ test.describe("Help content", () => {
     await expect(page.locator('[data-help-task="close-a-work-order"][data-help-focus]')).toBeVisible();
   });
 
-  test("Settings > Set up a plant lists eight steps, each with a page to open, and keeps ticks", async ({ page }) => {
+  test("Settings, Set up a plant lists eight steps, each with a page to open, and keeps ticks", async ({ page }) => {
     await page.goto("/settings/guide");
     const steps = page.locator("[data-guide-step]");
     await expect(steps).toHaveCount(8);
