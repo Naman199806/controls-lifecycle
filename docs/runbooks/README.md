@@ -1,6 +1,8 @@
 # Runbooks
 
 Operations notes for the people who run the platform. Deploys and setup are in the files beside this one.
+On-call alerts (brief 291): [on-call.md](on-call.md) says what each ops alert means and the first 3 checks.
+
 Pilot incidents (brief 279) are in [`incidents/`](incidents/): each has a symptom, how we detect it, checks, fixes and when to escalate.
 
 | # | Incident | Detected by |

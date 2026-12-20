@@ -351,6 +351,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/ops": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Ops */
+        get: operations["admin_ops_admin_ops_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/pilot-health": {
         parameters: {
             query?: never;
@@ -2068,6 +2085,23 @@ export interface paths {
         put?: never;
         /** Upload Events */
         post: operations["upload_events_collector_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collector/heartbeat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Collector Heartbeat */
+        post: operations["collector_heartbeat_collector_heartbeat_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -13702,6 +13736,26 @@ export interface paths {
         };
         /** Sandbox Session */
         get: operations["sandbox_session_public_sandbox_session_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/status/{tenant_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public Status
+         * @description Public on purpose: no sign-in, and it says only up, degraded or down. No names, numbers, sites or reasons.
+         */
+        get: operations["public_status_public_status__tenant_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -35039,6 +35093,168 @@ export interface components {
             /** User Id */
             user_id: string;
         };
+        /** OpsAlertOut */
+        OpsAlertOut: {
+            /** Key */
+            key: string;
+            /** Kind */
+            kind: string;
+            /** Message */
+            message: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "page" | "warn";
+            /** Since */
+            since: string | null;
+            /** Site */
+            site: string | null;
+            /** Tenant Id */
+            tenant_id: string | null;
+        };
+        /** OpsHeartbeatIn */
+        OpsHeartbeatIn: {
+            /** Buffer Capacity */
+            buffer_capacity: number;
+            /** Buffer Depth */
+            buffer_depth: number;
+            /** Clock Offset S */
+            clock_offset_s?: number | null;
+            /** Last Tag Time */
+            last_tag_time?: string | null;
+            /** Sent At */
+            sent_at?: string | null;
+            /**
+             * Site
+             * @default default
+             */
+            site: string;
+            /** Version */
+            version: string;
+        };
+        /** OpsHeartbeatOut */
+        OpsHeartbeatOut: {
+            /**
+             * Interval S
+             * @default 60
+             */
+            interval_s: number;
+            /**
+             * Ok
+             * @default true
+             */
+            ok: boolean;
+            /**
+             * Server Time
+             * Format: date-time
+             */
+            server_time: string;
+        };
+        /** OpsPublicStatusOut */
+        OpsPublicStatusOut: {
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "up" | "degraded" | "down";
+        };
+        /** OpsRouteErrorOut */
+        OpsRouteErrorOut: {
+            /** Client Errors */
+            client_errors: number;
+            /** Requests */
+            requests: number;
+            /** Route */
+            route: string;
+            /** Server Errors */
+            server_errors: number;
+        };
+        /** OpsSiteOut */
+        OpsSiteOut: {
+            /** Alerts */
+            alerts: string[];
+            /** Buffer Capacity */
+            buffer_capacity: number;
+            /** Buffer Depth */
+            buffer_depth: number;
+            /** Buffer Fraction */
+            buffer_fraction: number;
+            /** Clock Offset S */
+            clock_offset_s: number | null;
+            /** Data Age S */
+            data_age_s: number | null;
+            /**
+             * Last Heartbeat
+             * Format: date-time
+             */
+            last_heartbeat: string;
+            /** Last Tag Time */
+            last_tag_time: string | null;
+            /** Site */
+            site: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "up" | "degraded" | "down";
+            /** Tenant */
+            tenant: string;
+            /** Tenant Id */
+            tenant_id: string;
+            /** Version */
+            version: string;
+        };
+        /** OpsSloOut */
+        OpsSloOut: {
+            /** Availability */
+            availability: number | null;
+            /** Availability Budget Left */
+            availability_budget_left: number | null;
+            /** Availability Target */
+            availability_target: number;
+            /** Latency Budget Left */
+            latency_budget_left: number | null;
+            /** P95 Over Range */
+            p95_over_range: boolean;
+            /** P95 Seconds */
+            p95_seconds: number | null;
+            /** P95 Target Seconds */
+            p95_target_seconds: number;
+            /** Requests */
+            requests: number;
+            /** Slow Share */
+            slow_share: number | null;
+            /** Window Days */
+            window_days: number;
+        };
+        /** OpsStatusOut */
+        OpsStatusOut: {
+            /** Alerts */
+            alerts: components["schemas"]["OpsAlertOut"][];
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Route Errors */
+            route_errors: components["schemas"]["OpsRouteErrorOut"][];
+            /** Sinks */
+            sinks: string[];
+            /** Sites */
+            sites: components["schemas"]["OpsSiteOut"][];
+            slo: components["schemas"]["OpsSloOut"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "warn" | "bad";
+        };
         /** Option */
         Option: {
             /** Key */
@@ -53286,6 +53502,26 @@ export interface operations {
             };
         };
     };
+    admin_ops_admin_ops_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpsStatusOut"];
+                };
+            };
+        };
+    };
     pilot_health_admin_pilot_health_get: {
         parameters: {
             query?: never;
@@ -56948,6 +57184,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EventsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    collector_heartbeat_collector_heartbeat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpsHeartbeatIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpsHeartbeatOut"];
                 };
             };
             /** @description Validation Error */
@@ -81711,6 +81980,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SandboxSessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_status_public_status__tenant_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpsPublicStatusOut"];
                 };
             };
             /** @description Validation Error */
