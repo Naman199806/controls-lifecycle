@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
   // Brief 295: strict security headers (CSP, HSTS, frame-ancestors) on every page; see next.config.security.ts.
-  headers: async () => (securityHeaders(), []), // BISECT: web headers off
+  headers: async () => securityHeaders(),
   // Brief 245: `npm run analyze` builds with source maps so scripts/first-load.mjs --modules can attribute bytes to files.
   productionBrowserSourceMaps: process.env.ANALYZE === "1",
   experimental: { optimizePackageImports: ["@supabase/supabase-js"] },

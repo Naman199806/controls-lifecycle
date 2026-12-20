@@ -13,7 +13,7 @@ Rows that need something from the customer say so. Everything marked **Partial**
 
 | Gap found | Fix | Evidence |
 |---|---|---|
-| No HSTS, no CSP, no frame blocking on the API or the web app | Headers on every response, including errors and 429s | `services/api/src/api/core/security.py`, `apps/web/next.config.security.ts`, `services/api/tests/core/test_security.py`, `apps/web/lib/security-headers.test.ts` |
+| No HSTS, no CSP, no frame blocking on the API or the web app | Headers on every response, including errors and 429s (no blanket `no-store`, see V8.1.1) | `services/api/src/api/core/security.py`, `apps/web/next.config.security.ts`, `services/api/tests/core/test_security.py`, `apps/web/lib/security-headers.test.ts` |
 | One general rate limit, per address | A per-credential limit on every write and a tighter per-address limit on sign-in | `services/api/src/api/core/security.py` (`SecurityRateLimitMiddleware`) |
 | Admin changes only needed a valid token | Admin changes and audit exports need a sign-in in the last 15 minutes; sessions end after 12 hours | `services/api/src/api/core/security.py` (`recent_auth`) |
 | Audit trail export was CSV only, no sign-ins, no retention control | CSV and JSON per tenant: admin changes, permission changes, sign-ins, data exports; retention setting | `services/api/src/api/core/security_routes.py`, `services/api/src/api/core/security_audit.py` |
@@ -90,7 +90,7 @@ Rows that need something from the customer say so. Everything marked **Partial**
 
 | ID | Requirement | Status | Evidence or gap |
 |---|---|---|---|
-| V8.1.1 | Sensitive data is not cached by shared caches | Pass | `Cache-Control: no-store` on every API response that does not set its own: `services/api/src/api/core/security.py`. |
+| V8.1.1 | Sensitive data is not cached by shared caches | Partial | Downloads and exports send `Cache-Control: no-store` (`services/api/src/api/routes/audit.py`, `services/api/src/api/core/security_routes.py`). Other API responses carry no cache header: a blanket `no-store` made browsers repeat every CORS preflight and flooded the API in the stack tests. Responses to requests with an `Authorization` header are not stored by shared caches by default. A per-route `private` policy is planned 2027-01-31. |
 | V8.3.x | Data minimization and deletion | Pass | `docs/security/retention-and-deletion.md`, `docs/security/runbook-export-delete.md`. |
 
 ## V9 Communication

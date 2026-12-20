@@ -1,6 +1,6 @@
 """Security hardening (brief 295): response headers, rate limits per credential, session age and re-auth.
 
-* ``SecurityHeadersMiddleware``  HSTS, nosniff, frame-ancestors none, referrer policy, no-store, on every response
+* ``SecurityHeadersMiddleware``  HSTS, nosniff, frame-ancestors none, referrer policy, on every response
   (errors and 429s too). A route that sets its own Content-Security-Policy (embed panels, the LOI page) keeps it.
 * ``SecurityRateLimitMiddleware`` a per-credential bucket on every write (POST/PUT/PATCH/DELETE) and a tighter
   per-address bucket on the sign-in route. The credential is hashed; a raw token or key is never a bucket key.
@@ -73,8 +73,6 @@ class SecurityHeadersMiddleware:
                 if b"content-security-policy" not in have:
                     headers.append((b"content-security-policy", API_CSP.encode()))
                     headers.append((b"x-frame-options", b"DENY"))   # a route that allows framing sets its own CSP
-                if b"cache-control" not in have:
-                    headers.append((b"cache-control", b"no-store"))
                 message = {**message, "headers": headers}
             await send(message)
 

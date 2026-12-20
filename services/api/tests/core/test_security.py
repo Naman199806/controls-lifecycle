@@ -74,7 +74,7 @@ def test_headers_on_every_response_including_errors():
         assert h["referrer-policy"] == "no-referrer"
         assert "frame-ancestors 'none'" in h["content-security-policy"]
         assert "unsafe-inline" not in h["content-security-policy"] and "unsafe-eval" not in h["content-security-policy"]
-        assert h["cache-control"] == "no-store"
+        assert "cache-control" not in h   # a blanket no-store defeats browsers' CORS preflight cache: a request storm
 
 
 def test_a_route_that_sets_its_own_csp_keeps_it():
