@@ -184,11 +184,13 @@ jobs:
       - run: pip install -e packages/parser -e packages/rules -e packages/ai -e packages/jobqueue -e packages/store -e packages/cad -e packages/reports -e packages/integrations/copia -e packages/integrations/sparetech -e packages/integrations/plantkit -e services/api
       # Generated files (brief 298): a stale copy fails here, and the fix is the same command every time, also after a merge of main.
       - name: contracts/openapi.json matches the code
-        run: python scripts/export_openapi.py --check || { echo "::error::Generated file is stale. Fix: python scripts/export_openapi.py && (cd apps/web && npm run gen:api)"; exit 1; }
+        run: |
+          python scripts/export_openapi.py --check || { echo "::error::Generated file is stale. Fix: python scripts/export_openapi.py && (cd apps/web && npm run gen:api)"; exit 1; }
       - run: npm ci
         working-directory: apps/web
       - name: apps/web/lib/api/schema.d.ts matches openapi.json
-        run: npm run check:api || { echo "::error::Generated file is stale. Fix: python scripts/export_openapi.py && (cd apps/web && npm run gen:api)"; exit 1; }
+        run: |
+          npm run check:api || { echo "::error::Generated file is stale. Fix: python scripts/export_openapi.py && (cd apps/web && npm run gen:api)"; exit 1; }
         working-directory: apps/web
 
   boundaries:
