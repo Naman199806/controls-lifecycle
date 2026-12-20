@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { PAGE_FALLBACKS } from "./components/shell/fallbacks";
 import { qrRedirects } from "./features/floor/qr-redirect";
+import { securityHeaders } from "./next.config.security";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -11,6 +12,8 @@ const nextConfig: NextConfig = {
   // Brief 188: smaller responses for old laptops on plant Wi-Fi.
   compress: true,
   poweredByHeader: false,
+  // Brief 295: strict security headers (CSP, HSTS, frame-ancestors) on every page; see next.config.security.ts.
+  headers: async () => securityHeaders(),
   // Brief 245: `npm run analyze` builds with source maps so scripts/first-load.mjs --modules can attribute bytes to files.
   productionBrowserSourceMaps: process.env.ANALYZE === "1",
   experimental: { optimizePackageImports: ["@supabase/supabase-js"] },
