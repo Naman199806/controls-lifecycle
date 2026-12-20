@@ -3561,6 +3561,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/handovers/{handover_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Handover */
+        get: operations["get_handover_handovers__handover_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit Handover */
+        patch: operations["edit_handover_handovers__handover_id__patch"];
+        trace?: never;
+    };
+    "/handovers/{handover_id}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Acknowledge Handover */
+        post: operations["acknowledge_handover_handovers__handover_id__acknowledge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/handovers/{handover_id}/sign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign Handover */
+        post: operations["sign_handover_handovers__handover_id__sign_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/handovers/{handover_id}/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Handover Text */
+        get: operations["handover_text_handovers__handover_id__text_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -5190,6 +5259,41 @@ export interface paths {
         put?: never;
         /** Import Fmea */
         post: operations["import_fmea_lines__line_id__fmeas_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/handovers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Handovers */
+        get: operations["list_handovers_lines__line_id__handovers_get"];
+        put?: never;
+        /** Build Handover */
+        post: operations["build_handover_lines__line_id__handovers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/handovers/waiting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Waiting Handovers */
+        get: operations["waiting_handovers_lines__line_id__handovers_waiting_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -14691,6 +14795,58 @@ export interface paths {
         get: operations["search_part_search_part_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/security/audit-log/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Audit Log */
+        get: operations["export_audit_log_security_audit_log_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/security/audit-log/retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Retention */
+        get: operations["get_retention_security_audit_log_retention_get"];
+        /** Put Retention */
+        put: operations["put_retention_security_audit_log_retention_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/security/sign-in-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign In Event */
+        post: operations["sign_in_event_security_sign_in_events_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -26839,6 +26995,21 @@ export interface components {
              */
             your_name: string;
         };
+        /** HandoverDraftIn */
+        HandoverDraftIn: {
+            /**
+             * End At
+             * Format: date-time
+             */
+            end_at: string;
+            /** Shift Name */
+            shift_name: string;
+            /**
+             * Start At
+             * Format: date-time
+             */
+            start_at: string;
+        };
         /** HandoverIn */
         HandoverIn: {
             /** Line Id */
@@ -26850,6 +27021,43 @@ export interface components {
              * Format: uuid
              */
             to_user: string;
+        };
+        /** HandoverItemOut */
+        HandoverItemOut: {
+            /** Href */
+            href: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "down" | "safety" | "loss" | "work_order" | "fix";
+            /** Minutes */
+            minutes: number | null;
+            /** Rank */
+            rank: number;
+            /** Safety */
+            safety: boolean;
+            /** Source Id */
+            source_id: string;
+            /** Source Kind */
+            source_kind: string;
+            /** Text */
+            text: string;
+        };
+        /** HandoverNameIn */
+        HandoverNameIn: {
+            /** Name */
+            name: string;
+        };
+        /** HandoverNotesIn */
+        HandoverNotesIn: {
+            /** Lead Note */
+            lead_note?: string | null;
+            /**
+             * Voice Note
+             * @description Transcript of the spoken note
+             */
+            voice_note?: string | null;
         };
         /** HandoverOut */
         HandoverOut: {
@@ -26882,6 +27090,34 @@ export interface components {
             to_name: string | null;
             /** To User */
             to_user: string | null;
+        };
+        /** HandoverTextOut */
+        HandoverTextOut: {
+            /** Text */
+            text: string;
+        };
+        /** HandoverWaitingOut */
+        HandoverWaitingOut: {
+            /** Href */
+            href: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Minutes Waiting */
+            minutes_waiting: number;
+            /** Overdue */
+            overdue: boolean;
+            /** Shift Name */
+            shift_name: string;
+            /**
+             * Signed At
+             * Format: date-time
+             */
+            signed_at: string;
+            /** Signed Name */
+            signed_name: string | null;
         };
         /** Hazard */
         Hazard: {
@@ -42225,21 +42461,6 @@ export interface components {
             /** Stops Cut */
             stops_cut: number;
         };
-        /** RetentionIn */
-        RetentionIn: {
-            /** Hour Days */
-            hour_days?: number | null;
-            /**
-             * Minute Days
-             * @default 395
-             */
-            minute_days: number;
-            /**
-             * Raw Days
-             * @default 30
-             */
-            raw_days: number;
-        };
         /** RetentionLine */
         RetentionLine: {
             /** Data */
@@ -42248,19 +42469,6 @@ export interface components {
             detail: string;
             /** Kept */
             kept: string;
-        };
-        /** RetentionOut */
-        RetentionOut: {
-            /** Hour Days */
-            hour_days: number | null;
-            /** Is Default */
-            is_default: boolean;
-            /** Lines */
-            lines: components["schemas"]["RetentionLine"][];
-            /** Minute Days */
-            minute_days: number;
-            /** Raw Days */
-            raw_days: number;
         };
         /** RetireIn */
         RetireIn: {
@@ -45103,6 +45311,76 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** ShiftHandoverOut */
+        ShiftHandoverOut: {
+            /** Acknowledged At */
+            acknowledged_at: string | null;
+            /** Acknowledged Name */
+            acknowledged_name: string | null;
+            /** Can Acknowledge */
+            can_acknowledge: boolean;
+            /** Can Edit */
+            can_edit: boolean;
+            /** Can Sign */
+            can_sign: boolean;
+            /**
+             * End At
+             * Format: date-time
+             */
+            end_at: string;
+            /** Href */
+            href: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Items */
+            items: components["schemas"]["HandoverItemOut"][];
+            /** Lead Note */
+            lead_note: string | null;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Numbers */
+            numbers: {
+                [key: string]: unknown;
+            };
+            /**
+             * Rule
+             * @default Picked by fixed rules: anything still down, safety alarms first, the top 3 losses, open work orders and fixes. Each line links to its source. No AI wrote this.
+             */
+            rule: string;
+            /** Shift Name */
+            shift_name: string;
+            /** Signed At */
+            signed_at: string | null;
+            /** Signed Name */
+            signed_name: string | null;
+            /**
+             * Start At
+             * Format: date-time
+             */
+            start_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "signed" | "acknowledged";
+            /** Summary */
+            summary: string;
+            /** Voice Note */
+            voice_note: string | null;
+        };
+        /** ShiftHandoverPage */
+        ShiftHandoverPage: {
+            /** Items */
+            items: components["schemas"]["ShiftHandoverOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         /** ShiftIn */
         ShiftIn: {
             /** End */
@@ -45226,6 +45504,14 @@ export interface components {
         SignIn: {
             /** Name */
             name: string;
+        };
+        /** SignInIn */
+        SignInIn: {
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "password" | "sso" | "magic_link" | "other";
         };
         /** SignalHealth */
         SignalHealth: {
@@ -51693,6 +51979,21 @@ export interface components {
             /** Your Name */
             your_name: string;
         };
+        /** RetentionIn */
+        api__core__security_routes__RetentionIn: {
+            /** Audit Retention Days */
+            audit_retention_days: number;
+        };
+        /** RetentionOut */
+        api__core__security_routes__RetentionOut: {
+            /** Audit Retention Days */
+            audit_retention_days: number;
+            /**
+             * Min Days
+             * @default 365
+             */
+            min_days: number;
+        };
         /** PartOut */
         api__routes__admin_health__PartOut: {
             /** Line */
@@ -51945,6 +52246,34 @@ export interface components {
              * Format: date-time
              */
             start: string;
+        };
+        /** RetentionIn */
+        api__routes__data_retention__RetentionIn: {
+            /** Hour Days */
+            hour_days?: number | null;
+            /**
+             * Minute Days
+             * @default 395
+             */
+            minute_days: number;
+            /**
+             * Raw Days
+             * @default 30
+             */
+            raw_days: number;
+        };
+        /** RetentionOut */
+        api__routes__data_retention__RetentionOut: {
+            /** Hour Days */
+            hour_days: number | null;
+            /** Is Default */
+            is_default: boolean;
+            /** Lines */
+            lines: components["schemas"]["RetentionLine"][];
+            /** Minute Days */
+            minute_days: number;
+            /** Raw Days */
+            raw_days: number;
         };
         /** ExplainOut */
         api__routes__fault_history__ExplainOut: {
@@ -61181,6 +61510,173 @@ export interface operations {
             };
         };
     };
+    get_handover_handovers__handover_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handover_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftHandoverOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_handover_handovers__handover_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handover_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HandoverNotesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftHandoverOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    acknowledge_handover_handovers__handover_id__acknowledge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handover_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HandoverNameIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftHandoverOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sign_handover_handovers__handover_id__sign_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handover_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HandoverNameIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftHandoverOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    handover_text_handovers__handover_id__text_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handover_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandoverTextOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_health_get: {
         parameters: {
             query?: never;
@@ -64552,6 +65048,108 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FmeaImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_handovers_lines__line_id__handovers_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                status?: ("draft" | "signed" | "acknowledged") | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftHandoverPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    build_handover_lines__line_id__handovers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HandoverDraftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftHandoverOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    waiting_handovers_lines__line_id__handovers_waiting_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandoverWaitingOut"][];
                 };
             };
             /** @description Validation Error */
@@ -84848,6 +85446,129 @@ export interface operations {
             };
         };
     };
+    export_audit_log_security_audit_log_export_get: {
+        parameters: {
+            query?: {
+                format?: "csv" | "json";
+                category?: ("admin_change" | "permission_change" | "sign_in" | "data_export") | null;
+                since?: string | null;
+                until?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Security audit log */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_retention_security_audit_log_retention_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["api__core__security_routes__RetentionOut"];
+                };
+            };
+        };
+    };
+    put_retention_security_audit_log_retention_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["api__core__security_routes__RetentionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["api__core__security_routes__RetentionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sign_in_event_security_sign_in_events_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignInIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: boolean;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     selection_match_selection_match_post: {
         parameters: {
             query?: never;
@@ -85002,7 +85723,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RetentionOut"];
+                    "application/json": components["schemas"]["api__routes__data_retention__RetentionOut"];
                 };
             };
         };
@@ -85016,7 +85737,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RetentionIn"];
+                "application/json": components["schemas"]["api__routes__data_retention__RetentionIn"];
             };
         };
         responses: {
@@ -85026,7 +85747,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RetentionOut"];
+                    "application/json": components["schemas"]["api__routes__data_retention__RetentionOut"];
                 };
             };
             /** @description Validation Error */

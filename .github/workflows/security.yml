@@ -1,0 +1,104 @@
+name: security
+
+# Brief 295: dependency audit (pip + npm), container image scan, SBOM per release.
+# A high or critical finding fails the build. Waivers live in .github/security-allowlist.json (npm, pip)
+# and .trivyignore.yaml (images); both expire, and an expired entry fails the build.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - "apps/web/package*.json"
+      - "**/pyproject.toml"
+      - "**/Dockerfile"
+      - ".github/security-allowlist.json"
+      - ".trivyignore.yaml"
+      - ".github/workflows/security.yml"
+  release:
+    types: [published]
+  schedule:
+    - cron: "17 5 * * *"    # new advisories appear daily: fail the nightly run, not a random PR
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit-pip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install what the API ships
+        run: |
+          python -m pip install --upgrade pip pip-audit
+          pip install ./packages/parser ./packages/rules ./packages/jobqueue ./packages/store ./packages/cad ./packages/reports "./packages/ai[anthropic,openai]" ./packages/integrations/copia ./packages/integrations/sparetech ./services/api
+      - name: pip-audit (every known vulnerability fails; pip-audit reports no severity)
+        run: pip-audit --format json --output pip-audit.json --progress-spinner off --skip-editable || true
+      - name: Gate with the expiring allowlist
+        run: python services/api/src/api/core/security_gate.py --kind pip --audit pip-audit.json --allowlist .github/security-allowlist.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pip-audit, path: pip-audit.json }
+
+  audit-npm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: npm audit (production dependencies)
+        working-directory: apps/web
+        run: npm audit --omit=dev --json > ../../npm-audit.json || true
+      - name: Gate with the expiring allowlist (high and critical fail)
+        run: python services/api/src/api/core/security_gate.py --kind npm --audit npm-audit.json --allowlist .github/security-allowlist.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: npm-audit, path: npm-audit.json }
+
+  images:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # attach the SBOM to a release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: api, context: ".", dockerfile: services/api/Dockerfile }
+          - { name: worker, context: ".", dockerfile: services/worker/Dockerfile }
+          - { name: web, context: apps/web, dockerfile: apps/web/Dockerfile }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ${{ matrix.name }}
+        run: docker build -f ${{ matrix.dockerfile }} -t controls-${{ matrix.name }}:scan ${{ matrix.context }}
+      - name: Scan the image (HIGH and CRITICAL fail; waivers in .trivyignore.yaml expire)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: controls-${{ matrix.name }}:scan
+          severity: HIGH,CRITICAL
+          scanners: vuln          # secrets are gitleaks (secret-scan.yml); vendored SDK sources trip the secret scanner
+          ignore-unfixed: true
+          exit-code: "1"
+          trivyignores: .trivyignore.yaml
+          format: table
+      - name: SBOM (CycloneDX)
+        uses: anchore/sbom-action@v0
+        with:
+          image: controls-${{ matrix.name }}:scan
+          format: cyclonedx-json
+          output-file: sbom-${{ matrix.name }}.cdx.json
+          upload-artifact: true
+          artifact-name: sbom-${{ matrix.name }}
+      - name: Attach the SBOM to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" sbom-${{ matrix.name }}.cdx.json --clobber

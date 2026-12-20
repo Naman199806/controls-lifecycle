@@ -122,6 +122,7 @@ function ShiftInner() {
               <ButtonLink href={`${handoverHref(line.id, { day: true })}&screen=tv`} variant="primary">Big screen</ButtonLink>
             </> : <>
               <ButtonLink href={handoverHref(line.id, { day: true })}>Daily meeting</ButtonLink>
+              <ButtonLink href={`/lines/${encodeURIComponent(line.id)}/handover`}>Handover from live data</ButtonLink>
               <Button disabled={building || !o?.current} onClick={() => build("current")}>Handover for the running shift</Button>
             </>}
           </div>

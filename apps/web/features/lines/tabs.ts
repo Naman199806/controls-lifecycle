@@ -15,7 +15,7 @@ export type LineSectionKey = "overview" | "equipment" | "work" | "improve" | "ha
 export type LineSubKey =
   | "work" | "pm"
   | "kpis" | "review" | "kpicheck" | "projects" | "changeovers" | "changes" | "improvements" | "story"
-  | "live" | "rounds" | "shift" | "meeting"
+  | "live" | "rounds" | "shift" | "handovers" | "meeting"
   | "hub" | "ask" | "library" | "fmea" | "doe" | "designs" | "sops" | "skills"
   | "safety" | "members"
   | "roadmap" | "sourcing" | "oem"
@@ -48,7 +48,7 @@ const LINE_MAP: { key: Exclude<LineSectionKey, "more">; label: string; descripti
 
 /** The More menu, grouped. Labels in plain words. */
 const MORE_MAP: { label: string; items: Row[] }[] = [
-  { label: "Run the shift", items: [["live", "Live", "live"], ["rounds", "Operator rounds", "rounds"]] },
+  { label: "Run the shift", items: [["live", "Live", "live"], ["rounds", "Operator rounds", "rounds"], ["handovers", "Shift handovers", "handover"]] },
   { label: "What the line knows", items: [
     ["ask", "Ask the line", "ask"], ["sops", "SOPs", "sops"], ["skills", "Skills", "skills"],
     ["library", "Library", "engineering"], ["fmea", "FMEAs", "engineering/fmea"], ["doe", "DOE", "engineering/doe"], ["designs", "Designs and fixtures", "engineering/designs"],

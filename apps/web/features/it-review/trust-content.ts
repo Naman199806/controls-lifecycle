@@ -37,6 +37,7 @@ export const PACK: PackFile[] = [
   { file: "read-only.md", title: "Read-only proof", about: "How each connector is built so it cannot write" },
   { file: "ot-network-fit.md", title: "OT network fit", about: "Purdue diagrams, firewall rules, read-only accounts" },
   { file: "controls-mapping.md", title: "IEC 62443 and NIST CSF mapping", about: "Each control met or planned, with dates" },
+  { file: "asvs.md", title: "OWASP ASVS level 2 self-check", about: "Each requirement pass, partial or n/a, with the evidence" },
   { file: "retention-and-deletion.md", title: "Retention, export, deletion", about: "Your data out, then gone" },
   { file: "runbook-export-delete.md", title: "Export and delete runbook", about: "Step by step for operators" },
   { file: "incident-response.md", title: "Incident response", about: "Severities and notification times" },

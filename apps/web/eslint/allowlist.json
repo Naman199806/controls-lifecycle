@@ -302,7 +302,7 @@
     "features/go-live/timeline-page.tsx": {
       "off-scale-font": 1
     },
-    "features/help/help-panel.tsx": {
+    "features/help/help-panel-body.tsx": {
       "arbitrary-value": 1
     },
     "features/hmi/hmi-view.tsx": {

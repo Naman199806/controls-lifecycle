@@ -1,0 +1,3 @@
+# Brief 295: container-image findings waived on purpose. Each needs a statement and an expiry (expired_at);
+# once expired the finding fails the build again. Keep empty unless a fix is not available yet.
+vulnerabilities: []

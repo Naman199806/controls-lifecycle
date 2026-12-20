@@ -27284,6 +27284,33 @@
         "title": "HandOffIn",
         "type": "object"
       },
+      "HandoverDraftIn": {
+        "properties": {
+          "end_at": {
+            "format": "date-time",
+            "title": "End At",
+            "type": "string"
+          },
+          "shift_name": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Shift Name",
+            "type": "string"
+          },
+          "start_at": {
+            "format": "date-time",
+            "title": "Start At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "shift_name",
+          "start_at",
+          "end_at"
+        ],
+        "title": "HandoverDraftIn",
+        "type": "object"
+      },
       "HandoverIn": {
         "properties": {
           "line_id": {
@@ -27315,6 +27342,114 @@
           "to_name"
         ],
         "title": "HandoverIn",
+        "type": "object"
+      },
+      "HandoverItemOut": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "down",
+              "safety",
+              "loss",
+              "work_order",
+              "fix"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "safety": {
+            "title": "Safety",
+            "type": "boolean"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_kind": {
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "rank",
+          "text",
+          "minutes",
+          "safety",
+          "source_kind",
+          "source_id",
+          "href"
+        ],
+        "title": "HandoverItemOut",
+        "type": "object"
+      },
+      "HandoverNameIn": {
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "HandoverNameIn",
+        "type": "object"
+      },
+      "HandoverNotesIn": {
+        "properties": {
+          "lead_note": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead Note"
+          },
+          "voice_note": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Transcript of the spoken note",
+            "title": "Voice Note"
+          }
+        },
+        "title": "HandoverNotesIn",
         "type": "object"
       },
       "HandoverOut": {
@@ -27402,6 +27537,71 @@
           "at"
         ],
         "title": "HandoverOut",
+        "type": "object"
+      },
+      "HandoverTextOut": {
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "HandoverTextOut",
+        "type": "object"
+      },
+      "HandoverWaitingOut": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "minutes_waiting": {
+            "title": "Minutes Waiting",
+            "type": "integer"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "shift_name": {
+            "title": "Shift Name",
+            "type": "string"
+          },
+          "signed_at": {
+            "format": "date-time",
+            "title": "Signed At",
+            "type": "string"
+          },
+          "signed_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed Name"
+          }
+        },
+        "required": [
+          "id",
+          "href",
+          "shift_name",
+          "signed_name",
+          "signed_at",
+          "minutes_waiting",
+          "overdue"
+        ],
+        "title": "HandoverWaitingOut",
         "type": "object"
       },
       "Hazard": {
@@ -71711,40 +71911,6 @@
         "title": "ResultsView",
         "type": "object"
       },
-      "RetentionIn": {
-        "additionalProperties": false,
-        "properties": {
-          "hour_days": {
-            "anyOf": [
-              {
-                "maximum": 3650.0,
-                "minimum": 395.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Hour Days"
-          },
-          "minute_days": {
-            "default": 395,
-            "maximum": 800.0,
-            "minimum": 30.0,
-            "title": "Minute Days",
-            "type": "integer"
-          },
-          "raw_days": {
-            "default": 30,
-            "maximum": 60.0,
-            "minimum": 1.0,
-            "title": "Raw Days",
-            "type": "integer"
-          }
-        },
-        "title": "RetentionIn",
-        "type": "object"
-      },
       "RetentionLine": {
         "properties": {
           "data": {
@@ -71766,49 +71932,6 @@
           "detail"
         ],
         "title": "RetentionLine",
-        "type": "object"
-      },
-      "RetentionOut": {
-        "properties": {
-          "hour_days": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Hour Days"
-          },
-          "is_default": {
-            "title": "Is Default",
-            "type": "boolean"
-          },
-          "lines": {
-            "items": {
-              "$ref": "#/components/schemas/RetentionLine"
-            },
-            "title": "Lines",
-            "type": "array"
-          },
-          "minute_days": {
-            "title": "Minute Days",
-            "type": "integer"
-          },
-          "raw_days": {
-            "title": "Raw Days",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "raw_days",
-          "minute_days",
-          "hour_days",
-          "is_default",
-          "lines"
-        ],
-        "title": "RetentionOut",
         "type": "object"
       },
       "RetireIn": {
@@ -79713,6 +79836,199 @@
         "title": "ShiftFactOut",
         "type": "object"
       },
+      "ShiftHandoverOut": {
+        "properties": {
+          "acknowledged_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledged At"
+          },
+          "acknowledged_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledged Name"
+          },
+          "can_acknowledge": {
+            "title": "Can Acknowledge",
+            "type": "boolean"
+          },
+          "can_edit": {
+            "title": "Can Edit",
+            "type": "boolean"
+          },
+          "can_sign": {
+            "title": "Can Sign",
+            "type": "boolean"
+          },
+          "end_at": {
+            "format": "date-time",
+            "title": "End At",
+            "type": "string"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/HandoverItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "lead_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead Note"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "numbers": {
+            "additionalProperties": true,
+            "title": "Numbers",
+            "type": "object"
+          },
+          "rule": {
+            "default": "Picked by fixed rules: anything still down, safety alarms first, the top 3 losses, open work orders and fixes. Each line links to its source. No AI wrote this.",
+            "title": "Rule",
+            "type": "string"
+          },
+          "shift_name": {
+            "title": "Shift Name",
+            "type": "string"
+          },
+          "signed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed At"
+          },
+          "signed_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed Name"
+          },
+          "start_at": {
+            "format": "date-time",
+            "title": "Start At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "signed",
+              "acknowledged"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "voice_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Note"
+          }
+        },
+        "required": [
+          "id",
+          "line_id",
+          "href",
+          "shift_name",
+          "start_at",
+          "end_at",
+          "status",
+          "summary",
+          "numbers",
+          "items",
+          "lead_note",
+          "voice_note",
+          "signed_name",
+          "signed_at",
+          "acknowledged_name",
+          "acknowledged_at",
+          "can_edit",
+          "can_sign",
+          "can_acknowledge"
+        ],
+        "title": "ShiftHandoverOut",
+        "type": "object"
+      },
+      "ShiftHandoverPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ShiftHandoverOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "ShiftHandoverPage",
+        "type": "object"
+      },
       "ShiftIn": {
         "properties": {
           "end": {
@@ -80066,6 +80382,25 @@
           "name"
         ],
         "title": "SignIn",
+        "type": "object"
+      },
+      "SignInIn": {
+        "properties": {
+          "method": {
+            "enum": [
+              "password",
+              "sso",
+              "magic_link",
+              "other"
+            ],
+            "title": "Method",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method"
+        ],
+        "title": "SignInIn",
         "type": "object"
       },
       "SignalHealth": {
@@ -98378,6 +98713,39 @@
         "title": "YourNameIn",
         "type": "object"
       },
+      "api__core__security_routes__RetentionIn": {
+        "properties": {
+          "audit_retention_days": {
+            "maximum": 36500.0,
+            "minimum": 365.0,
+            "title": "Audit Retention Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "audit_retention_days"
+        ],
+        "title": "RetentionIn",
+        "type": "object"
+      },
+      "api__core__security_routes__RetentionOut": {
+        "properties": {
+          "audit_retention_days": {
+            "title": "Audit Retention Days",
+            "type": "integer"
+          },
+          "min_days": {
+            "default": 365,
+            "title": "Min Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "audit_retention_days"
+        ],
+        "title": "RetentionOut",
+        "type": "object"
+      },
       "api__routes__admin_health__PartOut": {
         "properties": {
           "line": {
@@ -99096,6 +99464,83 @@
           "minutes"
         ],
         "title": "GapOut",
+        "type": "object"
+      },
+      "api__routes__data_retention__RetentionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "hour_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 395.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hour Days"
+          },
+          "minute_days": {
+            "default": 395,
+            "maximum": 800.0,
+            "minimum": 30.0,
+            "title": "Minute Days",
+            "type": "integer"
+          },
+          "raw_days": {
+            "default": 30,
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Raw Days",
+            "type": "integer"
+          }
+        },
+        "title": "RetentionIn",
+        "type": "object"
+      },
+      "api__routes__data_retention__RetentionOut": {
+        "properties": {
+          "hour_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hour Days"
+          },
+          "is_default": {
+            "title": "Is Default",
+            "type": "boolean"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RetentionLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "minute_days": {
+            "title": "Minute Days",
+            "type": "integer"
+          },
+          "raw_days": {
+            "title": "Raw Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "raw_days",
+          "minute_days",
+          "hour_days",
+          "is_default",
+          "lines"
+        ],
+        "title": "RetentionOut",
         "type": "object"
       },
       "api__routes__fault_history__ExplainOut": {
@@ -115743,6 +116188,249 @@
         ]
       }
     },
+    "/handovers/{handover_id}": {
+      "get": {
+        "operationId": "get_handover_handovers__handover_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handover_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Handover Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftHandoverOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Handover",
+        "tags": [
+          "handover"
+        ]
+      },
+      "patch": {
+        "operationId": "edit_handover_handovers__handover_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handover_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Handover Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandoverNotesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftHandoverOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit Handover",
+        "tags": [
+          "handover"
+        ]
+      }
+    },
+    "/handovers/{handover_id}/acknowledge": {
+      "post": {
+        "operationId": "acknowledge_handover_handovers__handover_id__acknowledge_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handover_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Handover Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandoverNameIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftHandoverOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Acknowledge Handover",
+        "tags": [
+          "handover"
+        ]
+      }
+    },
+    "/handovers/{handover_id}/sign": {
+      "post": {
+        "operationId": "sign_handover_handovers__handover_id__sign_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handover_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Handover Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandoverNameIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftHandoverOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sign Handover",
+        "tags": [
+          "handover"
+        ]
+      }
+    },
+    "/handovers/{handover_id}/text": {
+      "get": {
+        "operationId": "handover_text_handovers__handover_id__text_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handover_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Handover Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandoverTextOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Handover Text",
+        "tags": [
+          "handover"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "health_health_get",
@@ -121118,6 +121806,213 @@
         "summary": "Import Fmea",
         "tags": [
           "library"
+        ]
+      }
+    },
+    "/lines/{line_id}/handovers": {
+      "get": {
+        "operationId": "list_handovers_lines__line_id__handovers_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "signed",
+                    "acknowledged"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftHandoverPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Handovers",
+        "tags": [
+          "handover"
+        ]
+      },
+      "post": {
+        "operationId": "build_handover_lines__line_id__handovers_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandoverDraftIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftHandoverOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Build Handover",
+        "tags": [
+          "handover"
+        ]
+      }
+    },
+    "/lines/{line_id}/handovers/waiting": {
+      "get": {
+        "operationId": "waiting_handovers_lines__line_id__handovers_waiting_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HandoverWaitingOut"
+                  },
+                  "title": "Response Waiting Handovers Lines  Line Id  Handovers Waiting Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Waiting Handovers",
+        "tags": [
+          "handover"
         ]
       }
     },
@@ -153293,6 +154188,211 @@
         ]
       }
     },
+    "/security/audit-log/export": {
+      "get": {
+        "operationId": "export_audit_log_security_audit_log_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "csv",
+              "enum": [
+                "csv",
+                "json"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "admin_change",
+                    "permission_change",
+                    "sign_in",
+                    "data_export"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          },
+          {
+            "in": "query",
+            "name": "until",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Until"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {},
+              "text/csv": {}
+            },
+            "description": "Security audit log"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Audit Log",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/security/audit-log/retention": {
+      "get": {
+        "operationId": "get_retention_security_audit_log_retention_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__core__security_routes__RetentionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Retention",
+        "tags": [
+          "security"
+        ]
+      },
+      "put": {
+        "operationId": "put_retention_security_audit_log_retention_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/api__core__security_routes__RetentionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__core__security_routes__RetentionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Retention",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/security/sign-in-events": {
+      "post": {
+        "operationId": "sign_in_event_security_sign_in_events_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "title": "Response Sign In Event Security Sign In Events Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sign In Event",
+        "tags": [
+          "security"
+        ]
+      }
+    },
     "/selection/match": {
       "post": {
         "operationId": "selection_match_selection_match_post",
@@ -153464,7 +154564,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RetentionOut"
+                  "$ref": "#/components/schemas/api__routes__data_retention__RetentionOut"
                 }
               }
             },
@@ -153482,7 +154582,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RetentionIn"
+                "$ref": "#/components/schemas/api__routes__data_retention__RetentionIn"
               }
             }
           },
@@ -153493,7 +154593,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RetentionOut"
+                  "$ref": "#/components/schemas/api__routes__data_retention__RetentionOut"
                 }
               }
             },
