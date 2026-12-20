@@ -1,0 +1,22 @@
+# parser
+
+One job: turn plant files into `parser.core.Device` objects and normalised catalog numbers.
+
+## Reads
+- Controller and plant exports handed in by callers: L5X, AML, GX Works, robot, HMI, CMMS, MES, work-order and storeroom files (`src/parser/{formats,hmi,cmms,mes,workorders,inventory,robots,tables,...}`).
+- Untrusted XML, read with `defusedxml` only.
+
+## Does
+Parses, normalises (`normalize_catalog_number`), matches spares, suggests tag maps and migrations. No network, no database, no LLM.
+
+## Writes
+Returns plain typed objects (`parser.core.Device`, rows, mappings). Never writes a file, a database row or a plant system.
+
+## May import
+Nothing from this repo. It is the bottom layer. `parser.core` imports nothing else from `parser` (contract `parser-core-is-base`).
+(From `.importlinter`; `lint-imports` in the CI job `boundaries` enforces it.)
+
+## Checked by
+CI job `parser` in `.github/workflows/ci.yml` (`pytest -q`).
+
+See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).

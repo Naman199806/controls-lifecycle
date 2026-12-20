@@ -1,6 +1,6 @@
 """store.live against a real Postgres with RLS (brief 85). Skipped when no database is available.
 
-Live samples land in process_sample (parameters auto-created by tag name, dedupe on (parameter, ts)),
+Live samples land in tag_reading (parameters auto-created by tag name, dedupe on (parameter, ts)),
 machine states become downtime_event rows (stopped / faulted open one, running / idle close it), and the
 live_source row tracks the tag map, last_seen and the newest state.
 """
@@ -47,7 +47,7 @@ def test_samples_create_parameters_and_feed_process_tables(a):
         assert by["Hold pressure"].unit == "bar" and by["Hold pressure"].sample_count == 2
         assert by["Hold pressure"].last_value == 85.5
         assert pp.load_samples(s, by["Hold pressure"].id) == [(T0, 85.0), (T0 + timedelta(minutes=1), 85.5)]
-        src = s.conn.execute(text("select distinct source, live_source_id from process_sample "
+        src = s.conn.execute(text("select distinct source, live_source_id from tag_reading "
                                   "where parameter_id = :p"), {"p": by["Barrel temp"].id}).all()
         assert src == [("opcua", res.source_id)]
         source = live.get_source(s, res.source_id)

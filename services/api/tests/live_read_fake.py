@@ -1,7 +1,7 @@
 """In-memory stand-in for the read side of `store.live` used by `api.routes.live` (brief 86).
 
 Write side mirrors the collector upload shape owned by brief 85:
-  record_samples(s, source, machine_id, samples)  -> process_sample via store.process_params (param by tag)
+  record_samples(s, source, machine_id, samples)  -> tag_reading via store.process_params (param by tag)
   record_events(s, source, machine_id, events)    -> stopped / faulted open a downtime event, running closes it
 Read side is what `api.routes.live` needs (the contract asked of 85 in the PR's integration notes):
   machine_states(s, machine_ids)            -> {machine_id: LiveState}
