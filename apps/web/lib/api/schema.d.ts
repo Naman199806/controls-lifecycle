@@ -14801,6 +14801,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/security/audit-log/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Audit Log */
+        get: operations["export_audit_log_security_audit_log_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/security/audit-log/retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Retention */
+        get: operations["get_retention_security_audit_log_retention_get"];
+        /** Put Retention */
+        put: operations["put_retention_security_audit_log_retention_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/security/sign-in-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign In Event */
+        post: operations["sign_in_event_security_sign_in_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/selection/match": {
         parameters: {
             query?: never;
@@ -42022,21 +42074,6 @@ export interface components {
             /** Stops Cut */
             stops_cut: number;
         };
-        /** RetentionIn */
-        RetentionIn: {
-            /** Hour Days */
-            hour_days?: number | null;
-            /**
-             * Minute Days
-             * @default 395
-             */
-            minute_days: number;
-            /**
-             * Raw Days
-             * @default 30
-             */
-            raw_days: number;
-        };
         /** RetentionLine */
         RetentionLine: {
             /** Data */
@@ -42045,19 +42082,6 @@ export interface components {
             detail: string;
             /** Kept */
             kept: string;
-        };
-        /** RetentionOut */
-        RetentionOut: {
-            /** Hour Days */
-            hour_days: number | null;
-            /** Is Default */
-            is_default: boolean;
-            /** Lines */
-            lines: components["schemas"]["RetentionLine"][];
-            /** Minute Days */
-            minute_days: number;
-            /** Raw Days */
-            raw_days: number;
         };
         /** RetireIn */
         RetireIn: {
@@ -45093,6 +45117,14 @@ export interface components {
         SignIn: {
             /** Name */
             name: string;
+        };
+        /** SignInIn */
+        SignInIn: {
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "password" | "sso" | "magic_link" | "other";
         };
         /** SignalHealth */
         SignalHealth: {
@@ -51043,6 +51075,21 @@ export interface components {
             /** Your Name */
             your_name: string;
         };
+        /** RetentionIn */
+        api__core__security_routes__RetentionIn: {
+            /** Audit Retention Days */
+            audit_retention_days: number;
+        };
+        /** RetentionOut */
+        api__core__security_routes__RetentionOut: {
+            /** Audit Retention Days */
+            audit_retention_days: number;
+            /**
+             * Min Days
+             * @default 365
+             */
+            min_days: number;
+        };
         /** PartOut */
         api__routes__admin_health__PartOut: {
             /** Line */
@@ -51295,6 +51342,34 @@ export interface components {
              * Format: date-time
              */
             start: string;
+        };
+        /** RetentionIn */
+        api__routes__data_retention__RetentionIn: {
+            /** Hour Days */
+            hour_days?: number | null;
+            /**
+             * Minute Days
+             * @default 395
+             */
+            minute_days: number;
+            /**
+             * Raw Days
+             * @default 30
+             */
+            raw_days: number;
+        };
+        /** RetentionOut */
+        api__routes__data_retention__RetentionOut: {
+            /** Hour Days */
+            hour_days: number | null;
+            /** Is Default */
+            is_default: boolean;
+            /** Lines */
+            lines: components["schemas"]["RetentionLine"][];
+            /** Minute Days */
+            minute_days: number;
+            /** Raw Days */
+            raw_days: number;
         };
         /** ExplainOut */
         api__routes__fault_history__ExplainOut: {
@@ -84467,6 +84542,129 @@ export interface operations {
             };
         };
     };
+    export_audit_log_security_audit_log_export_get: {
+        parameters: {
+            query?: {
+                format?: "csv" | "json";
+                category?: ("admin_change" | "permission_change" | "sign_in" | "data_export") | null;
+                since?: string | null;
+                until?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Security audit log */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_retention_security_audit_log_retention_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["api__core__security_routes__RetentionOut"];
+                };
+            };
+        };
+    };
+    put_retention_security_audit_log_retention_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["api__core__security_routes__RetentionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["api__core__security_routes__RetentionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sign_in_event_security_sign_in_events_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignInIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: boolean;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     selection_match_selection_match_post: {
         parameters: {
             query?: never;
@@ -84621,7 +84819,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RetentionOut"];
+                    "application/json": components["schemas"]["api__routes__data_retention__RetentionOut"];
                 };
             };
         };
@@ -84635,7 +84833,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RetentionIn"];
+                "application/json": components["schemas"]["api__routes__data_retention__RetentionIn"];
             };
         };
         responses: {
@@ -84645,7 +84843,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RetentionOut"];
+                    "application/json": components["schemas"]["api__routes__data_retention__RetentionOut"];
                 };
             };
             /** @description Validation Error */

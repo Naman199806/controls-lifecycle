@@ -462,6 +462,8 @@
   "/search/index": "shared",
   "/search/part": "shared",
   "/selection/options": "shared",
+  "/security/audit-log/export": "self",
+  "/security/audit-log/retention": "self",
   "/settings/compliance": "self",
   "/settings/links": "matrix",
   "/settings/data-retention": "shared",

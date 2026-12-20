@@ -1,0 +1,4 @@
+{
+  "_comment": "Brief 295. A finding is waived only while its entry is in date. Each entry: id (advisory id or package name), reason, expires (YYYY-MM-DD, at most 90 days out). An expired entry fails the build. Keep this empty unless a fix is not available yet.",
+  "entries": []
+}

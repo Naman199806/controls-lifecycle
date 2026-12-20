@@ -1781,6 +1781,10 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "POST /security/sign-in-events": {
+  "status": "scope_only",
+  "why": "the signed-in person records their own sign-in (method only); API scope decides"
+ },
  "POST /selection/match": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -2416,6 +2420,12 @@
  "PUT /rounds/{section_id}/schedule": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /security/audit-log/retention": {
+  "actions": [
+   "permissions.edit"
+  ],
+  "status": "checked"
  },
  "PUT /settings/compliance": {
   "status": "scope_only",

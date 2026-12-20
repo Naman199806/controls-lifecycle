@@ -20,6 +20,7 @@ of trusting it. If a statement and the code disagree, the code wins and this pac
 | Can we test the collector host before install? | [preflight/README.md](preflight/README.md) |
 | How do we get our data out and deleted? | [runbook-export-delete.md](runbook-export-delete.md) |
 | Live status of TLS, RLS, audit, backups, collector | [it-review-page.md](it-review-page.md) (page `/it-review`) |
+| How does it measure up to OWASP ASVS level 2? | [asvs.md](asvs.md) (self-check: pass, partial or n/a, with the evidence) |
 
 Two ways to run it:
 
