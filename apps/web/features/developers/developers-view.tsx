@@ -6,11 +6,21 @@ import { ErrorNotice } from "@/components/ui/error-notice";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { Badge, Button, Card, cx, EmptyState, Input } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
-import { ConfirmDialog, CopyButton, CopyField, Dialog, Notice } from "@/features/tenants/settings-ui";
+import { ConfirmDialog, CopyField, Dialog, Notice } from "@/features/tenants/settings-ui";
 import { createWebhook, deleteWebhook, listDeliveries, listWebhooks, replayDelivery, setWebhookActive } from "./api";
 import { EVENTS, examples, sortDeliveries, statusLabel, statusTone, validateWebhook } from "./logic";
 import { operations, type RefOp, type Spec } from "./reference";
 import type { Delivery, Webhook } from "./types";
+
+/** Visible text "Copy" is the start of the accessible name, as the label-in-name rule asks. */
+function CopyExample({ value, title }: { value: string; title: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <Button size="sm" variant="ghost" aria-label={`${copied ? "Copied" : "Copy"} example: ${title}`} onClick={async () => {
+      try { await navigator.clipboard.writeText(value); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* clipboard unavailable */ }
+    }}>{copied ? "Copied" : "Copy"}</Button>
+  );
+}
 
 const insecureOk = process.env.NODE_ENV !== "production";
 
@@ -221,7 +231,7 @@ export function DevelopersView() {
             <div key={e.id}>
               <div className="mb-1 flex items-center justify-between gap-2">
                 <h3 className="text-xs font-medium text-ink">{e.title}</h3>
-                <CopyButton value={e.code} label={`Copy example: ${e.title}`} />
+                <CopyExample value={e.code} title={e.title} />
               </div>
               <pre className="overflow-x-auto rounded-md border border-line bg-surface-sunken p-3 font-mono text-xs text-ink"><code>{e.code}</code></pre>
             </div>
