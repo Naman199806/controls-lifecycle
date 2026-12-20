@@ -219,6 +219,10 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "PATCH /handovers/{handover_id}": {
+  "status": "scope_only",
+  "why": "shift handover on the line's own data; plant:write scope (anyone on the line can draft, sign or acknowledge)"
+ },
  "PATCH /incident-actions/{action_id}": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -679,6 +683,14 @@
   "status": "scope_only",
   "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
  },
+ "POST /handovers/{handover_id}/acknowledge": {
+  "status": "scope_only",
+  "why": "shift handover on the line's own data; plant:write scope (anyone on the line can draft, sign or acknowledge)"
+ },
+ "POST /handovers/{handover_id}/sign": {
+  "status": "scope_only",
+  "why": "shift handover on the line's own data; plant:write scope (anyone on the line can draft, sign or acknowledge)"
+ },
  "POST /incident-actions/{action_id}/work-order": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -842,6 +854,10 @@
  "POST /lines/{line_id}/fmeas/import": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/handovers": {
+  "status": "scope_only",
+  "why": "shift handover on the line's own data; plant:write scope (anyone on the line can draft, sign or acknowledge)"
  },
  "POST /lines/{line_id}/hub/adopt-suggestions": {
   "status": "scope_only",
