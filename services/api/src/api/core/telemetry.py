@@ -22,6 +22,7 @@ from fastapi.responses import PlainTextResponse
 from jobqueue import tracing
 
 from .request_id import request_id_var, tenant_id_var
+from .telemetry_ops import record_request, router as ops_router
 from .tenant_stats import TENANT_STATS
 
 log = logging.getLogger("api")
@@ -111,10 +112,12 @@ class Registry:
         self.llm_cost = Counter("llm_cost_usd_total", "Estimated LLM cost in USD.", ("feature", "model"))
         self.rate_limited = Counter("rate_limit_rejections_total", "Requests rejected by the rate limiter.",
                                     ("route",))
+        self.http_errors = Counter("http_errors_total", "Failed requests by route template and class (4xx, 5xx).",
+                                   ("route", "class"))
 
     def metrics(self) -> list:
         return [self.http_requests, self.http_latency, self.jobs_submitted, self.llm_calls,
-                self.llm_tokens, self.llm_cost, self.rate_limited]
+                self.llm_tokens, self.llm_cost, self.rate_limited, self.http_errors]
 
     def render(self) -> str:
         return "\n".join(line for m in self.metrics() for line in m.render()) + "\n"
@@ -205,6 +208,9 @@ class MetricsMiddleware:
             REGISTRY.http_latency.observe(time.perf_counter() - start, method=method, route=tmpl, status=code)
             if code == "429":
                 REGISTRY.rate_limited.inc(route=tmpl)
+            if status["code"] >= 400:    # brief 291: error counts per route, by class
+                REGISTRY.http_errors.inc(route=tmpl, **{"class": f"{code[0]}xx"})
+            record_request(tmpl, status["code"], time.perf_counter() - start)    # brief 291: SLOs and burn-rate alerts
             # Brief 279: per-tenant error rate and slowest pages for /admin/health (set by auth, outlives the dependency)
             TENANT_STATS.record(tenant_id_var.get(), tmpl, int(code), time.perf_counter() - start)
 
@@ -329,4 +335,5 @@ def install_telemetry(app: FastAPI, *, env: Optional[dict] = None, include_metri
     app.add_middleware(MetricsMiddleware)
     if include_metrics_route:
         app.include_router(metrics_router)
+    app.include_router(ops_router)  # brief 291: heartbeat, /admin/ops, public status
     return {"metrics": True, "tracing": setup_tracing(app, env=env), "sentry": setup_sentry(env=env)}
