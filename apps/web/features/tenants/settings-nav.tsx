@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { cx } from "@/components/ui/primitives";
 
 const ITEMS = [
+  { href: "/settings/guide", label: "Set up a plant", hint: "Step by step, from zero" },
   { href: "/settings/team", label: "Team", hint: "Members and invites" },
   { href: "/settings/org", label: "Org", hint: "Departments and reporting lines" },
   { href: "/settings/lines", label: "My lines", hint: "Lines you own" },

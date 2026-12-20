@@ -3,7 +3,8 @@
 import type { ReactNode } from "react";
 import { Button, ButtonLink, EmptyState } from "@/components/ui/primitives";
 import { useAccessView } from "@/features/access/store";
-import { nextStep, STEPS, type StepKey } from "./logic";
+import { HelpLink } from "@/features/help";
+import { nextStep, STEPS, STEP_HELP, type StepKey } from "./logic";
 
 export function NextStep({ step, title, why, label, href, onAction, allowed, more }: {
   step: StepKey; title: string; why: string;
@@ -21,7 +22,7 @@ export function NextStep({ step, title, why, label, href, onAction, allowed, mor
   return (
     <div data-next-step={step}>
       <EmptyState title={title} body={can ? why : `${why} ${ask}`}
-        action={button || more ? <span className="flex flex-wrap justify-center gap-2">{button}{more}</span> : undefined} />
+        action={<span className="flex flex-wrap justify-center gap-2">{button}{more}<HelpLink route={STEP_HELP[step].route} taskId={STEP_HELP[step].task} /></span>} />
     </div>
   );
 }
