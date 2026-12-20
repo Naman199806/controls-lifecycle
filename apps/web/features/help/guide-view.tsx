@@ -41,7 +41,7 @@ export function GuideView() {
               <ol className="list-decimal space-y-1 pl-5">{s.doThis.map((d) => <li key={d}>{d}</li>)}</ol>
               <p className="text-ink-muted">Check: {s.check}</p>
               <div className="flex flex-wrap items-center gap-3 print:hidden">
-                <Link href={s.href} className="inline-flex min-h-11 items-center rounded-md bg-accent px-3 text-sm font-medium text-white md:min-h-9">Open {s.page}</Link>
+                <Link href={s.href} className="inline-flex min-h-11 items-center rounded-md bg-accent px-3 text-sm font-medium text-accent-ink md:min-h-9">Open {s.page}</Link>
                 <label className="inline-flex min-h-11 items-center gap-2 md:min-h-9">
                   <input type="checkbox" checked={done.has(s.id)} onChange={() => toggle(s.id)} className="size-4" />
                   Mark step done

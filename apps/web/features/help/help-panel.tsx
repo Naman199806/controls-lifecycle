@@ -134,7 +134,7 @@ function HelpPanel({ path, department, focusTask, onClose }: { path: string; dep
         <section className="mt-6 border-t border-line pt-4" aria-labelledby="help-more">
           <h3 id="help-more" className="text-sm font-semibold text-ink">Still stuck?</h3>
           <a data-testid="help-ask" href={supportMailto(help.title, path)}
-            className="mt-2 inline-flex h-9 items-center rounded-md bg-accent px-3 text-sm font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2">
+            className="mt-2 inline-flex h-9 items-center rounded-md bg-accent px-3 text-sm font-medium text-accent-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2">
             Ask Racklore
           </a>
           <p className="mt-2 text-xs text-ink-muted">Opens your mail with the page filled in. Nothing is sent until you send it.</p>
