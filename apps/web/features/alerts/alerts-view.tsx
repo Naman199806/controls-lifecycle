@@ -11,6 +11,7 @@ import { useLoad } from "@/features/plants/use-load";
 import { useT } from "@/lib/i18n/use-locale";
 import { listAlerts, markAllRead, markRead, scanNow } from "./api";
 import { DigestSettings } from "./digest-settings";
+import { LiveAlertsPanel } from "./live-view";
 import {
   FILTERS, alertHref, applyFilter, countAlerts, kindTone, lifecycleValue, markLocally, timeOf, trustLabel,
 } from "./logic";
@@ -104,6 +105,8 @@ export function AlertsView({ mock }: { mock?: string | null }) {
         </div>
       )}
       {actionError != null && <ErrorNotice error={actionError} className="mb-4" />}
+
+      <LiveAlertsPanel />
 
       <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-5">
         {counts ? <>
