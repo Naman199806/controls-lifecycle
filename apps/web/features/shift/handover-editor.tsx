@@ -9,7 +9,8 @@ import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, Input } from "@/components/ui/primitives";
 import { canRecognize, listen, type Listening } from "@/features/voice/speech";
 import { ApiError } from "@/lib/api";
-import { makeItem, queueOffline, useOfflineHandler, useOnline, WaitingPanel } from "../offline";
+import { useOnline } from "../offline";
+import { makeItem, queueOffline, useOfflineHandler, WaitingPanel } from "../offline/device";
 import { editShiftReport, getShiftReport, signShiftReport } from "./api";
 import { ComposedHandover } from "./handover-composed";
 import {

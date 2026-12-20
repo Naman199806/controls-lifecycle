@@ -20,3 +20,9 @@ export function registerOfflineSw(): void {
     if (document.readyState === "complete") keep(); else window.addEventListener("load", keep, { once: true });
   }).catch(() => undefined);
 }
+
+/** After the page is idle, so the worker never competes with first paint. */
+export function registerWhenIdle(): void {
+  const w = window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number };
+  if (w.requestIdleCallback) w.requestIdleCallback(registerOfflineSw, { timeout: 5000 }); else window.setTimeout(registerOfflineSw, 2000);
+}

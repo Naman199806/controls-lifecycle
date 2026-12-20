@@ -8,7 +8,7 @@
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { StatusMark } from "../floor/glove-ui";
-import { makeSnapshot, reconnectDelay, shouldReload } from "../offline";
+import { makeSnapshot, reconnectDelay, shouldReload } from "../offline/device";
 import { loadSnapshot, saveSnapshot } from "../offline/store";
 import { getScreen, isSampleMode } from "./api";
 import { ANDON_WORD, andonStatus, clockText, currentStop, driftOffset, isStale, openDowntimeMinutes, planPct, REFRESH_MS, timerText, tokenFrom, type ScreenData } from "./logic";
