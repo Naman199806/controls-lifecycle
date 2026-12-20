@@ -12,25 +12,35 @@ controls-lifecycle/
 │  │  └─ src/parser/
 │  │     ├─ core/                  Device, normalize_catalog_number (shared by everything)
 │  │     ├─ formats/               rockwell_l5x, rockwell_logic, siemens_aml, mitsubishi_gx
-│  │     └─ inventory/             storeroom import + spare matching
-│  ├─ rules/    (import: rules)    Deterministic verdicts. The only code that may say "compatible".
+│  │     ├─ inventory/             storeroom import + spare matching
+│  │     └─ hmi, cmms, mes, workorders, tagmap, tables, robots, migration, ...   other plant inputs
+│  ├─ rules/    (import: rules)    Deterministic verdicts and KPIs, each with a cited source. The only code that
+│  │                               may say "compatible". Also live OEE, ingest guards, alert rules.
 │  ├─ jobqueue/ (import: jobqueue) Job contract: status, documents, submit. API submits, worker runs.
 │  ├─ store/    (import: store)    The only code that reads/writes Postgres. Tenant RLS via tenant_session().
+│  ├─ cad/      (import: cad)      Deterministic CAD part parameters, DFM checks, export.
+│  ├─ reports/  (import: reports)  Printable report blocks: one-pager, letter of intent, pilot proof, packs.
+│  ├─ integrations/                copia, sparetech, plantkit (outside systems; plantkit reads plant servers).
 │  └─ ai/       (import: ai)       LLM features. Proposes and explains; never decides compatibility.
 │     └─ src/ai/
-│        ├─ core/                  llm (interface), fake, config (provider + .env), structured
+│        ├─ core/                  llm (interface), fake, config (provider + .env), structured, metering
 │        ├─ providers/             openai_client, anthropic_client
-│        ├─ features/              nameplate, lifecycle_research, copilot/ (agent, tools)
+│        ├─ features/              one folder or module per feature (nameplate, copilot, explain_number, ...)
 │        └─ evals/                 harness, scorers, cost, golden-set runner
 ├─ services/                       Deployables. Thin: wire packages to the outside world.
 │  ├─ api/                         HTTP edge (FastAPI): core/ (settings, logging, errors,
 │  │                               middleware, deps), routes/ (one file per resource), schemas/
 │  ├─ worker/                      Background jobs (Celery). Same packages as api.
-│  └─ collector/                   On-prem Windows agent: watches export folders, uploads via HTTP only.
+│  ├─ collector/                   On-prem Windows agent: watches export folders AND reads PLC, OPC UA, MQTT,
+│  │                               SQL and MES sources live (read-only), buffers on disk, uploads via HTTP only.
+│  └─ plantsim/                    Test plant: simulated PLCs, OPC UA and MQTT servers, faults, scenarios.
 ├─ apps/web/                       Next.js. Talks to the API only via the generated client (lib/api/).
 ├─ db/                             Numbered SQL migrations + migration tests.
 ├─ contracts/                      openapi.json (generated) -> TS types for web.
-├─ tests/e2e/                      Cross-package flows. Run on every PR.
+├─ tests/                          e2e (cross-package, every PR), stack (real API + auth + web), browser
+│                                  (Playwright), security, perf, contracts, load.
+├─ map/                            System map: nouns, flows, "what else moves" (map/AGENTS.md).
+├─ deploy/, infra/, ops/           Release and rollback scripts, images, operations.
 ├─ docs/                           This file, runbooks, ADRs (docs/adr/NNN-title.md).
 └─ tasks/                          Agent briefs (lead-owned).
 ```
@@ -41,9 +51,9 @@ Public API rule: outside a package, import from its top level (`from parser impo
 ## 2. Dependency rules (enforced by import-linter in CI: `.importlinter`, job `boundaries`)
 
 ```
-parser  <-  rules  <-  ai  <-  services/api, services/worker
-            jobqueue, store  <-  services/api, services/worker   (services never import each other)
-            collector -> HTTP API only (plus parser for local pre-checks); ai never imports store
+parser  <-  rules, jobqueue, store, cad, integrations, reports  <-  ai  <-  services/api, worker, collector
+            (the middle layer is independent siblings: none imports another; ai never imports store)
+            collector -> HTTP API only (plus parser for local pre-checks); never api, worker, ai, store, rules, jobqueue
                                 web -> HTTP API only (generated client)
 ```
 - Arrows point at what you may import. Never the reverse, never sideways between features.
@@ -111,3 +121,12 @@ fast with a clear message when required config is missing.
 | Odd AI answer | `llm_call_log` by request_id (model, tokens) -> eval set for that feature |
 | Slow or stuck job | worker log by request_id/job_id -> retries/circuit breaker state |
 | Data visible across tenants | RLS migration tests (db/tests) |
+| Live data missing or wrong | Data-health page -> collector buffer and health (`services/collector/CONTEXT.md`) -> `map/processes/live-data-flow.md` |
+| Not sure what a change hits | `map/effects/CONTEXT.md` (then the card it names) |
+
+## 7. The system map
+
+`map/` answers "where is X, and what else moves if I change it". Every package, service and working folder also has a
+`CONTEXT.md` (what it reads, does, writes, may import, and which CI job checks it). The workflow
+`.github/workflows/map.yml` checks that links resolve and that no folder lacks a contract. Start at
+[map/AGENTS.md](../map/AGENTS.md).

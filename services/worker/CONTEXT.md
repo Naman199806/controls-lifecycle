@@ -1,0 +1,21 @@
+# worker
+
+One job: background jobs (Celery): uploads, AI calls, KPI recompute, alert scans, digests.
+
+## Reads
+- Jobs from the queue (`src/worker/jobs*.py`), `service_session` for cross-tenant scans.
+
+## Does
+Runs the same packages as the API, with retries and idempotency keys; one `jobs_<topic>.py` per family.
+
+## Writes
+Rows through `store`, notifications, report files.
+
+## May import
+Layer `api | worker | collector`: same imports as `api`. Never the API or collector.
+(From `.importlinter`; `lint-imports` in the CI job `boundaries` enforces it.)
+
+## Checked by
+CI job `worker` in `.github/workflows/ci.yml` (`pytest -q`).
+
+See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).

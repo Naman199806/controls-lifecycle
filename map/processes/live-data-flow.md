@@ -1,0 +1,56 @@
+---
+type: process
+status: verified
+verified: 2026-12-20 @ 4e71a511
+description: A PLC, OPC UA, MQTT, SQL or MES value becomes stops and OEE, read-only end to end.
+consumes: [../objects/live-data/connection.md, ../objects/live-data/signal-map.md]
+produces: [../objects/live-data/reading.md, ../objects/live-data/stop.md, ../objects/numbers/oee.md]
+---
+
+# Live data flow
+
+A PLC, OPC UA, MQTT, SQL or MES value becomes a live KPI, read-only end to end.
+
+## Input → Movement → Output
+
+Input: values read from a plant source on the plant PC. Movement: map, normalise, buffer, upload, guard, derive states and stops. Output: stops and OEE for the line.
+
+## Why this shape
+
+Each hop can fail on its own, so each keeps its own copy: the plant PC buffers (nothing lost in an outage), the API dedupes (a resend is safe) and rules guard counters, units and gaps before any KPI (a bad counter never becomes OEE).
+
+## Steps
+
+1. A person creates and tests a connection and confirms the signal map (`routes/connections.py:490`, `:540`, `:599`). The collector holds credentials locally.
+2. The collector reads the source read-only (`collector/sources/`, `collector/opcua/`, `collector/mqtt/`) and fetches the confirmed map (`mapping/uplink.py:132`).
+3. Values are normalised (`normalize/normaliser.py:70`) and stored in the SQLite buffer as a frozen batch (`mapping/buffer.py:63`).
+4. The uplink posts oldest first to `POST /connections/{id}/collector/signals`, at most 5000 per call (`routes/connections.py:688`); health goes to `.../collector/health`.
+5. The API saves `connection_signal` rows, deduped on (connection, address, ts) (`store/connections.py:386`).
+6. When the connection is on, each upload rebuilds the hours it touched: `routes/connections.py` calls `rules.signals` (`:369`, `:417`, `:431`; module `rules/signals.py`) to build run events and stops into `downtime_event` and `production_run` with `connection_id`. Counter, gap and unit guards live in `rules/ingest_guards/pipeline.py:30`.
+7. `GET /lines/{id}/kpis` computes OEE, downtime by reason and MTBF from those rows with `rules.kpi.line_report` (`routes/kpis.py:377`); alert rules read the same stops (`rules/live_alerts/`). `rules.live_kpi.live_line_oee` (`rules/live_kpi.py:116`) has no caller outside tests at this commit: see [oee](../objects/numbers/oee.md).
+8. Older path, still live for one page: `POST /collector/samples` and `/collector/events` fill `live_source` (`routes/collector_ingest.py:120`, `:150`), and `GET /lines/{id}/live` reads machine states and today's downtime from it through `store.live` (`routes/live.py:168`, `:184`).
+
+## If you change this
+
+- **Hits:** collector release and upgrade, the signal map shape, data-health, line OEE, alerts built on stops, perf budgets (`tests/perf`).
+- **Does not hit:** file ingest (a different path), tickets, the weekly review's frozen snapshots until the next snapshot is built.
+
+## Points in from outside
+
+- **Collector installer** on plant PCs (`.github/workflows/collector-installer.yml`): a new endpoint or auth rule needs a collector release.
+- **Plant servers** (PLC, OPC UA, broker) are read-only peers; their address changes are config on the plant PC, not in this repo.
+- **plantsim** and `plant-rig.yml` rehearse this flow in CI.
+
+## Surfaces
+
+| Surface | Role |
+|---|---|
+| Collector on a plant PC | reads sources, buffers, uploads |
+| API | ingests |
+| Worker | health and alert scans |
+| Web live and data-health pages | show |
+
+## See
+
+- Objects: [connection](../objects/live-data/connection.md), [signal-map](../objects/live-data/signal-map.md), [reading](../objects/live-data/reading.md), [edge-buffer-batch](../objects/live-data/edge-buffer-batch.md), [stop](../objects/live-data/stop.md), [oee](../objects/numbers/oee.md)
+- Source: [services/collector/README.md](../../services/collector/README.md), [docs/collector.md](../../docs/collector.md)
