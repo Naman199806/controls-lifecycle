@@ -41,7 +41,7 @@ export const ADMIN_GUIDE: GuideStep[] = [
 export function adminGuideMarkdown(): string {
   const out = [`# ${ADMIN_GUIDE_TITLE}`, "", "<!-- Generated from apps/web/features/help/admin-guide.ts by `npm run guide`. Edit that file, not this one. -->", "", ADMIN_GUIDE_INTRO, ""];
   for (const s of ADMIN_GUIDE) {
-    out.push(`## ${s.title}`, "", s.why, "", `Page: [${s.page}](${s.href})`, "");
+    out.push(`## ${s.title}`, "", s.why, "", `Page: ${s.page} (in the app at \`${s.href}\`)`, "");
     s.doThis.forEach((d, i) => out.push(`${i + 1}. ${d}`));
     out.push("", `![${s.page}](img/${s.id}.png)`, "", `Check: ${s.check}`, "");
   }

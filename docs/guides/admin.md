@@ -8,7 +8,7 @@ This guide takes an admin from an empty account to a plant that shows real numbe
 
 Everything hangs off the plant: its lines, people and numbers.
 
-Page: [Plants](/plants)
+Page: Plants (in the app at `/plants`)
 
 1. Open Plants and choose Add plant.
 2. Enter the plant's name and time zone.
@@ -22,7 +22,7 @@ Check: The plant is in the list and opens.
 
 A line is where stops, work and numbers are counted.
 
-Page: [Plants and lines](/lines)
+Page: Plants and lines (in the app at `/lines`)
 
 1. Open the plant and choose Add line.
 2. Name it as the floor does.
@@ -36,7 +36,7 @@ Check: Each line opens and lists its machines.
 
 People see the pages their department and level need.
 
-Page: [Settings: Team](/settings/team)
+Page: Settings: Team (in the app at `/settings/team`)
 
 1. Open Settings, then Team, and choose Invite.
 2. Enter each email and pick a role.
@@ -50,7 +50,7 @@ Check: Everyone invited shows with a department and a manager.
 
 Only admins change who can do what; every change is logged.
 
-Page: [Settings: Permissions](/settings/permissions)
+Page: Settings: Permissions (in the app at `/settings/permissions`)
 
 1. Open Permissions and pick a page.
 2. Read which departments and levels can open it.
@@ -64,7 +64,7 @@ Check: A test user in each department opens only what you expect.
 
 Machines, devices and history make the numbers real.
 
-Page: [Add data](/add-data)
+Page: Add data (in the app at `/add-data`)
 
 1. Open Add data and choose what you have: a controller file, a list or an export.
 2. Upload it and check the preview.
@@ -78,7 +78,7 @@ Check: The line shows its machines and no coverage warning you did not expect.
 
 A live connection keeps the numbers current without uploads.
 
-Page: [Settings: Live connections](/settings/integrations/connections)
+Page: Settings: Live connections (in the app at `/settings/integrations/connections`)
 
 1. Open Live connections and choose Add.
 2. Pick OPC UA, MQTT or a historian, and enter its address.
@@ -92,7 +92,7 @@ Check: The connection shows a recent data time.
 
 The go-live list shows what is left before the first real downtime number.
 
-Page: [Go live](/go-live)
+Page: Go live (in the app at `/go-live`)
 
 1. Open Go live and read the checklist.
 2. Work each open step from the top.
@@ -106,7 +106,7 @@ Check: Every step is done and the first downtime number is shown.
 
 A scheduled report is how managers see the plant without opening the app.
 
-Page: [Reports: Schedules](/reports/schedules)
+Page: Reports: Schedules (in the app at `/reports/schedules`)
 
 1. Open Reports and check the numbers and any coverage warning.
 2. Open Schedules and pick the report, who gets it and when.
