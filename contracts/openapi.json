@@ -71414,6 +71414,106 @@
         "title": "ResultsView",
         "type": "object"
       },
+      "RetentionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "hour_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 395.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hour Days"
+          },
+          "minute_days": {
+            "default": 395,
+            "maximum": 800.0,
+            "minimum": 30.0,
+            "title": "Minute Days",
+            "type": "integer"
+          },
+          "raw_days": {
+            "default": 30,
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Raw Days",
+            "type": "integer"
+          }
+        },
+        "title": "RetentionIn",
+        "type": "object"
+      },
+      "RetentionLine": {
+        "properties": {
+          "data": {
+            "title": "Data",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "kept": {
+            "title": "Kept",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "kept",
+          "detail"
+        ],
+        "title": "RetentionLine",
+        "type": "object"
+      },
+      "RetentionOut": {
+        "properties": {
+          "hour_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hour Days"
+          },
+          "is_default": {
+            "title": "Is Default",
+            "type": "boolean"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RetentionLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "minute_days": {
+            "title": "Minute Days",
+            "type": "integer"
+          },
+          "raw_days": {
+            "title": "Raw Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "raw_days",
+          "minute_days",
+          "hour_days",
+          "is_default",
+          "lines"
+        ],
+        "title": "RetentionOut",
+        "type": "object"
+      },
       "RetireIn": {
         "properties": {
           "reason": {
@@ -97151,6 +97251,11 @@
       },
       "api__routes__collector_ingest__SamplesIn": {
         "properties": {
+          "late": {
+            "default": false,
+            "title": "Late",
+            "type": "boolean"
+          },
           "machine_id": {
             "format": "uuid",
             "title": "Machine Id",
@@ -151561,6 +151666,66 @@
         "summary": "Put Compliance Settings",
         "tags": [
           "compliance"
+        ]
+      }
+    },
+    "/settings/data-retention": {
+      "get": {
+        "operationId": "get_retention_settings_data_retention_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetentionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Retention",
+        "tags": [
+          "settings"
+        ]
+      },
+      "put": {
+        "operationId": "put_retention_settings_data_retention_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetentionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetentionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Retention",
+        "tags": [
+          "settings"
         ]
       }
     },

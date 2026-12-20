@@ -460,6 +460,7 @@
   "/selection/options": "shared",
   "/settings/compliance": "self",
   "/settings/links": "matrix",
+  "/settings/data-retention": "shared",
   "/settings/permissions": "own",
   "/settings/security/sso": "self",
   "/shift-reports/{report_id}": "shared",

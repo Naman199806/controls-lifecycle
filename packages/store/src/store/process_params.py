@@ -201,18 +201,18 @@ def _refresh_counts(s: TenantSession, parameter_id: UUID) -> None:
     execute(s, """
         update process_parameter p set
           sample_count = a.n, first_ts = a.first_ts, last_ts = a.last_ts,
-          last_value = (select value from process_sample where parameter_id = p.id order by ts desc limit 1),
+          last_value = (select value from tag_reading where parameter_id = p.id order by ts desc limit 1),
           updated_at = now()
         from (select count(*)::int as n, min(ts) as first_ts, max(ts) as last_ts
-              from process_sample where parameter_id = :p) a
+              from tag_reading where parameter_id = :p) a
         where p.id = :p""", p=parameter_id)
 
 
 def _apply_retention(s: TenantSession, parameter_id: UUID, cap: int) -> int:
     """Delete the oldest samples beyond `cap` for one parameter. Returns rows deleted."""
     return execute(s, """
-        delete from process_sample where parameter_id = :p and ts <= (
-          select ts from process_sample where parameter_id = :p order by ts desc offset :cap limit 1)""",
+        delete from tag_reading where parameter_id = :p and ts <= (
+          select ts from tag_reading where parameter_id = :p order by ts desc offset :cap limit 1)""",
                    p=parameter_id, cap=cap)
 
 
@@ -241,7 +241,7 @@ def save_import(s: TenantSession, machine_id: UUID, filename: str, result: Proce
         batch = sorted(latest.values(), key=lambda x: x.ts)[-max_samples:]
         if batch:
             execute(s, """
-                insert into process_sample (tenant_id, parameter_id, ts, value, import_id, source_row)
+                insert into tag_reading (tenant_id, parameter_id, ts, value, import_id, source_row)
                 select :t, :p, u.ts, u.v, :imp, u.r
                 from unnest(cast(:ts as timestamptz[]), cast(:vs as double precision[]), cast(:rs as integer[]))
                   as u(ts, v, r)
@@ -342,7 +342,7 @@ def load_samples(s: TenantSession, parameter_id: UUID, *, start: Optional[dateti
     if end is not None:
         where.append("ts <= :b")
         params["b"] = end
-    got = rows(s, f"select ts, value from process_sample where {' and '.join(where)} "
+    got = rows(s, f"select ts, value from tag_reading where {' and '.join(where)} "
                   f"order by ts desc limit :lim", **params)
     return [(r.ts, r.value) for r in reversed(got)]
 

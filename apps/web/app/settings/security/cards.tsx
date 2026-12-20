@@ -7,12 +7,12 @@ import { fmtTime } from "@/features/compliance/logic";
 import { useLoad } from "@/features/plants/use-load";
 import { ConfirmDialog, ListSkeleton, Notice } from "@/features/tenants/settings-ui";
 import {
-  apiBase, canDownload, cancelDeletion, deleteSso, downloadAuditRange, getSso, listDeletions, listExports, putSso,
+  apiBase, canDownload, cancelDeletion, deleteSso, downloadAuditRange, getRetention, getSso, listDeletions, listExports, putRetention, putSso,
   requestDeletion, requestExport,
 } from "./api";
 import {
   absoluteLink, domainError, enforceBlocker, exportState, fmtBytes, holdLeft, isoDay, normalizeDomain, pendingDeletion,
-  rangeError,
+  rangeError, retentionErrors,
 } from "./logic";
 import type { ProviderId } from "./types";
 
@@ -266,6 +266,50 @@ export function DeletionCard() {
       <ConfirmDialog open={confirm} title="Request deletion of this company?" confirmLabel="Request deletion" busy={busy}
         body="Nothing is deleted for 7 days. Any owner or admin can cancel during that time. After that, every record of this company is removed and cannot be restored; we keep only a proof of deletion (company name, dates, row counts)."
         onConfirm={submit} onClose={() => setConfirm(false)} />
+    </Card>
+  );
+}
+
+// ---- how long readings are kept (brief 293) ---------------------------------------------------------
+
+export function RetentionCard() {
+  const { data, error, reload } = useLoad(getRetention, []);
+  const [raw, setRaw] = useState<string | null>(null);
+  const [minute, setMinute] = useState<string | null>(null);
+  const [hour, setHour] = useState<string | null>(null);        // "" means kept for good
+  const [busy, setBusy] = useState(false);
+  const [saveError, setSaveError] = useState<unknown>(null);
+  const [saved, setSaved] = useState(false);
+  if (error) return <ErrorNotice error={error} />;
+  if (!data) return <Skeleton className="h-40 w-full" />;
+  const r = Number(raw ?? data.raw_days), m = Number(minute ?? data.minute_days);
+  const hv = hour ?? (data.hour_days === null ? "" : String(data.hour_days));
+  const h = hv === "" ? null : Number(hv);
+  const problems = retentionErrors(r, m, h);
+
+  async function save() {
+    setBusy(true); setSaveError(null); setSaved(false);
+    try { await putRetention({ raw_days: r, minute_days: m, hour_days: h }); setSaved(true); setRaw(null); setMinute(null); setHour(null); reload(); }
+    catch (e) { setSaveError(e); } finally { setBusy(false); }
+  }
+
+  return (
+    <Card>
+      <CardHeader title="How long readings are kept" subtitle="Live tag values are kept in full for a short time, then as per-minute and per-hour figures. Imported history files are not removed by this schedule." />
+      <div className="space-y-3 px-4 py-3">
+        <ul className="space-y-1 text-sm" aria-label="Current retention">
+          {data.lines.map((l) => <li key={l.data}><span className="font-medium text-ink">{l.data}:</span> {l.kept}<span className="text-ink-muted"> — {l.detail}</span></li>)}
+        </ul>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <Field label="Raw readings (days)" hint="1 to 60"><Input type="number" min={1} max={60} value={raw ?? data.raw_days} onChange={(e) => setRaw(e.target.value)} /></Field>
+          <Field label="Per-minute values (days)" hint="30 to 800"><Input type="number" min={30} max={800} value={minute ?? data.minute_days} onChange={(e) => setMinute(e.target.value)} /></Field>
+          <Field label="Per-hour values (days)" hint="Empty: kept"><Input type="number" min={395} max={3650} value={hv} onChange={(e) => setHour(e.target.value)} /></Field>
+        </div>
+        {problems.map((p) => <p key={p} role="alert" className="text-xs text-danger">{p}</p>)}
+        <Button onClick={save} disabled={busy || problems.length > 0}>{busy ? "Saving…" : "Save retention"}</Button>
+        {saved && <Notice tone="success">Saved. Older readings are removed by the nightly clean-up.</Notice>}
+        {saveError != null && <ErrorNotice error={saveError} />}
+      </div>
     </Card>
   );
 }
