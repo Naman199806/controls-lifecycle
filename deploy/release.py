@@ -74,6 +74,7 @@ def rollback_hosted(env: dict, dry_run: bool, call: Callable = http_json) -> lis
 
 # ----------------------------------------------------------------------------------------------- docker (rehearsal)
 REHEARSAL_TENANT_ID = "00000000-0000-4000-8000-000000000287"
+REHEARSAL_USER_ID = "00000000-0000-4000-8000-000000000288"
 
 
 def read_state(path: Path = STATE) -> list[dict]:
@@ -86,8 +87,8 @@ def run_release(rel: dict, run: Callable) -> None:
         run(["docker", "rm", "-f", name])
     run(["docker", "run", "-d", "--name", CONTAINERS["api"], *NETWORK_ARGS, "-e", f"DATABASE_URL={rel['database_url']}",
          "-e", "APP_ENV=dev",
-         # The dev principal's tenant must be a UUID: tenant-scoped routes (/plants) cast it.
-         "-e", f"DEV_TENANT_ID={REHEARSAL_TENANT_ID}", rel["api_image"]])
+         # The dev principal's tenant and user must be UUIDs: tenant sessions (/plants) cast both.
+         "-e", f"DEV_TENANT_ID={REHEARSAL_TENANT_ID}", "-e", f"DEV_USER_ID={REHEARSAL_USER_ID}", rel["api_image"]])
     run(["docker", "run", "-d", "--name", CONTAINERS["web"], *NETWORK_ARGS, rel["web_image"]])
 
 
