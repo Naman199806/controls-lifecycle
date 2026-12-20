@@ -122,7 +122,7 @@ PAGES: tuple[Page, ...] = (
     _p("lines", "Plants and lines", "Plants and lines are shared plant facts; leadership sets them up.",
        ["/lines", "/lines/new", "/plants/*"], open=_LEADERSHIP, read=EVERYONE),
     _p("plant-overview", "Plant overview", "Plant numbers are shared plant facts.", open=_LEADERSHIP, read=EVERYONE),
-    _p("company", "Company", "Company and plant numbers are shared plant facts.", ["/company"],
+    _p("company", "Company", "Company and plant numbers are shared plant facts.", ["/company", "/company/portfolio"],
        open=_LEADERSHIP, read=EVERYONE),
     _p("my-machines", "My machines", "Maintenance looks after machines; any machine page is readable by everyone.",
        open=(_MAINT,), read=EVERYONE),
