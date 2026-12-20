@@ -82,3 +82,16 @@ export function rangeError(since: string, until: string): string | null {
 export function isoDay(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
+
+// ---- data retention (brief 293) ----------------------------------------------------------------------
+export const RETENTION_LIMITS = { raw: [1, 60], minute: [30, 800], hour: [395, 3650] } as const;
+
+/** One plain sentence per field that is out of range, empty when the three values can be saved. */
+export function retentionErrors(raw: number, minute: number, hour: number | null): string[] {
+  const out: string[] = [];
+  const [r0, r1] = RETENTION_LIMITS.raw, [m0, m1] = RETENTION_LIMITS.minute, [h0, h1] = RETENTION_LIMITS.hour;
+  if (!Number.isInteger(raw) || raw < r0 || raw > r1) out.push(`Raw readings are kept for ${r0} to ${r1} days.`);
+  if (!Number.isInteger(minute) || minute < m0 || minute > m1) out.push(`Per-minute values are kept for ${m0} to ${m1} days.`);
+  if (hour !== null && (!Number.isInteger(hour) || hour < h0 || hour > h1)) out.push(`Per-hour values are kept for ${h0} to ${h1} days, or for good.`);
+  return out;
+}

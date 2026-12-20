@@ -109,9 +109,10 @@ def test_rows_in_the_default_partition_move_into_their_day(a):
     with a() as s:
         m = machine(s)
         day = (NOW + timedelta(days=9)).replace(hour=10, minute=0)
-        res = live.save_samples(s, "mqtt", m.id, [live.SampleIn("Late", day + timedelta(minutes=i), float(i))
-                                                  for i in range(5)])
-        pid = res.parameters["Late"]
+        (pid,) = parameters(s, m, "Late")
+        s.conn.execute(text("insert into tag_reading (tenant_id, parameter_id, ts, value) "
+                            "select :t, :p, cast(:d as timestamptz) + make_interval(mins => g), g "
+                            "from generate_series(0, 4) g"), {"t": s.tenant_id, "p": pid, "d": day})
         assert where_rows_live(s, pid) == {"tag_reading_default": 5}      # nobody created that day yet
         ts.ensure_partitions(s, day, day + timedelta(hours=1))
         assert where_rows_live(s, pid) == {f"tag_reading_p{day:%Y%m%d}": 5}

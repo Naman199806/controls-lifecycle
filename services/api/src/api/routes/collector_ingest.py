@@ -49,6 +49,7 @@ class SamplesIn(BaseModel):
     source: Source
     machine_id: UUID
     samples: list[SampleIn] = Field(max_length=MAX_SAMPLES)
+    late: bool = False             # the collector is replaying its buffer after an outage (brief 283): late but valid
 
 
 class StateEventIn(BaseModel):
@@ -126,6 +127,14 @@ def _samples_sync(principal, body: SamplesIn) -> SamplesOut:
     from store import live
 
     items = [live.SampleIn(tag=x.tag, ts=x.ts, value=x.value, unit=x.unit) for x in body.samples]
+    if body.late:
+        from store import timeseries
+
+        with tenant_db(principal) as s:
+            b = timeseries.backfill_samples(s, body.source, body.machine_id, items)
+        return SamplesOut(source_id=b.source_id, received=b.received, accepted=b.inserted,
+                          duplicates=b.duplicates + b.expired, last_seen=None,
+                          parameters=[ParameterRef(tag=t, parameter_id=p) for t, p in sorted((b.parameters or {}).items())])
     with tenant_db(principal) as s:
         res = live.save_samples(s, body.source, body.machine_id, items)
     return SamplesOut(source_id=res.source_id, received=res.received, accepted=res.accepted,

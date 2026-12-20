@@ -31,6 +31,8 @@ class BackfillResult:
     expired: int
     first_ts: Optional[datetime]
     last_ts: Optional[datetime]
+    source_id: Optional[UUID] = None
+    parameters: Optional[dict[str, UUID]] = None
 
 
 def backfill_samples(s: TenantSession, kind: str, machine_id: UUID, samples: Sequence[SampleIn], *,
@@ -44,14 +46,14 @@ def backfill_samples(s: TenantSession, kind: str, machine_id: UUID, samples: Seq
     first: dict[tuple[str, datetime], SampleIn] = {}
     for x in clean:
         first.setdefault((x.tag, x.ts), x)
+    src = _lock_source(s, kind, machine_id)
     keep = [x for x in first.values() if x.ts >= oldest]
     expired = len(first) - len(keep)
     if not keep:
-        return BackfillResult(len(clean), 0, len(clean) - len(first), expired, None, None)
+        return BackfillResult(len(clean), 0, len(clean) - len(first), expired, None, None, src.id, {})
 
     lo, hi = min(x.ts for x in keep), max(x.ts for x in keep)
     ensure_partitions(s, lo, hi)
-    src = _lock_source(s, kind, machine_id)
     units: dict[str, Optional[str]] = {}
     for x in keep:
         if units.get(x.tag) is None:
@@ -75,4 +77,4 @@ def backfill_samples(s: TenantSession, kind: str, machine_id: UUID, samples: Seq
     done = rolled_through(s)
     if inserted and done is not None and lo < done:
         refresh_range(s, lo, min(hi + timedelta(minutes=1), done))
-    return BackfillResult(len(clean), inserted, len(keep) - inserted + (len(clean) - len(first)), expired, lo, hi)
+    return BackfillResult(len(clean), inserted, len(keep) - inserted + (len(clean) - len(first)), expired, lo, hi, src.id, ids)

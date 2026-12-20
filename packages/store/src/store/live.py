@@ -27,7 +27,7 @@ from uuid import UUID
 from ._sql import execute, one_or_none, require_visible, rows
 from .errors import StoreInvalidInput, StoreNotFound
 from .pagination import Page, clamp_limit, decode_cursor, encode_cursor
-from .process_params import MAX_SAMPLES_PER_PARAMETER, _apply_retention, _ensure_parameters, _refresh_counts
+from .process_params import MAX_SAMPLES_PER_PARAMETER, _apply_retention, _ensure_parameters, _refresh_counts  # noqa: F401
 from .session import TenantSession
 from .walkdowns import uuid7
 
@@ -192,8 +192,12 @@ def _clean_samples(samples: Sequence[SampleIn]) -> list[SampleIn]:
 
 
 def save_samples(s: TenantSession, kind: str, machine_id: UUID, samples: Sequence[SampleIn], *,
-                 max_samples: int = MAX_SAMPLES_PER_PARAMETER) -> SamplesResult:
-    """Store one upload of live samples for a machine. Dedupe on (parameter, ts): first value wins."""
+                 max_samples: Optional[int] = None) -> SamplesResult:
+    """Store one upload of live samples for a machine. Dedupe on (parameter, ts): first value wins.
+
+    Retention is by time (store.timeseries: raw 30 days by default), not by count; ``max_samples`` is an optional
+    per-parameter cap for callers that want one. The parameter's counts are updated from this upload, never by
+    counting the table (it holds a month of one-second readings)."""
     _check_kind(kind)
     clean = _clean_samples(samples)
     src = _lock_source(s, kind, machine_id)
@@ -208,17 +212,30 @@ def save_samples(s: TenantSession, kind: str, machine_id: UUID, samples: Sequenc
     ids = _ensure_parameters(s, machine_id, list(units.items())) if units else {}
 
     accepted = 0
+    if first:
+        from .timeseries.partitions import ensure_partitions     # lazy: timeseries.backfill imports this module
+
+        ensure_partitions(s, min(x.ts for x in first.values()), max(x.ts for x in first.values()))
     for tag, pid in ids.items():
         batch = sorted((x for x in first.values() if x.tag == tag), key=lambda x: x.ts)
-        accepted += execute(s, """
+        n = execute(s, """
             insert into tag_reading (tenant_id, parameter_id, ts, value, source, live_source_id)
             select :t, :p, u.ts, u.v, :k, :src
             from unnest(cast(:ts as timestamptz[]), cast(:vs as double precision[])) as u(ts, v)
             on conflict (parameter_id, ts) do nothing""",
                             t=s.tenant_id, p=pid, k=kind, src=src.id, ts=[x.ts for x in batch],
                             vs=[x.value for x in batch])
-        _apply_retention(s, pid, max_samples)
-        _refresh_counts(s, pid)
+        accepted += n
+        if max_samples is not None:
+            _apply_retention(s, pid, max_samples)
+            _refresh_counts(s, pid)
+        elif n:
+            execute(s, """
+                update process_parameter set sample_count = sample_count + :n,
+                  first_ts = least(coalesce(first_ts, :a), :a),
+                  last_value = (select value from tag_reading where parameter_id = :p order by ts desc limit 1),
+                  last_ts = greatest(coalesce(last_ts, :b), :b), updated_at = now()
+                where id = :p""", n=n, a=batch[0].ts, b=batch[-1].ts, p=pid)
 
     tag_map = dict(src.tag_map)
     for tag, unit in units.items():

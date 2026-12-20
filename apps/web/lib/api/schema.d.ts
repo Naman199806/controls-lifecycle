@@ -14712,6 +14712,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/settings/data-retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Retention */
+        get: operations["get_retention_settings_data_retention_get"];
+        /** Put Retention */
+        put: operations["put_retention_settings_data_retention_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/settings/links": {
         parameters: {
             query?: never;
@@ -41604,6 +41622,43 @@ export interface components {
             /** Stops Cut */
             stops_cut: number;
         };
+        /** RetentionIn */
+        RetentionIn: {
+            /** Hour Days */
+            hour_days?: number | null;
+            /**
+             * Minute Days
+             * @default 395
+             */
+            minute_days: number;
+            /**
+             * Raw Days
+             * @default 30
+             */
+            raw_days: number;
+        };
+        /** RetentionLine */
+        RetentionLine: {
+            /** Data */
+            data: string;
+            /** Detail */
+            detail: string;
+            /** Kept */
+            kept: string;
+        };
+        /** RetentionOut */
+        RetentionOut: {
+            /** Hour Days */
+            hour_days: number | null;
+            /** Is Default */
+            is_default: boolean;
+            /** Lines */
+            lines: components["schemas"]["RetentionLine"][];
+            /** Minute Days */
+            minute_days: number;
+            /** Raw Days */
+            raw_days: number;
+        };
         /** RetireIn */
         RetireIn: {
             /** Reason */
@@ -50738,6 +50793,11 @@ export interface components {
         };
         /** SamplesIn */
         api__routes__collector_ingest__SamplesIn: {
+            /**
+             * Late
+             * @default false
+             */
+            late: boolean;
             /**
              * Machine Id
              * Format: uuid
@@ -83710,6 +83770,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ComplianceSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_retention_settings_data_retention_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetentionOut"];
+                };
+            };
+        };
+    };
+    put_retention_settings_data_retention_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetentionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetentionOut"];
                 };
             };
             /** @description Validation Error */

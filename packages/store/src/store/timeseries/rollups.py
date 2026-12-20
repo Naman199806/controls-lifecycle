@@ -11,10 +11,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Optional
+from typing import Any, Optional
 
-from .._sql import execute, one_or_none
-from ..session import TenantSession
+from .._sql import execute, one_or_none, rows
+from ..session import ServiceSession, TenantSession
 from .partitions import ensure_minute_partitions
 from .settings import get_retention
 
@@ -111,3 +111,12 @@ def refresh_rollups(s: TenantSession, *, now: Optional[datetime] = None) -> Refr
         on conflict (tenant_id) do update set rolled_through = excluded.rolled_through, updated_at = now()""",
             t=s.tenant_id, r=new_through)
     return RefreshResult(new_through, mrows, hrows)
+
+
+def refresh_targets(s: ServiceSession) -> list[tuple[Any, Any]]:
+    """(tenant_id, a member's user_id) for every tenant that has tags: who the worker refreshes, and as whom."""
+    got = rows(s, """
+        select t.tenant_id, (select m.user_id from tenant_member m where m.tenant_id = t.tenant_id
+                             order by (m.role = 'owner') desc, m.user_id limit 1) as user_id
+        from (select distinct tenant_id from process_parameter) t""")
+    return [(r.tenant_id, r.user_id) for r in got if r.user_id is not None]
