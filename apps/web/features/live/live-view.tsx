@@ -10,6 +10,7 @@ import {
 import type { LineLive, LiveMachine, LiveParameter, LiveState } from "./types";
 import { troubleshootHref } from "@/features/parts/links";
 import { LineAlarmPanel } from "./alarm-panel";
+import { LiveKpiPanel } from "./kpi-panel";
 
 const SOURCE: Record<string, string> = { mqtt: "MQTT", opcua: "OPC UA" };
 
@@ -132,6 +133,7 @@ export function LiveLineView({ data, focusMachine }: { data: LineLive; focusMach
           Live collectors are not connected yet. Parameter values below come from imported data.
         </Card>
       )}
+      <LiveKpiPanel lineId={data.line.id} lineName={data.line.name} />
       <Counts data={data} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {sortMachines(data.machines).map((m) => <MachineTile key={m.id} m={m} asOf={data.as_of} now={now} focused={m.id === focusMachine} />)}
