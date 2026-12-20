@@ -1,0 +1,114 @@
+name: deploy-rehearsal
+
+# Brief 287: deploy and recover with confidence. Rehearses a whole release on the runner, then optionally on staging.
+#
+# rehearsal (PRs, and by hand): build the web and API images for this commit AND for the previous release (the base branch),
+#   run both against one Postgres, and prove in order:
+#     1. previous release up on its own schema, 10 routes pass
+#     2. migrate to this commit's schema; the PREVIOUS API/web still pass (migrations are backwards-compatible)
+#     3. this release up, 10 routes pass
+#     4. `python deploy/release.py rollback` puts the previous images back, 10 routes pass, and the running image IS the previous one
+# staging (by hand, target=staging): migrate the staging database, then smoke the top 10 routes of the deployed staging site.
+#   Credentials are REPOSITORY secrets the owner sets (STAGING_DATABASE_URL) and repository variables (STAGING_API_URL,
+#   STAGING_WEB_URL); nothing is committed. Deploying itself stays with deploy-staging.yml; rolling back with deploy-rollback.yml.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Where to rehearse"
+        type: choice
+        options: [rehearsal, staging]
+        default: rehearsal
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "deploy/**"
+      - "infra/migrate/**"
+      - "infra/render/Dockerfile"
+      - "apps/web/Dockerfile"
+      - ".github/workflows/deploy-rehearsal.yml"
+
+concurrency:
+  group: deploy-rehearsal-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rehearsal:
+    if: ${{ (github.event_name != 'pull_request' || !github.event.pull_request.draft) && inputs.target != 'staging' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB: postgresql://postgres:postgres@localhost:5432/postgres
+      RELEASE_STATE: ${{ github.workspace }}/release-state.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: docker/setup-buildx-action@v3
+      - name: Previous release = the base branch (a worktree)
+        run: git worktree add ../previous "origin/${{ github.base_ref || 'main' }}"
+      - name: Build previous and current images
+        run: |
+          docker build -q -t cl-api:previous -f ../previous/infra/render/Dockerfile ../previous
+          docker build -q -t cl-web:previous ../previous/apps/web
+          docker build -q -t cl-api:current -f infra/render/Dockerfile .
+          docker build -q -t cl-web:current apps/web
+      - name: 1. Previous release, on its own schema
+        run: |
+          SUPABASE_SHIM=1 MIGRATIONS_DIR=../previous/db/migrations DATABASE_URL="$DB" sh ../previous/infra/migrate/migrate.sh
+          python deploy/release.py deploy --backend docker --api-image cl-api:previous --web-image cl-web:previous --database-url "$DB"
+          python deploy/staging_smoke.py --api http://localhost:8000 --web http://localhost:3000 --wait 90
+      - name: 2. Migrate to this commit; the previous release must keep serving
+        run: |
+          SUPABASE_SHIM=1 MIGRATIONS_DIR=db/migrations DATABASE_URL="$DB" sh infra/migrate/migrate.sh
+          python deploy/staging_smoke.py --api http://localhost:8000 --web http://localhost:3000 --wait 30
+      - name: 3. Deploy this release
+        run: |
+          python deploy/release.py deploy --backend docker --api-image cl-api:current --web-image cl-web:current --database-url "$DB"
+          python deploy/staging_smoke.py --api http://localhost:8000 --web http://localhost:3000 --wait 90
+      - name: 4. One-command rollback to the previous release
+        run: |
+          time python deploy/release.py rollback --backend docker
+          python deploy/staging_smoke.py --api http://localhost:8000 --web http://localhost:3000 --wait 90
+          test "$(docker inspect cl-api --format '{{.Config.Image}}')" = "cl-api:previous"
+          test "$(docker inspect cl-web --format '{{.Config.Image}}')" = "cl-web:previous"
+          echo "### Rollback rehearsal passed: api and web are back on the previous release, 10/10 routes up" >> "$GITHUB_STEP_SUMMARY"
+      - name: Container logs on failure
+        if: failure()
+        run: docker logs cl-api --tail 80; docker logs cl-web --tail 40
+
+  staging:
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'staging'
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+      STAGING_API_URL: ${{ vars.STAGING_API_URL }}
+      STAGING_WEB_URL: ${{ vars.STAGING_WEB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Secrets and variables are set
+        run: |
+          test -n "$DATABASE_URL" || { echo "::error::repository secret STAGING_DATABASE_URL is not set"; exit 1; }
+          test -n "$STAGING_API_URL" && test -n "$STAGING_WEB_URL" || { echo "::error::repository variables STAGING_API_URL and STAGING_WEB_URL must be set"; exit 1; }
+      - name: Migrate the staging database (each file once, recorded in public.schema_migrations)
+        run: MIGRATIONS_DIR=db/migrations sh infra/migrate/migrate.sh
+      - name: Smoke the top 10 routes (a sleeping free service can take a minute)
+        run: python deploy/staging_smoke.py --api "$STAGING_API_URL" --web "$STAGING_WEB_URL" --wait 120 | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
