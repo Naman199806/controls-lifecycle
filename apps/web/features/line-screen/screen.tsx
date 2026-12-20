@@ -8,6 +8,8 @@
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { StatusMark } from "../floor/glove-ui";
+import { makeSnapshot, reconnectDelay, shouldReload } from "../offline/device";
+import { loadSnapshot, saveSnapshot } from "../offline/store";
 import { getScreen, isSampleMode } from "./api";
 import { ANDON_WORD, andonStatus, clockText, currentStop, driftOffset, isStale, openDowntimeMinutes, planPct, REFRESH_MS, timerText, tokenFrom, type ScreenData } from "./logic";
 
@@ -90,14 +92,56 @@ function Screen({ lineId }: { lineId: string }) {
     setToken(t ?? (isSampleMode() ? "emb_sample_mode_token" : null));
   }, [fromUrl, lineId]);
 
+  // Kiosk (brief 294): the last frame is kept on the device, so a TV that restarts with no Wi-Fi shows it, marked stale with its
+  // time, instead of a blank. It retries on its own with a growing pause, at once when the network is back, and reloads
+  // itself after a long gap so a new app version is picked up. It never signs out, because it never signed in.
+  const snapKey = `screen:${lineId}`;
+  useEffect(() => {
+    let live = true;
+    void loadSnapshot<ScreenData>(snapKey).then((s) => {
+      if (!live || !s) return;
+      setData((d) => d ?? s.data);
+      setFetchedAt((t) => t ?? Date.parse(s.savedAt));
+    });
+    return () => { live = false; };
+  }, [snapKey]);
+
   useEffect(() => {
     if (!token) return;
     let live = true;
-    const run = () => getScreen(lineId, token).then((d) => { if (live) { setData(d); setFetchedAt(Date.now()); setError(null); } }, (e) => { if (live) setError(e); });
+    let failures = 0;
+    let timer: number | undefined;
+    let offlineSince: number | null = navigator.onLine === false ? Date.now() : null;
+    const run = async () => {
+      window.clearTimeout(timer);
+      try {
+        const d = await getScreen(lineId, token);
+        if (!live) return;
+        failures = 0; offlineSince = null;
+        setData(d); setFetchedAt(Date.now()); setError(null);
+        void saveSnapshot(snapKey, makeSnapshot(d)).catch(() => undefined);
+      } catch (e) {
+        if (!live) return;
+        failures++; offlineSince ??= Date.now();
+        setError(e);
+      }
+      if (live) timer = window.setTimeout(() => { void run(); }, failures ? reconnectDelay(failures) : REFRESH_MS);
+    };
+    const down = () => { offlineSince ??= Date.now(); };
+    const up = () => { if (shouldReload(offlineSince, Date.now())) window.location.reload(); else void run(); };
+    window.addEventListener("offline", down);
+    window.addEventListener("online", up);
     void run();
-    const id = window.setInterval(() => { void run(); }, REFRESH_MS);
-    return () => { live = false; window.clearInterval(id); };
-  }, [lineId, token]);
+    let lock: { release(): Promise<void> } | null = null;
+    const keepAwake = () => { (navigator as unknown as { wakeLock?: { request(t: "screen"): Promise<{ release(): Promise<void> }> } }).wakeLock?.request("screen").then((l) => { lock = l; }, () => undefined); };
+    keepAwake();
+    document.addEventListener("visibilitychange", keepAwake);
+    return () => {
+      live = false; window.clearTimeout(timer);
+      window.removeEventListener("offline", down); window.removeEventListener("online", up);
+      document.removeEventListener("visibilitychange", keepAwake); void lock?.release().catch(() => undefined);
+    };
+  }, [lineId, token, snapKey]);
 
   useEffect(() => { const id = window.setInterval(() => setNow(new Date()), 1000); return () => window.clearInterval(id); }, []);
   const offset = useMemo(() => driftOffset(now.getTime()), [now]);
