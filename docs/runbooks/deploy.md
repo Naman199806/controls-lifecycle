@@ -99,14 +99,56 @@ to `false`.
 Migrations must stay backward compatible with the code still running: add first, remove in a
 later release. The old api keeps serving while the new one rolls out.
 
-## Rollback
+## Rehearse, migrate safely, roll back (brief 287)
 
-- **api / worker:** `fly releases --app <app>` lists releases. Roll back with
-  `fly deploy --app <app> --image <previous image ref> --config infra/fly/fly.<svc>.toml`.
-- **web:** `vercel rollback <previous deployment url>`, or point the alias back with
-  `vercel alias set <previous url> <STAGING_WEB_DOMAIN>`.
-- **database:** migrations are forward-only. Write a new migration that undoes the change and
-  push it. Supabase PITR or daily backups are the last resort.
+| What | Workflow / command | When |
+|---|---|---|
+| Rehearsal: build web and API for this commit and the previous release, migrate, smoke 10 routes, roll back | `deploy-rehearsal` (target `rehearsal`) | every PR touching `deploy/`, `infra/migrate/` or an image |
+| Staging check: migrate the staging database, smoke 10 routes of the live site | `deploy-rehearsal` (target `staging`) | by hand, before and after a deploy |
+| Migration lint + 30 s limit on the load seed | `deploy-migrations` | every PR touching `db/migrations/` |
+| Restore drill | `deploy-restore-drill`, see [restore.md](restore.md) | nightly |
+| Rollback of web and API | `deploy-rollback`, or `python deploy/release.py rollback` | when a release is bad |
+
+Staging secrets are **repository** secrets and variables the owner sets, never committed: secret `STAGING_DATABASE_URL`,
+`RENDER_API_KEY`, `NETLIFY_AUTH_TOKEN`, `NETLIFY_SITE_ID`; variables `RENDER_SERVICE_ID`, `STAGING_API_URL`, `STAGING_WEB_URL`.
+
+**The ten routes** (`python deploy/staging_smoke.py --api URL --web URL`): API `/health`, `/ready`, `/plants`; web `/`,
+`/login`, `/plants`, `/lines`, `/machines`, `/my-work`, `/reports`. A page is up when it answers 200 or sends the visitor to
+sign in; a 5xx or silence fails.
+
+### Safe migrations
+
+The old release keeps serving while the new one rolls out, so a new migration may only add. `python deploy/migration_check.py lint`
+(CI: `deploy-migrations`) fails a PR that adds `DROP TABLE`, `DROP COLUMN`, a rename, a column type change, `SET NOT NULL`,
+`DROP SCHEMA` or `TRUNCATE`, or that edits, renames or deletes a migration already on `main`. The way through is two steps,
+in two releases:
+
+1. **Expand** (release N): add the new column or table, write to both, backfill. Nothing is removed.
+2. **Contract** (release N+1 or later, after the code stopped using the old shape): the drop migration starts with
+   `-- contract: 0123_the_expand_migration.sql`. The check requires that file to be already on `main`.
+
+Each new migration is also applied to the base schema loaded with the 274 load seed and must finish in **30 s** or less
+(`python deploy/migration_check.py time ...`; PRs use the 0.1 seed, a manual run defaults to the full year). Over the limit:
+split it, or backfill in batches from a job.
+
+### Rollback (one command)
+
+```sh
+RENDER_API_KEY=... RENDER_SERVICE_ID=... NETLIFY_AUTH_TOKEN=... NETLIFY_SITE_ID=... \
+  python deploy/release.py rollback            # add --dry-run to only print the plan
+```
+
+or run **deploy-rollback** from the Actions tab (dry run is the default tick; untick it to act; it smokes the 10 routes after).
+It points the API at the previous Render deploy that went live and restores the previous Netlify production deploy.
+Credentials come from the environment only and are never printed. The database is left alone: because migrations are
+backwards-compatible for one release, the previous build runs on the new schema.
+
+The **rehearsal** job proves this on every relevant PR: previous release up, migrate to the new schema, old release still passes
+10/10, new release up, `python deploy/release.py rollback --backend docker`, 10/10 again and the running images are the previous ones.
+Fly (paid shape) keeps its own commands: `fly releases --app <app>` then
+`fly deploy --app <app> --image <previous image ref> --config infra/fly/fly.<svc>.toml`.
+
+- **database:** migrations are forward-only; a bad one is undone by a new migration. Restore from a dump is the last resort ([restore.md](restore.md)).
 - **stop the line:** set `STAGING_ENABLED=false`. Merges to main keep building but stop deploying.
 
 ## Troubleshooting

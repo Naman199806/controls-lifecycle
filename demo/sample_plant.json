@@ -1,0 +1,17 @@
+{
+  "label": "Sample plant",
+  "tenant_id": "1f511451-7f9f-5c24-8644-8174134282ac",
+  "tenant_name": "Lakeside Bottling (sample data)",
+  "note": "Synthetic. The demo tenant is separate from every customer tenant (scripts/seed_demo.py --reset drops only it). The web mock mode tells the same story: apps/web/features/demo.",
+  "lines": [
+    { "id": "line-a1", "name": "Filler line 1", "jams": "Cap press" },
+    { "id": "line-a2", "name": "Packaging line 2", "jams": null }
+  ],
+  "beats": [
+    { "id": "jam", "text": "Filler line 1 jams on the cap press: cap torque drifts past its limit and the capper stops twice in one night." },
+    { "id": "voice-fix", "text": "The fix from last time (spindle drive replaced, WO-1142) was captured by voice and is found again." },
+    { "id": "minutes-back", "text": "Downtime minutes come back over the three weeks after the fix." },
+    { "id": "weekly-review", "text": "The weekly review closes it with a person's decision." }
+  ],
+  "weeks_of_recovery": 3
+}

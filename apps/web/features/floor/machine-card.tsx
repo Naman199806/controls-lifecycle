@@ -13,6 +13,7 @@ import { cacheAgeLabel, durationLabel, minutesBetween } from "./logic";
 import type { QueuedLog } from "./queue";
 import type { FloorLogOut } from "./types";
 import { offlineLineMain, sourceBadge } from "@/features/line-members/logic";
+import { FloorLiveStrip } from "./live-strip";
 import { BigButton, BigLink, PartBadge, SampleBadge, Section } from "./ui";
 import { loadStarted, setStarted, useFloorSync } from "./use-floor-sync";
 
@@ -98,6 +99,7 @@ export function MachineCard({ machineId, onLog, onFault, onBack }: { machineId: 
           </p>
         </div>
       </header>
+      {!fromCache && <FloorLiveStrip lineId={m.line_id} lineName={m.line_name} />}
 
       <section aria-label="What's wrong?" className="rounded-lg border-2 border-danger bg-surface" data-testid="whats-wrong">
         <h2 className="border-b-2 border-danger bg-danger-soft px-4 py-2.5 text-base font-semibold text-danger">What&apos;s wrong?</h2>

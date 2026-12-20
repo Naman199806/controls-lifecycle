@@ -1,0 +1,73 @@
+name: deploy-migrations
+
+# Brief 287: safe migrations. Every NEW migration must be backwards-compatible for one release (no drop, rename, type change
+# or SET NOT NULL without a two-step: `-- contract: <earlier migration>`), and must run in under 30 s on the 274 load seed.
+# Also runs the unit tests for everything under deploy/.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "db/migrations/**"
+      - "deploy/**"
+      - "tests/perf/loadseed.py"
+      - ".github/workflows/deploy-migrations.yml"
+  workflow_dispatch:
+    inputs:
+      scale:
+        description: "Load seed scale (1.0 = a year, 20k tickets)"
+        default: "1.0"
+
+concurrency:
+  group: deploy-migrations-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest "psycopg[binary]"
+      - run: python -m pytest deploy/tests -q
+      - name: New migrations are backwards-compatible for one release
+        run: python deploy/migration_check.py lint --base "origin/${{ github.base_ref || 'main' }}"
+
+  timing:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --shm-size=1g --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e packages/parser -e packages/rules -e packages/ai -e packages/jobqueue -e packages/store -e packages/cad -e packages/reports -e packages/integrations/copia -e packages/integrations/sparetech -e packages/integrations/plantkit -e "services/api[dev]" -e services/worker
+      # The base schema + the load seed, then each new migration timed on its own. PRs use the small seed (as perf-load.yml);
+      # a manual run defaults to the full year.
+      - name: Time new migrations on the load seed (limit 30 s each)
+        shell: bash
+        run: python deploy/migration_check.py time --base "origin/${{ github.base_ref || 'main' }}" --database-url postgresql://postgres:postgres@localhost:5432/postgres --scale "$SCALE" | tee timing.md
+        env:
+          SCALE: ${{ github.event_name == 'pull_request' && '0.1' || github.event.inputs.scale || '1.0' }}
+          PYTHONPATH: .
+      - name: Table
+        if: always()
+        run: cat timing.md >> "$GITHUB_STEP_SUMMARY" || true
