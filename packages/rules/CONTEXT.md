@@ -1,0 +1,22 @@
+# rules
+
+One job: the only code that says "compatible", and the home of every KPI formula and alert rule, each with a cited source.
+
+## Reads
+- Typed inputs from callers (devices from `parser`, stops, counters, states).
+- Versioned YAML rule data in `src/rules/data/`, loaded by `rules.loader`; a rule without `source_url` and `source_note` is rejected.
+
+## Does
+Deterministic verdicts (`engine.py`), OEE and line KPIs (`kpi.py`, `live_kpi.py`, `kpi_library/`), live-signal state building (`signals.py`), ingest guards (`ingest_guards/`), alert rules (`live_alerts/`, `alerting.py`). No LLM calls.
+
+## Writes
+Returns verdict and KPI objects that carry their citations. Writes nothing.
+
+## May import
+Layer `rules | jobqueue | store | cad | integrations | reports` (independent siblings): may import `parser` only. Never `api`, `worker`, `collector`, `fastapi`, `starlette`, and never a sibling.
+(From `.importlinter`; `lint-imports` in the CI job `boundaries` enforces it.)
+
+## Checked by
+CI job `rules` in `.github/workflows/ci.yml` (`pytest -q`). Coverage floor 97 (`--cov-fail-under=97`).
+
+See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).

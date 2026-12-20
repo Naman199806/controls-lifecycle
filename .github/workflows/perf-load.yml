@@ -53,6 +53,11 @@ jobs:
           LOAD_PERF_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
           # the committed baseline is for scale 0.1; the nightly and manual runs use the full seed (targets only)
           LOAD_PERF_SCALE: ${{ github.event_name == 'pull_request' && '0.1' || github.event.inputs.scale || '1.0' }}
+      - name: A year of tags (brief 293)
+        run: python -m pytest tests/perf/timeseries -q -s
+        env:
+          PERF_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+          PERF_TS_DAYS: ${{ github.event_name == 'pull_request' && '40' || '90' }}
       - name: Table
         if: always()
         run: cat tests/perf/out/load.md >> "$GITHUB_STEP_SUMMARY" || true

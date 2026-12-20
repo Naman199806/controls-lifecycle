@@ -1,0 +1,54 @@
+---
+type: object
+cluster: live-data
+universe: live
+status: verified
+verified: 2026-12-20 @ 4e71a511
+description: A live, read-only source for one line (OPC UA, MQTT, SQL, PI, MES); a person turns it on after mapping.
+entity: db/migrations/0045_connections.sql
+---
+
+# Connection
+
+A connection is a named read-only source for a line, with a status that moves draft, tested, mapped, on, off.
+
+## Why this shape
+
+Secrets never reach the cloud: a connection stores only a label, and the endpoint and credentials stay in the collector's local config. A person confirms every mapped signal before it counts.
+
+## Shape
+
+- `connection(kind, endpoint label, status, last_seen, health, browse result, automation rules)` (`0045_connections.sql:19`).
+- `connection_event` health log (`:74`); `connection_signal` raw values, deduped on (connection, address, ts) (`:94`).
+- `downtime_event` and `production_run` gain `connection_id` and a trace, source `connection`.
+
+Citations: `db/migrations/0045_connections.sql:19`; `packages/store/src/store/connections.py:51`; `services/api/src/api/routes/connections.py:490`, `:669`, `:688`
+
+## Connected to
+
+- **owned-by:** [line](../plant-model/line.md)
+- **owns:** [signal-map](../live-data/signal-map.md), raw `connection_signal` values
+- **looks-like-but-is-not:** `live_source` (`0024_live_sources.sql:15`), the older per-machine OPC UA and MQTT upload path that still feeds the live page; see [reading](../live-data/reading.md)
+
+## If you change this
+
+- **Hits:** the setup wizard, collector map and signals endpoints, health on the data-health page, OEE and downtime for that line (`GET /lines/{id}/kpis`).
+- **Does not hit:** file imports (they never create a connection); alert rules (they read the stops a connection produces, not the connection).
+
+## Points in from outside
+
+- **The collector installer on plant PCs** (`collector-installer.yml`, `docs/runbooks/collector-install.md`) calls `/connections/{id}/collector/*`; a path or auth change breaks every installed agent until it updates.
+- **The plant's own PLC, OPC UA server or broker** is only ever read.
+
+## Surfaces
+
+| Surface | Role |
+|---|---|
+| Web add-data and data-health pages | read and write status |
+| Collector | fetches the map, posts signals and health |
+| Worker | scans health |
+
+## See
+
+- Source: [db/migrations/0045_connections.sql](../../../db/migrations/0045_connections.sql)
+- Process: [live-data-flow](../../processes/live-data-flow.md)

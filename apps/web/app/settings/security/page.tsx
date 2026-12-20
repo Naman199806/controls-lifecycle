@@ -1,4 +1,4 @@
-import { AuditExportCard, DeletionCard, ExportCard, SsoCard } from "./cards";
+import { AuditExportCard, DeletionCard, ExportCard, RetentionCard, SsoCard } from "./cards";
 
 /** Settings > Security (brief 111): what a plant's IT / OT security team asks for before a pilot. */
 export default function SecuritySettingsPage() {
@@ -9,6 +9,7 @@ export default function SecuritySettingsPage() {
         <ExportCard />
         <AuditExportCard />
       </div>
+      <RetentionCard />
       <DeletionCard />
       <p className="text-xs text-ink-muted">
         Read-only toward your plant: nothing here, or anywhere in the product, writes to a PLC, MES or CMMS. The security

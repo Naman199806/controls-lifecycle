@@ -1,0 +1,46 @@
+---
+type: object
+cluster: live-data
+universe: live
+status: verified
+verified: 2026-12-20 @ 4e71a511
+description: A period a machine was not producing; the product says stop, the table is `downtime_event`.
+entity: db/migrations/0019_production_events.sql
+---
+
+# Stop (downtime event)
+
+A stop is a `downtime_event` row (file import, live, or built from connection signals) with a reason.
+
+## Why this shape
+
+One shape for three sources keeps KPIs unchanged whether the line is imported or connected: a live stop starts an open event and the next running state closes it.
+
+## Shape
+
+- `downtime_event` (`0019_production_events.sql:67`), live columns source, `live_state`, `is_open` (`0024_live_sources.sql:9`).
+- Reasons: `stop_reason`, `stop_split` (`0211_stop_reasons.sql:13`, `:32`); causes `stop_cause` (`0227_department_work.sql:46`).
+- In rules: `Stop` (`rules/kpi.py:74`), `StopFact` (`rules/fault_match.py:21`).
+
+Citations: `db/migrations/0019_production_events.sql:67`; `packages/rules/src/rules/kpi.py:74`; `services/api/src/api/routes/stop_reasons.py:33`; `services/api/src/api/routes/derived_stops.py`
+
+## Connected to
+
+- **owned-by:** [machine](../plant-model/machine.md)
+- **joins:** [oee](../numbers/oee.md), [fix](../work/fix.md), [ticket](../work/ticket.md)
+- **looks-like-but-is-not:** [alarm](../live-data/alarm.md)
+
+## If you change this
+
+- **Hits:** OEE and availability, the loss tree, weekly review top stops, fault history matching, shift reports.
+- **Does not hit:** stored readings (stops are built from them, not the other way round).
+
+## Surfaces
+
+| Surface | Role |
+|---|---|
+| Web stops, loss tree, live pages | read and write reasons |
+
+## See
+
+- Source: [db/migrations/0019_production_events.sql](../../../db/migrations/0019_production_events.sql)

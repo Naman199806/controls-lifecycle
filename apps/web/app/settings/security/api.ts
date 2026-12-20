@@ -3,7 +3,7 @@
 import { API_CONFIGURED, ApiError, api } from "@/lib/api";
 import { exportAuditCsv } from "@/features/compliance/api";
 import { PUBLIC_MAIL_DOMAINS, normalizeDomain } from "./logic";
-import type { DeletionIn, DeletionList, DeletionRequest, ExportList, SsoSettings, SsoSettingsIn, TenantExport } from "./types";
+import type { RetentionIn, RetentionSettings, DeletionIn, DeletionList, DeletionRequest, ExportList, SsoSettings, SsoSettingsIn, TenantExport } from "./types";
 
 const enc = encodeURIComponent;
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -40,6 +40,26 @@ function seed() {
 let deletions: DeletionRequest[] = [];
 
 const offline = () => new ApiError("OFFLINE", "Sample data: exports are built by the API. Connect the app to download.", 0, null);
+
+// ---- data retention (brief 293) --------------------------------------------------------------------
+let retention: RetentionSettings = { raw_days: 30, minute_days: 395, hour_days: null, is_default: true, lines: [] };
+const retentionWithLines = (r: RetentionSettings): RetentionSettings => ({
+  ...r, lines: [
+    { data: "Raw readings", kept: `${r.raw_days} days`, detail: "Every tag value as it was read from the plant, then deleted." },
+    { data: "Per-minute values", kept: `${r.minute_days} days`, detail: "Count, average, minimum and maximum for each tag and minute." },
+    { data: "Per-hour values", kept: r.hour_days === null ? "kept" : `kept for ${r.hour_days} days`, detail: "The same figures per hour, for long trends." },
+  ],
+});
+
+export async function getRetention(): Promise<RetentionSettings> {
+  if (!API_CONFIGURED) { await pause(100); return retentionWithLines(retention); }
+  return api.get<RetentionSettings>("/settings/data-retention");
+}
+
+export async function putRetention(body: RetentionIn): Promise<RetentionSettings> {
+  if (!API_CONFIGURED) { await pause(120); retention = { ...retention, ...body, is_default: false }; return retentionWithLines(retention); }
+  return api.put<RetentionSettings>("/settings/data-retention", { body });
+}
 
 // ---- SSO -------------------------------------------------------------------------------------------
 

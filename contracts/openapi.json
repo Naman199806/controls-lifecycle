@@ -51880,6 +51880,482 @@
         "title": "OperationsPerson",
         "type": "object"
       },
+      "OpsAlertOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "page",
+              "warn"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          },
+          "site": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site"
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenant Id"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "severity",
+          "message",
+          "tenant_id",
+          "site",
+          "since"
+        ],
+        "title": "OpsAlertOut",
+        "type": "object"
+      },
+      "OpsHeartbeatIn": {
+        "additionalProperties": false,
+        "properties": {
+          "buffer_capacity": {
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Buffer Capacity",
+            "type": "integer"
+          },
+          "buffer_depth": {
+            "maximum": 1000000000000.0,
+            "minimum": 0.0,
+            "title": "Buffer Depth",
+            "type": "integer"
+          },
+          "clock_offset_s": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": -10000000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clock Offset S"
+          },
+          "last_tag_time": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Tag Time"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          },
+          "site": {
+            "default": "default",
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[\\w .\\-/]+$",
+            "title": "Site",
+            "type": "string"
+          },
+          "version": {
+            "maxLength": 40,
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "buffer_depth",
+          "buffer_capacity"
+        ],
+        "title": "OpsHeartbeatIn",
+        "type": "object"
+      },
+      "OpsHeartbeatOut": {
+        "properties": {
+          "interval_s": {
+            "default": 60,
+            "title": "Interval S",
+            "type": "integer"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "server_time": {
+            "format": "date-time",
+            "title": "Server Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "server_time"
+        ],
+        "title": "OpsHeartbeatOut",
+        "type": "object"
+      },
+      "OpsPublicStatusOut": {
+        "properties": {
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "up",
+              "degraded",
+              "down"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "checked_at"
+        ],
+        "title": "OpsPublicStatusOut",
+        "type": "object"
+      },
+      "OpsRouteErrorOut": {
+        "properties": {
+          "client_errors": {
+            "title": "Client Errors",
+            "type": "integer"
+          },
+          "requests": {
+            "title": "Requests",
+            "type": "integer"
+          },
+          "route": {
+            "title": "Route",
+            "type": "string"
+          },
+          "server_errors": {
+            "title": "Server Errors",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "route",
+          "requests",
+          "client_errors",
+          "server_errors"
+        ],
+        "title": "OpsRouteErrorOut",
+        "type": "object"
+      },
+      "OpsSiteOut": {
+        "properties": {
+          "alerts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Alerts",
+            "type": "array"
+          },
+          "buffer_capacity": {
+            "title": "Buffer Capacity",
+            "type": "integer"
+          },
+          "buffer_depth": {
+            "title": "Buffer Depth",
+            "type": "integer"
+          },
+          "buffer_fraction": {
+            "title": "Buffer Fraction",
+            "type": "number"
+          },
+          "clock_offset_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clock Offset S"
+          },
+          "data_age_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Age S"
+          },
+          "last_heartbeat": {
+            "format": "date-time",
+            "title": "Last Heartbeat",
+            "type": "string"
+          },
+          "last_tag_time": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Tag Time"
+          },
+          "site": {
+            "title": "Site",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "up",
+              "degraded",
+              "down"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tenant": {
+            "title": "Tenant",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "tenant",
+          "site",
+          "status",
+          "version",
+          "last_heartbeat",
+          "last_tag_time",
+          "data_age_s",
+          "buffer_depth",
+          "buffer_capacity",
+          "buffer_fraction",
+          "clock_offset_s",
+          "alerts"
+        ],
+        "title": "OpsSiteOut",
+        "type": "object"
+      },
+      "OpsSloOut": {
+        "properties": {
+          "availability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability"
+          },
+          "availability_budget_left": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability Budget Left"
+          },
+          "availability_target": {
+            "title": "Availability Target",
+            "type": "number"
+          },
+          "latency_budget_left": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency Budget Left"
+          },
+          "p95_over_range": {
+            "title": "P95 Over Range",
+            "type": "boolean"
+          },
+          "p95_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P95 Seconds"
+          },
+          "p95_target_seconds": {
+            "title": "P95 Target Seconds",
+            "type": "number"
+          },
+          "requests": {
+            "title": "Requests",
+            "type": "integer"
+          },
+          "slow_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slow Share"
+          },
+          "window_days": {
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "window_days",
+          "requests",
+          "availability",
+          "availability_target",
+          "availability_budget_left",
+          "p95_seconds",
+          "p95_over_range",
+          "p95_target_seconds",
+          "latency_budget_left",
+          "slow_share"
+        ],
+        "title": "OpsSloOut",
+        "type": "object"
+      },
+      "OpsStatusOut": {
+        "properties": {
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/OpsAlertOut"
+            },
+            "title": "Alerts",
+            "type": "array"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "route_errors": {
+            "items": {
+              "$ref": "#/components/schemas/OpsRouteErrorOut"
+            },
+            "title": "Route Errors",
+            "type": "array"
+          },
+          "sinks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sinks",
+            "type": "array"
+          },
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/OpsSiteOut"
+            },
+            "title": "Sites",
+            "type": "array"
+          },
+          "slo": {
+            "$ref": "#/components/schemas/OpsSloOut"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "warn",
+              "bad"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "generated_at",
+          "status",
+          "sites",
+          "slo",
+          "alerts",
+          "route_errors",
+          "sinks"
+        ],
+        "title": "OpsStatusOut",
+        "type": "object"
+      },
       "Option": {
         "properties": {
           "key": {
@@ -71136,6 +71612,106 @@
           "stops_cut"
         ],
         "title": "ResultsView",
+        "type": "object"
+      },
+      "RetentionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "hour_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 395.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hour Days"
+          },
+          "minute_days": {
+            "default": 395,
+            "maximum": 800.0,
+            "minimum": 30.0,
+            "title": "Minute Days",
+            "type": "integer"
+          },
+          "raw_days": {
+            "default": 30,
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Raw Days",
+            "type": "integer"
+          }
+        },
+        "title": "RetentionIn",
+        "type": "object"
+      },
+      "RetentionLine": {
+        "properties": {
+          "data": {
+            "title": "Data",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "kept": {
+            "title": "Kept",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "kept",
+          "detail"
+        ],
+        "title": "RetentionLine",
+        "type": "object"
+      },
+      "RetentionOut": {
+        "properties": {
+          "hour_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hour Days"
+          },
+          "is_default": {
+            "title": "Is Default",
+            "type": "boolean"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RetentionLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "minute_days": {
+            "title": "Minute Days",
+            "type": "integer"
+          },
+          "raw_days": {
+            "title": "Raw Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "raw_days",
+          "minute_days",
+          "hour_days",
+          "is_default",
+          "lines"
+        ],
+        "title": "RetentionOut",
         "type": "object"
       },
       "RetireIn": {
@@ -97068,6 +97644,11 @@
       },
       "api__routes__collector_ingest__SamplesIn": {
         "properties": {
+          "late": {
+            "default": false,
+            "title": "Late",
+            "type": "boolean"
+          },
           "machine_id": {
             "format": "uuid",
             "title": "Machine Id",
@@ -103106,6 +103687,27 @@
         ]
       }
     },
+    "/admin/ops": {
+      "get": {
+        "operationId": "admin_ops_admin_ops_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsStatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Admin Ops",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
     "/admin/pilot-health": {
       "get": {
         "operationId": "pilot_health_admin_pilot_health_get",
@@ -109072,6 +109674,47 @@
         "summary": "Upload Events",
         "tags": [
           "collector"
+        ]
+      }
+    },
+    "/collector/heartbeat": {
+      "post": {
+        "operationId": "collector_heartbeat_collector_heartbeat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpsHeartbeatIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsHeartbeatOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Collector Heartbeat",
+        "tags": [
+          "ops"
         ]
       }
     },
@@ -149003,6 +149646,50 @@
         ]
       }
     },
+    "/public/status/{tenant_id}": {
+      "get": {
+        "description": "Public on purpose: no sign-in, and it says only up, degraded or down. No names, numbers, sites or reasons.",
+        "operationId": "public_status_public_status__tenant_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Tenant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsPublicStatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Public Status",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
     "/public/ticket-files/{token}": {
       "get": {
         "operationId": "download_public_ticket_files__token__get",
@@ -151822,6 +152509,66 @@
         "summary": "Put Compliance Settings",
         "tags": [
           "compliance"
+        ]
+      }
+    },
+    "/settings/data-retention": {
+      "get": {
+        "operationId": "get_retention_settings_data_retention_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetentionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Retention",
+        "tags": [
+          "settings"
+        ]
+      },
+      "put": {
+        "operationId": "put_retention_settings_data_retention_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetentionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetentionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Retention",
+        "tags": [
+          "settings"
         ]
       }
     },

@@ -1,0 +1,51 @@
+---
+type: object
+cluster: live-data
+universe: live
+status: verified
+verified: 2026-12-20 @ 4e71a511
+description: One raw value of one tag at one time; the base of every live number.
+entity: packages/store/src/store/connections.py
+---
+
+# Reading (signal sample)
+
+There are two storage paths for the same idea: `connection_signal` rows (current) and `process_sample` rows with a `live_source` (older).
+
+## Why this shape
+
+Raw values are kept so a KPI can be traced to them and a person can preview events before turning a connection on. Rows dedupe on (connection, address, ts) so a resent batch is safe.
+
+## Shape
+
+- Current: `connection_signal` insert and read (`store/connections.py:386`, `:423`, `:434`).
+- Older: `POST /collector/samples` to `live.save_samples` into `process_sample` with source file, opcua or mqtt (`routes/collector_ingest.py:120`, `store/live.py:194`, `0020_process_parameters.sql:84`, `0024_live_sources.sql:15`).
+- Guards before KPIs: `rules/ingest_guards/` (counters, gaps, units, timeline).
+
+Citations: `packages/store/src/store/connections.py:386`; `packages/store/src/store/live.py:194`; `services/api/src/api/routes/collector_ingest.py:120`; `packages/rules/src/rules/ingest_guards/pipeline.py:30`
+
+## Connected to
+
+- **owned-by:** [connection](../live-data/connection.md)
+- **looks-like-but-is-not:** [edge-buffer-batch](../live-data/edge-buffer-batch.md) (the on-disk copy before upload)
+
+## If you change this
+
+- **Hits:** stops, counts, OEE (and, for the `live_source` path, the live page), data-quality events, the data-health page, retention.
+- **Does not hit:** tickets and work orders (they never read raw values).
+
+## Points in from outside
+
+- The `live_source` path (`/collector/samples`, `/collector/events`, `collector/opcua`, `collector/mqtt`) is **leftover** as the way to connect a line, but it is not dead: installed collectors still call it and `GET /lines/{id}/live` reads its states and downtime (`routes/live.py:184`). Do not remove it without a collector release and a new source for that page.
+
+## Surfaces
+
+| Surface | Role |
+|---|---|
+| Collector | writes through the API |
+| rules.signals and ingest_guards | read |
+| Web live and data-health pages | read |
+
+## See
+
+- Source: [packages/store/src/store/connections.py](../../../packages/store/src/store/connections.py)

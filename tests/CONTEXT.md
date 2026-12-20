@@ -1,0 +1,21 @@
+# tests
+
+One job: cross-package and cross-surface tests: e2e, browser, security, perf, stack, contracts.
+
+## Reads
+- Synthetic fixtures only (`tests/fixtures/`). Never customer files.
+
+## Does
+`e2e/` runs real flows across packages against Postgres; `stack/` runs the real API, auth and web; `browser/` is Playwright; `security/`, `perf/`, `contracts/`, `load/`, `reachability/`, `public_proof/` each guard one thing.
+
+## Writes
+Test results only.
+
+## May import
+Not a root package in `.importlinter`; tests may import any package.
+(From `.importlinter`; `lint-imports` in the CI job `boundaries` enforces it.)
+
+## Checked by
+CI jobs `e2e`, `stack`, `security`, `perf` in `ci.yml`; `browser-mock` in `ci-browser.yml`. Locally run only the tests for what you changed.
+
+See also: [map/AGENTS.md](../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).

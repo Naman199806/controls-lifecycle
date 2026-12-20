@@ -1,0 +1,22 @@
+# store
+
+One job: the only code that reads or writes Postgres; every tenant read goes through row-level security.
+
+## Reads
+- `db/migrations/*.sql` define the tables; `src/store/<noun>.py` is one repository per noun (`tickets.py`, `live.py`, `connections.py`, ...).
+- Callers pass a `TenantSession` from `tenant_session(engine, tenant_id, user_id)` (`src/store/session.py:47`).
+
+## Does
+Runs SQL with the caller's tenant set so RLS applies; shapes rows into typed records; raises `Store*` errors from `errors.py`.
+
+## Writes
+Rows in Postgres (tenant tables) and nothing else. The worker uses `service_session` for cross-tenant jobs.
+
+## May import
+Layer `rules | jobqueue | store | cad | integrations | reports` (independent siblings): may import `parser` only. Never `api`, `worker`, `collector`, `fastapi`, `starlette`, and never a sibling. Also `store` is forbidden to `ai` (contract `ai-no-database`) and to `collector`.
+(From `.importlinter`; `lint-imports` in the CI job `boundaries` enforces it.)
+
+## Checked by
+CI job `store` in `.github/workflows/ci.yml` (`pytest -q`). Coverage floor 94; RLS tests use Postgres via testcontainers.
+
+See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
