@@ -1,0 +1,39 @@
+name: deploy-rollback
+
+# Brief 287: one-command rollback of staging (web and API) to the previous release. Manual.
+#   Actions > deploy-rollback > Run workflow   (or locally: python deploy/release.py rollback)
+# Needs repository secrets RENDER_API_KEY, NETLIFY_AUTH_TOKEN, NETLIFY_SITE_ID and variables RENDER_SERVICE_ID,
+# STAGING_API_URL, STAGING_WEB_URL (the same ones deploy-staging.yml uses). The database is not touched. docs/runbooks/deploy.md.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only say what would be rolled back"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    env:
+      RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+      RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+      STAGING_API_URL: ${{ vars.STAGING_API_URL }}
+      STAGING_WEB_URL: ${{ vars.STAGING_WEB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Roll back api and web to the previous release
+        run: python deploy/release.py rollback ${{ inputs.dry_run && '--dry-run' || '' }} | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - name: Smoke the top 10 routes
+        if: ${{ !inputs.dry_run }}
+        run: python deploy/staging_smoke.py --api "$STAGING_API_URL" --web "$STAGING_WEB_URL" --wait 180 | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash

@@ -1,0 +1,75 @@
+name: deploy-restore-drill
+
+# Brief 287: backup and restore drill. Every night: dump a database (snapshot-consistent), restore it into a scratch database,
+# compare row counts and checksums of every public table, and publish the timings. docs/runbooks/restore.md.
+#   PRs that touch deploy/: drill a freshly migrated + seeded database, so the script cannot rot.
+#   Nightly and manual: drill the staging database (secret STAGING_DATABASE_URL, set by the owner). The source is only READ.
+on:
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "What to dump"
+        type: choice
+        options: [staging, seeded-sample]
+        default: staging
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "deploy/restore_drill.py"
+      - ".github/workflows/deploy-restore-drill.yml"
+
+concurrency:
+  group: deploy-restore-drill-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  drill:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      scratch:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --shm-size=1g --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+      USE_STAGING: ${{ github.event_name != 'pull_request' && inputs.source != 'seeded-sample' && secrets.STAGING_DATABASE_URL != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Postgres 16 client tools (match the server's pg_dump version)
+        run: |
+          sudo apt-get install -y -qq postgresql-common >/dev/null
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
+          sudo apt-get install -y -qq postgresql-client-16 >/dev/null
+          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+      - run: pip install "psycopg[binary]" -e packages/parser -e packages/rules -e packages/ai -e packages/jobqueue -e packages/store -e packages/cad -e packages/reports -e packages/integrations/copia -e packages/integrations/sparetech -e packages/integrations/plantkit -e "services/api[dev]" -e services/worker
+      - name: Source = a migrated, seeded sample database (synthetic data)
+        if: env.USE_STAGING != 'true'
+        run: |
+          python -c "import psycopg; psycopg.connect('postgresql://postgres:postgres@localhost:5432/postgres', autocommit=True).execute('create database drill_source')"
+          python -m tests.load.localdb --database-url postgresql://postgres:postgres@localhost:5432/drill_source
+          python -m tests.perf.loadseed --database-url postgresql://postgres:postgres@localhost:5432/drill_source --scale 0.1
+          echo "SOURCE_URL=postgresql://postgres:postgres@localhost:5432/drill_source" >> "$GITHUB_ENV"
+        env:
+          PYTHONPATH: .
+      - name: Source = staging (read only)
+        if: env.USE_STAGING == 'true'
+        run: echo "SOURCE_URL=$STAGING_DATABASE_URL" >> "$GITHUB_ENV"
+      - name: Dump, restore into scratch, compare counts and checksums
+        shell: bash
+        run: python deploy/restore_drill.py --source-url "$SOURCE_URL" --scratch-admin-url postgresql://postgres:postgres@localhost:5432/postgres | tee drill.md
+      - name: Timings
+        if: always()
+        run: cat drill.md >> "$GITHUB_STEP_SUMMARY" || true
