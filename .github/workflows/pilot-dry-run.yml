@@ -1,0 +1,74 @@
+name: pilot-dry-run
+
+# A whole pilot, end to end (brief 285): install the collector, map tags, stream 30 compressed days through the edge, build
+# the weekly review and pilot scorecard, sign off, export the case-study draft, check the IT self-check. Ten hops, each
+# timed, each asserting that numbers agree and no sample is lost. The job summary lists every hop and, when one breaks, says
+# where in plain words. SIMULATED: synthetic data and simulators on localhost; never validation on a real plant.
+# Time budget: the run fails if it takes more than 20 minutes (tests/pilot/hops.py: BUDGET_S).
+on:
+  schedule:
+    - cron: "41 2 * * *"          # nightly
+  pull_request:
+    paths:
+      - "services/collector/**"   # the collector and the edge (283)
+      - "services/plantsim/**"
+      - "services/api/src/api/routes/connections.py"
+      - "services/api/src/api/routes/it_self_check.py"
+      - "packages/rules/**"       # the rules
+      - "packages/reports/**"
+      - "packages/parser/src/parser/tagmap/**"
+      - "packages/store/src/store/connections.py"
+      - "apps/web/features/pilot/**"        # pilot features
+      - "apps/web/features/pilot-ready/**"
+      - "apps/web/features/pilot-week/**"
+      - "apps/web/features/impact/**"
+      - "apps/web/features/go-live/**"
+      - "apps/web/features/it-review/**"
+      - "tests/pilot/**"
+      - ".github/workflows/pilot-dry-run.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: pilot-dry-run-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dry-run:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Postgres 16 with pgvector, as in the e2e job: hop 10 (the IT self-check) reads the real catalog of a migrated database.
+    # tests/pilot/conftest.py gives the module its own fresh database on this server.
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      STORE_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      PILOT_REPORT_DIR: out/pilot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tests/e2e/requirements.txt
+      - run: pip install -r tests/e2e/requirements.txt -e services/plantsim pyyaml pypdf psutil
+      - name: The bookkeeping's own tests
+        run: pytest -q -p no:cacheprovider tests/pilot/test_hops.py
+      - name: The whole pilot, end to end
+        run: pytest -q -p no:cacheprovider tests/pilot/test_pilot_dry_run.py
+      - name: Put the report on the run page
+        if: always()
+        run: |
+          [ -f out/pilot/pilot-dry-run-report.md ] || echo "No report was written: the dry run did not start. See the log of the step above." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pilot-dry-run-report
+          path: out/pilot/
+          retention-days: 14
