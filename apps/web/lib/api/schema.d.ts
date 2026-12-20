@@ -16553,6 +16553,316 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/alarms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List alarm events (what the machine said) */
+        get: operations["v1_list_alarms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List assets (machines)
+         * @description Filter by `external_id` (+ `external_system`) to find the machine your ERP/CMMS calls by that id.
+         */
+        get: operations["v1_list_assets"];
+        put?: never;
+        /**
+         * Create an asset
+         * @description 409 when `external_id` is already used in that `external_system`; use the bulk upsert to create-or-update.
+         */
+        post: operations["v1_create_asset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/assets/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk upsert assets by external id
+         * @description Up to 500 items, one transaction. Each item is matched on (`external_system`, `external_id`): found -> updated (only the fields you send), not found -> created (needs `line_id`). Sending the same body twice changes nothing the second time.
+         */
+        post: operations["v1_bulk_assets"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/assets/{asset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change an asset
+         * @description Only the fields you send change; null clears an optional field.
+         */
+        patch: operations["v1_patch_asset"];
+        trace?: never;
+    };
+    "/v1/handovers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List shift handovers */
+        get: operations["v1_list_handovers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/kpis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List computed KPI values */
+        get: operations["v1_list_kpis"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List lines */
+        get: operations["v1_list_lines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/oee": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * OEE by shift or by day
+         * @description `grain=shift` reads the shift reports (0-1 fractions); `grain=day` reads the KPI library's daily OEE.
+         */
+        get: operations["v1_list_oee"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/plants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List plants */
+        get: operations["v1_list_plants"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/stops": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List stops (downtime events), oldest first */
+        get: operations["v1_list_stops"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/webhooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List subscriptions */
+        get: operations["v1_list_webhooks"];
+        put?: never;
+        /** Subscribe to events */
+        post: operations["v1_create_webhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/webhooks/deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The delivery log */
+        get: operations["v1_list_deliveries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/webhooks/deliveries/{delivery_id}/replay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Replay a delivery
+         * @description Sends the same event again with the same delivery id; the receiver should treat it as a repeat.
+         */
+        post: operations["v1_replay_delivery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/webhooks/dispatch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Scan for new events and send what is due, now */
+        post: operations["v1_dispatch_now"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/webhooks/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Event types you can subscribe to */
+        get: operations["v1_event_types"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/webhooks/{webhook_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a subscription */
+        delete: operations["v1_delete_webhook"];
+        options?: never;
+        head?: never;
+        /** Pause or resume a subscription */
+        patch: operations["v1_patch_webhook"];
+        trace?: never;
+    };
+    "/v1/work-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List work orders */
+        get: operations["v1_list_work_orders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/verdict": {
         parameters: {
             query?: never;
@@ -35991,6 +36301,83 @@ export interface components {
              */
             updated_at: string;
         };
+        /** Page[V1AlarmOut] */
+        Page_V1AlarmOut_: {
+            /** Items */
+            items: components["schemas"]["V1AlarmOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** Page[V1AssetOut] */
+        Page_V1AssetOut_: {
+            /** Items */
+            items: components["schemas"]["V1AssetOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** Page[V1DeliveryOut] */
+        Page_V1DeliveryOut_: {
+            /** Items */
+            items: components["schemas"]["V1DeliveryOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** Page[V1HandoverOut] */
+        Page_V1HandoverOut_: {
+            /** Items */
+            items: components["schemas"]["V1HandoverOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** Page[V1KpiOut] */
+        Page_V1KpiOut_: {
+            /** Items */
+            items: components["schemas"]["V1KpiOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** Page[V1LineOut] */
+        Page_V1LineOut_: {
+            /** Items */
+            items: components["schemas"]["V1LineOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** Page[V1OeeOut] */
+        Page_V1OeeOut_: {
+            /** Items */
+            items: components["schemas"]["V1OeeOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** Page[V1PlantOut] */
+        Page_V1PlantOut_: {
+            /** Items */
+            items: components["schemas"]["V1PlantOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** Page[V1StopOut] */
+        Page_V1StopOut_: {
+            /** Items */
+            items: components["schemas"]["V1StopOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** Page[V1WebhookOut] */
+        Page_V1WebhookOut_: {
+            /** Items */
+            items: components["schemas"]["V1WebhookOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** Page[V1WorkOrderOut] */
+        Page_V1WorkOrderOut_: {
+            /** Items */
+            items: components["schemas"]["V1WorkOrderOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** PapercutIn */
         PapercutIn: {
             /**
@@ -49843,6 +50230,523 @@ export interface components {
         UsageSettings: {
             /** Warn Pct */
             warn_pct: number;
+        };
+        /** V1AlarmOut */
+        V1AlarmOut: {
+            /** Alarm Key */
+            alarm_key: string;
+            /**
+             * At
+             * Format: date-time
+             * @description ISO 8601, UTC
+             */
+            at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "raised" | "acked" | "cleared";
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Severity */
+            severity?: number | null;
+            /** Source */
+            source: string;
+            /** Text */
+            text: string;
+        };
+        /** V1AssetBulkIn */
+        V1AssetBulkIn: {
+            /** Items */
+            items: components["schemas"]["V1AssetBulkItem"][];
+        };
+        /** V1AssetBulkItem */
+        V1AssetBulkItem: {
+            /** Category */
+            category?: string | null;
+            /** Criticality */
+            criticality?: number | null;
+            /** External Id */
+            external_id: string;
+            /**
+             * External System
+             * @default generic
+             * @enum {string}
+             */
+            external_system: "maximo" | "sap_pm" | "fiix" | "maintainx" | "generic";
+            /** Line Id */
+            line_id?: string | null;
+            /** Location */
+            location?: string | null;
+            /** Manufacturer */
+            manufacturer?: string | null;
+            /** Model */
+            model?: string | null;
+            /** Name */
+            name: string;
+            /** Serial Number */
+            serial_number?: string | null;
+        };
+        /** V1AssetBulkOut */
+        V1AssetBulkOut: {
+            /** Created */
+            created: number;
+            /** Items */
+            items: components["schemas"]["V1AssetBulkResult"][];
+            /** Unchanged */
+            unchanged: number;
+            /** Updated */
+            updated: number;
+        };
+        /** V1AssetBulkResult */
+        V1AssetBulkResult: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "created" | "updated" | "unchanged";
+            /** External Id */
+            external_id: string;
+            /**
+             * External System
+             * @enum {string}
+             */
+            external_system: "maximo" | "sap_pm" | "fiix" | "maintainx" | "generic";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Index */
+            index: number;
+        };
+        /** V1AssetIn */
+        V1AssetIn: {
+            /** Category */
+            category?: string | null;
+            /** Criticality */
+            criticality?: number | null;
+            /** External Id */
+            external_id?: string | null;
+            /**
+             * External System
+             * @default generic
+             * @enum {string}
+             */
+            external_system: "maximo" | "sap_pm" | "fiix" | "maintainx" | "generic";
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Location */
+            location?: string | null;
+            /** Manufacturer */
+            manufacturer?: string | null;
+            /** Model */
+            model?: string | null;
+            /** Name */
+            name: string;
+            /** Serial Number */
+            serial_number?: string | null;
+        };
+        /** V1AssetOut */
+        V1AssetOut: {
+            /** Category */
+            category: string;
+            /** Criticality */
+            criticality?: number | null;
+            /**
+             * External Id
+             * @description The id this machine has in your ERP/CMMS.
+             */
+            external_id?: string | null;
+            /**
+             * External System
+             * @description Which system `external_id` belongs to.
+             */
+            external_system?: ("maximo" | "sap_pm" | "fiix" | "maintainx" | "generic") | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Location */
+            location?: string | null;
+            /** Manufacturer */
+            manufacturer?: string | null;
+            /** Model */
+            model?: string | null;
+            /** Name */
+            name: string;
+            /** Parent Id */
+            parent_id?: string | null;
+            /** Serial Number */
+            serial_number?: string | null;
+        };
+        /**
+         * V1AssetPatch
+         * @description Only the fields you send change; send null to clear an optional one.
+         */
+        V1AssetPatch: {
+            /** Category */
+            category?: string | null;
+            /** Criticality */
+            criticality?: number | null;
+            /** External Id */
+            external_id?: string | null;
+            /** External System */
+            external_system?: ("maximo" | "sap_pm" | "fiix" | "maintainx" | "generic") | null;
+            /** Line Id */
+            line_id?: string | null;
+            /** Location */
+            location?: string | null;
+            /** Manufacturer */
+            manufacturer?: string | null;
+            /** Model */
+            model?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Serial Number */
+            serial_number?: string | null;
+        };
+        /** V1DeliveryAttempt */
+        V1DeliveryAttempt: {
+            /** At */
+            at: string;
+            /** Attempt */
+            attempt: number;
+            /** Error */
+            error?: string | null;
+            /** Ok */
+            ok: boolean;
+            /** Status */
+            status?: number | null;
+        };
+        /** V1DeliveryOut */
+        V1DeliveryOut: {
+            /** Attempts */
+            attempts: number;
+            /**
+             * Created At
+             * Format: date-time
+             * @description ISO 8601, UTC
+             */
+            created_at: string;
+            /** Delivered At */
+            delivered_at?: string | null;
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /** Event Type */
+            event_type?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Error */
+            last_error?: string | null;
+            /** Last Status */
+            last_status?: number | null;
+            /**
+             * Log
+             * @default []
+             */
+            log: components["schemas"]["V1DeliveryAttempt"][];
+            /** Next Attempt At */
+            next_attempt_at?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "delivered" | "failed";
+            /**
+             * Webhook Id
+             * Format: uuid
+             */
+            webhook_id: string;
+        };
+        /** V1DispatchOut */
+        V1DispatchOut: {
+            /** Delivered */
+            delivered: number;
+            /** Events */
+            events: number;
+            /** Failed */
+            failed: number;
+            /** Retrying */
+            retrying: number;
+            /** Sent */
+            sent: number;
+        };
+        /** V1EventTypeOut */
+        V1EventTypeOut: {
+            /** Description */
+            description: string;
+            /** Type */
+            type: string;
+        };
+        /** V1HandoverOut */
+        V1HandoverOut: {
+            /** Acknowledged At */
+            acknowledged_at?: string | null;
+            /**
+             * End At
+             * Format: date-time
+             * @description ISO 8601, UTC
+             */
+            end_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Lead Notes */
+            lead_notes?: string | null;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /**
+             * Shift Day
+             * Format: date
+             */
+            shift_day: string;
+            /** Shift Name */
+            shift_name: string;
+            /** Signed At */
+            signed_at?: string | null;
+            /** Signed By Name */
+            signed_by_name?: string | null;
+            /**
+             * Start At
+             * Format: date-time
+             * @description ISO 8601, UTC
+             */
+            start_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "signed" | "acknowledged";
+        };
+        /** V1KpiOut */
+        V1KpiOut: {
+            /** Coverage Pct */
+            coverage_pct: number;
+            /**
+             * Grain
+             * @enum {string}
+             */
+            grain: "day" | "week";
+            /** Kpi Key */
+            kpi_key: string;
+            /**
+             * Owner Id
+             * Format: uuid
+             */
+            owner_id: string;
+            /** Owner Kind */
+            owner_kind: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "live" | "partial" | "no_data";
+            /** Value */
+            value?: number | null;
+        };
+        /** V1LineOut */
+        V1LineOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Plant Id
+             * Format: uuid
+             */
+            plant_id: string;
+        };
+        /** V1OeeOut */
+        V1OeeOut: {
+            /** Availability */
+            availability?: number | null;
+            /**
+             * Grain
+             * @enum {string}
+             */
+            grain: "shift" | "day";
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /**
+             * Oee
+             * @description 0-1 for shifts; as stored by the KPI library (percent) for days.
+             */
+            oee?: number | null;
+            /** Performance */
+            performance?: number | null;
+            /** Period End */
+            period_end?: string | null;
+            /**
+             * Period Start
+             * Format: date-time
+             * @description ISO 8601, UTC
+             */
+            period_start: string;
+            /** Quality */
+            quality?: number | null;
+            /** Shift Day */
+            shift_day?: string | null;
+            /** Shift Name */
+            shift_name?: string | null;
+            /** Status */
+            status?: string | null;
+        };
+        /** V1PlantOut */
+        V1PlantOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** V1StopOut */
+        V1StopOut: {
+            /** Duration Seconds */
+            duration_seconds: number;
+            /**
+             * Ended At
+             * Format: date-time
+             * @description ISO 8601, UTC
+             */
+            ended_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Line Id */
+            line_id?: string | null;
+            /** Machine Id */
+            machine_id?: string | null;
+            /** Planned */
+            planned: boolean;
+            /** Reason Code */
+            reason_code?: string | null;
+            /** Reason Text */
+            reason_text?: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             * @description ISO 8601, UTC
+             */
+            started_at: string;
+        };
+        /** V1WebhookCreated */
+        V1WebhookCreated: {
+            /**
+             * Secret
+             * @description Signing secret. Shown once; store it now.
+             */
+            secret: string;
+            webhook: components["schemas"]["V1WebhookOut"];
+        };
+        /** V1WebhookIn */
+        V1WebhookIn: {
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Events */
+            events: string[];
+            /** Url */
+            url: string;
+        };
+        /** V1WebhookOut */
+        V1WebhookOut: {
+            /** Active */
+            active: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             * @description ISO 8601, UTC
+             */
+            created_at: string;
+            /** Description */
+            description: string;
+            /** Events */
+            events: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Url */
+            url: string;
+        };
+        /** V1WebhookPatch */
+        V1WebhookPatch: {
+            /** Active */
+            active: boolean;
+        };
+        /** V1WorkOrderOut */
+        V1WorkOrderOut: {
+            /** Closed At */
+            closed_at?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Downtime Minutes */
+            downtime_minutes?: number | null;
+            /** External Id */
+            external_id?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Machine Id */
+            machine_id?: string | null;
+            /** Opened At */
+            opened_at?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "closed";
+            /** Type */
+            type: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -88295,6 +89199,694 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UsagePlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    v1_list_alarms: {
+        parameters: {
+            query?: {
+                machine_id?: string | null;
+                kind?: ("raised" | "acked" | "cleared") | null;
+                /** @description Start (inclusive), ISO 8601, e.g. 2026-01-31T00:00:00Z. */
+                from?: string | null;
+                /** @description End (exclusive), ISO 8601. */
+                to?: string | null;
+                /** @description `next_cursor` of the previous page. */
+                cursor?: string | null;
+                /** @description Page size (1-200). */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_V1AlarmOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    v1_list_assets: {
+        parameters: {
+            query?: {
+                line_id?: string | null;
+                external_id?: string | null;
+                external_system?: string | null;
+                /** @description `next_cursor` of the previous page. */
+                cursor?: string | null;
+                /** @description Page size (1-200). */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_V1AssetOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    v1_create_asset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V1AssetIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1AssetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    v1_bulk_assets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V1AssetBulkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1AssetBulkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    v1_patch_asset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V1AssetPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1AssetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    v1_list_handovers: {
+        parameters: {
+            query?: {
+                line_id?: string | null;
+                status?: ("draft" | "signed" | "acknowledged") | null;
+                /** @description Start (inclusive), ISO 8601, e.g. 2026-01-31T00:00:00Z. */
+                from?: string | null;
+                /** @description End (exclusive), ISO 8601. */
+                to?: string | null;
+                /** @description `next_cursor` of the previous page. */
+                cursor?: string | null;
+                /** @description Page size (1-200). */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_V1HandoverOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    v1_list_kpis: {
+        parameters: {
+            query?: {
+                kpi_key?: string | null;
+                owner_kind?: string | null;
+                owner_id?: string | null;
+                grain?: ("day" | "week") | null;
+                /** @description Start (inclusive), ISO 8601, e.g. 2026-01-31T00:00:00Z. */
+                from?: string | null;
+                /** @description End (exclusive), ISO 8601. */
+                to?: string | null;
+                /** @description `next_cursor` of the previous page. */
+                cursor?: string | null;
+                /** @description Page size (1-200). */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_V1KpiOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    v1_list_lines: {
+        parameters: {
+            query?: {
+                plant_id?: string | null;
+                /** @description `next_cursor` of the previous page. */
+                cursor?: string | null;
+                /** @description Page size (1-200). */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_V1LineOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    v1_list_oee: {
+        parameters: {
+            query?: {
+                grain?: "shift" | "day";
+                line_id?: string | null;
+                /** @description Start (inclusive), ISO 8601, e.g. 2026-01-31T00:00:00Z. */
+                from?: string | null;
+                /** @description End (exclusive), ISO 8601. */
+                to?: string | null;
+                /** @description `next_cursor` of the previous page. */
+                cursor?: string | null;
+                /** @description Page size (1-200). */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_V1OeeOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    v1_list_plants: {
+        parameters: {
+            query?: {
+                /** @description `next_cursor` of the previous page. */
+                cursor?: string | null;
+                /** @description Page size (1-200). */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_V1PlantOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    v1_list_stops: {
+        parameters: {
+            query?: {
+                line_id?: string | null;
+                machine_id?: string | null;
+                planned?: boolean | null;
+                /** @description Start (inclusive), ISO 8601, e.g. 2026-01-31T00:00:00Z. */
+                from?: string | null;
+                /** @description End (exclusive), ISO 8601. */
+                to?: string | null;
+                /** @description `next_cursor` of the previous page. */
+                cursor?: string | null;
+                /** @description Page size (1-200). */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_V1StopOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    v1_list_webhooks: {
+        parameters: {
+            query?: {
+                /** @description `next_cursor` of the previous page. */
+                cursor?: string | null;
+                /** @description Page size (1-200). */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_V1WebhookOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    v1_create_webhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V1WebhookIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1WebhookCreated"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    v1_list_deliveries: {
+        parameters: {
+            query?: {
+                webhook_id?: string | null;
+                status?: string | null;
+                /** @description `next_cursor` of the previous page. */
+                cursor?: string | null;
+                /** @description Page size (1-200). */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_V1DeliveryOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    v1_replay_delivery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                delivery_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1DeliveryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    v1_dispatch_now: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1DispatchOut"];
+                };
+            };
+        };
+    };
+    v1_event_types: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1EventTypeOut"][];
+                };
+            };
+        };
+    };
+    v1_delete_webhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                webhook_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    v1_patch_webhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                webhook_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V1WebhookPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1WebhookOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    v1_list_work_orders: {
+        parameters: {
+            query?: {
+                machine_id?: string | null;
+                status?: ("open" | "closed") | null;
+                /** @description Start (inclusive), ISO 8601, e.g. 2026-01-31T00:00:00Z. */
+                from?: string | null;
+                /** @description End (exclusive), ISO 8601. */
+                to?: string | null;
+                /** @description `next_cursor` of the previous page. */
+                cursor?: string | null;
+                /** @description Page size (1-200). */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_V1WorkOrderOut_"];
                 };
             };
             /** @description Validation Error */

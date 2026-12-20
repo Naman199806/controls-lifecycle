@@ -207,6 +207,10 @@
   "needs": "tickets.comment",
   "status": "pending"
  },
+ "DELETE /v1/webhooks/{webhook_id}": {
+  "status": "scope_only",
+  "why": "v1 webhooks (brief 296): admin scope and a signed-in member; RLS"
+ },
  "PATCH /book/changes/{change_id}": {
   "needs": "line_book.propose_change",
   "status": "pending"
@@ -308,6 +312,14 @@
  "PATCH /tickets/{ticket_id}": {
   "needs": "tickets.create",
   "status": "pending"
+ },
+ "PATCH /v1/assets/{asset_id}": {
+  "status": "scope_only",
+  "why": "v1 assets (brief 296): scope plant:write; RLS isolates the tenant"
+ },
+ "PATCH /v1/webhooks/{webhook_id}": {
+  "status": "scope_only",
+  "why": "v1 webhooks (brief 296): admin scope and a signed-in member; RLS"
  },
  "PATCH /workspace/items/{item_id}": {
   "status": "scope_only",
@@ -1998,6 +2010,26 @@
  "POST /usage-plans/{plan_id}/ticket": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "POST /v1/assets": {
+  "status": "scope_only",
+  "why": "v1 assets (brief 296): scope plant:write; writes only Racklore's own machine register, never a CMMS/ERP; RLS isolates the tenant"
+ },
+ "POST /v1/assets/bulk": {
+  "status": "scope_only",
+  "why": "v1 assets (brief 296): scope plant:write; idempotent upsert on the external id, one transaction"
+ },
+ "POST /v1/webhooks": {
+  "status": "scope_only",
+  "why": "v1 webhooks (brief 296): admin scope AND a signed-in member (a key can never subscribe); target URL policy checked"
+ },
+ "POST /v1/webhooks/deliveries/{delivery_id}/replay": {
+  "status": "scope_only",
+  "why": "v1 webhooks (brief 296): admin scope and a signed-in member; re-sends our own event, RLS"
+ },
+ "POST /v1/webhooks/dispatch": {
+  "status": "scope_only",
+  "why": "v1 webhooks (brief 296): admin scope and a signed-in member; runs one send pass for the caller's tenant"
  },
  "POST /verdict": {
   "status": "scope_only",
