@@ -153,7 +153,7 @@ def create_app() -> FastAPI:
     # Brief 230: one check on every read of a department's, another person's or an admin-only record (routes/access.py).
     app = FastAPI(title="Controls Lifecycle API", version="0.2.0", dependencies=[Depends(enforce_access)])
     install(app)
-    install_security(app)  # brief 295: security headers + per-credential write limits
+    # BISECT install_security(app)
     # Metrics are not public: scrape with an API key that has metrics:read (or admin).
     install_telemetry(app, include_metrics_route=False)
     app.include_router(metrics_router, dependencies=[Depends(require("metrics:read"))])
