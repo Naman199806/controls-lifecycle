@@ -238,3 +238,20 @@ def test_json_export_carries_tenant_retention_and_rows():
     assert doc["count"] == 4 and doc["entries"][0]["category"] == "admin_change"
     assert doc["entries"][0]["ip"] == "10.0.0.5"
     assert "detail" not in doc["entries"][0]          # only named, safe fields leave the system
+
+
+def test_install_security_follows_the_global_limits_off_switch(monkeypatch):
+    from api.core.security import install_security
+
+    def limit(env):
+        for k in ("RATE_LIMIT_PER_MIN", "SECURITY_WRITE_PER_MIN"):
+            monkeypatch.delenv(k, raising=False)
+        for k, v in env.items():
+            monkeypatch.setenv(k, v)
+        app = FastAPI()
+        install_security(app)
+        return next(m for m in app.user_middleware if m.cls is SecurityRateLimitMiddleware).kwargs["write_per_min"]
+
+    assert limit({}) == 120
+    assert limit({"RATE_LIMIT_PER_MIN": "0"}) == 0
+    assert limit({"RATE_LIMIT_PER_MIN": "0", "SECURITY_WRITE_PER_MIN": "30"}) == 30

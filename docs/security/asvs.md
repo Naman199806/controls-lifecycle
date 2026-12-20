@@ -155,7 +155,7 @@ The open items, all dated, are also listed in [README.md](README.md). Nothing he
 
 | Variable | Default | Effect |
 |---|---|---|
-| `SECURITY_WRITE_PER_MIN` | 120 | Writes per credential per minute (0 turns the limit off) |
+| `SECURITY_WRITE_PER_MIN` | 120 | Writes per credential per minute (0 turns the limit off; follows `RATE_LIMIT_PER_MIN=0` when that is set) |
 | `SECURITY_SIGN_IN_PER_MIN` | 10 | Sign-in events per address per minute |
 | `SECURITY_REAUTH_MINUTES` | 15 | How recent a sign-in an admin change needs |
 | `SECURITY_SESSION_MAX_HOURS` | 12 | Longest session for admin changes and exports |

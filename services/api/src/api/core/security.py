@@ -154,7 +154,9 @@ def _int_env(name: str, default: int) -> int:
 
 def install_security(app, store: RateLimitStore | None = None) -> None:
     """Add both middlewares. Call after ``api.core.install(app)`` so they sit outside the error mapper."""
-    app.add_middleware(SecurityRateLimitMiddleware, write_per_min=_int_env("SECURITY_WRITE_PER_MIN", 120),
+    # RATE_LIMIT_PER_MIN=0 is the existing "limits off" switch (stack and load rigs); the write limit follows it.
+    write_default = 0 if os.environ.get("RATE_LIMIT_PER_MIN", "").strip() == "0" else 120
+    app.add_middleware(SecurityRateLimitMiddleware, write_per_min=_int_env("SECURITY_WRITE_PER_MIN", write_default),
                        sign_in_per_min=_int_env("SECURITY_SIGN_IN_PER_MIN", 10), store=store)
     app.add_middleware(SecurityHeadersMiddleware, hsts=os.environ.get("SECURITY_HSTS", "1") != "0")
 
