@@ -112,7 +112,7 @@ Rows that need something from the customer say so. Everything marked **Partial**
 
 | ID | Requirement | Status | Evidence or gap |
 |---|---|---|---|
-| V11.1.4 | Anti-automation on business functions | Pass | Per-credential limit on every write (60 a minute, `SECURITY_WRITE_PER_MIN`): `services/api/src/api/core/security.py`. The limiter is in memory per instance; a shared store (Redis) is planned 2027-02-28, until then the effective limit is per instance. |
+| V11.1.4 | Anti-automation on business functions | Pass | Per-credential limit on every write (120 a minute, `SECURITY_WRITE_PER_MIN`; the general limiter in `services/api/src/api/core/rate_limit.py` is per address): `services/api/src/api/core/security.py`. The limiter is in memory per instance; a shared store (Redis) is planned 2027-02-28, until then the effective limit is per instance. |
 | V11.1.x | Verdicts are deterministic | Pass | Compatibility and safety verdicts come from `packages/rules`; no AI decides: `CLAUDE.md`. |
 
 ## V12 Files and resources
@@ -155,7 +155,7 @@ The open items, all dated, are also listed in [README.md](README.md). Nothing he
 
 | Variable | Default | Effect |
 |---|---|---|
-| `SECURITY_WRITE_PER_MIN` | 60 | Writes per credential per minute (0 turns the limit off) |
+| `SECURITY_WRITE_PER_MIN` | 120 | Writes per credential per minute (0 turns the limit off) |
 | `SECURITY_SIGN_IN_PER_MIN` | 10 | Sign-in events per address per minute |
 | `SECURITY_REAUTH_MINUTES` | 15 | How recent a sign-in an admin change needs |
 | `SECURITY_SESSION_MAX_HOURS` | 12 | Longest session for admin changes and exports |

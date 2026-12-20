@@ -113,7 +113,7 @@ def _address(scope) -> str:
 class SecurityRateLimitMiddleware:
     """429 ``RATE_LIMITED`` with Retry-After. Install inside the headers middleware so a 429 carries them."""
 
-    def __init__(self, app, write_per_min: int = 60, sign_in_per_min: int = 10, store: RateLimitStore | None = None):
+    def __init__(self, app, write_per_min: int = 120, sign_in_per_min: int = 10, store: RateLimitStore | None = None):
         self.app = app
         self.write_per_min = write_per_min
         self.sign_in_per_min = sign_in_per_min
@@ -154,7 +154,7 @@ def _int_env(name: str, default: int) -> int:
 
 def install_security(app, store: RateLimitStore | None = None) -> None:
     """Add both middlewares. Call after ``api.core.install(app)`` so they sit outside the error mapper."""
-    app.add_middleware(SecurityRateLimitMiddleware, write_per_min=_int_env("SECURITY_WRITE_PER_MIN", 60),
+    app.add_middleware(SecurityRateLimitMiddleware, write_per_min=_int_env("SECURITY_WRITE_PER_MIN", 120),
                        sign_in_per_min=_int_env("SECURITY_SIGN_IN_PER_MIN", 10), store=store)
     app.add_middleware(SecurityHeadersMiddleware, hsts=os.environ.get("SECURITY_HSTS", "1") != "0")
 
