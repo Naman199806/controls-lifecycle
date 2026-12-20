@@ -31,6 +31,8 @@ export interface TourStep {
    * submit that field's form (for example, asking Troubleshoot about a fault code). Never used to save anything.
    */
   fill?: { field: string; value: string };
+  /** Presenter notes (the sales demo, brief 286): what to say, and the question to ask. Shown behind a toggle. */
+  notes?: { say: string; ask: string };
 }
 
 export interface TourState {
@@ -137,6 +139,14 @@ export function keyAction(key: string, typing: boolean): TourAction | null {
 /** `?tour=1` in the address bar. It is typed by hand, so it also works when a real API is configured. */
 export function startRequested(search: string): boolean {
   return new URLSearchParams(search).get("tour") === "1";
+}
+
+export type TourMode = "first-day" | "demo";
+
+/** Which tour the address bar asks for: `?tour=1` the first-day tour, `?tour=demo` the sales demo. */
+export function tourModeRequested(search: string): TourMode | null {
+  const v = new URLSearchParams(search).get("tour");
+  return v === "demo" ? "demo" : v === "1" ? "first-day" : null;
 }
 
 export function readSeen(storage: Pick<Storage, "getItem"> | undefined): boolean {
