@@ -2,7 +2,7 @@
 /** My work, tickets part (briefs 179, 195): what is assigned to me, overdue then due today first. Big targets for a phone. */
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useOnline } from "../offline";
 import type { Shown, StatusUpdate } from "./offline-orders";
 import { Badge, Card, CardHeader, cx, Select } from "@/components/ui/primitives";
@@ -32,7 +32,8 @@ export function MyOrders() {
   const today = useToday();
   const online = useOnline();
   useEffect(() => { void import("../offline/device"); }, []);   // fetched while there is signal, so queueing works when there is none
-  const live = ready ? myWork(orders, ME.id, today) : null;
+  // Memoised: a new array every render would make the offline part save and report again, in a loop.
+  const live = useMemo(() => (ready ? myWork(orders, ME.id, today) : null), [ready, orders, today]);
   const [shown, setShown] = useState<Shown<Mine>>({ data: null, savedAt: null });
   const onShown = useCallback((s: Shown<unknown>) => setShown(s as Shown<Mine>), []);
   const mine = live ?? shown.data ?? [];

@@ -41,11 +41,12 @@ self.addEventListener("activate", (event) => {
   })());
 });
 
-async function networkFirst(request, cacheKey) {
+async function networkFirst(request, cacheKey, event) {
   const cache = await caches.open(VERSION);
   try {
     const res = await fetch(request);
-    if (res.ok && res.type === "basic" && !res.redirected) await cache.put(cacheKey || request, res.clone());
+    // Keep a copy in the background: waiting for it would hold the page back until the whole (streamed) body is read.
+    if (res.ok && res.type === "basic" && !res.redirected) event.waitUntil(cache.put(cacheKey || request, res.clone()).catch(() => undefined));
     return res;
   } catch (e) {
     const path = new URL(request.url).pathname;
@@ -86,11 +87,11 @@ self.addEventListener("message", (event) => {
 });
 
 /* The page data request of a floor route (?_rsc=...): fresh when online, the last one (any hash) when not. */
-async function rscFirst(request, url) {
+async function rscFirst(request, url, event) {
   const cache = await caches.open(RSC);
   try {
     const res = await fetch(request);
-    if (res.ok && res.type === "basic" && !res.redirected) await cache.put(request.url, res.clone());
+    if (res.ok && res.type === "basic" && !res.redirected) event.waitUntil(cache.put(request.url, res.clone()).catch(() => undefined));
     return res;
   } catch (e) {
     const exact = await cache.match(request.url, { ignoreVary: true });
@@ -108,7 +109,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;               // the API and anything else: untouched
-  if (url.searchParams.has("_rsc") && FLOOR_PAGE.test(url.pathname)) { event.respondWith(rscFirst(req, url)); return; }
+  if (url.searchParams.has("_rsc") && FLOOR_PAGE.test(url.pathname)) { event.respondWith(rscFirst(req, url, event)); return; }
 
   const scan = url.pathname.match(/^\/floor\/t\/([A-Za-z0-9_-]{22,64})\/?$/);
   if (req.mode === "navigate" && scan) {
@@ -116,7 +117,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   if (req.mode === "navigate" && FLOOR_PAGE.test(url.pathname)) {
-    event.respondWith(networkFirst(req, url.pathname === SHELL ? SHELL : url.pathname));
+    event.respondWith(networkFirst(req, url.pathname === SHELL ? SHELL : url.pathname, event));
     return;
   }
   if (url.pathname.startsWith("/_next/static/")) {
@@ -124,7 +125,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   if (url.pathname === "/manifest.webmanifest" || url.pathname === "/floor/icon.svg" || url.pathname.startsWith("/icon-") || url.pathname.startsWith("/_next/image")) {
-    event.respondWith(networkFirst(req));
+    event.respondWith(networkFirst(req, undefined, event));
   }
 });
 
