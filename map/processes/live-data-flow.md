@@ -22,7 +22,7 @@ Each hop can fail on its own, so each keeps its own copy: the plant PC buffers (
 ## Steps
 
 1. A person creates and tests a connection and confirms the signal map (`routes/connections.py:490`, `:540`, `:599`). The collector holds credentials locally.
-2. The collector reads the source read-only (`collector/sources/`, `collector/opcua/`, `collector/mqtt/`) and fetches the confirmed map (`mapping/uplink.py:132`).
+2. The collector reads the source read-only (`collector/sources/`, `collector/opcua/`, `collector/mqtt/`) and fetches the confirmed map (`mapping/uplink.py:132`). A historian (PI, Canary, InfluxDB, Ignition) is read the same way, and `collector/sources/historian/backfill.py` can also pull a past date range for the mapped tags, day by day and resumable, into the same buffer (step 3): its batches go up flagged `late`.
 3. Values are normalised (`normalize/normaliser.py:70`) and stored in the SQLite buffer as a frozen batch (`mapping/buffer.py:63`).
 4. The uplink posts oldest first to `POST /connections/{id}/collector/signals`, at most 5000 per call (`routes/connections.py:688`); health goes to `.../collector/health`.
 5. The API saves `connection_signal` rows, deduped on (connection, address, ts) (`store/connections.py:386`).

@@ -4,13 +4,14 @@ One job: the on-prem, read-only agent on a plant PC: watches export folders and 
 
 ## Reads
 - Export folders and plant sources (`src/collector/sources/`, `opcua/`, `mqtt/`, `mapping/`), read only.
+- Historians (AVEVA PI Web API, Canary, InfluxDB v2, Ignition) live and, for backfill, recorded history in pages (`src/collector/sources/historian/`). GET only; the one POST is InfluxDB's query API, with a fixed read-only Flux allow list.
 - The signal map a person confirmed, fetched from the API (`mapping/uplink.py`).
 
 ## Does
 Normalises values (`normalize/normaliser.py`), keeps them in a local SQLite buffer (`mapping/buffer.py`) and outbox (`outbox.py`), uploads oldest-first with frozen batch ids.
 
 ## Writes
-HTTP requests to the API only; its own local SQLite state. Never writes to a PLC, MES or CMMS.
+HTTP requests to the API only; its own local SQLite state and the backfill progress file (`backfill.py`, JSON in `state_dir`). Never writes to a PLC, MES or CMMS.
 
 ## May import
 Layer `api | worker | collector`: may import `parser` for local pre-checks. Forbidden: `api`, `worker`, `ai`, `store`, `rules`, `jobqueue` (contract `collector-http-only`).
