@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import {
   absoluteLink, domainError, emailDomain, enforceBlocker, exportState, fmtBytes, holdLeft, normalizeDomain, pendingDeletion,
-  rangeError,
+  rangeError, retentionErrors,
 } from "./logic";
 import type { DeletionRequest, TenantExport } from "./types";
 
@@ -45,4 +45,14 @@ test("export state and helpers", () => {
   const d = (status: DeletionRequest["status"]) => ({ status } as DeletionRequest);
   assert.equal(pendingDeletion([d("cancelled"), d("pending")])?.status, "pending");
   assert.equal(pendingDeletion([d("cancelled")]), null);
+});
+
+test("retention: defaults pass, each out-of-range value is named", () => {
+  assert.deepEqual(retentionErrors(30, 395, null), []);
+  assert.deepEqual(retentionErrors(1, 30, 395), []);
+  assert.match(retentionErrors(0, 395, null)[0], /Raw readings/);
+  assert.match(retentionErrors(61, 395, null)[0], /1 to 60/);
+  assert.match(retentionErrors(30, 29, null)[0], /Per-minute/);
+  assert.match(retentionErrors(30, 395, 100)[0], /Per-hour/);
+  assert.equal(retentionErrors(30.5, 900, 100).length, 3);
 });

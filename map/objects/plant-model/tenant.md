@@ -1,0 +1,54 @@
+---
+type: object
+cluster: plant-model
+universe: live
+status: verified
+verified: 2026-12-20 @ 4e71a511
+description: The customer account; every row of data belongs to one tenant and Postgres row-level security enforces it.
+entity: db/migrations/0001_core_schema.sql
+---
+
+# Tenant
+
+A tenant is the customer company (table `tenant`). People join it through `tenant_member`.
+
+## Why this shape
+
+Isolation is done in the database, not in each query: every tenant table carries `tenant_id` and an RLS policy built on `my_tenant_ids()`, so a forgotten `where` cannot leak data between customers.
+
+## Shape
+
+- `tenant(id, ...)` and `tenant_member(tenant_id, user_id, role)`; role is one of owner, admin, member, viewer.
+- `my_tenant_ids()` returns the caller's tenants; every tenant policy is `tenant_id in (select my_tenant_ids())`.
+- Code opens a session with `tenant_session(engine, tenant_id, user_id)`; the worker uses `service_session` for cross-tenant jobs.
+
+Citations: `db/migrations/0001_core_schema.sql:10`, `:16`, `:19`, `:24`; `packages/store/src/store/session.py:47`; `packages/store/src/store/tenants.py`; `services/api/src/api/routes/tenants.py:207`
+
+## Connected to
+
+- **owns:** plants, lines, machines and every other tenant table
+- **joins:** [person-and-role](../plant-model/person-and-role.md) through `tenant_member`
+- **looks-like-but-is-not:** an OEM share (`tenant_oem_share`, `0034_oem_portal.sql:170`): a grant of read access across tenants, not a tenant
+
+## If you change this
+
+- **Hits:** every new table (needs `tenant_id` and the policy, enforced by `db/tests`), `packages/store` sessions, API auth, tenant deletion and export.
+- **Does not hit:** the plant or line hierarchy (it hangs under a tenant but does not define it); AI features (they never see the database).
+
+## Points in from outside
+
+- **Supabase** holds the database and Auth: a project change or key rotation breaks sign-in and every tenant read.
+- **GitHub Actions secrets** carry the database URL used by `deploy-migrations.yml`.
+
+## Surfaces
+
+| Surface | Role |
+|---|---|
+| Every API route | reads the tenant from the JWT or API key |
+| Supabase Auth | issues the JWT the tenant is read from |
+| db/tests | assert RLS on every tenant table |
+
+## See
+
+- Source: [db/migrations/0001_core_schema.sql](../../../db/migrations/0001_core_schema.sql)
+- As-built: [docs/auth.md](../../../docs/auth.md)

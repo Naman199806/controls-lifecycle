@@ -1,0 +1,54 @@
+---
+type: object
+cluster: plant-model
+universe: live
+status: verified
+verified: 2026-12-20 @ 4e71a511
+description: Who a person is and what they may do: tenant role, line role, org seat and permission actions.
+entity: services/api/src/api/core/permissions.py
+---
+
+# Person and role
+
+There is no single user table: a person is a Supabase `auth.users` row plus a tenant role, line roles and an org seat.
+
+## Why this shape
+
+Three axes answer three questions: what may you do in this company (`tenant_member.role`), on this line (`line_member.role`), and where do you sit (`org_person`, `org_position`). Actions are checked by name with `require_permission`, so a route states the permission it needs.
+
+## Shape
+
+- Tenant role: owner, admin, member, viewer (`0001_core_schema.sql:19`).
+- Line role: owner, engineer, maintenance, operator, viewer, contractor (`0057_line_members.sql:20`).
+- Org seat: `org_person` and `org_position` (`0223_org.sql:27`, `:37`).
+- Route guard: `require_permission(action, scope)` and `DbPermissionResolver` (`core/permissions.py:62`, `:37`).
+
+Citations: `db/migrations/0001_core_schema.sql:16`; `db/migrations/0057_line_members.sql:15`; `db/migrations/0223_org.sql:27`; `services/api/src/api/core/permissions.py:62`; `packages/store/src/store/access.py`
+
+## Connected to
+
+- **owned-by:** [tenant](../plant-model/tenant.md)
+- **joins:** [department](../plant-model/department.md), [line](../plant-model/line.md)
+- **looks-like-but-is-not:** the ownership `handover` row (a person leaving a line), see [handover](../work/handover.md)
+
+## If you change this
+
+- **Hits:** every route's permission list, the permissions page, SSO role mapping and SCIM, onboarding.
+- **Does not hit:** what a role may see inside the database (RLS only knows tenants; role checks live in the API).
+
+## Points in from outside
+
+- **The customer's identity provider** (SSO and SCIM, `0248_sso_saml_scim.sql`, `routes/scim.py`) maps roles in: renaming a role here silently breaks their mapping.
+
+## Surfaces
+
+| Surface | Role |
+|---|---|
+| API every route | checks permissions |
+| Web admin and `me` | reads |
+| IdP via SSO or SCIM | maps roles in |
+
+## See
+
+- Source: [services/api/src/api/core/permissions.py](../../../services/api/src/api/core/permissions.py)
+- As-built: [docs/permissions.md](../../../docs/permissions.md), [docs/sso-role-mapping.md](../../../docs/sso-role-mapping.md)

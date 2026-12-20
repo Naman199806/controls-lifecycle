@@ -1,0 +1,22 @@
+# api
+
+One job: the HTTP edge (FastAPI): auth, permissions, one route file per resource, errors and request ids.
+
+## Reads
+- Bearer JWT or `X-API-Key` (`src/api/core/auth.py`); settings (`core/settings.py`).
+- Packages `parser`, `rules`, `ai`, `jobqueue`, `store`, `cad`, `reports`, `integrations`.
+
+## Does
+Maps HTTP to package calls in `src/api/routes/` (about 140 files), checks permissions (`core/permissions.py`), maps error codes to status in one place (`core/errors.py`), enqueues heavy work as jobs (202 + job id).
+
+## Writes
+JSON responses, rows through `store`, jobs through `jobqueue`. The OpenAPI document is generated into `contracts/openapi.json`.
+
+## May import
+Layer `api | worker | collector` (independent): may import `ai`, `rules`, `jobqueue`, `store`, `cad`, `integrations`, `reports`, `parser`. Never the worker or collector.
+(From `.importlinter`; `lint-imports` in the CI job `boundaries` enforces it.)
+
+## Checked by
+CI job `api` in `.github/workflows/ci.yml` (`pytest -q`). Coverage floor 92. Contract drift: job `contracts`.
+
+See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).

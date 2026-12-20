@@ -60,7 +60,7 @@ def test_reimport_overlapping_export_updates_instead_of_duplicating(a):
         p = pp.list_parameters(s, m.id).items[0]
         assert p.sample_count == 4
         assert [v for _, v in pp.load_samples(s, p.id)] == [1, 20, 30, 40]
-        src = s.conn.execute(text("select count(*) from process_sample where import_id = :i"),
+        src = s.conn.execute(text("select count(*) from tag_reading where import_id = :i"),
                              {"i": rec.id}).scalar_one()
         assert src == 3
 
@@ -187,7 +187,7 @@ def test_rls_isolates_tenants(a, b):
             kind="spc_rule", rule_id="nelson_1", title="x", start_ts=T0, end_ts=T0, sample_count=1,
             citation="Nelson (1984), test 1")]))
     with b() as s:
-        for table in ("process_parameter", "process_sample", "process_import", "process_event"):
+        for table in ("process_parameter", "tag_reading", "process_import", "process_event"):
             assert s.conn.execute(text(f"select count(*) from {table} where tenant_id <> :t"),
                                   {"t": s.tenant_id}).scalar_one() == 0, table
         with pytest.raises(StoreNotFound):
@@ -201,7 +201,7 @@ def test_rls_isolates_tenants(a, b):
         assert pp.load_samples(s, pid) == []
         assert pp.list_events(s, m.id).items == []
         with pytest.raises(Exception):
-            s.conn.execute(text("insert into process_sample (tenant_id, parameter_id, ts, value) "
+            s.conn.execute(text("insert into tag_reading (tenant_id, parameter_id, ts, value) "
                                 "values (:t, :p, now(), 1)"), {"t": s.tenant_id, "p": pid})
 
 
@@ -212,7 +212,7 @@ def test_db_refuses_bad_values(a):
         pid = rec.parameter_ids[0]
         with pytest.raises(Exception):
             with s.conn.begin_nested():
-                s.conn.execute(text("insert into process_sample (tenant_id, parameter_id, ts, value) "
+                s.conn.execute(text("insert into tag_reading (tenant_id, parameter_id, ts, value) "
                                     "values (:t, :p, now(), 'NaN')"), {"t": s.tenant_id, "p": pid})
         with pytest.raises(Exception):
             with s.conn.begin_nested():

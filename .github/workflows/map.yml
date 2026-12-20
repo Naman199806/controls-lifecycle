@@ -1,0 +1,26 @@
+name: map
+
+# Brief 297: the system map stays honest. Every link and contract input path resolves, and every package,
+# service and working folder has a CONTEXT.md. No dependencies: standard library only.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  map:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Links and contract inputs resolve
+        run: python -I map/_tools/links.py .
+      - name: Every package and service has a CONTEXT.md
+        run: python -I map/_tools/contexts.py

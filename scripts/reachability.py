@@ -52,6 +52,7 @@ WEB_CALL_DECISIONS: dict[str, str] = {
 # Routes nothing in apps/web calls. Key: "METHOD /path-prefix" (prefix match on the OpenAPI path), value: why we keep it.
 # Callers other than the web are named here: the collector, jobs, the CLI/scripts, a documented integration or a public/embed URL.
 ORPHAN_DECISIONS: dict[str, str] = {
+    "POST /collector/heartbeat": "called by the on-prem collector every 60 s (services/collector/src/collector/heartbeat.py), not by the web (brief 291)",
     "GET /admin/pilots/{plan_id}/text": "no UI caller yet: wire or delete in a follow-up brief (decision for the lead); the route is tested on its own",
     "GET /answers": "no UI caller yet: wire or delete in a follow-up brief (decision for the lead); the route is tested on its own",
     "GET /answers/{answer_id}": "no UI caller yet: wire or delete in a follow-up brief (decision for the lead); the route is tested on its own",

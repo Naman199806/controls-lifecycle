@@ -200,7 +200,7 @@ def test_before_save_reading_against_its_last_90_days(api, line, engine, tenants
         s.conn.execute(text("insert into process_parameter (id, tenant_id, machine_id, name, unit) values "
                             "(:p, :t, :m, 'Bowl temp', 'degC')"), {"p": pid, "t": tenants[0][0], "m": ms["Filler 1"]})
         for i, v in enumerate([80.0, 81.0, 79.0, 80.5, 79.5] * 6):
-            s.conn.execute(text("insert into process_sample (tenant_id, parameter_id, ts, value) values "
+            s.conn.execute(text("insert into tag_reading (tenant_id, parameter_id, ts, value) values "
                                 "(:t, :p, :ts, :v)"), {"t": tenants[0][0], "p": pid,
                                                        "ts": T0 - timedelta(hours=i + 1), "v": v})
     r = c.post(f"/lines/{line_id}/input-checks", json={"readings": [
