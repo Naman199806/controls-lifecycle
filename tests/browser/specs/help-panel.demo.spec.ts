@@ -13,7 +13,7 @@ test.describe("Help panel", () => {
     const panel = page.getByRole("dialog", { name: /Help: Work orders/ });
     await expect(panel).toBeVisible();
     await expect(panel.getByTestId("help-purpose")).not.toBeEmpty();
-    await expect(panel.getByTestId("help-step")).toHaveCount(3);
+    await expect(panel.getByTestId("help-task")).toHaveCount(3);
     await expect(panel.locator("[data-explain]").first()).toBeVisible();
     await expect(panel.getByTestId("help-ask")).toHaveAttribute("href", /^mailto:.+\?subject=/);
     await page.keyboard.press("Escape");

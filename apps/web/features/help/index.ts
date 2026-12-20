@@ -1,2 +1,4 @@
 export { HelpButton } from "./help-panel";
-export { HELP_PAGES, helpFor, helpSearchItems, supportMailto } from "./pages";
+export { HelpLink } from "./help-link";
+export { HELP_PAGES, helpFor, helpHref, helpSearchItems, supportMailto } from "./pages";
+export { ADMIN_GUIDE, adminGuideMarkdown } from "./admin-guide";

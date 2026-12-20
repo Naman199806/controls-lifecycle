@@ -31,6 +31,7 @@ import { LifecycleSourceNote } from "@/features/risk/lifecycle-source";
 import { lineAnswer, liveSummary, lossAction, numberChange } from "./answer";
 import type { LineCtx } from "./line-frame";
 import { FirstDayEmpty } from "@/features/onboarding/first-day-empty";
+import { HandoverWaitingBanner } from "@/features/handover/waiting-banner";
 import { LineTabs } from "./line-tabs";
 import { OpenStopsTable } from "./open-stops-table";
 
@@ -75,6 +76,7 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
             ...links.map((l) => ({ label: l.label, href: l.href })),
           ]} />} />
       <LineTabs lineId={line.id} />
+      <HandoverWaitingBanner lineId={line.id} />
 
       {/* Brief 239: the cards load behind one placeholder and appear together, so none is pushed down by one above. */}
       {!home.data && home.error == null && <PageSkeleton shape="detail" label="Loading this week" />}
