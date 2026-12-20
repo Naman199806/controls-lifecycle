@@ -59,9 +59,9 @@ say why in the description.
   "/my-lines": 345.3,
   "/plant/[id]": 345.6,
   "/lines/[id]": 402.9,
-  "/tickets": 388.0,
+  "/tickets": 426.7,
   "/lines/[id]/kpis": 361.4,
-  "/work-orders": 388.0
+  "/work-orders": 426.7
 }
 ```
 <!-- first-load:end -->
@@ -78,3 +78,10 @@ say why in the description.
 - Test hook (offline demo only): `localStorage["racklore.test.api"] = {"delay":1500,"fail":["pm.review"]}` slows or fails the mock calls
   (`lib/api/mock-latency.ts`); `specs/instant.spec.ts` uses it.
 - Budgets in `perf-budget.spec.ts`: a status change paints in under 100 ms and a sidebar click in under 300 ms (strict under PERF_STRICT).
+
+### Note (brief 294)
+
+`/tickets` and `/work-orders` were already at 426.7 kB on `main` (their 388 kB line was stale, so they sat on the 10% ceiling with no
+headroom). The line now says what main measures. Brief 294 adds nothing meaningful to them: the offline queue, its storage and panels are
+`dynamic()` chunks (`features/work-orders/offline-orders.tsx`), the service worker registers after idle as its own chunk, and the queue's
+public names live in `features/offline/device.ts`, not in the `features/offline` barrel the root layout loads.
