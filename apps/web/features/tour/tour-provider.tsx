@@ -6,17 +6,20 @@ import {
 } from "react";
 import { Button, cx } from "@/components/ui/primitives";
 import { API_CONFIGURED } from "@/lib/api";
-import { DEMO_LINE } from "../demo";
+import { DEMO_LINE, SAMPLE_LABEL } from "../demo";
 import { DEMO_PROFILE_KEY, clearDemoState, demoHomeProfile } from "./demo-state";
 import {
-  IDLE, activeSteps, keyAction, placePopover, progressLabel, readSeen, reduce, routeFound, routeMatches, startRequested, stepPath,
-  writeSeen, type Placement, type Rect, type TourAction, type TourStep,
+  IDLE, activeSteps, keyAction, placePopover, progressLabel, readSeen, reduce, routeFound, routeMatches, stepPath, tourModeRequested,
+  writeSeen, type Placement, type Rect, type TourAction, type TourMode, type TourStep,
 } from "./machine";
+import { DEMO_TOUR_NAME, demoStepsFor } from "./demo-steps";
+import { SamplePlantBadge } from "./sample-badge";
 import { useRole } from "@/features/roles";
 import { TOUR_NAME, tourStepsFor } from "./steps";
 
 interface TourApi {
-  start: () => void;
+  /** Start the first-day tour (default) or the ten-minute sales demo (brief 286). */
+  start: (mode?: TourMode) => void;
   running: boolean;
   /** The visitor finished or exited the tour before (localStorage). */
   seen: boolean;
@@ -38,15 +41,15 @@ function markSeen() {
   window.dispatchEvent(new Event(SEEN_EVENT));
 }
 
-/** Offline demo only: wipe the demo's browser state and reload Home, as on a first visit. */
-export function resetDemo(): void {
+/** Offline demo only: wipe the demo's browser state and reload Home, or the sales demo's first stop, as on a first visit. */
+export function resetDemo(mode: TourMode = "first-day"): void {
   if (API_CONFIGURED) return;
   let session: Storage | undefined;
   try { session = window.sessionStorage; } catch { session = undefined; }
   clearDemoState([storage(), session]);
   // A full reload on purpose: the offline mocks keep state in memory too, and only a reload resets them.
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  window.location.assign("/");
+   
+  window.location.assign(mode === "demo" ? "/?tour=demo" : "/");
 }
 
 /**
@@ -54,7 +57,7 @@ export function resetDemo(): void {
  * owns that line (their Home is the cockpit) and reload with `?tour=1` so the persona is read again. Returns true when
  * a reload was started. With a real API, Home is whatever the signed-in person's Home is.
  */
-function ensureDemoHome(): boolean {
+function ensureDemoHome(): boolean {   // first-day tour only: the sales demo walks fixed pages
   if (API_CONFIGURED) return false;
   const st = storage();
   if (!st) return false;
@@ -77,7 +80,8 @@ function ensureDemoHome(): boolean {
  * client-side navigation between the pages it walks through. Starts from `?tour=1` or `useTour().start()`.
  */
 export function TourProvider({ children }: { children: ReactNode }) {
-  const steps = useAvailableSteps();
+  const [mode, setMode] = useState<TourMode>("first-day");
+  const steps = useAvailableSteps(mode);
   const [state, dispatchRaw] = useReducer(
     (s: typeof IDLE, a: TourAction) => reduce(s, a, steps.length), IDLE,
   );
@@ -90,8 +94,10 @@ export function TourProvider({ children }: { children: ReactNode }) {
   // When the tour ends, focus goes back to what started it, if that is still on the page (brief 112:
   // focus fell to <body>). Taken at start, since the overlay remounts and moves focus on each step.
   const opener = useRef<HTMLElement | null>(null);
-  const start = useCallback(() => {
-    if (ensureDemoHome()) return;
+  const start = useCallback((m?: TourMode) => {
+    const next: TourMode = m === "demo" ? "demo" : "first-day";   // a click handler may pass an event: only "demo" counts
+    setMode(next);
+    if (next === "first-day" && ensureDemoHome()) return;
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dispatch({ type: "start" });
   }, [dispatch]);
@@ -118,9 +124,10 @@ export function TourProvider({ children }: { children: ReactNode }) {
     <TourContext.Provider value={api}>
       {children}
       <Suspense fallback={null}><StartFromQuery onStart={start} /></Suspense>
+      {!API_CONFIGURED && <SamplePlantBadge />}
       {state.status === "running" && (
         <Suspense fallback={null}>
-          <TourOverlay steps={steps} index={Math.min(state.index, steps.length - 1)} device={state.device} dispatch={dispatch}
+          <TourOverlay mode={mode} steps={steps} index={Math.min(state.index, steps.length - 1)} device={state.device} dispatch={dispatch}
             onFinish={() => { markSeen(); dispatchRaw({ type: "next" }); }} />
         </Suspense>
       )}
@@ -131,7 +138,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
 const OPTIONAL_ROUTES = [...new Set(tourStepsFor().flatMap((s) => (s.requires ? [s.requires] : [])))];
 
 /** Core steps at once; an optional step joins when a HEAD request finds its page (e.g. proposals, brief 78). */
-function useAvailableSteps(): TourStep[] {
+function useAvailableSteps(mode: TourMode): TourStep[] {
   const { role } = useRole();
   const [found, setFound] = useState<ReadonlySet<string>>(() => new Set());
   useEffect(() => {
@@ -144,7 +151,8 @@ function useAvailableSteps(): TourStep[] {
     });
     return () => { cancelled = true; };
   }, []);
-  return useMemo(() => activeSteps(tourStepsFor(role), (p) => found.has(p)), [found, role]);
+  return useMemo(
+    () => (mode === "demo" ? demoStepsFor() : activeSteps(tourStepsFor(role), (p) => found.has(p))), [found, role, mode]);
 }
 
 /** Read-only demo lookup: type into a React-controlled field and submit its form, as a person would. */
@@ -157,7 +165,7 @@ function fillAndSubmit(field: HTMLInputElement | HTMLTextAreaElement, value: str
 }
 
 /** `?tour=1` starts the tour, then leaves the address bar (Home shows the person's own Home, not the dashboard). */
-function StartFromQuery({ onStart }: { onStart: () => void }) {
+function StartFromQuery({ onStart }: { onStart: (mode: TourMode) => void }) {
   const params = useSearchParams();
   const search = params.toString();
   const pathname = usePathname();
@@ -166,8 +174,9 @@ function StartFromQuery({ onStart }: { onStart: () => void }) {
   useEffect(() => {
     if (handled.current === search) return;
     handled.current = search;
-    if (!startRequested(search)) return;
-    onStart();
+    const asked = tourModeRequested(search);
+    if (!asked) return;
+    onStart(asked);
     const rest = new URLSearchParams(search);
     rest.delete("tour");
     const q = rest.toString();
@@ -218,8 +227,10 @@ const SKIP_AFTER_MS = 4000;
 const anyVisible = (selectors: string[]) =>
   selectors.some((sel) => Array.from(document.querySelectorAll(sel)).some(visible));
 
-function TourOverlay({ steps, index, device, dispatch, onFinish }: {
-  steps: TourStep[]; index: number; device: string | null; dispatch: (a: TourAction) => void; onFinish: () => void;
+const NOTES_KEY = "racklore.tour.notes";
+
+function TourOverlay({ mode, steps, index, device, dispatch, onFinish }: {
+  mode: TourMode; steps: TourStep[]; index: number; device: string | null; dispatch: (a: TourAction) => void; onFinish: () => void;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -235,6 +246,15 @@ function TourOverlay({ steps, index, device, dispatch, onFinish }: {
   const [place, setPlace] = useState<Placement | null>(null);
   const card = useRef<HTMLDivElement>(null);
   const nextBtn = useRef<HTMLButtonElement>(null);
+  const demo = mode === "demo";
+  // The overlay mounts only after the tour starts in the browser, so reading storage here is safe.
+  const [notesOn, setNotesOn] = useState(() => { try { return window.localStorage.getItem(NOTES_KEY) === "1"; } catch { return false; } });
+  const toggleNotes = useCallback(() => {
+    setNotesOn((on) => {
+      try { window.localStorage.setItem(NOTES_KEY, on ? "0" : "1"); } catch { /* not remembered */ }
+      return !on;
+    });
+  }, []);
   const titleId = useId();
   const bodyId = useId();
 
@@ -347,7 +367,7 @@ function TourOverlay({ steps, index, device, dispatch, onFinish }: {
           }} />
       )}
 
-      <div ref={card} role="dialog" aria-modal="false" aria-roledescription={TOUR_NAME} aria-labelledby={titleId} aria-describedby={bodyId} data-tour-card
+      <div ref={card} role="dialog" aria-modal="false" aria-roledescription={demo ? DEMO_TOUR_NAME : TOUR_NAME} aria-labelledby={titleId} aria-describedby={bodyId} data-tour-card
         className={cx(
           "fixed z-[60] border border-line bg-surface shadow-pop",
           sheet ? "inset-x-0 bottom-0 rounded-t-lg px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3"
@@ -357,10 +377,10 @@ function TourOverlay({ steps, index, device, dispatch, onFinish }: {
         style={place?.mode === "popover" ? { top: place.top, left: place.left } : undefined}>
         {sheet && <div aria-hidden className="mx-auto mb-2 h-1 w-10 rounded-full bg-line-strong" />}
         <div className="flex items-center justify-between gap-3">
-          <p className="text-xs font-medium text-accent-strong tabular-nums">{progress}</p>
+          <p className="text-xs font-medium text-accent-strong tabular-nums">{progress}{demo && <span className="ml-2 font-normal text-ink-muted">· {SAMPLE_LABEL}</span>}</p>
           <div className="-mr-2 flex items-center gap-1">
             {!API_CONFIGURED && (
-              <Button variant="ghost" size="sm" onClick={resetDemo} className="h-10 md:h-8"
+              <Button variant="ghost" size="sm" onClick={() => resetDemo(mode)} className="h-10 md:h-8"
                 title="Clear the demo's changes in this browser and start again from Home">Reset demo</Button>
             )}
             <Button variant="ghost" size="sm" onClick={() => dispatch({ type: "exit" })} aria-label="Exit tour"
@@ -369,6 +389,20 @@ function TourOverlay({ steps, index, device, dispatch, onFinish }: {
         </div>
         <h2 id={titleId} className="mt-1 text-base font-semibold text-ink">{step.title}</h2>
         <p id={bodyId} className="mt-1 text-sm text-ink-muted">{ready ? step.body : "Loading this page…"}</p>
+        {demo && (
+          <div className="mt-2">
+            <button type="button" onClick={toggleNotes} aria-expanded={notesOn} aria-controls={`${bodyId}-notes`}
+              className="text-xs font-medium text-accent-strong underline-offset-2 hover:underline">
+              {notesOn ? "Hide presenter notes" : "Presenter notes"}
+            </button>
+            {notesOn && step.notes && (
+              <div id={`${bodyId}-notes`} data-presenter-notes className="mt-1 rounded-md bg-canvas px-3 py-2 text-sm text-ink">
+                <p><span className="font-semibold">Say: </span>{step.notes.say}</p>
+                <p className="mt-1"><span className="font-semibold">Ask: </span>{step.notes.ask}</p>
+              </div>
+            )}
+          </div>
+        )}
         <div className="mt-3 flex items-center gap-2">
           <ol aria-hidden className="mr-auto flex gap-1">
             {steps.map((s, i) => (
