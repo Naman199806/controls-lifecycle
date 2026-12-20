@@ -50,7 +50,8 @@ dev-check:
 ## Install every Python package editable and the web dependencies (once).
 dev-install:
 	$(PYTHON) -m pip install -e packages/parser -e packages/rules -e packages/ai -e packages/jobqueue -e packages/store \
-		-e packages/cad -e packages/reports -e services/worker -e services/api -e "services/collector[dev]" -e services/plantsim \
+		-e packages/cad -e packages/reports \
+		-e packages/integrations/copia -e packages/integrations/sparetech -e packages/integrations/plantkit -e services/worker -e services/api -e "services/collector[dev]" -e services/plantsim \
 		httpx "psycopg[binary]" uvicorn asyncua pytest
 	cd apps/web && npm ci
 
