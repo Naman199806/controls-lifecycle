@@ -46,8 +46,6 @@ def _headers_for(hsts: bool) -> list[tuple[bytes, bytes]]:
         "x-content-type-options": "nosniff",
         "referrer-policy": "no-referrer",
         "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
-        "cross-origin-opener-policy": "same-origin",
-        "cross-origin-resource-policy": "same-site",
     }
     if hsts:
         h["strict-transport-security"] = HSTS_VALUE

@@ -255,3 +255,9 @@ def test_install_security_follows_the_global_limits_off_switch(monkeypatch):
     assert limit({}) == 120
     assert limit({"RATE_LIMIT_PER_MIN": "0"}) == 0
     assert limit({"RATE_LIMIT_PER_MIN": "0", "SECURITY_WRITE_PER_MIN": "30"}) == 30
+
+
+def test_no_cross_origin_isolation_headers_on_the_api():
+    # CORP same-site would block <img>/downloads served to a web app on another site; keep the API embeddable by it.
+    r = make().get("/things")
+    assert "cross-origin-resource-policy" not in r.headers and "cross-origin-opener-policy" not in r.headers

@@ -45,3 +45,9 @@ test("embed panels are left to proxy.ts: no CSP or X-Frame-Options from here", (
   assert.equal(embed.source, "/embed/:path*");
   assert.ok(!embed.headers.some((h) => h.key === "Content-Security-Policy" || h.key === "X-Frame-Options"));
 });
+
+test("no cross-origin isolation headers: COOP breaks cross-origin login redirects in automated browsers and CORP breaks images served across sites", () => {
+  for (const rule of securityHeaders(PROD)) {
+    assert.ok(!rule.headers.some((h) => /^Cross-Origin-/i.test(h.key)), rule.source);
+  }
+});
