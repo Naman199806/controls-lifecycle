@@ -1,0 +1,47 @@
+---
+type: object
+cluster: plant-model
+universe: live
+status: verified
+verified: 2026-12-20 @ 4e71a511
+description: One machine on a line; the product says machine or asset, the table is `machine`.
+entity: db/migrations/0001_core_schema.sql
+---
+
+# Machine (asset)
+
+A machine is the thing a stop, a fault, a ticket and a PM attach to (table `machine`; `machine_record` holds its record).
+
+## Why this shape
+
+Machine-first: everything useful (counters, states, fault codes, manuals) is about one machine, so those rows join on `machine_id`, and renames never move history (fault history copies the name at write time).
+
+## Shape
+
+- `machine(id, tenant_id, line_id, name, criticality 1-5, downtime_cost_per_hour)`.
+- `machine_record` with documents, fault codes and a change log (`0080_machine_record.sql:13`, `:31`, `:46`, `:59`); `machine_alias` (`0050_failure_codes.sql:39`); `machine_owner` (`0200_teams_routing.sql:53`).
+- Installed-base devices (`Device` from `parser.core`) belong to a machine's panel.
+
+Citations: `db/migrations/0001_core_schema.sql:107`; `db/migrations/0080_machine_record.sql:13`; `services/api/src/api/routes/machines.py:24`; `services/api/src/api/routes/machine_record.py`
+
+## Connected to
+
+- **owned-by:** [line](../plant-model/line.md)
+- **owns:** panels, devices, `machine_record`
+- **joins:** [stop](../live-data/stop.md), [alarm](../live-data/alarm.md), [ticket](../work/ticket.md), [work-order](../work/work-order.md), [signal-map](../live-data/signal-map.md) rows
+
+## If you change this
+
+- **Hits:** signal map rows that point at it, stops and OEE of its line, ticket and PM routing, fault history, spares matching.
+- **Does not hit:** the live `connection` itself (a connection belongs to a line and maps many machines).
+
+## Surfaces
+
+| Surface | Role |
+|---|---|
+| Web equipment pages | read and write |
+| Collector | never touches it: it reaches `machine_id` only through the confirmed signal map |
+
+## See
+
+- Source: [db/migrations/0080_machine_record.sql](../../../db/migrations/0080_machine_record.sql)

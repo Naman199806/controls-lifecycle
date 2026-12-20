@@ -1,0 +1,51 @@
+---
+type: process
+status: verified
+verified: 2026-12-20 @ 4e71a511
+description: A request proves who it is, gets one tenant, and every query runs inside that tenant's row-level security.
+consumes: [../objects/plant-model/tenant.md, ../objects/plant-model/person-and-role.md]
+produces: []
+---
+
+# Sign-in and tenancy
+
+A request proves who it is, gets one tenant, and every query runs inside that tenant's row-level security.
+
+## Input → Movement → Output
+
+Input: a Bearer JWT or an `X-API-Key`. Movement: authenticate, resolve tenant, check the permission, open a tenant session. Output: only that tenant's rows.
+
+## Why this shape
+
+The tenant comes from `app_metadata.tenant_id` and never from `user_metadata`, which users can edit. The database enforces the rest, so a route that forgets a filter still cannot leak.
+
+## Steps
+
+1. `Authenticator.authenticate` tries JWT, then API key (SHA-256 looked up), then dev mode (`core/auth.py:226`, `:263`); SSO-required tenants must use their IdP.
+2. A route declares its permission with `require_permission` (`core/permissions.py:62`); 401 `AUTH_INVALID` means unknown caller, 403 `FORBIDDEN` means known and refused.
+3. The route opens `tenant_session(engine, tenant_id, user_id)` (`store/session.py:47`), which sets the claims the policies read.
+4. Every tenant policy is `tenant_id in (select my_tenant_ids())` (`db/migrations/0001_core_schema.sql:24`, `:203`); `db/tests` fail a new table without it.
+
+## If you change this
+
+- **Hits:** every route, SSO and SCIM, API keys, the collector key, tenant deletion, `docs/auth.md`.
+- **Does not hit:** line roles beyond permission checks (those are API rules, not RLS); AI features (they never get a session).
+
+## Points in from outside
+
+- **Supabase** project URL, JWT secret or JWKS: rotating them logs everyone out.
+- **API keys** held by collectors on plant PCs: revoking one stops that site's uploads.
+
+## Surfaces
+
+| Surface | Role |
+|---|---|
+| API | authenticates |
+| Supabase Auth | issues JWTs |
+| Collector | uses an API key |
+| Customer IdP | SSO and SCIM |
+
+## See
+
+- Objects: [tenant](../objects/plant-model/tenant.md), [person-and-role](../objects/plant-model/person-and-role.md)
+- Source: [docs/auth.md](../../docs/auth.md), [docs/permissions.md](../../docs/permissions.md)
