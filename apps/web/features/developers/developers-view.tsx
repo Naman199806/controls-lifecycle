@@ -233,7 +233,7 @@ export function DevelopersView() {
                 <h3 className="text-xs font-medium text-ink">{e.title}</h3>
                 <CopyExample value={e.code} title={e.title} />
               </div>
-              <pre className="overflow-x-auto rounded-md border border-line bg-surface-sunken p-3 font-mono text-xs text-ink"><code>{e.code}</code></pre>
+              <pre tabIndex={0} aria-label={`Code: ${e.title}`} className="overflow-x-auto rounded-md border border-line bg-surface-sunken p-3 font-mono text-xs text-ink"><code>{e.code}</code></pre>
             </div>
           ))}
           <p className="text-xs text-ink-muted">Install the client with <span className="font-mono">pip install ./clients/python</span> (standard library only). Replace the placeholder address with your Racklore API address.</p>
