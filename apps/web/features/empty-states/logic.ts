@@ -11,6 +11,15 @@ export const STEPS = {
 
 export type StepKey = keyof typeof STEPS;
 
+/** Brief 288: the help section each empty state links to (a page's help entry and one of its task ids). */
+export const STEP_HELP: Record<StepKey, { route: string; task: string }> = {
+  connectLine: { route: "/add-data", task: "add-a-file" },
+  importOrg: { route: "/settings/org", task: "import-the-org-chart" },
+  tagStops: { route: "/floor", task: "tag-a-stop" },
+  setGoal: { route: "/goals", task: "set-a-goal" },
+  startTemplate: { route: "/projects", task: "start-a-project" },
+};
+
 /** `allowed`: the page's own answer (the server's `can_edit`), when it has one. Read-only counts as not allowed. */
 export function nextStep(key: StepKey, view: AccessView | null, allowed?: boolean): { can: boolean; ask: string } {
   const can = allowed ?? (!view || view.admin || view.pages[STEPS[key].page] === "open");

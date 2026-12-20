@@ -26,7 +26,7 @@ INVENTORY = Path(__file__).with_name("read_access_inventory.json")
 #: First match wins. Only used to propose a status when regenerating.
 PROPOSE = [
     ("public", r"^/(public/|health$|ready$|auth/sso/discover$|embed/frame-policy$)"),
-    ("self", r"^/(org($|/)|contribution/|my-team|goals|audit($|/)|tenant/|settings/security/sso$|settings/compliance$)"),
+    ("self", r"^/(org($|/)|contribution/|my-team|goals|audit($|/)|tenant/|settings/security/sso$|settings/compliance$|security/audit-log/)"),
     ("own", r"^/(me/|access/|tenants/(me|active)$|settings/permissions$|book/acks/mine$)"),
 ]
 
