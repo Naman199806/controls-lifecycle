@@ -1,0 +1,8 @@
+{
+ "read": {
+  "/plants/{plant_id}/devices": "shared",
+  "/search/docs": "shared",
+  "/search/index": "shared",
+  "/search/part": "shared"
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "read": {
+  "/lines/{line_id}/moc": "shared",
+  "/lines/{line_id}/moc/fmea-rows": "shared",
+  "/lines/{line_id}/moc/register": "shared",
+  "/lines/{line_id}/moc/unapproved": "shared",
+  "/moc/controls-engineers": "shared",
+  "/moc/plc-change-status": "shared",
+  "/moc/{moc_id}": "shared",
+  "/moc/{moc_id}/kpi-check": "shared"
+ },
+ "write": {
+  "PATCH /moc/{moc_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/moc": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /moc/{moc_id}/decisions": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /moc/{moc_id}/implemented": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /moc/{moc_id}/links": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /moc/{moc_id}/submit": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /moc/{moc_id}/verify": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /moc/controls-engineers": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

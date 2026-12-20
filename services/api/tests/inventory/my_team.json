@@ -1,0 +1,29 @@
+{
+ "read": {
+  "/my-team": "self",
+  "/my-team/departments": "self",
+  "/my-team/departments/{department_id}": "self",
+  "/my-team/one-on-one/{person_id}": "self",
+  "/my-team/projects": "self",
+  "/my-team/rollup": "self",
+  "/my-team/shared-notes": "self"
+ },
+ "write": {
+  "POST /my-team/one-on-one/{person_id}/met": {
+   "status": "scope_only",
+   "why": "own records only (1:1 notes of the two people, own opt-in): the signed-in person, checked inside the route"
+  },
+  "PUT /my-team/one-on-one/{person_id}/notes": {
+   "status": "scope_only",
+   "why": "own records only (1:1 notes of the two people, own opt-in): the signed-in person, checked inside the route"
+  },
+  "PUT /my-team/shared-notes/{leader_id}": {
+   "status": "scope_only",
+   "why": "own records only (1:1 notes of the two people, own opt-in): the signed-in person, checked inside the route"
+  },
+  "PUT /my-team/weekly-note": {
+   "status": "scope_only",
+   "why": "own records only (1:1 notes of the two people, own opt-in): the signed-in person, checked inside the route"
+  }
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "read": {
+  "/me/deliveries": "own",
+  "/me/inbox": "own",
+  "/me/inbox/state": "own",
+  "/me/notification-modes": "own",
+  "/me/notifications": "own",
+  "/notifications/channels": "shared",
+  "/notifications/deliveries": "shared",
+  "/notifications/settings": "shared",
+  "/public/unsubscribe": "public"
+ },
+ "write": {
+  "DELETE /me/notifications": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "DELETE /notifications/channels/{channel}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /me/inbox/{delivery_id}/read": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /notifications/channels/{channel}/test": {
+   "needs": "plant_settings.edit",
+   "status": "pending"
+  },
+  "POST /notifications/deliveries/{delivery_id}/retry": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /public/unsubscribe": {
+   "status": "scope_only",
+   "why": "public: a signed one-time unsubscribe token decides"
+  },
+  "PUT /me/inbox/state": {
+   "status": "scope_only",
+   "why": "own rows: your own Done and Snooze choices on inbox items (brief 258), like /me/notification-modes; signed-in user only"
+  },
+  "PUT /me/notification-modes": {
+   "status": "scope_only",
+   "why": "a person's own notification choices; signed-in user only"
+  },
+  "PUT /me/notifications": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /notifications/channels/{channel}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /notifications/channels/{channel}/enabled": {
+   "needs": "plant_settings.edit",
+   "status": "pending"
+  },
+  "PUT /notifications/settings": {
+   "needs": "plant_settings.edit",
+   "status": "pending"
+  }
+ }
+}

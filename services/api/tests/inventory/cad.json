@@ -1,0 +1,34 @@
+{
+ "read": {
+  "/cad/parts": "matrix",
+  "/cad/parts/{part_id}": "matrix",
+  "/cad/parts/{part_id}/files/{kind}": "matrix",
+  "/cad/templates": "matrix"
+ },
+ "write": {
+  "POST /cad/check": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /cad/parts": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /cad/parts/{part_id}/approve": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /cad/parts/{part_id}/build": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /cad/suggest": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /cad/parts/{part_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

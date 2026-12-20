@@ -1,0 +1,15 @@
+{
+ "read": {
+  "/plants/{plant_id}/storerooms": "shared"
+ },
+ "write": {
+  "POST /plants/{plant_id}/storerooms": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /storerooms/{storeroom_id}/items": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

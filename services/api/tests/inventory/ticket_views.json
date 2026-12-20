@@ -1,0 +1,30 @@
+{
+ "read": {
+  "/me/ticket-mentions": "own",
+  "/plants/{plant_id}/ticket-list-extras": "shared",
+  "/plants/{plant_id}/ticket-views": "shared",
+  "/ticket-views/{view_id}": "shared"
+ },
+ "write": {
+  "DELETE /ticket-views/{view_id}": {
+   "status": "scope_only",
+   "why": "own saved view (brief 237): row-level security allows the owner and plant admins"
+  },
+  "POST /plants/{plant_id}/ticket-batches": {
+   "status": "scope_only",
+   "why": "brief 237: the route checks the matrix action for the chosen bulk action (assign, close, create, projects.edit)"
+  },
+  "POST /plants/{plant_id}/ticket-batches/preview": {
+   "status": "scope_only",
+   "why": "brief 261: dry run of the ticket batch; it checks the same matrix action as the batch itself inside (tickets.assign, tickets.close, tickets.create, projects.edit) and writes nothing"
+  },
+  "POST /plants/{plant_id}/ticket-views": {
+   "status": "scope_only",
+   "why": "saves the caller's own view (brief 237); it changes no ticket"
+  },
+  "POST /ticket-batches/{batch_id}/undo": {
+   "status": "scope_only",
+   "why": "brief 237: only the person who made the batch can undo it (row-level security)"
+  }
+ }
+}

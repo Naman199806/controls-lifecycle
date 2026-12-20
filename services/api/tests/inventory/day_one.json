@@ -1,0 +1,32 @@
+{
+ "read": {
+  "/failure-codes": "shared",
+  "/lines/{line_id}/machine-aliases": "shared"
+ },
+ "write": {
+  "DELETE /failure-codes/{entry_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "DELETE /machine-aliases/{alias_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /failure-codes": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /failure-codes/{entry_id}/confirm": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/day-one": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/machine-aliases": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

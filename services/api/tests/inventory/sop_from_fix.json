@@ -1,0 +1,12 @@
+{
+ "read": {
+  "/lines/{line_id}/sop-candidates": "shared",
+  "/machines/{machine_id}/sop-candidates": "shared"
+ },
+ "write": {
+  "POST /machines/{machine_id}/sop-candidates/draft": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

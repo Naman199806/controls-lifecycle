@@ -1,0 +1,47 @@
+{
+ "read": {
+  "/admin/pipeline/export.csv": "shared",
+  "/admin/pipeline/options": "shared",
+  "/admin/pipeline/prospects": "shared",
+  "/admin/pipeline/prospects/{prospect_id}": "shared",
+  "/admin/pipeline/summary": "shared"
+ },
+ "write": {
+  "DELETE /admin/pipeline/prospects/{prospect_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "DELETE /admin/pipeline/prospects/{prospect_id}/not-now": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /admin/pipeline/import": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /admin/pipeline/prospects": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /admin/pipeline/prospects/{prospect_id}/draft": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /admin/pipeline/prospects/{prospect_id}/not-now": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /admin/pipeline/prospects/{prospect_id}/stage": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /admin/pipeline/prospects/{prospect_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /admin/pipeline/prospects/{prospect_id}/links": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

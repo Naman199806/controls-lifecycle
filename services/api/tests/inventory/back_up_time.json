@@ -1,0 +1,6 @@
+{
+ "read": {
+  "/back-up-time": "shared",
+  "/back-up-time/incidents/{incident_id}": "shared"
+ }
+}

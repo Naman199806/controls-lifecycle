@@ -1,0 +1,18 @@
+{
+ "read": {
+  "/security/audit-log/export": "self",
+  "/security/audit-log/retention": "self"
+ },
+ "write": {
+  "POST /security/sign-in-events": {
+   "status": "scope_only",
+   "why": "the signed-in person records their own sign-in (method only); API scope decides"
+  },
+  "PUT /security/audit-log/retention": {
+   "actions": [
+    "permissions.edit"
+   ],
+   "status": "checked"
+  }
+ }
+}

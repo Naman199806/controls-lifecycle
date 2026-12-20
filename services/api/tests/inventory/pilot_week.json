@@ -1,0 +1,7 @@
+{
+ "read": {
+  "/admin/pilots": "shared",
+  "/admin/pilots/{plan_id}": "shared",
+  "/admin/pilots/{plan_id}/text": "shared"
+ }
+}

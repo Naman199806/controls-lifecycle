@@ -1,0 +1,12 @@
+{
+ "read": {
+  "/admin/ops": "shared",
+  "/public/status/{tenant_id}": "public"
+ },
+ "write": {
+  "POST /collector/heartbeat": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API key with ingest:write; an edge collector reports its health every 60 s (brief 291), kept in a bounded in-process store"
+  }
+ }
+}

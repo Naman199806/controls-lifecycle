@@ -1,0 +1,61 @@
+{
+ "read": {
+  "/plants/{plant_id}/tickets": "shared",
+  "/ticket-notices": "shared",
+  "/tickets/{ticket_id}": "shared"
+ },
+ "write": {
+  "DELETE /ticket-comments/{comment_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "DELETE /tickets/{ticket_id}/links/{link_id}": {
+   "needs": "tickets.comment",
+   "status": "pending"
+  },
+  "PATCH /ticket-comments/{comment_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PATCH /tickets/{ticket_id}": {
+   "needs": "tickets.create",
+   "status": "pending"
+  },
+  "POST /plants/{plant_id}/tickets": {
+   "needs": "tickets.create",
+   "status": "pending"
+  },
+  "POST /ticket-notices/read": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /tickets/{ticket_id}/attachments": {
+   "needs": "tickets.comment",
+   "status": "pending"
+  },
+  "POST /tickets/{ticket_id}/comments": {
+   "needs": "tickets.comment",
+   "status": "pending"
+  },
+  "POST /tickets/{ticket_id}/links": {
+   "needs": "tickets.comment",
+   "status": "pending"
+  },
+  "POST /tickets/{ticket_id}/status": {
+   "needs": "tickets.close",
+   "status": "pending"
+  },
+  "PUT /tickets/{ticket_id}/assignees": {
+   "needs": "tickets.assign",
+   "status": "pending"
+  },
+  "PUT /tickets/{ticket_id}/following": {
+   "needs": "tickets.comment",
+   "status": "pending"
+  },
+  "PUT /tickets/{ticket_id}/owner": {
+   "needs": "tickets.assign",
+   "status": "pending"
+  }
+ }
+}

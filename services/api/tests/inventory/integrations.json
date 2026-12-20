@@ -1,0 +1,24 @@
+{
+ "read": {
+  "/integrations": "shared",
+  "/integrations/{integration_id}": "shared"
+ },
+ "write": {
+  "DELETE /integrations/{integration_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /integrations": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /integrations/test": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /integrations/{integration_id}/sync": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

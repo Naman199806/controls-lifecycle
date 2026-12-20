@@ -1,0 +1,74 @@
+{
+ "read": {
+  "/plants/{plant_id}/access-links": "shared",
+  "/plants/{plant_id}/routing": "shared",
+  "/public/board/{token}": "public",
+  "/public/guest/{token}": "public"
+ },
+ "write": {
+  "DELETE /access-links/{link_id}": {
+   "needs": "routing.edit",
+   "status": "pending"
+  },
+  "DELETE /teams/{team_id}": {
+   "needs": "routing.edit",
+   "status": "pending"
+  },
+  "POST /plants/{plant_id}/access-links": {
+   "needs": "routing.edit",
+   "status": "pending"
+  },
+  "POST /plants/{plant_id}/routing/escalate": {
+   "needs": "routing.edit",
+   "status": "pending"
+  },
+  "POST /plants/{plant_id}/teams": {
+   "needs": "routing.edit",
+   "status": "pending"
+  },
+  "POST /public/guest/{token}/comments": {
+   "status": "scope_only",
+   "why": "public by design: the token is the access"
+  },
+  "POST /ticket-signoffs/{signoff_id}/release": {
+   "needs": "tickets.close",
+   "status": "pending"
+  },
+  "POST /tickets/{ticket_id}/hand-back": {
+   "needs": "tickets.assign",
+   "status": "pending"
+  },
+  "POST /tickets/{ticket_id}/hand-off": {
+   "needs": "tickets.assign",
+   "status": "pending"
+  },
+  "POST /tickets/{ticket_id}/reassign": {
+   "needs": "tickets.assign",
+   "status": "pending"
+  },
+  "POST /tickets/{ticket_id}/route": {
+   "needs": "tickets.assign",
+   "status": "pending"
+  },
+  "POST /tickets/{ticket_id}/take": {
+   "needs": "tickets.assign",
+   "status": "pending"
+  },
+  "PUT /plants/{plant_id}/routing/owners": {
+   "needs": "routing.edit",
+   "status": "pending"
+  },
+  "PUT /plants/{plant_id}/routing/rules": {
+   "needs": "routing.edit",
+   "status": "pending"
+  },
+  "PUT /plants/{plant_id}/routing/settings": {
+   "needs": "routing.edit",
+   "status": "pending"
+  },
+  "PUT /plants/{plant_id}/teams/{team_id}": {
+   "needs": "routing.edit",
+   "status": "pending"
+  }
+ }
+}

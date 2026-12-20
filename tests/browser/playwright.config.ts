@@ -18,6 +18,7 @@ const LIVE = process.env.LIVE_API === "1";
 const MOCK_PORT = Number(process.env.MOCK_PORT ?? 3100);
 const ERROR_PORT = Number(process.env.ERROR_PORT ?? 3101);
 import { FAKE_API } from "./fixtures/demo-data";
+import { API_ERROR_SPECS, DORMANT_SPECS, JOURNEY_SPECS, LIVE_SPECS, MOCK_SPECS, NOT_MOCK, PERF_SPECS, STACK_SPECS } from "./projects";
 const WEB = "../../apps/web";
 
 // Mock mode means no API and no Supabase: blank them even if the caller's shell has them set.
@@ -44,16 +45,16 @@ export default defineConfig({
   },
   projects: [
 
-    { name: "mock", testMatch: /(demo|cross-integration|navigation|personas|floor|audit-crawl|audit-interactions|line-hub|forms-finish|cockpit|create-flows|projects|machine-record|use-cases|kpi-check|sidebar|tidy-navigation|ui-regressions|first-pages-polish|find-anything|explain|fix-on-phone|home-by-role|work-orders-use|inbox|calm-inbox|data-table|data-table-tools|role-nav|ask-the-line|fix-check|invite-team|teams-routing|offline|error-boundary|go-live|permissions|floor-phone|line-book|weekly-review|stop-reasons|loss-tree|data-quality|base-ui-primitives|case-study-builder|operator-rounds|rollup|changeover|usage-pm|my-team|goals|department-work|kpi-library|org|person-onboarding|contribution|plant-hub|my-lines|me-hub|access-by-role|empty-states|perf-budget|project-health|pilot-ready|install-afternoon|design-system|a11y-crawl|smart-defaults|capture-two-taps|palette-actions|bulk|search-answers|instant|clean-console|a11y-keyboard|a11y-names|reachability|ops-status|shift-handover-drafts)\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: `http://localhost:${MOCK_PORT}` } },
+    { name: "mock", testMatch: MOCK_SPECS, testIgnore: [...NOT_MOCK, ...DORMANT_SPECS], use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: `http://localhost:${MOCK_PORT}` } },
     // Timing budgets run alone (`--workers=1`): next to the crawl they would measure the runner, not the page.
-    { name: "perf", testMatch: /perf-budget\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: `http://localhost:${MOCK_PORT}` } },
-    { name: "journeys", testDir: "./specs/journeys", testMatch: /\.journey\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: `http://localhost:${MOCK_PORT}` } },
-    { name: "api-error", testMatch: /error-notice\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: `http://localhost:${ERROR_PORT}` } },
+    { name: "perf", testMatch: PERF_SPECS, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: `http://localhost:${MOCK_PORT}` } },
+    { name: "journeys", testDir: "./specs/journeys", testMatch: JOURNEY_SPECS, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: `http://localhost:${MOCK_PORT}` } },
+    { name: "api-error", testMatch: API_ERROR_SPECS, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: `http://localhost:${ERROR_PORT}` } },
     ...(LIVE
-      ? [{ name: "live", testMatch: /audit-(crawl|interactions)\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: process.env.LIVE_WEB_URL ?? "http://localhost:3102" } }]
+      ? [{ name: "live", testMatch: LIVE_SPECS, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: process.env.LIVE_WEB_URL ?? "http://localhost:3102" } }]
       : []),
     ...(STACK
-      ? [{ name: "stack", testMatch: /demo\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: process.env.DEMO_WEB_URL ?? "http://localhost:3000" } }]
+      ? [{ name: "stack", testMatch: STACK_SPECS, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: process.env.DEMO_WEB_URL ?? "http://localhost:3000" } }]
       : []),
   ],
   webServer: STACK || LIVE

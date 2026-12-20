@@ -1,0 +1,51 @@
+{
+ "read": {
+  "/collector/alarm-map": "shared",
+  "/collector/watchlist": "shared",
+  "/hmi/view/{machine_id}": "public",
+  "/machines/{machine_id}/hmi/alarm-maps": "shared",
+  "/machines/{machine_id}/hmi/alarm-maps/review": "shared",
+  "/machines/{machine_id}/hmi/settings": "shared",
+  "/machines/{machine_id}/hmi/tokens": "shared",
+  "/machines/{machine_id}/hmi/view": "shared",
+  "/machines/{machine_id}/live-watch": "shared"
+ },
+ "write": {
+  "PATCH /machines/{machine_id}/hmi/alarm-maps/{row_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/hmi/alarm-history": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/hmi/alarm-maps": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/hmi/alarm-maps/confirm": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/hmi/sticker.pdf": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/hmi/tokens": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/hmi/tokens/{token_id}/revoke": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/live-watch": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /machines/{machine_id}/hmi/settings": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

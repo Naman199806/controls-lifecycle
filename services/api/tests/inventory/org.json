@@ -1,0 +1,83 @@
+{
+ "read": {
+  "/org": "self",
+  "/org/health": "self",
+  "/org/people/{user_id}": "self",
+  "/org/people/{user_id}/history": "self",
+  "/org/positions/{position_id}/move-preview": "self"
+ },
+ "write": {
+  "DELETE /org/positions/{position_id}": {
+   "actions": [
+    "permissions.edit"
+   ],
+   "status": "checked"
+  },
+  "PATCH /org/positions/{position_id}": {
+   "actions": [
+    "permissions.edit"
+   ],
+   "status": "checked"
+  },
+  "POST /org/import/apply": {
+   "actions": [
+    "permissions.edit"
+   ],
+   "status": "checked"
+  },
+  "POST /org/import/preview": {
+   "actions": [
+    "permissions.edit"
+   ],
+   "status": "checked"
+  },
+  "POST /org/positions": {
+   "actions": [
+    "permissions.edit"
+   ],
+   "status": "checked"
+  },
+  "POST /org/positions/{position_id}/dotted-lines/add": {
+   "actions": [
+    "permissions.edit"
+   ],
+   "status": "checked"
+  },
+  "POST /org/positions/{position_id}/dotted-lines/remove": {
+   "actions": [
+    "permissions.edit"
+   ],
+   "status": "checked"
+  },
+  "POST /org/positions/{position_id}/move": {
+   "actions": [
+    "permissions.edit"
+   ],
+   "status": "checked"
+  },
+  "POST /org/positions/{position_id}/move/undo": {
+   "actions": [
+    "permissions.edit"
+   ],
+   "status": "checked"
+  },
+  "PUT /org/departments/{key}": {
+   "actions": [
+    "permissions.edit"
+   ],
+   "status": "checked"
+  },
+  "PUT /org/positions/{position_id}/dotted-lines": {
+   "actions": [
+    "permissions.edit"
+   ],
+   "status": "checked"
+  },
+  "PUT /org/positions/{position_id}/ownership": {
+   "actions": [
+    "permissions.edit"
+   ],
+   "status": "checked"
+  }
+ }
+}

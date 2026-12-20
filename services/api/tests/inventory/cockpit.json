@@ -1,0 +1,6 @@
+{
+ "read": {
+  "/lines/{line_id}/cockpit": "shared",
+  "/lines/{line_id}/cockpit/digest": "shared"
+ }
+}

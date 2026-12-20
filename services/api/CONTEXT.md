@@ -7,9 +7,10 @@ One job: the HTTP edge (FastAPI): auth, permissions, one route file per resource
 - Packages `parser`, `rules`, `ai`, `jobqueue`, `store`, `cad`, `reports`, `integrations`.
 
 ## Does
-Maps HTTP to package calls in `src/api/routes/` (about 140 files), checks permissions (`core/permissions.py`), maps error codes to status in one place (`core/errors.py`), enqueues heavy work as jobs (202 + job id).
+Maps HTTP to package calls in `src/api/routes/` (about 140 files; a module that defines `router` registers itself through `src/api/registry.py`, so `main.py` is not edited to add a route; a module with no router fails startup by name), checks permissions (`core/permissions.py`), maps error codes to status in one place (`core/errors.py`), enqueues heavy work as jobs (202 + job id).
 
 ## Writes
+Access decisions per route module in `tests/inventory/<module>.json` (read access and write permission, one small file each).
 JSON responses, rows through `store`, jobs through `jobqueue`. The OpenAPI document is generated into `contracts/openapi.json`.
 
 ## May import

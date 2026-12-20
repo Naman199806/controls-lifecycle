@@ -1,0 +1,20 @@
+{
+ "read": {
+  "/project-health": "shared",
+  "/projects/{project_id}/weekly-update": "shared"
+ },
+ "write": {
+  "POST /projects/{project_id}/weekly-update/post": {
+   "actions": [
+    "projects.edit"
+   ],
+   "status": "checked"
+  },
+  "PUT /projects/{project_id}/weekly-update": {
+   "actions": [
+    "projects.edit"
+   ],
+   "status": "checked"
+  }
+ }
+}

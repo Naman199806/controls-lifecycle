@@ -1,0 +1,26 @@
+{
+ "read": {
+  "/handovers/{handover_id}": "shared",
+  "/handovers/{handover_id}/text": "shared",
+  "/lines/{line_id}/handovers": "shared",
+  "/lines/{line_id}/handovers/waiting": "shared"
+ },
+ "write": {
+  "PATCH /handovers/{handover_id}": {
+   "status": "scope_only",
+   "why": "shift handover on the line's own data; plant:write scope (anyone on the line can draft, sign or acknowledge)"
+  },
+  "POST /handovers/{handover_id}/acknowledge": {
+   "status": "scope_only",
+   "why": "shift handover on the line's own data; plant:write scope (anyone on the line can draft, sign or acknowledge)"
+  },
+  "POST /handovers/{handover_id}/sign": {
+   "status": "scope_only",
+   "why": "shift handover on the line's own data; plant:write scope (anyone on the line can draft, sign or acknowledge)"
+  },
+  "POST /lines/{line_id}/handovers": {
+   "status": "scope_only",
+   "why": "shift handover on the line's own data; plant:write scope (anyone on the line can draft, sign or acknowledge)"
+  }
+ }
+}

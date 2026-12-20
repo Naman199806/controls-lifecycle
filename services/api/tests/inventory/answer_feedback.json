@@ -1,0 +1,17 @@
+{
+ "read": {
+  "/answers": "shared",
+  "/answers/{answer_id}": "shared",
+  "/lines/{line_id}/accuracy": "shared"
+ },
+ "write": {
+  "POST /answers/check": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /answers/{answer_id}/feedback": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

@@ -32,7 +32,7 @@ def main(argv: list[str] | None = None, target: Path = TARGET) -> int:
             print("contracts/openapi.json is up to date")
             return 0
         diff = list(difflib.unified_diff(old.splitlines(), new.splitlines(), "committed", "generated", lineterm="", n=0))
-        print(f"contracts/openapi.json is stale ({len(diff)} diff lines). Run: python scripts/export_openapi.py")
+        print(f"contracts/openapi.json is stale ({len(diff)} diff lines). Run: python scripts/export_openapi.py && (cd apps/web && npm run gen:api)")
         print("\n".join(diff[:40]))
         return 1
     target.parent.mkdir(parents=True, exist_ok=True)

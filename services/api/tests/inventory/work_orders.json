@@ -1,0 +1,22 @@
+{
+ "read": {
+  "/devices/{device_id}/work-orders": "shared",
+  "/machines/{machine_id}/work-orders": "shared",
+  "/work-orders/imports/{import_id}": "shared",
+  "/work-orders/unmatched": "shared"
+ },
+ "write": {
+  "POST /work-orders/import": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /work-orders/preview": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /work-orders/{work_order_id}/match": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

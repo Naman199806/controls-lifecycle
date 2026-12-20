@@ -1,0 +1,30 @@
+{
+ "read": {
+  "/machines/{machine_id}/process/events": "shared",
+  "/machines/{machine_id}/process/parameters": "shared",
+  "/process/parameters/{parameter_id}": "shared",
+  "/process/parameters/{parameter_id}/chart": "shared"
+ },
+ "write": {
+  "POST /machines/{machine_id}/process/import": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/process/specs": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /process/parameters/{parameter_id}/explain": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /process/parameters/{parameter_id}/baseline": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /process/parameters/{parameter_id}/spec": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

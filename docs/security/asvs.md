@@ -53,7 +53,7 @@ Rows that need something from the customer say so. Everything marked **Partial**
 
 | ID | Requirement | Status | Evidence or gap |
 |---|---|---|---|
-| V4.1.1 | Access control enforced on the server | Pass | `services/api/src/api/core/permissions.py`; every route is in `services/api/tests/permission_inventory.json` and tested. |
+| V4.1.1 | Access control enforced on the server | Pass | `services/api/src/api/core/permissions.py`; every route is in `services/api/tests/inventory/*.json` and tested. |
 | V4.1.3 | Least privilege | Pass | Defaults are fixed; an admin can only take permissions away: `docs/permissions.md`. |
 | V4.2.1 | No access to another user's data by changing an id | Pass | Row-level security on every tenant table: `db/tests/test_migrations.py`; `docs/security/data-inventory.md`. |
 | V4.3.1 | Administrative interfaces need strong authentication | Pass | Admin routes need the admin permission and a recent sign-in: `services/api/src/api/core/security_routes.py`. |

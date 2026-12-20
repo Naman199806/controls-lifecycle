@@ -1,0 +1,34 @@
+{
+ "read": {
+  "/machines/{machine_id}/copia-revisions": "shared",
+  "/partner-facts": "shared",
+  "/partner-machine-options": "shared",
+  "/partners": "shared",
+  "/partners/{connection_id}": "shared",
+  "/partners/{connection_id}/links": "shared",
+  "/plc-versions/{version_id}/copia": "shared",
+  "/storeroom-items/{item_id}/partner-facts": "shared"
+ },
+ "write": {
+  "DELETE /partners/{connection_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /partner-links/{link_id}/confirm": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /partner-links/{link_id}/reject": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /partners": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /partners/{connection_id}/sync": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

@@ -27,7 +27,7 @@ substitution/BOM), teams and routing (edit), connections (edit), plant settings 
 def set_status(id: UUID, principal=Depends(require_permission("tickets.close"))): ...
 ```
 A refusal is a 403 naming what the role cannot do. `tests/test_write_route_permissions.py` lists every POST/PUT/PATCH/DELETE
-route of the real app against `tests/permission_inventory.json`: a new write route with no decision, a route that lost its
+route of the real app against `tests/inventory/<route module>.json` (one small file per route module, brief 298): a new write route with no decision, a route that lost its
 check, or a stale entry fails the test. Statuses: `checked`, `pending` (a matrix area owned by another brief; the action it
 needs is recorded), `scope_only` (outside the matrix, an API scope decides, or public by design).
 Regenerate on purpose with `python services/api/tests/test_write_route_permissions.py --write`.

@@ -1,0 +1,15 @@
+{
+ "read": {
+  "/machines/{machine_id}/risk": "shared"
+ },
+ "write": {
+  "POST /machines/{machine_id}/risk/refresh": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /risk/devices": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

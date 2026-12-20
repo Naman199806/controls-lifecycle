@@ -1,0 +1,15 @@
+{
+ "read": {
+  "/public/roi/benchmarks": "public"
+ },
+ "write": {
+  "POST /public/roi": {
+   "status": "scope_only",
+   "why": "public by design: the token is the access"
+  },
+  "POST /public/roi/pdf": {
+   "status": "scope_only",
+   "why": "public by design: the token is the access"
+  }
+ }
+}

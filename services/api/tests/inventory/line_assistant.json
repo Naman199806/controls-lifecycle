@@ -1,0 +1,11 @@
+{
+ "read": {
+  "/lines/{line_id}/ask/suggestions": "shared"
+ },
+ "write": {
+  "POST /lines/{line_id}/ask": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "write": {
+  "POST /nameplate": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

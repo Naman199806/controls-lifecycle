@@ -1,0 +1,20 @@
+{
+ "read": {
+  "/me/sidebar": "own",
+  "/plants/{plant_id}/sidebar": "shared"
+ },
+ "write": {
+  "DELETE /me/sidebar": {
+   "status": "scope_only",
+   "why": "own row: your own sidebar pins (brief 221), UI shaping like /me/profile"
+  },
+  "PUT /me/sidebar": {
+   "status": "scope_only",
+   "why": "own row: your own sidebar pins (brief 221), UI shaping like /me/profile"
+  },
+  "PUT /plants/{plant_id}/sidebar": {
+   "status": "scope_only",
+   "why": "plant:write; store.sidebar_prefs requires the owner or admin tenant role, RLS in 0221 too"
+  }
+ }
+}

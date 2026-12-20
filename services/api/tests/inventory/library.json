@@ -1,0 +1,90 @@
+{
+ "read": {
+  "/does/{study_id}": "shared",
+  "/does/{study_id}/runsheet.xlsx": "shared",
+  "/does/{study_id}/summary.pdf": "shared",
+  "/fmeas/{fmea_id}": "shared",
+  "/fmeas/{fmea_id}/export.xlsx": "shared",
+  "/fmeas/{fmea_id}/suggestions": "shared",
+  "/library/items/{item_id}": "shared",
+  "/library/items/{item_id}/compare": "shared",
+  "/library/layout": "shared",
+  "/library/revisions/{revision_id}/file": "shared",
+  "/lines/{line_id}/designs": "shared",
+  "/lines/{line_id}/does": "shared",
+  "/lines/{line_id}/fmeas": "shared",
+  "/lines/{line_id}/library": "shared",
+  "/lines/{line_id}/library/export.zip": "shared",
+  "/machines/{machine_id}/knowledge": "shared",
+  "/machines/{machine_id}/knowledge/export.md": "shared",
+  "/machines/{machine_id}/knowledge/export.pdf": "shared",
+  "/machines/{machine_id}/knowledge/{section}/history": "shared",
+  "/machines/{machine_id}/library": "shared"
+ },
+ "write": {
+  "PATCH /library/items/{item_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /fmeas/{fmea_id}/release": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /fmeas/{fmea_id}/revisions": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /fmeas/{fmea_id}/suggestions/{pfmea_item_id}/accept": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /knowledge/suggestions/{suggestion_id}/decision": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /library/items/{item_id}/revisions": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /library/revisions/{revision_id}/release": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/does": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/fmeas": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/fmeas/import": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/library": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/knowledge/suggest": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/knowledge/{section}/restore": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /does/{study_id}/results": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /fmeas/{fmea_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /machines/{machine_id}/knowledge/{section}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

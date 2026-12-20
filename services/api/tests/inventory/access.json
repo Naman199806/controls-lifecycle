@@ -1,0 +1,24 @@
+{
+ "read": {
+  "/access/matrix": "own",
+  "/access/me": "own"
+ },
+ "write": {
+  "DELETE /access/grants": {
+   "actions": [
+    "permissions.edit"
+   ],
+   "status": "checked"
+  },
+  "POST /access/requests": {
+   "status": "scope_only",
+   "why": "anyone signed in may ask to open a page: it makes a ticket to an admin, one open request per page (brief 230)"
+  },
+  "PUT /access/grants": {
+   "actions": [
+    "permissions.edit"
+   ],
+   "status": "checked"
+  }
+ }
+}

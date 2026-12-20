@@ -1,0 +1,8 @@
+{
+ "write": {
+  "POST /lines/{line_id}/voice": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

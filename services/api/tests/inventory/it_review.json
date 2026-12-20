@@ -1,0 +1,33 @@
+{
+ "read": {
+  "/plans/{plan_id}/clock": "shared",
+  "/plans/{plan_id}/it-review": "shared",
+  "/public/it-review/{token}": "public"
+ },
+ "write": {
+  "DELETE /plans/{plan_id}/it-review/link": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /plans/{plan_id}/it-review/not-needed": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /plans/{plan_id}/it-review/questions/{question_id}/answer": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /plans/{plan_id}/it-review/send": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /public/it-review/{token}/decision": {
+   "status": "scope_only",
+   "why": "public by design: the token is the access"
+  },
+  "POST /public/it-review/{token}/questions": {
+   "status": "scope_only",
+   "why": "public by design: the token is the access"
+  }
+ }
+}

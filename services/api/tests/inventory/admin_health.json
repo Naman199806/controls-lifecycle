@@ -1,0 +1,15 @@
+{
+ "read": {
+  "/admin/health": "shared"
+ },
+ "write": {
+  "POST /admin/health/synthetic": {
+   "status": "scope_only",
+   "why": "platform admins only (admin scope); the synthetic checker reports a run (brief 279), kept in a bounded in-process list"
+  },
+  "POST /telemetry/web": {
+   "status": "scope_only",
+   "why": "any signed-in user reports a browser error or page timing (brief 279); fixed fields only, scrubbed, never changes plant data"
+  }
+ }
+}

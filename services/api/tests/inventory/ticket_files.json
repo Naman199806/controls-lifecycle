@@ -1,0 +1,20 @@
+{
+ "read": {
+  "/public/ticket-files/{token}": "public",
+  "/ticket-attachments/{attachment_id}/link": "shared"
+ },
+ "write": {
+  "DELETE /ticket-attachments/{attachment_id}": {
+   "needs": "tickets.comment",
+   "status": "pending"
+  },
+  "POST /plants/{plant_id}/tickets/samples": {
+   "needs": "plant_settings.edit",
+   "status": "pending"
+  },
+  "POST /tickets/{ticket_id}/files": {
+   "needs": "tickets.comment",
+   "status": "pending"
+  }
+ }
+}

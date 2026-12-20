@@ -1,0 +1,44 @@
+{
+ "read": {
+  "/lines/{line_id}/meeting": "shared",
+  "/lines/{line_id}/meeting-actions": "shared",
+  "/lines/{line_id}/shift": "shared",
+  "/lines/{line_id}/shift-calendar": "shared",
+  "/lines/{line_id}/shift-reports": "shared",
+  "/shift-reports/{report_id}": "shared"
+ },
+ "write": {
+  "PATCH /meeting-actions/{action_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PATCH /shift-reports/{report_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/meeting-actions": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/shift-reports": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /shift-reports/{report_id}/acknowledge": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /shift-reports/{report_id}/rebuild": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /shift-reports/{report_id}/sign": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /lines/{line_id}/shift-calendar": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

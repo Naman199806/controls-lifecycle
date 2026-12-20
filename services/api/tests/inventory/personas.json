@@ -1,0 +1,33 @@
+{
+ "read": {
+  "/lines/{line_id}/people": "shared",
+  "/me/profile": "own",
+  "/personas/members": "shared"
+ },
+ "write": {
+  "DELETE /lines/{line_id}/people/{user_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "DELETE /me/profile": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /lines/{line_id}/people/{user_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /me/lines": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /me/profile": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /personas/members/{user_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

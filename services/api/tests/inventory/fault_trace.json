@@ -1,0 +1,15 @@
+{
+ "read": {
+  "/machines/{machine_id}/fault-trace": "shared"
+ },
+ "write": {
+  "POST /machines/{machine_id}/fault-trace/explain": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/fault-trace/watch": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

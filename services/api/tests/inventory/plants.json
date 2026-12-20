@@ -1,0 +1,17 @@
+{
+ "read": {
+  "/plants": "shared",
+  "/plants/{plant_id}": "shared",
+  "/plants/{plant_id}/lines": "shared"
+ },
+ "write": {
+  "POST /plants": {
+   "needs": "plant_settings.edit",
+   "status": "pending"
+  },
+  "POST /plants/{plant_id}/lines": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

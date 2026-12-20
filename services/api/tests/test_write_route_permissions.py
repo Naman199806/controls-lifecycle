@@ -1,7 +1,7 @@
 """Every write route and its permission check (brief 206).
 
 Lists every POST/PUT/PATCH/DELETE route of the real app. A route is *checked* when `require_permission` is in its
-dependency tree. The reviewed inventory (`permission_inventory.json`) records, for every write route, whether it is
+dependency tree. The reviewed inventory (`inventory/<route module>.json`, "write" section, one small file per route module, brief 298) records, for every write route, whether it is
 checked or still waits for a check, and why:
 
   checked      has `require_permission` (the matrix decides)
@@ -16,15 +16,13 @@ To regenerate after a deliberate change: `python services/api/tests/test_write_r
 """
 from __future__ import annotations
 
-import json
 import re
 import sys
-from pathlib import Path
 
 from api.core.permissions import permission_actions
 from api.main import create_app
+from inventory_files import flat_routes as _flat, load, route_modules, write as write_inventory
 
-INVENTORY = Path(__file__).with_name("permission_inventory.json")
 WRITE = {"POST", "PUT", "PATCH", "DELETE"}
 
 #: path regex -> permission action, for matrix areas owned by other briefs (what each pending route needs).
@@ -49,16 +47,6 @@ PENDING_RULES: list[tuple[str, str]] = [
     (r"^/plants(/\{[^}]+\})?$", "plant_settings.edit"),
     (r"^/tickets", "tickets.create"),
 ]
-
-
-def _flat(routes):
-    """FastAPI 0.168 keeps included routers lazy: walk them to the effective routes."""
-    from fastapi import routing
-    for r in routes:
-        if isinstance(r, routing._IncludedRouter):
-            yield from _flat(r.effective_candidates())
-        else:
-            yield r
 
 
 def write_routes(app) -> dict[str, dict]:
@@ -90,7 +78,7 @@ def build() -> dict[str, dict]:
 
 
 def test_every_write_route_is_in_the_reviewed_inventory_and_the_inventory_is_true():
-    saved = json.loads(INVENTORY.read_text(encoding="utf-8"))
+    saved = load("write")
     now = build()
     new = sorted(set(now) - set(saved))
     gone = sorted(set(saved) - set(now))
@@ -112,12 +100,12 @@ def test_a_new_unchecked_write_route_fails_the_test():
         return {}
 
     app.include_router(r)
-    saved = json.loads(INVENTORY.read_text(encoding="utf-8"))
+    saved = load("write")
     assert "POST /brand-new-write-route" in set(write_routes(app)) - set(saved)
 
 
 def test_the_routes_this_brief_owns_are_all_checked():
-    saved = json.loads(INVENTORY.read_text(encoding="utf-8"))
+    saved = load("write")
     mine = [k for k in saved if re.search(r"/settings/(permissions|links)|/plants/\{plant_id\}/security", k)]
     assert len(mine) == 4, mine
     assert all(saved[k]["status"] == "checked" for k in mine), mine
@@ -125,5 +113,4 @@ def test_the_routes_this_brief_owns_are_all_checked():
 
 if __name__ == "__main__":
     if "--write" in sys.argv:
-        INVENTORY.write_text(json.dumps(build(), indent=1, sort_keys=True) + "\n", encoding="utf-8")
-        print(f"wrote {INVENTORY}")
+        print("wrote", ", ".join(write_inventory("write", build(), route_modules(create_app()))))

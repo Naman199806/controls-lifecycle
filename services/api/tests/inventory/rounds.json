@@ -1,0 +1,21 @@
+{
+ "read": {
+  "/plants/{plant_id}/rounds": "shared",
+  "/plants/{plant_id}/rounds/compliance": "shared",
+  "/rounds/photos/{ref}": "shared"
+ },
+ "write": {
+  "POST /rounds/sync": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /rounds/trends/link": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /rounds/{section_id}/schedule": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

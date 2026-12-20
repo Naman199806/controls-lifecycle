@@ -1,0 +1,38 @@
+{
+ "read": {
+  "/lines/{line_id}/health": "shared",
+  "/lines/{line_id}/onboarding": "shared",
+  "/lines/{line_id}/pilot": "shared",
+  "/lines/{line_id}/review-queue": "shared",
+  "/pilot/layout": "shared",
+  "/pilots": "shared",
+  "/pilots/{pilot_id}/report.pdf": "shared",
+  "/pilots/{pilot_id}/tracker": "shared"
+ },
+ "write": {
+  "DELETE /pilot-results/{result_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PATCH /pilots/{pilot_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/pilot": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /pilot-results/{result_id}/confirm": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /pilots/{pilot_id}/baseline": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /pilots/{pilot_id}/results": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

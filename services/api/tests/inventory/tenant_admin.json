@@ -1,0 +1,32 @@
+{
+ "read": {
+  "/auth/sso/discover": "public",
+  "/settings/security/sso": "self",
+  "/tenant/deletion-requests": "self",
+  "/tenant/exports": "self",
+  "/tenant/exports/{export_id}": "self",
+  "/tenant/exports/{export_id}/download": "self"
+ },
+ "write": {
+  "DELETE /settings/security/sso": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /tenant/deletion-requests": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /tenant/deletion-requests/{request_id}/cancel": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /tenant/exports": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /settings/security/sso": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

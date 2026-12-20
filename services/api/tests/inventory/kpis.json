@@ -1,0 +1,17 @@
+{
+ "read": {
+  "/kpis/imports/{import_id}": "shared",
+  "/kpis/summary": "shared",
+  "/lines/{line_id}/kpis": "shared"
+ },
+ "write": {
+  "POST /kpis/import": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /kpis/preview": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

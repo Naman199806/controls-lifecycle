@@ -1,0 +1,25 @@
+{
+ "read": {
+  "/kpi-library": "shared",
+  "/kpi-library/{key}": "shared",
+  "/me/kpis": "own"
+ },
+ "write": {
+  "DELETE /kpi-library/custom/{key}": {
+   "status": "scope_only",
+   "why": "KPI library: API scope; creating, deleting and recomputing are owners and admins only, checked in the store"
+  },
+  "POST /kpi-library/custom": {
+   "status": "scope_only",
+   "why": "KPI library: API scope; creating, deleting and recomputing are owners and admins only, checked in the store"
+  },
+  "POST /kpi-library/custom/preview": {
+   "status": "scope_only",
+   "why": "KPI library: API scope; creating, deleting and recomputing are owners and admins only, checked in the store"
+  },
+  "POST /kpi-library/refresh": {
+   "status": "scope_only",
+   "why": "KPI library: API scope; creating, deleting and recomputing are owners and admins only, checked in the store"
+  }
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "read": {
+  "/incidents/{incident_id}/loto": "shared",
+  "/lines/{line_id}/loto": "shared",
+  "/loto/{record_id}": "shared",
+  "/machines/{machine_id}/loto": "shared",
+  "/machines/{machine_id}/loto/template": "shared"
+ },
+ "write": {
+  "POST /loto/{record_id}/release": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /loto/{record_id}/verify": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/loto": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /machines/{machine_id}/loto/template": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

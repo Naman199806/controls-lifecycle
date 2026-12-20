@@ -1,0 +1,21 @@
+{
+ "read": {
+  "/machines/{machine_id}/manual-parts": "shared",
+  "/machines/{machine_id}/manuals": "shared",
+  "/machines/{machine_id}/manuals/{document_id}/pages/{page}": "shared"
+ },
+ "write": {
+  "POST /machines/{machine_id}/manual-parts/{extraction_id}/confirm": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/manual-parts/{extraction_id}/reject": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/manuals": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

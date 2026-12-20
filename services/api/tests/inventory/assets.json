@@ -1,0 +1,26 @@
+{
+ "read": {
+  "/assets/imports/{import_id}": "shared",
+  "/assets/imports/{import_id}/machines": "shared",
+  "/assets/proposals": "shared",
+  "/assets/unmatched": "shared"
+ },
+ "write": {
+  "POST /assets/import": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /assets/imports/{import_id}/normalize": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /assets/preview": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /assets/proposals/{extraction_id}/accept": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

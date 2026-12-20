@@ -1,0 +1,26 @@
+{
+ "read": {
+  "/lines/{line_id}/alert-rules": "shared",
+  "/me/alerts": "own",
+  "/me/alerts/count": "own",
+  "/me/alerts/{alert_id}": "own"
+ },
+ "write": {
+  "DELETE /me/push-subscriptions": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /me/alerts/{alert_id}/ack": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /me/push-subscriptions": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /lines/{line_id}/alert-rules": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

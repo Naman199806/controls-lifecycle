@@ -1,0 +1,64 @@
+{
+ "read": {
+  "/lines/{line_id}/sourcing": "shared",
+  "/plants/{plant_id}/sourcing": "shared",
+  "/sourcing/policy": "matrix",
+  "/sourcing/rfqs/{rfq_id}": "matrix",
+  "/sourcing/rfqs/{rfq_id}/messages": "matrix",
+  "/sourcing/suppliers": "matrix"
+ },
+ "write": {
+  "POST /sourcing/decisions/{decision_id}/status": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /sourcing/on-order": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /sourcing/quotes/{quote_id}/confirm": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /sourcing/quotes/{quote_id}/withdraw": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /sourcing/rfqs": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /sourcing/rfqs/{rfq_id}/cancel": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /sourcing/rfqs/{rfq_id}/decisions": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /sourcing/rfqs/{rfq_id}/quotes": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /sourcing/rfqs/{rfq_id}/quotes/extract": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /sourcing/rfqs/{rfq_id}/recipients": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /sourcing/rfqs/{rfq_id}/sent": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /sourcing/suppliers": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /sourcing/suppliers/{supplier_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

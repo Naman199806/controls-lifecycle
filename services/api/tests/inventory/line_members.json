@@ -1,0 +1,26 @@
+{
+ "read": {
+  "/line-access": "shared",
+  "/lines/{line_id}/access/me": "shared",
+  "/lines/{line_id}/members": "shared",
+  "/machines/{machine_id}/line-main": "shared"
+ },
+ "write": {
+  "DELETE /line-members/{member_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PATCH /line-members/{member_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/members": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /line-access": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "read": {
+  "/admin/pilot-health": "shared",
+  "/go-live/plants/{plant_id}/facts": "shared",
+  "/go-live/plants/{plant_id}/rehearsal": "shared",
+  "/go-live/plants/{plant_id}/rehearsal-setup": "shared"
+ },
+ "write": {
+  "POST /go-live/plants/{plant_id}/rehearsal": {
+   "needs": "plant_settings.edit",
+   "status": "pending"
+  }
+ }
+}

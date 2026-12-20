@@ -1,0 +1,29 @@
+{
+ "read": {
+  "/lines/{line_id}/proposals": "shared",
+  "/proposals/top": "shared",
+  "/proposals/{proposal_id}": "shared"
+ },
+ "write": {
+  "POST /lines/{line_id}/proposals/generate": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /payback/calculate": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /proposals/{proposal_id}/status": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /proposals/{proposal_id}/work-order": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /proposals/{proposal_id}/inputs": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}
