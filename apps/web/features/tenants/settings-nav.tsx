@@ -9,6 +9,7 @@ const ITEMS = [
   { href: "/settings/org", label: "Org", hint: "Departments and reporting lines" },
   { href: "/settings/lines", label: "My lines", hint: "Lines you own" },
   { href: "/settings/api-keys", label: "API keys", hint: "Collector and scripts" },
+  { href: "/settings/developers", label: "Developers", hint: "API, webhooks, examples" },
   { href: "/settings/company", label: "Company", hint: "Name and ID" },
   { href: "/settings/integrations", label: "Integrations", hint: "MaintainX, Fiix, live data" },
   { href: "/settings/integrations/connections", label: "Live connections", hint: "OPC UA, MQTT, historians" },

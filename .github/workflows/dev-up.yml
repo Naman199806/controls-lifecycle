@@ -1,0 +1,51 @@
+name: dev-up
+
+# Brief 299: a new engineer's first command works. `make dev` runs headless inside the devcontainer (the same image
+# VS Code and Codespaces open) and waits until the web app, the API and live data from the sample line are healthy.
+# SIMULATED line, sample data only.
+on:
+  pull_request:
+    paths:
+      - ".devcontainer/**"
+      - "Makefile"
+      - "scripts/dev/**"
+      - "docs/onboarding/**"
+      - "tests/stack/**"
+      - ".github/workflows/dev-up.yml"
+  schedule:
+    - cron: "41 4 * * 1"          # weekly: the first day must keep working while the product moves
+  workflow_dispatch:
+
+concurrency:
+  group: dev-up-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tooling:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      - name: env check, test-fast picker, first-week exercises (starter fails, known answer passes)
+        run: pytest -q scripts/dev/tests
+
+  make-dev:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: make dev (headless) in the devcontainer
+        uses: devcontainers/ci@v0.3
+        with:
+          configFile: .devcontainer/devcontainer.json
+          push: never
+          runCmd: |
+            . .venv/bin/activate
+            make dev-check
+            make dev-ci
+      - name: logs of the stack (only when it failed)
+        if: failure()
+        run: echo "see the devcontainer step above; logs are in .dev/logs inside the container"

@@ -31,7 +31,7 @@ Citations: `packages/rules/src/rules/kpi.py:115`; `packages/rules/src/rules/live
 
 ## If you change this
 
-- **Hits:** line KPIs, the weekly review, pilot scorecard, ROI. Not the live page (it does not call `rules.live_kpi`).
+- **Hits:** line KPIs, the weekly review, pilot scorecard, ROI, the company portfolio (`/portfolio`, `routes/portfolio.py`: ranks only lines on the current KPI library definition with trusted, fresh data). Not the live page (it does not call `rules.live_kpi`).
 - **Does not hit:** AI answers (they read values, never write them); ingest guards (they run before OEE and are separate).
 
 ## Surfaces
@@ -39,6 +39,7 @@ Citations: `packages/rules/src/rules/kpi.py:115`; `packages/rules/src/rules/live
 | Surface | Role |
 |---|---|
 | Web line KPIs and overview | read |
+| Web company portfolio (`/company/portfolio`) | read |
 
 ## See
 

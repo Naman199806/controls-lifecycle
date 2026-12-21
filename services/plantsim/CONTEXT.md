@@ -6,7 +6,7 @@ One job: a simulated plant for tests: fake PLCs, OPC UA and MQTT servers, faults
 - Scenario and fault definitions (`src/plantsim/scenarios/`, `faults/`).
 
 ## Does
-Serves synthetic plant data (`servers/`, `line.py`, `bigplant.py`) so collector, API and perf tests run with no customer data.
+Serves synthetic plant data (`servers/` incl. simulated PI Web API and InfluxDB historians with 90 days of a sample line, `line.py`, `bigplant.py`) so collector, API and perf tests run with no customer data.
 
 ## Writes
 Nothing outside test runs.

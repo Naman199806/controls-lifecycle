@@ -1,0 +1,16 @@
+{
+ "write": {
+  "PATCH /v1/assets/{asset_id}": {
+   "status": "scope_only",
+   "why": "v1 assets (brief 296): scope plant:write; RLS isolates the tenant"
+  },
+  "POST /v1/assets": {
+   "status": "scope_only",
+   "why": "v1 assets (brief 296): scope plant:write; writes only Racklore's own machine register, never a CMMS/ERP; RLS isolates the tenant"
+  },
+  "POST /v1/assets/bulk": {
+   "status": "scope_only",
+   "why": "v1 assets (brief 296): scope plant:write; idempotent upsert on the external id, one transaction"
+  }
+ }
+}

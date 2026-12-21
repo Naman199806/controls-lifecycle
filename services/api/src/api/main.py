@@ -11,6 +11,7 @@ from .core.auth import require
 from .core.inline_jobs import install_inline_jobs
 from .core.telemetry import install_telemetry, metrics_router
 from .deps import MAX_BYTES  # noqa: F401  (re-exported for tests/clients)
+from .routes.v1 import router as v1_router  # brief 296: a package, so the registry does not pick it up
 from .core.security import install_security
 from .core.security_routes import router as security_router
 from .registry import include_route_modules
@@ -30,6 +31,7 @@ def create_app() -> FastAPI:
     # route file and nothing else. ingest and public_lookup go first, the rest alphabetically (a test fails if order ever matters).
     include_route_modules(app)
     app.include_router(security_router)
+    app.include_router(v1_router)
     register_readiness(app)
     install_inline_jobs(app)  # JOBS_MODE=inline (free staging): jobs run in-process, no Redis
     return app

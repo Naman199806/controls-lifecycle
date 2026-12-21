@@ -1,0 +1,13 @@
+{
+ "read": {
+  "/v1/alarms": "shared",
+  "/v1/assets": "shared",
+  "/v1/handovers": "shared",
+  "/v1/kpis": "shared",
+  "/v1/lines": "shared",
+  "/v1/oee": "shared",
+  "/v1/plants": "shared",
+  "/v1/stops": "shared",
+  "/v1/work-orders": "shared"
+ }
+}
