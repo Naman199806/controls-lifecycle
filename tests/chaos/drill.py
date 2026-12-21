@@ -116,7 +116,10 @@ class Stack:
         return float(got)
 
     def free_disk(self) -> None:
-        self.compose("exec", "-T", "collector", "rm", "-f", "/state/filler")
+        self.compose("exec", "-T", "collector", "rm", "-f", "/state/filler", check=False)
+
+    def running(self, service: str) -> bool:
+        return service in self.compose("ps", "--services", "--status", "running").split()
 
     # ---- API ------------------------------------------------------------------------------------------
 
@@ -183,8 +186,10 @@ class Stack:
             try:
                 page = browser.new_page()
                 page.goto(f"{WEB}/trust/status/{self.info['tenant_id']}", timeout=30_000)
-                page.wait_for_selector("[role=status], div[role=alert]:not(#__next-route-announcer__)", timeout=45_000)
-                return " ".join(page.inner_text("body").split())
+                # only the status card's own box: the app shell around it has live regions and menus of its own
+                box = page.locator("h1", has_text="Live data status").locator("..")
+                box.locator("[role=status], [role=alert]").first.wait_for(timeout=45_000)
+                return " ".join(box.inner_text().split())
             finally:
                 browser.close()
 
@@ -309,8 +314,10 @@ def server_outage(s: Stack, r: core.DrillResult, service: str, take_down: Callab
             f"outside checker (ops/synthetic) sent {checker.sent or 'nothing'}")
     r.notes.append("The in-app ops alerts (brief 291) live inside the API, so they cannot fire while it cannot serve; "
                    "the outside checker is the detector for this drill.")
-    wait_for("status page has a heartbeat again", lambda: s.public_status() == "up", 120)
-    plain_words(s, r, "after recovery", "Live data is flowing normally.")
+    # "degraded" is right while the outage is still spending the error budget (brief 291), so either word will do
+    wait_for("status page has a heartbeat again", lambda: s.public_status() in ("up", "degraded"), 120)
+    plain_words(s, r, "after recovery", "Live data is flowing")
+    r.notes.append(f"In-app ops alerts firing after recovery: {', '.join(s.alerts()) or 'none'}.")
 
 
 def api_restart(s: Stack, r: core.DrillResult) -> None:
@@ -370,6 +377,7 @@ def disk_full(s: Stack, r: core.DrillResult) -> None:
         s.uplink(True)
         restored = now()
         settle_recovery(s, r, restored - timedelta(seconds=60))
+        r.check("collector keeps running", s.running("collector"), f"with the disk {filled:.0%} full")
         seen: list[str] = []
         if wait_for("an alert about the disk", lambda: seen.extend(s.alerts()) or seen, 90, every=5) is not None:
             r.detect_s = time.monotonic() - broke
@@ -429,7 +437,8 @@ def run(name: str, s: Stack) -> core.DrillResult:
         r.published, r.lost, r.duplicated = c.published, c.data_lost, len(c.duplicated)
         r.check(core.NO_LOSS, c.exactly_once,
                 f"{c.stored} stored of {c.published} published; lost {c.lost[:10]}, duplicated {c.duplicated[:10]}, "
-                f"wrong time {c.wrong_time[:10]}, unknown {c.unknown[:10]}")
+                f"wrong time {c.wrong_time[:10]}, unknown {c.unknown[:10]}"
+                + (f"; {len(c.unobserved)} published while the PC was off" if c.unobserved else ""))
         if c.unobserved:
             r.notes.append(f"{len(c.unobserved)} readings were published while the PC had no power. Nothing could read "
                            "them: recover them from a historian (runbook). They are not counted as lost.")

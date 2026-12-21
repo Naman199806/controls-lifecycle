@@ -53,7 +53,7 @@ jobs:
       - name: a small disk of its own for the plant PC, so the disk drill fills that and nothing else
         run: |
           mkdir -p tests/chaos/out/state
-          truncate -s 64M /tmp/plant-pc.img
+          truncate -s 512M /tmp/plant-pc.img   # 95% full must still leave room for SQLite's write-ahead log (~4 MB)
           mkfs.ext4 -q -m 0 /tmp/plant-pc.img
           sudo mount -o loop /tmp/plant-pc.img tests/chaos/out/state
           sudo chmod 777 tests/chaos/out/state

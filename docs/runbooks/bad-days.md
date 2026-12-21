@@ -55,8 +55,9 @@ data-health page, and the plant's own page `/trust/status/<tenant id>` (up, degr
    PC, or when data health shows eviction warnings.
 2. Free space outside the collector's state folder (old logs, installers, exports the plant agrees to remove).
 3. Never free space by deleting the collector's buffers.
-4. If the disk did fill and the collector stopped, restart it and confirm data health; readings from the stopped time
-   follow the "lost power" steps.
+4. **A completely full disk stops the collector** (it exits with "database or disk is full"; seen in a drill). You will
+   see **site silent** only if the heartbeat stops too. Free space, restart the collector, confirm data health; readings
+   from the stopped time follow the "lost power" steps.
 
 ## Plant PC clock wrong
 
