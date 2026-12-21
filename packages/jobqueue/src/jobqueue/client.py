@@ -14,7 +14,7 @@ KINDS = ("ingest_file", "ingest_into_machine", "extract_nameplate", "refresh_lif
          "refresh_lifecycle_into_review", "import_work_orders", "scan_alerts", "send_alert_digest",
          "import_assets", "extract_manual_parts", "extract_fault_codes", "sync_cmms", "build_cad_part", "match_bulletins", "sync_partner", "evaluate_alert_rules",
          "send_cockpit_digest", "chat_answer", "run_suggestions",
-         "tenant_export")
+         "tenant_export", "convert_machine_model")
 
 Dispatcher = Callable[[str, dict[str, Any]], None]
 _dispatcher: Optional[Dispatcher] = None
