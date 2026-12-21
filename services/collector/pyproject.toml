@@ -6,6 +6,7 @@ requires-python = ">=3.11"
 dependencies = [
     "httpx>=0.27",
     "defusedxml>=0.7",
+    "cryptography>=42",     # Ed25519 check of signed release manifests (brief 302)
     "paho-mqtt>=2.0,<3",   # MQTT / Sparkplug B live data (subscribe-only)
     "protobuf>=4.21",      # Sparkplug B payload decoding
     "parser",  # local: pip install -e ../../packages/parser (AppError + local pre-validation only)
