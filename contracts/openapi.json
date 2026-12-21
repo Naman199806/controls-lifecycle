@@ -74300,6 +74300,275 @@
         "title": "ReplacementOut",
         "type": "object"
       },
+      "ReplayBuffer": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "points": {
+            "description": "Minute averages, oldest first",
+            "items": {
+              "$ref": "#/components/schemas/ReplayPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "name",
+          "unit",
+          "points"
+        ],
+        "title": "ReplayBuffer",
+        "type": "object"
+      },
+      "ReplayMachine": {
+        "properties": {
+          "buffers": {
+            "items": {
+              "$ref": "#/components/schemas/ReplayBuffer"
+            },
+            "title": "Buffers",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "seen": {
+            "description": "When the machine has a record in the shift",
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "format": "date-time",
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Seen",
+            "type": "array"
+          },
+          "stops": {
+            "items": {
+              "$ref": "#/components/schemas/ReplayStop"
+            },
+            "title": "Stops",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "stops",
+          "seen",
+          "buffers"
+        ],
+        "title": "ReplayMachine",
+        "type": "object"
+      },
+      "ReplayOut": {
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "basis": {
+            "default": "Stored history only. Stopped or faulted: a stored stop. Running: no stored stop while the machine has a record (its tag readings, or else a production run); idle time is not stored. Otherwise no data.",
+            "title": "Basis",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machines": {
+            "items": {
+              "$ref": "#/components/schemas/ReplayMachine"
+            },
+            "title": "Machines",
+            "type": "array"
+          },
+          "shift": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReplayShift"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shifts": {
+            "description": "Shifts of the last 28 days of history, newest first",
+            "items": {
+              "$ref": "#/components/schemas/ReplayShift"
+            },
+            "title": "Shifts",
+            "type": "array"
+          },
+          "tz": {
+            "title": "Tz",
+            "type": "string"
+          },
+          "unassigned_stops": {
+            "description": "Stops of the shift that name no machine, so the map cannot show them",
+            "title": "Unassigned Stops",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "line_id",
+          "tz",
+          "as_of",
+          "shifts",
+          "shift",
+          "machines",
+          "unassigned_stops"
+        ],
+        "title": "ReplayOut",
+        "type": "object"
+      },
+      "ReplayPoint": {
+        "properties": {
+          "ts": {
+            "format": "date-time",
+            "title": "Ts",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "ts",
+          "value"
+        ],
+        "title": "ReplayPoint",
+        "type": "object"
+      },
+      "ReplayShift": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "day",
+          "start",
+          "end"
+        ],
+        "title": "ReplayShift",
+        "type": "object"
+      },
+      "ReplayStop": {
+        "properties": {
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "planned": {
+            "title": "Planned",
+            "type": "boolean"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          },
+          "reason_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Text"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "stopped",
+              "faulted"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "started_at",
+          "ended_at",
+          "reason_code",
+          "reason_text",
+          "planned"
+        ],
+        "title": "ReplayStop",
+        "type": "object"
+      },
       "ReportAction": {
         "additionalProperties": false,
         "description": "A containment, corrective or preventive action. ``term`` long = permanent. Containment is short-term.\nLong-term items may link to an improvement proposal (brief 78, money from rules.payback only) and parts.",
@@ -131300,6 +131569,67 @@
         "summary": "Line Repeat Faults",
         "tags": [
           "fault-history"
+        ]
+      }
+    },
+    "/lines/{line_id}/replay": {
+      "get": {
+        "operationId": "line_replay_lines__line_id__replay_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Any moment of the wanted shift (ISO 8601)",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any moment of the wanted shift (ISO 8601)",
+              "title": "Start"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Replay",
+        "tags": [
+          "live"
         ]
       }
     },

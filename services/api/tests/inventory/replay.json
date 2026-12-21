@@ -1,0 +1,6 @@
+{
+ "read": {
+  "/lines/{line_id}/replay": "shared"
+ },
+ "write": {}
+}

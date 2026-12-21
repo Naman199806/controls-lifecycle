@@ -4,6 +4,8 @@
 import { useRef, type CSSProperties } from "react";
 import { cx } from "@/components/ui/primitives";
 import { MachineCard } from "../machine-card";
+import { MarkChips } from "../map-overlays/controls";
+import type { Mark } from "../map-overlays/types";
 import type { Box } from "./geometry";
 import { MAP_STATES, type MachineStatus } from "./state";
 
@@ -11,14 +13,15 @@ export function machineSentence(name: string, status: MachineStatus, constraint:
   return `${name}: ${MAP_STATES[status.state].label}${status.reason ? `, ${status.reason}` : ""}${constraint ? ", holding the line back" : ""}`;
 }
 
-export function MachineBox({ machineId, name, status, constraint, box, kiosk, onFocus }: {
-  machineId: string; name: string; status: MachineStatus; constraint: boolean; box: Box; kiosk: boolean; onFocus?: () => void;
+export function MachineBox({ machineId, name, status, constraint, box, kiosk, onFocus, marks }: {
+  machineId: string; name: string; status: MachineStatus; constraint: boolean; box: Box; kiosk: boolean; onFocus?: () => void; marks?: ReadonlyArray<Mark>;
 }) {
   const pointer = useRef("");
   const s = MAP_STATES[status.state];
+  const label = [machineSentence(name, status, constraint), ...(marks ?? []).map((m) => m.text)].join(", ");
   const style: CSSProperties = { left: box.x, top: box.y, width: box.w, height: box.h };
   return (
-    <div role="group" aria-label={machineSentence(name, status, constraint)} data-machine={machineId} data-state={status.state}
+    <div role="group" aria-label={label} data-machine={machineId} data-state={status.state}
       data-constraint={constraint || undefined} style={style} onFocus={onFocus}
       className={cx("absolute rounded-md border-2 text-xs", s.box, constraint && "ring-2 ring-accent ring-offset-1")}>
       <div aria-hidden className="pointer-events-none flex h-full flex-col items-center justify-center gap-0.5 overflow-hidden px-1 text-center leading-tight">
@@ -31,6 +34,7 @@ export function MachineBox({ machineId, name, status, constraint, box, kiosk, on
           Holding the line back
         </span>
       )}
+      {!!marks?.length && <MarkChips marks={marks} className="pointer-events-none absolute left-1/2 top-full z-10 mt-1 -translate-x-1/2" />}
       {!kiosk && (
         <div className="absolute inset-0"
           onPointerDownCapture={(e) => { pointer.current = e.pointerType; }}

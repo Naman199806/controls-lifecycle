@@ -13,6 +13,9 @@ import type { LineLive } from "../live/types";
 import { usePoll } from "../live/use-poll";
 import { kioskLevel, staleWords } from "../offline/kiosk";
 import { useSnapshot } from "../offline/use-snapshot";
+import { OverlayControls } from "../map-overlays/controls";
+import type { Marks } from "../map-overlays/types";
+import { useMapOverlays } from "../map-overlays/use-overlays";
 import { getLine, getPlant, listMachines } from "../plants/api";
 import { SkeletonRows } from "../plants/skeleton-list";
 import { useLoad } from "../plants/use-load";
@@ -31,8 +34,8 @@ function Legend() {
   return <p className="mt-3 text-xs text-ink-muted">{CONSTRAINT_RULE} {CONSTRAINT_SOURCE}. Buffers are filled only from a mapped buffer level.</p>;
 }
 
-function Body({ layout, live, constraintId, kiosk, startedAt }: {
-  layout: Layout | null; live: LineLive; constraintId: string | null; kiosk: boolean; startedAt?: number;
+function Body({ layout, live, constraintId, kiosk, startedAt, marks }: {
+  layout: Layout | null; live: LineLive; constraintId: string | null; kiosk: boolean; startedAt?: number; marks?: Marks;
 }) {
   const phone = usePhone() && !kiosk;
   const byId = new Map(live.machines.map((m) => [m.id, m]));
@@ -62,16 +65,16 @@ function Body({ layout, live, constraintId, kiosk, startedAt }: {
       {layout?.background && <p className="mb-2 text-xs text-ink-muted">The plan image behind this layout is not shown yet.</p>}
       {layout && !phone ? (
         <>
-          <LineMap layout={layout} machines={live.machines} constraintId={constraintId} kiosk={kiosk} startedAt={startedAt} />
+          <LineMap layout={layout} machines={live.machines} constraintId={constraintId} kiosk={kiosk} startedAt={startedAt} marks={marks} />
           {undrawn.length > 0 && (
             <div className="mt-3">
               <h2 className="mb-2 text-sm font-semibold text-ink">Not on the drawing</h2>
-              <MapList label="Machines not on the drawing" machines={undrawn} constraintId={constraintId} links={!kiosk} />
+              <MapList label="Machines not on the drawing" machines={undrawn} constraintId={constraintId} links={!kiosk} marks={marks} />
             </div>
           )}
         </>
       ) : (
-        <MapList label="Machines in flow order" machines={rows} constraintId={constraintId} links={!kiosk} />
+        <MapList label="Machines in flow order" machines={rows} constraintId={constraintId} links={!kiosk} marks={marks} />
       )}
       <Legend />
     </>
@@ -103,6 +106,8 @@ function Inner() {
     active.current = trackActive(active.current, data.machines);
     return { data, constraintId: constraintOf(active.current, data.machines) };
   }, POLL_MS, [id, ready, mock.length]);
+
+  const overlays = useMapOverlays(id, live.data?.data.machines.map((m) => m.id) ?? [], mock);
 
   // The TV keeps its last frame through a network drop or a restart.
   const kept = useSnapshot(`line-map:${id}`,
@@ -146,14 +151,18 @@ function Inner() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {!API_CONFIGURED && <Badge tone="info">Sample data</Badge>}
+            {overlays.frame && <Badge tone="info">Replay, not live</Badge>}
             {live.paused && <Badge tone="neutral">Paused while this tab is hidden</Badge>}
             <ButtonLink size="sm" href={`/lines/${encodeURIComponent(line.id)}/map?kiosk=1`}>Floor TV view</ButtonLink>
           </div>
         } />
       <LineTabs lineId={line.id} />
       {error != null && <div className="mb-4"><ErrorNotice error={error} /></div>}
+      <OverlayControls o={overlays} />
       {live.data && layout.data
-        ? <Body layout={layout.data.layout} live={live.data.data} constraintId={live.data.constraintId} kiosk={false} startedAt={layout.data.at} />
+        ? <Body layout={layout.data.layout} kiosk={false} startedAt={layout.data.at} marks={overlays.marks}
+            live={overlays.frame ? { ...live.data.data, machines: overlays.frame.machines } : live.data.data}
+            constraintId={overlays.frame ? overlays.frame.constraintId : live.data.constraintId} />
         : error == null ? <SkeletonRows rows={6} label="Loading line map" /> : null}
     </div>
   );
