@@ -1,0 +1,107 @@
+"""E2E (brief 307): the sample plant's line layout, from zero.
+
+An empty Postgres (every migration, RLS), the real app with dev auth, a new tenant. A plant, "Juice line 3" and its five
+machines are created, the SAMPLE drawing from ``scripts/sample_plant/layout.py`` is saved, published and read back in one
+call, then changed and restored. Only the Racklore API is called; nothing is written to a plant system.
+
+Run: STORE_TEST_DATABASE_URL=postgresql://... pytest tests/e2e/test_line_layout.py
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import uuid
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts" / "sample_plant"))
+
+import layout as sample  # noqa: E402
+
+pytestmark = pytest.mark.skipif(not os.environ.get("STORE_TEST_DATABASE_URL"), reason="needs STORE_TEST_DATABASE_URL")
+
+
+def _url() -> str:
+    url = os.environ["STORE_TEST_DATABASE_URL"]
+    for prefix in ("postgresql+psycopg2://", "postgresql://", "postgres://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
+
+@pytest.fixture(scope="module")
+def engine():
+    from store import make_engine
+
+    eng = make_engine(_url())
+    with eng.begin() as conn:
+        raw = conn.connection.driver_connection
+        raw.execute((ROOT / "infra" / "migrate" / "supabase_shim.sql").read_text(encoding="utf-8"))
+        for f in sorted((ROOT / "db" / "migrations").glob("0*_*.sql")):
+            raw.execute(f.read_text(encoding="utf-8"))
+        raw.execute((ROOT / "infra" / "migrate" / "grants.sql").read_text(encoding="utf-8"))
+    yield eng
+    eng.dispose()
+
+
+@pytest.fixture
+def client(engine, monkeypatch):
+    from fastapi.testclient import TestClient
+    from sqlalchemy import text
+
+    tid, uid = uuid.uuid4(), uuid.uuid4()
+    with engine.begin() as conn:
+        conn.execute(text("insert into auth.users (id) values (:u)"), {"u": uid})
+        conn.execute(text("insert into tenant (id, name) values (:t, 'Sample Juice Co.')"), {"t": tid})
+        conn.execute(text("insert into tenant_member (tenant_id, user_id, role) values (:t, :u, 'owner')"),
+                     {"t": tid, "u": uid})
+    for k, v in {"APP_ENV": "dev", "DATABASE_URL": _url(), "DEV_TENANT_ID": str(tid), "DEV_USER_ID": str(uid)}.items():
+        monkeypatch.setenv(k, v)
+    for k in ("INGEST_API_KEY", "SUPABASE_JWT_SECRET", "SUPABASE_JWKS_URL", "API_KEYS_JSON"):
+        monkeypatch.delenv(k, raising=False)
+    from api.core.settings import get_settings
+    from api.db import _engine_for
+    from api.main import create_app
+
+    get_settings.cache_clear()
+    with TestClient(create_app(), raise_server_exceptions=False) as c:
+        yield c
+    _engine_for.cache_clear()
+    get_settings.cache_clear()
+
+
+def _post(c, path: str, **body):
+    r = c.post(path, json=body)
+    assert r.status_code < 300, f"{path}: {r.status_code} {r.text}"
+    return r.json()
+
+
+def test_sample_layout_from_zero(client, tmp_path):
+    plant = _post(client, "/plants", name="Sample plant")
+    line = _post(client, f"/plants/{plant['id']}/lines", name="Juice line 3")
+    ids = {name: _post(client, f"/lines/{line['id']}/machines", name=name)["id"] for _, name, *_ in sample.MACHINES}
+    url = f"/lines/{line['id']}/layout"
+
+    written = json.loads(sample.write(tmp_path).read_text(encoding="utf-8"))
+    assert sum(i["kind"] == "machine" for i in written["items"]) == 5
+    body = sample.drawing(ids)
+    r = client.put(f"{url}/draft", json=body)
+    assert r.status_code == 200, r.text
+    assert r.json()["issues"] == []
+    _post(client, f"{url}/versions/1/publish")
+
+    got = client.get(url).json()["layout"]
+    machines = [i for i in got["items"] if i["kind"] == "machine"]
+    assert {i["machine_id"] for i in machines} == set(ids.values()) and len(machines) == 5
+    assert len(got["links"]) == 4 and got["units"] == "mm" and got["note"].startswith("Sample")
+    assert len(client.get(url).content) < 16_000                                    # one small call
+
+    assert client.put(f"{url}/draft", json={**body, "note": "Sample, changed"}).status_code == 200
+    _post(client, f"{url}/versions/2/publish")
+    assert _post(client, f"{url}/versions/1/restore")["layout"]["version"] == 3
+    _post(client, f"{url}/versions/3/publish")
+    assert client.get(url).json()["layout"]["note"].startswith("Sample data")
+    assert [v["version"] for v in client.get(f"{url}/versions").json()["items"]] == [3, 2, 1]

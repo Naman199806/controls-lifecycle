@@ -1,7 +1,8 @@
 """E2E (brief 308): from zero, import the SAMPLE floor plan of Juice line 3 and get its 5 machines proposed and matched.
 
 An empty Postgres (every migration, RLS), the real app, a new tenant; plant, line and machines through the public
-API; then the drawing. Nothing is written by the import. Run: STORE_TEST_DATABASE_URL=... pytest <this file>
+API; then the drawing. The import writes nothing;
+the confirmed draft is then saved and published through the layout API (brief 307). Run: STORE_TEST_DATABASE_URL=... pytest <this file>
 """
 from __future__ import annotations
 
@@ -87,4 +88,10 @@ def test_the_sample_floor_plan_from_zero(client, tmp_path):
     draft = client.post(f"/lines/{line}/layout-import/confirm", json=body)
     assert draft.status_code == 200, draft.text
     assert sum(i["kind"] == "conveyor" for i in draft.json()["drawing"]["items"]) == truth["conveyors"]
+    saved = client.put(f"/lines/{line}/layout/draft", json=draft.json()["drawing"])
+    assert saved.status_code == 200 and saved.json()["issues"] == [], saved.text
+    published = client.post(f"/lines/{line}/layout/versions/{saved.json()['layout']['version']}/publish")
+    assert published.status_code == 200, published.text
+    drawn = client.get(f"/lines/{line}/layout").json()["layout"]["items"]
+    assert {i["machine_id"] for i in drawn if i["machine_id"]} == set(ids.values())
     assert client.post(f"/lines/{uuid.uuid4()}/layout-import/confirm", json=body).status_code == 404

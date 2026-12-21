@@ -27,7 +27,7 @@ Citations: `db/migrations/0001_core_schema.sql:100`; `db/migrations/0057_line_me
 ## Connected to
 
 - **owned-by:** [plant](../plant-model/plant.md)
-- **owns:** [machine](../plant-model/machine.md), [connection](../live-data/connection.md), [weekly-review](../numbers/weekly-review.md)
+- **owns:** [line-layout](../plant-model/line-layout.md), [machine](../plant-model/machine.md), [connection](../live-data/connection.md), [weekly-review](../numbers/weekly-review.md)
 - **looks-like-but-is-not:** a `line_model` (`0036_line_models.sql:13`): a what-if model of a line, not the real one
 
 ## If you change this

@@ -1,0 +1,48 @@
+---
+type: object
+cluster: plant-model
+universe: live
+status: verified
+verified: 2026-12-20 @ ffa4e2a4
+description: A line drawn to scale in millimetres, versioned; the 2D map, 3D view, editor and CAD import share it.
+entity: db/migrations/0307_line_layout.sql
+---
+
+# Line layout
+
+One drawing per line, kept as versions: footprints of machines, conveyors, zones, labels and walls, and the links between them.
+
+## Why this shape
+
+Stored once so every view draws the same floor. A save never edits an old version, so restore is a copy and history says who did what.
+
+## Shape
+
+- `line_layout` (one row per version: draft or published, bounds, origin, background), `layout_item`, `layout_link`.
+- Current = the published version with the latest `published_at`.
+- Footprint points are as drawn, in mm; `rotation_deg` is already applied to them.
+- Rules: a broken drawing is not saved; bounds and machine overlap above 5% stop a publish only.
+
+Citations: `db/migrations/0307_line_layout.sql:11`; `packages/rules/src/rules/layout_checks.py:1`; `packages/store/src/store/layout.py:1`; `services/api/src/api/routes/layout.py:1`
+
+## Connected to
+
+- **owned-by:** [line](../plant-model/line.md)
+- **owns:** nothing; machine items point at a [machine](../plant-model/machine.md)
+- **looks-like-but-is-not:** a `line_model` (`0036_line_models.sql:13`): a what-if model, with no positions
+
+## If you change this
+
+- **Hits:** the layout routes and generated web types; the line map, editor, 3D view and floor-plan import (briefs 308, 310-315).
+- **Does not hit:** `line_setup` stations: station order is not a position on the floor.
+
+## Surfaces
+
+| Surface | Role |
+|---|---|
+| API `layout` | read, save draft, publish, restore |
+
+## See
+
+- Source: [db/migrations/0307_line_layout.sql](../../../db/migrations/0307_line_layout.sql)
+- Sample drawing: [scripts/sample_plant/layout.py](../../../scripts/sample_plant/layout.py)

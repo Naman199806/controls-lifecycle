@@ -1,0 +1,235 @@
+"""Line layout (brief 307): versions of a line's drawing, in millimetres.
+
+Every save is a new version with who and when. A version is never edited: publishing stamps it, and the line's current
+layout is the published version stamped last. Restoring copies an old version into a new one. The fixed validation
+rules live in ``rules.layout_checks``; the caller runs them. This module only checks what the database cannot: that the
+line, its machines and the background document are the caller's own (foreign keys bypass RLS).
+Read-only toward plant systems.
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field, replace
+from datetime import datetime
+from typing import Any, Optional
+from uuid import UUID
+
+from ._sql import execute, one_or_none, require_visible, rows
+from .errors import StoreInvalidInput, StoreInvalidTransition, StoreNotFound
+from .pagination import Page, clamp_limit, decode_cursor, encode_cursor
+from .session import TenantSession
+from .walkdowns import uuid7
+
+_CURSOR = "layout_version"
+
+
+@dataclass(frozen=True)
+class Item:
+    id: UUID
+    kind: str
+    footprint: list[list[float]]
+    machine_id: Optional[UUID] = None
+    label: str = ""
+    height_mm: float = 0.0
+    rotation_deg: float = 0.0
+    z: int = 0
+    machine_name: Optional[str] = None          # read only: the machine's name today
+
+
+@dataclass(frozen=True)
+class Link:
+    id: UUID
+    from_item: UUID
+    to_item: UUID
+    kind: str = "product"
+    buffer_units: Optional[int] = None
+    path: list[list[float]] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Background:
+    document_id: UUID
+    x_mm: float = 0.0
+    y_mm: float = 0.0
+    rotation_deg: float = 0.0
+    mm_per_unit: float = 1.0
+
+
+@dataclass(frozen=True)
+class Drawing:
+    """What a person saves: the whole layout, not a patch."""
+
+    width_mm: float
+    depth_mm: float
+    units: str = "mm"
+    origin_x_mm: float = 0.0
+    origin_y_mm: float = 0.0
+    rotation_deg: float = 0.0
+    background: Optional[Background] = None
+    note: str = ""
+    items: list[Item] = field(default_factory=list)
+    links: list[Link] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Version:
+    version: int
+    status: str
+    note: str
+    restored_from: Optional[int]
+    created_by: Optional[UUID]
+    created_at: datetime
+    published_by: Optional[UUID]
+    published_at: Optional[datetime]
+    current: bool
+
+
+@dataclass(frozen=True)
+class Layout:
+    info: Version
+    drawing: Drawing
+
+
+_CURRENT_SQL = ("select version from line_layout where line_id = :line and status = 'published' "
+                "order by published_at desc, version desc limit 1")
+
+
+def _current_version(s: TenantSession, line_id: UUID) -> Optional[int]:
+    r = one_or_none(s, _CURRENT_SQL, line=line_id)
+    return None if r is None else r.version
+
+
+def _info(r: Any, current: Optional[int]) -> Version:
+    return Version(r.version, r.status, r.note, r.restored_from, r.created_by, r.created_at, r.published_by,
+                   r.published_at, r.version == current)
+
+
+def _row(s: TenantSession, line_id: UUID, version: int) -> Any:
+    r = one_or_none(s, "select * from line_layout where line_id = :line and version = :v", line=line_id, v=version)
+    if r is None:
+        raise StoreNotFound(f"layout version {version} not found", details={"line_id": str(line_id), "version": version})
+    return r
+
+
+def _load(s: TenantSession, r: Any, current: Optional[int]) -> Layout:
+    items = [Item(id=i.id, kind=i.kind, footprint=i.footprint, machine_id=i.machine_id, label=i.label,
+                  height_mm=i.height_mm, rotation_deg=i.rotation_deg, z=i.z, machine_name=i.machine_name)
+             for i in rows(s, "select i.*, m.name as machine_name from layout_item i left join machine m "
+                              "on m.id = i.machine_id where i.layout_id = :l order by i.z, i.id", l=r.id)]
+    links = [Link(id=x.id, from_item=x.from_item, to_item=x.to_item, kind=x.kind, buffer_units=x.buffer_units,
+                  path=x.path)
+             for x in rows(s, "select * from layout_link where layout_id = :l order by id", l=r.id)]
+    bg = None
+    if r.background_document_id is not None:
+        bg = Background(r.background_document_id, r.bg_x_mm, r.bg_y_mm, r.bg_rotation_deg, r.bg_mm_per_unit)
+    drawing = Drawing(width_mm=r.width_mm, depth_mm=r.depth_mm, units=r.units, origin_x_mm=r.origin_x_mm,
+                      origin_y_mm=r.origin_y_mm, rotation_deg=r.rotation_deg, background=bg, note=r.note,
+                      items=items, links=links)
+    return Layout(_info(r, current), drawing)
+
+
+def current(s: TenantSession, line_id: UUID) -> Optional[Layout]:
+    """The published layout of the line, or None when nothing is published yet."""
+    require_visible(s, "line", line_id)
+    v = _current_version(s, line_id)
+    return None if v is None else _load(s, _row(s, line_id, v), v)
+
+
+def get(s: TenantSession, line_id: UUID, version: int) -> Layout:
+    require_visible(s, "line", line_id)
+    return _load(s, _row(s, line_id, version), _current_version(s, line_id))
+
+
+def list_versions(s: TenantSession, line_id: UUID, *, cursor: Optional[str] = None,
+                  limit: Optional[int] = None) -> Page[Version]:
+    """Newest first."""
+    require_visible(s, "line", line_id)
+    n = clamp_limit(limit)
+    key = decode_cursor(_CURSOR, cursor)
+    before = None
+    if key is not None:
+        try:
+            before = int(key[0])
+        except (IndexError, ValueError):
+            raise StoreInvalidInput("invalid pagination cursor") from None
+    cur = _current_version(s, line_id)
+    got = rows(s, "select * from line_layout where line_id = :line and (cast(:before as int) is null or version < :before) "
+                  "order by version desc limit :lim", line=line_id, before=before, lim=n + 1)
+    nxt = encode_cursor(_CURSOR, [got[n - 1].version]) if len(got) > n else None
+    return Page(items=[_info(r, cur) for r in got[:n]], next_cursor=nxt)
+
+
+def _require_own(s: TenantSession, line_id: UUID, drawing: Drawing) -> None:
+    wanted = {i.machine_id for i in drawing.items if i.machine_id is not None}
+    if wanted:
+        found = {r.id for r in rows(s, "select id from machine where line_id = :line and id = any(:ids)",
+                                    line=line_id, ids=list(wanted))}
+        missing = sorted(str(m) for m in wanted - found)
+        if missing:
+            raise StoreInvalidInput("a machine on the layout is not on this line", details={"machine_ids": missing})
+    if drawing.background is not None:
+        require_visible(s, "document", drawing.background.document_id)
+
+
+def _lock(s: TenantSession, line_id: UUID) -> None:
+    """One writer per line at a time, so two saves cannot take the same version number."""
+    execute(s, "select pg_advisory_xact_lock(hashtextextended(:k, 307))", k=str(line_id))
+
+
+def _insert(s: TenantSession, line_id: UUID, d: Drawing, restored_from: Optional[int]) -> int:
+    _lock(s, line_id)
+    version = one_or_none(s, "select coalesce(max(version), 0) + 1 as v from line_layout where line_id = :line",
+                          line=line_id).v
+    lid = uuid7()
+    bg = d.background
+    execute(s, "insert into line_layout (id, tenant_id, line_id, version, units, origin_x_mm, origin_y_mm, "
+               "rotation_deg, width_mm, depth_mm, background_document_id, bg_x_mm, bg_y_mm, bg_rotation_deg, "
+               "bg_mm_per_unit, note, restored_from, created_by) values (:id, :t, :line, :v, :units, :ox, :oy, :rot, "
+               ":w, :d, :doc, :bx, :by, :brot, :bscale, :note, :rf, :u)",
+            id=lid, t=s.tenant_id, line=line_id, v=version, units=d.units, ox=d.origin_x_mm, oy=d.origin_y_mm,
+            rot=d.rotation_deg, w=d.width_mm, d=d.depth_mm, doc=bg.document_id if bg else None,
+            bx=bg.x_mm if bg else 0, by=bg.y_mm if bg else 0, brot=bg.rotation_deg if bg else 0,
+            bscale=bg.mm_per_unit if bg else 1, note=d.note, rf=restored_from, u=s.user_id)
+    for i in d.items:
+        execute(s, "insert into layout_item (layout_id, id, tenant_id, kind, machine_id, label, footprint, height_mm, "
+                   "rotation_deg, z) values (:l, :id, :t, :kind, :m, :label, cast(:fp as jsonb), :h, :rot, :z)",
+                l=lid, id=i.id, t=s.tenant_id, kind=i.kind, m=i.machine_id, label=i.label,
+                fp=json.dumps(i.footprint), h=i.height_mm, rot=i.rotation_deg, z=i.z)
+    for x in d.links:
+        execute(s, "insert into layout_link (layout_id, id, tenant_id, from_item, to_item, kind, buffer_units, path) "
+                   "values (:l, :id, :t, :f, :to, :kind, :b, cast(:path as jsonb))",
+                l=lid, id=x.id, t=s.tenant_id, f=x.from_item, to=x.to_item, kind=x.kind, b=x.buffer_units,
+                path=json.dumps(x.path))
+    return version
+
+
+def save_draft(s: TenantSession, line_id: UUID, drawing: Drawing) -> Layout:
+    """Store the drawing as the line's next version, a draft. The caller has run the save-blocking rules."""
+    require_visible(s, "line", line_id)
+    _require_own(s, line_id, drawing)
+    return get(s, line_id, _insert(s, line_id, drawing, None))
+
+
+def publish(s: TenantSession, line_id: UUID, version: int) -> Layout:
+    """Make a draft the current layout. A version is published once; to go back, restore it."""
+    require_visible(s, "line", line_id)
+    _lock(s, line_id)
+    if _row(s, line_id, version).status != "draft":
+        raise StoreInvalidTransition(f"version {version} is already published; restore it to use it again",
+                                     details={"version": version})
+    execute(s, "update line_layout set status = 'published', published_at = clock_timestamp(), published_by = :u "
+               "where line_id = :line and version = :v", u=s.user_id, line=line_id, v=version)
+    return get(s, line_id, version)
+
+
+def restore(s: TenantSession, line_id: UUID, version: int) -> Layout:
+    """Copy an old version into a new draft (history is kept). Publish it to make it current."""
+    old = get(s, line_id, version).drawing
+    # a machine that left the line or was deleted since cannot come back with the drawing
+    here = {r.id for r in rows(s, "select id from machine where line_id = :line", line=line_id)}
+    items = [replace(i, machine_id=i.machine_id if i.machine_id in here else None) for i in old.items]
+    return get(s, line_id, _insert(s, line_id, replace(old, items=items), version))
+
+
+__all__ = ["Background", "Drawing", "Item", "Layout", "Link", "Version", "current", "get", "list_versions", "publish",
+           "restore", "save_draft"]

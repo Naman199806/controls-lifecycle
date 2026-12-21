@@ -2,6 +2,7 @@
 # Plant-model
 
 - [Department](department.md) - One of eight departments of the company model; a department owns goals and department work. (verified)
+- [Line layout](line-layout.md) - A line drawn to scale in millimetres, versioned; the 2D map, 3D view, editor and CAD import share it. (verified)
 - [Line](line.md) - One production line: the unit people own, review weekly and connect to a PLC. (verified)
 - [Machine (asset)](machine.md) - One machine on a line; the product says machine or asset, the table is `machine`. (verified)
 - [Person and role](person-and-role.md) - Who a person is and what they may do: tenant role, line role, org seat and permission actions. (verified)

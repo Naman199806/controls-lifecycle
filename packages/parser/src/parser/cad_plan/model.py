@@ -1,6 +1,6 @@
-"""The layout a person confirmed, in the shape of brief 307's "save a draft" body (PR #363).
+"""The layout a person confirmed, in the shape of brief 307's "save a draft" body .
 
-307 was not merged when this was written, so these are local dataclasses with its field names. Coordinates are millimetres with
+The parser cannot import the API, so these are its own dataclasses with 307's field names. Coordinates are millimetres with
 the origin at the drawing's top-left corner, x to the right and y DOWN (the same as the SVG background). A
 footprint is the final outline: ``rotation_deg`` (clockwise) says which way the item faces and is already applied.
 """

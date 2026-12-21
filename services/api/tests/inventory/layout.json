@@ -1,0 +1,21 @@
+{
+ "read": {
+  "/lines/{line_id}/layout": "shared",
+  "/lines/{line_id}/layout/versions": "shared",
+  "/lines/{line_id}/layout/versions/{version}": "shared"
+ },
+ "write": {
+  "POST /lines/{line_id}/layout/versions/{version}/publish": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/layout/versions/{version}/restore": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /lines/{line_id}/layout/draft": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}
