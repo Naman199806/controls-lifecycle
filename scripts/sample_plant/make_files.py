@@ -8,7 +8,8 @@ catalog numbers) so a test can check what Racklore read against what was written
 
 Kinds: Rockwell L5X, Siemens TIA AML, Mitsubishi GX Works3 CSV, FANUC TP program + alarm history, ABB RAPID module,
 MES production and downtime CSVs, CMMS asset and work-order exports, storeroom CSV, process-data CSV (wide),
-WinCC alarm map + FactoryTalk alarm log, PM task list, a machine manual PDF with a fault-code table.
+WinCC alarm map + FactoryTalk alarm log, PM task list, a machine manual PDF with a fault-code table, a STEP model
+of the filler.
 """
 from __future__ import annotations
 
@@ -19,6 +20,8 @@ import random
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
+
+from model_step import sample_machine_step
 
 SEED = 3
 START = datetime(2026, 11, 2, 6, 0)          # Monday; 28 days of history
@@ -288,6 +291,9 @@ ENDMODULE
               "F103  Product temperature high  Check chiller, product must be under 6 degC\n"
               "F104  Valve not closing  Replace valve seal kit\n")
     put("filler_manual.pdf", _pdf(manual), kind="manual_pdf", fault_codes=["F101", "F102", "F103", "F104"])
+
+    # ---- 15. Machine 3D model (STEP) for the filler (brief 314) --------------------------------------------------
+    put("SAMPLE_filler.step", sample_machine_step(), kind="machine_model", machine="Filler")
 
     (out / "truth.json").write_text(json.dumps(truth, indent=1), encoding="utf-8")
     return truth

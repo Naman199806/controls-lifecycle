@@ -29,4 +29,30 @@ class CadBuildFailed(CadError):
     code = "CAD_BUILD_FAILED"
 
 
-__all__ = ["CadBuildFailed", "CadBuildUnavailable", "CadError", "CadParamsInvalid", "CadTemplateUnknown"]
+class CadModelUnsupported(CadError):
+    """The upload is not a STEP or IGES file (by extension and first line)."""
+    code = "CAD_MODEL_UNSUPPORTED"
+
+
+class CadModelTooLarge(CadError):
+    """The model file is over the size limit."""
+    code = "CAD_MODEL_TOO_LARGE"
+
+
+class CadModelTooComplex(CadError):
+    """Too many faces or triangles, or the conversion ran out of memory."""
+    code = "CAD_MODEL_TOO_COMPLEX"
+
+
+class CadModelTimeout(CadError):
+    """The conversion did not finish in time and was stopped."""
+    code = "CAD_MODEL_TIMEOUT"
+
+
+class CadModelUnreadable(CadError):
+    """Open CASCADE found no surfaces it could read in the file."""
+    code = "CAD_MODEL_UNREADABLE"
+
+
+__all__ = ["CadBuildFailed", "CadBuildUnavailable", "CadError", "CadModelTimeout", "CadModelTooComplex",
+           "CadModelTooLarge", "CadModelUnreadable", "CadModelUnsupported", "CadParamsInvalid", "CadTemplateUnknown"]

@@ -18,6 +18,7 @@ Renders screens per `app/<route>` with feature code under `features/<name>/`. Pr
 `features/map-overlays/` (brief 313) is the overlays (minutes lost, PM due, data health, constraint) and the shift replay, shared by the 2D map and the 3D view: the rules are pure (`overlays.ts`, `replay.ts`), `useMapOverlays` holds the state and `OverlayControls` draws the switches. A view draws `marks` on its machines and, while `frame` is set, that past moment instead of the live line.
 
 `features/floor-mode/` (brief 304) applies glove mode and the glare theme to the floor pages outside `/floor` (my work, capture, handover, the capture sheet) and holds the language/glove/glare card on Me › Settings. Floor-page words live in `messages/{en,es}.json` (merged with `lib/i18n/`); `i18n-coverage.test.ts` fails on a new English-only string in any file it lists, so add new floor-page files to that list. Pure logic takes `t: Translate`, English by default, and stored ticket text stays English.
+`features/machine-models/` (brief 314) loads each machine's converted GLB for the 3D line view (`getMachineModels`).
 
 ## Writes
 Browser requests to the API. No direct database access.
