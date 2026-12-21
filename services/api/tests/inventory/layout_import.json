@@ -1,0 +1,13 @@
+{
+ "read": {},
+ "write": {
+  "POST /lines/{line_id}/layout-import/confirm": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/layout-import/preview": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}
