@@ -188,8 +188,11 @@ class Stack:
                 page.goto(f"{WEB}/trust/status/{self.info['tenant_id']}", timeout=30_000)
                 # only the status card's own box: the app shell around it has live regions and menus of its own
                 box = page.locator("h1", has_text="Live data status").locator("..")
-                box.locator("[role=status], [role=alert]").filter(has_not_text="Loading").first.wait_for(timeout=45_000)
-                return " ".join(box.inner_text().split())
+                # with the API down the card stays on "Loading" for up to 2 min while the app's banner says why
+                banner = page.locator("[data-server-waking]")
+                settled = box.locator("[role=status], [role=alert]").filter(has_not_text="Loading")
+                settled.or_(banner).first.wait_for(timeout=45_000)
+                return " ".join(" ".join([box.inner_text(), *banner.all_inner_texts()]).split())
             finally:
                 browser.close()
 
@@ -289,7 +292,7 @@ def plain_words(s: Stack, r: core.DrillResult, when: str, expect: Optional[str] 
         return
     bad = [w for w in FORBIDDEN if w in text]
     ok = "Live data status" in text and not bad and (expect is None or expect in text)
-    r.check(core.WORDS, ok, f"{when}: \"{text[:160]}\"" + (f" (found {bad})" if bad else ""))
+    r.check(core.WORDS, ok, f"{when}: \"{text[:240]}\"" + (f" (found {bad})" if bad else ""))
 
 
 def settle_recovery(s: Stack, r: core.DrillResult, since: Optional[datetime] = None) -> None:
