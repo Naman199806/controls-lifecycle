@@ -77,7 +77,10 @@ def client(engine, monkeypatch, tmp_path):
         monkeypatch.delenv(k, raising=False)
     from api.core.settings import get_settings
 
+    from worker.jobs import _store_engine
+
     get_settings.cache_clear()
+    _store_engine.cache_clear()             # the worker keeps one engine per process: not another module's database
     monkeypatch.setattr("api.db._engine_for", lambda url: engine)
     old = celery_app.conf.task_always_eager
     celery_app.conf.task_always_eager = False
@@ -94,6 +97,7 @@ def client(engine, monkeypatch, tmp_path):
         configure_documents(None)
         celery_app.conf.task_always_eager = old
         get_settings.cache_clear()
+        _store_engine.cache_clear()         # this module's database is dropped after it: no later job may reuse it
 
 
 class Run:

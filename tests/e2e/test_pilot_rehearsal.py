@@ -163,7 +163,10 @@ def stack(engine, monkeypatch, tmp_path):
         monkeypatch.delenv(k, raising=False)
     from api.core.settings import get_settings
 
+    from worker.jobs import _store_engine
+
     get_settings.cache_clear()                 # settings cached by an earlier module may lack DATABASE_URL
+    _store_engine.cache_clear()                # and the worker's engine may point at an earlier module's database
     monkeypatch.setattr("api.db._engine_for", lambda url: engine)   # one engine, whichever name a route imported
     old_eager = celery_app.conf.task_always_eager
     celery_app.conf.task_always_eager = False
