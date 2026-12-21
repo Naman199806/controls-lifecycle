@@ -1,0 +1,5 @@
+# 312 3D line view
+
+Naman wants 3D. Raise every footprint to its height (307) into a 3D scene with three.js (already used by the CAD feature, loaded only when the 3D tab opens). Same live states and the same card (309) on hover/tap; orbit, pan, top view, walk height; fall back to 2D on weak devices (WebGL check). When a machine has a 3D model (314) show it instead of the box. Tests: logic tests, a browser spec with WebGL, frame rate on a throttled profile.
+
+Done means: your own unit tests, tsc, lint (the design ratchet in `eslint/allowlist.json` may only go down), your own specs with `--workers=1`. New pages need a route, access decision and a link. New API routes need `services/api/tests/inventory/<module>.json`. Synthetic data only, labelled as sample (extend `scripts/sample_plant/make_files.py` for any new file kind). Update the matching `map/` card and `CONTEXT.md`. Disk on the build PC is tight: no new toolchains beyond what the brief names. Normal PR; then read CI with gh, fix and push until green. Report under 200 words.
