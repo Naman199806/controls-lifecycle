@@ -5453,6 +5453,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/layout-import/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Layout */
+        post: operations["confirm_layout_lines__line_id__layout_import_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/layout-import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Layout */
+        post: operations["preview_layout_lines__line_id__layout_import_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/library": {
         parameters: {
             query?: never;
@@ -19757,6 +19791,31 @@ export interface components {
             /** Text */
             text?: string | null;
         };
+        /** Body_preview_layout_lines__line_id__layout_import_preview_post */
+        Body_preview_layout_lines__line_id__layout_import_preview_post: {
+            /** Distance Mm */
+            distance_mm?: number | null;
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+            /**
+             * Machine Layers
+             * @description comma separated, e.g. MACH,EQUIP
+             */
+            machine_layers?: string | null;
+            /** P1X */
+            p1x?: number | null;
+            /** P1Y */
+            p1y?: number | null;
+            /** P2X */
+            p2x?: number | null;
+            /** P2Y */
+            p2y?: number | null;
+            /** Units */
+            units?: ("mm" | "cm" | "m" | "in" | "ft") | null;
+        };
         /** Body_preview_table_lines__line_id__table_import_preview_post */
         Body_preview_table_lines__line_id__table_import_preview_post: {
             /** Duration Units */
@@ -30221,6 +30280,196 @@ export interface components {
              * @description Only these machines (default all)
              */
             machine_ids?: string[] | null;
+        };
+        /** LayoutImportConfirmIn */
+        LayoutImportConfirmIn: {
+            /** Height Mm */
+            height_mm: number;
+            /** Items */
+            items: components["schemas"]["LayoutImportItemIn"][];
+            /** Width Mm */
+            width_mm: number;
+        };
+        /** LayoutImportDraftItemOut */
+        LayoutImportDraftItemOut: {
+            /** Footprint Mm */
+            footprint_mm: number[][];
+            /** Height Mm */
+            height_mm: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "machine" | "conveyor" | "zone" | "label" | "wall" | "item";
+            /** Label */
+            label: string;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Rotation Deg */
+            rotation_deg: number;
+            /** Z Order */
+            z_order: number;
+        };
+        /** LayoutImportDraftOut */
+        LayoutImportDraftOut: {
+            /** Height Mm */
+            height_mm: number;
+            /** Items */
+            items: components["schemas"]["LayoutImportDraftItemOut"][];
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /**
+             * Units
+             * @constant
+             */
+            units: "mm";
+            /** Width Mm */
+            width_mm: number;
+        };
+        /** LayoutImportItemIn */
+        LayoutImportItemIn: {
+            /** Footprint Mm */
+            footprint_mm: [
+                number,
+                number
+            ][];
+            /** Height Mm */
+            height_mm?: number | null;
+            /**
+             * Kind
+             * @default item
+             * @enum {string}
+             */
+            kind: "machine" | "conveyor" | "zone" | "label" | "wall" | "item";
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+            /** Machine Id */
+            machine_id?: string | null;
+            /**
+             * Rotation Deg
+             * @default 0
+             */
+            rotation_deg: number;
+        };
+        /** LayoutImportItemOut */
+        LayoutImportItemOut: {
+            /** Block */
+            block: string | null;
+            /**
+             * Footprint Mm
+             * @description outline in mm, origin top-left, y down
+             */
+            footprint_mm: number[][];
+            /** Height Mm */
+            height_mm: number;
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "machine" | "conveyor" | "zone" | "label" | "wall" | "item";
+            /** Layer */
+            layer: string;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Machine Name */
+            machine_name: string | null;
+            /** Match */
+            match: ("exact" | "normalised" | "fuzzy") | null;
+            /** Name */
+            name: string;
+            /** Path Mm */
+            path_mm: number[][] | null;
+            /** Rotation Deg */
+            rotation_deg: number;
+            /** Score */
+            score: number;
+            /**
+             * Suggested
+             * @description ticked by default; a person still confirms
+             */
+            suggested: boolean;
+            /** Z Order */
+            z_order: number;
+        };
+        /** LayoutImportLayerOut */
+        LayoutImportLayerOut: {
+            /** Entities */
+            entities: number;
+            /** Name */
+            name: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "machine" | "conveyor" | "background";
+        };
+        /** LayoutImportPreviewOut */
+        LayoutImportPreviewOut: {
+            /** Background Svg */
+            background_svg?: string | null;
+            /** Height Mm */
+            height_mm: number | null;
+            /** Items */
+            items: components["schemas"]["LayoutImportItemOut"][];
+            /**
+             * Layers
+             * @default []
+             */
+            layers: components["schemas"]["LayoutImportLayerOut"][];
+            /** Line */
+            line: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /**
+             * Machines Unmatched
+             * @default []
+             */
+            machines_unmatched: string[];
+            /** Mm Per Unit */
+            mm_per_unit?: number | null;
+            /** Needs */
+            needs: ("units" | "calibration")[];
+            /**
+             * Size Units
+             * @description image pixels or PDF points
+             */
+            size_units?: number[] | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "dxf" | "image" | "pdf";
+            units?: components["schemas"]["LayoutImportUnitsOut"] | null;
+            /** Warnings */
+            warnings: string[];
+            /** Width Mm */
+            width_mm: number | null;
+        };
+        /** LayoutImportUnitsOut */
+        LayoutImportUnitsOut: {
+            /** Mm Per Unit */
+            mm_per_unit: number;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "mm" | "cm" | "m" | "in" | "ft";
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "drawing" | "chosen" | "assumed";
         };
         /** LayoutOut */
         LayoutOut: {
@@ -65599,6 +65848,85 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LineKpisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_layout_lines__line_id__layout_import_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LayoutImportConfirmIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LayoutImportDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_layout_lines__line_id__layout_import_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_preview_layout_lines__line_id__layout_import_preview_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LayoutImportPreviewOut"];
+                };
+            };
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobAccepted"];
                 };
             };
             /** @description Validation Error */

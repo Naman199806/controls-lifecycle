@@ -3,7 +3,7 @@
 One job: turn plant files into `parser.core.Device` objects and normalised catalog numbers.
 
 ## Reads
-- Controller and plant exports handed in by callers: L5X, AML, GX Works, robot, HMI, CMMS, MES, work-order and storeroom files (`src/parser/{formats,hmi,cmms,mes,workorders,inventory,robots,tables,...}`).
+- Controller and plant exports handed in by callers: L5X, AML, GX Works, robot, HMI, CMMS, MES, work-order and storeroom files, and DXF floor plans with `ezdxf` (`src/parser/cad_plan`, extra `cad`; `src/parser/{formats,hmi,cmms,mes,workorders,inventory,robots,tables,...}`).
 - Untrusted XML, read with `defusedxml` only.
 
 ## Does

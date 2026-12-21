@@ -7,7 +7,7 @@ dependencies = [
     "celery>=5.3,<6",
     "redis>=5",
     "pydantic>=2",
-    "parser",  # local packages: pip install -e ../../packages/parser -e ../../packages/rules -e ../../packages/ai
+    "parser[cad]",  # [cad]: DXF floor plans (brief 308). local packages: pip install -e ../../packages/parser -e ../../packages/rules -e ../../packages/ai
     "ai",
     "jobqueue",
     "store",
