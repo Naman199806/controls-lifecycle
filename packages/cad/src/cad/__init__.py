@@ -12,7 +12,10 @@ from typing import Any, Mapping
 from cad.core.materials import CLEARANCE, MATERIALS, PROCESSES, SENSOR_THREADS
 from cad.core.params import ParamSpec
 from cad.dfm import CHECKS_VERSION, RULES, Check, passed, run_checks
-from cad.errors import CadBuildFailed, CadBuildUnavailable, CadError, CadParamsInvalid, CadTemplateUnknown
+from cad.errors import (CadBuildFailed, CadBuildUnavailable, CadError, CadModelTimeout, CadModelTooComplex,
+                        CadModelTooLarge, CadModelUnreadable, CadModelUnsupported, CadParamsInvalid, CadTemplateUnknown)
+from cad.model_convert import (LOD_BUDGETS, MAX_MODEL_BYTES, ConvertedModel, Lod, check_model_source, convert_model,
+                               kernel_available)
 from cad.templates import DRAFT_NOTE, GUARD_NOTE, NOT_SAFETY_RATED, TEMPLATES, Dimension, Template, get_template
 
 
@@ -55,6 +58,8 @@ def geometry_available() -> bool:
 FILE_KINDS = ("step", "stl", "glb", "pdf")
 
 __all__ = ["CHECKS_VERSION", "CLEARANCE", "DRAFT_NOTE", "FILE_KINDS", "GUARD_NOTE", "MATERIALS", "NOT_SAFETY_RATED",
-           "PROCESSES", "RULES", "SENSOR_THREADS", "TEMPLATES", "CadBuildFailed", "CadBuildUnavailable", "CadError",
+           "PROCESSES", "RULES", "LOD_BUDGETS", "MAX_MODEL_BYTES", "ConvertedModel", "Lod", "check_model_source",
+           "convert_model", "kernel_available", "CadModelTimeout", "CadModelTooComplex", "CadModelTooLarge",
+           "CadModelUnreadable", "CadModelUnsupported", "SENSOR_THREADS", "TEMPLATES", "CadBuildFailed", "CadBuildUnavailable", "CadError",
            "CadParamsInvalid", "CadTemplateUnknown", "Check", "Dimension", "Evaluation", "ParamSpec", "Template",
            "build_outputs", "evaluate", "geometry_available", "get_template", "passed", "run_checks"]
