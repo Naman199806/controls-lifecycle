@@ -55,6 +55,27 @@ log = logging.getLogger("api.pm")
 
 TaskKind = Literal["inspection", "lubrication", "cleaning", "adjustment", "calibration", "condition_check",
                    "replacement", "overhaul", "other"]
+# How CMMS exports spell a task kind (Maximo, SAP PM, Fiix, hand-made sheets) -> our kind. Unknown words stay "other".
+_KIND_WORDS = {
+    "inspect": "inspection", "insp": "inspection", "check": "inspection", "visual": "inspection",
+    "lube": "lubrication", "lubricate": "lubrication", "grease": "lubrication", "oil": "lubrication",
+    "clean": "cleaning", "wash": "cleaning", "cip": "cleaning",
+    "adjust": "adjustment", "tension": "adjustment", "align": "adjustment",
+    "calibrate": "calibration", "cal": "calibration",
+    "measure": "condition_check", "vibration": "condition_check", "thermography": "condition_check", "cbm": "condition_check",
+    "replace": "replacement", "change": "replacement", "swap": "replacement",
+    "rebuild": "overhaul", "overhaul": "overhaul",
+}
+
+
+def _task_kind(raw: Optional[str]) -> str:
+    """A CMMS kind word to our task kind: exact kinds pass, common synonyms map, anything else is "other"."""
+    word = (raw or "").strip().lower().replace(" ", "_").replace("-", "_")
+    if word in rel.TASK_KINDS:
+        return word
+    return _KIND_WORDS.get(word, _KIND_WORDS.get(word.rstrip("s"), "other"))
+
+
 TaskStatus = Literal["active", "suggested", "rejected", "retired"]
 RecStatus = Literal["proposed", "accepted", "rejected", "superseded"]
 PfmeaStatus = Literal["proposed", "draft", "approved"]
@@ -606,9 +627,7 @@ async def import_tasks_csv(line_id: UUID, request: Request,
             if mid is None:
                 rejected.append(RejectedRow(row=n, reason=f"machine '{ref}' is not on this line"))
                 continue
-            kind = (r.get("kind") or "other").lower().replace(" ", "_")
-            if kind not in rel.TASK_KINDS:
-                kind = "other"
+            kind = _task_kind(r.get("kind"))
             try:
                 last = datetime.fromisoformat(r["last_done"]).replace(tzinfo=timezone.utc) if r.get("last_done") \
                     else None

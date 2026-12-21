@@ -1,0 +1,252 @@
+"""E2E: Racklore from zero, with one invented plant's files of every kind.
+
+An empty Postgres (every migration, RLS), the real app (``create_app``, dev auth, inline jobs, local documents), a new
+tenant with nothing in it. ``scripts/sample_plant/make_files.py`` writes "Sample Juice Co., Line 3" (invented): PLC,
+HMI, robot, MES, CMMS, storeroom, process data, PM and manual files. Each file goes through the public API the way a
+plant engineer would upload it, and what Racklore read is checked against ``truth.json`` (what the generator wrote).
+
+Run: STORE_TEST_DATABASE_URL=postgresql://... pytest tests/e2e/test_from_zero.py -s
+The run prints a table (kind, file, what was checked, result) and writes it to ``from-zero-report.md`` in tmp.
+Read-only toward plant systems: only the Racklore API is called.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import uuid
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts" / "sample_plant"))
+
+import make_files  # noqa: E402
+
+pytestmark = pytest.mark.skipif(not os.environ.get("STORE_TEST_DATABASE_URL"), reason="needs STORE_TEST_DATABASE_URL")
+
+
+def _url() -> str:
+    url = os.environ["STORE_TEST_DATABASE_URL"]
+    for prefix in ("postgresql+psycopg2://", "postgresql://", "postgres://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
+
+@pytest.fixture(scope="module")
+def engine():
+    """An empty database with every migration: Racklore from zero."""
+    from store import make_engine
+
+    eng = make_engine(_url())
+    with eng.begin() as conn:
+        raw = conn.connection.driver_connection
+        assert raw.execute("select to_regclass('public.tenant')").fetchone()[0] is None, "needs a fresh, empty database"
+        raw.execute((ROOT / "infra" / "migrate" / "supabase_shim.sql").read_text(encoding="utf-8"))
+        for f in sorted((ROOT / "db" / "migrations").glob("0*_*.sql")):
+            raw.execute(f.read_text(encoding="utf-8"))
+        raw.execute((ROOT / "infra" / "migrate" / "grants.sql").read_text(encoding="utf-8"))
+    yield eng
+    eng.dispose()
+
+
+@pytest.fixture
+def client(engine, monkeypatch, tmp_path):
+    from fastapi.testclient import TestClient
+    from jobqueue import set_dispatcher
+    from jobqueue.documents import configure_documents
+    from jobqueue.status import set_store
+    from sqlalchemy import text
+    from worker.app import app as celery_app
+
+    tid, uid = uuid.uuid4(), uuid.uuid4()
+    with engine.begin() as conn:
+        conn.execute(text("insert into auth.users (id) values (:u)"), {"u": uid})
+        conn.execute(text("insert into tenant (id, name) values (:t, :n)"), {"t": tid, "n": "Sample Juice Co."})
+        conn.execute(text("insert into tenant_member (tenant_id, user_id, role) values (:t, :u, 'owner')"),
+                     {"t": tid, "u": uid})
+    env = {"APP_ENV": "dev", "DATABASE_URL": _url(),
+           "DEV_TENANT_ID": str(tid), "DEV_USER_ID": str(uid), "JOBS_MODE": "inline", "JOBS_INLINE_WORKERS": "2",
+           "DOCUMENT_STORE": "local", "DOCUMENT_ROOT": str(tmp_path / "documents")}
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    for k in ("REDIS_URL", "INGEST_API_KEY", "JOBS_INLINE_RUNNER", "SUPABASE_JWT_SECRET", "SUPABASE_JWKS_URL",
+              "AI_PROVIDER", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "API_KEYS_JSON"):
+        monkeypatch.delenv(k, raising=False)
+    from api.core.settings import get_settings
+
+    get_settings.cache_clear()
+    monkeypatch.setattr("api.db._engine_for", lambda url: engine)
+    old = celery_app.conf.task_always_eager
+    celery_app.conf.task_always_eager = False
+    set_store(None)
+    configure_documents(None)
+    from api.main import create_app
+
+    try:
+        with TestClient(create_app()) as c:
+            yield c
+    finally:
+        set_dispatcher(None)
+        set_store(None)
+        configure_documents(None)
+        celery_app.conf.task_always_eager = old
+        get_settings.cache_clear()
+
+
+class Run:
+    def __init__(self, c, files: Path, truth: dict):
+        self.c, self.files, self.truth, self.rows, self.ids = c, files, truth, [], {}
+
+    def up(self, path: str, name: str, ok=(200, 201, 202), **data):
+        r = self.c.post(path, files={"file": (name, (self.files / name).read_bytes())}, data=data or None)
+        assert r.status_code in ok, f"POST {path} {name} -> {r.status_code}: {r.text[:400]}"
+        return r.json() if r.content else None
+
+    def wait(self, body):
+        """A 202 job: poll until done (inline jobs finish quickly)."""
+        if not isinstance(body, dict) or "job_id" not in body:
+            return body
+        import time
+        for _ in range(60):                                   # 1/s: the web app polls slower than the rate limit
+            j = self.c.get(f"/jobs/{body['job_id']}").json()
+            if j.get("state") in ("succeeded", "failed", "interrupted"):
+                assert j["state"] == "succeeded", f"job {j.get('state')}: {json.dumps(j.get('error'))[:300]}"
+                return j.get("result") or j
+            time.sleep(1)
+        raise AssertionError(f"job {body['job_id']} did not finish")
+
+    def step(self, kind: str, name: str, check: str, fn):
+        try:
+            got = fn()
+            self.rows.append((kind, name, check, "pass", got or ""))
+        except Exception as e:  # noqa: BLE001 - the table shows every failure, the test fails at the end
+            self.rows.append((kind, name, check, "FAIL", str(e)[:300]))
+
+    def table(self) -> str:
+        out = ["| kind | file | checked | result | detail |", "|---|---|---|---|---|"]
+        out += [f"| {k} | {n} | {c} | {r} | {str(d).replace('|', '/')} |" for k, n, c, r, d in self.rows]
+        return "\n".join(out)
+
+
+def test_every_file_kind_from_zero(client, tmp_path):
+    files = tmp_path / "sample_plant"
+    truth = make_files.make(files)
+    T = truth["files"]
+    run = Run(client, files, truth)
+    c = client
+
+    # ---- an empty workspace becomes a plant, a line and five machines --------------------------------------------
+    assert c.get("/plants").json()["items"] == [], "a new tenant starts empty"
+    plant = c.post("/plants", json={"name": truth["plant"]}).json()["id"]
+    line = c.post(f"/plants/{plant}/lines", json={"name": truth["line"]}).json()["id"]
+    m = {name: c.post(f"/lines/{line}/machines", json={"name": name}).json()["id"] for name in truth["machines"]}
+
+    def eq(a, b, what):
+        assert a == b, f"{what}: Racklore read {a}, the file has {b}"
+        return f"{what} {a}"
+
+    # 1-3. controller files -> installed base
+    def plc(name, machine, want_key):
+        body = run.wait(run.up(f"/machines/{m[machine]}/ingest", name))
+        eq(body["devices_upserted"], len(T[name][want_key]), "devices")
+        devs = c.get(f"/machines/{m[machine]}/devices").json()
+        text = json.dumps(devs).replace(" ", "")
+        missing = [x for x in T[name][want_key] if x.split("/")[0].replace(" ", "") not in text]
+        assert not missing, f"not in the machine's device list: {missing}"
+        return f"{len(T[name][want_key])} devices, every {want_key[:-1].replace('_', ' ')} on the machine"
+    run.step("Rockwell L5X", "L3_Filler.L5X", "catalog numbers", lambda: plc("L3_Filler.L5X", "Filler", "catalog_numbers"))
+    run.step("Siemens AML", "L3_Labeler.aml", "order numbers", lambda: plc("L3_Labeler.aml", "Labeler", "order_numbers"))
+    run.step("Mitsubishi GX", "L3_Capper_modules.csv", "models", lambda: plc("L3_Capper_modules.csv", "Capper", "models"))
+
+    # 4-5. robots
+    def robot(name, machine):
+        run.wait(run.up(f"/machines/{m[machine]}/ingest", name))
+        sec = c.get(f"/machines/{m[machine]}/robot").json()
+        assert sec.get("documents"), f"no robot document saved: {sec}"
+        if T[name]["kind"] == "robot_alarm_csv":
+            return eq(sec["alarm_count"], T[name]["rows"], "alarms") + f", by severity {sec['alarms_by_severity']}"
+        want = T[name].get("program") or T[name].get("module")
+        names = [p["name"] for p in sec["programs"]] + [p.get("module") or "" for p in sec["programs"]]
+        assert any(want.lower() == (x or "").lower() for x in names), f"{want} not in programs {names}"
+        return f"program {want} on the machine ({len(sec['programs'])} program(s))"
+    run.step("FANUC TP program", "PALLET_L3.LS", "program saved", lambda: robot("PALLET_L3.LS", "Palletizer robot"))
+    run.step("FANUC alarm history", "PALLET_L3_alarm_history.csv", "alarms saved",
+             lambda: robot("PALLET_L3_alarm_history.csv", "Palletizer robot"))
+    run.step("ABB RAPID module", "CasePack_L3.mod", "module saved", lambda: robot("CasePack_L3.mod", "Case packer robot"))
+
+    # 6-7. MES
+    def mes(name, kind, check):
+        b = run.up("/kpis/import", name, kind=kind)
+        return check(b)
+    run.step("MES production", "MES_L3_production_Nov2026.csv", "rows imported, none rejected",
+             lambda: mes("MES_L3_production_Nov2026.csv", "production",
+                         lambda b: eq(b.get("imported_rows", b.get("imported")), T["MES_L3_production_Nov2026.csv"]["rows"], "rows")
+                         + f", rejected {len(b.get('rejected') or [])}"))
+    run.step("MES downtime", "MES_L3_downtime_Nov2026.csv", "rows imported, none rejected",
+             lambda: mes("MES_L3_downtime_Nov2026.csv", "downtime",
+                         lambda b: eq(b.get("imported_rows", b.get("imported")), T["MES_L3_downtime_Nov2026.csv"]["rows"], "rows")
+                         + f", rejected {len(b.get('rejected') or [])}"))
+
+    # 8-10. CMMS and storeroom
+    def cmms(path, name, **data):
+        b = run.wait(run.up(path, name, **data))
+        n = b.get("imported") or b.get("imported_rows") or b.get("total_rows") or b.get("rows") or len(b.get("items") or [])
+        return eq(n, T[name]["rows"], "rows") + f", rejected {len(b.get('rejected') or [])}"
+    run.step("CMMS assets", "maximo_assets_LINE3.csv", "assets imported",
+             lambda: cmms("/assets/import", "maximo_assets_LINE3.csv", plant_id=plant, normalize="false"))
+    run.step("CMMS work orders", "maximo_workorders_LINE3.csv", "work orders imported",
+             lambda: cmms("/work-orders/import", "maximo_workorders_LINE3.csv"))
+    run.step("Storeroom", "storeroom_LINE3.csv", "parts imported", lambda: cmms("/storeroom/import", "storeroom_LINE3.csv"))
+
+    # 11. process data
+    def process():
+        b = run.up(f"/machines/{m['Filler']}/process/import", "filler_process_L3.csv")
+        return (eq(b["imported_samples"], T["filler_process_L3.csv"]["samples"], "samples")
+                + f", rejected rows {b.get('rejected_rows')}")
+    run.step("Process data (wide CSV)", "filler_process_L3.csv", "every sample imported", process)
+
+    # 12. HMI
+    def hmi_map():
+        b = run.up(f"/machines/{m['Labeler']}/hmi/alarm-maps", "labeler_wincc_alarms.csv")
+        n = b["created"] + b["updated"] + b["unchanged"]
+        return eq(n, T["labeler_wincc_alarms.csv"]["rows"], "alarm texts")
+    run.step("HMI alarm map (WinCC)", "labeler_wincc_alarms.csv", "alarm texts", hmi_map)
+
+    def hmi_log():
+        b = run.up(f"/machines/{m['Labeler']}/hmi/alarm-history", "labeler_alarm_log.csv", tz="UTC")
+        n = b.get("alarms") or b.get("imported") or b.get("events")
+        return eq(n, T["labeler_alarm_log.csv"]["alarms"], "alarms") + f" ({json.dumps(b)[:120]})"
+    run.step("HMI alarm log (FactoryTalk)", "labeler_alarm_log.csv", "alarms", hmi_log)
+
+    # 13. PM tasks
+    def pm():
+        b = run.up(f"/lines/{line}/pm/tasks/import", "pm_tasks_LINE3.csv")
+        kinds = sorted(t["kind"] for t in b["tasks"])
+        assert kinds == ["cleaning", "inspection", "replacement", "replacement"], f"task kinds {kinds}"
+        return eq(b["created"], T["pm_tasks_LINE3.csv"]["rows"], "tasks") + f", kinds {kinds}, rejected {len(b['rejected'])}"
+    run.step("PM task list", "pm_tasks_LINE3.csv", "tasks", pm)
+
+    # 14. manual
+    def manual():
+        b = run.wait(run.up(f"/machines/{m['Filler']}/fault-codes/manuals", "filler_manual.pdf"))
+        props = c.get(f"/machines/{m['Filler']}/fault-codes/proposals").json()
+        items = props.get("items", props) if isinstance(props, dict) else props
+        codes = sorted({p.get("code") for p in items})
+        assert set(T["filler_manual.pdf"]["fault_codes"]) <= set(codes), f"proposed codes {codes}"
+        return f"fault codes proposed {codes}"
+    run.step("Manual PDF", "filler_manual.pdf", "fault codes", manual)
+
+    # ---- after the upload, the plant has numbers -----------------------------------------------------------------
+    def numbers():
+        k = c.get(f"/lines/{line}/kpis").json()
+        return f"line KPIs answered ({str(k)[:120]})"
+    run.step("Day-one numbers", "(all of the above)", "line KPIs", numbers)
+
+    report = run.table()
+    (tmp_path / "from-zero-report.md").write_text(report, encoding="utf-8")
+    print("\n" + report)
+    fails = [r for r in run.rows if r[3] != "pass"]
+    assert not fails, "\n" + report
