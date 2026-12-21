@@ -368,6 +368,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/pilot-command": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Pilot Command */
+        get: operations["list_pilot_command_admin_pilot_command_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pilot-command/{plan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Pilot Command */
+        get: operations["get_pilot_command_admin_pilot_command__plan_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pilot-command/{plan_id}/note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Pilot Note
+         * @description The draft for the customer's sponsor. We edit it and send it ourselves; nothing is sent from here.
+         */
+        get: operations["get_pilot_note_admin_pilot_command__plan_id__note_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/pilot-health": {
         parameters: {
             query?: never;
@@ -39188,6 +39242,314 @@ export interface components {
             /** Start */
             start: string | null;
         };
+        /** PilotCommandAdoption */
+        PilotCommandAdoption: {
+            /** Full Weeks */
+            full_weeks: number;
+            pilot_to_date: components["schemas"]["PilotCommandWork"];
+            /** Review Held This Week */
+            review_held_this_week: boolean;
+            /** Reviews Held */
+            reviews_held: number;
+            /** Roles */
+            roles: components["schemas"]["PilotCommandGroup"][];
+            /** Teams */
+            teams: components["schemas"]["PilotCommandGroup"][];
+            this_week: components["schemas"]["PilotCommandWork"];
+        };
+        /** PilotCommandCheck */
+        PilotCommandCheck: {
+            /** Detail */
+            detail: string;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "criteria" | "data" | "reviews" | "adoption" | "value" | "support";
+            /** Label */
+            label: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "go" | "no_go" | "unknown";
+        };
+        /** PilotCommandCriterion */
+        PilotCommandCriterion: {
+            /** Confirmed Met */
+            confirmed_met: boolean | null;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Looks Met */
+            looks_met: boolean | null;
+            /** Target */
+            target: number;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: number | null;
+        };
+        /** PilotCommandData */
+        PilotCommandData: {
+            /** Collector Heartbeat At */
+            collector_heartbeat_at: string | null;
+            /** Collectors */
+            collectors: number;
+            /** Connections Fresh */
+            connections_fresh: number;
+            /** Connections On */
+            connections_on: number;
+            /** Guard Fires 7D */
+            guard_fires_7d: number;
+            /** Last Guard At */
+            last_guard_at: string | null;
+            /** Newest Data At */
+            newest_data_at: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "ok" | "stale" | "none";
+        };
+        /** PilotCommandGroup */
+        PilotCommandGroup: {
+            /** Active */
+            active: number;
+            /** Last Active On */
+            last_active_on: string | null;
+            /** Name */
+            name: string;
+            /** People */
+            people: number;
+        };
+        /** PilotCommandItem */
+        PilotCommandItem: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "go" | "no_go" | "not_yet";
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Ended */
+            ended: boolean;
+            /** Line */
+            line: string;
+            /** Plan Id */
+            plan_id: string;
+            /** Plant */
+            plant: string;
+            /** Risks */
+            risks: number;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "green" | "amber" | "red";
+            /** Tenant */
+            tenant: string;
+            /** Top Risk */
+            top_risk: string | null;
+            /** Week */
+            week: number;
+            /** Weeks Total */
+            weeks_total: number;
+        };
+        /** PilotCommandKpi */
+        PilotCommandKpi: {
+            /** Baseline */
+            baseline: number | null;
+            /** Change Pct */
+            change_pct: number | null;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "better" | "worse" | "flat" | "unknown";
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Now */
+            now: number | null;
+            /** Unit */
+            unit: string;
+        };
+        /** PilotCommandList */
+        PilotCommandList: {
+            /** Items */
+            items: components["schemas"]["PilotCommandItem"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** PilotCommandNote */
+        PilotCommandNote: {
+            /**
+             * Sent By Racklore
+             * @default false
+             */
+            sent_by_racklore: boolean;
+            /** Subject */
+            subject: string;
+            /** Text */
+            text: string;
+            /**
+             * Written By
+             * @default Fixed rules, from the records. No AI wording.
+             */
+            written_by: string;
+        };
+        /** PilotCommandPage */
+        PilotCommandPage: {
+            adoption: components["schemas"]["PilotCommandAdoption"];
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Checklist */
+            checklist: components["schemas"]["PilotCommandCheck"][];
+            data: components["schemas"]["PilotCommandData"];
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "go" | "no_go" | "not_yet";
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Ended */
+            ended: boolean;
+            /** Line */
+            line: string;
+            /** Plan Id */
+            plan_id: string;
+            /** Plant */
+            plant: string;
+            /** Risks */
+            risks: components["schemas"]["PilotCommandRisk"][];
+            /** Rules Source */
+            rules_source: string;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "green" | "amber" | "red";
+            support: components["schemas"]["PilotCommandSupport"];
+            /** Tenant */
+            tenant: string;
+            value: components["schemas"]["PilotCommandValue"];
+            /** Week */
+            week: number;
+            /** Weeks Total */
+            weeks_total: number;
+        };
+        /** PilotCommandRisk */
+        PilotCommandRisk: {
+            /** Action */
+            action: string;
+            /** Href */
+            href: string;
+            /** Message */
+            message: string;
+            /**
+             * Rule
+             * @enum {string}
+             */
+            rule: "no_data" | "no_weekly_review" | "role_inactive" | "kpi_worse";
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "red" | "amber";
+        };
+        /** PilotCommandSupport */
+        PilotCommandSupport: {
+            /** Median First Reply Hours */
+            median_first_reply_hours: number | null;
+            /** Oldest Unanswered Hours */
+            oldest_unanswered_hours: number | null;
+            /** Open Tickets */
+            open_tickets: number;
+            /** Overdue Tickets */
+            overdue_tickets: number;
+            /** Requests Open */
+            requests_open: number;
+            /** Requests Total */
+            requests_total: number;
+            /** Requests Unanswered */
+            requests_unanswered: number;
+            /** Urgent Tickets */
+            urgent_tickets: number;
+        };
+        /** PilotCommandValue */
+        PilotCommandValue: {
+            /**
+             * Baseline From
+             * Format: date
+             */
+            baseline_from: string;
+            /** Baseline Locked */
+            baseline_locked: boolean;
+            /**
+             * Baseline To
+             * Format: date
+             */
+            baseline_to: string;
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "none" | "low" | "moderate" | "good";
+            /** Confidence Words */
+            confidence_words: string;
+            /** Criteria */
+            criteria: components["schemas"]["PilotCommandCriterion"][];
+            /** Kpis */
+            kpis: components["schemas"]["PilotCommandKpi"][];
+            /** Message */
+            message: string;
+            /**
+             * Now From
+             * Format: date
+             */
+            now_from: string;
+            /**
+             * Now To
+             * Format: date
+             */
+            now_to: string;
+            /** Recovered Minutes */
+            recovered_minutes: number | null;
+        };
+        /** PilotCommandWork */
+        PilotCommandWork: {
+            /** Captures */
+            captures: number;
+            /** Cmms Closed */
+            cmms_closed: number;
+            /** Handovers Signed */
+            handovers_signed: number;
+            /** Tickets Closed */
+            tickets_closed: number;
+        };
         /** PilotDashboardLine */
         PilotDashboardLine: {
             /** Days Since First Data */
@@ -56690,6 +57052,100 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OpsStatusOut"];
+                };
+            };
+        };
+    };
+    list_pilot_command_admin_pilot_command_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PilotCommandList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_pilot_command_admin_pilot_command__plan_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PilotCommandPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_pilot_note_admin_pilot_command__plan_id__note_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PilotCommandNote"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

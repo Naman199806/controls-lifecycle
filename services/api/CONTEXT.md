@@ -13,6 +13,8 @@ Company export and two-person deletion (`routes/tenant_admin.py`) and photo and 
 
 `routes/machine_summary.py` (brief 309) is the one-call machine card: it decides the caller's card role from the access matrix, never queries a section that role does not get, and caches the answer 5 s per machine.
 
+`routes/pilot_command.py` (brief 306) is Racklore staff's one page per pilot (admin scope): the risk, go / no-go and weekly-note rules live in that file; it reads across tenants through `store.pilot_command` and sends nothing.
+
 ## Writes
 Access decisions per route module in `tests/inventory/<module>.json` (read access and write permission, one small file each).
 JSON responses, rows through `store`, jobs through `jobqueue`. The OpenAPI document is generated into `contracts/openapi.json`.

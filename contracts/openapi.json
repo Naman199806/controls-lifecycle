@@ -61269,6 +61269,826 @@
         "title": "PilotClockOut",
         "type": "object"
       },
+      "PilotCommandAdoption": {
+        "properties": {
+          "full_weeks": {
+            "title": "Full Weeks",
+            "type": "integer"
+          },
+          "pilot_to_date": {
+            "$ref": "#/components/schemas/PilotCommandWork"
+          },
+          "review_held_this_week": {
+            "title": "Review Held This Week",
+            "type": "boolean"
+          },
+          "reviews_held": {
+            "title": "Reviews Held",
+            "type": "integer"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/PilotCommandGroup"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "teams": {
+            "items": {
+              "$ref": "#/components/schemas/PilotCommandGroup"
+            },
+            "title": "Teams",
+            "type": "array"
+          },
+          "this_week": {
+            "$ref": "#/components/schemas/PilotCommandWork"
+          }
+        },
+        "required": [
+          "roles",
+          "teams",
+          "this_week",
+          "pilot_to_date",
+          "review_held_this_week",
+          "reviews_held",
+          "full_weeks"
+        ],
+        "title": "PilotCommandAdoption",
+        "type": "object"
+      },
+      "PilotCommandCheck": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "key": {
+            "enum": [
+              "criteria",
+              "data",
+              "reviews",
+              "adoption",
+              "value",
+              "support"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "go",
+              "no_go",
+              "unknown"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "state",
+          "detail"
+        ],
+        "title": "PilotCommandCheck",
+        "type": "object"
+      },
+      "PilotCommandCriterion": {
+        "properties": {
+          "confirmed_met": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed Met"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "looks_met": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Looks Met"
+          },
+          "target": {
+            "title": "Target",
+            "type": "number"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "target",
+          "unit",
+          "value",
+          "looks_met",
+          "confirmed_met"
+        ],
+        "title": "PilotCommandCriterion",
+        "type": "object"
+      },
+      "PilotCommandData": {
+        "properties": {
+          "collector_heartbeat_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collector Heartbeat At"
+          },
+          "collectors": {
+            "title": "Collectors",
+            "type": "integer"
+          },
+          "connections_fresh": {
+            "title": "Connections Fresh",
+            "type": "integer"
+          },
+          "connections_on": {
+            "title": "Connections On",
+            "type": "integer"
+          },
+          "guard_fires_7d": {
+            "title": "Guard Fires 7D",
+            "type": "integer"
+          },
+          "last_guard_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Guard At"
+          },
+          "newest_data_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Newest Data At"
+          },
+          "state": {
+            "enum": [
+              "ok",
+              "stale",
+              "none"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "newest_data_at",
+          "connections_on",
+          "connections_fresh",
+          "collector_heartbeat_at",
+          "collectors",
+          "guard_fires_7d",
+          "last_guard_at"
+        ],
+        "title": "PilotCommandData",
+        "type": "object"
+      },
+      "PilotCommandGroup": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "integer"
+          },
+          "last_active_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Active On"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "people": {
+            "title": "People",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "people",
+          "active",
+          "last_active_on"
+        ],
+        "title": "PilotCommandGroup",
+        "type": "object"
+      },
+      "PilotCommandItem": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "go",
+              "no_go",
+              "not_yet"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "ended": {
+            "title": "Ended",
+            "type": "boolean"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "plan_id": {
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "plant": {
+            "title": "Plant",
+            "type": "string"
+          },
+          "risks": {
+            "title": "Risks",
+            "type": "integer"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "green",
+              "amber",
+              "red"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tenant": {
+            "title": "Tenant",
+            "type": "string"
+          },
+          "top_risk": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top Risk"
+          },
+          "week": {
+            "title": "Week",
+            "type": "integer"
+          },
+          "weeks_total": {
+            "title": "Weeks Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "plan_id",
+          "tenant",
+          "plant",
+          "line",
+          "start",
+          "end",
+          "ended",
+          "week",
+          "weeks_total",
+          "status",
+          "risks",
+          "top_risk",
+          "decision"
+        ],
+        "title": "PilotCommandItem",
+        "type": "object"
+      },
+      "PilotCommandKpi": {
+        "properties": {
+          "baseline": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline"
+          },
+          "change_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Pct"
+          },
+          "direction": {
+            "enum": [
+              "better",
+              "worse",
+              "flat",
+              "unknown"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "now": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Now"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "unit",
+          "baseline",
+          "now",
+          "change_pct",
+          "direction"
+        ],
+        "title": "PilotCommandKpi",
+        "type": "object"
+      },
+      "PilotCommandList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PilotCommandItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "PilotCommandList",
+        "type": "object"
+      },
+      "PilotCommandNote": {
+        "properties": {
+          "sent_by_racklore": {
+            "default": false,
+            "title": "Sent By Racklore",
+            "type": "boolean"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "written_by": {
+            "default": "Fixed rules, from the records. No AI wording.",
+            "title": "Written By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "text"
+        ],
+        "title": "PilotCommandNote",
+        "type": "object"
+      },
+      "PilotCommandPage": {
+        "properties": {
+          "adoption": {
+            "$ref": "#/components/schemas/PilotCommandAdoption"
+          },
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "checklist": {
+            "items": {
+              "$ref": "#/components/schemas/PilotCommandCheck"
+            },
+            "title": "Checklist",
+            "type": "array"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PilotCommandData"
+          },
+          "decision": {
+            "enum": [
+              "go",
+              "no_go",
+              "not_yet"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "ended": {
+            "title": "Ended",
+            "type": "boolean"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "plan_id": {
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "plant": {
+            "title": "Plant",
+            "type": "string"
+          },
+          "risks": {
+            "items": {
+              "$ref": "#/components/schemas/PilotCommandRisk"
+            },
+            "title": "Risks",
+            "type": "array"
+          },
+          "rules_source": {
+            "title": "Rules Source",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "green",
+              "amber",
+              "red"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "support": {
+            "$ref": "#/components/schemas/PilotCommandSupport"
+          },
+          "tenant": {
+            "title": "Tenant",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/PilotCommandValue"
+          },
+          "week": {
+            "title": "Week",
+            "type": "integer"
+          },
+          "weeks_total": {
+            "title": "Weeks Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "plan_id",
+          "tenant",
+          "plant",
+          "line",
+          "start",
+          "end",
+          "ended",
+          "as_of",
+          "week",
+          "weeks_total",
+          "status",
+          "data",
+          "adoption",
+          "value",
+          "support",
+          "risks",
+          "checklist",
+          "decision",
+          "rules_source"
+        ],
+        "title": "PilotCommandPage",
+        "type": "object"
+      },
+      "PilotCommandRisk": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "rule": {
+            "enum": [
+              "no_data",
+              "no_weekly_review",
+              "role_inactive",
+              "kpi_worse"
+            ],
+            "title": "Rule",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "red",
+              "amber"
+            ],
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule",
+          "severity",
+          "message",
+          "action",
+          "href"
+        ],
+        "title": "PilotCommandRisk",
+        "type": "object"
+      },
+      "PilotCommandSupport": {
+        "properties": {
+          "median_first_reply_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median First Reply Hours"
+          },
+          "oldest_unanswered_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldest Unanswered Hours"
+          },
+          "open_tickets": {
+            "title": "Open Tickets",
+            "type": "integer"
+          },
+          "overdue_tickets": {
+            "title": "Overdue Tickets",
+            "type": "integer"
+          },
+          "requests_open": {
+            "title": "Requests Open",
+            "type": "integer"
+          },
+          "requests_total": {
+            "title": "Requests Total",
+            "type": "integer"
+          },
+          "requests_unanswered": {
+            "title": "Requests Unanswered",
+            "type": "integer"
+          },
+          "urgent_tickets": {
+            "title": "Urgent Tickets",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "open_tickets",
+          "urgent_tickets",
+          "overdue_tickets",
+          "requests_open",
+          "requests_unanswered",
+          "requests_total",
+          "median_first_reply_hours",
+          "oldest_unanswered_hours"
+        ],
+        "title": "PilotCommandSupport",
+        "type": "object"
+      },
+      "PilotCommandValue": {
+        "properties": {
+          "baseline_from": {
+            "format": "date",
+            "title": "Baseline From",
+            "type": "string"
+          },
+          "baseline_locked": {
+            "title": "Baseline Locked",
+            "type": "boolean"
+          },
+          "baseline_to": {
+            "format": "date",
+            "title": "Baseline To",
+            "type": "string"
+          },
+          "confidence": {
+            "enum": [
+              "none",
+              "low",
+              "moderate",
+              "good"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "confidence_words": {
+            "title": "Confidence Words",
+            "type": "string"
+          },
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/PilotCommandCriterion"
+            },
+            "title": "Criteria",
+            "type": "array"
+          },
+          "kpis": {
+            "items": {
+              "$ref": "#/components/schemas/PilotCommandKpi"
+            },
+            "title": "Kpis",
+            "type": "array"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "now_from": {
+            "format": "date",
+            "title": "Now From",
+            "type": "string"
+          },
+          "now_to": {
+            "format": "date",
+            "title": "Now To",
+            "type": "string"
+          },
+          "recovered_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovered Minutes"
+          }
+        },
+        "required": [
+          "baseline_from",
+          "baseline_to",
+          "baseline_locked",
+          "now_from",
+          "now_to",
+          "kpis",
+          "criteria",
+          "recovered_minutes",
+          "confidence",
+          "confidence_words",
+          "message"
+        ],
+        "title": "PilotCommandValue",
+        "type": "object"
+      },
+      "PilotCommandWork": {
+        "properties": {
+          "captures": {
+            "title": "Captures",
+            "type": "integer"
+          },
+          "cmms_closed": {
+            "title": "Cmms Closed",
+            "type": "integer"
+          },
+          "handovers_signed": {
+            "title": "Handovers Signed",
+            "type": "integer"
+          },
+          "tickets_closed": {
+            "title": "Tickets Closed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "captures",
+          "tickets_closed",
+          "cmms_closed",
+          "handovers_signed"
+        ],
+        "title": "PilotCommandWork",
+        "type": "object"
+      },
       "PilotDashboardLine": {
         "properties": {
           "days_since_first_data": {
@@ -109977,6 +110797,155 @@
         "summary": "Admin Ops",
         "tags": [
           "ops"
+        ]
+      }
+    },
+    "/admin/pilot-command": {
+      "get": {
+        "operationId": "list_pilot_command_admin_pilot_command_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PilotCommandList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Pilot Command",
+        "tags": [
+          "pilot-command"
+        ]
+      }
+    },
+    "/admin/pilot-command/{plan_id}": {
+      "get": {
+        "operationId": "get_pilot_command_admin_pilot_command__plan_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PilotCommandPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Pilot Command",
+        "tags": [
+          "pilot-command"
+        ]
+      }
+    },
+    "/admin/pilot-command/{plan_id}/note": {
+      "get": {
+        "description": "The draft for the customer's sponsor. We edit it and send it ourselves; nothing is sent from here.",
+        "operationId": "get_pilot_note_admin_pilot_command__plan_id__note_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PilotCommandNote"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Pilot Note",
+        "tags": [
+          "pilot-command"
         ]
       }
     },

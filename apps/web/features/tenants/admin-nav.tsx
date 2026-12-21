@@ -6,6 +6,7 @@ import { cx } from "@/components/ui/primitives";
 /** Brief 270: every platform-admin page is one click from the others (several had no link at all). */
 const ITEMS = [
   { href: "/admin/pilots", label: "Pilots" },
+  { href: "/admin/pilot-command", label: "Pilot command" },
   { href: "/go-live/pilots", label: "Pilot health" },
   { href: "/admin/design-partners", label: "Design partners" },
   { href: "/admin/pipeline", label: "Pipeline" },
