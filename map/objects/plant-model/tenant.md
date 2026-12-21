@@ -24,6 +24,10 @@ Isolation is done in the database, not in each query: every tenant table carries
 
 Citations: `db/migrations/0001_core_schema.sql:10`, `:16`, `:19`, `:24`; `packages/store/src/store/session.py:47`; `packages/store/src/store/tenants.py`; `services/api/src/api/routes/tenants.py:207`
 
+## Leaving (brief 303)
+
+Export and delete read the schema for every table with a `tenant_id` (or `tenant`) column (`packages/store/src/store/tenant_export.py`), so a new table needs no list entry, only a foreign key that cascades. Deletion needs a second admin and a 7-day hold (`db/migrations/0303_tenant_lifecycle.sql`), removes files, and leaves only a signed certificate in `tenant_deletion_log` (`packages/store/src/store/tenant_delete.py`). Data on a collector PC is not reached. Full account: [data-lifecycle.md](../../../docs/security/data-lifecycle.md).
+
 ## Connected to
 
 - **owns:** plants, lines, machines and every other tenant table
@@ -32,7 +36,7 @@ Citations: `db/migrations/0001_core_schema.sql:10`, `:16`, `:19`, `:24`; `packag
 
 ## If you change this
 
-- **Hits:** every new table (needs `tenant_id` and the policy, enforced by `db/tests`), `packages/store` sessions, API auth, tenant deletion and export.
+- **Hits:** every new table (needs `tenant_id` and the policy, enforced by `db/tests`), `packages/store` sessions, API auth, tenant deletion and export (`packages/store/tests/test_tenant_lifecycle_db.py` seeds every tenant table from the schema and fails for one it cannot seed or delete).
 - **Does not hit:** the plant or line hierarchy (it hangs under a tenant but does not define it); AI features (they never see the database).
 
 ## Points in from outside

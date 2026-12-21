@@ -10,6 +10,8 @@ import { API_CONFIGURED } from "@/lib/api";
 import { LineBody } from "../line-map/map-page";
 import { sampleCount, useLineMap } from "../line-map/use-line-map";
 import { LineTabs } from "../lines/line-tabs";
+import { OverlayControls } from "../map-overlays/controls";
+import { useMapOverlays } from "../map-overlays/use-overlays";
 import { SkeletonRows } from "../plants/skeleton-list";
 import { detectSupport, type Support } from "./support";
 import { Line3D } from "./view3d";
@@ -22,7 +24,8 @@ const useSupport = () => useSyncExternalStore<Support | null>(never, () => (dete
 function Inner() {
   const { id } = useParams<{ id: string }>();
   const query = useSearchParams();
-  const { ctx, layout, live, error } = useLineMap(id, sampleCount(query.get("sample")));
+  const { ctx, mock, layout, live, error } = useLineMap(id, sampleCount(query.get("sample")));
+  const overlays = useMapOverlays(id, live.data?.data.machines.map((m) => m.id) ?? [], mock);
   const support = useSupport();
   const [anyway, setAnyway] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -31,6 +34,8 @@ function Inner() {
   if (!ctx.data) return <SkeletonRows rows={6} label="Loading line" />;
   const { line, plant } = ctx.data;
   const in3d = !failed && (support === "ok" || (support === "weak" && anyway));
+  const shown = overlays.frame && live.data ? { ...live.data.data, machines: overlays.frame.machines } : live.data?.data;
+  const constraintId = overlays.frame ? overlays.frame.constraintId : live.data?.constraintId ?? null;
   const published = layout.data?.layout ?? null;
   return (
     <div className="mx-auto max-w-7xl">
@@ -45,12 +50,14 @@ function Inner() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {!API_CONFIGURED && <Badge tone="info">Sample data</Badge>}
+            {overlays.frame && <Badge tone="info">Replay, not live</Badge>}
             {live.paused && <Badge tone="neutral">Paused while this tab is hidden</Badge>}
             <ButtonLink size="sm" href={`/lines/${encodeURIComponent(line.id)}/map`}>2D map</ButtonLink>
           </div>
         } />
       <LineTabs lineId={line.id} />
       {error != null && <div className="mb-4"><ErrorNotice error={error} /></div>}
+      <OverlayControls o={overlays} />
       {published && support && !in3d && (
         <Card className="mb-3 flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm text-ink" data-no-3d>
           <p>
@@ -61,10 +68,12 @@ function Inner() {
           {support === "weak" && !anyway && !failed && <Button size="sm" onClick={() => setAnyway(true)}>Show 3D anyway</Button>}
         </Card>
       )}
-      {live.data && layout.data && support
-        ? <LineBody layout={published} live={live.data.data} constraintId={live.data.constraintId} kiosk={false} startedAt={layout.data.at}
+      {live.data && shown && layout.data && support
+        ? <LineBody layout={published} kiosk={false} startedAt={layout.data.at} marks={overlays.marks}
+            live={shown}
+            constraintId={constraintId}
             drawing={in3d && published
-              ? <Line3D layout={published} machines={live.data.data.machines} constraintId={live.data.constraintId} light={support === "weak"} startedAt={layout.data.at} onFail={() => setFailed(true)} />
+              ? <Line3D layout={published} machines={shown.machines} constraintId={constraintId} marks={overlays.marks} light={support === "weak"} startedAt={layout.data.at} onFail={() => setFailed(true)} />
               : undefined} />
         : error == null ? <SkeletonRows rows={6} label="Loading line in 3D" /> : null}
     </div>

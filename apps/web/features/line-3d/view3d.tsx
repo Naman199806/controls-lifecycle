@@ -10,6 +10,8 @@ import { MAP_STATES, statusOf, type MachineStatus } from "../line-map/state";
 import type { Layout } from "../line-map/types";
 import type { LiveMachine } from "../live/types";
 import { MachineCard } from "../machine-card";
+import { MarkChips } from "../map-overlays/controls";
+import type { Mark, Marks } from "../map-overlays/types";
 import { getMachineModels } from "./models";
 import { unstack, type ViewName } from "./scene";
 import { createStage, type Spot, type Stage } from "./stage";
@@ -17,14 +19,14 @@ import { createStage, type Spot, type Stage } from "./stage";
 const VIEWS: [ViewName, string][] = [["orbit", "Orbit view"], ["top", "Top view"], ["walk", "Walk height"]];
 const WALK: [string, string][] = [["ArrowLeft", "Turn left"], ["ArrowUp", "Step forward"], ["ArrowDown", "Step back"], ["ArrowRight", "Turn right"]];
 
-function Label({ machineId, name, status, constraint, open, onOpenChange, onFocus, attach }: {
-  machineId: string; name: string; status: MachineStatus; constraint: boolean; open: boolean;
+function Label({ machineId, name, status, constraint, marks, open, onOpenChange, onFocus, attach }: {
+  machineId: string; marks?: ReadonlyArray<Mark>; name: string; status: MachineStatus; constraint: boolean; open: boolean;
   onOpenChange: (open: boolean) => void; onFocus: () => void; attach: (el: HTMLDivElement | null) => void;
 }) {
   const clickThrough = useClickThrough(machineId);
   const s = MAP_STATES[status.state];
   return (
-    <div ref={attach} role="group" aria-label={machineSentence(name, status, constraint)} data-machine={machineId}
+    <div ref={attach} role="group" aria-label={[machineSentence(name, status, constraint), ...(marks ?? []).map((m) => m.text)].join(", ")} data-machine={machineId}
       data-state={status.state} data-constraint={constraint || undefined} onFocus={onFocus}
       className="absolute left-0 top-0 w-max max-w-44 opacity-0 max-md:max-w-32 will-change-transform" {...clickThrough}>
       {/* The words are a picture under the card's button (as on the 2D map), so the button keeps one plain name. */}
@@ -33,6 +35,7 @@ function Label({ machineId, name, status, constraint, open, onOpenChange, onFocu
         <span className={cx("font-semibold", s.pill)}>{s.glyph} {s.label}</span>
         {status.reason && <span data-reason className="line-clamp-2 break-words text-ink">{status.reason}</span>}
         {constraint && <span className="rounded bg-accent px-1 font-semibold text-accent-ink">Holding the line back</span>}
+        {!!marks?.length && <MarkChips marks={marks} className="pointer-events-none" />}
       </div>
       <MachineCard machineId={machineId} name={name} side="right" open={open} onOpenChange={onOpenChange}
         className="absolute inset-0 cursor-pointer rounded-md">
@@ -42,8 +45,8 @@ function Label({ machineId, name, status, constraint, open, onOpenChange, onFocu
   );
 }
 
-export function Line3D({ layout, machines, constraintId, light, startedAt, onFail }: {
-  layout: Layout; machines: ReadonlyArray<LiveMachine>; constraintId: string | null;
+export function Line3D({ layout, machines, constraintId, marks, light, startedAt, onFail }: {
+  layout: Layout; marks?: Marks; machines: ReadonlyArray<LiveMachine>; constraintId: string | null;
   /** A weak device that asked for 3D anyway. */
   light: boolean;
   /** performance.now() when the layout arrived: the first drawing reports how long it took (data-draw-ms). */
@@ -156,7 +159,7 @@ export function Line3D({ layout, machines, constraintId, light, startedAt, onFai
           const id = i.machine_id!;
           return (
             <Label key={id} machineId={id} name={i.machine_name ?? i.label} status={statusOf(byMachine.get(id))}
-              constraint={id === constraintId} open={open === id}
+              constraint={id === constraintId} marks={marks?.get(id)} open={open === id}
               onOpenChange={(next) => setOpen((now) => (next ? id : now === id ? null : now))}
               onFocus={() => stage.current?.reveal(id)}
               attach={(el) => { if (el) labels.current.set(id, el); else labels.current.delete(id); }} />

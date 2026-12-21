@@ -39,14 +39,16 @@ Citations: `db/migrations/0307_line_layout.sql:11`; `packages/rules/src/rules/la
 The 2D map (`apps/web/features/line-map/state.ts:1`, brief 310) reads it with `GET /lines/{id}/live`; machine footprints are matched to live states by `machine_id`. Origin is top-left, y down.
 
 The 3D view (`apps/web/features/line-3d/scene.ts:1`, brief 312) raises each footprint to its `height_mm` (a default per kind when 0) with y as the floor's depth, and turns a machine's model by `rotation_deg`. It shares the 2D map's states and constraint rule.
+Overlays and shift replay (brief 313): `apps/web/features/map-overlays/overlays.ts:1` marks each machine; `GET /lines/{id}/replay` (`services/api/src/api/routes/replay.py:1`, `packages/store/src/store/replay.py:1`) reads one stored shift. It also moves with the stop log, `production_run`, tag rollups, the shift calendar, PM tasks and data-quality findings. Idle, starved and blocked states are not stored, only stops.
 
 ## Surfaces
 
 | Surface | Role |
 |---|---|
 | API `layout` | read, save draft, publish, restore |
-| Web `/lines/[id]/map` | read only: the live 2D map and its floor TV view |
+| Web `/lines/[id]/map` | read only: the live 2D map, its overlays, shift replay and floor TV view |
 | Web `/lines/[id]/3d` | read only: the live 3D view; the 2D map where 3D cannot run |
+| API `replay` | one shift of stored stops, records and buffer levels |
 
 ## See
 

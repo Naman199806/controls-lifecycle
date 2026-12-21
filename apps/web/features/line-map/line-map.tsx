@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button, cx } from "@/components/ui/primitives";
 import type { LiveMachine } from "../live/types";
+import type { Marks } from "../map-overlays/types";
 import { Drawing } from "./drawing";
 import { along, bounds, bufferFill, fitView, linkPath, machineItems, panBy, reveal, scaleBar, screenBox, toScreen, zoomAt, type Size, type View } from "./geometry";
 import { MachineBox } from "./machine-box";
@@ -13,10 +14,12 @@ import type { Layout } from "./types";
 const MIN_HIT_PX = 44;
 const PAN_STEP = 60;
 
-export function LineMap({ layout, machines, constraintId, kiosk = false, startedAt }: {
+export function LineMap({ layout, machines, constraintId, kiosk = false, startedAt, marks }: {
   layout: Layout; machines: ReadonlyArray<LiveMachine>; constraintId: string | null; kiosk?: boolean;
   /** performance.now() when the layout arrived: the first drawing reports how long it took (data-draw-ms). */
   startedAt?: number;
+  /** Overlay marks by machine (brief 313). */
+  marks?: Marks;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<Size | null>(null);
@@ -133,6 +136,7 @@ export function LineMap({ layout, machines, constraintId, kiosk = false, started
             {machineItems(layout).map((i) => (
               <MachineBox key={i.id} machineId={i.machine_id!} name={i.machine_name ?? i.label} kiosk={kiosk}
                 status={statusOf(byMachine.get(i.machine_id!))} constraint={i.machine_id === constraintId}
+                marks={marks?.get(i.machine_id!)}
                 box={screenBox(view, i.footprint, MIN_HIT_PX)}
                 onFocus={() => size && change((v) => reveal(v, screenBox(v, i.footprint, MIN_HIT_PX), size))} />
             ))}

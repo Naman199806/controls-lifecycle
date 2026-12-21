@@ -1,19 +1,14 @@
 "use client";
-/** Settings > Security (brief 111): single sign-on, full export, audit trail by date range, company deletion. */
-import { useEffect, useState } from "react";
+/** Settings > Security (brief 111): single sign-on and the audit trail by date range. Export, deletion and retention
+ *  are features/admin-data (brief 303). */
+import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, Button, Card, CardHeader, Field, Input, Select, Skeleton } from "@/components/ui/primitives";
+import { Badge, Button, Card, CardHeader, Field, Input, Select } from "@/components/ui/primitives";
 import { fmtTime } from "@/features/compliance/logic";
 import { useLoad } from "@/features/plants/use-load";
 import { ConfirmDialog, ListSkeleton, Notice } from "@/features/tenants/settings-ui";
-import {
-  apiBase, canDownload, cancelDeletion, deleteSso, downloadAuditRange, getRetention, getSso, listDeletions, listExports, putRetention, putSso,
-  requestDeletion, requestExport,
-} from "./api";
-import {
-  absoluteLink, domainError, enforceBlocker, exportState, fmtBytes, holdLeft, isoDay, normalizeDomain, pendingDeletion,
-  rangeError, retentionErrors,
-} from "./logic";
+import { deleteSso, downloadAuditRange, getSso, putSso } from "./api";
+import { domainError, enforceBlocker, isoDay, normalizeDomain, rangeError } from "./logic";
 import type { ProviderId } from "./types";
 
 // ---- single sign-on ----------------------------------------------------------------------------------
@@ -107,72 +102,6 @@ export function SsoCard() {
   );
 }
 
-// ---- export ------------------------------------------------------------------------------------------
-
-export function ExportCard() {
-  const { data, error, reload } = useLoad(listExports, []);
-  const [busy, setBusy] = useState(false);
-  const [reqError, setReqError] = useState<unknown>(null);
-  const preparing = !!data?.items.some((e) => e.status === "pending");
-
-  useEffect(() => {                                   // the zip is built after the request: poll until it is ready
-    if (!preparing) return;
-    const t = setTimeout(reload, 3000);
-    return () => clearTimeout(t);
-  }, [preparing, data, reload]);
-
-  async function ask() {
-    setBusy(true); setReqError(null);
-    try { await requestExport(); reload(); } catch (e) { setReqError(e); } finally { setBusy(false); }
-  }
-
-  return (
-    <Card>
-      <CardHeader title="Export all company data"
-        subtitle="A zip with every table as CSV and JSON, plus your uploaded files. Key and token hashes are left out. The download link works for 24 hours."
-        actions={<Button onClick={ask} disabled={busy || preparing}>{busy ? "Requesting…" : preparing ? "Preparing…" : "Request export"}</Button>} />
-      <div className="px-4 py-3">
-        {error != null ? <ErrorNotice error={error} /> : !data ? (
-          <div className="space-y-2" role="status" aria-label="Loading exports">
-            <Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" />
-          </div>
-        ) : data.items.length === 0 ? (
-          <p className="text-sm text-ink-muted">No exports yet. Request one to get a copy of everything your company has stored.</p>
-        ) : (
-          <ul className="divide-y divide-line">
-            {data.items.map((e) => {
-              const st = exportState(e);
-              return (
-                <li key={e.id} className="flex flex-col items-start gap-2 py-2.5">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge tone={st.tone}>{st.label}</Badge>
-                      <span className="text-sm text-ink">Requested {fmtTime(e.requested_at)}</span>
-                    </div>
-                    <div className="mt-0.5 text-xs tabular-nums text-ink-muted">
-                      {e.status === "failed" ? e.error : e.status === "pending" ? "Building the zip…" : (
-                        <>{fmtBytes(e.size_bytes)} · {e.table_count} tables · {e.file_count} files · downloaded {e.downloads}×
-                          {e.expires_at && !e.expired && <> · link expires {fmtTime(e.expires_at)}</>}</>
-                      )}
-                    </div>
-                  </div>
-                  {st.label === "Ready" && e.download_url && (
-                    canDownload()
-                      ? <a href={absoluteLink(e.download_url, apiBase())} rel="noreferrer"
-                          className="inline-flex min-h-10 items-center justify-center rounded-md border border-line-strong bg-surface px-3 text-sm font-medium text-ink hover:bg-surface-sunken md:min-h-9">Download zip</a>
-                      : <span className="text-xs text-ink-faint">Sample data: connect the app to download</span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        {reqError != null && <ErrorNotice error={reqError} className="mt-3" />}
-      </div>
-    </Card>
-  );
-}
-
 // ---- audit trail by date range -----------------------------------------------------------------------
 
 export function AuditExportCard() {
@@ -205,110 +134,6 @@ export function AuditExportCard() {
         <Button onClick={download} disabled={busy || !!bad}>{busy ? "Preparing…" : "Download CSV"}</Button>
         {done && <Notice tone="success">Downloaded {done}.</Notice>}
         {err != null && <ErrorNotice error={err} />}
-      </div>
-    </Card>
-  );
-}
-
-// ---- deletion ----------------------------------------------------------------------------------------
-
-export function DeletionCard() {
-  const { data, error, reload } = useLoad(listDeletions, []);
-  const [reason, setReason] = useState("");
-  const [name, setName] = useState("");
-  const [confirm, setConfirm] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<unknown>(null);
-  const pending = data ? pendingDeletion(data.items) : null;
-
-  async function submit() {
-    setBusy(true); setErr(null);
-    try { await requestDeletion({ reason: reason.trim(), confirm_name: name.trim() }); setReason(""); setName(""); reload(); }
-    catch (e) { setErr(e); } finally { setBusy(false); setConfirm(false); }
-  }
-
-  async function cancel(id: string) {
-    setBusy(true); setErr(null);
-    try { await cancelDeletion(id); reload(); } catch (e) { setErr(e); } finally { setBusy(false); }
-  }
-
-  return (
-    <Card className="border-danger/40">
-      <CardHeader title="Delete this company"
-        subtitle="Removes every record, file reference and the audit trail after a 7-day hold. Export your data first." />
-      <div className="space-y-3 px-4 py-3">
-        {error != null ? <ErrorNotice error={error} /> : !data ? <ListSkeleton rows={2} label="Loading deletion requests" /> : pending ? (
-          <div className="space-y-3">
-            <Notice tone="danger">
-              Deletion requested {fmtTime(pending.requested_at)}. It runs {fmtTime(pending.hold_until)} ({holdLeft(pending.hold_until)} left)
-              unless an owner or admin cancels it. Reason: {pending.reason}
-            </Notice>
-            <Button onClick={() => cancel(pending.id)} disabled={busy}>{busy ? "Cancelling…" : "Cancel deletion"}</Button>
-          </div>
-        ) : (
-          <>
-            <Field label="Reason" hint="Kept with the request in the audit trail.">
-              <Input value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} placeholder="Pilot finished" />
-            </Field>
-            <Field label="Type the company name to confirm">
-              <Input value={name} maxLength={200} onChange={(e) => setName(e.target.value)} autoComplete="off" />
-            </Field>
-            <Button variant="danger" onClick={() => setConfirm(true)} disabled={busy || !reason.trim() || !name.trim()}>Request deletion</Button>
-            {data.items.length > 0 && (
-              <p className="text-xs text-ink-muted">
-                Earlier requests: {data.items.map((x) => `${x.status} ${fmtTime(x.requested_at)}`).join("; ")}.
-              </p>
-            )}
-          </>
-        )}
-        {err != null && <ErrorNotice error={err} />}
-      </div>
-      <ConfirmDialog open={confirm} title="Request deletion of this company?" confirmLabel="Request deletion" busy={busy}
-        body="Nothing is deleted for 7 days. Any owner or admin can cancel during that time. After that, every record of this company is removed and cannot be restored; we keep only a proof of deletion (company name, dates, row counts)."
-        onConfirm={submit} onClose={() => setConfirm(false)} />
-    </Card>
-  );
-}
-
-// ---- how long readings are kept (brief 293) ---------------------------------------------------------
-
-export function RetentionCard() {
-  const { data, error, reload } = useLoad(getRetention, []);
-  const [raw, setRaw] = useState<string | null>(null);
-  const [minute, setMinute] = useState<string | null>(null);
-  const [hour, setHour] = useState<string | null>(null);        // "" means kept for good
-  const [busy, setBusy] = useState(false);
-  const [saveError, setSaveError] = useState<unknown>(null);
-  const [saved, setSaved] = useState(false);
-  if (error) return <ErrorNotice error={error} />;
-  if (!data) return <Skeleton className="h-40 w-full" />;
-  const r = Number(raw ?? data.raw_days), m = Number(minute ?? data.minute_days);
-  const hv = hour ?? (data.hour_days === null ? "" : String(data.hour_days));
-  const h = hv === "" ? null : Number(hv);
-  const problems = retentionErrors(r, m, h);
-
-  async function save() {
-    setBusy(true); setSaveError(null); setSaved(false);
-    try { await putRetention({ raw_days: r, minute_days: m, hour_days: h }); setSaved(true); setRaw(null); setMinute(null); setHour(null); reload(); }
-    catch (e) { setSaveError(e); } finally { setBusy(false); }
-  }
-
-  return (
-    <Card>
-      <CardHeader title="How long readings are kept" subtitle="Live tag values are kept in full for a short time, then as per-minute and per-hour figures. Imported history files are not removed by this schedule." />
-      <div className="space-y-3 px-4 py-3">
-        <ul className="space-y-1 text-sm" aria-label="Current retention">
-          {data.lines.map((l) => <li key={l.data}><span className="font-medium text-ink">{l.data}:</span> {l.kept}<span className="text-ink-muted"> — {l.detail}</span></li>)}
-        </ul>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <Field label="Raw readings (days)" hint="1 to 60"><Input type="number" min={1} max={60} value={raw ?? data.raw_days} onChange={(e) => setRaw(e.target.value)} /></Field>
-          <Field label="Per-minute values (days)" hint="30 to 800"><Input type="number" min={30} max={800} value={minute ?? data.minute_days} onChange={(e) => setMinute(e.target.value)} /></Field>
-          <Field label="Per-hour values (days)" hint="Empty: kept"><Input type="number" min={395} max={3650} value={hv} onChange={(e) => setHour(e.target.value)} /></Field>
-        </div>
-        {problems.map((p) => <p key={p} role="alert" className="text-xs text-danger">{p}</p>)}
-        <Button onClick={save} disabled={busy || problems.length > 0}>{busy ? "Saving…" : "Save retention"}</Button>
-        {saved && <Notice tone="success">Saved. Older readings are removed by the nightly clean-up.</Notice>}
-        {saveError != null && <ErrorNotice error={saveError} />}
       </div>
     </Card>
   );

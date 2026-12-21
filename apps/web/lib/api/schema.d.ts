@@ -6578,6 +6578,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/replay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Replay */
+        get: operations["line_replay_lines__line_id__replay_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/review-queue": {
         parameters: {
             query?: never;
@@ -15402,6 +15419,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/settings/record-retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Record Retention */
+        get: operations["get_record_retention_settings_record_retention_get"];
+        /** Put Record Retention */
+        put: operations["put_record_retention_settings_record_retention_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/settings/security/sso": {
         parameters: {
             query?: never;
@@ -16229,6 +16264,26 @@ export interface paths {
         put?: never;
         /** Request Deletion */
         post: operations["request_deletion_tenant_deletion_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tenant/deletion-requests/{request_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Deletion
+         * @description The second person (brief 303). The database refuses the requester, and starts the 7-day hold.
+         */
+        post: operations["approve_deletion_tenant_deletion_requests__request_id__approve_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -24059,6 +24114,13 @@ export interface components {
         };
         /** DeletionOut */
         DeletionOut: {
+            /**
+             * Approved At
+             * @description When a second owner or admin approved; the 7-day hold runs from then
+             */
+            approved_at?: string | null;
+            /** Approved By */
+            approved_by?: string | null;
             /** Cancelled At */
             cancelled_at: string | null;
             /** Cancelled By */
@@ -24087,6 +24149,12 @@ export interface components {
              * @enum {string}
              */
             status: "pending" | "cancelled" | "executed";
+            /**
+             * You Requested
+             * @description True when you asked: someone else has to approve
+             * @default false
+             */
+            you_requested: boolean;
         };
         /** DeliveryOut */
         DeliveryOut: {
@@ -43119,6 +43187,15 @@ export interface components {
              */
             note: string;
         };
+        /** RecordLine */
+        RecordLine: {
+            /** Data */
+            data: string;
+            /** Detail */
+            detail: string;
+            /** Kept */
+            kept: string;
+        };
         /**
          * RecordPatch
          * @description Only the fields sent change; null clears. ``your_name`` is who is changing it (shown in the change log).
@@ -43146,6 +43223,22 @@ export interface components {
             year_built?: number | null;
             /** Your Name */
             your_name?: string | null;
+        };
+        /** RecordRetentionIn */
+        RecordRetentionIn: {
+            /** Audit Days */
+            audit_days: number;
+            /** Photo Days */
+            photo_days?: number | null;
+        };
+        /** RecordRetentionOut */
+        RecordRetentionOut: {
+            /** Audit Days */
+            audit_days: number;
+            /** Lines */
+            lines: components["schemas"]["RecordLine"][];
+            /** Photo Days */
+            photo_days: number | null;
         };
         /** RecoveredProject */
         RecoveredProject: {
@@ -43594,6 +43687,124 @@ export interface components {
             /** Status Label */
             status_label: string | null;
             verdict: components["schemas"]["VerdictOut"];
+        };
+        /** ReplayBuffer */
+        ReplayBuffer: {
+            /** Name */
+            name: string;
+            /**
+             * Points
+             * @description Minute averages, oldest first
+             */
+            points: components["schemas"]["ReplayPoint"][];
+            /** Unit */
+            unit: string | null;
+        };
+        /** ReplayMachine */
+        ReplayMachine: {
+            /** Buffers */
+            buffers: components["schemas"]["ReplayBuffer"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Seen
+             * @description When the machine has a record in the shift
+             */
+            seen: [
+                string,
+                string
+            ][];
+            /** Stops */
+            stops: components["schemas"]["ReplayStop"][];
+        };
+        /** ReplayOut */
+        ReplayOut: {
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            /**
+             * Basis
+             * @default Stored history only. Stopped or faulted: a stored stop. Running: no stored stop while the machine has a record (its tag readings, or else a production run); idle time is not stored. Otherwise no data.
+             */
+            basis: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Machines */
+            machines: components["schemas"]["ReplayMachine"][];
+            shift: components["schemas"]["ReplayShift"] | null;
+            /**
+             * Shifts
+             * @description Shifts of the last 28 days of history, newest first
+             */
+            shifts: components["schemas"]["ReplayShift"][];
+            /** Tz */
+            tz: string;
+            /**
+             * Unassigned Stops
+             * @description Stops of the shift that name no machine, so the map cannot show them
+             */
+            unassigned_stops: number;
+        };
+        /** ReplayPoint */
+        ReplayPoint: {
+            /**
+             * Ts
+             * Format: date-time
+             */
+            ts: string;
+            /** Value */
+            value: number;
+        };
+        /** ReplayShift */
+        ReplayShift: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Name */
+            name: string;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+        };
+        /** ReplayStop */
+        ReplayStop: {
+            /** Ended At */
+            ended_at: string | null;
+            /** Planned */
+            planned: boolean;
+            /** Reason Code */
+            reason_code: string | null;
+            /** Reason Text */
+            reason_text: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "stopped" | "faulted";
         };
         /**
          * ReportAction
@@ -69731,6 +69942,40 @@ export interface operations {
             };
         };
     };
+    line_replay_lines__line_id__replay_get: {
+        parameters: {
+            query?: {
+                /** @description Any moment of the wanted shift (ISO 8601) */
+                start?: string | null;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReplayOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     review_queue_lines__line_id__review_queue_get: {
         parameters: {
             query?: never;
@@ -88400,6 +88645,59 @@ export interface operations {
             };
         };
     };
+    get_record_retention_settings_record_retention_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordRetentionOut"];
+                };
+            };
+        };
+    };
+    put_record_retention_settings_record_retention_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordRetentionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordRetentionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_sso_settings_settings_security_sso_get: {
         parameters: {
             query?: never;
@@ -90116,6 +90414,37 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_deletion_tenant_deletion_requests__request_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

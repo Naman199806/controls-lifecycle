@@ -1,0 +1,12 @@
+**
+!packages/parser
+!services/collector
+!services/plantsim
+!tests/chaos/plant.py
+!tests/chaos/edge.py
+**/tests/**
+!tests/chaos/plant.py
+!tests/chaos/edge.py
+**/__pycache__
+**/*.egg-info
+**/.venv

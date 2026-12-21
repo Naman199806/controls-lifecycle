@@ -34,7 +34,7 @@ export function useLineMap(id: string, sample: number) {
     return { data, constraintId: constraintOf(active.current, data.machines) };
   }, POLL_MS, [id, ready, mock.length]);
 
-  return { ctx, lineName, layout, live, error: ctx.error ?? live.error ?? layout.error };
+  return { ctx, lineName, mock, layout, live, error: ctx.error ?? live.error ?? layout.error };
 }
 
 /** Offline build only: ?sample=60 draws that many made-up machines (speed and layout checks). */

@@ -108,6 +108,17 @@ test.describe("line 3D @ 1440", () => {
     await expect(page.locator("[data-machine-card]")).toBeVisible();
   });
 
+  test("the overlays mark each machine in 3D too", async ({ page }) => {
+    await open3d(page);
+    const count = await page.locator(`${view} [data-machine]`).count();
+    const button = page.getByRole("button", { name: "Minutes lost", exact: true });
+    await button.click();
+    await expect(page.locator(`${view} [data-mark="heat"]`)).toHaveCount(count);
+    await expect(page.locator(`${view} [data-mark="heat"]`).first()).toContainText(/min lost/);
+    await button.click();
+    await expect(page.locator(`${view} [data-mark="heat"]`)).toHaveCount(0);
+  });
+
   test("three.js loads only for the 3D tab", async ({ page }) => {
     const scripts: Promise<string>[] = [];
     page.on("response", (r) => { if (r.url().endsWith(".js")) scripts.push(r.text().catch(() => "")); });

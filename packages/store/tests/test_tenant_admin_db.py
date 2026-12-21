@@ -2,7 +2,8 @@
 
 SSO settings (admin-only writes, member reads, one tenant per domain, discovery leaks no tenant), export
 requests (admin-only, guarded transitions, download through the service role, expiry), deletion requests
-(7-day hold fixed by the database, one pending, cancel, service-only execution, proof of deletion), RLS
+(7-day hold fixed by the database, one pending, cancel, service-only execution; approval, deletion and the
+certificate are in test_tenant_lifecycle_db.py), RLS
 between tenants on every new table, and the audit rows the triggers write.
 """
 from __future__ import annotations
@@ -238,33 +239,6 @@ def test_members_cannot_shorten_the_hold_or_execute(org):
         with sess(0) as s:
             with pytest.raises(DBAPIError):
                 s.conn.execute(text(sql))
-
-
-def test_execute_after_hold_deletes_everything_and_keeps_proof(engine, org, other):
-    tid, users, sess, name = org
-    with sess(0) as s:
-        ta.put_sso(s, provider="azure", domain=_domain(), enforced=False)
-        ta.request_export(s)
-        d = ta.request_deletion(s, reason="Pilot over", confirm_name=name)
-    with service_session(engine) as s:
-        assert d.id not in [x.id for x in ta.due_deletions(s)]
-        with pytest.raises(StoreInvalidTransition):
-            ta.execute_deletion(s, d.id)                  # still on hold
-    later = datetime.now(timezone.utc) + timedelta(days=8)
-    with service_session(engine) as s:
-        assert d.id in [x.id for x in ta.due_deletions(s, now=later)]
-        res = ta.execute_deletion(s, d.id, now=later)
-        assert res.tenant_id == tid and res.tenant_name == name
-        assert res.row_counts["tenant_member"] == 3 and res.row_counts["deletion_request"] == 1
-    with engine.begin() as conn:
-        for t in ("tenant", "tenant_member", "tenant_sso_config", "export_request", "deletion_request", "audit_log"):
-            col = "id" if t == "tenant" else "tenant_id"
-            assert conn.execute(text(f"select count(*) from {t} where {col} = :t"), {"t": tid}).scalar_one() == 0, t
-    with service_session(engine) as s:
-        proof = ta.deletion_log(s, tid)
-        assert len(proof) == 1 and proof[0]["tenant_name"] == name and proof[0]["requested_by"] == users[0]
-    with other[2]() as s:                                # members never see the deletion log
-        assert s.conn.execute(text("select count(*) from tenant_deletion_log")).scalar_one() == 0
 
 
 def test_deletion_requests_are_tenant_isolated(org, other):

@@ -1,11 +1,8 @@
-"""Coverage for api.routes.tenant_admin (brief 267) over an in-memory tenant_admin store: SSO settings and lockout guard,
-discovery, export build/download/expiry, deletion requests, API keys refused, tenant isolation. No database."""
+"""Coverage for api.routes.tenant_admin (briefs 267, 303) over an in-memory tenant_admin store: SSO settings and lockout guard,
+discovery, export queueing/download/expiry, approval, record retention, deletion requests, API keys refused, tenant isolation. No database."""
 from __future__ import annotations
 
-import io
-import json
 import uuid
-import zipfile
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace as N
@@ -14,7 +11,6 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 import store
 from jobqueue import LocalDocumentStore, configure_documents
-from store import audit
 from store import tenant_admin as ta
 from store.errors import StoreInvalidTransition
 
@@ -202,51 +198,23 @@ def test_sso_discover_without_a_database_is_email_only(env):
 
 # ---- export ------------------------------------------------------------------------------------------
 
-def _fake_export(files=True):
-    docs = [{"id": "d1", "filename": "my file (1).pdf", "storage_path": "docs/d1.pdf", "size_bytes": 5},
-            {"id": "d2", "filename": "gone.pdf", "storage_path": "docs/missing.pdf", "size_bytes": 5},
-            {"id": "d3", "filename": "nopath.pdf", "storage_path": None, "size_bytes": 0}]
-    return N(exported_at=NOW, tables={"document": docs if files else [], "plant": [{"id": "p1", "name": "=evil()"}]},
-             truncated=[], dropped_columns={"integration": ["secret_ref"]})
+def test_request_export_queues_a_job_for_the_worker(env):
+    sent = []
+    from jobqueue import set_dispatcher
 
-
-def test_build_export_zip_has_tables_files_and_manifest(env):
-    env.mp.setattr(audit, "export_tenant", lambda s: _fake_export())
-    env.docs.put("docs/d1.pdf", TENANT_A, b"HELLO")
-    principal = Principal("user", USER_A, TENANT_A, SCOPES)
-    data, tables, files = routes.build_export_zip(principal)
-    z = zipfile.ZipFile(io.BytesIO(data))
-    names = set(z.namelist())
-    assert tables == 2 and files == 1 and {"README.txt", "manifest.json", "tables/plant.csv", "tables/plant.json"} <= names
-    assert z.read("files/d1_my_file__1_.pdf") == b"HELLO"
-    manifest = json.loads(z.read("manifest.json"))
-    assert [f["included"] for f in manifest["files"]] == [True, False, False] and manifest["dropped_columns"]
-    assert "'=evil()" in z.read("tables/plant.csv").decode()                       # formula cells are defused
-    env.mp.setattr(routes, "EXPORT_MAX_FILE_BYTES", 3)                            # over the cap: listed, not included
-    assert routes.build_export_zip(principal)[2] == 0
-
-
-def test_build_export_zip_without_object_storage_is_tables_only(env):
-    env.mp.setattr(audit, "export_tenant", lambda s: _fake_export())
-
-    def nostore():
-        raise RuntimeError("no storage")
-
-    env.mp.setattr("jobqueue.get_documents", nostore)
-    data, tables, files = routes.build_export_zip(Principal("user", USER_A, TENANT_A, SCOPES))
-    assert files == 0 and tables == 2
-
-
-def test_request_export_runs_in_background_and_lists_a_signed_link_while_valid(env):
-    env.mp.setattr(audit, "export_tenant", lambda s: _fake_export(files=False))
-    got = env.c.post("/tenant/exports")
+    set_dispatcher(lambda kind, kwargs: sent.append((kind, kwargs)))
+    try:
+        env.who.current = Principal("user", USER_A, TENANT_A, SCOPES, email="ana@acme.com")
+        got = env.c.post("/tenant/exports")
+    finally:
+        set_dispatcher(None)
     assert got.status_code == 202 and got.json()["status"] == "pending" and got.json()["download_url"] is None
-    eid = uuid.UUID(got.json()["id"])
-    assert env.mem.completed and env.mem.completed[0][0] == eid and env.mem.completed[0][1]["table_count"] == 2
-    assert env.docs.get(ta.export_storage_ref(eid), TENANT_A)[:2] == b"PK"           # the zip landed in the tenant's storage
-    ready = env.mem._export(TENANT_A, "ready", ready_at=NOW, expires_at=NOW + timedelta(hours=24), storage_ref="x")
-    expired = env.mem._export(TENANT_A, "ready", ready_at=NOW - timedelta(days=3), expires_at=NOW - timedelta(days=1))
-    other = env.mem._export(TENANT_B, "ready", ready_at=NOW, expires_at=NOW + timedelta(hours=24))
+    kind, kwargs = sent[0]
+    assert kind == "tenant_export" and kwargs["export_id"] == got.json()["id"] and kwargs["email"] == "ana@acme.com"
+    assert kwargs["user_id"] == USER_A and kwargs["tenant_id"] == TENANT_A
+    ready = env.mem._export(TENANT_A, "ready", ready_at=NOW, expires_at=NOW + timedelta(days=7), storage_ref="x")
+    expired = env.mem._export(TENANT_A, "ready", ready_at=NOW - timedelta(days=9), expires_at=NOW - timedelta(days=2))
+    other = env.mem._export(TENANT_B, "ready", ready_at=NOW, expires_at=NOW + timedelta(days=7))
     items = {i["id"]: i for i in env.c.get("/tenant/exports", params={"limit": 50}).json()["items"]}
     assert str(other.id) not in items
     assert items[str(ready.id)]["download_url"].startswith(f"/tenant/exports/{ready.id}/download?t={TENANT_A}")
@@ -258,14 +226,14 @@ def test_request_export_runs_in_background_and_lists_a_signed_link_while_valid(e
     assert env.c.get(f"/tenant/exports/{ready.id}").json()["download_url"] is None    # no secret configured: no link
 
 
-def test_a_failing_export_is_recorded_not_raised(env):
-    def boom(s):
-        raise RuntimeError("db down")
+def test_an_export_that_cannot_be_queued_is_recorded_not_left_preparing(env):
+    def down(kind, params, **kw):
+        raise ConnectionError("no queue")
 
-    env.mp.setattr(audit, "export_tenant", boom)
+    env.mp.setattr("jobqueue.submit", down)
     got = env.c.post("/tenant/exports")
-    assert got.status_code == 202
-    assert env.mem.failed == [(uuid.UUID(got.json()["id"]), "export failed (RuntimeError)")] and not env.mem.completed
+    assert got.status_code == 503
+    assert [e for _, e in env.mem.failed] == ["export could not be queued; try again"]
 
 
 def test_signed_download_checks_signature_expiry_and_tenant(env):
@@ -291,12 +259,56 @@ def test_signed_download_checks_signature_expiry_and_tenant(env):
     expired = env.mem._export(TENANT_A, "ready", ready_at=NOW, expires_at=NOW - timedelta(seconds=1), storage_ref=ref)
     link = routes.sign_link(TENANT_A, str(expired.id), NOW + timedelta(hours=1), routes.DEV_LINK_SECRET)
     assert env.c.get(link).status_code == 410                                         # signed in time, export itself expired
+    gone = env.mem._export(TENANT_A, "ready", ready_at=NOW, expires_at=NOW + timedelta(hours=1), storage_ref="exports/gone.zip")
+    missing = routes.sign_link(TENANT_A, str(gone.id), gone.expires_at, routes.DEV_LINK_SECRET)
+    assert env.c.get(missing).status_code == 404
     no_ready_at = env.mem._export(TENANT_A, "ready", ready_at=None, expires_at=NOW + timedelta(hours=1), storage_ref=ref)
     assert "tenant-export-export.zip" in env.c.get(routes.sign_link(TENANT_A, str(no_ready_at.id), no_ready_at.expires_at,
                                                                    routes.DEV_LINK_SECRET)).headers["content-disposition"]
 
 
 # ---- deletion ----------------------------------------------------------------------------------------
+
+def test_approval_is_passed_to_the_store_and_tells_you_who_asked(env):
+    from store import tenant_delete
+
+    made = env.c.post("/tenant/deletion-requests", json={"reason": "closing", "confirm_name": "Acme Co"}).json()
+    assert made["you_requested"] is True and made["approved_at"] is None
+
+    def approve(s, rid):
+        d = env.mem.deletions[0]
+        return ta.DeletionRequest(**{**d.__dict__, "approved_by": uuid.UUID(s.user_id), "approved_at": NOW})
+
+    env.mp.setattr(tenant_delete, "approve", approve)
+    env.who.current = Principal("user", USER_B, TENANT_A, SCOPES)
+    got = env.c.post(f"/tenant/deletion-requests/{made['id']}/approve")
+    assert got.status_code == 200 and got.json()["approved_by"] == USER_B and got.json()["you_requested"] is False
+    env.who.current = Principal("service", None, TENANT_A, SCOPES)
+    assert env.c.post(f"/tenant/deletion-requests/{made['id']}/approve").status_code == 403
+
+
+def test_record_retention_get_and_put(env):
+    from api.routes import data_lifecycle
+    from store import tenant_delete
+
+    state = {"v": tenant_delete.RecordRetention(2555, None)}
+    env.mp.setattr(tenant_delete, "get_record_retention", lambda s: state["v"])
+
+    def put(s, *, audit_days, photo_days):
+        state["v"] = tenant_delete.RecordRetention(audit_days, photo_days)
+        return state["v"]
+
+    env.mp.setattr(tenant_delete, "put_record_retention", put)
+    c, who = make_client(data_lifecycle.router)
+    who.current = Principal("user", USER_A, TENANT_A, SCOPES)
+    got = c.get("/settings/record-retention").json()
+    assert got["audit_days"] == 2555 and got["photo_days"] is None and [x["data"] for x in got["lines"]] == ["Photos", "Audit log"]
+    r = c.put("/settings/record-retention", json={"audit_days": 400, "photo_days": 90})
+    assert r.status_code == 200 and r.json()["photo_days"] == 90
+    assert c.put("/settings/record-retention", json={"audit_days": 30}).status_code == 422
+    who.current = Principal("service", None, TENANT_A, SCOPES)
+    assert c.put("/settings/record-retention", json={"audit_days": 400}).status_code == 403
+
 
 def test_deletion_request_list_cancel_and_isolation(env):
     c = env.c

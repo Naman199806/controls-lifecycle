@@ -11,6 +11,9 @@ import { LineTabs } from "../lines/line-tabs";
 import type { LineLive } from "../live/types";
 import { kioskLevel, staleWords } from "../offline/kiosk";
 import { useSnapshot } from "../offline/use-snapshot";
+import { OverlayControls } from "../map-overlays/controls";
+import type { Marks } from "../map-overlays/types";
+import { useMapOverlays } from "../map-overlays/use-overlays";
 import { SkeletonRows } from "../plants/skeleton-list";
 import { bufferFill, machineItems } from "./geometry";
 import { LineMap } from "./line-map";
@@ -25,8 +28,8 @@ function Legend() {
 }
 
 /** The drawing (2D unless `drawing` is given), what is not on it, and the rule. Phones get the list instead of the 2D map. */
-export function LineBody({ layout, live, constraintId, kiosk, startedAt, drawing }: {
-  layout: Layout | null; live: LineLive; constraintId: string | null; kiosk: boolean; startedAt?: number; drawing?: ReactNode;
+export function LineBody({ layout, live, constraintId, kiosk, startedAt, drawing, marks }: {
+  layout: Layout | null; live: LineLive; constraintId: string | null; kiosk: boolean; startedAt?: number; drawing?: ReactNode; marks?: Marks;
 }) {
   const phone = usePhone() && !kiosk;
   const byId = new Map(live.machines.map((m) => [m.id, m]));
@@ -56,16 +59,16 @@ export function LineBody({ layout, live, constraintId, kiosk, startedAt, drawing
       {layout?.background && <p className="mb-2 text-xs text-ink-muted">The plan image behind this layout is not shown yet.</p>}
       {layout && (drawing || !phone) ? (
         <>
-          {drawing ?? <LineMap layout={layout} machines={live.machines} constraintId={constraintId} kiosk={kiosk} startedAt={startedAt} />}
+          {drawing ?? <LineMap layout={layout} machines={live.machines} constraintId={constraintId} kiosk={kiosk} startedAt={startedAt} marks={marks} />}
           {undrawn.length > 0 && (
             <div className="mt-3">
               <h2 className="mb-2 text-sm font-semibold text-ink">Not on the drawing</h2>
-              <MapList label="Machines not on the drawing" machines={undrawn} constraintId={constraintId} links={!kiosk} />
+              <MapList label="Machines not on the drawing" machines={undrawn} constraintId={constraintId} links={!kiosk} marks={marks} />
             </div>
           )}
         </>
       ) : (
-        <MapList label="Machines in flow order" machines={rows} constraintId={constraintId} links={!kiosk} />
+        <MapList label="Machines in flow order" machines={rows} constraintId={constraintId} links={!kiosk} marks={marks} />
       )}
       <Legend />
     </>
@@ -76,7 +79,9 @@ function Inner() {
   const { id } = useParams<{ id: string }>();
   const query = useSearchParams();
   const kiosk = query.get("kiosk") === "1";
-  const { ctx, lineName, layout, live, error } = useLineMap(id, sampleCount(query.get("sample")));
+  const { ctx, lineName, mock, layout, live, error } = useLineMap(id, sampleCount(query.get("sample")));
+
+  const overlays = useMapOverlays(id, live.data?.data.machines.map((m) => m.id) ?? [], mock);
 
   // The TV keeps its last frame through a network drop or a restart.
   const kept = useSnapshot(`line-map:${id}`,
@@ -119,14 +124,18 @@ function Inner() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {!API_CONFIGURED && <Badge tone="info">Sample data</Badge>}
+            {overlays.frame && <Badge tone="info">Replay, not live</Badge>}
             {live.paused && <Badge tone="neutral">Paused while this tab is hidden</Badge>}
             <ButtonLink size="sm" href={`/lines/${encodeURIComponent(line.id)}/map?kiosk=1`}>Floor TV view</ButtonLink>
           </div>
         } />
       <LineTabs lineId={line.id} />
       {error != null && <div className="mb-4"><ErrorNotice error={error} /></div>}
+      <OverlayControls o={overlays} />
       {live.data && layout.data
-        ? <LineBody layout={layout.data.layout} live={live.data.data} constraintId={live.data.constraintId} kiosk={false} startedAt={layout.data.at} />
+        ? <LineBody layout={layout.data.layout} kiosk={false} startedAt={layout.data.at} marks={overlays.marks}
+            live={overlays.frame ? { ...live.data.data, machines: overlays.frame.machines } : live.data.data}
+            constraintId={overlays.frame ? overlays.frame.constraintId : live.data.constraintId} />
         : error == null ? <SkeletonRows rows={6} label="Loading line map" /> : null}
     </div>
   );
