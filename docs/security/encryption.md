@@ -24,5 +24,5 @@
 ## Signed links
 
 Tenant export download links are HMAC-SHA256 signed over the company id, the export id and the expiry, with
-`EXPORT_LINK_SECRET` (or the JWT secret when that is unset); they stop working after 24 hours. Comparison is
+`EXPORT_LINK_SECRET` (or the JWT secret when that is unset); they stop working after 7 days. Comparison is
 constant-time (`services/api/src/api/routes/tenant_admin.py`).

@@ -9,6 +9,8 @@ One job: the Next.js product: pages, line tabs and the generated API client.
 ## Does
 Renders screens per `app/<route>` with feature code under `features/<name>/`. Product words differ from route names: see [map/CONTEXT.md](../../map/CONTEXT.md).
 
+`features/admin-data/` (brief 303) is export, two-person deletion and retention: the cards on Settings > Security and the retention list on `/trust`.
+
 `features/machine-card/` (brief 309) is the shared card popover for one machine (`MachineCard`), used from the plants list and by the line maps.
 
 ## Writes

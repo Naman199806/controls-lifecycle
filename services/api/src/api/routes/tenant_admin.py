@@ -5,11 +5,12 @@ GET    /auth/sso/discover?email=&redirect_to=   public, before sign-in: does thi
 GET    /settings/security/sso                   the tenant's SSO settings (any member reads)
 PUT    /settings/security/sso                   owner/admin: {provider, domain, enforced}
 DELETE /settings/security/sso                   owner/admin: SSO off, email sign-in only
-POST   /tenant/exports                          owner/admin: full export (zip of CSV + JSON + uploaded files) -> 202
+POST   /tenant/exports                          owner/admin: full export, built by the worker (brief 303) -> 202
 GET    /tenant/exports                          owner/admin: recent exports, with a signed link while valid
 GET    /tenant/exports/{id}                     owner/admin: one export
-GET    /tenant/exports/{id}/download?t=&e=&s=   the signed link itself (no session needed; expires in 24 h)
-POST   /tenant/deletion-requests                owner/admin: {reason, confirm_name} -> pending, 7-day hold
+GET    /tenant/exports/{id}/download?t=&e=&s=   the signed link itself (no session needed; expires in 7 days)
+POST   /tenant/deletion-requests                owner/admin: {reason, confirm_name} -> pending
+POST   /tenant/deletion-requests/{id}/approve   a SECOND owner/admin; the 7-day hold starts (brief 303)
 GET    /tenant/deletion-requests                owner/admin
 POST   /tenant/deletion-requests/{id}/cancel    owner/admin, while pending
 
@@ -22,31 +23,29 @@ Read-only toward plant systems; no AI.
 """
 from __future__ import annotations
 
-import hashlib
 import hmac
-import io
-import json
+import itertools
 import logging
 import os
-import zipfile
 from datetime import datetime, timezone
 from typing import Literal, Optional
-from urllib.parse import urlencode
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from ..core import get_request_id
 from ..core import sso as sso_core
 from ..core.auth import Principal
 from ..db import get_engine, tenant_db
 from ..deps import require
+from store import tenant_export
 
 router = APIRouter(tags=["tenant-admin"])
 log = logging.getLogger("api.tenant_admin")
 
-EXPORT_MAX_FILE_BYTES = 500 * 1024 * 1024          # uploaded files in one export; the rest are listed
-DEV_LINK_SECRET = "dev-export-link-secret"          # APP_ENV dev/test only
+DEV_LINK_SECRET = tenant_export.DEV_LINK_SECRET     # APP_ENV dev/test only
 
 Provider = Literal["azure", "google", "saml", "oidc"]
 
@@ -120,6 +119,10 @@ class DeletionOut(BaseModel):
     hold_until: datetime
     cancelled_by: Optional[UUID]
     cancelled_at: Optional[datetime]
+    approved_by: Optional[UUID] = None
+    approved_at: Optional[datetime] = Field(default=None, description="When a second owner or admin approved; the "
+                                                                      "7-day hold runs from then")
+    you_requested: bool = Field(default=False, description="True when you asked: someone else has to approve")
 
 
 class DeletionList(BaseModel):
@@ -148,23 +151,15 @@ def _sso_out(cfg, principal: Principal) -> SsoSettingsOut:
 
 
 def link_secret(env=None) -> str | None:
-    """HMAC key for export links: EXPORT_LINK_SECRET, else the Supabase JWT secret; a fixed key in dev/test."""
-    e = os.environ if env is None else env
-    s = (e.get("EXPORT_LINK_SECRET") or e.get("SUPABASE_JWT_SECRET") or "").strip()
-    if s:
-        return s
-    return DEV_LINK_SECRET if e.get("APP_ENV", "prod") in ("dev", "test") else None
+    """HMAC key for export links (``store.tenant_export.link_secret``; the worker signs with the same one)."""
+    return tenant_export.link_secret(os.environ if env is None else env)
+
+
+sign_link = tenant_export.sign_link
 
 
 def _sig(secret: str, tenant_id: str, export_id: str, expires: int) -> str:
-    msg = f"export:{tenant_id}:{export_id}:{expires}".encode()
-    return hmac.new(secret.encode(), msg, hashlib.sha256).hexdigest()
-
-
-def sign_link(tenant_id: str, export_id: str, expires_at: datetime, secret: str) -> str:
-    exp = int(expires_at.timestamp())
-    q = urlencode({"t": tenant_id, "e": exp, "s": _sig(secret, tenant_id, export_id, exp)})
-    return f"/tenant/exports/{export_id}/download?{q}"
+    return tenant_export.signature(secret, tenant_id, export_id, expires)
 
 
 def verify_link(tenant_id: str, export_id: str, expires: int, sig: str, secret: str, now: float | None = None) -> bool:
@@ -186,86 +181,11 @@ def _export_out(e, principal: Principal) -> ExportOut:
                      download_url=url)
 
 
-def _deletion_out(d) -> DeletionOut:
+def _deletion_out(d, principal: Principal | None = None) -> DeletionOut:
     return DeletionOut(id=d.id, status=d.status, requested_by=d.requested_by, reason=d.reason,
                        requested_at=d.requested_at, hold_until=d.hold_until, cancelled_by=d.cancelled_by,
-                       cancelled_at=d.cancelled_at)
-
-
-_README = """Tenant export
-=============
-Organization: {tenant_id}
-Exported: {at} (UTC)
-
-tables/<name>.json   every row of the table this organization owns, as a JSON array
-tables/<name>.csv    the same rows as CSV (cells that a spreadsheet would run as a formula start with ')
-files/               uploaded files (exports, manuals, photos), named <document id>_<file name>
-manifest.json        row counts, files included or skipped, columns left out
-
-Left out on purpose: credential hashes and secret references (manifest.json lists the columns).
-This is a copy; the records stay in the system until the organization is deleted.
-"""
-
-
-def build_export_zip(principal: Principal) -> tuple[bytes, int, int]:
-    """(zip bytes, table count, file count) of everything the caller's tenant owns (through RLS)."""
-    from store import audit, tenant_admin
-
-    with tenant_db(principal) as s:
-        exp = audit.export_tenant(s)
-    try:
-        from jobqueue import get_documents
-        docs = get_documents()
-    except Exception:  # noqa: BLE001 - no object storage configured: tables only
-        docs = None
-    files: list[dict] = []
-    included = 0
-    buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("README.txt", _README.format(tenant_id=principal.tenant_id, at=exp.exported_at.isoformat()))
-        for table, data in sorted(exp.tables.items()):
-            z.writestr(f"tables/{table}.json", json.dumps(data, indent=1, ensure_ascii=False))
-            z.writestr(f"tables/{table}.csv", tenant_admin.table_csv(data))
-        total = 0
-        for d in exp.tables.get("document", []):
-            entry = {"document_id": d.get("id"), "filename": d.get("filename"), "included": False}
-            ref, size = d.get("storage_path") or d.get("storage_ref"), int(d.get("size_bytes") or 0)
-            if docs is not None and ref and total + size <= EXPORT_MAX_FILE_BYTES:
-                try:
-                    data = docs.get(ref, str(principal.tenant_id))
-                    safe = "".join(ch if ch.isalnum() or ch in "._-" else "_" for ch in str(d.get("filename")))
-                    z.writestr(f"files/{d.get('id')}_{safe[:120]}", data)
-                    total += len(data)
-                    entry["included"] = True
-                    included += 1
-                except Exception:  # noqa: BLE001 - missing in storage: listed as not included
-                    pass
-            files.append(entry)
-        z.writestr("manifest.json", json.dumps({
-            "exported_at": exp.exported_at.isoformat(), "tenant_id": str(principal.tenant_id),
-            "tables": {t: len(v) for t, v in sorted(exp.tables.items())}, "truncated": exp.truncated,
-            "dropped_columns": exp.dropped_columns, "files": files, "files_cap_bytes": EXPORT_MAX_FILE_BYTES,
-        }, indent=1))
-    return buf.getvalue(), len(exp.tables), included
-
-
-def run_export(principal: Principal, export_id: UUID) -> None:
-    """Build the zip, put it in object storage, mark the request ready (or failed). Runs after the 202."""
-    from jobqueue import get_documents
-    from store import tenant_admin
-
-    try:
-        data, tables, files = build_export_zip(principal)
-        ref = tenant_admin.export_storage_ref(export_id)
-        get_documents().put(ref, str(principal.tenant_id), data)
-        with tenant_db(principal) as s:
-            tenant_admin.complete_export(s, export_id, storage_ref=ref, size_bytes=len(data), table_count=tables,
-                                         file_count=files)
-        log.info("tenant export ready", extra={"bytes": len(data), "tables": tables, "files": files})
-    except Exception as e:  # noqa: BLE001 - recorded on the request; never a stack trace to the client
-        log.warning("tenant export failed", extra={"error": type(e).__name__})
-        with tenant_db(principal) as s:
-            tenant_admin.fail_export(s, export_id, f"export failed ({type(e).__name__})")
+                       cancelled_at=d.cancelled_at, approved_by=d.approved_by, approved_at=d.approved_at,
+                       you_requested=principal is not None and str(d.requested_by) == str(principal.user_id))
 
 
 # ---- SSO -----------------------------------------------------------------------------------------------
@@ -333,12 +253,20 @@ def delete_sso_settings(principal=Depends(require("plant:write"))) -> Response:
 # ---- export --------------------------------------------------------------------------------------------
 
 @router.post("/tenant/exports", response_model=ExportOut, status_code=202)
-def request_export(background: BackgroundTasks, principal=Depends(require("plant:write"))) -> ExportOut:
+def request_export(principal=Depends(require("plant:write"))) -> ExportOut:
+    from jobqueue import submit
     from store import tenant_admin
 
     with tenant_db(_signed_in(principal)) as s:
         e = tenant_admin.request_export(s)
-    background.add_task(run_export, principal, e.id)
+    try:
+        submit("tenant_export", {"export_id": str(e.id), "user_id": str(principal.user_id), "email": principal.email},
+               request_id=get_request_id() or "", tenant_id=str(principal.tenant_id))
+    except Exception as exc:  # noqa: BLE001 - the queue is down: say so on the request, not "preparing" for ever
+        log.warning("tenant export not queued", extra={"error": type(exc).__name__})
+        with tenant_db(principal) as s:
+            tenant_admin.fail_export(s, e.id, "export could not be queued; try again")
+        raise HTTPException(503, "The export could not be started. Try again in a minute.") from None
     return _export_out(e, principal)
 
 
@@ -380,9 +308,13 @@ def download_export(export_id: UUID, t: UUID = Query(description="Tenant id"),
             rec = tenant_admin.export_for_download(ss, t, export_id)
     except StoreInvalidTransition:
         raise HTTPException(410, "This download link has expired; ask for a new export") from None
-    data = get_documents().get(rec.storage_ref, str(t))
+    chunks = tenant_export.read_file(get_documents(), str(t), rec.storage_ref)     # an export can be gigabytes
+    try:
+        first = next(chunks, b"")
+    except Exception:  # noqa: BLE001 - the file is gone from storage
+        raise HTTPException(404, "This export file is no longer stored; ask for a new export") from None
     stamp = rec.ready_at.strftime("%Y%m%d-%H%M%S") if rec.ready_at else "export"
-    return Response(data, media_type="application/zip", headers={
+    return StreamingResponse(itertools.chain([first], chunks), media_type="application/zip", headers={
         "Content-Disposition": f'attachment; filename="tenant-export-{stamp}.zip"', "Cache-Control": "no-store",
         "Referrer-Policy": "no-referrer"})
 
@@ -396,7 +328,7 @@ def request_deletion(body: DeletionIn, principal=Depends(require("plant:write"))
     with tenant_db(_signed_in(principal)) as s:
         d = tenant_admin.request_deletion(s, reason=body.reason, confirm_name=body.confirm_name)
     log.info("tenant deletion requested", extra={"hold_until": d.hold_until.isoformat()})
-    return _deletion_out(d)
+    return _deletion_out(d, principal)
 
 
 @router.get("/tenant/deletion-requests", response_model=DeletionList)
@@ -404,7 +336,7 @@ def list_deletions(principal=Depends(require("plant:read"))) -> DeletionList:
     from store import tenant_admin
 
     with tenant_db(_signed_in(principal)) as s:
-        return DeletionList(items=[_deletion_out(d) for d in tenant_admin.list_deletions(s)])
+        return DeletionList(items=[_deletion_out(d, principal) for d in tenant_admin.list_deletions(s)])
 
 
 @router.post("/tenant/deletion-requests/{request_id}/cancel", response_model=DeletionOut)
@@ -412,7 +344,18 @@ def cancel_deletion(request_id: UUID, principal=Depends(require("plant:write")))
     from store import tenant_admin
 
     with tenant_db(_signed_in(principal)) as s:
-        return _deletion_out(tenant_admin.cancel_deletion(s, request_id))
+        return _deletion_out(tenant_admin.cancel_deletion(s, request_id), principal)
 
 
-__all__ = ["build_export_zip", "link_secret", "router", "run_export", "sign_link", "verify_link"]
+@router.post("/tenant/deletion-requests/{request_id}/approve", response_model=DeletionOut)
+def approve_deletion(request_id: UUID, principal=Depends(require("plant:write"))) -> DeletionOut:
+    """The second person (brief 303). The database refuses the requester, and starts the 7-day hold."""
+    from store import tenant_delete
+
+    with tenant_db(_signed_in(principal)) as s:
+        d = tenant_delete.approve(s, request_id)
+    log.info("tenant deletion approved", extra={"hold_until": d.hold_until.isoformat()})
+    return _deletion_out(d, principal)
+
+
+__all__ = ["link_secret", "router", "sign_link", "verify_link"]

@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Button, Card, CardHeader, Field, Input } from "@/components/ui/primitives";
+import { CompanyRetention } from "@/features/admin-data";
 import { sendTrustRequest } from "./api";
 import { validateTrustRequest } from "./logic";
 import { ON_SITE_NOTE, PACK, PREFLIGHT, SUB_PROCESSORS, SUMMARY } from "./trust-content";
@@ -71,6 +72,8 @@ export function TrustPage() {
           ))}
         </div>
       </Card>
+
+      <CompanyRetention />
 
       <Card>
         <CardHeader title="Sub-processors" subtitle={ON_SITE_NOTE} />
