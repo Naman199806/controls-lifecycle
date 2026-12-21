@@ -1,0 +1,47 @@
+{
+ "read": {
+  "/department-work/kinds": "shared",
+  "/department-work/{ticket_id}": "shared",
+  "/departments/{department_key}/work": "matrix",
+  "/departments/{department_key}/work-counts": "matrix",
+  "/plants/{plant_id}/stop-causes": "shared"
+ },
+ "write": {
+  "POST /department-work/{ticket_id}/decisions": {
+   "actions": [
+    "tickets.comment"
+   ],
+   "status": "checked"
+  },
+  "POST /department-work/{ticket_id}/ppap-status": {
+   "actions": [
+    "tickets.comment"
+   ],
+   "status": "checked"
+  },
+  "POST /department-work/{ticket_id}/project": {
+   "actions": [
+    "projects.edit"
+   ],
+   "status": "checked"
+  },
+  "POST /plants/{plant_id}/department-work": {
+   "actions": [
+    "tickets.create"
+   ],
+   "status": "checked"
+  },
+  "POST /plants/{plant_id}/department-work/escalate": {
+   "actions": [
+    "tickets.create"
+   ],
+   "status": "checked"
+  },
+  "PUT /stops/{stop_id}/cause": {
+   "actions": [
+    "tickets.create"
+   ],
+   "status": "checked"
+  }
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "read": {
+  "/ai-usage": "matrix",
+  "/ai-usage/budget": "matrix"
+ },
+ "write": {
+  "DELETE /ai-usage/budget": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /ai-usage/budget": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

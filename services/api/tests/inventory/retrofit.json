@@ -1,0 +1,16 @@
+{
+ "read": {
+  "/machines/{machine_id}/retrofit/io": "shared",
+  "/retrofit/sensors": "shared"
+ },
+ "write": {
+  "POST /machines/{machine_id}/retrofit/pack": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/retrofit/pack/pdf": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

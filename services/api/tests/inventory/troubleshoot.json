@@ -1,0 +1,29 @@
+{
+ "read": {
+  "/machines/{machine_id}/fault-codes": "shared",
+  "/machines/{machine_id}/fault-codes/lookup": "shared",
+  "/machines/{machine_id}/fault-codes/proposals": "shared"
+ },
+ "write": {
+  "POST /machines/{machine_id}/fault-codes/extract": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/fault-codes/manuals": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/fault-codes/proposals/{extraction_id}/confirm": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/fault-codes/proposals/{extraction_id}/reject": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/troubleshoot": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

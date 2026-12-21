@@ -1,0 +1,32 @@
+{
+ "read": {
+  "/incidents/{incident_id}/reports": "shared",
+  "/lines/{line_id}/problem-solving": "shared",
+  "/machines/{machine_id}/confirmed-knowledge": "shared",
+  "/problem-reports/layout/{kind}": "shared",
+  "/problem-reports/{report_id}": "shared",
+  "/problem-reports/{report_id}/export.pdf": "shared"
+ },
+ "write": {
+  "POST /incidents/{incident_id}/reports": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /problem-reports/{report_id}/check": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /problem-reports/{report_id}/status": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /problem-reports/{report_id}/suggest-causes": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /problem-reports/{report_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "read": {
+  "/company/operations": "shared",
+  "/company/overview": "shared",
+  "/plants/{plant_id}/overview": "shared"
+ },
+ "write": {
+  "DELETE /company/operations/{user_id}": {
+   "actions": [
+    "permissions.edit"
+   ],
+   "status": "checked"
+  },
+  "PUT /company/operations/{user_id}": {
+   "actions": [
+    "permissions.edit"
+   ],
+   "status": "checked"
+  }
+ }
+}

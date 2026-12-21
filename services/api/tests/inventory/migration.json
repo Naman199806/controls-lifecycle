@@ -1,0 +1,47 @@
+{
+ "read": {
+  "/migration/projects": "matrix",
+  "/migration/projects/{project_id}": "matrix",
+  "/migration/projects/{project_id}/steps": "matrix",
+  "/migration/sources": "matrix",
+  "/migration/templates": "matrix"
+ },
+ "write": {
+  "POST /migration/plan": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /migration/projects": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /migration/projects/{project_id}/detect": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /migration/projects/{project_id}/dry-run": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /migration/projects/{project_id}/import": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /migration/projects/{project_id}/resync": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /migration/projects/{project_id}/cutover": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /migration/projects/{project_id}/phase": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /migration/templates/{source}/{entity}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

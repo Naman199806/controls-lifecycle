@@ -1,0 +1,20 @@
+{
+ "read": {
+  "/contribution/people/{person_id}": "self",
+  "/contribution/people/{person_id}/access": "self",
+  "/contribution/people/{person_id}/one-pager.pdf": "self",
+  "/contribution/settings": "self",
+  "/contribution/team": "self",
+  "/contribution/team/one-pagers": "self"
+ },
+ "write": {
+  "PUT /contribution/people/{person_id}/note": {
+   "status": "scope_only",
+   "why": "who may write which note is decided by the org chart (brief 229): the person's own, or someone they report to; checked inside the route"
+  },
+  "PUT /contribution/settings": {
+   "status": "scope_only",
+   "why": "owners and admins only, checked in the route and by the table RLS (brief 229)"
+  }
+ }
+}

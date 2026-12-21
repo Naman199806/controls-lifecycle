@@ -1,0 +1,20 @@
+{
+ "read": {
+  "/audit": "self",
+  "/audit/export.csv": "self",
+  "/lines/{line_id}/audit": "shared",
+  "/lines/{line_id}/evidence": "shared",
+  "/lines/{line_id}/evidence.zip": "shared",
+  "/settings/compliance": "self"
+ },
+ "write": {
+  "POST /tenant/export": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /settings/compliance": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

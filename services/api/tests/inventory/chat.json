@@ -1,0 +1,32 @@
+{
+ "read": {
+  "/chat/installs": "shared",
+  "/chat/log": "shared"
+ },
+ "write": {
+  "DELETE /chat/installs/{install_id}/channels": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /chat/installs": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /chat/installs/{install_id}/channels": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /chat/installs/{install_id}/status": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /chat/slack/events": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /chat/teams/messages": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

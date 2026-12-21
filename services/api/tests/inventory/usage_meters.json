@@ -1,0 +1,30 @@
+{
+ "read": {
+  "/machines/{machine_id}/usage-meters": "shared",
+  "/plants/{plant_id}/usage-settings": "shared",
+  "/usage-plans": "shared",
+  "/usage-plans/{plan_id}/history": "shared"
+ },
+ "write": {
+  "POST /machines/{machine_id}/usage-meters/{kind}/readings": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/usage-plans": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /usage-plans/{plan_id}/retire": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /usage-plans/{plan_id}/ticket": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /plants/{plant_id}/usage-settings": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

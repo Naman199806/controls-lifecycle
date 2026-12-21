@@ -1,0 +1,31 @@
+{
+ "read": {
+  "/lines/{line_id}/plc-timeline": "shared",
+  "/machines/{machine_id}/plc-diff": "shared",
+  "/machines/{machine_id}/plc-timeline": "shared",
+  "/machines/{machine_id}/plc-versions": "shared",
+  "/plc-changes/{change_id}": "shared"
+ },
+ "write": {
+  "PATCH /plc-versions/{version_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/plc-versions": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/plc-versions/sync": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /plc-changes/{change_id}/attach": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /plc-changes/{change_id}/summary": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

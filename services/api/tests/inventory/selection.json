@@ -1,0 +1,15 @@
+{
+ "read": {
+  "/selection/options": "shared"
+ },
+ "write": {
+  "POST /selection/match": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /selection/requirement": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "read": {
+  "/lines/{line_id}/pilot-ready": "shared",
+  "/pilot-ready/dashboard": "shared",
+  "/pilot-ready/read-only-proof": "shared",
+  "/pilot-ready/read-only-proof/text": "shared",
+  "/pilot-ready/templates": "shared"
+ },
+ "write": {
+  "DELETE /lines/{line_id}/pilot-ready/baseline-lock": {
+   "status": "scope_only",
+   "why": "Locks the case-study baseline for a line: any signed-in writer of the tenant (243); role gating is pending with the access matrix."
+  },
+  "POST /lines/{line_id}/pilot-ready/baseline-lock": {
+   "status": "scope_only",
+   "why": "Locks the case-study baseline for a line: any signed-in writer of the tenant (243); role gating is pending with the access matrix."
+  }
+ }
+}

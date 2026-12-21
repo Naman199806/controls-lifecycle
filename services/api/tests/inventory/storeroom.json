@@ -1,0 +1,8 @@
+{
+ "write": {
+  "POST /storeroom/import": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

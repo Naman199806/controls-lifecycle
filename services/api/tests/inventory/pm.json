@@ -1,0 +1,74 @@
+{
+ "read": {
+  "/lines/{line_id}/pfmea": "shared",
+  "/lines/{line_id}/pfmea/export.xlsx": "shared",
+  "/lines/{line_id}/pm": "shared",
+  "/lines/{line_id}/pm/audit": "shared",
+  "/lines/{line_id}/pm/export.csv": "shared",
+  "/lines/{line_id}/pm/recommendations": "shared",
+  "/lines/{line_id}/pm/tasks": "shared",
+  "/machines/{machine_id}/pm": "shared"
+ },
+ "write": {
+  "DELETE /pfmea/{item_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PATCH /pm/tasks/{task_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/pfmea": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/pfmea/propose": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/pm/analyse": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/pm/audit/summary": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/pm/tasks": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/pm/tasks/from-cmms": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/pm/tasks/import": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/pm/manual-suggestions": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /pfmea/{item_id}/status": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /pm/recommendations/{rec_id}/decision": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /pm/tasks/{task_id}/retire": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /pm/tasks/{task_id}/review": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /pfmea/{item_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "read": {
+  "/embed/frame-policy": "public",
+  "/embed/line/{line_id}": "shared",
+  "/embed/machine/{machine_id}": "shared",
+  "/embed/scan/{floor_token}": "shared",
+  "/embed/tokens": "shared"
+ },
+ "write": {
+  "POST /embed/tokens": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /embed/tokens/{token_id}/revoke": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

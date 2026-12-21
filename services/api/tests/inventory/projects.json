@@ -1,0 +1,53 @@
+{
+ "read": {
+  "/lines/{line_id}/projects": "shared",
+  "/plants/{plant_id}/projects": "shared",
+  "/projects/{project_id}": "shared"
+ },
+ "write": {
+  "DELETE /project-milestones/{milestone_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "DELETE /projects/{project_id}": {
+   "needs": "projects.edit",
+   "status": "pending"
+  },
+  "DELETE /projects/{project_id}/links/{link_id}": {
+   "needs": "projects.edit",
+   "status": "pending"
+  },
+  "POST /lines/{line_id}/projects": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /projects/{project_id}/links": {
+   "needs": "projects.edit",
+   "status": "pending"
+  },
+  "POST /projects/{project_id}/milestones": {
+   "needs": "projects.edit",
+   "status": "pending"
+  },
+  "POST /projects/{project_id}/result-check": {
+   "needs": "projects.edit",
+   "status": "pending"
+  },
+  "POST /projects/{project_id}/status": {
+   "needs": "projects.edit",
+   "status": "pending"
+  },
+  "POST /projects/{project_id}/updates": {
+   "needs": "projects.edit",
+   "status": "pending"
+  },
+  "PUT /project-milestones/{milestone_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /projects/{project_id}": {
+   "needs": "projects.edit",
+   "status": "pending"
+  }
+ }
+}

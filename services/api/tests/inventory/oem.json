@@ -1,0 +1,60 @@
+{
+ "read": {
+  "/lines/{line_id}/oem/bulletins": "shared",
+  "/lines/{line_id}/oem/fault-codes": "shared",
+  "/lines/{line_id}/oem/publications": "shared",
+  "/oem-sharing": "shared",
+  "/oem/me": "shared",
+  "/oem/orgs/{org_id}/field-stats": "shared",
+  "/oem/orgs/{org_id}/invites": "shared",
+  "/oem/orgs/{org_id}/products": "shared",
+  "/oem/orgs/{org_id}/publications": "shared",
+  "/oem/publications/{publication_id}": "shared"
+ },
+ "write": {
+  "DELETE /oem-sharing/{org_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /oem/invites/redeem": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /oem/orgs": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /oem/orgs/{org_id}/field-stats/refresh": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /oem/orgs/{org_id}/invites": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /oem/orgs/{org_id}/products": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /oem/orgs/{org_id}/publications": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /oem/publications/{publication_id}/publish": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /oem/publications/{publication_id}/versions": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /oem/publications/{publication_id}/withdraw": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /oem-sharing/{org_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

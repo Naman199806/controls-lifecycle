@@ -1,0 +1,16 @@
+{
+ "read": {
+  "/focus": "shared",
+  "/focus/home": "shared"
+ },
+ "write": {
+  "DELETE /focus": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /focus": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "read": {
+  "/lines/{line_id}/input-checks/excluded": "shared",
+  "/lines/{line_id}/input-checks/imports": "shared",
+  "/lines/{line_id}/input-checks/imports/{kind}/{import_id}": "shared"
+ },
+ "write": {
+  "POST /input-checks/decisions": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/input-checks": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

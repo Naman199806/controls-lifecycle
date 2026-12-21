@@ -1,0 +1,29 @@
+{
+ "read": {
+  "/v1/webhooks": "self",
+  "/v1/webhooks/deliveries": "self",
+  "/v1/webhooks/events": "self"
+ },
+ "write": {
+  "DELETE /v1/webhooks/{webhook_id}": {
+   "status": "scope_only",
+   "why": "v1 webhooks (brief 296): admin scope and a signed-in member; RLS"
+  },
+  "PATCH /v1/webhooks/{webhook_id}": {
+   "status": "scope_only",
+   "why": "v1 webhooks (brief 296): admin scope and a signed-in member; RLS"
+  },
+  "POST /v1/webhooks": {
+   "status": "scope_only",
+   "why": "v1 webhooks (brief 296): admin scope AND a signed-in member (a key can never subscribe); target URL policy checked"
+  },
+  "POST /v1/webhooks/deliveries/{delivery_id}/replay": {
+   "status": "scope_only",
+   "why": "v1 webhooks (brief 296): admin scope and a signed-in member; re-sends our own event, RLS"
+  },
+  "POST /v1/webhooks/dispatch": {
+   "status": "scope_only",
+   "why": "v1 webhooks (brief 296): admin scope and a signed-in member; runs one send pass for the caller's tenant"
+  }
+ }
+}

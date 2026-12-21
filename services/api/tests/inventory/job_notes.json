@@ -1,0 +1,17 @@
+{
+ "read": {
+  "/incidents/{incident_id}/job-brief": "shared",
+  "/incidents/{incident_id}/job-summary": "shared",
+  "/work-orders/{work_order_id}/job-brief": "shared"
+ },
+ "write": {
+  "POST /incidents/{incident_id}/job-summary/draft": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /job-summaries/{summary_id}/confirm": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

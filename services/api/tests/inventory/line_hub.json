@@ -1,0 +1,85 @@
+{
+ "read": {
+  "/change-requests/{cr_id}": "shared",
+  "/line-hub/handovers": "shared",
+  "/line-hub/members/{user_id}/owned": "matrix",
+  "/line-hub/search": "shared",
+  "/line-main/{item_id}": "shared",
+  "/lines/{line_id}/activity": "shared",
+  "/lines/{line_id}/answer-sources": "shared",
+  "/lines/{line_id}/change-requests": "shared",
+  "/lines/{line_id}/hub": "shared",
+  "/lines/{line_id}/main": "shared",
+  "/lines/{line_id}/stewards": "shared",
+  "/workspace/items": "shared",
+  "/workspace/items/{item_id}": "shared",
+  "/workspace/projects": "shared",
+  "/workspace/reviews": "shared"
+ },
+ "write": {
+  "PATCH /workspace/items/{item_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /change-requests/{cr_id}/close": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /change-requests/{cr_id}/resubmit": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /change-requests/{cr_id}/reviews": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /line-hub/members/{user_id}/handover": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /line-hub/members/{user_id}/handover/skip": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /line-main/{item_id}/branch": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /line-main/{item_id}/suggest": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/change-requests": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/hub/adopt-suggestions": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /workspace/items": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /workspace/notes/import": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /workspace/projects": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /lines/{line_id}/stewards": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /lines/{line_id}/stewards/{user_id}/away": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /workspace/items/{item_id}/sharing": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "read": {
+  "/lines/{line_id}/machine-records": "shared",
+  "/machines/{machine_id}/record": "shared",
+  "/machines/{machine_id}/record/changes": "shared"
+ },
+ "write": {
+  "DELETE /machine-record/documents/{document_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "DELETE /machine-record/fault-codes/{fault_code_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PATCH /machines/{machine_id}/record": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/record/copy": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/record/documents": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/record/fault-codes": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

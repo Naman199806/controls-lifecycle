@@ -1,0 +1,6 @@
+{
+ "read": {
+  "/health": "public",
+  "/ready": "public"
+ }
+}

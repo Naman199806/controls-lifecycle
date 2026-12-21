@@ -1,0 +1,51 @@
+{
+ "read": {
+  "/lines/{line_id}/spares/coverage": "shared",
+  "/machines/{machine_id}/parts": "shared",
+  "/plants/{plant_id}/spares/low-stock": "shared",
+  "/plants/{plant_id}/spares/low-stock.csv": "shared",
+  "/plants/{plant_id}/spares/reservations": "shared",
+  "/plants/{plant_id}/spares/stock": "shared",
+  "/plants/{plant_id}/spares/where-used": "shared",
+  "/spares/stock/{stock_id}/movements": "matrix",
+  "/work-orders/{work_order_ref}/spares": "shared"
+ },
+ "write": {
+  "DELETE /machine-parts/{part_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PATCH /machine-parts/{part_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/parts": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/parts/import": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /plants/{plant_id}/spares/stock/import": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /spares/reservations/{reservation_id}/release": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /spares/stock/{stock_id}/reserve": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /work-orders/{work_order_ref}/spares/close": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /plants/{plant_id}/spares/stock": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "read": {
+  "/fault-history/last-time": "shared",
+  "/lines/{line_id}/repeat-faults": "shared",
+  "/plants/{plant_id}/fault-fix-stats": "shared",
+  "/tickets/{ticket_id}/fault-fix": "shared"
+ },
+ "write": {
+  "POST /fault-history/explain": {
+   "status": "scope_only",
+   "why": "read-only explanation of cited fixes; plant:read scope"
+  },
+  "POST /tickets/{ticket_id}/fault-fix/skip": {
+   "needs": "tickets.comment",
+   "status": "pending"
+  },
+  "PUT /tickets/{ticket_id}/fault-fix": {
+   "needs": "tickets.comment",
+   "status": "pending"
+  }
+ }
+}

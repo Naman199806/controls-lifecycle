@@ -12748,6 +12748,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/portfolio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Portfolio */
+        get: operations["portfolio_portfolio_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portfolio/export.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Csv */
+        get: operations["export_csv_portfolio_export_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portfolio/export.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Pdf */
+        get: operations["export_pdf_portfolio_export_pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pricing": {
         parameters: {
             query?: never;
@@ -39555,6 +39606,103 @@ export interface components {
             supplier_kinds: string[];
             /** Version */
             version: string;
+        };
+        /** PortfolioLine */
+        PortfolioLine: {
+            /** Change Points */
+            change_points: number | null;
+            /** Comparable */
+            comparable: boolean;
+            /** Critical Open */
+            critical_open: number;
+            /** Definition Id */
+            definition_id: string;
+            /** Freshness */
+            freshness: string;
+            /** Last Data At */
+            last_data_at: string | null;
+            /** Line Id */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /** Marks */
+            marks: components["schemas"]["PortfolioMark"][];
+            /** Oee */
+            oee: number | null;
+            /** Plant Id */
+            plant_id: string;
+            /** Plant Name */
+            plant_name: string;
+            /** Rank */
+            rank: number | null;
+            /** Sample */
+            sample: boolean;
+            top_loss: components["schemas"]["PortfolioLoss"] | null;
+            /** Trend */
+            trend: (number | null)[];
+        };
+        /** PortfolioLoss */
+        PortfolioLoss: {
+            /** Label */
+            label: string;
+            /** Minutes */
+            minutes: number;
+        };
+        /** PortfolioMark */
+        PortfolioMark: {
+            /** Kind */
+            kind: string;
+            /** Reason */
+            reason: string;
+        };
+        /** PortfolioOut */
+        PortfolioOut: {
+            /** Definition Id */
+            definition_id: string;
+            /** Lines */
+            lines: components["schemas"]["PortfolioLine"][];
+            /** Plant Id */
+            plant_id: string | null;
+            /** Plants */
+            plants: components["schemas"]["PortfolioPlant"][];
+            /** Sample */
+            sample: boolean;
+            /** Scope */
+            scope: string;
+            /** Truncated */
+            truncated: boolean;
+            /** Week */
+            week: string | null;
+            /** Weeks */
+            weeks: number;
+        };
+        /** PortfolioPlant */
+        PortfolioPlant: {
+            /** Change Points */
+            change_points: number | null;
+            /** Critical Open */
+            critical_open: number;
+            /** Freshness */
+            freshness: string;
+            /** Last Data At */
+            last_data_at: string | null;
+            /** Lines */
+            lines: number;
+            /** Marks */
+            marks: components["schemas"]["PortfolioMark"][];
+            /** Oee */
+            oee: number | null;
+            /** Plant Id */
+            plant_id: string;
+            /** Plant Name */
+            plant_name: string;
+            /** Rank */
+            rank: number | null;
+            /** Ranked Lines */
+            ranked_lines: number;
+            top_loss: components["schemas"]["PortfolioLoss"] | null;
+            /** Trend */
+            trend: (number | null)[];
         };
         /** PostIn */
         PostIn: {
@@ -81162,6 +81310,102 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TaskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    portfolio_portfolio_get: {
+        parameters: {
+            query?: {
+                weeks?: number;
+                plant?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_csv_portfolio_export_csv_get: {
+        parameters: {
+            query?: {
+                weeks?: number;
+                plant?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_pdf_portfolio_export_pdf_get: {
+        parameters: {
+            query?: {
+                weeks?: number;
+                plant?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

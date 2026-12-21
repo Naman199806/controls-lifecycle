@@ -1,0 +1,33 @@
+{
+ "read": {
+  "/plants/{plant_id}/security": "shared",
+  "/settings/links": "matrix",
+  "/settings/permissions": "own"
+ },
+ "write": {
+  "DELETE /settings/links/{link_id}": {
+   "actions": [
+    "links.manage"
+   ],
+   "status": "checked"
+  },
+  "POST /settings/links": {
+   "actions": [
+    "links.manage"
+   ],
+   "status": "checked"
+  },
+  "PUT /plants/{plant_id}/security": {
+   "actions": [
+    "permissions.edit"
+   ],
+   "status": "checked"
+  },
+  "PUT /settings/permissions": {
+   "actions": [
+    "permissions.edit"
+   ],
+   "status": "checked"
+  }
+ }
+}

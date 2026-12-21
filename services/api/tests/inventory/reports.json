@@ -1,0 +1,6 @@
+{
+ "read": {
+  "/machines/{machine_id}/report": "shared",
+  "/plants/{plant_id}/report": "shared"
+ }
+}

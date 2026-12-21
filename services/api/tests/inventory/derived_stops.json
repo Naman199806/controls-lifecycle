@@ -1,0 +1,12 @@
+{
+ "write": {
+  "POST /derived-stops/confirm": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /derived-stops/find": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

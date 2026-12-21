@@ -1,0 +1,82 @@
+{
+ "read": {
+  "/book/acks/mine": "own",
+  "/book/changes/{change_id}": "shared",
+  "/book/pages/{page_id}": "shared",
+  "/book/pages/{page_id}/key-facts": "shared",
+  "/book/sections/{section_id}/versions": "shared",
+  "/book/sections/{section_id}/versions/{version}": "shared",
+  "/book/sections/{section_id}/versions/{version}/diff": "shared",
+  "/lines/{line_id}/book": "shared",
+  "/lines/{line_id}/book/unacknowledged": "shared",
+  "/machines/{machine_id}/book": "shared",
+  "/plants/{plant_id}/book": "shared",
+  "/plants/{plant_id}/book/audit": "shared",
+  "/plants/{plant_id}/book/changes": "shared",
+  "/plants/{plant_id}/book/page": "shared",
+  "/plants/{plant_id}/book/search": "shared",
+  "/plants/{plant_id}/book/settings": "shared"
+ },
+ "write": {
+  "PATCH /book/changes/{change_id}": {
+   "needs": "line_book.propose_change",
+   "status": "pending"
+  },
+  "PATCH /book/pages/{page_id}": {
+   "needs": "line_book.edit_general",
+   "status": "pending"
+  },
+  "POST /book/acks/{ack_id}/ack": {
+   "status": "scope_only",
+   "why": "a person acknowledges their own read-and-understood; signed-in user only"
+  },
+  "POST /book/changes/{change_id}/comments": {
+   "needs": "line_book.propose_change",
+   "status": "pending"
+  },
+  "POST /book/changes/{change_id}/decisions": {
+   "status": "scope_only",
+   "why": "approval rights per section type are checked by the line book approval rules (line_book.approve.<section>) inside the route"
+  },
+  "POST /book/changes/{change_id}/submit": {
+   "needs": "line_book.propose_change",
+   "status": "pending"
+  },
+  "POST /book/changes/{change_id}/withdraw": {
+   "needs": "line_book.propose_change",
+   "status": "pending"
+  },
+  "POST /book/pages/{page_id}/archive": {
+   "needs": "line_book.edit_general",
+   "status": "pending"
+  },
+  "POST /book/pages/{page_id}/sections": {
+   "needs": "line_book.edit_general",
+   "status": "pending"
+  },
+  "POST /book/sections/{section_id}/changes": {
+   "needs": "line_book.propose_change",
+   "status": "pending"
+  },
+  "POST /book/sections/{section_id}/revert": {
+   "needs": "line_book.edit_general",
+   "status": "pending"
+  },
+  "POST /plants/{plant_id}/book/pages": {
+   "needs": "line_book.edit_general",
+   "status": "pending"
+  },
+  "POST /plants/{plant_id}/book/settings/{type_key}/make-general": {
+   "needs": "plant_settings.edit",
+   "status": "pending"
+  },
+  "PUT /book/sections/{section_id}": {
+   "needs": "line_book.edit_general",
+   "status": "pending"
+  },
+  "PUT /plants/{plant_id}/book/settings/{type_key}": {
+   "needs": "plant_settings.edit",
+   "status": "pending"
+  }
+ }
+}

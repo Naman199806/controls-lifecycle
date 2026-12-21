@@ -1,0 +1,58 @@
+{
+ "read": {
+  "/plans/{plan_id}": "shared",
+  "/plans/{plan_id}/results": "shared",
+  "/plans/{plan_id}/results.pdf": "shared",
+  "/plants/{plant_id}/plan": "shared",
+  "/pricing": "shared",
+  "/quotes/{quote_id}": "shared",
+  "/quotes/{quote_id}/order-form.pdf": "shared",
+  "/quotes/{quote_id}/pdf": "shared"
+ },
+ "write": {
+  "DELETE /plans/{plan_id}/criteria/{key}/confirm": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "DELETE /plants/{plant_id}/referral": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /plans/{plan_id}/criteria/{key}/confirm": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /plans/{plan_id}/criteria/{key}/evidence": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /plans/{plan_id}/quotes": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /plans/{plan_id}/status": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /plants/{plant_id}/pilot": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /quotes/{quote_id}/sign": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /quotes/{quote_id}/status": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /plans/{plan_id}/criteria": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /plants/{plant_id}/referral": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

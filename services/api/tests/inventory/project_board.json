@@ -1,0 +1,48 @@
+{
+ "read": {
+  "/projects/{project_id}/board": "shared",
+  "/tickets/{ticket_id}/projects": "shared"
+ },
+ "write": {
+  "DELETE /project-items/{item_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "DELETE /project-views/{view_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /project-items/{item_id}/move": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /projects/{project_id}/items": {
+   "needs": "projects.edit",
+   "status": "pending"
+  },
+  "POST /projects/{project_id}/items/tickets": {
+   "needs": "projects.edit",
+   "status": "pending"
+  },
+  "POST /projects/{project_id}/status-posts": {
+   "needs": "projects.edit",
+   "status": "pending"
+  },
+  "POST /projects/{project_id}/views": {
+   "needs": "projects.edit",
+   "status": "pending"
+  },
+  "PUT /project-items/{item_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /project-views/{view_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /projects/{project_id}/board": {
+   "needs": "projects.edit",
+   "status": "pending"
+  }
+ }
+}

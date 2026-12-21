@@ -1,0 +1,25 @@
+{
+ "read": {
+  "/alerts": "shared",
+  "/alerts/preferences": "shared",
+  "/alerts/unread-count": "shared"
+ },
+ "write": {
+  "POST /alerts/read": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /alerts/read-all": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /alerts/scan": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /alerts/preferences": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

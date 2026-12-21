@@ -1,0 +1,24 @@
+{
+ "read": {
+  "/public/sandbox/cockpit": "public",
+  "/public/sandbox/files-only": "public",
+  "/public/sandbox/path": "public",
+  "/public/sandbox/path/{step}": "public",
+  "/public/sandbox/session": "public",
+  "/trial/files-only": "shared"
+ },
+ "write": {
+  "POST /public/sandbox": {
+   "status": "scope_only",
+   "why": "public by design: the token is the access"
+  },
+  "POST /public/sandbox/ask": {
+   "status": "scope_only",
+   "why": "public by design: the token is the access"
+  },
+  "POST /trial/files-only": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

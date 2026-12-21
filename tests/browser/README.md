@@ -11,6 +11,10 @@ SKIP_WEB_BUILD=1 npm test  # reuse an existing apps/web build
 DEMO_STACK=1 npm test    # stack project against http://localhost:3000 (make up + scripts/seed_demo.py)
 ```
 
+Which project a spec runs in is decided by its file name (`projects.ts`), so adding a spec edits no shared file: `specs/x.spec.ts` runs in `mock`;
+`x.api-error.spec.ts`, `x.perf.spec.ts`, `x.stack.spec.ts`, `x.live.spec.ts` and `specs/journeys/x.journey.spec.ts` run in the project of that name.
+`DORMANT_SPECS` in `projects.ts` lists specs found on disk that no project ever ran: delete a name there when you have checked the spec passes.
+
 | Project | Web app | Specs |
 |---|---|---|
 | `mock` | `next build && next start -p 3100`, no API or Supabase env (offline mock data) | `specs/demo.spec.ts` |

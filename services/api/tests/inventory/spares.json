@@ -1,0 +1,6 @@
+{
+ "read": {
+  "/plants/{plant_id}/spares/recommendations": "shared",
+  "/plants/{plant_id}/spares/recommendations.csv": "shared"
+ }
+}

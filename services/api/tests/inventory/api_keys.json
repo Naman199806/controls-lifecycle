@@ -1,0 +1,15 @@
+{
+ "read": {
+  "/api-keys": "matrix"
+ },
+ "write": {
+  "DELETE /api-keys/{key_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /api-keys": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

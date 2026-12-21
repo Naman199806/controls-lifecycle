@@ -1,0 +1,19 @@
+{
+ "read": {
+  "/devices/{device_id}": "shared",
+  "/lines/{line_id}/machines": "shared",
+  "/machines/{machine_id}": "shared",
+  "/machines/{machine_id}/coverage": "shared",
+  "/machines/{machine_id}/devices": "shared"
+ },
+ "write": {
+  "PATCH /machines/{machine_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/machines": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

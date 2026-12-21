@@ -1,0 +1,5 @@
+{
+ "read": {
+  "/lines/{line_id}/adoption": "shared"
+ }
+}

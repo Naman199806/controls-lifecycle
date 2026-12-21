@@ -1,0 +1,42 @@
+{
+ "read": {
+  "/connections": "matrix",
+  "/connections/{connection_id}": "matrix",
+  "/connections/{connection_id}/browse": "matrix",
+  "/connections/{connection_id}/collector/map": "matrix",
+  "/connections/{connection_id}/events": "matrix",
+  "/connections/{connection_id}/health": "matrix",
+  "/connections/{connection_id}/map": "matrix",
+  "/connections/{connection_id}/preview": "matrix"
+ },
+ "write": {
+  "POST /connections": {
+   "needs": "connections.edit",
+   "status": "pending"
+  },
+  "POST /connections/{connection_id}/collector/browse": {
+   "needs": "connections.edit",
+   "status": "pending"
+  },
+  "POST /connections/{connection_id}/collector/health": {
+   "needs": "connections.edit",
+   "status": "pending"
+  },
+  "POST /connections/{connection_id}/collector/signals": {
+   "needs": "connections.edit",
+   "status": "pending"
+  },
+  "POST /connections/{connection_id}/status": {
+   "needs": "connections.edit",
+   "status": "pending"
+  },
+  "PUT /connections/{connection_id}/automation": {
+   "needs": "connections.edit",
+   "status": "pending"
+  },
+  "PUT /connections/{connection_id}/map": {
+   "needs": "connections.edit",
+   "status": "pending"
+  }
+ }
+}

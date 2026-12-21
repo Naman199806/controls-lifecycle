@@ -1,0 +1,20 @@
+{
+ "read": {
+  "/suggestions": "shared",
+  "/suggestions/{suggestion_id}": "shared"
+ },
+ "write": {
+  "POST /lines/{line_id}/suggestions/run": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /suggestions/{suggestion_id}/accept": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /suggestions/{suggestion_id}/reject": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

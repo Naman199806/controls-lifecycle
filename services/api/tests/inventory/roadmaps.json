@@ -1,0 +1,40 @@
+{
+ "read": {
+  "/lines/{line_id}/roadmap": "shared",
+  "/lines/{line_id}/roadmap/compare": "shared",
+  "/plants/{plant_id}/roadmap": "shared",
+  "/plants/{plant_id}/roadmap/export": "shared",
+  "/roadmap-scenarios/{scenario_id}": "shared",
+  "/roadmap-scenarios/{scenario_id}/export": "shared"
+ },
+ "write": {
+  "DELETE /lines/{line_id}/roadmap/packages/{key}/estimate": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "DELETE /roadmap-scenarios/{scenario_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/roadmap/scenarios": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /roadmap-scenarios/{scenario_id}/decision": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /roadmap-scenarios/{scenario_id}/summary": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /lines/{line_id}/roadmap/packages/{key}/estimate": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /roadmap-scenarios/{scenario_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "read": {
+  "/bulletin-alerts": "shared",
+  "/bulletins": "shared",
+  "/machines/{machine_id}/bulletins": "shared",
+  "/machines/{machine_id}/fixes": "shared"
+ },
+ "write": {
+  "POST /bulletin-alerts/{match_id}/decision": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /bulletins": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /bulletins/import": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /bulletins/match": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

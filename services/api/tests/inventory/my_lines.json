@@ -1,0 +1,12 @@
+{
+ "read": {
+  "/my-lines": "shared",
+  "/my-lines/{line_id}": "shared"
+ },
+ "write": {
+  "PUT /my-lines/weekly-summary": {
+   "status": "scope_only",
+   "why": "own opt-in only: the signed-in person, checked inside the route"
+  }
+ }
+}

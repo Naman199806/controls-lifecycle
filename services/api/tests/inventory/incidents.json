@@ -1,0 +1,51 @@
+{
+ "read": {
+  "/incidents": "shared",
+  "/incidents/actions/open": "shared",
+  "/incidents/prefill": "shared",
+  "/incidents/search": "shared",
+  "/incidents/{incident_id}": "shared",
+  "/incidents/{incident_id}/actions": "shared",
+  "/incidents/{incident_id}/photos/{event_id}": "shared",
+  "/incidents/{incident_id}/similar": "shared",
+  "/incidents/{incident_id}/summary/versions": "shared"
+ },
+ "write": {
+  "PATCH /incident-actions/{action_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /incident-actions/{action_id}/work-order": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /incidents": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /incidents/{incident_id}/actions": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /incidents/{incident_id}/events": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /incidents/{incident_id}/photos": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /incidents/{incident_id}/status": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /incidents/{incident_id}/summary/generate": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /incidents/{incident_id}/summary": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

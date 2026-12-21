@@ -1,0 +1,22 @@
+{
+ "read": {
+  "/devices/{device_id}/observations": "shared",
+  "/walkdowns": "shared",
+  "/walkdowns/{walkdown_id}": "shared",
+  "/walkdowns/{walkdown_id}/observations": "shared"
+ },
+ "write": {
+  "POST /machines/{machine_id}/walkdowns": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /walkdowns/{walkdown_id}/finish": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /walkdowns/{walkdown_id}/observations": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

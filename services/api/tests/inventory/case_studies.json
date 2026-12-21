@@ -1,0 +1,40 @@
+{
+ "read": {
+  "/case-studies": "shared",
+  "/case-studies/{study_id}": "shared",
+  "/case-studies/{study_id}/pdf": "shared",
+  "/plans/{plan_id}/case-study/preview": "shared",
+  "/public/case-studies": "public",
+  "/public/case-study-approvals/{token}": "public"
+ },
+ "write": {
+  "PATCH /case-studies/{study_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /case-studies/{study_id}/publish": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /case-studies/{study_id}/send": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /case-studies/{study_id}/withdraw": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /plans/{plan_id}/case-studies": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /public/case-study-approvals/{token}/approve": {
+   "status": "scope_only",
+   "why": "public by design: the token is the access"
+  },
+  "POST /public/case-study-approvals/{token}/request-changes": {
+   "status": "scope_only",
+   "why": "public by design: the token is the access"
+  }
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "read": {
+  "/me/papercuts": "own",
+  "/me/wins": "own",
+  "/papercuts": "own",
+  "/papercuts/{papercut_id}/screenshot": "own"
+ },
+ "write": {
+  "PATCH /papercuts/{papercut_id}": {
+   "status": "scope_only",
+   "why": "store refuses anyone but owners and admins (403)"
+  },
+  "POST /me/papercuts/seen": {
+   "status": "scope_only",
+   "why": "marks the caller own replies seen"
+  },
+  "POST /papercuts": {
+   "status": "scope_only",
+   "why": "anyone signed in can flag friction; stored as their own"
+  }
+ }
+}

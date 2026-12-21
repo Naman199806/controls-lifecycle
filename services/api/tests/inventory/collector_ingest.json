@@ -1,0 +1,15 @@
+{
+ "read": {
+  "/collector/sources": "shared"
+ },
+ "write": {
+  "POST /collector/events": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /collector/samples": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

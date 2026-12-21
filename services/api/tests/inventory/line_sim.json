@@ -1,0 +1,29 @@
+{
+ "read": {
+  "/lines/{line_id}/sim-model": "shared",
+  "/lines/{line_id}/sim-runs": "shared",
+  "/sim-runs/{run_id}": "shared"
+ },
+ "write": {
+  "POST /lines/{line_id}/sim-model/build": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/sim-model/calibrate": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/simulate": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /sim-runs/{run_id}/apply-to-proposal": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /lines/{line_id}/sim-model": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

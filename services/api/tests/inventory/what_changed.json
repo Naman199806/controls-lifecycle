@@ -1,0 +1,12 @@
+{
+ "read": {
+  "/lines/{line_id}/what-changed": "shared",
+  "/lines/{line_id}/what-changed/suggestion": "shared"
+ },
+ "write": {
+  "POST /lines/{line_id}/what-changed/phrase": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

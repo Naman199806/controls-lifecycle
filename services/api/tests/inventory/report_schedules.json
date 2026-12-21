@@ -1,0 +1,35 @@
+{
+ "read": {
+  "/public/report-schedules/link": "public",
+  "/report-schedules": "own",
+  "/report-schedules/defaults": "own",
+  "/report-schedules/preview": "own",
+  "/report-schedules/sends": "own"
+ },
+ "write": {
+  "DELETE /report-schedules/defaults/{default_id}": {
+   "status": "scope_only",
+   "why": "admins only (store check), audited"
+  },
+  "POST /public/report-schedules/link": {
+   "status": "scope_only",
+   "why": "unsubscribe by signed single-use token in the email link"
+  },
+  "POST /report-schedules/sends/{send_id}/retry": {
+   "status": "scope_only",
+   "why": "the caller own send; admins any (store check)"
+  },
+  "POST /report-schedules/subscriptions/{subscription_id}": {
+   "status": "scope_only",
+   "why": "the caller own subscription only"
+  },
+  "PUT /report-schedules/defaults": {
+   "status": "scope_only",
+   "why": "admins only (store check), audited"
+  },
+  "PUT /report-schedules/subscriptions": {
+   "status": "scope_only",
+   "why": "the caller own subscription; refused when their role cannot open the pack page"
+  }
+ }
+}

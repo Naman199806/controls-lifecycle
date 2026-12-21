@@ -1,0 +1,11 @@
+{
+ "read": {
+  "/settings/data-retention": "shared"
+ },
+ "write": {
+  "PUT /settings/data-retention": {
+   "status": "scope_only",
+   "why": "company retention setting: plant:write scope (brief 293); limits checked in the store"
+  }
+ }
+}

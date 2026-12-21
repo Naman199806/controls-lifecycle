@@ -1,0 +1,23 @@
+{
+ "read": {
+  "/lines/{line_id}/stop-reasons/coverage": "shared",
+  "/lines/{line_id}/stop-reasons/queue": "shared",
+  "/machines/{machine_id}/stop-reasons/queue": "shared",
+  "/machines/{machine_id}/stops": "shared",
+  "/stops/{stop_id}/reasons": "shared"
+ },
+ "write": {
+  "POST /stop-reasons/merge": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /stop-reasons/sync": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /stops/{stop_id}/split": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

@@ -2,3 +2,8 @@
 *.xlsx binary
 *.png binary
 *.woff2 binary
+
+# Generated (briefs 117, 298): reviewers skip them; CI regenerates and fails with the fix command if they differ.
+# Run `python scripts/parallel_prs.py setup` once per clone so they never block a merge.
+contracts/openapi.json linguist-generated=true merge=generated
+apps/web/lib/api/schema.d.ts linguist-generated=true merge=generated

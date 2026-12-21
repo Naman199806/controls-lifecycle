@@ -1,0 +1,7 @@
+{
+ "read": {
+  "/portfolio": "own",
+  "/portfolio/export.csv": "own",
+  "/portfolio/export.pdf": "own"
+ }
+}

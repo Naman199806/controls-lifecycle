@@ -1,0 +1,49 @@
+{
+ "read": {
+  "/lines/{line_id}/skills": "shared",
+  "/lines/{line_id}/sops": "shared",
+  "/machines/{machine_id}/sops": "shared",
+  "/sops/layout": "shared",
+  "/sops/{sop_id}": "shared",
+  "/sops/{sop_id}/export.pdf": "shared",
+  "/sops/{sop_id}/signoffs": "shared"
+ },
+ "write": {
+  "PATCH /skill-people/{person_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /incidents/{incident_id}/sops": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/people": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /lines/{line_id}/sops": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /problem-reports/{report_id}/sops": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /sops/{sop_id}/signoffs": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /sops/{sop_id}/status": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /lines/{line_id}/skills/levels": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /sops/{sop_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}
