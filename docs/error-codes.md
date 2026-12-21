@@ -81,6 +81,11 @@ requires a row here (enforced by `tests/test_errors.py` in each package).
 | `CAD_PARAMS_INVALID` | Template parameters out of range or failing a DFM check (`details.errors`) | `cad.errors` | 422 | no | Fix the listed parameters |
 | `CAD_BUILD_UNAVAILABLE` | Geometry kernel (build123d) not installed on the worker | `cad.errors` | 500 | no | Install the worker's `cad` extra |
 | `CAD_BUILD_FAILED` | Geometry build or export failed | `cad.errors` | 500 | no | Parameters near a limit; see the job error detail |
+| `CAD_MODEL_UNSUPPORTED` | A machine model upload is not a STEP or IGES text file | `cad.errors` | 415 | no | Export STEP (AP214) or IGES from the CAD system |
+| `CAD_MODEL_TOO_LARGE` | A machine model is over 25 MB | `cad.errors` | 413 | no | Export a simplified model: outer shell, no fasteners |
+| `CAD_MODEL_TOO_COMPLEX` | Too many faces or triangles, or the conversion hit its memory limit | `cad.errors` | 422 | no | Export a simplified model |
+| `CAD_MODEL_TIMEOUT` | Converting a machine model took too long and was stopped | `cad.errors` | 422 | no | Export a simplified model |
+| `CAD_MODEL_UNREADABLE` | No surfaces could be read from the model file | `cad.errors` | 422 | no | Export it again as STEP (AP214) |
 | `CAD_TEMPLATE_CHANGED` | Template version changed since the part was drafted; rebuild needed | `jobs_cad` (job-level) | 409 | no | Re-open the part and rebuild with the current template |
 | `PARSER_HMI_INVALID` | HMI alarm configuration export or alarm log could not be read | `HmiParseError` (`parser.hmi`) | 422 | no | Export it again from the HMI project (FactoryTalk alarm XML, WinCC alarm list, alarm log CSV) |
 | `JOBS_INLINE_BUSY` | Inline job pool (JOBS_MODE=inline) is full; the job was not run | `api.core.inline_jobs` (job-level failure) | 503 | yes | Retry later, or raise `JOBS_INLINE_*` limits; use the Celery worker for heavy load |

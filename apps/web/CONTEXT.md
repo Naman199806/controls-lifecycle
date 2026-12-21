@@ -18,6 +18,7 @@ Renders screens per `app/<route>` with feature code under `features/<name>/`. Pr
 `features/map-overlays/` (brief 313) is the overlays (minutes lost, PM due, data health, constraint) and the shift replay, shared by the 2D map and the 3D view: the rules are pure (`overlays.ts`, `replay.ts`), `useMapOverlays` holds the state and `OverlayControls` draws the switches. A view draws `marks` on its machines and, while `frame` is set, that past moment instead of the live line.
 
 `features/pilot-command/` (brief 306) is `/admin/pilot-command`: one page per pilot for Racklore staff. It only words what the API returned; the note is edited and copied by a person.
+`features/machine-models/` (brief 314) loads each machine's converted GLB for the 3D line view (`getMachineModels`).
 
 ## Writes
 Browser requests to the API. No direct database access.

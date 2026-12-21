@@ -4,6 +4,7 @@
 !packages/rules
 !packages/ai
 !packages/jobqueue
+!packages/cad
 !packages/store
 !packages/integrations
 !services/worker
