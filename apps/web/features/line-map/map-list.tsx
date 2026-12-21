@@ -4,12 +4,14 @@
 import Link from "next/link";
 import { Card, cx } from "@/components/ui/primitives";
 import { MachineCard } from "../machine-card";
+import { MarkChips } from "../map-overlays/controls";
+import type { Marks } from "../map-overlays/types";
 import { MAP_STATES, statusOf } from "./state";
 import type { LiveMachine } from "../live/types";
 
-export function MapList({ machines, constraintId, label, links = true }: {
+export function MapList({ machines, constraintId, label, links = true, marks }: {
   machines: ReadonlyArray<{ id: string; name: string; live: LiveMachine | undefined; buffer?: string | null }>;
-  constraintId: string | null; label: string; links?: boolean;
+  constraintId: string | null; label: string; links?: boolean; marks?: Marks;
 }) {
   return (
     <ol aria-label={label} className="space-y-2">
@@ -29,6 +31,7 @@ export function MapList({ machines, constraintId, label, links = true }: {
               {status.reason && <p className="mt-1 text-sm text-ink">{status.reason}</p>}
               {m.id === constraintId && <p className="mt-1 text-sm font-semibold text-accent-strong">Holding the line back</p>}
               {m.buffer && <p className="mt-1 text-xs text-ink-muted">After it: {m.buffer}</p>}
+              {!!marks?.get(m.id)?.length && <MarkChips marks={marks.get(m.id)!} className="mt-1 !items-start" />}
               {links && (
                 <MachineCard machineId={m.id} name={m.name} side="bottom" className="mt-1 min-h-11 text-sm font-medium text-ink underline underline-offset-2">
                   Machine card

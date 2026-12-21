@@ -13,6 +13,8 @@ Renders screens per `app/<route>` with feature code under `features/<name>/`. Pr
 
 `features/line-map/` (brief 310) is `/lines/[id]/map` (Equipment › Line map; `?kiosk=1` for a floor TV): the published layout and `/lines/{id}/live` drawn as SVG, a list on phones. The "holding the line back" mark is `features/line-map/state.ts` (active-period method). Read-only.
 
+`features/map-overlays/` (brief 313) is the overlays (minutes lost, PM due, data health, constraint) and the shift replay, shared by the 2D map and the 3D view: the rules are pure (`overlays.ts`, `replay.ts`), `useMapOverlays` holds the state and `OverlayControls` draws the switches. A view draws `marks` on its machines and, while `frame` is set, that past moment instead of the live line.
+
 ## Writes
 Browser requests to the API. No direct database access.
 
