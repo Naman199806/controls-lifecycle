@@ -30,6 +30,7 @@ NOT_COMPANY_TABLES = {
     "oem_field_stat", "oem_invite", "oem_member", "oem_org", "oem_product", "oem_publication",
     "oem_publication_version",                                       # equipment makers' own records
     "design_partner_loi", "pipeline_prospect",                       # our sales records (named on the certificate)
+    "collector_release",                                             # signed collector releases, the same for every company (302)
     "schema_migrations", "tenant", "tenant_deletion_log",
 }
 
