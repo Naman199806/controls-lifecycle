@@ -37234,6 +37234,795 @@
         "title": "LineKpisOut",
         "type": "object"
       },
+      "LineLayoutBackgroundBody": {
+        "additionalProperties": false,
+        "properties": {
+          "document_id": {
+            "format": "uuid",
+            "title": "Document Id",
+            "type": "string"
+          },
+          "mm_per_unit": {
+            "default": 1,
+            "description": "Scale: millimetres per unit of the background document.",
+            "exclusiveMinimum": 0.0,
+            "title": "Mm Per Unit",
+            "type": "number"
+          },
+          "rotation_deg": {
+            "default": 0,
+            "exclusiveMaximum": 360.0,
+            "minimum": 0.0,
+            "title": "Rotation Deg",
+            "type": "number"
+          },
+          "x_mm": {
+            "default": 0,
+            "title": "X Mm",
+            "type": "number"
+          },
+          "y_mm": {
+            "default": 0,
+            "title": "Y Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "document_id"
+        ],
+        "title": "LineLayoutBackgroundBody",
+        "type": "object"
+      },
+      "LineLayoutBackgroundOut": {
+        "properties": {
+          "document_id": {
+            "format": "uuid",
+            "title": "Document Id",
+            "type": "string"
+          },
+          "mm_per_unit": {
+            "title": "Mm Per Unit",
+            "type": "number"
+          },
+          "rotation_deg": {
+            "title": "Rotation Deg",
+            "type": "number"
+          },
+          "x_mm": {
+            "title": "X Mm",
+            "type": "number"
+          },
+          "y_mm": {
+            "title": "Y Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "document_id",
+          "x_mm",
+          "y_mm",
+          "rotation_deg",
+          "mm_per_unit"
+        ],
+        "title": "LineLayoutBackgroundOut",
+        "type": "object"
+      },
+      "LineLayoutCurrentOut": {
+        "properties": {
+          "layout": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineLayoutOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null until a version is published."
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "layout"
+        ],
+        "title": "LineLayoutCurrentOut",
+        "type": "object"
+      },
+      "LineLayoutDrawingBody": {
+        "additionalProperties": false,
+        "properties": {
+          "background": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineLayoutBackgroundBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "depth_mm": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000000.0,
+            "title": "Depth Mm",
+            "type": "number"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LineLayoutItemBody"
+            },
+            "maxItems": 1000,
+            "title": "Items",
+            "type": "array"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/LineLayoutLinkBody"
+            },
+            "maxItems": 2000,
+            "title": "Links",
+            "type": "array"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Note",
+            "type": "string"
+          },
+          "origin_x_mm": {
+            "default": 0,
+            "title": "Origin X Mm",
+            "type": "number"
+          },
+          "origin_y_mm": {
+            "default": 0,
+            "title": "Origin Y Mm",
+            "type": "number"
+          },
+          "rotation_deg": {
+            "default": 0,
+            "exclusiveMaximum": 360.0,
+            "minimum": 0.0,
+            "title": "Rotation Deg",
+            "type": "number"
+          },
+          "units": {
+            "default": "mm",
+            "title": "Units",
+            "type": "string"
+          },
+          "width_mm": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000000.0,
+            "title": "Width Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "width_mm",
+          "depth_mm"
+        ],
+        "title": "LineLayoutDrawingBody",
+        "type": "object"
+      },
+      "LineLayoutIssueOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "item_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Item Ids",
+            "type": "array"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "item_ids",
+          "source"
+        ],
+        "title": "LineLayoutIssueOut",
+        "type": "object"
+      },
+      "LineLayoutItemBody": {
+        "additionalProperties": false,
+        "properties": {
+          "footprint": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "maxItems": 64,
+            "minItems": 3,
+            "title": "Footprint",
+            "type": "array"
+          },
+          "height_mm": {
+            "default": 0,
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Height Mm",
+            "type": "number"
+          },
+          "id": {
+            "description": "Chosen by the client; keep it across saves.",
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "machine",
+              "conveyor",
+              "zone",
+              "label",
+              "wall"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Label",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "rotation_deg": {
+            "default": 0,
+            "exclusiveMaximum": 360.0,
+            "minimum": 0.0,
+            "title": "Rotation Deg",
+            "type": "number"
+          },
+          "z": {
+            "default": 0,
+            "maximum": 1000.0,
+            "minimum": -1000.0,
+            "title": "Z",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "footprint"
+        ],
+        "title": "LineLayoutItemBody",
+        "type": "object"
+      },
+      "LineLayoutItemOut": {
+        "properties": {
+          "footprint": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Footprint",
+            "type": "array"
+          },
+          "height_mm": {
+            "title": "Height Mm",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "rotation_deg": {
+            "title": "Rotation Deg",
+            "type": "number"
+          },
+          "z": {
+            "title": "Z",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "machine_id",
+          "machine_name",
+          "label",
+          "footprint",
+          "height_mm",
+          "rotation_deg",
+          "z"
+        ],
+        "title": "LineLayoutItemOut",
+        "type": "object"
+      },
+      "LineLayoutLinkBody": {
+        "additionalProperties": false,
+        "properties": {
+          "buffer_units": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buffer Units"
+          },
+          "from_item": {
+            "format": "uuid",
+            "title": "From Item",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "default": "product",
+            "enum": [
+              "product",
+              "scrap",
+              "utility"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "path": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "maxItems": 200,
+            "title": "Path",
+            "type": "array"
+          },
+          "to_item": {
+            "format": "uuid",
+            "title": "To Item",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "from_item",
+          "to_item"
+        ],
+        "title": "LineLayoutLinkBody",
+        "type": "object"
+      },
+      "LineLayoutLinkOut": {
+        "properties": {
+          "buffer_units": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buffer Units"
+          },
+          "from_item": {
+            "format": "uuid",
+            "title": "From Item",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "path": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Path",
+            "type": "array"
+          },
+          "to_item": {
+            "format": "uuid",
+            "title": "To Item",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "from_item",
+          "to_item",
+          "kind",
+          "buffer_units",
+          "path"
+        ],
+        "title": "LineLayoutLinkOut",
+        "type": "object"
+      },
+      "LineLayoutOut": {
+        "properties": {
+          "background": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineLayoutBackgroundOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "current": {
+            "title": "Current",
+            "type": "boolean"
+          },
+          "depth_mm": {
+            "title": "Depth Mm",
+            "type": "number"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LineLayoutItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/LineLayoutLinkOut"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "origin_x_mm": {
+            "title": "Origin X Mm",
+            "type": "number"
+          },
+          "origin_y_mm": {
+            "title": "Origin Y Mm",
+            "type": "number"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "published_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published By"
+          },
+          "restored_from": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restored From"
+          },
+          "rotation_deg": {
+            "title": "Rotation Deg",
+            "type": "number"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "published"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "units": {
+            "title": "Units",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "width_mm": {
+            "title": "Width Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "version",
+          "status",
+          "current",
+          "note",
+          "restored_from",
+          "created_by",
+          "created_at",
+          "published_by",
+          "published_at",
+          "units",
+          "width_mm",
+          "depth_mm",
+          "origin_x_mm",
+          "origin_y_mm",
+          "rotation_deg",
+          "background",
+          "items",
+          "links"
+        ],
+        "title": "LineLayoutOut",
+        "type": "object"
+      },
+      "LineLayoutSavedOut": {
+        "properties": {
+          "issues": {
+            "description": "Must be fixed before this draft can be published.",
+            "items": {
+              "$ref": "#/components/schemas/LineLayoutIssueOut"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "layout": {
+            "$ref": "#/components/schemas/LineLayoutOut"
+          }
+        },
+        "required": [
+          "layout",
+          "issues"
+        ],
+        "title": "LineLayoutSavedOut",
+        "type": "object"
+      },
+      "LineLayoutVersionOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "current": {
+            "title": "Current",
+            "type": "boolean"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "published_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published By"
+          },
+          "restored_from": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restored From"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "published"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "status",
+          "current",
+          "note",
+          "restored_from",
+          "created_by",
+          "created_at",
+          "published_by",
+          "published_at"
+        ],
+        "title": "LineLayoutVersionOut",
+        "type": "object"
+      },
+      "LineLayoutVersionsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LineLayoutVersionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "LineLayoutVersionsOut",
+        "type": "object"
+      },
       "LineMachineRecord": {
         "properties": {
           "criticality": {
@@ -122911,6 +123700,329 @@
         "summary": "Line Kpis",
         "tags": [
           "kpis"
+        ]
+      }
+    },
+    "/lines/{line_id}/layout": {
+      "get": {
+        "operationId": "current_layout_lines__line_id__layout_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineLayoutCurrentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Current Layout",
+        "tags": [
+          "line-layout"
+        ]
+      }
+    },
+    "/lines/{line_id}/layout/draft": {
+      "put": {
+        "operationId": "save_draft_lines__line_id__layout_draft_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LineLayoutDrawingBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineLayoutSavedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Draft",
+        "tags": [
+          "line-layout"
+        ]
+      }
+    },
+    "/lines/{line_id}/layout/versions": {
+      "get": {
+        "operationId": "versions_lines__line_id__layout_versions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineLayoutVersionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Versions",
+        "tags": [
+          "line-layout"
+        ]
+      }
+    },
+    "/lines/{line_id}/layout/versions/{version}": {
+      "get": {
+        "operationId": "one_version_lines__line_id__layout_versions__version__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineLayoutSavedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One Version",
+        "tags": [
+          "line-layout"
+        ]
+      }
+    },
+    "/lines/{line_id}/layout/versions/{version}/publish": {
+      "post": {
+        "operationId": "publish_lines__line_id__layout_versions__version__publish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineLayoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Publish",
+        "tags": [
+          "line-layout"
+        ]
+      }
+    },
+    "/lines/{line_id}/layout/versions/{version}/restore": {
+      "post": {
+        "operationId": "restore_lines__line_id__layout_versions__version__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineLayoutSavedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restore",
+        "tags": [
+          "line-layout"
         ]
       }
     },
