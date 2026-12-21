@@ -8488,6 +8488,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/machines/{machine_id}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Machine Summary */
+        get: operations["machine_summary_machines__machine_id__summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/machines/{machine_id}/troubleshoot": {
         parameters: {
             query?: never;
@@ -17976,6 +17993,19 @@ export interface components {
             /** Trigger Value */
             trigger_value: string | null;
         };
+        /** AlarmsSection */
+        AlarmsSection: {
+            /** Active */
+            active: components["schemas"]["CardAlarm"][];
+            /** Age Seconds */
+            age_seconds?: number | null;
+            /** As Of */
+            as_of?: string | null;
+            /** Recent */
+            recent: components["schemas"]["CardAlarm"][];
+            /** Source */
+            source: string;
+        };
         /** AlertChatteringOut */
         AlertChatteringOut: {
             /** Fires Last Hour */
@@ -20536,6 +20566,46 @@ export interface components {
             /** Source */
             source: string;
         };
+        /** CardAlarm */
+        CardAlarm: {
+            /** Cleared At */
+            cleared_at?: string | null;
+            /** Code */
+            code: string;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "hmi" | "robot";
+            /** Raised At */
+            raised_at?: string | null;
+            /** Severity */
+            severity?: string | null;
+            /** Text */
+            text: string;
+        };
+        /** CardDocument */
+        CardDocument: {
+            /** Kind */
+            kind: string;
+            /** Link */
+            link?: string | null;
+            /** Reference */
+            reference?: string | null;
+            /** Title */
+            title: string;
+        };
+        /** CardFaultCode */
+        CardFaultCode: {
+            /** Code */
+            code: string;
+            /** Meaning */
+            meaning: string;
+            /** Source */
+            source?: string | null;
+            /** Usual Fix */
+            usual_fix?: string | null;
+        };
         /** CardLayout */
         CardLayout: {
             /** Accepts */
@@ -20614,6 +20684,25 @@ export interface components {
             wiring: "sinking" | "sourcing" | "sink_source" | "current" | "voltage" | "current_voltage";
             /** Wiring Label */
             wiring_label: string;
+        };
+        /** CardParameter */
+        CardParameter: {
+            /** At */
+            at?: string | null;
+            /** In Spec */
+            in_spec?: boolean | null;
+            /** Lsl */
+            lsl?: number | null;
+            /** Name */
+            name: string;
+            /** Target */
+            target?: number | null;
+            /** Unit */
+            unit?: string | null;
+            /** Usl */
+            usl?: number | null;
+            /** Value */
+            value?: number | null;
         };
         /** CaseStudiesOut */
         CaseStudiesOut: {
@@ -23007,6 +23096,17 @@ export interface components {
             /** Processor Type */
             processor_type?: string | null;
         };
+        /** ControlsSection */
+        ControlsSection: {
+            /** Age Seconds */
+            age_seconds?: number | null;
+            /** As Of */
+            as_of?: string | null;
+            /** Modules */
+            modules: components["schemas"]["Module"][];
+            /** Source */
+            source: string;
+        };
         /** CopilotRequest */
         CopilotRequest: {
             /** Devices */
@@ -23160,6 +23260,45 @@ export interface components {
             state: "ok" | "warning" | "due";
             /** Used */
             used: number;
+        };
+        /** CriticalSpare */
+        CriticalSpare: {
+            /** Below Min */
+            below_min: boolean;
+            /** Catalog Number */
+            catalog_number: string;
+            /** Description */
+            description?: string | null;
+            /** Installed */
+            installed: number;
+            /** Min Qty */
+            min_qty?: number | null;
+            /** On Hand */
+            on_hand?: number | null;
+        };
+        /** DataPoint */
+        DataPoint: {
+            /** At */
+            at?: string | null;
+            /** Name */
+            name: string;
+            /** Role */
+            role: string;
+            /** Unit */
+            unit?: string | null;
+            /** Value */
+            value?: string | null;
+        };
+        /** DataPointsSection */
+        DataPointsSection: {
+            /** Age Seconds */
+            age_seconds?: number | null;
+            /** As Of */
+            as_of?: string | null;
+            /** Points */
+            points: components["schemas"]["DataPoint"][];
+            /** Source */
+            source: string;
         };
         /** DataQualityOut */
         DataQualityOut: {
@@ -24345,6 +24484,21 @@ export interface components {
             reference?: string | null;
             /** Title */
             title: string;
+        };
+        /** DocumentsSection */
+        DocumentsSection: {
+            /** Age Seconds */
+            age_seconds?: number | null;
+            /** As Of */
+            as_of?: string | null;
+            /** Documents */
+            documents: components["schemas"]["CardDocument"][];
+            /** Fault Code Count */
+            fault_code_count: number;
+            /** Fault Codes */
+            fault_codes: components["schemas"]["CardFaultCode"][];
+            /** Source */
+            source: string;
         };
         /** DoeCreateIn */
         DoeCreateIn: {
@@ -27614,6 +27768,27 @@ export interface components {
             /** Your Name */
             your_name: string;
         };
+        /** IdentitySection */
+        IdentitySection: {
+            /** Age Seconds */
+            age_seconds?: number | null;
+            /** As Of */
+            as_of?: string | null;
+            /** Asset Number */
+            asset_number?: string | null;
+            /** Line Name */
+            line_name: string;
+            /** Make */
+            make?: string | null;
+            /** Model */
+            model?: string | null;
+            /** Name */
+            name: string;
+            /** Serial Number */
+            serial_number?: string | null;
+            /** Source */
+            source: string;
+        };
         /** ImpactCheck */
         ImpactCheck: {
             /** Blocking */
@@ -30222,6 +30397,17 @@ export interface components {
              */
             machine_ids?: string[] | null;
         };
+        /** LastFix */
+        LastFix: {
+            /** At */
+            at?: string | null;
+            /** Fault Code */
+            fault_code?: string | null;
+            /** Source */
+            source: string;
+            /** Text */
+            text: string;
+        };
         /** LayoutOut */
         LayoutOut: {
             /** Disciplines */
@@ -31359,6 +31545,33 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** LiveSection */
+        LiveSection: {
+            /** Age Seconds */
+            age_seconds?: number | null;
+            /** As Of */
+            as_of?: string | null;
+            /** Good Today */
+            good_today?: number | null;
+            /** Oee Today */
+            oee_today?: number | null;
+            /** Scrap Today */
+            scrap_today?: number | null;
+            /** Since */
+            since?: string | null;
+            /** Source */
+            source: string;
+            /** Speed */
+            speed?: number | null;
+            /** Speed Unit */
+            speed_unit?: string | null;
+            /** Stale */
+            stale: boolean;
+            /** State */
+            state: string;
+            /** State Label */
+            state_label: string;
+        };
         /** LiveSourceOut */
         LiveSourceOut: {
             /** Event Count */
@@ -31710,6 +31923,15 @@ export interface components {
             reminders: components["schemas"]["LoiOut"][];
             /** Signed */
             signed: number;
+        };
+        /** Loss */
+        Loss: {
+            /** Minutes */
+            minutes: number;
+            /** Reason */
+            reason: string;
+            /** Stops */
+            stops: number;
         };
         /** LossBigLossOut */
         LossBigLossOut: {
@@ -32259,6 +32481,19 @@ export interface components {
              */
             plant_id: string;
         };
+        /** LossesSection */
+        LossesSection: {
+            /** Age Seconds */
+            age_seconds?: number | null;
+            /** As Of */
+            as_of?: string | null;
+            /** Days */
+            days: number;
+            /** Items */
+            items: components["schemas"]["Loss"][];
+            /** Source */
+            source: string;
+        };
         /** LotoEnergySource */
         LotoEnergySource: {
             /** Isolation Point */
@@ -32679,6 +32914,24 @@ export interface components {
             /** Weights Version */
             weights_version?: string | null;
         };
+        /** MachineSummaryOut */
+        MachineSummaryOut: {
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            /** Later */
+            later: string[];
+            /** Machine Id */
+            machine_id: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "operator" | "technician" | "engineer";
+            sections: components["schemas"]["Sections"];
+        };
         /** MachineTrustOut */
         MachineTrustOut: {
             /** Kpis */
@@ -32790,6 +33043,21 @@ export interface components {
             revision_id: string;
             /** Status */
             status: string;
+        };
+        /** MaintenanceSection */
+        MaintenanceSection: {
+            /** Age Seconds */
+            age_seconds?: number | null;
+            /** As Of */
+            as_of?: string | null;
+            last_fix?: components["schemas"]["LastFix"] | null;
+            next_pm?: components["schemas"]["PmDue"] | null;
+            /** Open */
+            open: components["schemas"]["OpenWorkOrder"][];
+            /** Open Count */
+            open_count: number;
+            /** Source */
+            source: string;
         };
         /** MakeGeneralIn */
         MakeGeneralIn: {
@@ -34425,6 +34693,25 @@ export interface components {
              */
             phone: string | null;
         };
+        /** Module */
+        Module: {
+            /** Catalog Number */
+            catalog_number: string;
+            /** Firmware */
+            firmware?: string | null;
+            /** Is Controller */
+            is_controller: boolean;
+            /** Lifecycle */
+            lifecycle: string;
+            /** Lifecycle Source */
+            lifecycle_source?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Slot */
+            slot?: number | null;
+            /** Vendor */
+            vendor?: string | null;
+        };
         /** ModuleChangeOut */
         ModuleChangeOut: {
             /** After */
@@ -35141,6 +35428,33 @@ export interface components {
             /** Window Days */
             window_days: number;
         };
+        /** OeeDay */
+        OeeDay: {
+            /** Availability */
+            availability?: number | null;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Oee */
+            oee?: number | null;
+            /** Performance */
+            performance?: number | null;
+            /** Quality */
+            quality?: number | null;
+        };
+        /** OeeTrendSection */
+        OeeTrendSection: {
+            /** Age Seconds */
+            age_seconds?: number | null;
+            /** As Of */
+            as_of?: string | null;
+            /** Days */
+            days: components["schemas"]["OeeDay"][];
+            /** Source */
+            source: string;
+        };
         /** OemFaultCodeList */
         OemFaultCodeList: {
             /** Items */
@@ -35640,6 +35954,19 @@ export interface components {
             routine?: string | null;
             /** Work Order */
             work_order?: string | null;
+        };
+        /** OpenWorkOrder */
+        OpenWorkOrder: {
+            /** Description */
+            description?: string | null;
+            /** Id */
+            id: string;
+            /** Number */
+            number?: string | null;
+            /** Opened At */
+            opened_at?: string | null;
+            /** Type */
+            type: string;
         };
         /** OperandView */
         OperandView: {
@@ -39569,6 +39896,15 @@ export interface components {
             /** Title */
             title?: string | null;
         };
+        /** PmDue */
+        PmDue: {
+            /** Due At */
+            due_at?: string | null;
+            /** Interval Days */
+            interval_days: number;
+            /** Title */
+            title: string;
+        };
         /** PmGapOut */
         PmGapOut: {
             /** Evidence */
@@ -40079,6 +40415,17 @@ export interface components {
             reason_code: string | null;
             /** Reason Text */
             reason_text: string | null;
+        };
+        /** ProcessSection */
+        ProcessSection: {
+            /** Age Seconds */
+            age_seconds?: number | null;
+            /** As Of */
+            as_of?: string | null;
+            /** Parameters */
+            parameters: components["schemas"]["CardParameter"][];
+            /** Source */
+            source: string;
         };
         /** ProductIn */
         ProductIn: {
@@ -44978,6 +45325,22 @@ export interface components {
             /** Your Name */
             your_name: string;
         };
+        /** Sections */
+        Sections: {
+            alarms?: components["schemas"]["AlarmsSection"] | null;
+            controls?: components["schemas"]["ControlsSection"] | null;
+            data_points?: components["schemas"]["DataPointsSection"] | null;
+            documents?: components["schemas"]["DocumentsSection"] | null;
+            identity?: components["schemas"]["IdentitySection"] | null;
+            live?: components["schemas"]["LiveSection"] | null;
+            losses?: components["schemas"]["LossesSection"] | null;
+            maintenance?: components["schemas"]["MaintenanceSection"] | null;
+            oee_trend?: components["schemas"]["OeeTrendSection"] | null;
+            process?: components["schemas"]["ProcessSection"] | null;
+            spares?: components["schemas"]["SparesSection"] | null;
+            stop?: components["schemas"]["StopSection"] | null;
+            what_to_do?: components["schemas"]["WhatToDoSection"] | null;
+        };
         /** SecurityIn */
         SecurityIn: {
             /** Session Timeout Minutes */
@@ -46701,6 +47064,17 @@ export interface components {
             /** @description For the whole plant, whatever the page or filter. */
             totals: components["schemas"]["SparesTotals"];
         };
+        /** SparesSection */
+        SparesSection: {
+            /** Age Seconds */
+            age_seconds?: number | null;
+            /** As Of */
+            as_of?: string | null;
+            /** Items */
+            items: components["schemas"]["CriticalSpare"][];
+            /** Source */
+            source: string;
+        };
         /** SparesTotals */
         SparesTotals: {
             /** By Priority */
@@ -47577,6 +47951,29 @@ export interface components {
         StopReasonSyncOut: {
             /** Results */
             results: components["schemas"]["StopReasonItemResult"][];
+        };
+        /** StopSection */
+        StopSection: {
+            /** Active */
+            active: boolean;
+            /** Age Seconds */
+            age_seconds?: number | null;
+            /** As Of */
+            as_of?: string | null;
+            /** Fault Code */
+            fault_code?: string | null;
+            /** Minutes */
+            minutes?: number | null;
+            /** Reason Code */
+            reason_code?: string | null;
+            /** Reason Text */
+            reason_text?: string | null;
+            /** Since */
+            since?: string | null;
+            /** Source */
+            source: string;
+            /** State */
+            state: string;
         };
         /** StopSplitIn */
         StopSplitIn: {
@@ -51708,6 +52105,23 @@ export interface components {
              * Format: date
              */
             start: string;
+        };
+        /** WhatToDoSection */
+        WhatToDoSection: {
+            /** Age Seconds */
+            age_seconds?: number | null;
+            /** As Of */
+            as_of?: string | null;
+            /** Fault Code */
+            fault_code?: string | null;
+            /** Fix */
+            fix?: string | null;
+            /** Fix Source */
+            fix_source?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Source */
+            source: string;
         };
         /** WhereUsedOut */
         WhereUsedOut: {
@@ -72442,6 +72856,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RecentStop"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    machine_summary_machines__machine_id__summary_get: {
+        parameters: {
+            query?: {
+                for?: "card";
+                /** @description later: the slow sections named by the first call */
+                part?: "first" | "later";
+                /** @description Start of 'today' (the plant's local midnight) */
+                day_start?: string | null;
+            };
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineSummaryOut"];
                 };
             };
             /** @description Validation Error */

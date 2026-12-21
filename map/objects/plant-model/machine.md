@@ -22,7 +22,7 @@ Machine-first: everything useful (counters, states, fault codes, manuals) is abo
 - `machine_record` with documents, fault codes and a change log (`0080_machine_record.sql:13`, `:31`, `:46`, `:59`); `machine_alias` (`0050_failure_codes.sql:39`); `machine_owner` (`0200_teams_routing.sql:53`).
 - Installed-base devices (`Device` from `parser.core`) belong to a machine's panel.
 
-Citations: `db/migrations/0001_core_schema.sql:107`; `db/migrations/0080_machine_record.sql:13`; `services/api/src/api/routes/machines.py:24`; `services/api/src/api/routes/machine_record.py`
+Citations: `db/migrations/0001_core_schema.sql:107`; `db/migrations/0080_machine_record.sql:13`; `services/api/src/api/routes/machines.py:24`; `services/api/src/api/routes/machine_record.py`; `services/api/src/api/routes/machine_summary.py`; `packages/store/src/store/machine_summary.py`
 
 ## Connected to
 
@@ -32,7 +32,7 @@ Citations: `db/migrations/0001_core_schema.sql:107`; `db/migrations/0080_machine
 
 ## If you change this
 
-- **Hits:** signal map rows that point at it, stops and OEE of its line, ticket and PM routing, fault history, spares matching.
+- **Hits:** the machine card (`GET /machines/{id}/summary`, trimmed by role on the server from the access matrix), signal map rows that point at it, stops and OEE of its line, ticket and PM routing, fault history, spares matching.
 - **Does not hit:** the live `connection` itself (a connection belongs to a line and maps many machines).
 
 ## Surfaces
@@ -40,6 +40,7 @@ Citations: `db/migrations/0001_core_schema.sql:107`; `db/migrations/0080_machine
 | Surface | Role |
 |---|---|
 | Web equipment pages | read and write |
+| Machine card (`apps/web/features/machine-card`, popover on hover or tap) | read only: live state, alarms, work, spares, documents, OEE by role |
 | Collector | never touches it: it reaches `machine_id` only through the confirmed signal map |
 
 ## See

@@ -4,6 +4,7 @@ One job: the only code that reads or writes Postgres; every tenant read goes thr
 
 ## Reads
 - `db/migrations/*.sql` define the tables; `src/store/<noun>.py` is one repository per noun (`tickets.py`, `live.py`, `connections.py`, ...).
+- `src/store/machine_summary.py` (brief 309): the bounded reads behind one machine's card (record, live, alarms, devices, work, spares, documents, parameters). Writes nothing.
 - `src/store/portfolio.py` (brief 301): per line, open critical tickets (`ticket`), newest data (`production_run`, `downtime_event`, `live_source`) and the KPI definition stamp (`kpi_value.parts`); plus the pure like-for-like comparison. No person is read.
 - Callers pass a `TenantSession` from `tenant_session(engine, tenant_id, user_id)` (`src/store/session.py:47`).
 

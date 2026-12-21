@@ -2157,6 +2157,58 @@
         "title": "AlarmRowOut",
         "type": "object"
       },
+      "AlarmsSection": {
+        "properties": {
+          "active": {
+            "items": {
+              "$ref": "#/components/schemas/CardAlarm"
+            },
+            "title": "Active",
+            "type": "array"
+          },
+          "age_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Seconds"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/CardAlarm"
+            },
+            "title": "Recent",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "active",
+          "recent"
+        ],
+        "title": "AlarmsSection",
+        "type": "object"
+      },
       "AlertChatteringOut": {
         "properties": {
           "fires_last_hour": {
@@ -8975,6 +9027,148 @@
         "title": "CapabilityOut",
         "type": "object"
       },
+      "CardAlarm": {
+        "properties": {
+          "cleared_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cleared At"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "origin": {
+            "enum": [
+              "hmi",
+              "robot"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "raised_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raised At"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "text",
+          "origin"
+        ],
+        "title": "CardAlarm",
+        "type": "object"
+      },
+      "CardDocument": {
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "kind"
+        ],
+        "title": "CardDocument",
+        "type": "object"
+      },
+      "CardFaultCode": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "meaning": {
+            "title": "Meaning",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "usual_fix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usual Fix"
+          }
+        },
+        "required": [
+          "code",
+          "meaning"
+        ],
+        "title": "CardFaultCode",
+        "type": "object"
+      },
       "CardLayout": {
         "properties": {
           "accepts": {
@@ -9167,6 +9361,97 @@
           "source"
         ],
         "title": "CardOut",
+        "type": "object"
+      },
+      "CardParameter": {
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "in_spec": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "In Spec"
+          },
+          "lsl": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lsl"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "usl": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usl"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "CardParameter",
         "type": "object"
       },
       "CaseStudiesOut": {
@@ -16142,6 +16427,50 @@
         "title": "ControllerOut",
         "type": "object"
       },
+      "ControlsSection": {
+        "properties": {
+          "age_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Seconds"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "modules": {
+            "items": {
+              "$ref": "#/components/schemas/Module"
+            },
+            "title": "Modules",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "modules"
+        ],
+        "title": "ControlsSection",
+        "type": "object"
+      },
       "CopilotRequest": {
         "properties": {
           "devices": {
@@ -16581,6 +16910,158 @@
           "days_left"
         ],
         "title": "CriterionOut",
+        "type": "object"
+      },
+      "CriticalSpare": {
+        "properties": {
+          "below_min": {
+            "title": "Below Min",
+            "type": "boolean"
+          },
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "installed": {
+            "title": "Installed",
+            "type": "integer"
+          },
+          "min_qty": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Qty"
+          },
+          "on_hand": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Hand"
+          }
+        },
+        "required": [
+          "catalog_number",
+          "installed",
+          "below_min"
+        ],
+        "title": "CriticalSpare",
+        "type": "object"
+      },
+      "DataPoint": {
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "name",
+          "role"
+        ],
+        "title": "DataPoint",
+        "type": "object"
+      },
+      "DataPointsSection": {
+        "properties": {
+          "age_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Seconds"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/DataPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "points"
+        ],
+        "title": "DataPointsSection",
         "type": "object"
       },
       "DataQualityOut": {
@@ -19787,6 +20268,63 @@
           "created_at"
         ],
         "title": "DocumentOut",
+        "type": "object"
+      },
+      "DocumentsSection": {
+        "properties": {
+          "age_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Seconds"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/CardDocument"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
+          "fault_code_count": {
+            "title": "Fault Code Count",
+            "type": "integer"
+          },
+          "fault_codes": {
+            "items": {
+              "$ref": "#/components/schemas/CardFaultCode"
+            },
+            "title": "Fault Codes",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "documents",
+          "fault_codes",
+          "fault_code_count"
+        ],
+        "title": "DocumentsSection",
         "type": "object"
       },
       "DoeCreateIn": {
@@ -28889,6 +29427,96 @@
         "title": "IdeaProjectIn",
         "type": "object"
       },
+      "IdentitySection": {
+        "properties": {
+          "age_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Seconds"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "asset_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Number"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "make": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Make"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "serial_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serial Number"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "name",
+          "line_name"
+        ],
+        "title": "IdentitySection",
+        "type": "object"
+      },
       "ImpactCheck": {
         "properties": {
           "blocking": {
@@ -36048,6 +36676,47 @@
         "title": "LabelsIn",
         "type": "object"
       },
+      "LastFix": {
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "source"
+        ],
+        "title": "LastFix",
+        "type": "object"
+      },
       "LayoutOut": {
         "properties": {
           "disciplines": {
@@ -39019,6 +39688,124 @@
         "title": "LiveRef",
         "type": "object"
       },
+      "LiveSection": {
+        "properties": {
+          "age_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Seconds"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "good_today": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Good Today"
+          },
+          "oee_today": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oee Today"
+          },
+          "scrap_today": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scrap Today"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "speed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speed"
+          },
+          "speed_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speed Unit"
+          },
+          "stale": {
+            "title": "Stale",
+            "type": "boolean"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "state_label": {
+            "title": "State Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "state",
+          "state_label",
+          "stale"
+        ],
+        "title": "LiveSection",
+        "type": "object"
+      },
       "LiveSourceOut": {
         "properties": {
           "event_count": {
@@ -39983,6 +40770,29 @@
           "remind_after_days"
         ],
         "title": "LoiSummaryOut",
+        "type": "object"
+      },
+      "Loss": {
+        "properties": {
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "minutes",
+          "stops"
+        ],
+        "title": "Loss",
         "type": "object"
       },
       "LossBigLossOut": {
@@ -41645,6 +42455,55 @@
         "title": "LossUnmappedOut",
         "type": "object"
       },
+      "LossesSection": {
+        "properties": {
+          "age_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Seconds"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Loss"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "days",
+          "items"
+        ],
+        "title": "LossesSection",
+        "type": "object"
+      },
       "LotoEnergySource": {
         "properties": {
           "isolation_point": {
@@ -42936,6 +43795,47 @@
         "title": "MachineRiskOut",
         "type": "object"
       },
+      "MachineSummaryOut": {
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "later": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Later",
+            "type": "array"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "operator",
+              "technician",
+              "engineer"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "sections": {
+            "$ref": "#/components/schemas/Sections"
+          }
+        },
+        "required": [
+          "machine_id",
+          "role",
+          "as_of",
+          "sections",
+          "later"
+        ],
+        "title": "MachineSummaryOut",
+        "type": "object"
+      },
       "MachineTrustOut": {
         "properties": {
           "kpis": {
@@ -43298,6 +44198,75 @@
           "status"
         ],
         "title": "MainRevisionOut",
+        "type": "object"
+      },
+      "MaintenanceSection": {
+        "properties": {
+          "age_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Seconds"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "last_fix": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastFix"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_pm": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PmDue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "open": {
+            "items": {
+              "$ref": "#/components/schemas/OpenWorkOrder"
+            },
+            "title": "Open",
+            "type": "array"
+          },
+          "open_count": {
+            "title": "Open Count",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "open_count",
+          "open"
+        ],
+        "title": "MaintenanceSection",
         "type": "object"
       },
       "MakeGeneralIn": {
@@ -48063,6 +49032,84 @@
         "title": "ModesOut",
         "type": "object"
       },
+      "Module": {
+        "properties": {
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "firmware": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firmware"
+          },
+          "is_controller": {
+            "title": "Is Controller",
+            "type": "boolean"
+          },
+          "lifecycle": {
+            "title": "Lifecycle",
+            "type": "string"
+          },
+          "lifecycle_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lifecycle Source"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "slot": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slot"
+          },
+          "vendor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor"
+          }
+        },
+        "required": [
+          "catalog_number",
+          "is_controller",
+          "lifecycle"
+        ],
+        "title": "Module",
+        "type": "object"
+      },
       "ModuleChangeOut": {
         "properties": {
           "after": {
@@ -50286,6 +51333,108 @@
         "title": "OccurrenceBasis",
         "type": "object"
       },
+      "OeeDay": {
+        "properties": {
+          "availability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "oee": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oee"
+          },
+          "performance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performance"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
+          }
+        },
+        "required": [
+          "day"
+        ],
+        "title": "OeeDay",
+        "type": "object"
+      },
+      "OeeTrendSection": {
+        "properties": {
+          "age_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Seconds"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/OeeDay"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "days"
+        ],
+        "title": "OeeTrendSection",
+        "type": "object"
+      },
       "OemFaultCodeList": {
         "properties": {
           "items": {
@@ -51630,6 +52779,58 @@
           "kind"
         ],
         "title": "OpenOut",
+        "type": "object"
+      },
+      "OpenWorkOrder": {
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
+          },
+          "opened_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened At"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "title": "OpenWorkOrder",
         "type": "object"
       },
       "OperandView": {
@@ -63379,6 +64580,36 @@
         "title": "PmDroppedOut",
         "type": "object"
       },
+      "PmDue": {
+        "properties": {
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "interval_days": {
+            "title": "Interval Days",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "interval_days"
+        ],
+        "title": "PmDue",
+        "type": "object"
+      },
       "PmGapOut": {
         "properties": {
           "evidence": {
@@ -64913,6 +66144,50 @@
           "action"
         ],
         "title": "ProblemOut",
+        "type": "object"
+      },
+      "ProcessSection": {
+        "properties": {
+          "age_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Seconds"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "parameters": {
+            "items": {
+              "$ref": "#/components/schemas/CardParameter"
+            },
+            "title": "Parameters",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "parameters"
+        ],
+        "title": "ProcessSection",
         "type": "object"
       },
       "ProductIn": {
@@ -78948,6 +80223,142 @@
         "title": "SectionSaveIn",
         "type": "object"
       },
+      "Sections": {
+        "properties": {
+          "alarms": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AlarmsSection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "controls": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ControlsSection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "data_points": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DataPointsSection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "documents": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentsSection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "identity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IdentitySection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "live": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LiveSection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "losses": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LossesSection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maintenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaintenanceSection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "oee_trend": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OeeTrendSection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "process": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProcessSection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spares": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SparesSection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stop": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StopSection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "what_to_do": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhatToDoSection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "Sections",
+        "type": "object"
+      },
       "SecurityIn": {
         "properties": {
           "session_timeout_minutes": {
@@ -83774,6 +85185,50 @@
         "title": "SparesRecommendationsOut",
         "type": "object"
       },
+      "SparesSection": {
+        "properties": {
+          "age_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Seconds"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CriticalSpare"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "items"
+        ],
+        "title": "SparesSection",
+        "type": "object"
+      },
       "SparesTotals": {
         "properties": {
           "by_priority": {
@@ -86185,6 +87640,108 @@
           "results"
         ],
         "title": "StopReasonSyncOut",
+        "type": "object"
+      },
+      "StopSection": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "age_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Seconds"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          },
+          "reason_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Text"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "active",
+          "state"
+        ],
+        "title": "StopSection",
         "type": "object"
       },
       "StopSplitIn": {
@@ -97883,6 +99440,86 @@
           "days"
         ],
         "title": "WhatChangedWindow",
+        "type": "object"
+      },
+      "WhatToDoSection": {
+        "properties": {
+          "age_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Seconds"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "fix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fix"
+          },
+          "fix_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fix Source"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "title": "WhatToDoSection",
         "type": "object"
       },
       "WhereUsedOut": {
@@ -134804,6 +136441,95 @@
         "summary": "Recent Stops",
         "tags": [
           "stop-reasons"
+        ]
+      }
+    },
+    "/machines/{machine_id}/summary": {
+      "get": {
+        "operationId": "machine_summary_machines__machine_id__summary_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "for",
+            "required": false,
+            "schema": {
+              "const": "card",
+              "default": "card",
+              "title": "For",
+              "type": "string"
+            }
+          },
+          {
+            "description": "later: the slow sections named by the first call",
+            "in": "query",
+            "name": "part",
+            "required": false,
+            "schema": {
+              "default": "first",
+              "description": "later: the slow sections named by the first call",
+              "enum": [
+                "first",
+                "later"
+              ],
+              "title": "Part",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of 'today' (the plant's local midnight)",
+            "in": "query",
+            "name": "day_start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Start of 'today' (the plant's local midnight)",
+              "title": "Day Start"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineSummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Machine Summary",
+        "tags": [
+          "machines"
         ]
       }
     },
