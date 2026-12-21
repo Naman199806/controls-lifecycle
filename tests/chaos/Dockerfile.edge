@@ -1,0 +1,11 @@
+# The simulated plant side of the drills: the real collector package, plantsim's OPC UA server, and faketime for the
+# clock drill. Test-only. Build context = repo root.
+FROM python:3.12-slim
+ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PYTHONUNBUFFERED=1
+RUN apt-get update && apt-get install -y --no-install-recommends faketime && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+COPY packages/parser ./packages/parser
+COPY services/collector ./services/collector
+COPY services/plantsim ./services/plantsim
+RUN pip install ./packages/parser "./services/collector[opcua]" ./services/plantsim
+COPY tests/chaos/plant.py tests/chaos/edge.py /chaos/
