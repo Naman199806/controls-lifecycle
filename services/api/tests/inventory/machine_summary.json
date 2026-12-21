@@ -1,0 +1,5 @@
+{
+ "read": {
+  "/machines/{machine_id}/summary": "shared"
+ }
+}
