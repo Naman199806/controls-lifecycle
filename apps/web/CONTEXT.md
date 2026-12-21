@@ -9,10 +9,15 @@ One job: the Next.js product: pages, line tabs and the generated API client.
 ## Does
 Renders screens per `app/<route>` with feature code under `features/<name>/`. Product words differ from route names: see [map/CONTEXT.md](../../map/CONTEXT.md).
 
+`features/admin-data/` (brief 303) is export, two-person deletion and retention: the cards on Settings > Security and the retention list on `/trust`.
+
 `features/machine-card/` (brief 309) is the shared card popover for one machine (`MachineCard`), used from the plants list and by the line maps.
 
 `features/layout-editor/` (brief 311) is `/lines/[id]/layout-editor`: corrects the line's drawing, autosaves drafts and publishes (307). Desktop edits; phones view.
+
 `features/line-map/` (brief 310) is `/lines/[id]/map` (Equipment › Line map; `?kiosk=1` for a floor TV): the published layout and `/lines/{id}/live` drawn as SVG, a list on phones. The "holding the line back" mark is `features/line-map/state.ts` (active-period method). Read-only.
+
+`features/map-overlays/` (brief 313) is the overlays (minutes lost, PM due, data health, constraint) and the shift replay, shared by the 2D map and the 3D view: the rules are pure (`overlays.ts`, `replay.ts`), `useMapOverlays` holds the state and `OverlayControls` draws the switches. A view draws `marks` on its machines and, while `frame` is set, that past moment instead of the live line.
 
 ## Writes
 Browser requests to the API. No direct database access.
