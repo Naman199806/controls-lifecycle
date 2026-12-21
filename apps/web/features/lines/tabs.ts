@@ -13,6 +13,7 @@ export interface RoleView { role?: HomeRole | null; admin?: boolean | null }
 
 export type LineSectionKey = "overview" | "equipment" | "work" | "improve" | "handover" | "hub" | "more";
 export type LineSubKey =
+  | "equipment" | "map"
   | "work" | "pm"
   | "kpis" | "review" | "kpicheck" | "projects" | "changeovers" | "changes" | "improvements" | "story"
   | "live" | "rounds" | "shift" | "handovers" | "meeting"
@@ -34,7 +35,9 @@ export const LINE_SECTION_KEYS: LineSectionKey[] = ["overview", "equipment", "wo
 type Row = [LineSubKey, string, string];
 const LINE_MAP: { key: Exclude<LineSectionKey, "more">; label: string; description: string; seg: string | null; subs: Row[] }[] = [
   { key: "overview", label: "Overview", description: "The answer: status now, this week against the baseline, open stops and the biggest loss", seg: null, subs: [] },
-  { key: "equipment", label: "Equipment", description: "Every machine on the line with its status; pick one to see it beside the list", seg: "equipment", subs: [] },
+  { key: "equipment", label: "Equipment", description: "Every machine on the line with its status; pick one to see it beside the list", seg: "equipment", subs: [
+    ["equipment", "Equipment", "equipment"], ["map", "Line map", "map"],
+  ] },
   { key: "work", label: "Work", description: "One list of stops, work orders and PMs due on this line", seg: "work", subs: [
     ["work", "All work", "work"], ["pm", "PM plan", "pm"],
   ] },

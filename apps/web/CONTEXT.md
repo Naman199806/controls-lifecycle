@@ -12,6 +12,7 @@ Renders screens per `app/<route>` with feature code under `features/<name>/`. Pr
 `features/machine-card/` (brief 309) is the shared card popover for one machine (`MachineCard`), used from the plants list and by the line maps.
 
 `features/layout-editor/` (brief 311) is `/lines/[id]/layout-editor`: corrects the line's drawing, autosaves drafts and publishes (307). Desktop edits; phones view.
+`features/line-map/` (brief 310) is `/lines/[id]/map` (Equipment › Line map; `?kiosk=1` for a floor TV): the published layout and `/lines/{id}/live` drawn as SVG, a list on phones. The "holding the line back" mark is `features/line-map/state.ts` (active-period method). Read-only.
 
 ## Writes
 Browser requests to the API. No direct database access.
