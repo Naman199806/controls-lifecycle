@@ -1,0 +1,109 @@
+"""Brief 307: the layout routes on a real Postgres (all migrations, RLS); validation also without a database."""
+from __future__ import annotations
+
+import uuid
+
+import cov_pg
+import pytest
+
+from api.routes import layout as routes
+
+
+def box(x, y, w=1000, d=1000):
+    return [[x, y], [x + w, y], [x + w, y + d], [x, y + d]]
+
+
+def body(*items, **kw):
+    return {"width_mm": 10000, "depth_mm": 5000, "items": list(items), **kw}
+
+
+def item(footprint=None, kind="zone", **kw):
+    return {"id": str(uuid.uuid4()), "kind": kind, "footprint": footprint or box(0, 0), **kw}
+
+
+def test_broken_drawings_are_refused_before_the_database():
+    from v3_harness import make_client, principal
+    c, who = make_client(routes.router)
+    who.current = principal()
+    url = f"/lines/{uuid.uuid4()}/layout/draft"
+    for bad in (body(units="inch"), body(item(box(0, 0), kind="machine")), body(item([[0, 0], [1, 1]])),
+                body(item([[0, 0], [10, 10], [10, 0], [0, 10]])), body(width_mm=0), body(surprise=1),
+                body(item(), links=[{"id": str(uuid.uuid4()), "from_item": str(uuid.uuid4()),
+                                     "to_item": str(uuid.uuid4())}])):
+        assert c.put(url, json=bad).status_code == 422, bad
+    assert "units must be mm" in c.put(url, json=body(units="inch")).json()["detail"]
+
+
+@pytest.fixture(scope="module")
+def engine():
+    yield from cov_pg.engine_gen("layout")
+
+
+@pytest.fixture(scope="module")
+def tenants(engine):
+    return cov_pg.seed_tenants(engine)
+
+
+@pytest.fixture(scope="module")
+def world(engine, tenants):
+    from store import machines, tenant_session
+
+    _, line = cov_pg.plant_line(engine, tenants[0], "Layout plant", "Layout line")
+    with tenant_session(engine, tenants[0].tid, tenants[0].owner) as s:
+        return {"line": line, "machines": [str(machines.create(s, line, n).id) for n in ("Filler", "Capper")]}
+
+
+@pytest.fixture
+def api(engine, tenants, world, monkeypatch):
+    c, who = cov_pg.make_real(engine, monkeypatch, routes.router)
+    cov_pg.act(who, tenants[0])
+    return c, who
+
+
+def test_draft_publish_list_restore(api, world, tenants):
+    c, who = api
+    url = f"/lines/{world['line']}/layout"
+    assert c.get(url).json() == {"line_id": world["line"], "layout": None}
+    a = item(box(0, 0), "machine", machine_id=world["machines"][0], height_mm=2000)
+    b = item(box(500, 0), "machine", machine_id=world["machines"][1])
+
+    r = c.put(f"{url}/draft", json=body(a, b))                    # overlapping: saved, not publishable
+    assert r.status_code == 200, r.text
+    assert [i["code"] for i in r.json()["issues"]] == ["overlap"] and r.json()["issues"][0]["source"]
+    r = c.post(f"{url}/versions/1/publish")
+    assert r.status_code == 422 and "overlap" in r.json()["detail"]
+    assert c.get(url).json()["layout"] is None
+
+    b["footprint"] = box(3000, 0)
+    link = {"id": str(uuid.uuid4()), "from_item": a["id"], "to_item": b["id"], "buffer_units": 12,
+            "path": [[1000, 500], [3000, 500]]}
+    r = c.put(f"{url}/draft", json=body(a, b, links=[link], note="moved"))
+    assert r.json()["issues"] == [] and r.json()["layout"]["version"] == 2
+    assert c.post(f"{url}/versions/2/publish").status_code == 200
+    got = c.get(url).json()["layout"]
+    assert got["version"] == 2 and got["current"] and got["units"] == "mm"
+    assert {i["machine_name"] for i in got["items"]} == {"Filler", "Capper"}
+    assert got["links"][0]["buffer_units"] == 12
+    assert c.post(f"{url}/versions/2/publish").status_code == 409
+
+    page = c.get(f"{url}/versions", params={"limit": 1}).json()
+    assert page["items"][0]["version"] == 2 and page["next_cursor"]
+    older = c.get(f"{url}/versions", params={"cursor": page["next_cursor"]}).json()
+    assert [v["version"] for v in older["items"]] == [1] and older["items"][0]["created_by"] == tenants[0].owner
+    assert c.get(f"{url}/versions", params={"cursor": "junk"}).status_code == 400
+
+    r = c.post(f"{url}/versions/1/restore")
+    assert r.json()["layout"]["version"] == 3 and r.json()["layout"]["restored_from"] == 1
+    assert c.get(f"{url}/versions/3").json()["layout"]["status"] == "draft"
+    assert c.get(url).json()["layout"]["version"] == 2
+    assert c.get(f"{url}/versions/99").status_code == 404
+
+    cov_pg.act(who, tenants[0], scopes=cov_pg.READ)
+    assert c.get(url).status_code == 200
+    assert c.put(f"{url}/draft", json=body()).status_code == 403
+    assert c.post(f"{url}/versions/3/publish").status_code == 403
+
+    cov_pg.act(who, tenants[1])
+    assert c.get(url).status_code == 404
+    assert c.put(f"{url}/draft", json=body()).status_code == 404
+    assert c.post(f"{url}/versions/3/publish").status_code == 404

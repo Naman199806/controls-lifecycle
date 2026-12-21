@@ -9,6 +9,7 @@ One job: say which cards to open before a change. It points; it does not copy wa
 | If you are changing | Open first | Then check |
 |---|---|---|
 | A tenant table, an RLS policy, a role | [tenant](../objects/plant-model/tenant.md), [person-and-role](../objects/plant-model/person-and-role.md) | [sign-in-and-tenancy](../processes/sign-in-and-tenancy.md) |
+| The floor drawing of a line (positions, footprints, links) | [line-layout](../objects/plant-model/line-layout.md), [line](../objects/plant-model/line.md) | [machine](../objects/plant-model/machine.md) |
 | Plant, line or machine shape | [line](../objects/plant-model/line.md), [machine](../objects/plant-model/machine.md) | [connection](../objects/live-data/connection.md), [ticket](../objects/work/ticket.md) |
 | Departments or the org seat model | [department](../objects/plant-model/department.md) | [kpi-definition](../objects/numbers/kpi-definition.md) |
 | A collector endpoint, batch format or auth | [connection](../objects/live-data/connection.md), [edge-buffer-batch](../objects/live-data/edge-buffer-batch.md) | [live-data-flow](../processes/live-data-flow.md) |

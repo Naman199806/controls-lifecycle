@@ -5453,6 +5453,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Current Layout */
+        get: operations["current_layout_lines__line_id__layout_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/layout/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Draft */
+        put: operations["save_draft_lines__line_id__layout_draft_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/layout/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Versions */
+        get: operations["versions_lines__line_id__layout_versions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/layout/versions/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One Version */
+        get: operations["one_version_lines__line_id__layout_versions__version__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/layout/versions/{version}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish */
+        post: operations["publish_lines__line_id__layout_versions__version__publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/layout/versions/{version}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore */
+        post: operations["restore_lines__line_id__layout_versions__version__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/library": {
         parameters: {
             query?: never;
@@ -30631,6 +30733,322 @@ export interface components {
              */
             trend: components["schemas"]["KpiOee"][];
             window: components["schemas"]["KpiWindow"];
+        };
+        /** LineLayoutBackgroundBody */
+        LineLayoutBackgroundBody: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /**
+             * Mm Per Unit
+             * @description Scale: millimetres per unit of the background document.
+             * @default 1
+             */
+            mm_per_unit: number;
+            /**
+             * Rotation Deg
+             * @default 0
+             */
+            rotation_deg: number;
+            /**
+             * X Mm
+             * @default 0
+             */
+            x_mm: number;
+            /**
+             * Y Mm
+             * @default 0
+             */
+            y_mm: number;
+        };
+        /** LineLayoutBackgroundOut */
+        LineLayoutBackgroundOut: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /** Mm Per Unit */
+            mm_per_unit: number;
+            /** Rotation Deg */
+            rotation_deg: number;
+            /** X Mm */
+            x_mm: number;
+            /** Y Mm */
+            y_mm: number;
+        };
+        /** LineLayoutCurrentOut */
+        LineLayoutCurrentOut: {
+            /** @description null until a version is published. */
+            layout: components["schemas"]["LineLayoutOut"] | null;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+        };
+        /** LineLayoutDrawingBody */
+        LineLayoutDrawingBody: {
+            background?: components["schemas"]["LineLayoutBackgroundBody"] | null;
+            /** Depth Mm */
+            depth_mm: number;
+            /** Items */
+            items?: components["schemas"]["LineLayoutItemBody"][];
+            /** Links */
+            links?: components["schemas"]["LineLayoutLinkBody"][];
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /**
+             * Origin X Mm
+             * @default 0
+             */
+            origin_x_mm: number;
+            /**
+             * Origin Y Mm
+             * @default 0
+             */
+            origin_y_mm: number;
+            /**
+             * Rotation Deg
+             * @default 0
+             */
+            rotation_deg: number;
+            /**
+             * Units
+             * @default mm
+             */
+            units: string;
+            /** Width Mm */
+            width_mm: number;
+        };
+        /** LineLayoutIssueOut */
+        LineLayoutIssueOut: {
+            /** Code */
+            code: string;
+            /** Item Ids */
+            item_ids: string[];
+            /** Message */
+            message: string;
+            /** Source */
+            source: string;
+        };
+        /** LineLayoutItemBody */
+        LineLayoutItemBody: {
+            /** Footprint */
+            footprint: [
+                number,
+                number
+            ][];
+            /**
+             * Height Mm
+             * @default 0
+             */
+            height_mm: number;
+            /**
+             * Id
+             * Format: uuid
+             * @description Chosen by the client; keep it across saves.
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "machine" | "conveyor" | "zone" | "label" | "wall";
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+            /** Machine Id */
+            machine_id?: string | null;
+            /**
+             * Rotation Deg
+             * @default 0
+             */
+            rotation_deg: number;
+            /**
+             * Z
+             * @default 0
+             */
+            z: number;
+        };
+        /** LineLayoutItemOut */
+        LineLayoutItemOut: {
+            /** Footprint */
+            footprint: [
+                number,
+                number
+            ][];
+            /** Height Mm */
+            height_mm: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Machine Name */
+            machine_name: string | null;
+            /** Rotation Deg */
+            rotation_deg: number;
+            /** Z */
+            z: number;
+        };
+        /** LineLayoutLinkBody */
+        LineLayoutLinkBody: {
+            /** Buffer Units */
+            buffer_units?: number | null;
+            /**
+             * From Item
+             * Format: uuid
+             */
+            from_item: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @default product
+             * @enum {string}
+             */
+            kind: "product" | "scrap" | "utility";
+            /** Path */
+            path?: [
+                number,
+                number
+            ][];
+            /**
+             * To Item
+             * Format: uuid
+             */
+            to_item: string;
+        };
+        /** LineLayoutLinkOut */
+        LineLayoutLinkOut: {
+            /** Buffer Units */
+            buffer_units: number | null;
+            /**
+             * From Item
+             * Format: uuid
+             */
+            from_item: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Path */
+            path: [
+                number,
+                number
+            ][];
+            /**
+             * To Item
+             * Format: uuid
+             */
+            to_item: string;
+        };
+        /** LineLayoutOut */
+        LineLayoutOut: {
+            background: components["schemas"]["LineLayoutBackgroundOut"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** Current */
+            current: boolean;
+            /** Depth Mm */
+            depth_mm: number;
+            /** Items */
+            items: components["schemas"]["LineLayoutItemOut"][];
+            /** Links */
+            links: components["schemas"]["LineLayoutLinkOut"][];
+            /** Note */
+            note: string;
+            /** Origin X Mm */
+            origin_x_mm: number;
+            /** Origin Y Mm */
+            origin_y_mm: number;
+            /** Published At */
+            published_at: string | null;
+            /** Published By */
+            published_by: string | null;
+            /** Restored From */
+            restored_from: number | null;
+            /** Rotation Deg */
+            rotation_deg: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "published";
+            /** Units */
+            units: string;
+            /** Version */
+            version: number;
+            /** Width Mm */
+            width_mm: number;
+        };
+        /** LineLayoutSavedOut */
+        LineLayoutSavedOut: {
+            /**
+             * Issues
+             * @description Must be fixed before this draft can be published.
+             */
+            issues: components["schemas"]["LineLayoutIssueOut"][];
+            layout: components["schemas"]["LineLayoutOut"];
+        };
+        /** LineLayoutVersionOut */
+        LineLayoutVersionOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** Current */
+            current: boolean;
+            /** Note */
+            note: string;
+            /** Published At */
+            published_at: string | null;
+            /** Published By */
+            published_by: string | null;
+            /** Restored From */
+            restored_from: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "published";
+            /** Version */
+            version: number;
+        };
+        /** LineLayoutVersionsOut */
+        LineLayoutVersionsOut: {
+            /** Items */
+            items: components["schemas"]["LineLayoutVersionOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
         };
         /** LineMachineRecord */
         LineMachineRecord: {
@@ -65599,6 +66017,202 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LineKpisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    current_layout_lines__line_id__layout_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineLayoutCurrentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_draft_lines__line_id__layout_draft_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LineLayoutDrawingBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineLayoutSavedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    versions_lines__line_id__layout_versions_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineLayoutVersionsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    one_version_lines__line_id__layout_versions__version__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineLayoutSavedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_lines__line_id__layout_versions__version__publish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineLayoutOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_lines__line_id__layout_versions__version__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineLayoutSavedOut"];
                 };
             };
             /** @description Validation Error */
