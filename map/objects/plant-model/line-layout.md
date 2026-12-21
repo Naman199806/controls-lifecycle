@@ -36,11 +36,14 @@ Citations: `db/migrations/0307_line_layout.sql:11`; `packages/rules/src/rules/la
 - **Hits:** the layout routes and generated web types; the line map, editor, 3D view and floor-plan import (briefs 308, 310-315).
 - **Does not hit:** `line_setup` stations: station order is not a position on the floor.
 
+The 2D map (`apps/web/features/line-map/state.ts:1`, brief 310) reads it with `GET /lines/{id}/live`; machine footprints are matched to live states by `machine_id`. Origin is top-left, y down.
+
 ## Surfaces
 
 | Surface | Role |
 |---|---|
 | API `layout` | read, save draft, publish, restore |
+| Web `/lines/[id]/map` | read only: the live 2D map and its floor TV view |
 
 ## See
 
