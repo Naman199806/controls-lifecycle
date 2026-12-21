@@ -6934,6 +6934,107 @@
         "title": "Body_import_table_lines__line_id__table_import_post",
         "type": "object"
       },
+      "Body_preview_layout_lines__line_id__layout_import_preview_post": {
+        "properties": {
+          "distance_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Mm"
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          },
+          "machine_layers": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "comma separated, e.g. MACH,EQUIP",
+            "title": "Machine Layers"
+          },
+          "p1x": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P1X"
+          },
+          "p1y": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P1Y"
+          },
+          "p2x": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P2X"
+          },
+          "p2y": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P2Y"
+          },
+          "units": {
+            "anyOf": [
+              {
+                "enum": [
+                  "mm",
+                  "cm",
+                  "m",
+                  "in",
+                  "ft"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Units"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_preview_layout_lines__line_id__layout_import_preview_post",
+        "type": "object"
+      },
       "Body_preview_table_lines__line_id__table_import_preview_post": {
         "properties": {
           "duration_units": {
@@ -36715,6 +36816,586 @@
           "source"
         ],
         "title": "LastFix",
+        "type": "object"
+      },
+      "LayoutImportConfirmIn": {
+        "properties": {
+          "height_mm": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000.0,
+            "title": "Height Mm",
+            "type": "number"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LayoutImportItemIn"
+            },
+            "maxItems": 500,
+            "title": "Items",
+            "type": "array"
+          },
+          "width_mm": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000000.0,
+            "title": "Width Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "width_mm",
+          "height_mm",
+          "items"
+        ],
+        "title": "LayoutImportConfirmIn",
+        "type": "object"
+      },
+      "LayoutImportDraftItemOut": {
+        "properties": {
+          "footprint": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Footprint",
+            "type": "array"
+          },
+          "height_mm": {
+            "title": "Height Mm",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "machine",
+              "conveyor",
+              "zone",
+              "label",
+              "wall",
+              "item"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "rotation_deg": {
+            "title": "Rotation Deg",
+            "type": "number"
+          },
+          "z": {
+            "title": "Z",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "machine_id",
+          "label",
+          "footprint",
+          "height_mm",
+          "rotation_deg",
+          "z"
+        ],
+        "title": "LayoutImportDraftItemOut",
+        "type": "object"
+      },
+      "LayoutImportDraftOut": {
+        "properties": {
+          "drawing": {
+            "$ref": "#/components/schemas/LayoutImportDrawingOut",
+            "description": "the body to save as a layout draft (brief 307)"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "drawing"
+        ],
+        "title": "LayoutImportDraftOut",
+        "type": "object"
+      },
+      "LayoutImportDrawingOut": {
+        "properties": {
+          "depth_mm": {
+            "title": "Depth Mm",
+            "type": "number"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LayoutImportDraftItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "units": {
+            "const": "mm",
+            "title": "Units",
+            "type": "string"
+          },
+          "width_mm": {
+            "title": "Width Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "units",
+          "width_mm",
+          "depth_mm",
+          "items"
+        ],
+        "title": "LayoutImportDrawingOut",
+        "type": "object"
+      },
+      "LayoutImportItemIn": {
+        "properties": {
+          "footprint_mm": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "maxItems": 64,
+            "title": "Footprint Mm",
+            "type": "array"
+          },
+          "height_mm": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height Mm"
+          },
+          "kind": {
+            "default": "item",
+            "enum": [
+              "machine",
+              "conveyor",
+              "zone",
+              "label",
+              "wall",
+              "item"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Label",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "rotation_deg": {
+            "default": 0,
+            "title": "Rotation Deg",
+            "type": "number"
+          }
+        },
+        "required": [
+          "footprint_mm"
+        ],
+        "title": "LayoutImportItemIn",
+        "type": "object"
+      },
+      "LayoutImportItemOut": {
+        "properties": {
+          "block": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Block"
+          },
+          "footprint_mm": {
+            "description": "outline in mm, origin top-left, y down",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Footprint Mm",
+            "type": "array"
+          },
+          "height_mm": {
+            "title": "Height Mm",
+            "type": "number"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "machine",
+              "conveyor",
+              "zone",
+              "label",
+              "wall",
+              "item"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "layer": {
+            "title": "Layer",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "match": {
+            "anyOf": [
+              {
+                "enum": [
+                  "exact",
+                  "normalised",
+                  "fuzzy"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "path_mm": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path Mm"
+          },
+          "rotation_deg": {
+            "title": "Rotation Deg",
+            "type": "number"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "suggested": {
+            "description": "ticked by default; a person still confirms",
+            "title": "Suggested",
+            "type": "boolean"
+          },
+          "z_order": {
+            "title": "Z Order",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "layer",
+          "block",
+          "name",
+          "footprint_mm",
+          "path_mm",
+          "rotation_deg",
+          "height_mm",
+          "z_order",
+          "suggested",
+          "machine_id",
+          "machine_name",
+          "match",
+          "score"
+        ],
+        "title": "LayoutImportItemOut",
+        "type": "object"
+      },
+      "LayoutImportLayerOut": {
+        "properties": {
+          "entities": {
+            "title": "Entities",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "machine",
+              "conveyor",
+              "background"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "entities",
+          "role"
+        ],
+        "title": "LayoutImportLayerOut",
+        "type": "object"
+      },
+      "LayoutImportPreviewOut": {
+        "properties": {
+          "background_svg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Background Svg"
+          },
+          "height_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height Mm"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LayoutImportItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "layers": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/LayoutImportLayerOut"
+            },
+            "title": "Layers",
+            "type": "array"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machines_unmatched": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Machines Unmatched",
+            "type": "array"
+          },
+          "mm_per_unit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mm Per Unit"
+          },
+          "needs": {
+            "items": {
+              "enum": [
+                "units",
+                "calibration"
+              ],
+              "type": "string"
+            },
+            "title": "Needs",
+            "type": "array"
+          },
+          "size_units": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "image pixels or PDF points",
+            "title": "Size Units"
+          },
+          "source": {
+            "enum": [
+              "dxf",
+              "image",
+              "pdf"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "units": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LayoutImportUnitsOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          },
+          "width_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width Mm"
+          }
+        },
+        "required": [
+          "line_id",
+          "line",
+          "source",
+          "needs",
+          "width_mm",
+          "height_mm",
+          "items",
+          "warnings"
+        ],
+        "title": "LayoutImportPreviewOut",
+        "type": "object"
+      },
+      "LayoutImportUnitsOut": {
+        "properties": {
+          "mm_per_unit": {
+            "title": "Mm Per Unit",
+            "type": "number"
+          },
+          "name": {
+            "enum": [
+              "mm",
+              "cm",
+              "m",
+              "in",
+              "ft"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "drawing",
+              "chosen",
+              "assumed"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "source",
+          "mm_per_unit"
+        ],
+        "title": "LayoutImportUnitsOut",
         "type": "object"
       },
       "LayoutOut": {
@@ -125380,6 +126061,122 @@
         "summary": "Current Layout",
         "tags": [
           "line-layout"
+        ]
+      }
+    },
+    "/lines/{line_id}/layout-import/confirm": {
+      "post": {
+        "operationId": "confirm_layout_lines__line_id__layout_import_confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LayoutImportConfirmIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayoutImportDraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm Layout",
+        "tags": [
+          "layout-import"
+        ]
+      }
+    },
+    "/lines/{line_id}/layout-import/preview": {
+      "post": {
+        "operationId": "preview_layout_lines__line_id__layout_import_preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_preview_layout_lines__line_id__layout_import_preview_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayoutImportPreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobAccepted"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Layout",
+        "tags": [
+          "layout-import"
         ]
       }
     },

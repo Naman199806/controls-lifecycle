@@ -1,4 +1,4 @@
--e packages/parser
+-e packages/parser[cad]
 -e packages/rules
 -e packages/reports
 -e packages/ai

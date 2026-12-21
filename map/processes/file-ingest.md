@@ -44,4 +44,5 @@ Untrusted files are parsed in one place with `defusedxml`; the API rejects the w
 ## See
 
 - Objects: [machine](../objects/plant-model/machine.md), [work-order](../objects/work/work-order.md)
+- Floor plans: `routes/layout_import.py` previews a DXF (`parser.cad_plan`) and confirms a layout draft; it writes nothing ([floor-plans](../../docs/integrations/floor-plans.md)).
 - Source: [packages/parser/CONTEXT.md](../../packages/parser/CONTEXT.md)

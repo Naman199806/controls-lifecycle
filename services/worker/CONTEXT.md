@@ -6,7 +6,7 @@ One job: background jobs (Celery): uploads, AI calls, KPI recompute, alert scans
 - Jobs from the queue (`src/worker/jobs*.py`), `service_session` for cross-tenant scans.
 
 ## Does
-Runs the same packages as the API, with retries and idempotency keys; one `jobs_<topic>.py` per family.
+Runs the same packages as the API, with retries and idempotency keys; one `jobs_<topic>.py` per family (floor plans: `jobs_layout_import.py`).
 
 ## Writes
 Rows through `store`, notifications, report files.
