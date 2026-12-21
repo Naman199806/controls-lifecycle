@@ -188,7 +188,7 @@ class Stack:
                 page.goto(f"{WEB}/trust/status/{self.info['tenant_id']}", timeout=30_000)
                 # only the status card's own box: the app shell around it has live regions and menus of its own
                 box = page.locator("h1", has_text="Live data status").locator("..")
-                box.locator("[role=status], [role=alert]").first.wait_for(timeout=45_000)
+                box.locator("[role=status], [role=alert]").filter(has_not_text="Loading").first.wait_for(timeout=45_000)
                 return " ".join(box.inner_text().split())
             finally:
                 browser.close()
