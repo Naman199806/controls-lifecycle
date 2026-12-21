@@ -3,7 +3,7 @@
 One job: the only code that reads or writes Postgres; every tenant read goes through row-level security.
 
 ## Reads
-- `db/migrations/*.sql` define the tables; `src/store/<noun>.py` is one repository per noun (`tickets.py`, `live.py`, `connections.py`, ...).
+- `db/migrations/*.sql` define the tables; `src/store/<noun>.py` is one repository per noun (`tickets.py`, `live.py`, `connections.py`, `collector_fleet.py`, ...).
 - `src/store/machine_summary.py` (brief 309): the bounded reads behind one machine's card (record, live, alarms, devices, work, spares, documents, parameters). Writes nothing.
 - `src/store/portfolio.py` (brief 301): per line, open critical tickets (`ticket`), newest data (`production_run`, `downtime_event`, `live_source`) and the KPI definition stamp (`kpi_value.parts`); plus the pure like-for-like comparison. No person is read.
 - `src/store/tenant_export.py` / `tenant_delete.py` (brief 303): every table with a tenant column is found from the schema, so a new table is exported and deleted without a list to keep. `tenant_delete.execute` also removes files and writes the signed certificate.

@@ -12,6 +12,7 @@ from . import (
     it_review, embed_tokens, failure_codes, references, answer_feedback, case_studies, loi, focus, pipeline, table_mappings, adoption, input_checks, suggestions, job_notes, tickets, line_setup, spares_book, machine_record, project_board, routing,
     line_hub, projects, readiness, ai_usage, moc, cockpit, line_members, sandbox, permissions, line_book, line_book_rules, rounds, rounds_rules, data_quality, loss_tree, loss_tree_rules, weekly_review, sidebar_prefs, usage_meters, org, kpi_values, department_work,
     ticket_views, timeseries, tenant_export, tenant_delete,
+    collector_fleet,
 )
 from .errors import StoreError, StoreInvalidCursor, StoreInvalidTransition, StoreNotFound
 from .models import (
@@ -24,7 +25,7 @@ from .session import (
 )
 
 __all__ = [
-    "department_work", "ticket_views", "timeseries", "tenant_export", "tenant_delete",
+    "department_work", "ticket_views", "timeseries", "tenant_export", "tenant_delete", "collector_fleet",
     "api_keys", "catalog", "devices", "documents", "extractions", "lines", "llm_call_log", "machines",
     "plants", "storeroom", "tenants", "walkdowns", "work_orders", "alerts", "risk_scores", "assets", "manual_parts",
     "fault_codes", "kpis", "process_params", "proposals", "integrations",
