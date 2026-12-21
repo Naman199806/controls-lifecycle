@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 /** Brief 303 on the mock build (synthetic sample data): export, two-person deletion, retention, trust page. */
-test("export, ask for deletion and change retention on Settings > Security", async ({ page }) => {
+test("export the data and change retention in security settings", async ({ page }) => {
   await page.goto("/settings/security");
   await page.getByRole("button", { name: "Request export" }).click();
   await expect(page.getByText("Ready").first()).toBeVisible();
