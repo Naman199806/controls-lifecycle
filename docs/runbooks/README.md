@@ -3,6 +3,8 @@
 Operations notes for the people who run the platform. Deploys and setup are in the files beside this one.
 On-call alerts (brief 291): [on-call.md](on-call.md) says what each ops alert means and the first 3 checks.
 
+Bad days (brief 305): [bad-days.md](bad-days.md): API, database, power, network, disk and clock failures, drilled nightly.
+
 Pilot incidents (brief 279) are in [`incidents/`](incidents/): each has a symptom, how we detect it, checks, fixes and when to escalate.
 
 | # | Incident | Detected by |

@@ -1,0 +1,73 @@
+# Bad-day drills stack (brief 305): our API, web and database, a plant PC running the real collector, a simulated PLC.
+# Test-only, synthetic data, never deployed. Run through drill.py, which sets CHAOS_JWT_SECRET for each run.
+# Networks: `plant` (PLC <-> plant PC) stays up while a drill cuts `uplink` (plant PC -> our API).
+name: chaos
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_PASSWORD: chaos-local-only
+      POSTGRES_DB: chaos
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pg-data:/var/lib/postgresql/data]
+    networks: [back]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d chaos"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    networks: [back]
+
+  api:
+    build: { context: ../.., dockerfile: services/api/Dockerfile }
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:chaos-local-only@postgres:5432/chaos
+      REDIS_URL: redis://redis:6379/0
+      APP_ENV: test
+      SUPABASE_JWT_SECRET: ${CHAOS_JWT_SECRET:?run through drill.py}
+      CORS_ORIGINS: http://localhost:3000
+      RATE_LIMIT_PER_MIN: "0"
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks: [back, uplink]
+
+  web:
+    build:
+      context: ../../apps/web
+      args:
+        NEXT_PUBLIC_INGEST_URL: http://localhost:8000
+    ports: ["127.0.0.1:3000:3000"]
+    networks: [back]
+
+  plantsim:
+    build: &edge { context: ../.., dockerfile: tests/chaos/Dockerfile.edge }
+    image: chaos-edge
+    command: ["python", "/chaos/plant.py"]
+    volumes: ["./out/ctl:/ctl"]
+    networks: [plant]
+
+  collector:
+    build: *edge
+    image: chaos-edge
+    command: ["python", "/chaos/edge.py"]
+    environment:
+      # The plant PC's wall clock can be skewed by writing /ctl/faketime; monotonic time stays true.
+      LD_PRELOAD: /usr/lib/x86_64-linux-gnu/faketime/libfaketimeMT.so.1
+      FAKETIME_TIMESTAMP_FILE: /ctl/faketime
+      FAKETIME_NO_CACHE: "1"
+      FAKETIME_DONT_FAKE_MONOTONIC: "1"
+    volumes: ["./out/ctl:/ctl", "./out/state:/state"]
+    networks: [plant, uplink]
+
+networks:
+  back: {}
+  uplink: {}
+  plant: {}
+
+volumes:
+  pg-data: {}

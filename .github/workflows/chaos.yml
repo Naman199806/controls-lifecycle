@@ -1,0 +1,87 @@
+name: chaos
+
+# Bad-day drills (brief 305): break one thing under a live SIMULATED line and prove no reading is lost or duplicated.
+# One job per drill (side by side, each under 30 min), then one table. Synthetic data only; nothing reaches a plant system.
+on:
+  schedule:
+    - cron: "29 2 * * *"          # nightly
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "services/collector/**"
+      - "services/api/src/api/routes/connections.py"
+      - "services/api/src/api/routes/*ingest*.py"
+      - "services/api/src/api/core/telemetry*.py"
+      - "packages/store/**"
+      - "db/migrations/**"
+      - "tests/chaos/**"
+      - ".github/workflows/chaos.yml"
+
+concurrency:
+  group: chaos-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      - run: pytest -q tests/chaos
+
+  drill:
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 29
+    strategy:
+      fail-fast: false
+      matrix:
+        drill: [api_restart, postgres_restart, power_loss, network_drop, disk_full, clock_skew]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: what the runner needs (seeding the sample tenant, reading results, opening the status page)
+        run: |
+          pip install -e packages/parser -e packages/rules -e packages/store pyyaml "psycopg[binary]" httpx playwright
+          python -m playwright install --with-deps chromium
+      - name: a small disk of its own for the plant PC, so the disk drill fills that and nothing else
+        run: |
+          mkdir -p tests/chaos/out/state
+          truncate -s 64M /tmp/plant-pc.img
+          mkfs.ext4 -q -m 0 /tmp/plant-pc.img
+          sudo mount -o loop /tmp/plant-pc.img tests/chaos/out/state
+          sudo chmod 777 tests/chaos/out/state
+      - name: drill
+        run: python tests/chaos/drill.py run ${{ matrix.drill }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chaos-${{ matrix.drill }}
+          path: |
+            tests/chaos/out/result-*.json
+            tests/chaos/out/stack.log
+            tests/chaos/out/ctl/truth.jsonl
+
+  report:
+    needs: drill
+    if: always() && needs.drill.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install httpx
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: chaos-*
+          path: results
+      - name: one table for all drills
+        run: python tests/chaos/drill.py summary results
