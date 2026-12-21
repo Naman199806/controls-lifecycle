@@ -41,8 +41,10 @@ Citations: `db/migrations/0307_line_layout.sql:11`; `packages/rules/src/rules/la
 | Surface | Role |
 |---|---|
 | API `layout` | read, save draft, publish, restore |
+| Web `/lines/[id]/layout-editor` (More > Check the setup) | move, size, turn, draw, link; autosaves drafts and publishes |
 
 ## See
 
+- Editor: [apps/web/features/layout-editor/editor.tsx](../../../apps/web/features/layout-editor/editor.tsx)
 - Source: [db/migrations/0307_line_layout.sql](../../../db/migrations/0307_line_layout.sql)
 - Sample drawing: [scripts/sample_plant/layout.py](../../../scripts/sample_plant/layout.py)

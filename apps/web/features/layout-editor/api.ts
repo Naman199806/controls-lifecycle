@@ -1,0 +1,45 @@
+/** Brief 307's routes. Offline (no API configured) the same calls run on ./mock, kept for the browser session. */
+import { api, API_CONFIGURED } from "@/lib/api";
+import { listMachines } from "@/features/plants/api";
+import { openVersion } from "./logic";
+import { mockLayouts } from "./mock";
+import type { Drawing, Layout, Saved, Version } from "./types";
+
+const base = (lineId: string) => `/lines/${encodeURIComponent(lineId)}/layout`;
+
+export async function listVersions(lineId: string): Promise<Version[]> {
+  if (!API_CONFIGURED) return mockLayouts.versions(lineId, await listMachines(lineId));
+  return (await api.get<{ items: Version[] }>(`${base(lineId)}/versions`, { query: { limit: 20 } })).items;
+}
+
+export async function getVersion(lineId: string, version: number): Promise<Saved> {
+  if (!API_CONFIGURED) return mockLayouts.get(lineId, version);
+  return api.get<Saved>(`${base(lineId)}/versions/${version}`);
+}
+
+/** What the editor opens with: the machines, the history, and the draft or published version to work on (or none). */
+export async function openEditor(lineId: string) {
+  const [machines, versions] = await Promise.all([listMachines(lineId), listVersions(lineId)]);
+  let version = openVersion(versions);
+  // The list is newest first and short: a current version older than all of it is asked for directly.
+  if (versions.length && !versions.some((v) => v.current)) {
+    const current = API_CONFIGURED ? (await api.get<{ layout: Layout | null }>(base(lineId))).layout : null;
+    if (current && versions[0].status !== "draft") version = current.version;
+  }
+  return { machines, versions, saved: version === null ? null : await getVersion(lineId, version) };
+}
+
+export async function saveDraft(lineId: string, drawing: Drawing): Promise<Saved> {
+  if (!API_CONFIGURED) return mockLayouts.save(lineId, drawing);
+  return api.put<Saved>(`${base(lineId)}/draft`, { body: drawing });
+}
+
+export async function publish(lineId: string, version: number): Promise<Layout> {
+  if (!API_CONFIGURED) return mockLayouts.publish(lineId, version);
+  return api.post<Layout>(`${base(lineId)}/versions/${version}/publish`);
+}
+
+export async function restore(lineId: string, version: number): Promise<Saved> {
+  if (!API_CONFIGURED) return mockLayouts.restore(lineId, version);
+  return api.post<Saved>(`${base(lineId)}/versions/${version}/restore`);
+}
