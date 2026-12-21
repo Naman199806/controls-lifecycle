@@ -18201,6 +18201,31 @@
       },
       "DeletionOut": {
         "properties": {
+          "approved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When a second owner or admin approved; the 7-day hold runs from then",
+            "title": "Approved At"
+          },
+          "approved_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By"
+          },
           "cancelled_at": {
             "anyOf": [
               {
@@ -18264,6 +18289,12 @@
             ],
             "title": "Status",
             "type": "string"
+          },
+          "you_requested": {
+            "default": false,
+            "description": "True when you asked: someone else has to approve",
+            "title": "You Requested",
+            "type": "boolean"
           }
         },
         "required": [
@@ -25362,6 +25393,581 @@
           "source"
         ],
         "title": "FlagOut",
+        "type": "object"
+      },
+      "FleetBundleIn": {
+        "additionalProperties": false,
+        "properties": {
+          "bundle": {
+            "additionalProperties": true,
+            "title": "Bundle",
+            "type": "object"
+          }
+        },
+        "required": [
+          "bundle"
+        ],
+        "title": "FleetBundleIn",
+        "type": "object"
+      },
+      "FleetBundleOut": {
+        "properties": {
+          "bundle": {
+            "additionalProperties": true,
+            "title": "Bundle",
+            "type": "object"
+          }
+        },
+        "required": [
+          "bundle"
+        ],
+        "title": "FleetBundleOut",
+        "type": "object"
+      },
+      "FleetCheckinIn": {
+        "additionalProperties": false,
+        "properties": {
+          "config_error": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Config Error"
+          },
+          "config_version": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Config Version",
+            "type": "integer"
+          },
+          "site": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[\\w .\\-/]+$",
+            "title": "Site",
+            "type": "string"
+          },
+          "update": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FleetUpdateReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "maxLength": 40,
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "site",
+          "version"
+        ],
+        "title": "FleetCheckinIn",
+        "type": "object"
+      },
+      "FleetCheckinOut": {
+        "properties": {
+          "collector_id": {
+            "format": "uuid",
+            "title": "Collector Id",
+            "type": "string"
+          },
+          "config": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FleetConfigPush"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "diagnostics_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diagnostics Id"
+          },
+          "release": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FleetSignedRelease"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "collector_id"
+        ],
+        "title": "FleetCheckinOut",
+        "type": "object"
+      },
+      "FleetCollectorOut": {
+        "properties": {
+          "applied_config_version": {
+            "title": "Applied Config Version",
+            "type": "integer"
+          },
+          "config_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Config Error"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_heartbeat": {
+            "format": "date-time",
+            "title": "Last Heartbeat",
+            "type": "string"
+          },
+          "latest_config_version": {
+            "title": "Latest Config Version",
+            "type": "integer"
+          },
+          "pending_config": {
+            "title": "Pending Config",
+            "type": "boolean"
+          },
+          "ring": {
+            "enum": [
+              "canary",
+              "stable"
+            ],
+            "title": "Ring",
+            "type": "string"
+          },
+          "site": {
+            "title": "Site",
+            "type": "string"
+          },
+          "tenant": {
+            "title": "Tenant",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "update_detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Update Detail"
+          },
+          "update_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Update Status"
+          },
+          "update_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Update Version"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "tenant",
+          "site",
+          "version",
+          "ring",
+          "last_heartbeat",
+          "applied_config_version",
+          "latest_config_version",
+          "pending_config",
+          "config_error",
+          "update_status",
+          "update_version",
+          "update_detail"
+        ],
+        "title": "FleetCollectorOut",
+        "type": "object"
+      },
+      "FleetCollectorPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FleetCollectorOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "staff": {
+            "title": "Staff",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "staff"
+        ],
+        "title": "FleetCollectorPage",
+        "type": "object"
+      },
+      "FleetConfigIn": {
+        "additionalProperties": false,
+        "properties": {
+          "document": {
+            "additionalProperties": true,
+            "title": "Document",
+            "type": "object"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document"
+        ],
+        "title": "FleetConfigIn",
+        "type": "object"
+      },
+      "FleetConfigOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "document": {
+            "additionalProperties": true,
+            "title": "Document",
+            "type": "object"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "reverted_from": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reverted From"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "document",
+          "note",
+          "reverted_from",
+          "created_by",
+          "created_at"
+        ],
+        "title": "FleetConfigOut",
+        "type": "object"
+      },
+      "FleetConfigPush": {
+        "properties": {
+          "document": {
+            "additionalProperties": true,
+            "title": "Document",
+            "type": "object"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "document"
+        ],
+        "title": "FleetConfigPush",
+        "type": "object"
+      },
+      "FleetDetailOut": {
+        "properties": {
+          "collector": {
+            "$ref": "#/components/schemas/FleetCollectorOut"
+          },
+          "configs": {
+            "items": {
+              "$ref": "#/components/schemas/FleetConfigOut"
+            },
+            "title": "Configs",
+            "type": "array"
+          },
+          "diagnostics": {
+            "items": {
+              "$ref": "#/components/schemas/FleetDiagnosticsOut"
+            },
+            "title": "Diagnostics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "collector",
+          "configs",
+          "diagnostics"
+        ],
+        "title": "FleetDetailOut",
+        "type": "object"
+      },
+      "FleetDiagnosticsOut": {
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "received_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received At"
+          },
+          "requested_at": {
+            "format": "date-time",
+            "title": "Requested At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "requested_at",
+          "received_at",
+          "expires_at"
+        ],
+        "title": "FleetDiagnosticsOut",
+        "type": "object"
+      },
+      "FleetReleaseIn": {
+        "additionalProperties": false,
+        "properties": {
+          "manifest": {
+            "maxLength": 16384,
+            "title": "Manifest",
+            "type": "string"
+          },
+          "signature": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Signature",
+            "type": "string"
+          }
+        },
+        "required": [
+          "manifest",
+          "signature"
+        ],
+        "title": "FleetReleaseIn",
+        "type": "object"
+      },
+      "FleetReleaseList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FleetReleaseOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "FleetReleaseList",
+        "type": "object"
+      },
+      "FleetReleaseOut": {
+        "properties": {
+          "blockers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Blockers",
+            "type": "array"
+          },
+          "published_at": {
+            "format": "date-time",
+            "title": "Published At",
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "canary",
+              "all",
+              "halted"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "stage",
+          "published_at",
+          "blockers"
+        ],
+        "title": "FleetReleaseOut",
+        "type": "object"
+      },
+      "FleetRingIn": {
+        "additionalProperties": false,
+        "properties": {
+          "ring": {
+            "enum": [
+              "canary",
+              "stable"
+            ],
+            "title": "Ring",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ring"
+        ],
+        "title": "FleetRingIn",
+        "type": "object"
+      },
+      "FleetSignedRelease": {
+        "properties": {
+          "manifest": {
+            "title": "Manifest",
+            "type": "string"
+          },
+          "signature": {
+            "title": "Signature",
+            "type": "string"
+          }
+        },
+        "required": [
+          "manifest",
+          "signature"
+        ],
+        "title": "FleetSignedRelease",
+        "type": "object"
+      },
+      "FleetUpdateReport": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Detail",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "updated",
+              "rolled_back",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "FleetUpdateReport",
         "type": "object"
       },
       "FloorCardOut": {
@@ -72260,6 +72866,29 @@
         "title": "RecommendationPage",
         "type": "object"
       },
+      "RecordLine": {
+        "properties": {
+          "data": {
+            "title": "Data",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "kept": {
+            "title": "Kept",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "kept",
+          "detail"
+        ],
+        "title": "RecordLine",
+        "type": "object"
+      },
       "RecordPatch": {
         "description": "Only the fields sent change; null clears. ``your_name`` is who is changing it (shown in the change log).",
         "properties": {
@@ -72401,6 +73030,68 @@
           }
         },
         "title": "RecordPatch",
+        "type": "object"
+      },
+      "RecordRetentionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "audit_days": {
+            "maximum": 36500.0,
+            "minimum": 365.0,
+            "title": "Audit Days",
+            "type": "integer"
+          },
+          "photo_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 30.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Days"
+          }
+        },
+        "required": [
+          "audit_days"
+        ],
+        "title": "RecordRetentionIn",
+        "type": "object"
+      },
+      "RecordRetentionOut": {
+        "properties": {
+          "audit_days": {
+            "title": "Audit Days",
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RecordLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "photo_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Days"
+          }
+        },
+        "required": [
+          "audit_days",
+          "photo_days",
+          "lines"
+        ],
+        "title": "RecordRetentionOut",
         "type": "object"
       },
       "RecoveredProject": {
@@ -73607,6 +74298,275 @@
           "verdict"
         ],
         "title": "ReplacementOut",
+        "type": "object"
+      },
+      "ReplayBuffer": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "points": {
+            "description": "Minute averages, oldest first",
+            "items": {
+              "$ref": "#/components/schemas/ReplayPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "name",
+          "unit",
+          "points"
+        ],
+        "title": "ReplayBuffer",
+        "type": "object"
+      },
+      "ReplayMachine": {
+        "properties": {
+          "buffers": {
+            "items": {
+              "$ref": "#/components/schemas/ReplayBuffer"
+            },
+            "title": "Buffers",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "seen": {
+            "description": "When the machine has a record in the shift",
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "format": "date-time",
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Seen",
+            "type": "array"
+          },
+          "stops": {
+            "items": {
+              "$ref": "#/components/schemas/ReplayStop"
+            },
+            "title": "Stops",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "stops",
+          "seen",
+          "buffers"
+        ],
+        "title": "ReplayMachine",
+        "type": "object"
+      },
+      "ReplayOut": {
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "basis": {
+            "default": "Stored history only. Stopped or faulted: a stored stop. Running: no stored stop while the machine has a record (its tag readings, or else a production run); idle time is not stored. Otherwise no data.",
+            "title": "Basis",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machines": {
+            "items": {
+              "$ref": "#/components/schemas/ReplayMachine"
+            },
+            "title": "Machines",
+            "type": "array"
+          },
+          "shift": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReplayShift"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shifts": {
+            "description": "Shifts of the last 28 days of history, newest first",
+            "items": {
+              "$ref": "#/components/schemas/ReplayShift"
+            },
+            "title": "Shifts",
+            "type": "array"
+          },
+          "tz": {
+            "title": "Tz",
+            "type": "string"
+          },
+          "unassigned_stops": {
+            "description": "Stops of the shift that name no machine, so the map cannot show them",
+            "title": "Unassigned Stops",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "line_id",
+          "tz",
+          "as_of",
+          "shifts",
+          "shift",
+          "machines",
+          "unassigned_stops"
+        ],
+        "title": "ReplayOut",
+        "type": "object"
+      },
+      "ReplayPoint": {
+        "properties": {
+          "ts": {
+            "format": "date-time",
+            "title": "Ts",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "ts",
+          "value"
+        ],
+        "title": "ReplayPoint",
+        "type": "object"
+      },
+      "ReplayShift": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "day",
+          "start",
+          "end"
+        ],
+        "title": "ReplayShift",
+        "type": "object"
+      },
+      "ReplayStop": {
+        "properties": {
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "planned": {
+            "title": "Planned",
+            "type": "boolean"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          },
+          "reason_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Text"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "stopped",
+              "faulted"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "started_at",
+          "ended_at",
+          "reason_code",
+          "reason_text",
+          "planned"
+        ],
+        "title": "ReplayStop",
         "type": "object"
       },
       "ReportAction": {
@@ -114905,6 +115865,514 @@
         ]
       }
     },
+    "/collector-fleet": {
+      "get": {
+        "operationId": "list_collectors_collector_fleet_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 500,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetCollectorPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Collectors",
+        "tags": [
+          "collector-fleet"
+        ]
+      }
+    },
+    "/collector-fleet/releases": {
+      "get": {
+        "operationId": "list_releases_collector_fleet_releases_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetReleaseList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Releases",
+        "tags": [
+          "collector-fleet"
+        ]
+      },
+      "post": {
+        "operationId": "publish_release_collector_fleet_releases_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FleetReleaseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetReleaseList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Publish Release",
+        "tags": [
+          "collector-fleet"
+        ]
+      }
+    },
+    "/collector-fleet/releases/{version}/halt": {
+      "post": {
+        "operationId": "halt_release_collector_fleet_releases__version__halt_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetReleaseList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Halt Release",
+        "tags": [
+          "collector-fleet"
+        ]
+      }
+    },
+    "/collector-fleet/releases/{version}/promote": {
+      "post": {
+        "operationId": "promote_release_collector_fleet_releases__version__promote_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetReleaseList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Promote Release",
+        "tags": [
+          "collector-fleet"
+        ]
+      }
+    },
+    "/collector-fleet/{collector_id}": {
+      "get": {
+        "operationId": "get_collector_collector_fleet__collector_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collector_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collector Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Collector",
+        "tags": [
+          "collector-fleet"
+        ]
+      }
+    },
+    "/collector-fleet/{collector_id}/config": {
+      "put": {
+        "operationId": "put_config_collector_fleet__collector_id__config_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collector_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collector Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FleetConfigIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Config",
+        "tags": [
+          "collector-fleet"
+        ]
+      }
+    },
+    "/collector-fleet/{collector_id}/config/{version}/revert": {
+      "post": {
+        "operationId": "revert_config_collector_fleet__collector_id__config__version__revert_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collector_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collector Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revert Config",
+        "tags": [
+          "collector-fleet"
+        ]
+      }
+    },
+    "/collector-fleet/{collector_id}/diagnostics": {
+      "post": {
+        "operationId": "request_diagnostics_collector_fleet__collector_id__diagnostics_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collector_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collector Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Diagnostics",
+        "tags": [
+          "collector-fleet"
+        ]
+      }
+    },
+    "/collector-fleet/{collector_id}/diagnostics/{diagnostics_id}": {
+      "get": {
+        "operationId": "get_diagnostics_collector_fleet__collector_id__diagnostics__diagnostics_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collector_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collector Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "diagnostics_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Diagnostics Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetBundleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Diagnostics",
+        "tags": [
+          "collector-fleet"
+        ]
+      }
+    },
+    "/collector-fleet/{collector_id}/ring": {
+      "put": {
+        "operationId": "put_ring_collector_fleet__collector_id__ring_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collector_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collector Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FleetRingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Ring",
+        "tags": [
+          "collector-fleet"
+        ]
+      }
+    },
     "/collector/alarm-map": {
       "get": {
         "operationId": "collector_alarm_map_collector_alarm_map_get",
@@ -114986,6 +116454,93 @@
         "summary": "Upload Events",
         "tags": [
           "collector"
+        ]
+      }
+    },
+    "/collector/fleet/checkin": {
+      "post": {
+        "operationId": "checkin_collector_fleet_checkin_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FleetCheckinIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetCheckinOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Checkin",
+        "tags": [
+          "collector-fleet"
+        ]
+      }
+    },
+    "/collector/fleet/diagnostics/{request_id}": {
+      "post": {
+        "operationId": "upload_diagnostics_collector_fleet_diagnostics__request_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FleetBundleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload Diagnostics",
+        "tags": [
+          "collector-fleet"
         ]
       }
     },
@@ -130014,6 +131569,67 @@
         "summary": "Line Repeat Faults",
         "tags": [
           "fault-history"
+        ]
+      }
+    },
+    "/lines/{line_id}/replay": {
+      "get": {
+        "operationId": "line_replay_lines__line_id__replay_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Any moment of the wanted shift (ISO 8601)",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any moment of the wanted shift (ISO 8601)",
+              "title": "Start"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Replay",
+        "tags": [
+          "live"
         ]
       }
     },
@@ -158979,6 +160595,66 @@
         ]
       }
     },
+    "/settings/record-retention": {
+      "get": {
+        "operationId": "get_record_retention_settings_record_retention_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordRetentionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Record Retention",
+        "tags": [
+          "settings"
+        ]
+      },
+      "put": {
+        "operationId": "put_record_retention_settings_record_retention_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordRetentionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordRetentionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Record Retention",
+        "tags": [
+          "settings"
+        ]
+      }
+    },
     "/settings/security/sso": {
       "delete": {
         "operationId": "delete_sso_settings_settings_security_sso_delete",
@@ -161442,6 +163118,50 @@
           }
         },
         "summary": "Request Deletion",
+        "tags": [
+          "tenant-admin"
+        ]
+      }
+    },
+    "/tenant/deletion-requests/{request_id}/approve": {
+      "post": {
+        "description": "The second person (brief 303). The database refuses the requester, and starts the 7-day hold.",
+        "operationId": "approve_deletion_tenant_deletion_requests__request_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Approve Deletion",
         "tags": [
           "tenant-admin"
         ]

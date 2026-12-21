@@ -6,7 +6,7 @@ export interface TrustPoint { title: string; text: string; doc: string }
 export const SUMMARY: TrustPoint[] = [
   { title: "Read-only toward your plant", text: "Nothing we build writes to a PLC, robot, HMI, MES or CMMS. The collector refuses to run with an account that could write, and tests fail if a write path appears.", doc: "read-only.md" },
   { title: "Outbound-only from your network", text: "The collector connects out over HTTPS (443) and listens on no port. No inbound rule into your OT network is needed.", doc: "ot-network-fit.md" },
-  { title: "Your data stays yours", text: "Each company's rows are separated by database row-level security. Export everything as CSV and JSON at any time; delete with a 7-day hold and a written proof.", doc: "retention-and-deletion.md" },
+  { title: "Your data stays yours", text: "Each company's rows are separated by database row-level security. Export everything as CSV and Parquet at any time; deleting takes two admins and a 7-day hold, and ends with a signed certificate.", doc: "retention-and-deletion.md" },
   { title: "Sign-in your IT controls", text: "Single sign-on with Microsoft Entra ID, Okta or Google Workspace over SAML or OpenID Connect. A person removed in your identity provider loses access within 5 minutes.", doc: "sso.md" },
   { title: "Encrypted and audited", text: "TLS for every connection, encryption at rest, and an append-only audit trail you can export.", doc: "encryption.md" },
   { title: "On-site option", text: "Run the whole stack on one server in your plant with no internet connection. AI is off unless you turn it on.", doc: "README.md" },

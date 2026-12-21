@@ -36,12 +36,18 @@ Citations: `db/migrations/0307_line_layout.sql:11`; `packages/rules/src/rules/la
 - **Hits:** the layout routes and generated web types; the line map, editor, 3D view and floor-plan import (briefs 308, 310-315).
 - **Does not hit:** `line_setup` stations: station order is not a position on the floor.
 
+The 2D map (`apps/web/features/line-map/state.ts:1`, brief 310) reads it with `GET /lines/{id}/live`; machine footprints are matched to live states by `machine_id`. Origin is top-left, y down.
+
+Overlays and shift replay (brief 313): `apps/web/features/map-overlays/overlays.ts:1` marks each machine; `GET /lines/{id}/replay` (`services/api/src/api/routes/replay.py:1`, `packages/store/src/store/replay.py:1`) reads one stored shift. It also moves with the stop log, `production_run`, tag rollups, the shift calendar, PM tasks and data-quality findings. Idle, starved and blocked states are not stored, only stops.
+
 ## Surfaces
 
 | Surface | Role |
 |---|---|
 | API `layout` | read, save draft, publish, restore |
 | Web `/lines/[id]/layout-editor` (More > Check the setup) | move, size, turn, draw, link; autosaves drafts and publishes |
+| Web `/lines/[id]/map` | read only: the live 2D map, its overlays, shift replay and floor TV view |
+| API `replay` | one shift of stored stops, records and buffer levels |
 
 ## See
 

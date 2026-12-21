@@ -10,6 +10,8 @@ entity: services/collector/src/collector/mapping/buffer.py
 
 # Edge buffer batch
 
+Deleting a company (brief 303) deletes its collector keys, so buffered batches are refused; the buffer on the plant PC is not wiped by the server.
+
 The batch lives in the collector's SQLite file (`SignalBuffer`), never in the cloud.
 
 ## Why this shape

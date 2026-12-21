@@ -22,7 +22,8 @@ def make_app() -> Celery:
                  include=["worker.jobs", "worker.jobs_lifecycle", "worker.jobs_alerts", "worker.jobs_alert_rules", "worker.jobs_manuals", "worker.jobs_troubleshoot", "worker.jobs_cmms", "worker.jobs_cad", "worker.jobs_cockpit_digest", "worker.jobs_chat", "worker.jobs_suggestions", "worker.jobs_escalation", "worker.jobs_data_quality", "worker.jobs_usage_meters", "worker.jobs_timeseries", "worker.jobs_kpi_library",
                           "worker.tasks.bulletins", "worker.schedules.jobs",
                           "worker.tasks.partner_sync",
-                          "worker.jobs_weekly_review", "worker.jobs_my_team_note", "worker.jobs_project_health", "worker.jobs_my_lines", "worker.jobs_onboarding"])
+                          "worker.jobs_weekly_review", "worker.jobs_my_team_note", "worker.jobs_project_health", "worker.jobs_my_lines", "worker.jobs_onboarding",
+                          "worker.jobs_tenant_export", "worker.jobs_tenant_delete"])
     app.conf.update(
         task_serializer="json", result_serializer="json", accept_content=["json"],
         task_acks_late=True, worker_prefetch_multiplier=1,
@@ -65,6 +66,8 @@ def make_app() -> Celery:
                                                  "schedule": crontab(minute=0, hour=5, day_of_week=1)},
                        "ts-refresh-rollups": {"task": "worker.ts_refresh_rollups", "schedule": crontab(minute="*")},
                        "ts-maintenance": {"task": "worker.ts_maintenance", "schedule": crontab(minute=10, hour=2)},
+                       "tenant-delete-due": {"task": "worker.tenant_delete_due", "schedule": crontab(minute=50)},
+                       "tenant-retention": {"task": "worker.tenant_retention", "schedule": crontab(minute=35, hour=2)},
                        "my-team-weekly-note": {"task": "worker.my_team_weekly_note",
                                                "schedule": crontab(minute=20, hour="6-23", day_of_week=1)}},
     )

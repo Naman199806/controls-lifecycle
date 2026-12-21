@@ -1,0 +1,20 @@
+# tests/chaos
+
+One job: bad-day drills. Break one thing under a live SIMULATED line and count every reading afterwards (brief 305).
+
+## Reads
+- The simulated PLC's own truth file (what it published), our API, and our drill database (read only).
+
+## Does
+`drill.py` runs six drills on a Docker stack (`docker-compose.yml`: API, web, Postgres, the real collector, plantsim's OPC UA server): API kill, Postgres restart, power loss, network cut, disk 95% full, clock 10 min off. `core.py` judges and writes the report.
+
+## Writes
+`out/` (results, logs; not committed) and the CI job summary. Nothing toward any plant system.
+
+## May import
+Tests may import any package. `edge.py` imports only the collector.
+
+## Checked by
+`.github/workflows/chaos.yml` (nightly, and PRs touching the collector, ingest or store). Unit tests: `pytest tests/chaos`.
+
+See also: [the runbook](../../docs/runbooks/bad-days.md), [live data flow](../../map/processes/live-data-flow.md).

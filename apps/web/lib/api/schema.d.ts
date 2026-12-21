@@ -2057,6 +2057,177 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/collector-fleet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Collectors */
+        get: operations["list_collectors_collector_fleet_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collector-fleet/releases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Releases */
+        get: operations["list_releases_collector_fleet_releases_get"];
+        put?: never;
+        /** Publish Release */
+        post: operations["publish_release_collector_fleet_releases_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collector-fleet/releases/{version}/halt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Halt Release */
+        post: operations["halt_release_collector_fleet_releases__version__halt_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collector-fleet/releases/{version}/promote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Promote Release */
+        post: operations["promote_release_collector_fleet_releases__version__promote_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collector-fleet/{collector_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Collector */
+        get: operations["get_collector_collector_fleet__collector_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collector-fleet/{collector_id}/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Config */
+        put: operations["put_config_collector_fleet__collector_id__config_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collector-fleet/{collector_id}/config/{version}/revert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revert Config */
+        post: operations["revert_config_collector_fleet__collector_id__config__version__revert_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collector-fleet/{collector_id}/diagnostics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request Diagnostics */
+        post: operations["request_diagnostics_collector_fleet__collector_id__diagnostics_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collector-fleet/{collector_id}/diagnostics/{diagnostics_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Diagnostics */
+        get: operations["get_diagnostics_collector_fleet__collector_id__diagnostics__diagnostics_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collector-fleet/{collector_id}/ring": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Ring */
+        put: operations["put_ring_collector_fleet__collector_id__ring_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/collector/alarm-map": {
         parameters: {
             query?: never;
@@ -2085,6 +2256,40 @@ export interface paths {
         put?: never;
         /** Upload Events */
         post: operations["upload_events_collector_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collector/fleet/checkin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Checkin */
+        post: operations["checkin_collector_fleet_checkin_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collector/fleet/diagnostics/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload Diagnostics */
+        post: operations["upload_diagnostics_collector_fleet_diagnostics__request_id__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6365,6 +6570,23 @@ export interface paths {
         };
         /** Line Repeat Faults */
         get: operations["line_repeat_faults_lines__line_id__repeat_faults_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/replay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Replay */
+        get: operations["line_replay_lines__line_id__replay_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -15197,6 +15419,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/settings/record-retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Record Retention */
+        get: operations["get_record_retention_settings_record_retention_get"];
+        /** Put Record Retention */
+        put: operations["put_record_retention_settings_record_retention_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/settings/security/sso": {
         parameters: {
             query?: never;
@@ -16024,6 +16264,26 @@ export interface paths {
         put?: never;
         /** Request Deletion */
         post: operations["request_deletion_tenant_deletion_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tenant/deletion-requests/{request_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Deletion
+         * @description The second person (brief 303). The database refuses the requester, and starts the 7-day hold.
+         */
+        post: operations["approve_deletion_tenant_deletion_requests__request_id__approve_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -23854,6 +24114,13 @@ export interface components {
         };
         /** DeletionOut */
         DeletionOut: {
+            /**
+             * Approved At
+             * @description When a second owner or admin approved; the 7-day hold runs from then
+             */
+            approved_at?: string | null;
+            /** Approved By */
+            approved_by?: string | null;
             /** Cancelled At */
             cancelled_at: string | null;
             /** Cancelled By */
@@ -23882,6 +24149,12 @@ export interface components {
              * @enum {string}
              */
             status: "pending" | "cancelled" | "executed";
+            /**
+             * You Requested
+             * @description True when you asked: someone else has to approve
+             * @default false
+             */
+            you_requested: boolean;
         };
         /** DeliveryOut */
         DeliveryOut: {
@@ -26429,6 +26702,230 @@ export interface components {
             start_ts: string;
             /** Title */
             title: string;
+        };
+        /** FleetBundleIn */
+        FleetBundleIn: {
+            /** Bundle */
+            bundle: {
+                [key: string]: unknown;
+            };
+        };
+        /** FleetBundleOut */
+        FleetBundleOut: {
+            /** Bundle */
+            bundle: {
+                [key: string]: unknown;
+            };
+        };
+        /** FleetCheckinIn */
+        FleetCheckinIn: {
+            /** Config Error */
+            config_error?: string | null;
+            /**
+             * Config Version
+             * @default 0
+             */
+            config_version: number;
+            /** Site */
+            site: string;
+            update?: components["schemas"]["FleetUpdateReport"] | null;
+            /** Version */
+            version: string;
+        };
+        /** FleetCheckinOut */
+        FleetCheckinOut: {
+            /**
+             * Collector Id
+             * Format: uuid
+             */
+            collector_id: string;
+            config?: components["schemas"]["FleetConfigPush"] | null;
+            /** Diagnostics Id */
+            diagnostics_id?: string | null;
+            release?: components["schemas"]["FleetSignedRelease"] | null;
+        };
+        /** FleetCollectorOut */
+        FleetCollectorOut: {
+            /** Applied Config Version */
+            applied_config_version: number;
+            /** Config Error */
+            config_error: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Last Heartbeat
+             * Format: date-time
+             */
+            last_heartbeat: string;
+            /** Latest Config Version */
+            latest_config_version: number;
+            /** Pending Config */
+            pending_config: boolean;
+            /**
+             * Ring
+             * @enum {string}
+             */
+            ring: "canary" | "stable";
+            /** Site */
+            site: string;
+            /** Tenant */
+            tenant: string;
+            /**
+             * Tenant Id
+             * Format: uuid
+             */
+            tenant_id: string;
+            /** Update Detail */
+            update_detail: string | null;
+            /** Update Status */
+            update_status: string | null;
+            /** Update Version */
+            update_version: string | null;
+            /** Version */
+            version: string;
+        };
+        /** FleetCollectorPage */
+        FleetCollectorPage: {
+            /** Items */
+            items: components["schemas"]["FleetCollectorOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /** Staff */
+            staff: boolean;
+        };
+        /** FleetConfigIn */
+        FleetConfigIn: {
+            /** Document */
+            document: {
+                [key: string]: unknown;
+            };
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** FleetConfigOut */
+        FleetConfigOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** Document */
+            document: {
+                [key: string]: unknown;
+            };
+            /** Note */
+            note: string;
+            /** Reverted From */
+            reverted_from: number | null;
+            /** Version */
+            version: number;
+        };
+        /** FleetConfigPush */
+        FleetConfigPush: {
+            /** Document */
+            document: {
+                [key: string]: unknown;
+            };
+            /** Version */
+            version: number;
+        };
+        /** FleetDetailOut */
+        FleetDetailOut: {
+            collector: components["schemas"]["FleetCollectorOut"];
+            /** Configs */
+            configs: components["schemas"]["FleetConfigOut"][];
+            /** Diagnostics */
+            diagnostics: components["schemas"]["FleetDiagnosticsOut"][];
+        };
+        /** FleetDiagnosticsOut */
+        FleetDiagnosticsOut: {
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Received At */
+            received_at: string | null;
+            /**
+             * Requested At
+             * Format: date-time
+             */
+            requested_at: string;
+        };
+        /** FleetReleaseIn */
+        FleetReleaseIn: {
+            /** Manifest */
+            manifest: string;
+            /** Signature */
+            signature: string;
+        };
+        /** FleetReleaseList */
+        FleetReleaseList: {
+            /** Items */
+            items: components["schemas"]["FleetReleaseOut"][];
+        };
+        /** FleetReleaseOut */
+        FleetReleaseOut: {
+            /** Blockers */
+            blockers: string[];
+            /**
+             * Published At
+             * Format: date-time
+             */
+            published_at: string;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "canary" | "all" | "halted";
+            /** Version */
+            version: string;
+        };
+        /** FleetRingIn */
+        FleetRingIn: {
+            /**
+             * Ring
+             * @enum {string}
+             */
+            ring: "canary" | "stable";
+        };
+        /** FleetSignedRelease */
+        FleetSignedRelease: {
+            /** Manifest */
+            manifest: string;
+            /** Signature */
+            signature: string;
+        };
+        /** FleetUpdateReport */
+        FleetUpdateReport: {
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "updated" | "rolled_back" | "failed";
+            /**
+             * Version
+             * @default
+             */
+            version: string;
         };
         /** FloorCardOut */
         FloorCardOut: {
@@ -42690,6 +43187,15 @@ export interface components {
              */
             note: string;
         };
+        /** RecordLine */
+        RecordLine: {
+            /** Data */
+            data: string;
+            /** Detail */
+            detail: string;
+            /** Kept */
+            kept: string;
+        };
         /**
          * RecordPatch
          * @description Only the fields sent change; null clears. ``your_name`` is who is changing it (shown in the change log).
@@ -42717,6 +43223,22 @@ export interface components {
             year_built?: number | null;
             /** Your Name */
             your_name?: string | null;
+        };
+        /** RecordRetentionIn */
+        RecordRetentionIn: {
+            /** Audit Days */
+            audit_days: number;
+            /** Photo Days */
+            photo_days?: number | null;
+        };
+        /** RecordRetentionOut */
+        RecordRetentionOut: {
+            /** Audit Days */
+            audit_days: number;
+            /** Lines */
+            lines: components["schemas"]["RecordLine"][];
+            /** Photo Days */
+            photo_days: number | null;
         };
         /** RecoveredProject */
         RecoveredProject: {
@@ -43165,6 +43687,124 @@ export interface components {
             /** Status Label */
             status_label: string | null;
             verdict: components["schemas"]["VerdictOut"];
+        };
+        /** ReplayBuffer */
+        ReplayBuffer: {
+            /** Name */
+            name: string;
+            /**
+             * Points
+             * @description Minute averages, oldest first
+             */
+            points: components["schemas"]["ReplayPoint"][];
+            /** Unit */
+            unit: string | null;
+        };
+        /** ReplayMachine */
+        ReplayMachine: {
+            /** Buffers */
+            buffers: components["schemas"]["ReplayBuffer"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Seen
+             * @description When the machine has a record in the shift
+             */
+            seen: [
+                string,
+                string
+            ][];
+            /** Stops */
+            stops: components["schemas"]["ReplayStop"][];
+        };
+        /** ReplayOut */
+        ReplayOut: {
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            /**
+             * Basis
+             * @default Stored history only. Stopped or faulted: a stored stop. Running: no stored stop while the machine has a record (its tag readings, or else a production run); idle time is not stored. Otherwise no data.
+             */
+            basis: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Machines */
+            machines: components["schemas"]["ReplayMachine"][];
+            shift: components["schemas"]["ReplayShift"] | null;
+            /**
+             * Shifts
+             * @description Shifts of the last 28 days of history, newest first
+             */
+            shifts: components["schemas"]["ReplayShift"][];
+            /** Tz */
+            tz: string;
+            /**
+             * Unassigned Stops
+             * @description Stops of the shift that name no machine, so the map cannot show them
+             */
+            unassigned_stops: number;
+        };
+        /** ReplayPoint */
+        ReplayPoint: {
+            /**
+             * Ts
+             * Format: date-time
+             */
+            ts: string;
+            /** Value */
+            value: number;
+        };
+        /** ReplayShift */
+        ReplayShift: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Name */
+            name: string;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+        };
+        /** ReplayStop */
+        ReplayStop: {
+            /** Ended At */
+            ended_at: string | null;
+            /** Planned */
+            planned: boolean;
+            /** Reason Code */
+            reason_code: string | null;
+            /** Reason Text */
+            reason_text: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "stopped" | "faulted";
         };
         /**
          * ReportAction
@@ -59665,6 +60305,349 @@ export interface operations {
             };
         };
     };
+    list_collectors_collector_fleet_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetCollectorPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_releases_collector_fleet_releases_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetReleaseList"];
+                };
+            };
+        };
+    };
+    publish_release_collector_fleet_releases_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FleetReleaseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetReleaseList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    halt_release_collector_fleet_releases__version__halt_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetReleaseList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    promote_release_collector_fleet_releases__version__promote_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetReleaseList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_collector_collector_fleet__collector_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collector_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_config_collector_fleet__collector_id__config_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collector_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FleetConfigIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revert_config_collector_fleet__collector_id__config__version__revert_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collector_id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_diagnostics_collector_fleet__collector_id__diagnostics_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collector_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_diagnostics_collector_fleet__collector_id__diagnostics__diagnostics_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collector_id: string;
+                diagnostics_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetBundleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_ring_collector_fleet__collector_id__ring_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collector_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FleetRingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     collector_alarm_map_collector_alarm_map_get: {
         parameters: {
             query: {
@@ -59717,6 +60700,72 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["EventsOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    checkin_collector_fleet_checkin_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FleetCheckinIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetCheckinOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_diagnostics_collector_fleet_diagnostics__request_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FleetBundleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -68880,6 +69929,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RepeatOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_replay_lines__line_id__replay_get: {
+        parameters: {
+            query?: {
+                /** @description Any moment of the wanted shift (ISO 8601) */
+                start?: string | null;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReplayOut"];
                 };
             };
             /** @description Validation Error */
@@ -87562,6 +88645,59 @@ export interface operations {
             };
         };
     };
+    get_record_retention_settings_record_retention_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordRetentionOut"];
+                };
+            };
+        };
+    };
+    put_record_retention_settings_record_retention_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordRetentionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordRetentionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_sso_settings_settings_security_sso_get: {
         parameters: {
             query?: never;
@@ -89278,6 +90414,37 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_deletion_tenant_deletion_requests__request_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

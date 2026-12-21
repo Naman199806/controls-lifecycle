@@ -1,4 +1,5 @@
-import { AuditExportCard, DeletionCard, ExportCard, RetentionCard, SsoCard } from "./cards";
+import { DeletionCard, ExportCard, RetentionCard } from "@/features/admin-data";
+import { AuditExportCard, SsoCard } from "./cards";
 
 /** Settings > Security (brief 111): what a plant's IT / OT security team asks for before a pilot. */
 export default function SecuritySettingsPage() {

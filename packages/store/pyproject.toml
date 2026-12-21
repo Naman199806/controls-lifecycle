@@ -3,7 +3,7 @@ name = "store"
 version = "0.1.0"
 description = "Persistence layer: SQLAlchemy Core repositories over Postgres with Supabase tenant RLS"
 requires-python = ">=3.12"
-dependencies = ["sqlalchemy>=2", "psycopg[binary]>=3", "parser"]
+dependencies = ["sqlalchemy>=2", "psycopg[binary]>=3", "parser", "pyarrow>=15"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-cov>=5", "testcontainers[postgres]>=4"]

@@ -2,6 +2,7 @@
 # Live-data
 
 - [Alarm](alarm.md) - A PLC or HMI fault announcement (code and text) kept as an event; not the same as an Alert. (verified)
+- [Collector (fleet)](collector-fleet.md) - The cloud's record of each installed collector (version, ring, config, diagnostics) and the signed releases it may install. (stub)
 - [Connection](connection.md) - A live, read-only source for one line (OPC UA, MQTT, SQL, PI, MES); a person turns it on after mapping. (verified)
 - [Edge buffer batch](edge-buffer-batch.md) - A frozen group of readings on the plant PC, resent with the same id until the API acknowledges it. (verified)
 - [Reading (signal sample)](reading.md) - One raw value of one tag at one time; the base of every live number. (verified)
