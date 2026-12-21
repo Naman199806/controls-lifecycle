@@ -3,7 +3,7 @@
 POST /lines/{id}/layout-import/preview   read a DXF (or a PNG/JPEG/PDF background with two-point calibration) and
                                          propose footprints, names and machine matches. Writes nothing.
 POST /lines/{id}/layout-import/confirm   the items a person ticked, checked against the line, as a layout draft in
-                                         brief 307's shape. Writes nothing: saving the draft is 307's job.
+                                         brief 307's draft body. Writes nothing: saving it is 307's job.
 
 Fixed rules only (``parser.cad_plan``), no AI. Files are read in memory with size and entity limits; no external
 reference is followed. Drawings above ``INLINE_MAX_BYTES`` go to the worker (202 + job) when the job kind is
@@ -83,7 +83,7 @@ class LayoutImportItemIn(BaseModel):
     kind: Kind = "item"
     machine_id: Optional[UUID] = None
     label: str = Field("", max_length=120)
-    footprint_mm: list[tuple[float, float]] = Field(max_length=2000)
+    footprint_mm: list[tuple[float, float]] = Field(max_length=64)
     height_mm: Optional[float] = Field(None, ge=0, le=100_000)
     rotation_deg: float = 0
 
@@ -95,21 +95,26 @@ class LayoutImportConfirmIn(BaseModel):
 
 
 class LayoutImportDraftItemOut(BaseModel):
+    id: UUID
     kind: Kind
     machine_id: Optional[str]
     label: str
-    footprint_mm: list[list[float]]
+    footprint: list[list[float]]
     height_mm: float
     rotation_deg: float
-    z_order: int
+    z: int
+
+
+class LayoutImportDrawingOut(BaseModel):
+    units: Literal["mm"]
+    width_mm: float
+    depth_mm: float
+    items: list[LayoutImportDraftItemOut]
 
 
 class LayoutImportDraftOut(BaseModel):
     line_id: UUID
-    units: Literal["mm"]
-    width_mm: float
-    height_mm: float
-    items: list[LayoutImportDraftItemOut]
+    drawing: LayoutImportDrawingOut = Field(description="the body to save as a layout draft (brief 307)")
 
 
 def _line(principal: Any, line_id: UUID) -> Any:
@@ -176,4 +181,4 @@ def confirm_layout(line_id: UUID, body: LayoutImportConfirmIn,
         draft = to_draft(body.width_mm, body.height_mm, items)
     except CadPlanError as exc:
         raise HTTPException(422, exc.message) from None
-    return LayoutImportDraftOut(line_id=ctx.line_id, **draft.to_dict())
+    return LayoutImportDraftOut(line_id=ctx.line_id, drawing=draft.to_dict())

@@ -6,6 +6,7 @@ from pathlib import PurePath
 from typing import Any, Optional, Sequence
 
 from .errors import CadPlanError
+from .model import MAX_POINTS
 from .raster import Calibration, preview_raster
 from .reader import UNIT_MM, Drawing, Point, read_dxf
 from .suggest import (BACKGROUND_LAYERS, CONVEYOR_LAYERS, DEFAULT_MACHINE_LAYERS, Item, bbox, height_of, kind_of,
@@ -44,6 +45,12 @@ def _result(d: Drawing, items: list[Item], used: set[int], machines, layers: lis
 
     width, height = round(x1 - x0, 1), round(y1 - y0, 1)
     items.sort(key=lambda it: (-bbox(it.outline)[3], bbox(it.outline)[0]))     # top to bottom, left to right
+    warnings = list(d.warnings)
+    for it in items:
+        if len(it.outline) > MAX_POINTS:                  # more corners than a layout stores: use its box
+            x1, y1, x2, y2 = bbox(it.outline)
+            it.outline = [(x1, y1), (x2, y1), (x2, y2), (x1, y2)]
+            warnings.append(f"an outline with more than {MAX_POINTS} corners is shown as its bounding box")
     out_items = [{
         "key": f"item-{z + 1}", "kind": kind_of(it), "layer": it.layer, "block": it.block,
         "name": it.names[0] if it.names else "", "footprint_mm": [at(p) for p in it.outline],
@@ -52,7 +59,6 @@ def _result(d: Drawing, items: list[Item], used: set[int], machines, layers: lis
         "suggested": bool(it.machine_layer or it.conveyor or it.machine_id), "machine_id": it.machine_id,
         "machine_name": it.machine_name, "match": it.match, "score": it.score,
     } for z, it in enumerate(items)]
-    warnings = list(d.warnings)
     if not any(on_layer(name, layers) for name in d.layers):
         warnings.append(f"no machine layer ({', '.join(layers)}) in this drawing: name the layer that holds the "
                         "machines, or tick the block items yourself")

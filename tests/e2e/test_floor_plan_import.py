@@ -86,5 +86,5 @@ def test_the_sample_floor_plan_from_zero(client, tmp_path):
                        "footprint_mm": i["footprint_mm"]} for i in out["items"] if i["suggested"]]}
     draft = client.post(f"/lines/{line}/layout-import/confirm", json=body)
     assert draft.status_code == 200, draft.text
-    assert sum(i["kind"] == "conveyor" for i in draft.json()["items"]) == truth["conveyors"]
+    assert sum(i["kind"] == "conveyor" for i in draft.json()["drawing"]["items"]) == truth["conveyors"]
     assert client.post(f"/lines/{uuid.uuid4()}/layout-import/confirm", json=body).status_code == 404

@@ -30292,10 +30292,15 @@ export interface components {
         };
         /** LayoutImportDraftItemOut */
         LayoutImportDraftItemOut: {
-            /** Footprint Mm */
-            footprint_mm: number[][];
+            /** Footprint */
+            footprint: number[][];
             /** Height Mm */
             height_mm: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
             /**
              * Kind
              * @enum {string}
@@ -30307,20 +30312,25 @@ export interface components {
             machine_id: string | null;
             /** Rotation Deg */
             rotation_deg: number;
-            /** Z Order */
-            z_order: number;
+            /** Z */
+            z: number;
         };
         /** LayoutImportDraftOut */
         LayoutImportDraftOut: {
-            /** Height Mm */
-            height_mm: number;
-            /** Items */
-            items: components["schemas"]["LayoutImportDraftItemOut"][];
+            /** @description the body to save as a layout draft (brief 307) */
+            drawing: components["schemas"]["LayoutImportDrawingOut"];
             /**
              * Line Id
              * Format: uuid
              */
             line_id: string;
+        };
+        /** LayoutImportDrawingOut */
+        LayoutImportDrawingOut: {
+            /** Depth Mm */
+            depth_mm: number;
+            /** Items */
+            items: components["schemas"]["LayoutImportDraftItemOut"][];
             /**
              * Units
              * @constant

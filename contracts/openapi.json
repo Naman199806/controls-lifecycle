@@ -36182,19 +36182,24 @@
       },
       "LayoutImportDraftItemOut": {
         "properties": {
-          "footprint_mm": {
+          "footprint": {
             "items": {
               "items": {
                 "type": "number"
               },
               "type": "array"
             },
-            "title": "Footprint Mm",
+            "title": "Footprint",
             "type": "array"
           },
           "height_mm": {
             "title": "Height Mm",
             "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
           },
           "kind": {
             "enum": [
@@ -36227,27 +36232,47 @@
             "title": "Rotation Deg",
             "type": "number"
           },
-          "z_order": {
-            "title": "Z Order",
+          "z": {
+            "title": "Z",
             "type": "integer"
           }
         },
         "required": [
+          "id",
           "kind",
           "machine_id",
           "label",
-          "footprint_mm",
+          "footprint",
           "height_mm",
           "rotation_deg",
-          "z_order"
+          "z"
         ],
         "title": "LayoutImportDraftItemOut",
         "type": "object"
       },
       "LayoutImportDraftOut": {
         "properties": {
-          "height_mm": {
-            "title": "Height Mm",
+          "drawing": {
+            "$ref": "#/components/schemas/LayoutImportDrawingOut",
+            "description": "the body to save as a layout draft (brief 307)"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "drawing"
+        ],
+        "title": "LayoutImportDraftOut",
+        "type": "object"
+      },
+      "LayoutImportDrawingOut": {
+        "properties": {
+          "depth_mm": {
+            "title": "Depth Mm",
             "type": "number"
           },
           "items": {
@@ -36256,11 +36281,6 @@
             },
             "title": "Items",
             "type": "array"
-          },
-          "line_id": {
-            "format": "uuid",
-            "title": "Line Id",
-            "type": "string"
           },
           "units": {
             "const": "mm",
@@ -36273,13 +36293,12 @@
           }
         },
         "required": [
-          "line_id",
           "units",
           "width_mm",
-          "height_mm",
+          "depth_mm",
           "items"
         ],
-        "title": "LayoutImportDraftOut",
+        "title": "LayoutImportDrawingOut",
         "type": "object"
       },
       "LayoutImportItemIn": {
@@ -36298,7 +36317,7 @@
               ],
               "type": "array"
             },
-            "maxItems": 2000,
+            "maxItems": 64,
             "title": "Footprint Mm",
             "type": "array"
           },

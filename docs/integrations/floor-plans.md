@@ -31,9 +31,9 @@ above 5 MB the background worker is needed.
 1. `POST /lines/{id}/layout-import/preview` (multipart: `file`; optional `units`, `machine_layers`; for an image or
    PDF `p1x p1y p2x p2y distance_mm`, in image pixels or PDF points from the top-left). Writes nothing.
 2. A person ticks the items and fixes the machine for each.
-3. `POST /lines/{id}/layout-import/confirm` returns the layout draft: millimetres, origin at the drawing's top-left,
-   x right, y down; each footprint is the final outline (rotation already applied). Saving and publishing belong to
-   the layout model (brief 307).
+3. `POST /lines/{id}/layout-import/confirm` returns `drawing`, the body of the layout model's "save a draft"
+   (brief 307): millimetres, origin at the drawing's top-left, x right, y down; each footprint is the final outline
+   (rotation already applied, at most 64 corners). Saving, checking and publishing belong to brief 307.
 
 ## Sample
 

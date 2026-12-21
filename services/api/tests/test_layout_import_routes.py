@@ -43,7 +43,7 @@ def test_preview_then_confirm_gives_a_draft(client, headers, plan):
                        "footprint_mm": i["footprint_mm"], "rotation_deg": i["rotation_deg"]} for i in ticked]}
     r = client.post(f"{BASE}/confirm", headers=headers, json=body)
     assert r.status_code == 200, r.text
-    assert sum(i["kind"] == "machine" for i in r.json()["items"]) == 5 and r.json()["units"] == "mm"
+    assert sum(i["kind"] == "machine" for i in r.json()["drawing"]["items"]) == 5 and r.json()["drawing"]["units"] == "mm"
     body["items"][0]["machine_id"] = str(uuid.uuid4())
     assert client.post(f"{BASE}/confirm", headers=headers, json=body).status_code == 422
     body["items"][0] = {"footprint_mm": [[0, 0], [1, 1]]}

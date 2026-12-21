@@ -161,6 +161,15 @@ def test_sample_plan_has_five_machines_proposed_and_matched(tmp_path):
     assert "SAMPLE" in out["background_svg"] and out["units"]["name"] == "mm"
 
 
+def test_an_outline_with_too_many_corners_becomes_its_box():
+    def build(doc, msp):
+        msp.add_lwpolyline([(i * 10, (i % 2) * 5) for i in range(80)] + [(790, 900), (0, 900)], close=True,
+                           dxfattribs={"layer": "MACHINES"})
+
+    out = preview_plan(dxf_bytes(build), "p.dxf", [])
+    assert len(out["items"][0]["footprint_mm"]) == 4 and any("bounding box" in w for w in out["warnings"])
+
+
 def png(width, height) -> bytes:
     def chunk(tag, body):
         return struct.pack(">I", len(body)) + tag + body + struct.pack(">I", zlib.crc32(tag + body))
@@ -200,7 +209,8 @@ def test_draft_holds_only_what_a_person_confirmed():
     draft = to_draft(1000, 800, [{"kind": "machine", "machine_id": "m1", "label": "Filler", "footprint_mm": footprint},
                                  {"kind": "machine", "machine_id": None, "label": "Spare", "footprint_mm": footprint}])
     assert draft.units == "mm" and [i.kind for i in draft.items] == ["machine", "zone"]
-    assert draft.items[1].z_order == 1 and draft.to_dict()["items"][0]["machine_id"] == "m1"
+    assert draft.items[1].z == 1 and set(draft.to_dict()) == {"units", "width_mm", "depth_mm", "items"}
+    assert set(draft.to_dict()["items"][0]) == {"id", "kind", "machine_id", "label", "footprint", "height_mm", "rotation_deg", "z"}
     for bad in ([{"kind": "machine", "machine_id": "m1", "footprint_mm": footprint}] * 2,
                 [{"kind": "zone", "footprint_mm": footprint[:2]}],
                 [{"kind": "zone", "footprint_mm": [[0, 0], [2000, 0], [0, 5]]}],
