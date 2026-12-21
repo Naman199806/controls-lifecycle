@@ -149,7 +149,7 @@ export function LineMap({ layout, machines, constraintId, kiosk = false, started
         <div className="absolute right-2 top-2 flex gap-1">
           <Button size="sm" aria-label="Zoom in" onClick={() => zoom(1.25)}>+</Button>
           <Button size="sm" aria-label="Zoom out" onClick={() => zoom(0.8)}>−</Button>
-          <Button size="sm" onClick={() => setMoved(null)}>Fit to screen</Button>
+          <Button size="sm" disabled={moved === null} onClick={() => setMoved(null)}>Fit to screen</Button>
         </div>
       )}
     </div>

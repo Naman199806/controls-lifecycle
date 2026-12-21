@@ -31,7 +31,7 @@ export function MapList({ machines, constraintId, label, links = true }: {
               {m.buffer && <p className="mt-1 text-xs text-ink-muted">After it: {m.buffer}</p>}
               {links && (
                 <MachineCard machineId={m.id} name={m.name} side="bottom" className="mt-1 min-h-11 text-sm font-medium text-ink underline underline-offset-2">
-                  Quick look
+                  Machine card
                 </MachineCard>
               )}
             </Card>

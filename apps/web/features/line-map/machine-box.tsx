@@ -1,7 +1,6 @@
 "use client";
 /** One machine on the map: its footprint coloured and worded by state, the stop reason on it, and the machine card
  *  (brief 309) on hover, tap and keyboard. A mouse click goes to the machine page. On a floor TV it is only a picture. */
-import { useRouter } from "next/navigation";
 import { useRef, type CSSProperties } from "react";
 import { cx } from "@/components/ui/primitives";
 import { MachineCard } from "../machine-card";
@@ -15,7 +14,6 @@ export function machineSentence(name: string, status: MachineStatus, constraint:
 export function MachineBox({ machineId, name, status, constraint, box, kiosk, onFocus }: {
   machineId: string; name: string; status: MachineStatus; constraint: boolean; box: Box; kiosk: boolean; onFocus?: () => void;
 }) {
-  const router = useRouter();
   const pointer = useRef("");
   const s = MAP_STATES[status.state];
   const style: CSSProperties = { left: box.x, top: box.y, width: box.w, height: box.h };
@@ -41,7 +39,9 @@ export function MachineBox({ machineId, name, status, constraint, box, kiosk, on
             if (pointer.current !== "mouse" || e.detail === 0) return;
             e.preventDefault();
             e.stopPropagation();
-            router.push(`/machines/${encodeURIComponent(machineId)}`);
+            // A full page load on purpose: router.push here was sometimes dropped after the card had prefetched and closed.
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+            window.location.assign(`/machines/${encodeURIComponent(machineId)}`);
           }}>
           <MachineCard machineId={machineId} name={name} className="block h-full w-full cursor-pointer rounded-md">
             <span className="sr-only">{machineSentence(name, status, constraint)}</span>
