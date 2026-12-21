@@ -12,7 +12,7 @@ of trusting it. If a statement and the code disagree, the code wins and this pac
 | How do our people sign in? Can we force our identity provider? | [sso.md](sso.md) |
 | Who else processes our data? | [sub-processors.md](sub-processors.md) |
 | Is it encrypted? | [encryption.md](encryption.md) |
-| How do we get our data out, and how do we delete it? | [retention-and-deletion.md](retention-and-deletion.md) |
+| How do we get our data out, and how do we delete it? | [retention-and-deletion.md](retention-and-deletion.md), [data-lifecycle.md](data-lifecycle.md) |
 | What happens if something goes wrong? | [incident-response.md](incident-response.md) |
 | Our standard questionnaire | [questionnaire.md](questionnaire.md) (filled in, each answer cites code or config; section G is SIG Lite style) |
 | Where does it sit on our network, and what do we open? | [ot-network-fit.md](ot-network-fit.md) (Purdue diagrams, firewall rules, read-only accounts) |

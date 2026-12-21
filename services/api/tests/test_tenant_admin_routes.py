@@ -77,9 +77,22 @@ def client(engine, monkeypatch, tmp_path):
     monkeypatch.delenv("EXPORT_LINK_SECRET", raising=False)
     monkeypatch.delenv("SUPABASE_JWT_SECRET", raising=False)
     monkeypatch.setenv("SUPABASE_URL", "https://proj.supabase.co")
-    configure_documents(LocalDocumentStore(tmp_path))
+    docs = LocalDocumentStore(tmp_path)
+    configure_documents(docs)
+    from jobqueue import set_dispatcher
+    from worker.jobs_tenant_export import run_export
+
+    def run_now(kind, kwargs):                         # the worker, in process
+        try:
+            run_export(engine, docs, tenant_id=kwargs["tenant_id"], user_id=kwargs["user_id"],
+                       export_id=kwargs["export_id"], email=kwargs["email"])
+        except Exception:  # noqa: BLE001 - a failed job is recorded on the request
+            pass
+
+    set_dispatcher(run_now)
     c, who = make_client(ta_routes.router)
     yield c, who
+    set_dispatcher(None)
     configure_documents(None)
 
 
@@ -97,7 +110,7 @@ def test_sso_settings_discovery_and_lockout_guard(client, org):
     d = _domain()
     as_user(who, tid, owner, email=f"owner@{d}")
     got = c.get("/settings/security/sso").json()
-    assert got["configured"] is False and {p["id"] for p in got["providers"]} == {"azure", "google"}
+    assert got["configured"] is False and {p["id"] for p in got["providers"]} == {"azure", "google", "saml", "oidc"}
     r = c.put("/settings/security/sso", json={"provider": "azure", "domain": d.upper(), "enforced": False})
     assert r.status_code == 200 and r.json()["domain"] == d and r.json()["provider_name"] == "Microsoft Entra ID"
 
@@ -161,7 +174,7 @@ def test_export_with_signed_expiring_link(client, org, engine):
     r = c.post("/tenant/exports")
     assert r.status_code == 202
     eid = r.json()["id"]
-    got = c.get(f"/tenant/exports/{eid}").json()          # the background task ran before the client returned
+    got = c.get(f"/tenant/exports/{eid}").json()          # the job ran before the client returned
     assert got["status"] == "ready" and got["table_count"] > 10 and got["download_url"]
     assert [x["id"] for x in c.get("/tenant/exports").json()["items"]] == [eid]
     url = got["download_url"]
@@ -214,13 +227,10 @@ def test_export_failure_is_recorded(client, org, monkeypatch):
     as_user(who, tid, owner)
 
     class Broken:
-        def put(self, *a):
+        def __call__(self, *a, **k):
             raise OSError("disk full")
 
-        def get(self, *a):
-            raise OSError("disk full")
-
-    monkeypatch.setattr("jobqueue.get_documents", lambda: Broken())
+    monkeypatch.setattr("store.tenant_export.write_export", Broken())
     eid = c.post("/tenant/exports").json()["id"]
     got = c.get(f"/tenant/exports/{eid}").json()
     assert got["status"] == "failed" and got["error"] == "export failed (OSError)" and got["download_url"] is None

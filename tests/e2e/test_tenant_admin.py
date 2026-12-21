@@ -9,7 +9,7 @@ With STORE_TEST_DATABASE_URL (or a testcontainer), through real JWT verification
    in through the authorize URL that discovery hands out and gets in.
 2. The owner asks for a full export: a zip of CSV + JSON (+ uploaded files) behind a signed link that expires.
 3. The owner downloads the audit trail as CSV for a date range; the SSO change and the export are in it.
-4. The owner asks to delete the organization. Nothing happens for 7 days; afterwards the service role executes
+4. The owner asks to delete the organization. Nothing happens for 7 days; a second admin approves it, afterwards the service role executes
    it: every tenant row is gone and the proof of deletion stays.
 """
 from __future__ import annotations
@@ -144,6 +144,11 @@ def world(engine, monkeypatch, tmp_path):
     idp.users[f"owner@{DOMAIN}"] = str(owner)
     idp.users[f"ana@{DOMAIN}"] = str(colleague)
 
+    from jobqueue import set_dispatcher
+    from worker.jobs_tenant_export import run_export
+
+    set_dispatcher(lambda kind, kw: run_export(engine, LocalDocumentStore(tmp_path), tenant_id=kw["tenant_id"],
+                                               user_id=kw["user_id"], export_id=kw["export_id"]))
     lookup = sso.CachedPolicyLookup(sso.store_policy_loader(engine), ttl=0)   # no caching inside the test
     app = FastAPI()
     install_error_handlers(app)
@@ -153,6 +158,7 @@ def world(engine, monkeypatch, tmp_path):
     app.dependency_overrides[get_authenticator] = lambda: Authenticator(
         AuthConfig(app_env="prod", jwt_secret=SECRET), sso_policies=lookup)
     yield TestClient(app, raise_server_exceptions=False), idp, str(tid), name
+    set_dispatcher(None)
     configure_documents(None)
 
 
@@ -207,21 +213,26 @@ def test_pilot_security_signoff(world, engine):
                 params={"since": str(today - timedelta(days=30)), "until": str(today - timedelta(days=20))})
     assert list(csv.DictReader(io.StringIO(old.text))) == []
 
-    # 4. deletion with a 7-day hold
+    # 4. deletion: one admin asks, a SECOND approves, then a 7-day hold
     r = c.post("/tenant/deletion-requests", headers=_h(owner), json={"reason": "Pilot finished", "confirm_name": name})
     assert r.status_code == 201
     req = r.json()
-    from store import service_session
-    from store import tenant_admin
+    assert c.post(f"/tenant/deletion-requests/{req['id']}/approve", headers=_h(owner)).status_code == 409
+    with engine.begin() as conn:
+        conn.execute(text("update tenant_member set role = 'admin' where tenant_id = :t and role = 'member'"), {"t": tid})
+    r = c.post(f"/tenant/deletion-requests/{req['id']}/approve", headers=_h(ana))
+    assert r.status_code == 200 and r.json()["approved_at"]
+    from store import service_session, tenant_admin, tenant_delete
 
     with service_session(engine) as s:
-        assert req["id"] not in [str(d.id) for d in tenant_admin.due_deletions(s)]   # on hold
+        assert req["id"] not in [str(d.id) for d in tenant_delete.due(s)]            # on hold
     later = datetime.now(timezone.utc) + timedelta(days=7, minutes=1)
     with service_session(engine) as s:
-        due = [d for d in tenant_admin.due_deletions(s, now=later) if str(d.id) == req["id"]]
+        due = [d for d in tenant_delete.due(s, later) if str(d.id) == req["id"]]
         assert len(due) == 1
-        res = tenant_admin.execute_deletion(s, due[0].id, now=later)
-    assert res.tenant_name == name
+        res = tenant_delete.execute(s, due[0].id, remove_files=lambda t: 0, sign=lambda b: ("sig", "key"),
+                                    backup_days=30, now=later)
+    assert res.certificate["tenant_name"] == name
     with engine.begin() as conn:
         left = conn.execute(text("select count(*) from tenant where id = :t"), {"t": tid}).scalar_one()
         audit_left = conn.execute(text("select count(*) from audit_log where tenant_id = :t"), {"t": tid}).scalar_one()

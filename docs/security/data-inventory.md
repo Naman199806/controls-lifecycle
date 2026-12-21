@@ -10,7 +10,7 @@
 | Audit trail | Postgres (`audit_log`, append-only) | members read; nobody edits | retention setting (default 7 years, minimum 1) |
 | SSO settings (provider, domain, required) | Postgres (`tenant_sso_config`) | members read; owners/admins write | changed or the company is deleted |
 | Export and deletion requests | Postgres (`export_request`, `deletion_request`) | owners/admins | the company is deleted |
-| Export zips | object storage (`exports/<id>.zip` under your prefix) | anyone holding the signed link, for 24 hours | the company is deleted |
+| Export zips | object storage (`exports/<id>.zip` under your prefix) | anyone holding the signed link, for 7 days | the company is deleted |
 | Proof of deletion | Postgres (`tenant_deletion_log`) | our operators only | kept: it has the company id, name and row counts, no content |
 | Collector API keys | Postgres, SHA-256 hash only | nobody can read the key back | revoked |
 | CMMS API keys | Supabase Vault (encrypted) or an environment variable on the server | the service role only | integration removed |

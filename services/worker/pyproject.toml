@@ -10,6 +10,7 @@ dependencies = [
     "parser[cad]",  # [cad]: DXF floor plans (brief 308). local packages: pip install -e ../../packages/parser -e ../../packages/rules -e ../../packages/ai
     "ai",
     "jobqueue",
+    "cryptography>=42",  # Ed25519 deletion certificates (brief 303)
     "store",
     "integrations-copia",  # brief 114: pip install -e ../../packages/integrations/copia -e ../../packages/integrations/sparetech
     "integrations-sparetech",

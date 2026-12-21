@@ -58,8 +58,8 @@ fails the build if a file cited here disappears.
 | E1 | Is there an audit trail? | Yes, append-only in the database: who, what, where, request id. | `db/migrations/0035_audit.sql`, `services/api/src/api/core/audit.py` |
 | E2 | Can we export the audit trail? | Yes, CSV by date range. | `services/api/src/api/routes/audit.py` |
 | E3 | Retention? | Audit and LOTO: 7 years by default, never under 1 year. | `docs/security/retention-and-deletion.md`, `packages/store/src/store/audit.py` |
-| E4 | Can we get all our data out? | Yes: zip of CSV + JSON + files, signed link valid 24 hours, admins only, audited. | `services/api/src/api/routes/tenant_admin.py`, `services/api/tests/test_tenant_admin_routes.py` |
-| E5 | Can we delete everything? | Yes: request with a 7-day hold (cancellable), then every company row is deleted; a proof of deletion stays. | `db/migrations/0044_tenant_admin.sql`, `packages/store/tests/test_tenant_admin_db.py` |
+| E4 | Can we get all our data out? | Yes: zip of CSV, Parquet, JSON and files with checksums, signed link valid 7 days, admins only, audited. | `services/api/src/api/routes/tenant_admin.py`, `services/api/tests/test_tenant_admin_routes.py` |
+| E5 | Can we delete everything? | Yes: one admin asks, a second approves, 7-day hold (cancellable), then every row and file is deleted and a signed certificate is issued. Data still on a plant PC is not reached. | `docs/security/data-lifecycle.md`, `packages/store/tests/test_tenant_lifecycle_db.py` |
 | E6 | Backups? | On-site: nightly script, 30 days. Cloud: provider point-in-time recovery. | `deploy/onprem/backup.sh`, `docs/runbooks/deploy.md` |
 
 ## F. Secure development and operations

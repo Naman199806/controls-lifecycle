@@ -9,9 +9,8 @@ the caller's role first (``STORE_FORBIDDEN``) and RLS checks it again (``my_admi
 * Export: :func:`request_export` -> :func:`complete_export` / :func:`fail_export`; :func:`get_export`,
   :func:`list_exports`; :func:`export_for_download` (service session, after the API checked the signed link).
   :func:`table_csv` turns one exported table into formula-safe CSV.
-* Deletion: :func:`request_deletion` (7-day hold, the database fixes the clock), :func:`cancel_deletion`,
-  :func:`list_deletions`; :func:`due_deletions` + :func:`execute_deletion` (service role, after the hold)
-  write ``tenant_deletion_log`` and then delete the tenant through ``store.audit.delete_tenant``.
+* Deletion: :func:`request_deletion`, :func:`cancel_deletion`, :func:`list_deletions`, :func:`deletion_log`.
+  Approval by a second person and the deletion itself are ``store.tenant_delete`` (brief 303).
 
 Nothing here touches plant systems. No AI.
 """
@@ -30,7 +29,7 @@ from uuid import UUID
 from sqlalchemy.exc import IntegrityError
 
 from ._sql import Session, one_or_none, rows
-from .audit import _uuid7, delete_tenant
+from .audit import _uuid7
 from .errors import StoreInvalidInput, StoreInvalidTransition, StoreNotFound
 from .session import ServiceSession, TenantSession
 from .tenants import TenantForbidden
@@ -308,7 +307,8 @@ def table_csv(data: Sequence[dict[str, Any]]) -> str:
 # ==== deletion =========================================================================================
 
 DELETION_STATUSES = ("pending", "cancelled", "executed")
-_DEL_COLS = "id, status, requested_by, reason, requested_at, hold_until, cancelled_by, cancelled_at"
+_DEL_COLS = ("id, status, requested_by, reason, requested_at, hold_until, cancelled_by, cancelled_at, "
+             "approved_by, approved_at")
 
 
 @dataclass(frozen=True)
@@ -322,12 +322,15 @@ class DeletionRequest:
     cancelled_by: UUID | None
     cancelled_at: datetime | None
     tenant_id: UUID | None = None
+    approved_by: UUID | None = None          # the second person (brief 303)
+    approved_at: datetime | None = None
 
 
 def _del(r, tenant_id: UUID | None = None) -> DeletionRequest:
     return DeletionRequest(id=r.id, status=r.status, requested_by=r.requested_by, reason=r.reason,
                            requested_at=r.requested_at, hold_until=r.hold_until, cancelled_by=r.cancelled_by,
-                           cancelled_at=r.cancelled_at, tenant_id=tenant_id)
+                           cancelled_at=r.cancelled_at, tenant_id=tenant_id,
+                           approved_by=r.approved_by, approved_at=r.approved_at)
 
 
 def request_deletion(s: TenantSession, *, reason: str, confirm_name: str) -> DeletionRequest:
@@ -375,64 +378,19 @@ def list_deletions(s: TenantSession, limit: int = 20) -> list[DeletionRequest]:
         s, f"select {_DEL_COLS} from deletion_request order by id desc limit :n", n=max(1, min(limit, MAX_LIST)))]
 
 
-def due_deletions(s: ServiceSession, now: datetime | None = None) -> list[DeletionRequest]:
-    """Service role: pending requests whose 7-day hold is over."""
-    now = now or datetime.now(timezone.utc)
-    return [_del(r, r.tenant_id) for r in rows(s, f"""
-        select tenant_id, {_DEL_COLS} from deletion_request where status = 'pending' and hold_until <= :now
-         order by hold_until limit 100""", now=now)]
-
-
-@dataclass(frozen=True)
-class DeletionResult:
-    log_id: UUID
-    tenant_id: UUID
-    tenant_name: str
-    row_counts: dict[str, int]
-
-
-def execute_deletion(s: ServiceSession, request_id: UUID, now: datetime | None = None) -> DeletionResult:
-    """Service role, after the hold: write the proof of deletion, then delete the tenant (every tenant table
-    cascades, the audit log included). Refuses a request that is not pending or still on hold."""
-    now = now or datetime.now(timezone.utc)
-    r = one_or_none(s, f"select tenant_id, {_DEL_COLS} from deletion_request where id = :i for update",
-                    i=request_id)
-    if r is None:
-        raise StoreNotFound(f"deletion request {request_id} not found",
-                            details={"table": "deletion_request", "id": str(request_id)})
-    if r.status != "pending":
-        raise StoreInvalidTransition(f"deletion request is {r.status}", details={"status": r.status})
-    if now < r.hold_until:
-        raise StoreInvalidTransition("the 7-day hold is not over", details={"hold_until": r.hold_until.isoformat()})
-    t = one_or_none(s, "select name from tenant where id = :t", t=r.tenant_id)
-    if t is None:
-        raise StoreNotFound("tenant not found", details={"table": "tenant", "id": str(r.tenant_id)})
-    # the request row reaches 'executed' first so the audit trigger records it, then everything goes
-    one_or_none(s, "update deletion_request set status = 'executed' where id = :i returning id", i=request_id)
-    log_id = _uuid7()
-    counts = delete_tenant(s, r.tenant_id, confirm_name=t.name)
-    one_or_none(s, """
-        insert into tenant_deletion_log (id, deleted_tenant_id, tenant_name, deletion_request_id, requested_by,
-                                         requested_at, row_counts)
-        values (:i, :t, :n, :d, :u, :ra, cast(:c as jsonb)) returning id""",
-                i=log_id, t=r.tenant_id, n=t.name[:200], d=request_id, u=r.requested_by, ra=r.requested_at,
-                c=json.dumps(counts))
-    return DeletionResult(log_id, r.tenant_id, t.name, counts)
-
-
 def deletion_log(s: ServiceSession, tenant_id: UUID | str) -> list[dict[str, Any]]:
     """Service role: the proof-of-deletion rows for a tenant id (it outlives the tenant)."""
     return [dict(r._mapping) for r in rows(
         s, "select id, deleted_tenant_id as tenant_id, tenant_name, deletion_request_id, requested_by, requested_at, "
-           "executed_at, row_counts from tenant_deletion_log where deleted_tenant_id = :t order by executed_at",
+           "executed_at, row_counts, files_removed, certificate, signature, public_key from tenant_deletion_log where deleted_tenant_id = :t order by executed_at",
         t=UUID(str(tenant_id)))]
 
 
 __all__ = [
     "DELETION_HOLD", "DELETION_STATUSES", "EXPORT_LINK_TTL", "EXPORT_STATUSES", "PROVIDERS", "PUBLIC_MAIL_DOMAINS",
-    "DeletionRequest", "DeletionResult", "ExportRequest", "SsoConfig", "SsoDiscovery", "SsoPolicy",
-    "cancel_deletion", "complete_export", "deletion_log", "delete_sso", "discover", "due_deletions", "email_domain",
-    "execute_deletion", "export_for_download", "export_storage_ref", "fail_export", "get_export", "get_sso",
+    "DeletionRequest", "ExportRequest", "SsoConfig", "SsoDiscovery", "SsoPolicy",
+    "cancel_deletion", "complete_export", "deletion_log", "delete_sso", "discover", "email_domain",
+    "export_for_download", "export_storage_ref", "fail_export", "get_export", "get_sso",
     "list_deletions", "list_exports", "normalize_domain", "put_sso", "request_deletion", "request_export",
     "sso_policy", "table_csv",
 ]

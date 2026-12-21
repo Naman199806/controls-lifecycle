@@ -16,6 +16,10 @@
    "status": "scope_only",
    "why": "outside the matrix: an API scope decides"
   },
+  "POST /tenant/deletion-requests/{request_id}/approve": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
   "POST /tenant/deletion-requests/{request_id}/cancel": {
    "status": "scope_only",
    "why": "outside the matrix: an API scope decides"
