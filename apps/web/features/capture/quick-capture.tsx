@@ -16,9 +16,11 @@ import { UNDO_MS } from "@/features/undo/logic";
 import { listen, canRecognize, type Listening } from "@/features/voice/speech";
 import { localeOf, pickLanguage } from "@/features/voice/logic";
 import { routeContext } from "@/components/shell/context";
+import { FloorMode } from "@/features/floor-mode/floor-mode";
+import { useT } from "@/lib/i18n/use-locale";
 import { closeCapture, dequeue, dropToast, enqueue, openCapture, pushToast, readQueue, useQueue, useSheet, useToasts, type CaptureToast } from "./capture-state";
 import {
-  CAPTURE_KINDS, captureProblem, KIND_INFO, prefill, queueBadge, readLastLine, toTicket, wentTo, writeLastLine,
+  CAPTURE_KINDS, captureProblem, kindName, shiftLabel, prefill, queueBadge, readLastLine, toTicket, wentTo, writeLastLine,
   type CaptureDraft, type CaptureKind, type Place,
 } from "./quick";
 import { voiceHref } from "@/features/voice/voice-fab";
@@ -29,6 +31,7 @@ const uid = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.ran
 
 /** Mounted once by the shell (inside the voice button). Renders the sheet, the toasts and the "sending" badge. */
 export function CaptureHost({ pathname, lineId }: { pathname: string; lineId: string | null }) {
+  const { t } = useT();
   const sheet = useSheet();
   const toasts = useToasts();
   const queue = useQueue();
@@ -39,16 +42,17 @@ export function CaptureHost({ pathname, lineId }: { pathname: string; lineId: st
       <div data-shell-chrome data-capture-host className="pointer-events-none fixed inset-x-0 bottom-36 z-50 flex flex-col items-end gap-2 px-4 md:bottom-6 md:right-24 md:items-end md:px-0 md:left-auto" aria-live="polite">
         {queue.length > 0 && (
           <span data-testid="capture-badge" role="status" className="pointer-events-auto rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-ink shadow-pop">
-            {queueBadge(queue.length)}
+            {queueBadge(queue.length, t)}
           </span>
         )}
-        {toasts.map((t) => <ToastView key={t.id} toast={t} />)}
+        {toasts.map((x) => <ToastView key={x.id} toast={x} />)}
       </div>
     </>
   );
 }
 
 function CaptureSheet({ initialKind, pathname, lineId }: { initialKind: CaptureKind | null; pathname: string; lineId: string | null }) {
+  const { t, locale } = useT();
   const places = usePlaces();
   const { create } = useTickets();
   const online = useOnline();
@@ -79,10 +83,10 @@ function CaptureSheet({ initialKind, pathname, lineId }: { initialKind: CaptureK
 
   const toggleVoice = () => {
     if (heard === "on") { listening.current?.stop(); return; }
-    const l = listen(localeOf(pickLanguage(typeof navigator !== "undefined" ? navigator.languages : undefined)), {
-      onPartial: (t) => setText(t),
-      onFinal: (t) => { if (t) setText(t); setHeard("off"); listening.current = null; },
-      onError: () => { setHeard("off"); listening.current = null; setProblem("Voice did not work here. Type it instead."); },
+    const l = listen(locale === "es" ? "es-US" : localeOf(pickLanguage(typeof navigator !== "undefined" ? navigator.languages : undefined)), {
+      onPartial: (said) => setText(said),
+      onFinal: (said) => { if (said) setText(said); setHeard("off"); listening.current = null; },
+      onError: () => { setHeard("off"); listening.current = null; setProblem(t("capture.voice_failed")); },
     });
     if (l) { listening.current = l; setHeard("on"); }
   };
@@ -96,17 +100,17 @@ function CaptureSheet({ initialKind, pathname, lineId }: { initialKind: CaptureK
   const save = async () => {
     if (!kind || saving) return;
     const draft: CaptureDraft = { kind, text, place, line: lineId_ && lineName ? { id: lineId_, name: lineName } : null, shift: pre.shift, at: now, photo };
-    const bad = captureProblem(draft);
+    const bad = captureProblem(draft, t);
     if (bad) { setProblem(bad); return; }
     setSaving(true);
     if (lineId_) writeLastLine(lineId_);
     const ticket = toTicket(draft, ME);
-    const wait = () => { const id = uid(); enqueue({ id, at: new Date().toISOString(), ticket: { ...ticket, owner: null } }); pushToast({ message: wentTo(draft, true), ticketId: null, ticketNumber: null, queuedId: id }); };
+    const wait = () => { const id = uid(); enqueue({ id, at: new Date().toISOString(), ticket: { ...ticket, owner: null } }); pushToast({ message: wentTo(draft, true, t), ticketId: null, ticketNumber: null, queuedId: id }); };
     try {
       if (!online) wait();
       else {
-        const t = await create(ticket);
-        pushToast({ message: wentTo(draft, false), ticketId: t.id, ticketNumber: t.number, queuedId: null });
+        const made = await create(ticket);
+        pushToast({ message: wentTo(draft, false, t), ticketId: made.id, ticketNumber: made.number, queuedId: null });
       }
     } catch { wait(); }
     setSaving(false);
@@ -115,70 +119,73 @@ function CaptureSheet({ initialKind, pathname, lineId }: { initialKind: CaptureK
 
   return (
     <Dialog open onOpenChange={(o) => { if (!o) { listening.current?.abort(); closeCapture(); } }} sheet
-      title="Capture" description={kind ? undefined : "Tap what happened. It saves with the line, machine and time filled in."}
+      title={t("capture.sheet_title")} description={kind ? undefined : t("capture.sheet_desc")}
       className="md:left-auto md:right-6 md:bottom-6 md:top-auto md:w-96 md:rounded-xl md:inset-x-auto">
+      <FloorMode>
       {!kind ? (
         <>
-        <ul className="grid grid-cols-2 gap-2" aria-label="What are you capturing?">
+        <ul className="grid grid-cols-2 gap-2" aria-label={t("capture.what_aria")}>
           {CAPTURE_KINDS.map((k) => (
             <li key={k} className={k === "photo" ? "col-span-2" : ""}>
               <button type="button" onClick={() => setKind(k)} data-capture-kind={k}
                 className="flex min-h-16 w-full flex-col items-start justify-center rounded-lg border border-line bg-surface px-4 py-2 text-left hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-                <span className="text-base font-semibold text-ink">{KIND_INFO[k].label}</span>
-                <span className="text-xs text-ink-muted">{KIND_INFO[k].hint}</span>
+                <span className="text-base font-semibold text-ink">{kindName(k, t)}</span>
+                <span className="text-xs text-ink-muted">{t(`capture.hint_${k}`)}</span>
               </button>
             </li>
           ))}
         </ul>
         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          <Link href={voiceHref(lineId_ || lineId)} onClick={closeCapture} className="font-medium text-accent-strong underline-offset-2 hover:underline">Voice mode</Link>
-          <Link href="/tickets/new" onClick={closeCapture} className="font-medium text-accent-strong underline-offset-2 hover:underline">Full ticket form</Link>
+          <Link href={voiceHref(lineId_ || lineId)} onClick={closeCapture} className="font-medium text-accent-strong underline-offset-2 hover:underline">{t("capture.voice_mode")}</Link>
+          <Link href="/tickets/new" onClick={closeCapture} className="font-medium text-accent-strong underline-offset-2 hover:underline">{t("capture.full_form")}</Link>
         </p>
         </>
       ) : (
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void save(); }}>
-          <p className="text-sm text-ink-muted" data-testid="capture-prefill"><strong className="font-semibold text-ink">{KIND_INFO[kind].label}</strong> · {[lineName, place?.machine, pre.shift, pre.time].filter(Boolean).join(" · ")}</p>
+          <p className="text-sm text-ink-muted" data-testid="capture-prefill"><strong className="font-semibold text-ink">{kindName(kind, t)}</strong> · {[lineName, place?.machine, shiftLabel(pre.shift, t), pre.time].filter(Boolean).join(" · ")}</p>
           <div className="grid grid-cols-2 gap-2">
-            <label className="space-y-1 text-xs font-medium text-ink-muted">Line
-              <select aria-label="Line" className={FIELD} value={lineId_} onChange={(e) => { setLine(e.target.value); setMachine(""); }}>
+            <label className="space-y-1 text-xs font-medium text-ink-muted">{t("capture.line")}
+              <select aria-label={t("capture.line")} className={FIELD} value={lineId_} onChange={(e) => { setLine(e.target.value); setMachine(""); }}>
                 {lines.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
               </select>
             </label>
-            <label className="space-y-1 text-xs font-medium text-ink-muted">Machine
-              <select aria-label="Machine" className={FIELD} value={machineId} onChange={(e) => setMachine(e.target.value)}>
-                <option value="">Whole line</option>
+            <label className="space-y-1 text-xs font-medium text-ink-muted">{t("capture.machine")}
+              <select aria-label={t("capture.machine")} className={FIELD} value={machineId} onChange={(e) => setMachine(e.target.value)}>
+                <option value="">{t("capture.whole_line")}</option>
                 {machines.map((p) => <option key={p.machine_id} value={p.machine_id}>{p.machine}</option>)}
               </select>
             </label>
           </div>
-          <label className="block space-y-1 text-xs font-medium text-ink-muted">{kind === "photo" ? "Words (optional)" : "What happened? (optional)"}
-            <textarea aria-label="What happened" rows={3} value={text} onChange={(e) => setText(e.target.value)} className={cx(FIELD, "py-2")}
-              placeholder={heard === "on" ? "Listening… tap Stop talking when done" : "Type or tap Speak. You can edit before saving."} />
+          <label className="block space-y-1 text-xs font-medium text-ink-muted">{t(kind === "photo" ? "capture.words_opt" : "capture.happened_opt")}
+            <textarea aria-label={t("capture.happened")} rows={3} value={text} onChange={(e) => setText(e.target.value)} className={cx(FIELD, "py-2")}
+              placeholder={t(heard === "on" ? "capture.listening" : "capture.type_or_speak")} />
           </label>
           <div className="flex flex-wrap gap-2">
-            {heard !== "unsupported" && <Button type="button" className="min-h-11 md:min-h-0" aria-pressed={heard === "on"} onClick={toggleVoice}>{heard === "on" ? "Stop talking" : "Speak"}</Button>}
+            {heard !== "unsupported" && <Button type="button" className="min-h-11 md:min-h-0" aria-pressed={heard === "on"} onClick={toggleVoice}>{t(heard === "on" ? "capture.stop_talking" : "capture.speak")}</Button>}
             <label className="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-line-strong bg-surface px-3 text-sm font-medium text-ink hover:bg-accent-soft focus-within:ring-2 focus-within:ring-accent md:min-h-0 md:py-1.5">
-              {photo ? "Change photo" : "Add photo"}
-              <input type="file" accept="image/*" capture="environment" className="sr-only" aria-label="Add photo" onChange={(e) => { void pickPhoto(e.target.files?.[0]); e.target.value = ""; }} />
+              {t(photo ? "capture.change_photo" : "capture.add_photo")}
+              <input type="file" accept="image/*" capture="environment" className="sr-only" aria-label={t("capture.add_photo")} onChange={(e) => { void pickPhoto(e.target.files?.[0]); e.target.value = ""; }} />
             </label>
             {photo && <span className="self-center text-xs text-ink-muted">{photo.name}</span>}
           </div>
           {problem && <p role="alert" className="text-sm font-medium text-danger">{problem}</p>}
-          {!online && <p className="text-xs text-ink-muted">No signal. It will wait on this device and send when you are back online.</p>}
+          {!online && <p className="text-xs text-ink-muted">{t("capture.no_signal")}</p>}
           <div className="flex gap-2 pt-1">
-            <Button type="submit" variant="primary" disabled={saving} className="min-h-12 flex-1 md:min-h-9">{saving ? "Saving…" : `Save ${KIND_INFO[kind].label.toLowerCase()}`}</Button>
-            <Button type="button" className="min-h-12 md:min-h-9" onClick={() => setKind(null)}>Back</Button>
+            <Button type="submit" variant="primary" disabled={saving} className="min-h-12 flex-1 md:min-h-9">{saving ? t("capture.saving") : t("capture.save_kind", { what: kindName(kind, t).toLowerCase() })}</Button>
+            <Button type="button" className="min-h-12 md:min-h-9" onClick={() => setKind(null)}>{t("capture.back")}</Button>
           </div>
         </form>
       )}
+      </FloorMode>
     </Dialog>
   );
 }
 
 function ToastView({ toast }: { toast: CaptureToast }) {
+  const { t } = useT();
   const { act } = useTickets();
   const [failed, setFailed] = useState("");
-  useEffect(() => { const t = setTimeout(() => dropToast(toast.id), UNDO_MS); return () => clearTimeout(t); }, [toast.id]);
+  useEffect(() => { const timer = setTimeout(() => dropToast(toast.id), UNDO_MS); return () => clearTimeout(timer); }, [toast.id]);
   const undo = () => {
     if (toast.queuedId) { dequeue(toast.queuedId); dropToast(toast.id); return; }
     if (!toast.ticketId) return;
@@ -188,9 +195,9 @@ function ToastView({ toast }: { toast: CaptureToast }) {
   return (
     <div role="status" data-testid="capture-toast" className="pointer-events-auto flex max-w-full flex-wrap items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink shadow-pop">
       <span>{failed ? `${toast.message}: ${failed}` : toast.message}</span>
-      <Button size="sm" onClick={undo}>{failed ? "Try again" : "Undo"}</Button>
-      {toast.ticketId && <Link href={`/tickets/${encodeURIComponent(toast.ticketId)}`} onClick={() => dropToast(toast.id)} className="text-sm font-medium text-accent-strong underline-offset-2 hover:underline">Add detail</Link>}
-      <Button size="sm" variant="ghost" aria-label="Dismiss" onClick={() => dropToast(toast.id)}>✕</Button>
+      <Button size="sm" onClick={undo}>{t(failed ? "capture.try_again" : "capture.undo")}</Button>
+      {toast.ticketId && <Link href={`/tickets/${encodeURIComponent(toast.ticketId)}`} onClick={() => dropToast(toast.id)} className="text-sm font-medium text-accent-strong underline-offset-2 hover:underline">{t("capture.add_detail")}</Link>}
+      <Button size="sm" variant="ghost" aria-label={t("capture.dismiss")} onClick={() => dropToast(toast.id)}>✕</Button>
     </div>
   );
 }

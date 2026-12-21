@@ -1,6 +1,7 @@
 "use client";
 /** Sunlight theme, glove mode and text-size toggles for the floor screens (briefs 205, 251). Kept on the device; applied only while on /floor. */
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { markGloveChosen } from "../floor-mode/device";
 import { DEFAULT_DISPLAY, DISPLAY_KEY, nextSize, parseDisplay, SIZE_PCT, wantsSunlight, type Display } from "./display";
 
 interface Api { d: Display; sunlight: boolean; toggleContrast(): void; cycleSize(): void; toggleGlove(): void; toggleAuto(): void }
@@ -36,7 +37,7 @@ export function DisplayProvider({ children }: { children: ReactNode }) {
   const sunlight = d.contrast || (d.auto && wantsSunlight(lux));
   return (
     <Ctx.Provider value={{ d, sunlight, toggleContrast: () => save({ ...d, contrast: !d.contrast }), cycleSize: () => save({ ...d, size: nextSize(d.size) }),
-      toggleGlove: () => save({ ...d, glove: !d.glove }), toggleAuto: () => save({ ...d, auto: !d.auto }) }}>
+      toggleGlove: () => { markGloveChosen(); save({ ...d, glove: !d.glove }); }, toggleAuto: () => save({ ...d, auto: !d.auto }) }}>
       <div data-floor-contrast={sunlight ? "on" : "off"} data-floor-glove={d.glove ? "on" : "off"} data-floor-size={d.size}>
         {children}
       </div>

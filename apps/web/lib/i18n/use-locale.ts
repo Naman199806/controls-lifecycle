@@ -9,7 +9,8 @@ import { DEFAULT_LOCALE, resolveLocale, translator, type Locale, type Translate 
 const KEY = "rl.locale";
 const listeners = new Set<() => void>();
 
-function read(): Locale {
+/** The language right now, for code outside React (the offline queue's messages). */
+export function currentLocale(): Locale {
   try {
     return resolveLocale({ stored: window.localStorage.getItem(KEY), browser: window.navigator.language });
   } catch {
@@ -29,7 +30,7 @@ function subscribe(cb: () => void) {
 }
 
 export function useLocale(): { locale: Locale; set: (l: Locale) => void } {
-  const locale = useSyncExternalStore(subscribe, read, () => DEFAULT_LOCALE);
+  const locale = useSyncExternalStore(subscribe, currentLocale, () => DEFAULT_LOCALE);
   return { locale, set: useCallback((l: Locale) => setLocale(l), []) };
 }
 

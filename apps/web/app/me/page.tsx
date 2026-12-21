@@ -10,6 +10,7 @@ import { DisplaySettings } from "@/features/settings-forms/display-settings";
 
 // Brief 245: only the tab on screen is loaded; the others come on demand (with 239's skeleton while they do).
 const tabLoading = () => <PageSkeleton shape="cards" />;
+const FloorModeSettings = dynamic(() => import("@/features/floor-mode/floor-mode-settings").then((m) => m.FloorModeSettings), { loading: tabLoading });
 const GoalsRoute = dynamic(() => import("@/app/goals/page"), { loading: tabLoading });
 const MyWorkPage = dynamic(() => import("@/app/my-work/page"), { loading: tabLoading });
 const WelcomePage = dynamic(() => import("@/app/welcome/page"), { loading: tabLoading });
@@ -30,7 +31,7 @@ export default function MePage() {
           contribution: <ContributionTab />,
           goals: <><Development /><GoalsRoute /></>,
           alerts: <div className="space-y-4"><MentionsCard /><AlertsPage /></div>,
-          setup: <div className="space-y-4"><DisplaySettings /><WelcomePage /></div>,
+          setup: <div className="space-y-4"><DisplaySettings /><FloorModeSettings /><WelcomePage /></div>,
         }} />
       </ErrorBoundary>
     </Suspense>

@@ -2,7 +2,10 @@
  * Operator round rules for the browser (brief 218): the same limits and period statuses as store.rounds_rules, so the
  * phone can say "add a note" with no signal. The server judges every answer again. Pure: unit-tested.
  */
+import { translator, type Translate } from "../../lib/i18n/index";
 import type { Answer, Checkpoint, Period, QueuedRun, Round, RunResult, Status } from "./types";
+
+const EN = translator("en");
 
 export const QUEUE_KEY = "racklore.rounds.outbox.v1";
 
@@ -30,19 +33,19 @@ export function isAbnormal(cp: Checkpoint, a: Answer): boolean {
 }
 
 /** What stops this answer being sent, in words; null when it is complete. */
-export function problem(cp: Checkpoint, a: Answer | undefined, hasPhoto: boolean): string | null {
-  if (!a || !answered(cp, a)) return "Not answered yet";
+export function problem(cp: Checkpoint, a: Answer | undefined, hasPhoto: boolean, t: Translate = EN): string | null {
+  if (!a || !answered(cp, a)) return t("run.not_answered");
   const photo = hasPhoto || !!a.photo_ref;
-  if (cp.type === "photo" && !photo) return "Take the photo";
-  if (isAbnormal(cp, a) && !photo && !a.note?.trim()) return "Add a note or a photo of what is wrong";
+  if (cp.type === "photo" && !photo) return t("run.take_the_photo");
+  if (isAbnormal(cp, a) && !photo && !a.note?.trim()) return t("run.need_note");
   return null;
 }
 
-export function limitsLabel(cp: Checkpoint): string {
+export function limitsLabel(cp: Checkpoint, t: Translate = EN): string {
   const u = cp.unit ? ` ${cp.unit}` : "";
-  if (cp.min != null && cp.max != null) return `${cp.min} to ${cp.max}${u}`;
-  if (cp.min != null) return `at least ${cp.min}${u}`;
-  if (cp.max != null) return `at most ${cp.max}${u}`;
+  if (cp.min != null && cp.max != null) return `${t("run.between", { min: cp.min, max: cp.max })}${u}`;
+  if (cp.min != null) return `${t("run.at_least", { min: cp.min })}${u}`;
+  if (cp.max != null) return `${t("run.at_most", { max: cp.max })}${u}`;
   return cp.unit ?? "";
 }
 
@@ -89,12 +92,12 @@ export function parseQueue(raw: string | null): QueuedRun[] {
   } catch { return []; }
 }
 
-export function applyResults(q: QueuedRun[], results: RunResult[]): QueuedRun[] {
+export function applyResults(q: QueuedRun[], results: RunResult[], t: Translate = EN): QueuedRun[] {
   const by = new Map(results.map((r) => [r.client_id, r]));
   return q.flatMap((x) => {
     const r = by.get(x.run.client_id);
     if (!r) return [x];
-    return r.status === "rejected" ? [{ ...x, status: "rejected" as const, error: r.error ?? "The server did not accept this." }] : [];
+    return r.status === "rejected" ? [{ ...x, status: "rejected" as const, error: r.error ?? t("run.not_accepted") }] : [];
   });
 }
 

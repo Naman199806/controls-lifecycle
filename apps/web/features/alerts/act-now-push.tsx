@@ -3,6 +3,7 @@
  *  per stop. Preferences stay in this browser. The rules (quiet hours, once per stop) are in live/kpi-logic. */
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Field, Input } from "@/components/ui/primitives";
+import { useT } from "@/lib/i18n/use-locale";
 import { DEFAULT_PUSH, shouldPush, cardKey, validatePushPrefs, type PushPrefs } from "../live/kpi-logic";
 import type { ActNow } from "../live/kpi-types";
 
@@ -31,28 +32,29 @@ export function useActNowNotify(card: ActNow | null) {
 }
 
 export function ActNowPushSettings() {
+  const { t } = useT();
   const [prefs, setPrefs] = usePushPrefs();
   const [msg, setMsg] = useState<string | null>(null);
   const toggle = async (on: boolean) => {
     if (on && typeof Notification !== "undefined" && Notification.permission === "default") await Notification.requestPermission();
-    if (on && typeof Notification !== "undefined" && Notification.permission === "denied") { setMsg("Notifications are blocked in this browser."); return; }
+    if (on && typeof Notification !== "undefined" && Notification.permission === "denied") { setMsg(t("push.blocked")); return; }
     setMsg(null); setPrefs({ ...prefs, enabled: on });
   };
   const set = (k: "quiet_start" | "quiet_end") => (e: React.ChangeEvent<HTMLInputElement>) => {
     const next = { ...prefs, [k]: e.target.value || null };
-    const err = validatePushPrefs(next);
+    const err = validatePushPrefs(next, t);
     setMsg(err); if (!err) setPrefs(next);
   };
   return (
-    <section aria-label="Act-now notifications" className="space-y-2 rounded-lg border border-line p-3 text-sm" data-testid="act-now-push">
+    <section aria-label={t("push.aria")} className="space-y-2 rounded-lg border border-line p-3 text-sm" data-testid="act-now-push">
       <label className="flex items-center gap-2 font-medium text-ink">
-        <input type="checkbox" checked={prefs.enabled} onChange={(e) => void toggle(e.target.checked)} /> Tell me on this phone when a machine is stopped longer than usual
+        <input type="checkbox" checked={prefs.enabled} onChange={(e) => void toggle(e.target.checked)} /> {t("push.tell")}
       </label>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Quiet from"><Input type="time" value={prefs.quiet_start ?? ""} onChange={set("quiet_start")} /></Field>
-        <Field label="Quiet until"><Input type="time" value={prefs.quiet_end ?? ""} onChange={set("quiet_end")} /></Field>
+        <Field label={t("push.from")}><Input type="time" value={prefs.quiet_start ?? ""} onChange={set("quiet_start")} /></Field>
+        <Field label={t("push.until")}><Input type="time" value={prefs.quiet_end ?? ""} onChange={set("quiet_end")} /></Field>
       </div>
-      <p className="text-xs text-ink-muted">Off by default. Nothing is sent during quiet hours, and each stop is sent once.</p>
+      <p className="text-xs text-ink-muted">{t("push.note")}</p>
       {msg && <p role="status" className="text-xs text-danger">{msg}</p>}
     </section>
   );

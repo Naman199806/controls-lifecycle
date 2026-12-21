@@ -3,19 +3,26 @@
  * (the shared record, brief 195) with the place and time already filled in. No React here, so it runs under node --test.
  * Nothing here decides what is safe to install; it only files what a person saw.
  */
+import { translator, type Translate } from "../../lib/i18n/index";
 import type { NewTicket } from "../tickets/logic";
 import type { Attachment, Person, Priority, TicketKind } from "../tickets/types";
 
 export const CAPTURE_KINDS = ["stop", "fault", "idea", "note", "photo"] as const;
 export type CaptureKind = (typeof CAPTURE_KINDS)[number];
 
-export const KIND_INFO: Record<CaptureKind, { label: string; hint: string; ticket: TicketKind; priority: Priority; source: "stop" | "fault" | "manual" }> = {
-  stop: { label: "Stop", hint: "The line or a machine stopped", ticket: "work_order", priority: "normal", source: "stop" },
-  fault: { label: "Fault", hint: "An alarm or fault code", ticket: "work_order", priority: "high", source: "fault" },
-  idea: { label: "Idea", hint: "Something to make better", ticket: "improvement", priority: "low", source: "manual" },
-  note: { label: "Note", hint: "Something to remember", ticket: "follow_up", priority: "low", source: "manual" },
-  photo: { label: "Photo", hint: "Show it, say less", ticket: "follow_up", priority: "low", source: "manual" },
+/** What each kind files as. Its name and hint on screen are `capture.kind_<kind>` and `capture.hint_<kind>`. */
+export const KIND_INFO: Record<CaptureKind, { ticket: TicketKind; priority: Priority; source: "stop" | "fault" | "manual" }> = {
+  stop: { ticket: "work_order", priority: "normal", source: "stop" },
+  fault: { ticket: "work_order", priority: "high", source: "fault" },
+  idea: { ticket: "improvement", priority: "low", source: "manual" },
+  note: { ticket: "follow_up", priority: "low", source: "manual" },
+  photo: { ticket: "follow_up", priority: "low", source: "manual" },
 };
+
+/** Words stored on the ticket are written once, in English, for every reader. */
+const EN = translator("en");
+export const kindName = (k: CaptureKind, t: Translate = EN) => t(`capture.kind_${k}`);
+export const shiftLabel = (name: string, t: Translate = EN) => t(`capture.shift_${name[0]}`);
 
 export interface Place { machine_id: string; machine: string; line_id: string; line: string }
 
@@ -48,15 +55,15 @@ export const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, "0")}:${Str
 export interface CaptureDraft { kind: CaptureKind; text: string; place: Place | null; line: { id: string; name: string } | null; shift: string; at: Date; photo: Attachment | null }
 
 /** A capture can be saved with no words (a stop is a stop) but a photo capture needs its photo. */
-export function captureProblem(d: Pick<CaptureDraft, "kind" | "photo">): string | null {
-  return d.kind === "photo" && !d.photo ? "Take or pick a photo first." : null;
+export function captureProblem(d: Pick<CaptureDraft, "kind" | "photo">, t: Translate = EN): string | null {
+  return d.kind === "photo" && !d.photo ? t("capture.photo_first") : null;
 }
 
 export function titleFor(d: Pick<CaptureDraft, "kind" | "text" | "place" | "line">): string {
   const first = d.text.trim().split(/\r?\n/)[0].slice(0, 120);
   if (first) return first;
   const where = d.place?.machine ?? d.line?.name ?? "";
-  const word = KIND_INFO[d.kind].label;
+  const word = kindName(d.kind);
   return where ? `${word} · ${where}` : word;
 }
 
@@ -74,7 +81,7 @@ export function toTicket(d: CaptureDraft, me: Person): NewTicket {
     machine_id: d.place?.machine_id ?? null, machine_name: d.place?.machine ?? null,
     line_id: line?.id ?? null, line_name: line?.name ?? null,
     attachments: d.photo ? [{ ...d.photo, file: undefined }] : [],
-    source: { kind: info.source, id: null, label: `${info.label} captured, ${context}`, href: null },
+    source: { kind: info.source, id: null, label: `${kindName(d.kind)} captured, ${context}`, href: null },
   };
 }
 
@@ -92,25 +99,16 @@ export function writeLastLine(id: string, s: StorageLike | null = store()): void
 
 /* ---------- offline queue ---------- */
 
-export const QUEUE_KEY = "cl.capture.queue.v1";
-export interface QueuedCapture { id: string; at: string; ticket: NewTicket }
+export { parseQueue, QUEUE_KEY, type QueuedCapture } from "./quick-queue";
 
-export function parseQueue(raw: string | null | undefined): QueuedCapture[] {
-  try {
-    const v = JSON.parse(raw ?? "[]");
-    if (!Array.isArray(v)) return [];
-    return v.filter((x): x is QueuedCapture => !!x && typeof x.id === "string" && typeof x.at === "string" && !!x.ticket && typeof x.ticket.title === "string");
-  } catch { return []; }
-}
-
-export function queueBadge(n: number): string {
-  return n > 0 ? `Sending when online · ${n}` : "";
+export function queueBadge(n: number, t: Translate = EN): string {
+  return n > 0 ? t("capture.sending", { n }) : "";
 }
 
 /** The sheet's own "where it went" line for the toast. */
-export function wentTo(d: Pick<CaptureDraft, "kind" | "place" | "line">, queued: boolean): string {
+export function wentTo(d: Pick<CaptureDraft, "kind" | "place" | "line">, queued: boolean, t: Translate = EN): string {
   const where = [d.place?.line ?? d.line?.name, d.place?.machine].filter(Boolean).join(" › ");
-  const what = KIND_INFO[d.kind].label;
-  if (queued) return `${what} saved. Sending when online.`;
-  return where ? `${what} logged on ${where}` : `${what} logged`;
+  const what = kindName(d.kind, t);
+  if (queued) return t("capture.queued", { what });
+  return where ? t("capture.logged_on", { what, where }) : t("capture.logged", { what });
 }

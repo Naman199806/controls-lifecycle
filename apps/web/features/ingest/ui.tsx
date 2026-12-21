@@ -60,11 +60,11 @@ export function Notice({ tone = "info", title, children, className }:
 }
 
 /** The trust label every AI result carries (docs/design-system.md, hard rule). */
-export function AiLabel() {
+export function AiLabel({ label = "AI suggestion · needs review" }: { label?: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded bg-accent-soft px-1.5 py-0.5 text-xs font-semibold text-accent-strong">
       <span aria-hidden className="size-1.5 rounded-full bg-current" />
-      AI suggestion · needs review
+      {label}
     </span>
   );
 }

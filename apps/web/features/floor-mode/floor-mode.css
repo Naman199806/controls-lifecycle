@@ -1,0 +1,18 @@
+/* Brief 304: on top of the brief 251 floor layer in globals.css. Applies only inside the floor wrappers. */
+
+/* Glove mode: more room between things, and the targets that are not buttons (file pickers, tick boxes). */
+[data-floor-glove="on"] { --spacing: 0.28rem; }
+[data-floor-glove="on"] :where(label:has(> input[type="file"]), label:has(> input[type="checkbox"]), label:has(> input[type="radio"])) { min-height: 56px; }
+/* In a base layer so any display utility on the link still wins; min-height needs a box to act on. */
+@layer base {
+  [data-floor-glove="on"] :where(a[href]) { display: inline-flex; align-items: center; }
+}
+
+/* Glare mode: every text colour at 7:1 or better on its background (WCAG AAA). */
+[data-floor-contrast="on"] {
+  color: var(--color-ink);
+  background: var(--color-canvas);
+  --color-status-active: #00471c; --color-status-mature: #00348a; --color-status-eol: #5c2200;
+  --color-status-discontinued: #8a0000; --color-status-unknown: #262626;
+}
+[data-floor-contrast="on"] :where(input, textarea)::placeholder { color: var(--color-ink-muted); opacity: 1; }

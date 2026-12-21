@@ -10,7 +10,7 @@ const WEB = join(import.meta.dirname, "..", "..");
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
 // Same text in both languages on purpose: a catalog part number example, or a loan word with no better Spanish.
-const SAME_IN_BOTH = new Set(["floor.part_example"]);
+const SAME_IN_BOTH = new Set(["floor.part_example", "banner.ticket_one", "banner.ticket_other", "rounds.ticket", "capture.kind_idea", "capture.field_firmware", "live.oee"]);
 
 test("English and Spanish catalogs have exactly the same keys", () => {
   const e = Object.keys(en).sort();

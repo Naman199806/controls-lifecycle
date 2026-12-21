@@ -11,6 +11,9 @@
  * Read-only toward plant systems: handlers only call Racklore's own API.
  */
 import { ApiError } from "../../lib/api/client";
+import { translator, type Translate } from "../../lib/i18n/index";
+
+const EN = translator("en");
 
 export type OfflineKind = "capture" | "work_order" | "round_entry" | "handover_signature";
 export type ItemStatus = "waiting" | "conflict" | "rejected";
@@ -80,9 +83,9 @@ export const waiting = (q: OfflineItem[]) => q.filter((x) => x.status === "waiti
 export const needsPerson = (q: OfflineItem[]) => q.filter((x) => x.status !== "waiting");
 
 /** "2 waiting to send" / "1 needs a look" lines for the banner and the panel. Empty when nothing is queued. */
-export function queueSummary(q: OfflineItem[]): string {
+export function queueSummary(q: OfflineItem[], t: Translate = EN): string {
   const w = waiting(q).length, p = needsPerson(q).length;
-  return [w ? `${w} waiting to send` : "", p ? `${p} need${p === 1 ? "s" : ""} a look` : ""].filter(Boolean).join(" · ");
+  return [w ? t("offline.sum_waiting", { n: w }) : "", p ? t("offline.sum_look", { n: p }) : ""].filter(Boolean).join(" · ");
 }
 
 /** No connection, timeout, rate limit or server trouble: keep it and try later. Anything not from the API counts the same. */
@@ -97,16 +100,12 @@ export function isConflict(e: unknown): boolean {
 }
 
 /** The sentence under a conflicted item. Handlers can give their own (ConflictError message); the API's wording is the fallback. */
-export function conflictWords(item: OfflineItem, e: unknown): string {
+export function conflictWords(item: OfflineItem, e: unknown, t: Translate = EN): string {
   const own = e instanceof ConflictError ? e.message : "";
   if (own) return own;
-  const server = e instanceof ApiError && e.message ? ` (${e.message})` : "";
-  switch (item.kind) {
-    case "work_order": return `Someone else changed this order while you were offline, so your update was not applied${server}. Look at the order and redo it if it still applies.`;
-    case "handover_signature": return `This handover was already signed or taken over by someone else, so your signature was not added${server}.`;
-    case "round_entry": return `This round was already closed or sent by someone else${server}.`;
-    default: return `This changed while you were offline and was not applied${server}.`;
-  }
+  const detail = e instanceof ApiError && e.message ? ` (${e.message})` : "";
+  const key = item.kind === "work_order" ? "offline.c_order" : item.kind === "handover_signature" ? "offline.c_handover" : item.kind === "round_entry" ? "offline.c_round" : "offline.c_other";
+  return t(key, { detail });
 }
 
 export interface FlushResult { items: OfflineItem[]; sent: number; conflicts: number; offline: boolean }
@@ -116,7 +115,7 @@ export interface FlushResult { items: OfflineItem[]; sent: number; conflicts: nu
  * marks that item and holds only later items for the same target. Each accepted item is saved out of the queue
  * before the next one is tried.
  */
-export async function flush(queue: OfflineItem[], handlers: Handlers, store: QueueStore): Promise<FlushResult> {
+export async function flush(queue: OfflineItem[], handlers: Handlers, store: QueueStore, t: Translate = EN): Promise<FlushResult> {
   let items = queue;
   const held = new Set<string>();
   let sent = 0, conflicts = 0, offline = false;
@@ -135,7 +134,7 @@ export async function flush(queue: OfflineItem[], handlers: Handlers, store: Que
       if (isRetryable(e)) { offline = true; break; }
       const conflict = isConflict(e);
       if (conflict) conflicts++;
-      const message = conflict ? conflictWords(it, e) : (e instanceof Error ? e.message : "The server refused this.");
+      const message = conflict ? conflictWords(it, e, t) : (e instanceof Error ? e.message : t("offline.server_refused"));
       items = items.map((x) => (x.id === it.id ? { ...x, status: conflict ? "conflict" : "rejected", message } : x));
       held.add(it.target);
       await store.save(items);

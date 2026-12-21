@@ -2,6 +2,8 @@
 /** The offline queue as one store for the whole page (brief 294): loaded from the device on first use, sent when the
  *  connection returns, every 15 s while anything waits, and right after each new item. Components that own the
  *  data (my work, the handover) register the handler for their kind while they are on screen. */
+import { translator } from "@/lib/i18n";
+import { currentLocale } from "@/lib/i18n/use-locale";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { dismiss as dismissItem, enqueue as enqueueItem, flush, type Handler, type Handlers, type OfflineItem, type OfflineKind } from "./queue";
 import { deviceQueueStore } from "./store";
@@ -35,7 +37,7 @@ export async function sendNow(): Promise<void> {
   busy = true;
   try {
     const snapshotIds = new Set(state.items.map((x) => x.id));
-    const r = await flush(state.items, handlers, deviceQueueStore);
+    const r = await flush(state.items, handlers, deviceQueueStore, translator(currentLocale()));
     const added = state.items.filter((x) => !snapshotIds.has(x.id));        // queued while sending
     set({ items: [...r.items, ...added], sentAt: r.sent ? Date.now() : state.sentAt });
   } finally { busy = false; }
