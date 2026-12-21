@@ -38,12 +38,15 @@ Citations: `db/migrations/0307_line_layout.sql:11`; `packages/rules/src/rules/la
 
 The 2D map (`apps/web/features/line-map/state.ts:1`, brief 310) reads it with `GET /lines/{id}/live`; machine footprints are matched to live states by `machine_id`. Origin is top-left, y down.
 
+The 3D view (`apps/web/features/line-3d/scene.ts:1`, brief 312) raises each footprint to its `height_mm` (a default per kind when 0) with y as the floor's depth, and turns a machine's model by `rotation_deg`. It shares the 2D map's states and constraint rule.
+
 ## Surfaces
 
 | Surface | Role |
 |---|---|
 | API `layout` | read, save draft, publish, restore |
 | Web `/lines/[id]/map` | read only: the live 2D map and its floor TV view |
+| Web `/lines/[id]/3d` | read only: the live 3D view; the 2D map where 3D cannot run |
 
 ## See
 

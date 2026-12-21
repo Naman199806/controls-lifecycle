@@ -11,10 +11,31 @@ export function machineSentence(name: string, status: MachineStatus, constraint:
   return `${name}: ${MAP_STATES[status.state].label}${status.reason ? `, ${status.reason}` : ""}${constraint ? ", holding the line back" : ""}`;
 }
 
+/** A mouse click goes to the machine page; tap and keyboard fall through to the card, which links to it. */
+export function useClickThrough(machineId: string) {
+  const pointer = useRef("");
+  return {
+    onPointerDownCapture: (e: React.PointerEvent) => { pointer.current = e.pointerType; },
+    onClickCapture: (e: React.MouseEvent) => {
+      // detail is 0 for Enter and Space: the keyboard opens the card.
+      if (pointer.current !== "mouse" || e.detail === 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openMachine(machineId);
+    },
+  };
+}
+
+export function openMachine(machineId: string) {
+  // A full page load on purpose: router.push here was sometimes dropped after the card had prefetched and closed.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  window.location.assign(`/machines/${encodeURIComponent(machineId)}`);
+}
+
 export function MachineBox({ machineId, name, status, constraint, box, kiosk, onFocus }: {
   machineId: string; name: string; status: MachineStatus; constraint: boolean; box: Box; kiosk: boolean; onFocus?: () => void;
 }) {
-  const pointer = useRef("");
+  const clickThrough = useClickThrough(machineId);
   const s = MAP_STATES[status.state];
   const style: CSSProperties = { left: box.x, top: box.y, width: box.w, height: box.h };
   return (
@@ -32,17 +53,7 @@ export function MachineBox({ machineId, name, status, constraint, box, kiosk, on
         </span>
       )}
       {!kiosk && (
-        <div className="absolute inset-0"
-          onPointerDownCapture={(e) => { pointer.current = e.pointerType; }}
-          onClickCapture={(e) => {
-            // detail is 0 for Enter and Space: the keyboard opens the card, which links to the page.
-            if (pointer.current !== "mouse" || e.detail === 0) return;
-            e.preventDefault();
-            e.stopPropagation();
-            // A full page load on purpose: router.push here was sometimes dropped after the card had prefetched and closed.
-            // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-            window.location.assign(`/machines/${encodeURIComponent(machineId)}`);
-          }}>
+        <div className="absolute inset-0" {...clickThrough}>
           <MachineCard machineId={machineId} name={name} className="block h-full w-full cursor-pointer rounded-md">
             <span className="sr-only">{machineSentence(name, status, constraint)}</span>
           </MachineCard>

@@ -13,6 +13,8 @@ Renders screens per `app/<route>` with feature code under `features/<name>/`. Pr
 
 `features/line-map/` (brief 310) is `/lines/[id]/map` (Equipment › Line map; `?kiosk=1` for a floor TV): the published layout and `/lines/{id}/live` drawn as SVG, a list on phones. The "holding the line back" mark is `features/line-map/state.ts` (active-period method). Read-only.
 
+`features/line-3d/` (brief 312) is `/lines/[id]/3d` (Equipment › 3D view): the same layout raised to its heights with three.js (loaded only there), sharing the 2D map's states, constraint rule (`use-line-map.ts`) and machine card. A device without WebGL2, or a weak one, gets the 2D map. A machine's own GLB model replaces its box (`models.ts`; empty until brief 314). Read-only.
+
 ## Writes
 Browser requests to the API. No direct database access.
 
