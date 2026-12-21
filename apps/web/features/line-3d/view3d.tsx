@@ -27,12 +27,16 @@ function Label({ machineId, name, status, constraint, open, onOpenChange, onFocu
     <div ref={attach} role="group" aria-label={machineSentence(name, status, constraint)} data-machine={machineId}
       data-state={status.state} data-constraint={constraint || undefined} onFocus={onFocus}
       className="absolute left-0 top-0 w-max max-w-44 opacity-0 max-md:max-w-32 will-change-transform" {...clickThrough}>
-      <MachineCard machineId={machineId} name={name} side="right" open={open} onOpenChange={onOpenChange}
-        className={cx("flex cursor-pointer flex-col items-center rounded-md border-2 px-1.5 py-0.5 text-center text-xs leading-tight", s.box)}>
+      {/* The words are a picture under the card's button (as on the 2D map), so the button keeps one plain name. */}
+      <div aria-hidden className={cx("flex flex-col items-center rounded-md border-2 px-1.5 py-0.5 text-center text-xs leading-tight", s.box)}>
         <span className="max-w-full truncate font-semibold text-ink">{name}</span>
         <span className={cx("font-semibold", s.pill)}>{s.glyph} {s.label}</span>
         {status.reason && <span data-reason className="line-clamp-2 break-words text-ink">{status.reason}</span>}
         {constraint && <span className="rounded bg-accent px-1 font-semibold text-accent-ink">Holding the line back</span>}
+      </div>
+      <MachineCard machineId={machineId} name={name} side="right" open={open} onOpenChange={onOpenChange}
+        className="absolute inset-0 cursor-pointer rounded-md">
+        <span className="sr-only">{machineSentence(name, status, constraint)}</span>
       </MachineCard>
     </div>
   );
