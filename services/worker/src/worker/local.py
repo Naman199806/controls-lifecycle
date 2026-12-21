@@ -17,6 +17,7 @@ from worker import jobs, jobs_alerts, jobs_alert_rules, jobs_cad, jobs_chat, job
 from worker.tasks import bulletins as tasks_bulletins
 from worker.tasks import partner_sync as tasks_partner_sync
 from worker import jobs_tenant_export
+from worker import jobs_cad_model
 
 TASKS = {"match_bulletins": tasks_bulletins.match_bulletins, "sync_partner": tasks_partner_sync.sync_partner,
          "refresh_lifecycle_into_review": jobs_lifecycle.refresh_lifecycle_into_review,
@@ -30,7 +31,8 @@ TASKS = {"match_bulletins": tasks_bulletins.match_bulletins, "sync_partner": tas
          "build_cad_part": jobs_cad.build_cad_part, "evaluate_alert_rules": jobs_alert_rules.evaluate_alert_rules,
          "send_cockpit_digest": jobs_cockpit_digest.send_cockpit_digest, "chat_answer": jobs_chat.chat_answer,
          "run_suggestions": jobs_suggestions.run_suggestions,
-         "tenant_export": jobs_tenant_export.tenant_export}
+         "tenant_export": jobs_tenant_export.tenant_export,
+         "convert_machine_model": jobs_cad_model.convert_machine_model}
 
 
 def dispatch(kind: str, kwargs: dict[str, Any]) -> None:
