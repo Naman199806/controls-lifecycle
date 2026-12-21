@@ -160,7 +160,7 @@ export function Canvas(p: Props) {
         const c = centre(it.footprint), on = p.selected === it.id || p.linkFrom === it.id;
         return (
           <g key={it.id} data-item={it.label || it.kind} data-kind={it.kind} data-x={Math.round(bounds(it.footprint).x)}
-            tabIndex={p.editable ? 0 : undefined} role={p.editable ? "button" : undefined} aria-pressed={p.editable ? on : undefined}
+            tabIndex={p.editable ? 0 : undefined} role={p.editable ? "button" : "img"} aria-pressed={p.editable ? on : undefined}
             aria-label={`${it.kind} ${it.label}`.trim()} onFocus={() => p.editable && p.tool === "select" && p.onSelect(it.id)}
             onKeyDown={(e) => p.onKey(e, it.id)} onPointerDown={(e) => onItemDown(e, it.id)}
             className={`focus-visible:outline-none ${p.editable ? "cursor-move" : ""}`}>
