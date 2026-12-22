@@ -94,6 +94,8 @@ def env(monkeypatch):
     db = install_fake_store(monkeypatch)
     repo = FakeSourcing(db)
     monkeypatch.setattr(store, "sourcing", repo, raising=False)
+    # pin the API's clock to the test's date, so a run that crosses midnight UTC can't shift arrival dates
+    monkeypatch.setattr(sourcing, "_today", lambda: TODAY)
     c, who = make_client(sourcing.router)                 # until main.py registers it
     who.current = principal(scopes=frozenset({"plant:read", "plant:write", "ai:use"}))
     llm = BuyerDeskLLM()
