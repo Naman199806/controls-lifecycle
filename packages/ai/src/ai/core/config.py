@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Optional
 
 from ai.core.llm import LLMClient
+from ai.core.switch import ensure_on, guard
 from parser import AppError
 
 
@@ -49,7 +50,14 @@ def load_env(path: Optional[Path] = None) -> list[str]:
 
 
 def get_llm(provider: Optional[str] = None) -> LLMClient:
-    """Return the configured LLM client. Provider from argument or AI_PROVIDER (default openai)."""
+    """Return the configured LLM client. Provider from argument or AI_PROVIDER (default openai).
+
+    Raises ``AiOffError`` for a company that switched AI off (``ai.core.switch``), before a client is built."""
+    ensure_on()
+    return guard(_build(provider))
+
+
+def _build(provider: Optional[str]) -> LLMClient:
     load_env()
     name = (provider or os.environ.get("AI_PROVIDER") or "openai").strip().lower()
     if name == "openai":

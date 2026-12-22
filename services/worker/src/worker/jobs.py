@@ -12,6 +12,7 @@ from celery.exceptions import Retry, SoftTimeLimitExceeded
 
 from worker import deps, logs
 from worker.app import MAX_RETRIES, app, backoff_seconds
+from ai.core import switch as ai_switch
 from jobqueue.errors import JobError, PermanentJobError, RetryableJobError
 from jobqueue.status import JobError as StatusError
 from jobqueue.status import get_store, transition
@@ -34,6 +35,7 @@ def _classify(exc: Exception) -> JobError:
     if isinstance(exc, JobError):
         return exc
     from ai.core.config import ProviderConfigError
+    from ai.core.switch import AiOffError
     from ai.features.nameplate import NameplateExtractionError, NameplateInputError
     from parser import AMLParseError, GXParseError, L5XParseError
     if isinstance(exc, L5XParseError):
@@ -46,6 +48,8 @@ def _classify(exc: Exception) -> JobError:
         return PermanentJobError(str(exc), "AI_NAMEPLATE_INPUT_INVALID")
     if isinstance(exc, NameplateExtractionError):
         return PermanentJobError(str(exc), "AI_NAMEPLATE_EXTRACTION_FAILED")
+    if isinstance(exc, AiOffError):
+        return PermanentJobError(exc.message, exc.code)
     if isinstance(exc, ProviderConfigError):
         return PermanentJobError("AI provider not configured", "AI_PROVIDER_NOT_CONFIGURED")
     if isinstance(exc, _TRANSIENT):
@@ -63,7 +67,8 @@ def run_job(task, kind: str, job_id: Optional[str], request_id: str, tenant_id: 
             transition(job_id, "running")
         logs.log_event("job_started", attempt=attempt)
         try:
-            result = fn()
+            with ai_switch.company(tenant_id):  # brief 321: model calls in this job check its company's switch
+                result = fn()
         except Retry:
             raise
         except Exception as raw:

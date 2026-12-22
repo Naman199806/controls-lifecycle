@@ -52,16 +52,23 @@ def _payload(row: Any, machine_id: str) -> dict[str, Any]:
             "line": row.line, "line_end": row.line_end}
 
 
-def _run_ai(doc, extraction, known: set, hint: Optional[str], tenant_id: str) -> tuple[list, dict]:
+def _run_ai(doc, extraction, known: set, hint: Optional[str], tenant_id: str, use_ai: bool = True) -> tuple[list, dict]:
     info: dict[str, Any] = {"ai_status": "not_needed", "ai_calls": 0, "ai_dropped": 0, "ai_skipped_lines": 0,
                             "model": None, "cost_usd": None}
     if not extraction.candidates:
         return [], info
+    if not use_ai:  # the person who uploaded has no ai:use scope: rules only
+        info["ai_status"] = "no_scope"
+        return [], info
     from ai.core.config import ProviderConfigError
+    from ai.core.switch import AiOffError
     from ai.features.troubleshoot import propose_fault_codes
 
     try:
         llm = _ModelRecorder(deps.llm())
+    except AiOffError:
+        info["ai_status"] = "ai_off"
+        return [], info
     except ProviderConfigError:
         info["ai_status"] = "not_configured"
         return [], info
@@ -81,7 +88,7 @@ def _run_ai(doc, extraction, known: set, hint: Optional[str], tenant_id: str) ->
 
 
 def extract(machine_id: str, user_id: str, tenant_id: str, *, document_id: Optional[str] = None,
-            document_ref: Optional[str] = None, filename: Optional[str] = None, hint: Optional[str] = None) -> dict:
+            document_ref: Optional[str] = None, filename: Optional[str] = None, hint: Optional[str] = None, use_ai: bool = True) -> dict:
     import store
     import store.fault_codes as fault_codes
     from parser.documents import ManualPdfError, read_pdf
@@ -114,7 +121,7 @@ def extract(machine_id: str, user_id: str, tenant_id: str, *, document_id: Optio
         already = fault_codes.existing_keys(s, mid, d.id)
 
     hint = hint or " ".join(x for x in (getattr(m, "oem", None), getattr(m, "model", None)) if x) or None
-    ai_rows, info = _run_ai(doc, table, {r.key() for r in table.rows} | already, hint, tenant_id)
+    ai_rows, info = _run_ai(doc, table, {r.key() for r in table.rows} | already, hint, tenant_id, use_ai)
 
     queued = {"rule": 0, "ai": 0}
     duplicates = 0
@@ -142,7 +149,8 @@ def extract(machine_id: str, user_id: str, tenant_id: str, *, document_id: Optio
 def extract_fault_codes(self, machine_id: str, user_id: str, request_id: str, tenant_id: str,
                         job_id: Optional[str] = None, document_id: Optional[str] = None,
                         document_ref: Optional[str] = None, filename: Optional[str] = None,
-                        hint: Optional[str] = None) -> dict:
+                        hint: Optional[str] = None, use_ai: bool = True) -> dict:
     return run_job(self, KIND, job_id, request_id, tenant_id,
                    lambda: extract(machine_id, user_id, tenant_id, document_id=document_id,
-                                   document_ref=document_ref, filename=filename, hint=hint))
+                                   document_ref=document_ref, filename=filename, hint=hint,
+                                   use_ai=use_ai))

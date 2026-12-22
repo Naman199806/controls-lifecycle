@@ -2,7 +2,7 @@
 import { ServerStatusFooter, StaleDataNote } from "@/features/server-status";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useId, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { cx } from "@/components/ui/primitives";
 import AuthMenu from "@/components/AuthMenu";
 import { useUnreadAlerts } from "@/features/alerts/unread-badge";
@@ -52,6 +52,13 @@ import { RouteFocus } from "./route-focus";
 const AccountSettingsSync = dynamic(() => import("@/features/floor-mode/account-sync").then((m) => m.AccountSettingsSync));
 const CommandPalette = dynamic(() => import("@/features/search/command-palette").then((m) => m.CommandPalette));
 const CustomizePanel = dynamic(() => import("./customize-panel").then((m) => m.CustomizePanel));
+/** Fetched after first paint: nearly every company has AI on, so nobody waits for this banner's code. If the fetch fails
+ *  (the connection dropped just then) there is no banner; a lazy component would take the whole shell down instead. */
+function LazyAiOffBanner() {
+  const [Banner, setBanner] = useState<ComponentType | null>(null);
+  useEffect(() => { import("@/features/ai-switch/banner").then((m) => setBanner(() => m.AiOffBanner), () => {}); }, []);
+  return Banner ? <Banner /> : null;
+}
 function LazyCustomizePanel() {
   const { panelOpen } = useSidebar();
   const [seen, setSeen] = useState(false);
@@ -104,6 +111,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
         <Suspense fallback={<div data-shell-chrome className="h-12 border-b border-line bg-surface" />}><ContextBar /></Suspense>
         <main id="main" className="outline-none mx-auto w-full max-w-[1400px] flex-1 px-4 pb-6 pt-5 md:px-8 md:py-7">
           <StaleDataNote />
+          <LazyAiOffBanner />
           <Suspense fallback={null}><RoleBanner /></Suspense>
           <Suspense fallback={null}><MergedPageTabs /></Suspense>
           {children}

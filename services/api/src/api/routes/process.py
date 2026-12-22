@@ -25,6 +25,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
+from ..core.ai_switch import why_no_ai
 from ..db import tenant_db
 from ..deps import read_upload, require
 
@@ -497,7 +498,7 @@ def explain_process_drift(parameter_id: UUID, llm=Depends(llm_or_none),
         return ExplainOut(available=False, label=AI_LABEL,
                           reason="The assistant has no tools for this machine's manuals and work orders yet.")
     if llm is None:
-        return ExplainOut(available=False, label=AI_LABEL, reason="No AI provider is configured.")
+        return ExplainOut(available=False, label=AI_LABEL, reason=why_no_ai("No AI provider is configured."))
     from ai.features.copilot import PlantContext
     from ai.features.copilot import answer as copilot_answer
 

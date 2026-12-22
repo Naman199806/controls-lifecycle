@@ -28,6 +28,10 @@ Citations: `db/migrations/0001_core_schema.sql:10`, `:16`, `:19`, `:24`; `packag
 
 Export and delete read the schema for every table with a `tenant_id` (or `tenant`) column (`packages/store/src/store/tenant_export.py`), so a new table needs no list entry, only a foreign key that cascades. Deletion needs a second admin and a 7-day hold (`db/migrations/0303_tenant_lifecycle.sql`), removes files, and leaves only a signed certificate in `tenant_deletion_log` (`packages/store/src/store/tenant_delete.py`). Data on a collector PC is not reached. Full account: [data-lifecycle.md](../../../docs/security/data-lifecycle.md).
 
+## AI off (brief 321)
+
+One row per company in `tenant_ai_setting` (`db/migrations/0321_ai_switch.sql`; `packages/store/src/store/ai_switch.py`). When off, nothing is sent to an AI provider: the guard is `packages/ai/src/ai/core/switch.py`, set up by `services/api/src/api/core/ai_switch.py` and `services/worker/src/worker/deps.py`. A new AI route or job is covered when its client comes from `get_llm` or `deps.llm`, and `tests/e2e/test_ai_off.py` calls every AI route.
+
 ## Connected to
 
 - **owns:** plants, lines, machines and every other tenant table

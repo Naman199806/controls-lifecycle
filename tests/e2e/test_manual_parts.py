@@ -63,7 +63,7 @@ def flow(monkeypatch, tmp_path):
     llm = FakeLLM([ai_reply(), ai_reply()])
     deps.configure(documents=LocalDocumentStore(tmp_path), llm_factory=lambda: llm)
     client, who = make_client(plants.router, machines.router, jobs.router, manuals.router)
-    who.current = principal(scopes=ALL_SCOPES | {"review:read", "review:write", "jobs:read"})
+    who.current = principal(scopes=ALL_SCOPES | {"review:read", "review:write", "jobs:read", "ai:use"})
     yield client, fake, llm
     deps.configure()
     set_store(None)

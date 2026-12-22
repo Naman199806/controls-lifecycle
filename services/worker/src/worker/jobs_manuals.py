@@ -50,17 +50,24 @@ def _payload(row: Any, machine_id: str) -> dict[str, Any]:
             "quantity": row.quantity, "manufacturer": row.manufacturer, "page": row.page, "line": row.line}
 
 
-def _run_ai(doc, extraction, known: set, hint: Optional[str], tenant_id: str) -> tuple[list, dict]:
+def _run_ai(doc, extraction, known: set, hint: Optional[str], tenant_id: str, use_ai: bool = True) -> tuple[list, dict]:
     """AI proposals for the rule leftovers, plus a summary. Never raises for provider trouble."""
     info: dict[str, Any] = {"ai_status": "not_needed", "ai_calls": 0, "ai_dropped": 0, "ai_skipped_lines": 0,
                             "model": None, "cost_usd": None}
     if not extraction.candidates:
         return [], info
+    if not use_ai:  # the person who uploaded has no ai:use scope: rules only
+        info["ai_status"] = "no_scope"
+        return [], info
     from ai.core.config import ProviderConfigError
+    from ai.core.switch import AiOffError
     from ai.features.manual_parts import propose_manual_parts
 
     try:
         llm = _ModelRecorder(deps.llm())
+    except AiOffError:
+        info["ai_status"] = "ai_off"
+        return [], info
     except ProviderConfigError:
         info["ai_status"] = "not_configured"
         return [], info
@@ -80,7 +87,7 @@ def _run_ai(doc, extraction, known: set, hint: Optional[str], tenant_id: str) ->
 
 
 def extract(document_ref: str, filename: str, machine_id: str, user_id: str, tenant_id: str,
-            hint: Optional[str] = None) -> dict:
+            hint: Optional[str] = None, use_ai: bool = True) -> dict:
     import store
     import store.manual_parts as manual_parts
     from parser.documents import ManualPdfError, extract_parts, read_pdf
@@ -102,7 +109,7 @@ def extract(document_ref: str, filename: str, machine_id: str, user_id: str, ten
                                    len(data), document_ref)
         already = manual_parts.existing_keys(s, mid, d.id)
 
-    ai_rows, info = _run_ai(doc, table, {r.key() for r in table.rows} | already, hint, tenant_id)
+    ai_rows, info = _run_ai(doc, table, {r.key() for r in table.rows} | already, hint, tenant_id, use_ai)
 
     queued = {"rule": 0, "ai": 0}
     duplicates = 0
@@ -129,6 +136,6 @@ def extract(document_ref: str, filename: str, machine_id: str, user_id: str, ten
 @app.task(bind=True, name=f"worker.{KIND}", acks_late=True)
 def extract_manual_parts(self, document_ref: str, filename: str, machine_id: str, user_id: str,
                          request_id: str, tenant_id: str, job_id: Optional[str] = None,
-                         hint: Optional[str] = None) -> dict:
+                         hint: Optional[str] = None, use_ai: bool = True) -> dict:
     return run_job(self, KIND, job_id, request_id, tenant_id,
-                   lambda: extract(document_ref, filename, machine_id, user_id, tenant_id, hint))
+                   lambda: extract(document_ref, filename, machine_id, user_id, tenant_id, hint, use_ai))

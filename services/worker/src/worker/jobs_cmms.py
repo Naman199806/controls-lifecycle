@@ -19,6 +19,8 @@ from datetime import datetime, timezone
 from typing import Any, Callable, Iterable, Mapping, Optional
 from uuid import UUID
 
+from ai.core import switch as ai_switch
+
 from worker import logs
 from worker.app import app
 from worker.jobs import PermanentJobError, _store_engine, run_job
@@ -37,7 +39,7 @@ def _filename(kind: str, at: datetime) -> str:
 def sync_integration(engine, tenant_id: str | UUID, user_id: str | UUID, integration_id: str | UUID, *,
                      transport=None, environ: Optional[Mapping[str, str]] = None,
                      llm_factory: Optional[Callable[[], Any]] = None, sleep: Optional[Callable[[float], None]] = None,
-                     now: Optional[datetime] = None) -> dict:
+                     now: Optional[datetime] = None, use_ai: bool = True) -> dict:
     """Run one sync. Returns counts (no secrets). Raises PermanentJobError / RetryableJobError with
     the error code, after recording it on the integration so Settings shows what went wrong."""
     import store
@@ -105,8 +107,9 @@ def sync_integration(engine, tenant_id: str | UUID, user_id: str | UUID, integra
         raise
 
     proposals = 0
-    if saved and saved.needs_ai:
-        proposals = _propose(engine, tenant_id, user_id, saved.import_.id, llm_factory)
+    if saved and saved.needs_ai and use_ai:
+        with ai_switch.company(str(tenant_id)):  # the daily run has no job context
+            proposals = _propose(engine, tenant_id, user_id, saved.import_.id, llm_factory)
     out = {"integration_id": str(iid), "kind": integ.kind, **counts.to_dict(), "proposals": proposals,
            "asset_import_id": str(imp.id) if imp else None, "work_order_import_id": str(wo.id) if wo else None}
     logs.log_event("cmms_sync_done", integration_kind=integ.kind, assets=counts.assets_imported,
@@ -126,8 +129,9 @@ def _propose(engine, tenant_id, user_id, import_id: UUID, llm_factory) -> int:
     if not todo:
         return 0
     try:
+        ai_switch.ensure_on()
         llm = (llm_factory or _default_llm)()
-    except Exception:  # noqa: BLE001 - not configured
+    except Exception:  # noqa: BLE001 - AI off or not configured
         llm = None
     if llm is None:
         with store.tenant_session(engine, tenant_id, user_id) as s:
@@ -213,9 +217,9 @@ def daily_run(engine, *, targets: Optional[Iterable] = None, **kw: Any) -> dict:
 
 @app.task(bind=True, name="worker.sync_cmms", acks_late=True)
 def sync_cmms(self, integration_id: str, user_id: str, request_id: str, tenant_id: str,
-              job_id: Optional[str] = None) -> dict:
+              job_id: Optional[str] = None, use_ai: bool = True) -> dict:
     def work() -> dict:
-        return sync_integration(_store_engine(), tenant_id, user_id, integration_id)
+        return sync_integration(_store_engine(), tenant_id, user_id, integration_id, use_ai=use_ai)
     return run_job(self, JOB_KIND, job_id, request_id, tenant_id, work)
 
 

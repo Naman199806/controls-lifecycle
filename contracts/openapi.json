@@ -1549,6 +1549,57 @@
         "title": "AdoptionTryOut",
         "type": "object"
       },
+      "AiSettingIn": {
+        "additionalProperties": false,
+        "properties": {
+          "ai_off": {
+            "title": "Ai Off",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ai_off"
+        ],
+        "title": "AiSettingIn",
+        "type": "object"
+      },
+      "AiSettingOut": {
+        "properties": {
+          "ai_off": {
+            "title": "Ai Off",
+            "type": "boolean"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          }
+        },
+        "required": [
+          "ai_off"
+        ],
+        "title": "AiSettingOut",
+        "type": "object"
+      },
       "AiUsageBudgetIn": {
         "properties": {
           "alert_at_pct": {
@@ -162753,6 +162804,66 @@
         "summary": "Selection Requirement",
         "tags": [
           "selection"
+        ]
+      }
+    },
+    "/settings/ai": {
+      "get": {
+        "operationId": "get_ai_setting_settings_ai_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSettingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Ai Setting",
+        "tags": [
+          "settings"
+        ]
+      },
+      "put": {
+        "operationId": "put_ai_setting_settings_ai_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiSettingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSettingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Ai Setting",
+        "tags": [
+          "settings"
         ]
       }
     },

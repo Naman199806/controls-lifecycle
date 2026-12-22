@@ -399,7 +399,8 @@ async def extract_fault_codes(machine_id: UUID, body: ExtractIn, idempotency_key
 
     idem = _idem(idempotency_key)
     await run_in_threadpool(check)
-    params = {"machine_id": str(machine_id), "user_id": principal.user_id, "document_id": str(body.document_id)}
+    params = {"machine_id": str(machine_id), "user_id": principal.user_id, "document_id": str(body.document_id),
+              **({} if principal.has_scope("ai:use") else {"use_ai": False})}
     accepted = await _accept(JOB_KIND, params, idem, principal.tenant_id)
     return JSONResponse(status_code=202, content=accepted.model_dump())
 
@@ -416,7 +417,8 @@ async def upload_fault_manual(machine_id: UUID, request: Request, idempotency_ke
     await run_in_threadpool(_require_machine, principal, machine_id)
     ref = await run_in_threadpool(_store_document, data, filename, principal.tenant_id)
     params = {"machine_id": str(machine_id), "user_id": principal.user_id, "document_ref": ref,
-              "filename": PurePath(filename).name, "hint": (fields.get("hint") or "").strip()[:200] or None}
+              "filename": PurePath(filename).name, "hint": (fields.get("hint") or "").strip()[:200] or None,
+              **({} if principal.has_scope("ai:use") else {"use_ai": False})}
     accepted = await _accept(JOB_KIND, params, idem, principal.tenant_id)
     return JSONResponse(status_code=202, content=accepted.model_dump())
 

@@ -36,7 +36,7 @@ def _cand(**kw):
     return d
 
 
-def _client(monkeypatch, scopes=WRITE, llm=None):
+def _client(monkeypatch, scopes=WRITE | {"ai:use"}, llm=None):
     install_session(monkeypatch)
     c, who = client_for(fh.router, scopes=scopes)
     c.app.dependency_overrides[fh.get_fault_history_llm] = lambda: llm

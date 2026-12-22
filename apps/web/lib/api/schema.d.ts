@@ -15577,6 +15577,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/settings/ai": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Ai Setting */
+        get: operations["get_ai_setting_settings_ai_get"];
+        /** Put Ai Setting */
+        put: operations["put_ai_setting_settings_ai_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/settings/compliance": {
         parameters: {
             query?: never;
@@ -18427,6 +18445,20 @@ export interface components {
             key: string;
             /** Label */
             label: string;
+        };
+        /** AiSettingIn */
+        AiSettingIn: {
+            /** Ai Off */
+            ai_off: boolean;
+        };
+        /** AiSettingOut */
+        AiSettingOut: {
+            /** Ai Off */
+            ai_off: boolean;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Updated By */
+            updated_by?: string | null;
         };
         /** AiUsageBudgetIn */
         AiUsageBudgetIn: {
@@ -89750,6 +89782,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RequirementProposal"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ai_setting_settings_ai_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSettingOut"];
+                };
+            };
+        };
+    };
+    put_ai_setting_settings_ai_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiSettingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSettingOut"];
                 };
             };
             /** @description Validation Error */

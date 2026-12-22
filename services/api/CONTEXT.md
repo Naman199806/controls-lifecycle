@@ -16,6 +16,8 @@ Company export and two-person deletion (`routes/tenant_admin.py`) and photo and 
 
 `routes/machine_models.py` (brief 314) takes a STEP / IGES upload for a machine, queues the conversion, serves the GLB levels and records which way the model faces (brief 318).
 
+`routes/ai_switch.py` (brief 321) is `GET/PUT /settings/ai`. `core/ai_switch.py` tells the guard around every model client how to read it, so an off company gets 403 `AI_OFF` or the rules-only answer.
+
 `routes/machine_summary.py` (brief 309) is the one-call machine card: it decides the caller's card role from the access matrix, never queries a section that role does not get, and caches the answer 5 s per machine.
 
 `routes/pilot_command.py` (brief 306) is Racklore staff's one page per pilot (admin scope): the risk, go / no-go and weekly-note rules live in that file; it reads across tenants through `store.pilot_command` and sends nothing.
