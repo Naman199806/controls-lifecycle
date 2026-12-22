@@ -63,7 +63,9 @@ test("Back from the ticket list returns to the queue, not to a 404 box", async (
     await open(page, key, heading);
     await page.getByRole("main").first().getByRole("link", { name: "All tickets" }).click();
     await expect(page).toHaveURL(/\/tickets$/);
-    await page.waitForTimeout(1500);   // as a person would: the bug only showed once the page left behind had re-rendered
+    // Stay until the list is drawn and quiet, as a person would: the bug only showed once the page left behind re-rendered.
+    await expect(page.getByRole("main").filter({ visible: true }).first().getByRole("link", { name: /#?\d|Label skew/ }).first()).toBeVisible();
+    await page.waitForLoadState("networkidle");
     await page.goBack();
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
     await expect(page.getByText(/NEXT_HTTP_ERROR_FALLBACK|404/)).toHaveCount(0);
