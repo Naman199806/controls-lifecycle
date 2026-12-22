@@ -1,0 +1,117 @@
+/**
+ * Sample data for the offline build (no API configured): an invented drawing of the line's machines in flow order, with
+ * versions kept for the browser session. Its checks are a small stand-in for `rules.layout_checks` (bounds, and machine
+ * boxes on top of each other); signed in, the server's rules decide.
+ */
+import { addLink, addShape, bounds, emptyDrawing, placeMachine, type MachineRef } from "./logic";
+import type { Drawing, Issue, Layout, Saved, Version } from "./types";
+
+export function sampleDrawing(machines: readonly MachineRef[]): Drawing {
+  let n = 0;
+  const id = () => `5a3b1e00-0000-4000-8000-${String(++n).padStart(12, "0")}`;
+  const width = Math.max(30_000, machines.length * 5000 + 3000);
+  let d: Drawing = { ...emptyDrawing(width), note: "Sample data (invented plant)" };
+  d = addShape(d, id(), "zone", [1000, 2500], [width - 1000, 9500], 100);
+  for (const [i, m] of machines.entries()) d = placeMachine(d, id(), m, [2000 + i * 5000, 4500]);
+  const placed = d.items.filter((i) => i.kind === "machine");
+  for (let i = 1; i < placed.length; i++) {
+    d = addShape(d, id(), "conveyor", [4000 + (i - 1) * 5000, 5500], [2000 + i * 5000, 5500], 100);
+    d = addLink(d, id(), placed[i - 1].id, placed[i].id);
+  }
+  return d;
+}
+
+export function sampleIssues(d: Drawing): Issue[] {
+  const out: Issue[] = [];
+  const source = "Sample check";
+  for (const it of d.items) {
+    const b = bounds(it.footprint);
+    if (b.x < 0 || b.y < 0 || b.x + b.w > d.width_mm || b.y + b.d > d.depth_mm) {
+      out.push({ code: "out_of_bounds", message: `${it.label || it.kind} reaches outside the drawing`, item_ids: [it.id], source });
+    }
+  }
+  const machines = d.items.filter((i) => i.kind === "machine");
+  for (const [i, a] of machines.entries()) {
+    for (const c of machines.slice(i + 1)) {
+      const p = bounds(a.footprint), q = bounds(c.footprint);
+      const shared = Math.max(0, Math.min(p.x + p.w, q.x + q.w) - Math.max(p.x, q.x)) * Math.max(0, Math.min(p.y + p.d, q.y + q.d) - Math.max(p.y, q.y));
+      if (shared > 0.05 * Math.min(p.w * p.d, q.w * q.d)) {
+        out.push({ code: "overlap", message: `${a.label} and ${c.label} overlap`, item_ids: [a.id, c.id], source });
+      }
+    }
+  }
+  return out;
+}
+
+interface Stored { version: number; status: "draft" | "published"; drawing: Drawing; restored_from: number | null; at: string; publishedAt: string | null; order: number }
+const memory = new Map<string, Stored[]>();
+const key = (lineId: string) => `cl.mock-layout.${lineId}`;
+
+function load(lineId: string): Stored[] {
+  const hit = memory.get(lineId);
+  if (hit) return hit;
+  try {
+    const raw = typeof window === "undefined" ? null : window.sessionStorage.getItem(key(lineId));
+    if (raw) { const all = JSON.parse(raw) as Stored[]; memory.set(lineId, all); return all; }
+  } catch {}
+  return [];
+}
+
+function store(lineId: string, all: Stored[]) {
+  memory.set(lineId, all);
+  try { if (typeof window !== "undefined") window.sessionStorage.setItem(key(lineId), JSON.stringify(all)); } catch {}
+}
+
+const currentOf = (all: Stored[]) => all.filter((v) => v.status === "published").sort((a, b) => b.order - a.order)[0]?.version;
+
+function info(all: Stored[], v: Stored): Version {
+  return {
+    version: v.version, status: v.status, current: currentOf(all) === v.version, note: v.drawing.note, restored_from: v.restored_from,
+    created_by: null, created_at: v.at, published_by: null, published_at: v.publishedAt,
+  };
+}
+
+function saved(all: Stored[], v: Stored): Saved {
+  const d = v.drawing;
+  const layout: Layout = { ...info(all, v), ...d, items: d.items.map((i) => ({ ...i, machine_name: null })) };
+  return { layout, issues: sampleIssues(d) };
+}
+
+function find(all: Stored[], version: number): Stored {
+  const v = all.find((x) => x.version === version);
+  if (!v) throw new Error(`Layout version ${version} not found`);
+  return v;
+}
+
+function add(lineId: string, drawing: Drawing, restored_from: number | null): Saved {
+  const all = load(lineId);
+  const v: Stored = { version: all.length + 1, status: "draft", drawing, restored_from, at: new Date().toISOString(), publishedAt: null, order: 0 };
+  const next = [...all, v];
+  store(lineId, next);
+  return saved(next, v);
+}
+
+export const mockLayouts = {
+  versions(lineId: string, machines: readonly MachineRef[]): Version[] {
+    let all = load(lineId);
+    if (!all.length && machines.length) {
+      const at = new Date().toISOString();
+      all = [{ version: 1, status: "published", drawing: sampleDrawing(machines), restored_from: null, at, publishedAt: at, order: 1 }];
+      store(lineId, all);
+    }
+    return [...all].reverse().map((v) => info(all, v));
+  },
+  get(lineId: string, version: number): Saved {
+    const all = load(lineId);
+    return saved(all, find(all, version));
+  },
+  save: (lineId: string, drawing: Drawing): Saved => add(lineId, drawing, null),
+  publish(lineId: string, version: number): Layout {
+    const all = load(lineId);
+    const order = Math.max(0, ...all.map((v) => v.order)) + 1;
+    const next = all.map((v) => (v.version === version ? { ...v, status: "published" as const, publishedAt: new Date().toISOString(), order } : v));
+    store(lineId, next);
+    return saved(next, find(next, version)).layout;
+  },
+  restore: (lineId: string, version: number): Saved => add(lineId, find(load(lineId), version).drawing, version),
+};

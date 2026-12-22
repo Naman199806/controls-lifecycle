@@ -45,10 +45,12 @@ Overlays and shift replay (brief 313): `apps/web/features/map-overlays/overlays.
 | Surface | Role |
 |---|---|
 | API `layout` | read, save draft, publish, restore |
+| Web `/lines/[id]/layout-editor` (More > Check the setup) | move, size, turn, draw, link; autosaves drafts and publishes |
 | Web `/lines/[id]/map` | read only: the live 2D map, its overlays, shift replay and floor TV view |
 | API `replay` | one shift of stored stops, records and buffer levels |
 
 ## See
 
+- Editor: [apps/web/features/layout-editor/editor.tsx](../../../apps/web/features/layout-editor/editor.tsx)
 - Source: [db/migrations/0307_line_layout.sql](../../../db/migrations/0307_line_layout.sql)
 - Sample drawing: [scripts/sample_plant/layout.py](../../../scripts/sample_plant/layout.py)

@@ -105,3 +105,35 @@ def test_sample_layout_from_zero(client, tmp_path):
     _post(client, f"{url}/versions/3/publish")
     assert client.get(url).json()["layout"]["note"].startswith("Sample data")
     assert [v["version"] for v in client.get(f"{url}/versions").json()["items"]] == [3, 2, 1]
+
+
+def test_an_edited_drawing_is_saved_as_drafts_and_published(client):
+    """Brief 311, the editor's calls: autosave sends the whole drawing; a draft with a problem cannot be published."""
+    plant = _post(client, "/plants", name="Sample plant")
+    line = _post(client, f"/plants/{plant['id']}/lines", name="Juice line 3")
+    ids = {name: _post(client, f"/lines/{line['id']}/machines", name=name)["id"] for _, name, *_ in sample.MACHINES}
+    url = f"/lines/{line['id']}/layout"
+    body = sample.drawing(ids)
+    filler = next(i for i in body["items"] if i.get("machine_id") == ids["Filler"])
+    capper = next(i for i in body["items"] if i.get("machine_id") == ids["Capper"])
+    home = capper["footprint"]
+
+    capper["footprint"] = filler["footprint"]                  # dragged onto the filler: the draft is kept...
+    first = client.put(f"{url}/draft", json=body).json()
+    assert first["layout"]["version"] == 1 and {i["code"] for i in first["issues"]} == {"overlap"}
+    assert client.post(f"{url}/versions/1/publish").status_code == 422          # ...but not published
+    assert client.get(url).json()["layout"] is None
+
+    capper["footprint"], capper["rotation_deg"] = home, 90     # put back and turned, then a conveyor drawn and linked
+    extra = str(uuid.uuid4())
+    body["items"].append({"id": extra, "kind": "conveyor", "label": "Conveyor 5", "height_mm": 900, "z": 1,
+                          "rotation_deg": 45, "footprint": [[2000, 1000], [3414, 2414], [3060, 2768], [1646, 1354]]})
+    body["links"].append({"id": str(uuid.uuid4()), "from_item": extra, "to_item": filler["id"], "kind": "scrap",
+                          "buffer_units": None, "path": []})
+    second = client.put(f"{url}/draft", json=body).json()
+    assert second["issues"] == []
+    assert [v["version"] for v in client.get(f"{url}/versions").json()["items"]] == [2, 1]
+    _post(client, f"{url}/versions/2/publish")
+    got = client.get(url).json()["layout"]
+    assert next(i for i in got["items"] if i["id"] == capper["id"])["rotation_deg"] == 90
+    assert len(got["links"]) == 5 and any(i["id"] == extra for i in got["items"])
