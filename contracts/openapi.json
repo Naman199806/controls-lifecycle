@@ -7202,6 +7202,61 @@
         "title": "Body_replace_storeroom_items_storerooms__storeroom_id__items_put",
         "type": "object"
       },
+      "Body_save_background_lines__line_id__layout_background_post": {
+        "properties": {
+          "file": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "machine_layers": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Layers"
+          },
+          "units": {
+            "anyOf": [
+              {
+                "maxLength": 8,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Units"
+          }
+        },
+        "title": "Body_save_background_lines__line_id__layout_background_post",
+        "type": "object"
+      },
       "Body_save_plant_plan_plants__plant_id__map_plan_post": {
         "properties": {
           "file": {
@@ -39333,6 +39388,33 @@
           "mm_per_unit"
         ],
         "title": "LineLayoutBackgroundOut",
+        "type": "object"
+      },
+      "LineLayoutBackgroundSavedOut": {
+        "properties": {
+          "document_id": {
+            "format": "uuid",
+            "title": "Document Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id"
+        ],
+        "title": "LineLayoutBackgroundSavedOut",
+        "type": "object"
+      },
+      "LineLayoutBackgroundSvgOut": {
+        "properties": {
+          "svg": {
+            "title": "Svg",
+            "type": "string"
+          }
+        },
+        "required": [
+          "svg"
+        ],
+        "title": "LineLayoutBackgroundSvgOut",
         "type": "object"
       },
       "LineLayoutCurrentOut": {
@@ -129359,6 +129441,112 @@
         ]
       }
     },
+    "/lines/{line_id}/layout/background": {
+      "post": {
+        "description": "The drawing is read here (or by the import job), never taken as markup from the client.",
+        "operationId": "save_background_lines__line_id__layout_background_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_save_background_lines__line_id__layout_background_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineLayoutBackgroundSavedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Background",
+        "tags": [
+          "line-layout"
+        ]
+      }
+    },
+    "/lines/{line_id}/layout/background/{document_id}": {
+      "get": {
+        "operationId": "background_lines__line_id__layout_background__document_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineLayoutBackgroundSvgOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Background",
+        "tags": [
+          "line-layout"
+        ]
+      }
+    },
     "/lines/{line_id}/layout/draft": {
       "put": {
         "operationId": "save_draft_lines__line_id__layout_draft_put",
@@ -129530,6 +129718,66 @@
           }
         },
         "summary": "One Version",
+        "tags": [
+          "line-layout"
+        ]
+      },
+      "put": {
+        "operationId": "update_draft_lines__line_id__layout_versions__version__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LineLayoutDrawingBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineLayoutSavedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Draft",
         "tags": [
           "line-layout"
         ]

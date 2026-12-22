@@ -3,6 +3,7 @@
  *  0 fits the screen. Read-only: a picture of the plant, nothing is sent to it. */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button, cx } from "@/components/ui/primitives";
+import type { Underlay } from "../layout-import/types";
 import type { LiveMachine } from "../live/types";
 import type { Marks } from "../map-overlays/types";
 import { Drawing } from "./drawing";
@@ -14,12 +15,14 @@ import type { Layout } from "./types";
 const MIN_HIT_PX = 44;
 const PAN_STEP = 60;
 
-export function LineMap({ layout, machines, constraintId, kiosk = false, startedAt, marks }: {
+export function LineMap({ layout, machines, constraintId, kiosk = false, startedAt, marks, underlay }: {
   layout: Layout; machines: ReadonlyArray<LiveMachine>; constraintId: string | null; kiosk?: boolean;
   /** performance.now() when the layout arrived: the first drawing reports how long it took (data-draw-ms). */
   startedAt?: number;
   /** Overlay marks by machine (brief 313). */
   marks?: Marks;
+  /** The plant's own drawing, shown faintly behind (brief 317). */
+  underlay?: Underlay | null;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<Size | null>(null);
@@ -113,7 +116,7 @@ export function LineMap({ layout, machines, constraintId, kiosk = false, started
         style={{ height: kiosk ? "calc(100vh - 9rem)" : "min(70vh, 44rem)" }}>
         {view && (
           <>
-            <Drawing layout={layout} view={view} liveByItem={liveByItem} />
+            <Drawing layout={layout} view={view} liveByItem={liveByItem} underlay={underlay} />
             {layout.items.filter((i) => i.kind === "label" && i.label).map((i) => {
               const b = bounds(i.footprint);
               const [x, y] = toScreen(view, [b.x, b.y]);

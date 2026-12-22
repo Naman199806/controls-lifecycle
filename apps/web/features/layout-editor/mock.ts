@@ -106,6 +106,15 @@ export const mockLayouts = {
     return saved(all, find(all, version));
   },
   save: (lineId: string, drawing: Drawing): Saved => add(lineId, drawing, null),
+  update(lineId: string, version: number, drawing: Drawing): Saved {
+    const all = load(lineId);
+    const old = find(all, version);
+    if (old.status !== "draft" || version !== all.length) throw Object.assign(new Error("This version cannot be changed"), { status: 409 });
+    const v: Stored = { ...old, drawing, at: new Date().toISOString() };
+    const next = all.map((x) => (x.version === version ? v : x));
+    store(lineId, next);
+    return saved(next, v);
+  },
   publish(lineId: string, version: number): Layout {
     const all = load(lineId);
     const order = Math.max(0, ...all.map((v) => v.order)) + 1;

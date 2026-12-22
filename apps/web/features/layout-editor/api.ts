@@ -34,6 +34,11 @@ export async function saveDraft(lineId: string, drawing: Drawing): Promise<Saved
   return api.put<Saved>(`${base(lineId)}/draft`, { body: drawing });
 }
 
+export async function updateDraft(lineId: string, version: number, drawing: Drawing): Promise<Saved> {
+  if (!API_CONFIGURED) return mockLayouts.update(lineId, version, drawing);
+  return api.put<Saved>(`${base(lineId)}/versions/${version}`, { body: drawing });
+}
+
 export async function publish(lineId: string, version: number): Promise<Layout> {
   if (!API_CONFIGURED) return mockLayouts.publish(lineId, version);
   return api.post<Layout>(`${base(lineId)}/versions/${version}/publish`);

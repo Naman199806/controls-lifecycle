@@ -14,6 +14,31 @@ export interface SaverOptions<T, R> {
 
 const later = (fn: () => void, ms: number) => { const t = setTimeout(fn, ms); return () => clearTimeout(t); };
 
+interface Drafts<T, R> { create: (value: T) => Promise<R>; update: (version: number, value: T) => Promise<R> }
+
+/** Brief 317: write over the draft this person is working on, so autosave adds no version. When the server says that
+ *  draft cannot be changed (published meanwhile, someone else's, no longer the newest), start a new one. `use` names
+ *  the draft to write over, or null to start a new one with the next change. */
+export function createDraftWriter<T, R extends { layout: { version: number } }>(initial: number | null, api: Drafts<T, R>) {
+  let draft = initial;
+  return {
+    use(version: number | null) { draft = version; },
+    async write(value: T): Promise<R> {
+      if (draft !== null) {
+        try {
+          return await api.update(draft, value);
+        } catch (e) {
+          const status = (e as { status?: number }).status;
+          if (status !== 404 && status !== 409) throw e;
+        }
+      }
+      const saved = await api.create(value);
+      draft = saved.layout.version;
+      return saved;
+    },
+  };
+}
+
 export function createSaver<T, R>({ save, delay, onState, onSaved, schedule = later }: SaverOptions<T, R>) {
   let pending: { value: T } | null = null;
   let running: Promise<void> | null = null;

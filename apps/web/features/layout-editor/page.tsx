@@ -1,9 +1,13 @@
 "use client";
 import { useParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, PageHeader } from "@/components/ui/primitives";
+import { Badge, Button, PageHeader } from "@/components/ui/primitives";
+import { accessForPath } from "@/features/access/logic";
+import { useAccessView } from "@/features/access/store";
+import { loadPending } from "@/features/layout-import/logic";
+import { ImportScreen } from "@/features/layout-import/screen";
 import { LineTabs } from "@/features/lines/line-tabs";
 import { getLine, getPlant } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
@@ -12,6 +16,14 @@ import { API_CONFIGURED } from "@/lib/api";
 import { openEditor } from "./api";
 import { LayoutEditor } from "./editor";
 
+/** Loads afresh each time it is shown, so coming back from the import opens the version that was just saved. */
+function EditorPane({ lineId }: { lineId: string }) {
+  const data = useLoad(() => openEditor(lineId), [lineId]);
+  if (data.error != null) return <ErrorNotice error={data.error} />;
+  if (!data.data) return <SkeletonRows rows={8} label="Loading the layout" />;
+  return <LayoutEditor lineId={lineId} initial={data.data} />;
+}
+
 /** /lines/{id}/layout-editor (brief 311): correct the line's drawing and publish it. */
 function LayoutEditorInner() {
   const { id } = useParams<{ id: string }>();
@@ -19,7 +31,11 @@ function LayoutEditorInner() {
     const line = await getLine(id);
     return { line, plant: await getPlant(line.plant_id) };
   }, [id]);
-  const data = useLoad(() => openEditor(id), [id]);
+  const access = useAccessView();
+  const readOnly = !!access && accessForPath(`/lines/${id}/layout-editor`, access)?.access === "read-only";
+  // Coming back while a large drawing is still being read opens the import again.
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const importing = !readOnly && (choice ?? (typeof window !== "undefined" && loadPending(id, window.localStorage) !== null));
 
   if (ctx.error != null) return <ErrorNotice error={ctx.error} />;
   if (!ctx.data) return <SkeletonRows rows={6} label="Loading line" />;
@@ -34,11 +50,14 @@ function LayoutEditorInner() {
       ]} />
       <PageHeader eyebrow={line.name} title="Layout editor"
         description="The line drawn to scale. Correct the machine footprints, conveyors, zones and links, then publish."
-        actions={!API_CONFIGURED ? <Badge tone="info">Sample data</Badge> : undefined} />
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            {!API_CONFIGURED && <Badge tone="info">Sample data</Badge>}
+            {!readOnly && <Button size="sm" onClick={() => setChoice(!importing)}>{importing ? "Back to the editor" : "Import floor plan"}</Button>}
+          </div>
+        } />
       <LineTabs lineId={line.id} />
-      {data.error != null ? <ErrorNotice error={data.error} />
-        : !data.data ? <SkeletonRows rows={8} label="Loading the layout" />
-        : <LayoutEditor key={id} lineId={id} initial={data.data} />}
+      {importing ? <ImportScreen key={id} lineId={id} onDone={() => setChoice(false)} /> : <EditorPane key={id} lineId={id} />}
     </div>
   );
 }

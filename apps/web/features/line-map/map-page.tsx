@@ -7,6 +7,8 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, ButtonLink, Card, EmptyState, PageHeader } from "@/components/ui/primitives";
 import { API_CONFIGURED } from "@/lib/api";
+import { FloorPlanSwitch } from "../layout-import/switch";
+import { useFloorPlan } from "../layout-import/use-floor-plan";
 import { LineTabs } from "../lines/line-tabs";
 import type { LineLive } from "../live/types";
 import { kioskLevel, staleWords } from "../offline/kiosk";
@@ -32,6 +34,7 @@ export function LineBody({ layout, live, constraintId, kiosk, startedAt, drawing
   layout: Layout | null; live: LineLive; constraintId: string | null; kiosk: boolean; startedAt?: number; drawing?: ReactNode; marks?: Marks;
 }) {
   const phone = usePhone() && !kiosk;
+  const plan = useFloorPlan(useParams<{ id: string }>().id, drawing ? null : layout?.background);
   const byId = new Map(live.machines.map((m) => [m.id, m]));
   const onDrawing = layout ? machineItems(layout) : [];
   const drawnIds = new Set(onDrawing.map((i) => i.machine_id!));
@@ -56,10 +59,10 @@ export function LineBody({ layout, live, constraintId, kiosk, startedAt, drawing
           No floor drawing is published for this line yet, so it is shown as a list. Import the plant&apos;s CAD floor plan to draw it to scale.
         </Card>
       )}
-      {layout?.background && <p className="mb-2 text-xs text-ink-muted">The plan image behind this layout is not shown yet.</p>}
       {layout && (drawing || !phone) ? (
         <>
-          {drawing ?? <LineMap layout={layout} machines={live.machines} constraintId={constraintId} kiosk={kiosk} startedAt={startedAt} marks={marks} />}
+          {!drawing && !kiosk && <div className="mb-2"><FloorPlanSwitch plan={plan} /></div>}
+          {drawing ?? <LineMap layout={layout} machines={live.machines} constraintId={constraintId} kiosk={kiosk} startedAt={startedAt} marks={marks} underlay={plan.underlay} />}
           {undrawn.length > 0 && (
             <div className="mt-3">
               <h2 className="mb-2 text-sm font-semibold text-ink">Not on the drawing</h2>

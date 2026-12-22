@@ -4,6 +4,8 @@
  * draws, with a shape tool). A drag is previewed here and becomes one undo step when the pointer is let go.
  */
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { UnderlayImage } from "@/features/layout-import/switch";
+import type { Underlay } from "@/features/layout-import/types";
 import { addShape, bounds, centre, frame, linkPoints, moveItem, resizeTo, rotateTo, type ShapeKind } from "./logic";
 import type { Drawing, Item, Point } from "./types";
 
@@ -40,6 +42,7 @@ interface Props {
   onLinkPick: (id: string) => void;
   onCommit: (next: Drawing) => void;
   onKey: (e: KeyboardEvent, id: string) => void;
+  underlay?: Underlay | null;
 }
 
 export function Canvas(p: Props) {
@@ -155,6 +158,7 @@ export function Canvas(p: Props) {
           <path d="M0 0 L10 5 L0 10 z" className="fill-ink" />
         </marker>
       </defs>
+      {p.underlay && <UnderlayImage underlay={p.underlay} />}
       <rect x={0} y={0} width={shown.width_mm} height={shown.depth_mm} fill={p.grid > 0 ? "url(#layout-grid)" : "none"} className="stroke-line-strong" vectorEffect="non-scaling-stroke" />
       {shown.items.slice().sort((a, b) => a.z - b.z).map((it) => {
         const c = centre(it.footprint), on = p.selected === it.id || p.linkFrom === it.id;

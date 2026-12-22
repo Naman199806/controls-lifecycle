@@ -60,6 +60,8 @@ def test_bad_files_and_half_a_calibration_are_refused(client, headers, plan, mon
 
 def test_a_large_drawing_needs_the_worker_and_goes_there_once_registered(client, headers, plan, monkeypatch):
     monkeypatch.setattr(layout_import, "INLINE_MAX_BYTES", 100)
+    without = tuple(k for k in jobqueue.client.KINDS if k != "import_layout")
+    monkeypatch.setattr(jobqueue.client, "KINDS", without)
     assert preview(client, headers, plan).status_code == 413
     sent = {}
 
@@ -73,6 +75,10 @@ def test_a_large_drawing_needs_the_worker_and_goes_there_once_registered(client,
     r = preview(client, headers, plan)
     assert r.status_code == 202 and r.json()["job_id"] == "j1"
     assert sent["kind"] == "import_layout" and len(sent["machines"]) == 5
+
+
+def test_the_worker_job_is_registered():
+    assert layout_import.JOB_KIND in jobqueue.client.KINDS
 
 
 def test_it_needs_a_key(client, plan):

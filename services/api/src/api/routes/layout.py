@@ -2,6 +2,9 @@
 
 GET  /lines/{id}/layout                               the current (latest published) layout, in one call
 PUT  /lines/{id}/layout/draft                         save the whole drawing as a new draft version
+PUT  /lines/{id}/layout/versions/{v}                  write over your own newest draft (autosave; 409 otherwise)
+POST /lines/{id}/layout/background                    keep the drawing behind the layout: a DXF, or a finished job
+GET  /lines/{id}/layout/background/{document_id}      that drawing as sanitised SVG
 GET  /lines/{id}/layout/versions                      who saved and published what, newest first
 GET  /lines/{id}/layout/versions/{v}                  one version with its items and links
 POST /lines/{id}/layout/versions/{v}/publish          make a draft the current layout
@@ -13,18 +16,28 @@ on a draft and stop a publish. Read-only toward plant systems.
 """
 from __future__ import annotations
 
+import hashlib
+import re
+import uuid
 from datetime import datetime
 from typing import Literal, Optional
 from uuid import UUID
+from xml.etree import ElementTree as ET     # to write SVG only; stored bytes are parsed with defusedxml
 
-from fastapi import APIRouter, Depends, Query
+from defusedxml import ElementTree as SafeET
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+from jobqueue import get_documents, get_status
+from jobqueue.errors import DocumentNotFound
+from parser.cad_plan import CadPlanError, CadPlanTooLarge, preview_plan
 from pydantic import BaseModel, ConfigDict, Field
 from rules.layout_checks import LayoutIssue, MAX_CORNERS, MAX_ITEMS, MAX_LINKS, check_layout
+from store import documents
 from store import layout as repo
-from store.errors import StoreInvalidInput
+from store.errors import StoreInvalidInput, StoreNotFound
 
 from ..db import tenant_db
 from ..deps import require
+from .layout_import import INLINE_MAX_BYTES, JOB_KIND
 
 router = APIRouter(tags=["line-layout"])
 
@@ -197,6 +210,114 @@ def save_draft(line_id: UUID, body: LineLayoutDrawingBody, principal=Depends(req
     _refuse([i for i in _issues(drawing) if i.blocks_save], "saved")
     with tenant_db(principal) as s:
         return _saved(repo.save_draft(s, line_id, drawing))
+
+
+@router.put("/lines/{line_id}/layout/versions/{version}", response_model=LineLayoutSavedOut)
+def update_draft(line_id: UUID, version: int, body: LineLayoutDrawingBody, principal=Depends(require("plant:write"))):
+    drawing = _drawing(body)
+    _refuse([i for i in _issues(drawing) if i.blocks_save], "saved")
+    with tenant_db(principal) as s:
+        return _saved(repo.update_draft(s, line_id, version, drawing))
+
+
+# ---- the drawing behind the layout (brief 317) ----------------------------------------------------------------
+
+_SVG_NS = "http://www.w3.org/2000/svg"
+_STYLE = ("path{vector-effect:non-scaling-stroke}.wall{stroke-width:2px}"
+          "text{fill:currentColor;stroke:none;font-family:sans-serif}")
+_NUMBER = re.compile(r"-?\d+(\.\d+)?")
+_PATH = re.compile(r"[MLZ0-9. -]*")
+MAX_SVG_BYTES = 8 * 1024 * 1024
+
+
+def safe_svg(data: bytes) -> str:
+    """The stored drawing rebuilt from an allow list: line paths and text, with our own style. Nothing else survives,
+    so no script, event handler, link or outside reference can reach a browser, whatever the stored file holds."""
+    refused = StoreInvalidInput("the background of this layout is not a drawing that can be shown")
+    if len(data) > MAX_SVG_BYTES:
+        raise refused
+    try:
+        root = SafeET.fromstring(data, forbid_dtd=True)
+    except Exception:  # noqa: BLE001 - not XML, or XML with entities
+        raise refused from None
+    box = (root.get("viewBox") or "").split()
+    if root.tag != f"{{{_SVG_NS}}}svg" or len(box) != 4 or not all(_NUMBER.fullmatch(v) for v in box):
+        raise refused
+    out = ET.Element("svg", {"xmlns": _SVG_NS, "viewBox": " ".join(box), "fill": "none", "stroke": "currentColor"})
+    ET.SubElement(out, "style").text = _STYLE
+    for el in root.iter():
+        if el.tag == f"{{{_SVG_NS}}}path" and _PATH.fullmatch(el.get("d") or ""):
+            wall = {"class": "wall"} if el.get("class") == "wall" else {}
+            ET.SubElement(out, "path", {**wall, "d": el.get("d")})
+        elif el.tag == f"{{{_SVG_NS}}}text":
+            at = {k: el.get(k) for k in ("x", "y", "font-size") if _NUMBER.fullmatch(el.get(k) or "")}
+            ET.SubElement(out, "text", at).text = el.text
+    return ET.tostring(out, encoding="unicode")
+
+
+class LineLayoutBackgroundSavedOut(BaseModel):
+    document_id: UUID
+
+
+class LineLayoutBackgroundSvgOut(BaseModel):
+    svg: str
+
+
+def _require_line(principal, line_id: UUID) -> None:
+    with tenant_db(principal) as s:
+        repo.list_versions(s, line_id, limit=1)         # 404 for a line of another company
+
+
+def _store_background(principal, svg: str) -> UUID:
+    data = svg.encode()
+    with tenant_db(principal) as s:
+        doc = documents.create(s, "other", "floor-plan-background.svg", hashlib.sha256(data).hexdigest(), len(data),
+                               f"{uuid.uuid4().hex}.svg")
+        get_documents().put(doc.storage_ref, principal.tenant_id, data)
+    return doc.id
+
+
+@router.post("/lines/{line_id}/layout/background", response_model=LineLayoutBackgroundSavedOut)
+def save_background(line_id: UUID, file: Optional[UploadFile] = File(None),
+                    job_id: Optional[str] = Form(None, max_length=64), units: Optional[str] = Form(None, max_length=8),
+                    machine_layers: Optional[str] = Form(None, max_length=500),
+                    principal=Depends(require("plant:write"))):
+    """The drawing is read here (or by the import job), never taken as markup from the client."""
+    _require_line(principal, line_id)
+    if job_id:
+        status = get_status(job_id, principal.tenant_id)
+        if status is None or status.kind != JOB_KIND:
+            raise HTTPException(404, "that drawing is no longer available; upload it again")
+        if status.state != "succeeded":
+            raise HTTPException(409, "the drawing is still being read")
+        svg = (status.result or {}).get("background_svg")
+    elif file is not None and (file.filename or "").lower().endswith(".dxf"):
+        data = file.file.read(INLINE_MAX_BYTES + 1)
+        if len(data) > INLINE_MAX_BYTES:
+            raise HTTPException(413, "this drawing is large: send the job that read it instead of the file")
+        try:
+            svg = preview_plan(data, file.filename, [], units=units or None,
+                               machine_layers=machine_layers.split(",") if machine_layers else None)["background_svg"]
+        except CadPlanTooLarge as exc:
+            raise HTTPException(413, exc.message) from None
+        except CadPlanError as exc:
+            raise HTTPException(422, exc.message) from None
+    else:
+        raise HTTPException(422, "send the DXF drawing, or the job that read it")
+    if not svg:
+        raise HTTPException(422, "that drawing has nothing to show behind the layout")
+    return LineLayoutBackgroundSavedOut(document_id=_store_background(principal, svg))
+
+
+@router.get("/lines/{line_id}/layout/background/{document_id}", response_model=LineLayoutBackgroundSvgOut)
+def background(line_id: UUID, document_id: UUID, principal=Depends(require("plant:read"))):
+    with tenant_db(principal) as s:
+        ref = repo.background_ref(s, line_id, document_id)
+    try:
+        data = get_documents().get(ref, principal.tenant_id)
+    except DocumentNotFound:
+        raise StoreNotFound("the background drawing is no longer stored; import the floor plan again") from None
+    return LineLayoutBackgroundSvgOut(svg=safe_svg(data))
 
 
 @router.get("/lines/{line_id}/layout/versions", response_model=LineLayoutVersionsOut)
