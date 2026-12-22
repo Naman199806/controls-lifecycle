@@ -29,7 +29,9 @@ for (const size of WIDTHS) {
 
       await j.step("Add a line", async () => {
         // Since brief 196 "Add line" opens the step-by-step wizard instead of a one-field form.
-        await j.go(main.getByRole("link", { name: "Add line" }), /\/lines\/new\?plant=/);
+        await j.go(main.getByRole("link", { name: "Add line" }), /\/lines\/new\?plant=/, undefined, undefined, async () => {
+          await expect(page.getByRole("heading", { level: 1, name: "Toledo (new site)" })).toBeVisible();
+        });
         const name = main.getByLabel("Line name");
         await j.next(name, "the new line's name");
         await name.fill(lineName);
