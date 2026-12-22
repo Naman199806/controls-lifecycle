@@ -19,6 +19,7 @@ Renders screens per `app/<route>` with feature code under `features/<name>/`. Pr
 
 `features/map-overlays/` (brief 313) is the overlays (minutes lost, PM due, data health, constraint) and the shift replay, shared by the 2D map and the 3D view: the rules are pure (`overlays.ts`, `replay.ts`), `useMapOverlays` holds the state and `OverlayControls` draws the switches. A view draws `marks` on its machines and, while `frame` is set, that past moment instead of the live line.
 
+`features/line-3d/` (brief 312) is `/lines/[id]/3d` (Equipment › 3D view): the same layout raised to its heights with three.js (loaded only there), sharing the 2D map's states, constraint rule (`use-line-map.ts`) and machine card. A device without WebGL2, or a weak one, gets the 2D map. A machine's own GLB model replaces its box (`models.ts`, read by brief 314's `machine-models`). Read-only.
 `features/machine-models/` (brief 314) loads each machine's converted GLB for the 3D line view (`getMachineModels`).
 
 ## Writes
