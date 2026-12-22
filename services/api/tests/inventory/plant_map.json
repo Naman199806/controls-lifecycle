@@ -1,0 +1,16 @@
+{
+ "read": {
+  "/plants/{plant_id}/map": "shared",
+  "/plants/{plant_id}/map/live": "shared"
+ },
+ "write": {
+  "POST /plants/{plant_id}/map/plan": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /plants/{plant_id}/map/preview": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

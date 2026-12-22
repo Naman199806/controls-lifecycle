@@ -23,6 +23,7 @@ import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
+import plant_plan
 from model_step import sample_machine_step
 
 SEED = 3
@@ -299,6 +300,9 @@ ENDMODULE
 
     # ---- 16. Floor plan of the line (DXF, briefs 308 and 315) ----------------------------------------------------
     truth["files"].update(_floor_plan(out))
+    # ---- 15. the whole plant's floor plan (CAD), for the plant map ------------------------------------------------
+    put(plant_plan.FILE_NAME, plant_plan.write(out).read_bytes(), kind="plant_plan",
+        lines=[name for name, *_ in plant_plan.LINES])
 
     (out / "truth.json").write_text(json.dumps(truth, indent=1), encoding="utf-8")
     return truth

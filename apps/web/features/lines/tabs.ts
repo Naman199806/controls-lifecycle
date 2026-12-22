@@ -144,13 +144,14 @@ export function lineDestinations(lineId: string, view?: RoleView): { label: stri
 
 // ---- plant hub (brief 104) -----------------------------------------------------------------
 
-export type PlantSectionKey = "overview" | "kpis" | "roadmap" | "sharing" | "add-data";
+export type PlantSectionKey = "overview" | "map" | "kpis" | "roadmap" | "sharing" | "add-data";
 
-/** Plant: Overview (line scorecards) · KPIs (brief 219) · Roadmap roll-up · Sharing with OEMs · Add data for the plant. */
+/** Plant: Overview (line scorecards) · Map (brief 316) · KPIs (brief 219) · Roadmap roll-up · Sharing with OEMs · Add data for the plant. */
 export function plantSections(plantId: string): Section<PlantSectionKey, never>[] {
   const p = `/plants/${enc(plantId)}`;
   return [
     { key: "overview", label: "Overview", description: "Every line of the plant at a glance", href: p, subs: [] },
+    { key: "map", label: "Map", description: "Every line on the plant's floor plan, by state and OEE", href: `${p}/map`, subs: [] },
     { key: "kpis", label: "KPIs", description: "OEE, losses and where to help, line by line", href: `${p}/overview`, subs: [] },
     { key: "roadmap", label: "Roadmap", description: "Obsolescence and capex roll-up across the lines", href: `${p}/roadmap`, subs: [] },
     { key: "sharing", label: "Sharing", description: "What this plant shares with its OEMs", href: `${p}/sharing`, subs: [] },
@@ -164,7 +165,7 @@ export function activePlantSection(pathname: string, plantId: string): ActiveSec
     if (p === base) return { section: "overview", sub: null };
     const seg = p.startsWith(base + "/") ? p.slice(base.length + 1).split("/")[0] : null;
     if (seg === "overview") return { section: "kpis", sub: null };
-    if (seg === "roadmap" || seg === "sharing") return { section: seg, sub: null };
+    if (seg === "map" || seg === "roadmap" || seg === "sharing") return { section: seg, sub: null };
   }
   return null;
 }

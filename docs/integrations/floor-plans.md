@@ -43,3 +43,11 @@ above 5 MB the background worker is needed.
 ## Errors
 
 `PARSER_CAD_INVALID`, `PARSER_CAD_TOO_LARGE`, `PARSER_CAD_DWG`: see [error codes](../error-codes.md).
+
+## The whole plant's plan (brief 316)
+
+On **Plant > Map**, upload one DXF of the plant (up to 5 MB) with one closed outline per line on a layer whose name
+contains `LINE`, and the line's name written in or beside it. The same reader and matching rules apply to line names.
+A person checks which outline is which line before it is saved; walls and everything else become the background.
+`POST /plants/{id}/map/preview` writes nothing; `POST /plants/{id}/map/plan` takes the same file with the confirmed
+outlines. `python scripts/sample_plant/plant_plan.py <folder>` writes the SAMPLE drawing.
