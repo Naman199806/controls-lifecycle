@@ -11,6 +11,7 @@ from datetime import date, datetime, timedelta, timezone
 from types import SimpleNamespace as N
 
 import pytest
+from parser.core import clean_image
 import store
 import store.live  # noqa: F401
 from store import incidents as inc
@@ -471,7 +472,7 @@ def test_photos_are_checked_stored_and_served_per_tenant(env, monkeypatch):
     assert ev["kind"] == "photo" and ev["text"] == "Burnt contactor" and ev["data"]["media_type"] == "image/png"
     assert ev["author_name"] == "Ana"
     got = c.get(f"/incidents/{iid}/photos/{ev['id']}")
-    assert got.content == PNG and got.headers["content-type"] == "image/png" and got.headers["x-content-type-options"] == "nosniff"
+    assert got.content == clean_image(PNG) and got.headers["content-type"] == "image/png" and got.headers["x-content-type-options"] == "nosniff"
     jpeg = c.post(f"/incidents/{iid}/photos", files={"file": ("a.jpg", _picture("JPEG"), "image/jpeg")})
     webp = c.post(f"/incidents/{iid}/photos", files={"file": ("a.webp", _picture("WEBP"), "image/webp")})
     assert jpeg.json()["data"]["photo_ref"].endswith(".jpg") and webp.json()["data"]["photo_ref"].endswith(".webp")

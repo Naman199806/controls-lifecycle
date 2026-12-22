@@ -13,6 +13,7 @@ import uuid
 from pathlib import Path
 
 import pytest
+from parser.core import clean_image
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "services" / "api" / "tests"))
@@ -87,7 +88,7 @@ def test_floor_print_scan_log_offline_sync(client):
     assert sorted(x["note"] or "" for x in logs if x["client_id"] == queued[2]["client_id"]) == [
         "Test welds OK", "Test welds OK, 20 parts checked"]             # two entries, nothing overwritten
     with_photo = next(x for x in logs if x["photo_url"])
-    assert c.get(with_photo["photo_url"]).content == PNG
+    assert c.get(with_photo["photo_url"]).content == clean_image(PNG)  # stored as cleaned (323)
 
     # 5. Parts used are a proposal: a person decides; no stock was written.
     prop = c.get("/floor/stock-proposals").json()["items"]

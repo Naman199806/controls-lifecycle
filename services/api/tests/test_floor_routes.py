@@ -8,6 +8,7 @@ import uuid
 from types import SimpleNamespace
 
 import pytest
+from parser.core import clean_image
 
 import store.machine_tags as real
 from api.routes import floor as floor_routes
@@ -180,7 +181,7 @@ def test_photo_upload_is_idempotent_and_served_with_its_log(api):
     x = log.json()["accepted"][0]
     assert x["photo_url"] == f"/floor/logs/{x['id']}/photo" and x["photo_caption"] == "Bent bracket"
     got = client.get(x["photo_url"])
-    assert got.status_code == 200 and got.content == PNG and got.headers["content-type"] == "image/png"
+    assert got.status_code == 200 and got.content == clean_image(PNG) and got.headers["content-type"] == "image/png"
 
 
 def test_stock_proposals_need_a_person_and_change_no_stock(api):

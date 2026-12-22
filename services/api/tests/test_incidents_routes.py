@@ -12,6 +12,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
+from parser.core import clean_image
 from sqlalchemy import text
 
 REPO = Path(__file__).resolve().parents[3]
@@ -284,7 +285,7 @@ def test_photo_upload_is_an_event_and_served_back_to_the_tenant_only(env, tmp_pa
         assert (ev["kind"], ev["text"], ev["data"]["media_type"], ev["author_name"]) == (
             "photo", "Sensor bracket bent", "image/png", "Ana")
         got = c.get(f"/incidents/{iid}/photos/{ev['id']}")
-        assert got.status_code == 200 and got.content == png and got.headers["content-type"] == "image/png"
+        assert got.status_code == 200 and got.content == clean_image(png) and got.headers["content-type"] == "image/png"
         bad = c.post(f"/incidents/{iid}/photos", files={"file": ("x.png", b"<svg/>", "image/png")})
         assert bad.status_code == 422
         other = _tenant(env.engine, "Incident photos B")
