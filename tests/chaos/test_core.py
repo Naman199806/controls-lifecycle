@@ -82,3 +82,19 @@ def test_result_survives_a_round_trip_to_json():
     r = core.DrillResult("clock_skew", "Clock skew", detect_s=70)
     r.check(core.NO_LOSS, True, "all")
     assert core.DrillResult.from_json(r.to_json()) == r
+
+
+def test_caught_up_after_a_power_cut_counts_from_the_first_reading_the_pc_took():
+    # power back at 3.5; the PC needs until 6 to boot and connect, so 4 and 5 can never be read
+    stored = [r for r in truth(10) if r[0] not in (4, 5)]
+    assert core.caught_up(truth(10), stored, at(10), at(3.5), booted=True)
+    assert not core.caught_up(truth(10), stored, at(10), at(3.5))          # any other drill: 4 and 5 are missing
+
+
+def test_caught_up_after_a_power_cut_still_sees_a_gap_once_the_pc_is_back():
+    stored = [r for r in truth(10) if r[0] not in (4, 5, 8)]
+    assert not core.caught_up(truth(10), stored, at(10), at(3.5), booted=True)
+
+
+def test_not_caught_up_while_nothing_new_arrives():
+    assert not core.caught_up(truth(10), truth(3), at(10), at(3.5), booted=True)
