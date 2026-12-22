@@ -8,6 +8,10 @@
    "status": "scope_only",
    "why": "outside the matrix: an API scope decides"
   },
+  "PUT /machines/{machine_id}/model/turn": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
   "POST /machines/{machine_id}/model": {
    "status": "scope_only",
    "why": "outside the matrix: an API scope decides"

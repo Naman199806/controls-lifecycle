@@ -10,6 +10,7 @@ import { API_CONFIGURED } from "@/lib/api";
 import { LineBody } from "../line-map/map-page";
 import { sampleCount, useLineMap } from "../line-map/use-line-map";
 import { LineTabs } from "../lines/line-tabs";
+import { LineModels } from "../machine-models/line-list";
 import { OverlayControls } from "../map-overlays/controls";
 import { useMapOverlays } from "../map-overlays/use-overlays";
 import { SkeletonRows } from "../plants/skeleton-list";
@@ -76,6 +77,7 @@ function Inner() {
               ? <Line3D layout={published} machines={shown.machines} constraintId={constraintId} marks={overlays.marks} light={support === "weak"} startedAt={layout.data.at} onFail={() => setFailed(true)} />
               : undefined} />
         : error == null ? <SkeletonRows rows={6} label="Loading line in 3D" /> : null}
+      {live.data && <LineModels machines={live.data.data.machines} />}
     </div>
   );
 }

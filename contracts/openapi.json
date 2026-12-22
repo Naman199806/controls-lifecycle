@@ -45520,6 +45520,11 @@
             "title": "State",
             "type": "string"
           },
+          "turn_deg": {
+            "default": 0,
+            "title": "Turn Deg",
+            "type": "integer"
+          },
           "uploaded_at": {
             "anyOf": [
               {
@@ -99222,6 +99227,25 @@
         "title": "TrustOut",
         "type": "object"
       },
+      "TurnIn": {
+        "properties": {
+          "turn_deg": {
+            "enum": [
+              0,
+              90,
+              180,
+              270
+            ],
+            "title": "Turn Deg",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "turn_deg"
+        ],
+        "title": "TurnIn",
+        "type": "object"
+      },
       "TypeOut": {
         "properties": {
           "ack": {
@@ -139837,6 +139861,59 @@
           }
         },
         "summary": "Download Model",
+        "tags": [
+          "machine-models"
+        ]
+      }
+    },
+    "/machines/{machine_id}/model/turn": {
+      "put": {
+        "operationId": "turn_model_machines__machine_id__model_turn_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TurnIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineModelOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Turn Model",
         "tags": [
           "machine-models"
         ]

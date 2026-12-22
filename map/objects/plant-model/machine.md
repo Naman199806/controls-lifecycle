@@ -21,7 +21,7 @@ Machine-first: everything useful (counters, states, fault codes, manuals) is abo
 - `machine(id, tenant_id, line_id, name, criticality 1-5, downtime_cost_per_hour)`.
 - `machine_record` with documents, fault codes and a change log (`0080_machine_record.sql:13`, `:31`, `:46`, `:59`); `machine_alias` (`0050_failure_codes.sql:39`); `machine_owner` (`0200_teams_routing.sql:53`).
 - Installed-base devices (`Device` from `parser.core`) belong to a machine's panel.
-- `machine_model` (`0314_machine_model.sql`): at most one 3D model per machine. STEP / IGES upload (`routes/machine_models.py`), worker job `convert_machine_model`, three GLB levels in the document store; the 3D line view reads them through `apps/web/features/machine-models`.
+- `machine_model` (`0314_machine_model.sql`): at most one 3D model per machine. STEP / IGES upload (`routes/machine_models.py`), worker job `convert_machine_model`, three GLB levels in the document store; the 3D line view reads them through `apps/web/features/machine-models`. `turn_deg` (`0318_machine_model_turn.sql`, `PUT /machines/{id}/model/turn`) is which way the model faces; the machine page's "3D model" card (`features/machine-models/model-card.tsx`) uploads, turns and removes, and the list under the 3D view says which machines are still boxes.
 
 Citations: `db/migrations/0001_core_schema.sql:107`; `db/migrations/0080_machine_record.sql:13`; `services/api/src/api/routes/machines.py:24`; `services/api/src/api/routes/machine_record.py`; `services/api/src/api/routes/machine_summary.py`; `packages/store/src/store/machine_summary.py`
 

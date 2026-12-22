@@ -6,7 +6,7 @@ import { lodFor, withModel } from "./logic";
 const rows = [
   { machine_id: "filler", lods: [1, 2, 3] },
   { machine_id: "capper", lods: [] },
-  { machine_id: "labeler", lods: [1] },
+  { machine_id: "labeler", lods: [1], turn_deg: 90 },
   { machine_id: "elsewhere", lods: [1, 2, 3] },
 ];
 
@@ -32,6 +32,7 @@ test("GLB bytes come back by machine id, at a level the machine has", async () =
   const got = await getMachineModels(["filler", "capper", "labeler"], source(asked));
   assert.deepEqual([...got.keys()].sort(), ["filler", "labeler"]);
   assert.deepEqual(asked.sort(), ["filler:1", "labeler:0"]);
+  assert.deepEqual([got.get("filler")!.turnDeg, got.get("labeler")!.turnDeg], [0, 90]);
 });
 
 test("a file that cannot be read, or no list, leaves the box", async () => {

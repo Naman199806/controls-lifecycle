@@ -4,6 +4,7 @@ GET    /machine-models                    every machine with an upload: state an
 POST   /machines/{machine_id}/model       upload or replace the model (202 + job_id)
 GET    /machines/{machine_id}/model.glb   one level of detail: ?lod=0 (finest) .. 2
 DELETE /machines/{machine_id}/model       take the model off the machine
+PUT    /machines/{machine_id}/model/turn  which way it faces: quarter turns, clockwise seen from above (brief 318)
 
 The file is untrusted: its size and first line are checked here, and the worker opens it in a limited child process.
 It is only read, never changed. Read-only toward plant systems.
@@ -47,6 +48,11 @@ class MachineModelOut(BaseModel):
     size_mm: Optional[list[float]] = None
     uploaded_at: Optional[datetime] = None
     built_at: Optional[datetime] = None
+    turn_deg: int = 0
+
+
+class TurnIn(BaseModel):
+    turn_deg: Literal[0, 90, 180, 270]
 
 
 class MachineModelList(BaseModel):
@@ -63,7 +69,7 @@ def _out(m) -> MachineModelOut:
     lods = [LodOut(lod=i, bytes=x["bytes"], triangles=x["triangles"]) for i, x in enumerate(m.lods)]
     return MachineModelOut(machine_id=m.machine_id, file_name=m.file_name, state=m.state, error_code=m.error_code,
                            error=m.error, job_id=m.job_id, lods=lods, size_mm=m.size_mm, uploaded_at=m.uploaded_at,
-                           built_at=m.built_at)
+                           built_at=m.built_at, turn_deg=m.turn_deg)
 
 
 @router.get("/machine-models", response_model=MachineModelList)
@@ -114,6 +120,13 @@ def download_model(machine_id: UUID, lod: int = Query(default=0, ge=0, le=2),
     data = get_documents().get(model.lods[lod]["ref"], principal.tenant_id)
     return Response(content=data, media_type="model/gltf-binary",
                     headers={"Cache-Control": "private, max-age=300"})
+
+
+@router.put("/machines/{machine_id}/model/turn", response_model=MachineModelOut)
+def turn_model(machine_id: UUID, body: TurnIn, principal=Depends(require("plant:write"))) -> MachineModelOut:
+    with tenant_db(principal) as s:
+        _repo().set_turn(s, machine_id, body.turn_deg)
+        return _out(_repo().get(s, machine_id))
 
 
 @router.delete("/machines/{machine_id}/model", status_code=204)

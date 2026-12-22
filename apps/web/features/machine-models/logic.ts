@@ -1,5 +1,5 @@
 /** Which machine models to fetch, and at what level of detail (0 is finest, 2 lightest). */
-export interface ModelRow { machine_id: string; lods: ReadonlyArray<unknown> }
+export interface ModelRow { machine_id: string; lods: ReadonlyArray<unknown>; turn_deg?: number; built_at?: string | null }
 
 /** The listed machines that are on the line and have a converted model. */
 export function withModel<T extends ModelRow>(rows: ReadonlyArray<T>, machineIds: ReadonlyArray<string>): T[] {

@@ -38,7 +38,7 @@ Citations: `db/migrations/0307_line_layout.sql:11`; `packages/rules/src/rules/la
 
 The 2D map (`apps/web/features/line-map/state.ts:1`, brief 310) reads it with `GET /lines/{id}/live`; machine footprints are matched to live states by `machine_id`. Origin is top-left, y down.
 
-The 3D view (`apps/web/features/line-3d/scene.ts:1`, brief 312) raises each footprint to its `height_mm` (a default per kind when 0) with y as the floor's depth, and turns a machine's model by `rotation_deg`. It shares the 2D map's states and constraint rule.
+The 3D view (`apps/web/features/line-3d/scene.ts:1`, brief 312) raises each footprint to its `height_mm` (a default per kind when 0) with y as the floor's depth, and turns a machine's model by `rotation_deg` plus the model's own `turn_deg` (see [Machine](machine.md)). It shares the 2D map's states and constraint rule.
 Overlays and shift replay (brief 313): `apps/web/features/map-overlays/overlays.ts:1` marks each machine; `GET /lines/{id}/replay` (`services/api/src/api/routes/replay.py:1`, `packages/store/src/store/replay.py:1`) reads one stored shift. It also moves with the stop log, `production_run`, tag rollups, the shift calendar, PM tasks and data-quality findings. Idle, starved and blocked states are not stored, only stops.
 
 Proof (brief 315): `tests/e2e/test_from_zero.py:1` imports the sample DXF, publishes it and reads it as the maps and the card do, per role; `tests/browser/specs/stack/z-line-map.stack.ts:1` draws it on the real stack; `tests/browser/specs/line-map.perf.spec.ts:1` (60 machines under 500 ms), `tests/browser/specs/line-map-3d.perf.spec.ts:1` (30 fps) and `tests/perf/test_machine_summary.py:1` (card under 150 ms) hold the speed. The 3D checks skip until the 3D view (brief 312) is in the tree.

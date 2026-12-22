@@ -43,6 +43,11 @@ def test_upload_convert_and_replace(a):
         assert (got.state, got.error_code, got.lods) == ("failed", "CAD_MODEL_UNREADABLE", LODS)
         assert [x.machine_id for x in mm.list_all(s)].count(m.id) == 1
 
+        assert got.turn_deg == 0
+        mm.set_turn(s, m.id, 270)
+        upload(s, m.id, sha="ccc")                            # a replacement keeps the direction
+        assert mm.get(s, m.id).turn_deg == 270
+
         mm.delete(s, m.id)
         with pytest.raises(StoreNotFound):
             mm.get(s, m.id)
@@ -60,3 +65,5 @@ def test_another_tenant_sees_nothing_and_cannot_attach(a, b):
             mm.get(s, m.id)
         with pytest.raises(StoreNotFound):
             upload(s, m.id)
+        with pytest.raises(StoreNotFound):
+            mm.set_turn(s, m.id, 90)
