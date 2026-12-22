@@ -106,6 +106,7 @@ test("sign in, then the company, the plant, the line and its five machines", asy
   await step("admin", "Create the company, plant and line", async () => {
     await admin.getByLabel("Company name").fill(t.plant);
     await click(admin.getByRole("button", { name: "Create company" }));
+    await click(admin.getByRole("button", { name: "Not now", exact: true }));   // AI stays off (brief 323): the first day works without it
     await admin.getByLabel("Plant", { exact: true }).fill("Sample Juice plant");
     await admin.getByLabel("Line", { exact: true }).fill(t.line);
     await click(admin.getByRole("button", { name: "Continue" }));

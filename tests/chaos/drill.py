@@ -298,8 +298,17 @@ def plain_words(s: Stack, r: core.DrillResult, when: str, expect: Optional[str] 
     r.check(core.WORDS, ok, f"{when}: \"{text[:240]}\"" + (f" (found {bad})" if bad else ""))
 
 
+#: The limit is 2 min; waiting longer only tells late from never. Short enough that the job still saves its logs.
+RECOVER_WAIT_S = 420
+
+
 def settle_recovery(s: Stack, r: core.DrillResult, since: Optional[datetime] = None, booted: bool = False) -> None:
-    r.recover_s = wait_for("live numbers back", lambda: s.caught_up(since, booted), 900, every=5)
+    r.recover_s = wait_for("live numbers back", lambda: s.caught_up(since, booted), RECOVER_WAIT_S, every=5)
+    if r.recover_s is None:                  # say what is missing, so a rare failure can be explained afterwards
+        have, truth = {k: ts for k, ts in s.stored()}, s.truth()
+        gone = [(k, ts) for k, ts in truth if (since is None or ts > since) and k not in have]
+        log(f"stored up to {max(have.values(), default=None)}; {len(gone)} readings since {since} not stored, "
+            f"first {gone[:3]}, last {gone[-1:]}")
     r.check(core.RECOVER, r.recover_s is not None and r.recover_s <= core.RECOVER_LIMIT_S,
             "never" if r.recover_s is None else core.duration(r.recover_s))
 
