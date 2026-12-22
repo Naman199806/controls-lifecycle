@@ -26532,6 +26532,107 @@
         "title": "FloorMachineOut",
         "type": "object"
       },
+      "FloorSettingsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "glare": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Glare"
+          },
+          "glove": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Glove"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "enum": [
+                  "en",
+                  "es"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale"
+          }
+        },
+        "title": "FloorSettingsIn",
+        "type": "object"
+      },
+      "FloorSettingsOut": {
+        "properties": {
+          "default_locale": {
+            "enum": [
+              "en",
+              "es"
+            ],
+            "title": "Default Locale",
+            "type": "string"
+          },
+          "glare": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Glare"
+          },
+          "glove": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Glove"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "enum": [
+                  "en",
+                  "es"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale"
+          }
+        },
+        "required": [
+          "locale",
+          "glove",
+          "glare",
+          "default_locale"
+        ],
+        "title": "FloorSettingsOut",
+        "type": "object"
+      },
       "FloorSopOut": {
         "properties": {
           "fault_code": {
@@ -142504,6 +142605,66 @@
         "summary": "My Deliveries",
         "tags": [
           "notifications"
+        ]
+      }
+    },
+    "/me/floor-settings": {
+      "get": {
+        "operationId": "my_floor_settings_me_floor_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FloorSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Floor Settings",
+        "tags": [
+          "floor-settings"
+        ]
+      },
+      "put": {
+        "operationId": "save_my_floor_settings_me_floor_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FloorSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FloorSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save My Floor Settings",
+        "tags": [
+          "floor-settings"
         ]
       }
     },

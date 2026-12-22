@@ -5,6 +5,9 @@
  */
 import { translator } from "../../lib/i18n/index";
 import { PRIORITIES, STATUSES } from "../tickets/types";
+import { NAV_SECTIONS, HOME_ITEM, phoneBar } from "../../components/shell/nav-items";
+import { navLabel, navMessageKey } from "../../lib/i18n/nav-label";
+import { PERSONAS } from "../personas/logic";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -33,7 +36,14 @@ export const FLOOR_FILES = [
   "rounds/rounds-page.tsx", "rounds/run-view.tsx", "rounds/logic.ts",
   // this brief
   "floor-mode/floor-mode.tsx", "floor-mode/floor-mode-settings.tsx",
-].map((f) => join("features", ...f.split("/")));
+  // brief 319: stop reasons and changeover at the machine
+  "stop-reasons/stops-page.tsx", "stop-reasons/stops-view.tsx", "stop-reasons/logic.ts", "stop-reasons/reason-outbox.ts",
+  "changeovers/floor-view.tsx",
+].map((f) => join("features", ...f.split("/"))).concat([
+  // brief 319: the parts of the app shell a floor user sees
+  "shell/app-shell.tsx", "shell/nav-search.tsx", "shell/nav-section.tsx", "shell/new-ticket-button.tsx",
+  "shell/persona-menu.tsx", "shell/tenant-menu.tsx", "AuthMenu.tsx",
+].map((f) => join("components", ...f.split("/"))), [join("features", "offline", "offline-bar.tsx"), join("features", "notifications", "inbox-bell.tsx")]);
 
 /** Text that is data, or never shown on a floor page. Keep this short and say why. */
 const ALLOWED: Record<string, RegExp[]> = {
@@ -142,4 +152,14 @@ test("every message key the floor pages use exists in English and Spanish", () =
 test("every ticket status and priority has a label in both languages (keys built from a value are not seen above)", () => {
   const keys = [...STATUSES.map((s) => `ticket_status.${s}`), ...PRIORITIES.map((p) => `priority.${p}`)];
   for (const l of ["en", "es"] as const) assert.deepEqual(keys.filter((k) => translator(l)(k) === k), [], l);
+});
+
+test("every menu name in the shell reads the same in English and has a Spanish message", () => {
+  const items = [HOME_ITEM, ...NAV_SECTIONS.flatMap((s) => s.items), ...PERSONAS.flatMap((p) => phoneBar(p))];
+  const labels = [...new Set([...NAV_SECTIONS.map((s) => s.label), ...items.map((i) => i.label)])];
+  const en = translator("en");
+  const es = catalogs.es;
+  assert.deepEqual(labels.filter((l) => navLabel(en, l) !== l), [], "English menu names must not change");
+  assert.deepEqual(labels.filter((l) => !(navMessageKey(l) in es)), [], "menu names with no Spanish");
+  assert.equal(navLabel(translator("es"), "My queue"), "My queue", "a person's own pin name is left alone");
 });
