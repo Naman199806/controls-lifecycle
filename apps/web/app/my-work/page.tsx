@@ -4,12 +4,15 @@ import { Suspense } from "react";
 import { MyWorkView } from "@/features/personas/my-work-view";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { MyOrders } from "@/features/work-orders/my-orders";
+import { FloorMode } from "@/features/floor-mode/floor-mode";
 
 export default function MyWorkPage() {
   return (
-    <div className="space-y-4">
-      <MyOrders />
-      <Suspense fallback={<SkeletonRows rows={6} />}><MyWorkView /></Suspense>
-    </div>
+    <FloorMode>
+      <div className="space-y-4">
+        <MyOrders />
+        <Suspense fallback={<SkeletonRows rows={6} />}><MyWorkView /></Suspense>
+      </div>
+    </FloorMode>
   );
 }

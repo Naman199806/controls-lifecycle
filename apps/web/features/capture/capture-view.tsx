@@ -10,22 +10,20 @@ import {
 import { resolveMachine, TargetFields, useTargetPicker } from "@/features/ingest/target-picker";
 import { AiLabel, BIG_TAP, CameraIcon, CheckIcon, Notice } from "@/features/ingest/ui";
 import type { JobState, NameplateProposal } from "@/lib/types";
+import { useT } from "@/lib/i18n/use-locale";
 import {
   addCapture, displayCatalog, draftFrom, FIELDS, fieldFlag, imageProblem, loadCaptures, pct, saveCaptures,
   type Draft, type SavedCapture,
 } from "./logic";
 
-const TIPS = [
-  { title: "Fill the frame", body: "Get close so the label fills most of the photo." },
-  { title: "Avoid glare", body: "Tilt the phone or shade the plate so no reflection covers the text." },
-  { title: "Hold steady", body: "Tap to focus and keep the text sharp. Daylight or a torch helps." },
-];
+const TIPS = ["fill", "glare", "steady"];
 
 function session(): Storage | null {
   try { return typeof window !== "undefined" ? window.sessionStorage : null; } catch { return null; }
 }
 
 export function CaptureView({ initialPlantId, initialLineId }: { initialPlantId?: string; initialLineId?: string }) {
+  const { t } = useT();
   const camera = useRef<HTMLInputElement>(null);
   const library = useRef<HTMLInputElement>(null);
   const picker = useTargetPicker({ plantId: initialPlantId ?? "", lineId: initialLineId ?? "" });
@@ -49,7 +47,7 @@ export function CaptureView({ initialPlantId, initialLineId }: { initialPlantId?
   async function handle(file: File | undefined) {
     if (!file) return;
     setError(null); setNotConfigured(false); setLastSaved(null);
-    const problem = imageProblem(file);
+    const problem = imageProblem(file, t);
     if (problem) return setError(problem);
     if (preview) URL.revokeObjectURL(preview);
     setPreview(URL.createObjectURL(file));
@@ -80,8 +78,8 @@ export function CaptureView({ initialPlantId, initialLineId }: { initialPlantId?
     if (!draft) return;
     setSaving(true); setError(null);
     try {
-      const machine = await resolveMachine(picker.resolved, displayCatalog(draft) || "New machine");
-      if (!machine) throw new Error("Pick a machine to save to.");
+      const machine = await resolveMachine(picker.resolved, displayCatalog(draft) || t("capture.new_machine"));
+      if (!machine) throw new Error(t("capture.pick_machine"));
       const next = addCapture(saved ?? [], { machineId: machine.id, machineName: machine.name, savedAt: new Date().toISOString(), fields: draft });
       saveCaptures(session(), next);
       setSaved(next);
@@ -99,25 +97,25 @@ export function CaptureView({ initialPlantId, initialLineId }: { initialPlantId?
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <PageHeader title="Capture nameplate" description="Photograph a part's nameplate. AI reads the label; you check every field before saving it to a machine." />
+      <PageHeader title={t("capture.title")} description={t("capture.desc")} />
 
       {lastSaved && (
         <div role="status" className="flex items-start gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2 text-sm text-ink">
           <span className="mt-0.5 text-success"><CheckIcon className="size-4" /></span>
-          <span>Saved <CatalogNo>{displayCatalog(lastSaved.fields) || "part"}</CatalogNo> to {lastSaved.machineName}. Take the next photo when ready.</span>
+          <span>{t("capture.saved_to")} <CatalogNo>{displayCatalog(lastSaved.fields) || t("capture.saved_part")}</CatalogNo>{t("capture.saved_rest", { machine: lastSaved.machineName })}</span>
         </div>
       )}
 
       {!reviewing && !busy && (
         <Card>
           <div className="space-y-4 px-4 py-4">
-            <ol className="space-y-3" aria-label="Shot guide">
-              {TIPS.map((t, i) => (
-                <li key={t.title} className="flex gap-3">
+            <ol className="space-y-3" aria-label={t("capture.shot_guide")}>
+              {TIPS.map((tip, i) => (
+                <li key={tip} className="flex gap-3">
                   <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-xs font-semibold tabular-nums text-ink-muted">{i + 1}</span>
                   <span>
-                    <span className="block text-sm font-semibold text-ink">{t.title}</span>
-                    <span className="block text-sm text-ink-muted">{t.body}</span>
+                    <span className="block text-sm font-semibold text-ink">{t(`capture.tip_${tip}`)}</span>
+                    <span className="block text-sm text-ink-muted">{t(`capture.tip_${tip}_body`)}</span>
                   </span>
                 </li>
               ))}
@@ -125,16 +123,16 @@ export function CaptureView({ initialPlantId, initialLineId }: { initialPlantId?
             <div className="space-y-2">
               <label className={cx(BIG_TAP, "border-transparent bg-accent text-accent-ink hover:bg-accent-strong hover:text-white")}>
                 <CameraIcon />
-                Take photo
-                <input ref={camera} type="file" accept="image/*" capture="environment" aria-label="Nameplate photo" className="sr-only"
+                {t("capture.take")}
+                <input ref={camera} type="file" accept="image/*" capture="environment" aria-label={t("capture.photo_aria")} className="sr-only"
                   onChange={(e) => handle(e.target.files?.[0])} />
               </label>
               <label className={cx(BIG_TAP, "min-h-12 border-line-strong bg-surface text-sm text-ink hover:bg-surface-sunken")}>
-                Choose from photos
-                <input ref={library} type="file" accept="image/jpeg,image/png,image/webp" aria-label="Nameplate image from library" className="sr-only"
+                {t("capture.choose")}
+                <input ref={library} type="file" accept="image/jpeg,image/png,image/webp" aria-label={t("capture.library_aria")} className="sr-only"
                   onChange={(e) => handle(e.target.files?.[0])} />
               </label>
-              <p className="text-center text-xs text-ink-faint">JPEG, PNG or WebP up to 10 MB.</p>
+              <p className="text-center text-xs text-ink-faint">{t("capture.formats")}</p>
             </div>
           </div>
         </Card>
@@ -142,15 +140,15 @@ export function CaptureView({ initialPlantId, initialLineId }: { initialPlantId?
 
       {error != null && <ErrorNotice error={error} />}
       {notConfigured && (
-        <Notice tone="neutral" title="AI not configured">Nameplate reading needs an AI provider on the server. Ask your admin to set one up, or add the part from a PLC project file instead.</Notice>
+        <Notice tone="neutral" title={t("capture.no_ai")}>{t("capture.no_ai_body")}</Notice>
       )}
 
       {busy && (
         <Card aria-busy="true">
           <div className="space-y-3 px-4 py-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {preview && <img src={preview} alt="Nameplate being read" className="max-h-56 w-full rounded-md border border-line object-contain" />}
-            <p className="text-sm font-medium text-ink">Reading nameplate…</p>
+            {preview && <img src={preview} alt={t("capture.being_read")} className="max-h-56 w-full rounded-md border border-line object-contain" />}
+            <p className="text-sm font-medium text-ink">{t("capture.reading")}</p>
             <JobProgress state={job} />
             <div className="space-y-2">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-11 w-full" />)}</div>
           </div>
@@ -161,33 +159,33 @@ export function CaptureView({ initialPlantId, initialLineId }: { initialPlantId?
         <form onSubmit={save} className="space-y-4">
           <Card>
             <div className="space-y-2 border-b border-line px-4 py-3">
-              <AiLabel />
+              <AiLabel label={t("capture.ai_label")} />
               <p className="text-sm text-ink-muted">
-                {proposal.overall_confidence != null && <>Overall confidence <span className="font-semibold tabular-nums text-ink">{pct(proposal.overall_confidence)}</span> · </>}
-                Source: {preview ? <a href={preview} target="_blank" rel="noreferrer" className="font-medium text-accent-strong underline underline-offset-2">your photo</a> : "your photo"}
+                {proposal.overall_confidence != null && <>{t("capture.confidence")} <span className="font-semibold tabular-nums text-ink">{pct(proposal.overall_confidence)}</span> · </>}
+                {t("capture.source")}: {preview ? <a href={preview} target="_blank" rel="noreferrer" className="font-medium text-accent-strong underline underline-offset-2">{t("capture.your_photo")}</a> : t("capture.your_photo")}
               </p>
-              <p className="text-xs text-ink-muted">Check each field against the plate. This is a reading of the label, not a compatibility or safety decision.</p>
+              <p className="text-xs text-ink-muted">{t("capture.check_note")}</p>
             </div>
             <div className="space-y-4 px-4 py-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {preview && <img src={preview} alt="Uploaded nameplate" className="max-h-56 w-full rounded-md border border-line object-contain md:max-w-sm" />}
+              {preview && <img src={preview} alt={t("capture.uploaded")} className="max-h-56 w-full rounded-md border border-line object-contain md:max-w-sm" />}
               <div className="grid gap-3 md:grid-cols-2">
-                {FIELDS.map(({ key, label, mono }) => {
+                {FIELDS.map(({ key, mono }) => {
                   const flag = fieldFlag(proposal, key);
                   const c = pct(proposal.confidence[key]);
                   return (
                     <Field key={key} label={
                       <span className="flex items-center justify-between gap-2">
-                        <span>{label}</span>
-                        {flag === "low" && <span className="font-semibold text-accent-strong">Low confidence {c}</span>}
+                        <span>{t(`capture.field_${key}`)}</span>
+                        {flag === "low" && <span className="font-semibold text-accent-strong">{t("capture.low", { pct: c ?? "" })}</span>}
                         {flag === "ok" && <span className="font-normal tabular-nums text-ink-faint">{c}</span>}
-                        {flag === "unreadable" && <span className="font-normal text-ink-faint">Unreadable</span>}
+                        {flag === "unreadable" && <span className="font-normal text-ink-faint">{t("capture.unreadable")}</span>}
                       </span>
                     }>
                       <Input
                         value={draft[key]} onChange={(e) => setDraft((d) => (d ? { ...d, [key]: e.target.value } : d))}
                         aria-invalid={flag === "low" || undefined}
-                        placeholder={flag === "unreadable" ? "Not readable, type it in" : undefined}
+                        placeholder={flag === "unreadable" ? t("capture.unreadable_ph") : undefined}
                         className={cx("h-11", mono && "font-mono", flag === "low" && "border-accent! bg-accent-soft!")}
                       />
                     </Field>
@@ -201,14 +199,14 @@ export function CaptureView({ initialPlantId, initialLineId }: { initialPlantId?
           </Card>
 
           <Card>
-            <CardHeader title="Save to a machine" subtitle="Adds the part to this machine's record in Racklore. Nothing is sent to the PLC." />
-            <div className="px-4 py-3"><TargetFields picker={picker} newNameHint="Name the machine this part sits in." /></div>
+            <CardHeader title={t("capture.save_title")} subtitle={t("capture.save_sub")} />
+            <div className="px-4 py-3"><TargetFields picker={picker} newNameHint={t("capture.name_hint")} /></div>
           </Card>
 
           <div className="sticky bottom-0 z-10 -mx-4 flex gap-2 border-t border-line bg-surface px-4 py-3 shadow-pop md:static md:mx-0 md:justify-end md:border-0 md:bg-transparent md:p-0 md:shadow-none">
-            <Button onClick={retake} className="h-12 flex-1 md:h-10 md:flex-none">Retake</Button>
+            <Button onClick={retake} className="h-12 flex-1 md:h-10 md:flex-none">{t("capture.retake")}</Button>
             <Button type="submit" variant="primary" disabled={saving || !picker.ready || picker.resolved.mode === "preview"} className="h-12 flex-[2] text-base md:h-10 md:flex-none md:text-sm">
-              {saving ? "Saving…" : "Save to machine"}
+              {t(saving ? "capture.saving" : "capture.save_machine")}
             </Button>
           </div>
         </form>
@@ -220,16 +218,17 @@ export function CaptureView({ initialPlantId, initialLineId }: { initialPlantId?
 }
 
 function SavedList({ saved }: { saved: SavedCapture[] | null }) {
+  const { t } = useT();
   return (
     <section aria-labelledby="saved-title" className="space-y-2">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 id="saved-title" className="text-sm font-semibold text-ink">Saved this session{saved?.length ? ` (${saved.length})` : ""}</h2>
-        <span className="text-xs text-ink-faint">Kept on this device for now</span>
+        <h2 id="saved-title" className="text-sm font-semibold text-ink">{t("capture.saved_session")}{saved?.length ? ` (${saved.length})` : ""}</h2>
+        <span className="text-xs text-ink-faint">{t("capture.kept")}</span>
       </div>
       {saved == null ? (
         <div className="space-y-2" aria-busy="true">{[0, 1].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
       ) : saved.length === 0 ? (
-        <EmptyState title="No nameplates saved yet" body="Each part you photograph and check lands here, with the machine you saved it to." />
+        <EmptyState title={t("capture.none_title")} body={t("capture.none_body")} />
       ) : (
         <>
           <ul className="space-y-2 md:hidden">
@@ -240,15 +239,15 @@ function SavedList({ saved }: { saved: SavedCapture[] | null }) {
                   <span className="text-xs text-ink-muted">{s.machineName}</span>
                 </div>
                 <p className="mt-0.5 text-xs text-ink-muted">
-                  {s.fields.manufacturer || "Unknown manufacturer"}{s.fields.series ? ` · Series ${s.fields.series}` : ""}
-                  {s.fields.serial_number ? <> · SN <span className="font-mono">{s.fields.serial_number}</span></> : null}
+                  {s.fields.manufacturer || t("capture.unknown_mfr")}{s.fields.series ? t("capture.series", { s: s.fields.series }) : ""}
+                  {s.fields.serial_number ? <> · {t("capture.sn")} <span className="font-mono">{s.fields.serial_number}</span></> : null}
                 </p>
               </li>
             ))}
           </ul>
           <div className="hidden md:block">
             <Table>
-              <thead><tr><Th>Catalog number</Th><Th>Series</Th><Th>Serial number</Th><Th>Manufacturer</Th><Th>Machine</Th></tr></thead>
+              <thead><tr><Th>{t("capture.col_catalog")}</Th><Th>{t("capture.col_series")}</Th><Th>{t("capture.col_serial")}</Th><Th>{t("capture.col_mfr")}</Th><Th>{t("capture.col_machine")}</Th></tr></thead>
               <tbody>
                 {saved.map((s) => (
                   <tr key={s.id}>

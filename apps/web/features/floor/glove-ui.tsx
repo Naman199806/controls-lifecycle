@@ -2,15 +2,17 @@
 /** Glove-friendly pieces (brief 251): hold-to-confirm, bottom sheet, swipe row, status mark and the thumb-zone dock. */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { cx } from "@/components/ui/primitives";
+import { useT } from "@/lib/i18n/use-locale";
 import { HOLD_MS, holdProgress, sheetShouldClose, STATUS_MARK, swipeDirection, type Status, type SwipeDir } from "./glove";
 
 /** Status by shape and word, so it still reads in glare or for a colour-blind person. Colour only backs it up. */
 export function StatusMark({ status, label, className }: { status: Status; label?: string; className?: string }) {
+  const { t } = useT();
   const m = STATUS_MARK[status];
   return (
     <span data-status={status} className={cx("inline-flex items-center gap-1.5 font-semibold", className)}>
       <span aria-hidden="true">{m.shape}</span>
-      <span>{label ?? m.word}</span>
+      <span>{label ?? t(m.key)}</span>
     </span>
   );
 }
@@ -19,6 +21,7 @@ export function StatusMark({ status, label, className }: { status: Status; label
 export function HoldButton({ children, onConfirm, holdMs = HOLD_MS, className, ...rest }: {
   children: ReactNode; onConfirm: () => void; holdMs?: number; className?: string; "data-testid"?: string; "aria-label"?: string;
 }) {
+  const { t } = useT();
   const [p, setP] = useState(0);
   const raf = useRef<number | null>(null);
   const t0 = useRef(0);
@@ -46,14 +49,15 @@ export function HoldButton({ children, onConfirm, holdMs = HOLD_MS, className, .
       onKeyUp={(e) => { if (e.key === " " || e.key === "Enter") stop(); }} onBlur={stop}
       className={cx("relative inline-flex min-h-14 select-none touch-none items-center justify-center overflow-hidden rounded-lg border-2 border-danger bg-surface px-4 text-base font-semibold text-danger", className)}>
       <span aria-hidden="true" className="absolute inset-y-0 left-0 bg-danger-soft" style={{ width: `${p * 100}%` }} />
-      <span className="relative">{children}<span className="sr-only"> (hold to confirm)</span></span>
-      <span className="relative ml-2 text-sm font-normal text-ink-muted" aria-hidden="true">hold</span>
+      <span className="relative">{children}<span className="sr-only">{t("glove.hold_sr")}</span></span>
+      <span className="relative ml-2 text-sm font-normal text-ink-muted" aria-hidden="true">{t("glove.hold")}</span>
     </button>
   );
 }
 
 /** Sheet from the bottom edge, in thumb reach. Pull down on the handle (or press Escape, or the Close button) to leave. */
 export function BottomSheet({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: ReactNode }) {
+  const { t } = useT();
   const [dy, setDy] = useState(0);
   const y0 = useRef<number | null>(null);
   useEffect(() => {
@@ -76,7 +80,7 @@ export function BottomSheet({ open, title, onClose, children }: { open: boolean;
         </div>
         <h2 className="mb-3 text-xl font-bold">{title}</h2>
         <div className="space-y-3">{children}</div>
-        <button type="button" onClick={onClose} className="mt-4 inline-flex min-h-14 w-full items-center justify-center rounded-lg border-2 border-ink/70 bg-surface text-base font-semibold">Close</button>
+        <button type="button" onClick={onClose} className="mt-4 inline-flex min-h-14 w-full items-center justify-center rounded-lg border-2 border-ink/70 bg-surface text-base font-semibold">{t("glove.close")}</button>
       </div>
     </div>
   );

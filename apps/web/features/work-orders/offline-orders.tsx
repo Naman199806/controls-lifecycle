@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { ConflictError, OfflineLine, useOfflineHandler, useSnapshot, WaitingPanel } from "../offline/device";
 import type { Ticket } from "../tickets/types";
 import type { ActResult } from "../tickets/store";
+import { useT } from "@/lib/i18n/use-locale";
 
 export interface StatusUpdate { ticketId: string; number: string; baseStatus: string; to: string; wait_reason?: string; close_reason?: string }
 export interface Shown<T> { data: T | null; savedAt: string | null }
@@ -17,6 +18,7 @@ export default function OfflineOrders({ live, orders, act, describe, statusLabel
   statusLabel: (s: Ticket["status"]) => string;
   onShown: (s: Shown<unknown>) => void;
 }) {
+  const { t } = useT();
   const { data, savedAt } = useSnapshot<unknown>("my-work:orders", live);
   useEffect(() => { onShown({ data, savedAt }); }, [data, savedAt, onShown]);
 
@@ -24,11 +26,11 @@ export default function OfflineOrders({ live, orders, act, describe, statusLabel
   useOfflineHandler("work_order", async (item) => {
     const u = item.payload as StatusUpdate;
     const now = orders.find((o) => o.id === u.ticketId);
-    if (!now) throw new ConflictError(`${u.number} is no longer on your list, so your update to "${describe(u)}" was not applied.`);
+    if (!now) throw new ConflictError(t("work.gone", { n: u.number, to: describe(u) }));
     if (now.status === u.to && (u.to !== "waiting" || now.wait_reason === u.wait_reason)) return;   // already so: sent before, or someone did the same
     if (now.status !== u.baseStatus) {
-      const who = now.status === "done" ? "Someone else closed" : "Someone else changed";
-      throw new ConflictError(`${who} ${u.number} while you were offline (it is now "${statusLabel(now.status)}"), so your update to "${describe(u)}" was not applied.`);
+      const key = now.status === "done" ? "work.closed_by_other" : "work.changed_by_other";
+      throw new ConflictError(t(key, { n: u.number, now: statusLabel(now.status), to: describe(u) }));
     }
     const r = act(u.ticketId, u.to, u.wait_reason, u.close_reason);
     if (r.skipped.length) throw new ConflictError(r.skipped[0].message);

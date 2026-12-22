@@ -4,6 +4,7 @@
  *  this device first, so it is never lost without signal. Parts used decrement nothing: a person reviews them. */
 import { useEffect, useRef, useState } from "react";
 import { canRecognize, listen, type Listening } from "@/features/voice/speech";
+import { intlTag } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/use-locale";
 import { composeNote, draftKey, readDraft, writeDraft } from "./fault-logic";
 import { cachedCard } from "./idb";
@@ -86,7 +87,7 @@ export function LogWork({ machineId, machineName, tagId, faultCode = null, steps
     const photoId = photo ? newId() : null;
     let log;
     try {
-      log = makeLog({ machineId, tagId, note: [faultCode ? `Fault ${faultCode}` : "", composeNote({ note, steps: picked })].filter(Boolean).join(": "), voiceText: voice, photoId, caption, parts, minutes,
+      log = makeLog({ machineId, tagId, note: [faultCode ? t("card.fault_note", { code: faultCode }) : "", composeNote({ note, steps: picked })].filter(Boolean).join(": "), voiceText: voice, photoId, caption, parts, minutes,
         startedAt: started ?? openStop?.startedAt ?? null });   // an open stop: its end time is the moment of this log
     } catch (e) {
       setError(e instanceof EmptyLogError ? "floor.empty_log" : (e as Error).message);
@@ -111,12 +112,12 @@ export function LogWork({ machineId, machineName, tagId, faultCode = null, steps
 
       {faultCode && (
         <p className="rounded-lg border-2 border-ink/50 bg-surface px-3 py-2 text-base text-ink" data-testid="fix-for">
-          Fix for <span className="font-mono font-semibold">{faultCode}</span>{openStop ? `: ${openStop.title}. The stop ends when you save.` : ""}
+          {openStop ? t("card.fix_for_stop", { code: faultCode, title: openStop.title }) : t("card.fix_for", { code: faultCode })}
         </p>
       )}
       {steps.length > 0 && (
-        <div className="space-y-2" role="group" aria-label="What was done">
-          <span className="block text-base font-semibold text-ink">What was done? Tap the steps you did</span>
+        <div className="space-y-2" role="group" aria-label={t("card.what_done")}>
+          <span className="block text-base font-semibold text-ink">{t("card.tap_steps")}</span>
           {steps.map((st) => {
             const on = picked.includes(st);
             return (
@@ -184,7 +185,7 @@ export function LogWork({ machineId, machineName, tagId, faultCode = null, steps
 
         <div className="space-y-2 md:col-span-2">
           <span className="block text-base font-semibold text-ink">{t("floor.time_on_job")}</span>
-          {started && <p className="text-sm text-ink-muted">{t("floor.started_at", { time: new Date(started).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }) })}</p>}
+          {started && <p className="text-sm text-ink-muted">{t("floor.started_at", { time: new Date(started).toLocaleTimeString(intlTag(locale), { hour: "2-digit", minute: "2-digit" }) })}</p>}
           <div className="flex flex-wrap gap-2" role="group" aria-label={t("floor.time_on_job")}>
             {[...(started ? [minutesBetween(started, new Date())] : []), ...QUICK_MINUTES].filter((v, i, a) => a.indexOf(v) === i).map((v) => (
               <BigButton key={v} tone={minutes === v ? "primary" : "secondary"} aria-pressed={minutes === v} onClick={() => setMinutes(minutes === v ? null : v)}>

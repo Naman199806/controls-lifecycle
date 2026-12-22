@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { CaptureView } from "@/features/capture/capture-view";
+import { FloorMode } from "@/features/floor-mode/floor-mode";
 
 /** ?plant=&line= preselect the save target (onboarding links here with both). */
 function CaptureFromQuery() {
@@ -13,9 +14,11 @@ function CaptureFromQuery() {
 export default function Page() {
   return (
     <ErrorBoundary>
-      <Suspense fallback={null}>
-        <CaptureFromQuery />
-      </Suspense>
+      <FloorMode>
+        <Suspense fallback={null}>
+          <CaptureFromQuery />
+        </Suspense>
+      </FloorMode>
     </ErrorBoundary>
   );
 }

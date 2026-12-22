@@ -14,6 +14,8 @@ import { myTeamWork } from "./logic";
 import { QueueItem } from "./queue-item";
 import { useIsAdmin } from "./use-admin";
 import { useEscalationTick, useRoutingActions } from "./use-routing";
+import { formatDate } from "@/lib/i18n";
+import { useT } from "@/lib/i18n/use-locale";
 
 const CACHE = "racklore.mine.cache.v1";
 interface Snapshot { at: string; mine: Ticket[]; open: Ticket[] }
@@ -27,6 +29,7 @@ function parseSnapshot(raw: string): Snapshot | null {
 }
 
 export function MyPhone() {
+  const { t: tr, locale } = useT();
   const { cfg, ready } = useRoutingConfig();
   const { tickets, ready: tReady } = useTickets();
   const actions = useRoutingActions();
@@ -43,25 +46,25 @@ export function MyPhone() {
   }, [live]);
 
   const view = live ?? saved;
-  if (!view) return <Loading label="Loading your work…" />;
+  if (!view) return <Loading label={tr("phone.loading")} />;
   const copy = !live && saved ? saved : null;
   return (
     <div className="mx-auto max-w-xl space-y-4" data-testid="my-phone">
       <header className="space-y-1">
-        <h1 className="text-xl font-semibold text-ink">My work</h1>
-        <p className="text-sm text-ink-muted">What you hold, then what your teams have not taken.</p>
-        {(!online || copy) && <p role="status" className="rounded-md bg-surface-sunken px-3 py-2 text-sm text-ink-muted">{copy ? `Saved copy from ${new Date(copy.at).toLocaleString()}. ` : ""}{online ? "" : "You are offline: changes wait until you are back."}</p>}
+        <h1 className="text-xl font-semibold text-ink">{tr("phone.title")}</h1>
+        <p className="text-sm text-ink-muted">{tr("phone.sub")}</p>
+        {(!online || copy) && <p role="status" className="rounded-md bg-surface-sunken px-3 py-2 text-sm text-ink-muted">{copy ? tr("phone.saved_copy", { when: formatDate(locale, copy.at) }) : ""}{online ? "" : tr("phone.offline")}</p>}
       </header>
-      <section aria-label="Mine" className="space-y-2">
-        <h2 className="flex items-center gap-2 text-base font-semibold">Mine <Badge>{view.mine.length}</Badge></h2>
-        {!view.mine.length && <EmptyState title="Nothing assigned to you" body="Take an item below, or scan a machine's QR code." />}
+      <section aria-label={tr("phone.mine")} className="space-y-2">
+        <h2 className="flex items-center gap-2 text-base font-semibold">{tr("phone.mine")} <Badge>{view.mine.length}</Badge></h2>
+        {!view.mine.length && <EmptyState title={tr("phone.nothing")} body={tr("phone.nothing_body")} />}
         <ul className="space-y-2">{view.mine.map((t) => <QueueItem key={t.id} t={t} cfg={cfg} actions={actions} admin={admin} today={today} nowMs={nowMs} big />)}</ul>
       </section>
-      <section aria-label="Waiting for a taker" className="space-y-2">
-        <h2 className="flex items-center gap-2 text-base font-semibold">Waiting for someone on your team <Badge>{view.open.length}</Badge></h2>
+      <section aria-label={tr("phone.waiting_region")} className="space-y-2">
+        <h2 className="flex items-center gap-2 text-base font-semibold">{tr("phone.waiting")} <Badge>{view.open.length}</Badge></h2>
         <ul className="space-y-2">{view.open.map((t) => <QueueItem key={t.id} t={t} cfg={cfg} actions={actions} admin={admin} today={today} nowMs={nowMs} big />)}</ul>
       </section>
-      <p className="flex flex-wrap gap-2 text-sm"><ButtonLink href="/tickets/teams" size="sm">Teams</ButtonLink><Link className="self-center text-accent-strong hover:underline" href="/tickets">All tickets</Link></p>
+      <p className="flex flex-wrap gap-2 text-sm"><ButtonLink href="/tickets/teams" size="sm">{tr("phone.teams")}</ButtonLink><Link className="self-center text-accent-strong hover:underline" href="/tickets">{tr("work.all_tickets")}</Link></p>
     </div>
   );
 }
