@@ -1,0 +1,16 @@
+{
+ "read": {
+  "/machine-models": "shared",
+  "/machines/{machine_id}/model.glb": "shared"
+ },
+ "write": {
+  "DELETE /machines/{machine_id}/model": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /machines/{machine_id}/model": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

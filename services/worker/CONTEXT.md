@@ -6,7 +6,7 @@ One job: background jobs (Celery): uploads, AI calls, KPI recompute, alert scans
 - Jobs from the queue (`src/worker/jobs*.py`), `service_session` for cross-tenant scans.
 
 ## Does
-Runs the same packages as the API, with retries and idempotency keys; one `jobs_<topic>.py` per family (floor plans: `jobs_layout_import.py`). `jobs_tenant_export.py` builds the company export and emails the link; `jobs_tenant_delete.py` runs approved deletions hourly and photo retention nightly (brief 303).
+Runs the same packages as the API, with retries and idempotency keys; one `jobs_<topic>.py` per family (floor plans: `jobs_layout_import.py`). `jobs_tenant_export.py` builds the company export and emails the link; `jobs_tenant_delete.py` runs approved deletions hourly and photo retention nightly (brief 303). `jobs_cad_model.py` turns an uploaded STEP / IGES machine model into GLB (brief 314); it needs the image built with `CAD_KERNEL=1`.
 
 ## Writes
 Rows through `store`, notifications, report files.
