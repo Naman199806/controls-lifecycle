@@ -6,6 +6,8 @@ from ai.core.config import get_llm
 from ai.core.switch import AiOffError
 from ai.core.llm import LLMClient
 from fastapi import HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
+from parser.core import clean_image
 from python_multipart.multipart import MultipartParser, parse_options_header
 
 # Auth: every route uses `Depends(require(scope))`; see core/auth.py and docs/auth.md.
@@ -27,6 +29,9 @@ async def read_upload(
     request: Request, max_bytes: int = MAX_BYTES, fields: tuple[str, ...] = ()
 ) -> tuple[str, bytes, dict[str, str]]:
     """Stream the multipart body into memory, enforcing the size cap as bytes arrive.
+
+    A picture comes back without its hidden data (``parser.core.clean_image``, brief 323), so no route ever stores or
+    sends the original. Other files come back as they were sent.
 
     Returns (filename, file bytes, {field: text}) for the requested small text fields.
     """
@@ -106,7 +111,8 @@ async def read_upload(
     if not state["found"] or not state["filename"]:
         raise HTTPException(400, "Missing 'file' upload field")
     texts = {k.decode(): bytes(v).decode("utf-8", "replace") for k, v in field_chunks.items()}
-    return state["filename"], b"".join(chunks), texts
+    data = await run_in_threadpool(clean_image, b"".join(chunks))
+    return state["filename"], data, texts
 
 
 def get_llm_dep() -> LLMClient:

@@ -102,6 +102,7 @@ export function jobSummary(r: FaultJobResult): string[] {
   out.push(`${r.rule_rows} code${r.rule_rows === 1 ? "" : "s"} from tables, ${r.ai_rows} AI suggestion${r.ai_rows === 1 ? "" : "s"} waiting in Review.`);
   if (r.duplicates) out.push(`${r.duplicates} already read before.`);
   if (r.ai_status === "not_configured") out.push("AI is not set up: only the tables were read.");
+  if (r.ai_status === "ai_off") out.push("AI is off: only the tables were read.");
   return out;
 }
 

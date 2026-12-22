@@ -12,7 +12,7 @@ import { AiLabel, BIG_TAP, CameraIcon, CheckIcon, Notice } from "@/features/inge
 import type { JobState, NameplateProposal } from "@/lib/types";
 import { useT } from "@/lib/i18n/use-locale";
 import {
-  addCapture, displayCatalog, draftFrom, FIELDS, fieldFlag, imageProblem, loadCaptures, pct, saveCaptures,
+  addCapture, displayCatalog, draftFrom, FIELDS, fieldFlag, imageProblem, loadCaptures, pct, saveCaptures, TYPED,
   type Draft, type SavedCapture,
 } from "./logic";
 
@@ -67,6 +67,12 @@ export function CaptureView({ initialPlantId, initialLineId }: { initialPlantId?
     }
   }
 
+  function typeIt() {
+    setError(null); setNotConfigured(false); setLastSaved(null);
+    setProposal(TYPED);
+    setDraft(draftFrom(TYPED));
+  }
+
   function retake() {
     setProposal(null); setDraft(null); setJob(null); setError(null);
     if (preview) URL.revokeObjectURL(preview);
@@ -94,6 +100,7 @@ export function CaptureView({ initialPlantId, initialLineId }: { initialPlantId?
   }
 
   const reviewing = proposal && draft;
+  const typed = proposal === TYPED;
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
@@ -132,6 +139,7 @@ export function CaptureView({ initialPlantId, initialLineId }: { initialPlantId?
                 <input ref={library} type="file" accept="image/jpeg,image/png,image/webp" aria-label={t("capture.library_aria")} className="sr-only"
                   onChange={(e) => handle(e.target.files?.[0])} />
               </label>
+              <Button onClick={typeIt} className="min-h-12 w-full">{t("capture.type_instead")}</Button>
               <p className="text-center text-xs text-ink-faint">{t("capture.formats")}</p>
             </div>
           </div>
@@ -159,12 +167,14 @@ export function CaptureView({ initialPlantId, initialLineId }: { initialPlantId?
         <form onSubmit={save} className="space-y-4">
           <Card>
             <div className="space-y-2 border-b border-line px-4 py-3">
+              {typed ? <p className="text-sm font-medium text-ink">{t("capture.typed_note")}</p> : <>
               <AiLabel label={t("capture.ai_label")} />
               <p className="text-sm text-ink-muted">
                 {proposal.overall_confidence != null && <>{t("capture.confidence")} <span className="font-semibold tabular-nums text-ink">{pct(proposal.overall_confidence)}</span> · </>}
                 {t("capture.source")}: {preview ? <a href={preview} target="_blank" rel="noreferrer" className="font-medium text-accent-strong underline underline-offset-2">{t("capture.your_photo")}</a> : t("capture.your_photo")}
               </p>
               <p className="text-xs text-ink-muted">{t("capture.check_note")}</p>
+              </>}
             </div>
             <div className="space-y-4 px-4 py-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -205,7 +215,7 @@ export function CaptureView({ initialPlantId, initialLineId }: { initialPlantId?
 
           <div className="sticky bottom-0 z-10 -mx-4 flex gap-2 border-t border-line bg-surface px-4 py-3 shadow-pop md:static md:mx-0 md:justify-end md:border-0 md:bg-transparent md:p-0 md:shadow-none">
             <Button onClick={retake} className="h-12 flex-1 md:h-10 md:flex-none">{t("capture.retake")}</Button>
-            <Button type="submit" variant="primary" disabled={saving || !picker.ready || picker.resolved.mode === "preview"} className="h-12 flex-[2] text-base md:h-10 md:flex-none md:text-sm">
+            <Button type="submit" variant="primary" disabled={saving || !picker.ready || picker.resolved.mode === "preview" || (typed && Object.values(draft).every((v) => !v.trim()))} className="h-12 flex-[2] text-base md:h-10 md:flex-none md:text-sm">
               {t(saving ? "capture.saving" : "capture.save_machine")}
             </Button>
           </div>

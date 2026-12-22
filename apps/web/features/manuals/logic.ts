@@ -81,6 +81,7 @@ export function jobSummary(r: ManualJobResult): string[] {
   if (r.duplicates) out.push(`${n(r.duplicates, "row was", "rows were")} already on the list and skipped.`);
   if (r.ai_dropped) out.push(`${n(r.ai_dropped, "AI suggestion was", "AI suggestions were")} dropped: the quoted line was not on the cited page.`);
   if (r.ai_status === "not_configured" && r.candidates) out.push(`AI is not set up, so ${n(r.candidates, "line", "lines")} outside parts tables were not read.`);
+  if (r.ai_status === "ai_off" && r.candidates) out.push(`AI is off, so ${n(r.candidates, "line", "lines")} outside parts tables were not read.`);
   if (r.ai_status === "failed") out.push("The AI service did not answer. Rows from parts tables were still added; upload again later for the rest.");
   if (r.truncated) out.push(`Only the first ${r.pages_read} of ${r.page_count} pages were read.`);
   if (r.active_content.length) out.push(`This PDF contains ${r.active_content.join(", ")}. It was not run; only the text was read.`);

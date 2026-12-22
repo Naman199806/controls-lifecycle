@@ -38,6 +38,12 @@ export function draftFrom(p: NameplateProposal): Draft {
   return Object.fromEntries(FIELDS.map(({ key }) => [key, (p[key] as string | null | undefined) ?? ""])) as Draft;
 }
 
+/** An empty review form, for typing the nameplate in by hand (AI off, or the photo cannot be read). */
+export const TYPED: NameplateProposal = {
+  ...Object.fromEntries(FIELDS.map(({ key }) => [key, null])),
+  confidence: {}, unreadable_fields: [], notes: [], overall_confidence: null,
+} as unknown as NameplateProposal;
+
 export type FieldFlag = "low" | "unreadable" | "ok" | "none";
 
 export function fieldFlag(p: NameplateProposal, key: FieldKey): FieldFlag {

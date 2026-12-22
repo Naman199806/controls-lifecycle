@@ -9,7 +9,10 @@ from jobqueue.errors import RetryableJobError
 from jobqueue.status import get_store
 from jobqueue.client import get_status, submit
 
-PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 64
+PNG = (b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x02\x00\x00\x00\x02'
+       b'\x08\x02\x00\x00\x00\xfd\xd4\x9as\x00\x00\x00\x12IDATx\x9cc\xe4\xe4\xe4d'
+       b'```b\x00\x03\x00\x01n\x00\x1fP\x98V\xb5\x00\x00\x00\x00IEND\xae'
+       b'B`\x82')  # a real 2x2 picture: a broken one is refused
 
 
 def run(kind, params, **kw):

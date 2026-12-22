@@ -210,7 +210,7 @@ function PreviewPanel({ p, columns, lineName, busy, ideal, setIdeal, checked, se
           <p className="mt-3 text-xs text-ink-muted"><Badge tone="accent">AI suggestion · needs review</Badge> The AI only proposed fields for the columns no rule could place. Check them like any other column.</p>
         )}
         {p.ai.status === "not_configured" && p.columns.some((c) => c.field == null) && (
-          <p className="mt-3 text-xs text-ink-muted">No AI provider is set up: choose a field for the columns marked &quot;Not placed&quot;, or keep them as notes.</p>
+          <p className="mt-3 text-xs text-ink-muted">AI is off or not set up: choose a field for the columns marked &quot;Not placed&quot;, or keep them as notes.</p>
         )}
 
         <ul className="mt-4 space-y-2 md:hidden" aria-label="Columns">

@@ -19,7 +19,10 @@ ROOT = Path(__file__).resolve().parents[2]
 for extra in ("services/api/tests", "packages/parser/tests/documents"):
     sys.path.insert(0, str(ROOT / extra))
 
-PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 64
+PNG = (b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x02\x00\x00\x00\x02'
+       b'\x08\x02\x00\x00\x00\xfd\xd4\x9as\x00\x00\x00\x12IDATx\x9cc\xe4\xe4\xe4d'
+       b'```b\x00\x03\x00\x01n\x00\x1fP\x98V\xb5\x00\x00\x00\x00IEND\xae'
+       b'B`\x82')  # a real 2x2 picture: a broken one is refused
 ASSETS = (ROOT / "packages" / "parser" / "tests" / "fixtures" / "assets_maximo.csv").read_bytes()  # synthetic
 STOPS = b"Zork,Qux,Blip\nSample press,12,jam\nSample press,7,sensor\n"
 
@@ -65,6 +68,7 @@ def world(engine, monkeypatch, tmp_path):
     tid, owner, member = None, uuid.uuid4(), uuid.uuid4()
     with engine.begin() as conn:
         tid = conn.execute(text("insert into tenant (name) values ('Sample Foods') returning id")).scalar_one()
+        conn.execute(text("update tenant_ai_setting set ai_off = false where tenant_id = :t"), {"t": tid})  # a company that turned AI on (new ones start off, 0323)
         for uid, role in ((owner, "owner"), (member, "member")):
             conn.execute(text("insert into auth.users (id) values (:u)"), {"u": uid})
             conn.execute(text("insert into tenant_member (tenant_id, user_id, role) values (:t, :u, :r)"),
@@ -273,6 +277,22 @@ def test_without_ai_use_the_same_routes_send_nothing(world):
     assert model.calls == [], {k: v for k, v in reached.items() if v}
 
 
+def test_a_new_company_starts_with_ai_off(world, engine):
+    """Brief 323: however a company is created it starts off; the sample sandbox starts on."""
+    from ai.core import switch
+    from ai.core.config import get_llm
+    from store import ai_switch, sandbox, service_session, tenants
+
+    owner = world["owner"]
+    with service_session(engine) as s:
+        made = tenants.create(s, "Sample new company", owner).id
+        demo = sandbox.create(s).tenant_id
+        assert ai_switch.is_off(s, made) is True and ai_switch.is_off(s, demo) is False
+    with switch.company(str(made)), pytest.raises(switch.AiOffError):
+        get_llm()
+    assert world["model"].calls == []
+
+
 def test_only_an_admin_turns_it_off_or_on(world):
     from api.core.auth import Principal
 
@@ -291,6 +311,7 @@ def test_one_company_off_leaves_another_on(world, engine):
     assert world["c"].put("/settings/ai", json={"ai_off": True}).status_code == 200
     with engine.begin() as conn:
         other = conn.execute(text("insert into tenant (name) values ('Other sample') returning id")).scalar_one()
+        conn.execute(text("update tenant_ai_setting set ai_off = false where tenant_id = :t"), {"t": other})  # a company that turned AI on (new ones start off, 0323)
     with switch.company(str(other)):
         get_llm().complete([Message("user", "x")])
     with switch.company(world["tid"]), pytest.raises(switch.AiOffError):

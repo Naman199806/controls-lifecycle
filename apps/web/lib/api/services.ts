@@ -11,9 +11,9 @@ import type {
 
 export const API_CONFIGURED = !!process.env.NEXT_PUBLIC_INGEST_URL;
 
-/** True when the server answered 503: no AI provider is set up. */
+/** True when no model will answer: the company has AI off (403 AI_OFF) or none is set up (503). */
 export function isAiNotConfigured(err: unknown): boolean {
-  return err instanceof ApiError && err.status === 503;
+  return err instanceof ApiError && (err.status === 503 || err.code === "AI_OFF");
 }
 
 export interface JobCallbacks {

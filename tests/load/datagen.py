@@ -229,7 +229,7 @@ def seed(engine, spec: Spec, jwt_secret: str, log=print) -> list[TenantOut]:
     Not idempotent by design: run it against a fresh database (tests/load/localdb.py).
     """
     from sqlalchemy import text
-    from store import (api_keys, devices, lines, machines, plants, service_session, storeroom,
+    from store import (ai_switch, api_keys, devices, lines, machines, plants, service_session, storeroom,
                        tenant_session, tenants)
 
     rng = random.Random(spec.seed)
@@ -241,6 +241,7 @@ def seed(engine, spec: Spec, jwt_secret: str, log=print) -> list[TenantOut]:
             conn.execute(text("insert into auth.users (id) values (:u) on conflict do nothing"), {"u": uid})
         with service_session(engine) as s:
             tenants.create(s, name, uid, tenant_id=tid)
+            ai_switch.start_on(s, tid)  # the copilot scenario uses the canned model (new companies start off, 0323)
         to = TenantOut(name, str(tid), str(uid), token=mint_jwt(jwt_secret, str(uid), str(tid), SCOPES))
         with tenant_session(engine, tid, uid) as s:
             _, to.api_key = api_keys.create(s, "load-test", SCOPES)

@@ -22,6 +22,7 @@ import store
 import store.papercuts  # noqa: F401  (registers store.papercuts; store/__init__.py is lead-owned)
 import store.wins  # noqa: F401  (registers store.wins; store/__init__.py is lead-owned)
 from fastapi import APIRouter, Depends, Query, Response
+from parser.core import clean_image
 from pydantic import BaseModel, Field
 
 from ..db import tenant_db
@@ -94,11 +95,26 @@ def _out(p, me) -> PapercutOut:
                        mine=str(p.user_id) == str(me))
 
 
+def _clean_shot(url: Optional[str]) -> Optional[str]:
+    """The screenshot without hidden data (brief 323). A browser makes it, but the server does not take that on trust.
+    Anything that is not a base64 data URL is left for the store to refuse."""
+    head, sep, data = (url or "").partition(";base64,")
+    if not sep:
+        return url
+    try:
+        raw = base64.b64decode(data, validate=True)
+    except ValueError:
+        return url
+    clean = clean_image(raw)
+    return url if clean is raw else f"{head}{sep}{base64.b64encode(clean).decode()}"
+
+
 @router.post("/papercuts", response_model=PapercutOut, status_code=201)
 def flag(body: PapercutIn, principal=Depends(require("plant:read"))) -> PapercutOut:
     """Own row: flagging friction is open to every signed-in person, like picking your persona."""
+    shot = _clean_shot(body.screenshot)
     with tenant_db(principal) as s:
-        p = store.papercuts.create(s, store.papercuts.PapercutIn(body.text, body.page, body.role, body.screenshot))
+        p = store.papercuts.create(s, store.papercuts.PapercutIn(body.text, body.page, body.role, shot))
         return _out(p, s.user_id)
 
 

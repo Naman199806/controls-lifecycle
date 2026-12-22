@@ -12,6 +12,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
+from parser.core import clean_image
 from sqlalchemy import text
 
 REPO = Path(__file__).resolve().parents[3]
@@ -273,7 +274,10 @@ def test_photo_upload_is_an_event_and_served_back_to_the_tenant_only(env, tmp_pa
     try:
         c, who = env.c, env.who
         iid = c.post("/incidents", json={"title": "Guard door sensor"}).json()["id"]
-        png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
+        png = (b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x02\x00\x00\x00\x02'
+       b'\x08\x02\x00\x00\x00\xfd\xd4\x9as\x00\x00\x00\x12IDATx\x9cc\xe4\xe4\xe4d'
+       b'```b\x00\x03\x00\x01n\x00\x1fP\x98V\xb5\x00\x00\x00\x00IEND\xae'
+       b'B`\x82')  # a real 2x2 picture: a broken one is refused
         r = c.post(f"/incidents/{iid}/photos", files={"file": ("door.png", png, "image/png")},
                    data={"caption": "Sensor bracket bent", "author_name": "Ana"})
         assert r.status_code == 201, r.text
@@ -281,7 +285,7 @@ def test_photo_upload_is_an_event_and_served_back_to_the_tenant_only(env, tmp_pa
         assert (ev["kind"], ev["text"], ev["data"]["media_type"], ev["author_name"]) == (
             "photo", "Sensor bracket bent", "image/png", "Ana")
         got = c.get(f"/incidents/{iid}/photos/{ev['id']}")
-        assert got.status_code == 200 and got.content == png and got.headers["content-type"] == "image/png"
+        assert got.status_code == 200 and got.content == clean_image(png) and got.headers["content-type"] == "image/png"
         bad = c.post(f"/incidents/{iid}/photos", files={"file": ("x.png", b"<svg/>", "image/png")})
         assert bad.status_code == 422
         other = _tenant(env.engine, "Incident photos B")

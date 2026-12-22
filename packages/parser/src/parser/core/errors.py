@@ -28,4 +28,22 @@ class AppError(Exception):
         return self.message
 
 
-__all__ = ["AppError"]
+class ImageRefused(AppError):
+    """A picture that cannot be cleaned of hidden data is not accepted (brief 323)."""
+
+    code = "IMAGE_REFUSED"
+
+
+class ImageUnsupported(ImageRefused):
+    code = "IMAGE_FORMAT_NOT_SUPPORTED"
+
+
+class ImageUnreadable(ImageRefused):
+    code = "IMAGE_UNREADABLE"
+
+
+class ImageTooLarge(ImageRefused):
+    code = "IMAGE_TOO_LARGE"
+
+
+__all__ = ["AppError", "ImageRefused", "ImageTooLarge", "ImageUnreadable", "ImageUnsupported"]

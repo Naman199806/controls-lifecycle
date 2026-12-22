@@ -21,12 +21,18 @@ test.describe("guided pilot flow", () => {
     await page.getByLabel("Company name").fill("Pilot Plastics");
     await page.getByRole("button", { name: "Create company" }).click();
 
-    // Step 2: plant and line
+    // Step 2: AI starts off (brief 323). The step says what is sent and to whom, and takes "not now".
+    await expect(page.getByRole("heading", { name: "Do you want AI turned on?" })).toBeVisible();
+    await expect(page.getByText("Who it is sent to")).toBeVisible();
+    await expect(page.getByText(/OpenAI or Anthropic/)).toBeVisible();
+    await page.getByRole("button", { name: "Not now" }).click();
+
+    // Step 3: plant and line
     await page.getByRole("main").getByRole("textbox", { name: "Plant", exact: true }).fill("Dayton Molding");
     await page.getByRole("main").getByRole("textbox", { name: "Line", exact: true }).fill("Press line 1");
     await page.getByRole("button", { name: "Continue" }).click();
 
-    // Step 3: three cards, each says what file it needs and where it comes from
+    // Step 4: three cards, each says what file it needs and where it comes from
     await expect(page.getByRole("heading", { name: "Add your first data" })).toBeVisible();
     const cards = page.getByRole("radiogroup", { name: "What to start from" });
     await expect(cards.getByRole("radio")).toHaveCount(3);
@@ -51,7 +57,7 @@ test.describe("guided pilot flow", () => {
     await expect(page.getByText("Import complete")).toBeVisible();
     await page.getByRole("button", { name: "See your first report" }).first().click();
 
-    // Step 4: counts, Unknown explained, export, what to do next
+    // Step 5: counts, Unknown explained, export, what to do next
     const report = page.getByTestId("first-report");
     await expect(report.getByRole("heading", { name: "Your first report: Dayton Molding" })).toBeVisible();
     const counts = report.getByLabel("Report counts");

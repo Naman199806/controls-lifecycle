@@ -1,6 +1,6 @@
 "use client";
 /**
- * Onboarding step 3, "Add your first data": three cards (asset list, PLC project, OEM manual).
+ * Onboarding step 4, "Add your first data": three cards (asset list, PLC project, OEM manual).
  * Each card says what file it needs and where to export it from. Racklore only reads these files;
  * nothing is written back to a CMMS, PLC or MES.
  */
@@ -151,7 +151,7 @@ function ManualPanel({ plantId, lineId, onReport }: { plantId: string | null; li
     <Card className="space-y-3 px-4 py-4 sm:px-6">
       <div>
         <h3 className="text-sm font-semibold text-ink">Read parts from an OEM manual</h3>
-        <p className="mt-1 text-sm text-ink-muted">Pick the machine the manual belongs to, then upload the PDF on its Manuals tab. AI proposes the parts it finds; a person confirms each one.</p>
+        <p className="mt-1 text-sm text-ink-muted">Pick the machine the manual belongs to, then upload the PDF on its Manuals tab. Parts tables are read by fixed rules; with AI on it also suggests parts from other lines. A person confirms each one.</p>
       </div>
       <ExportList source={source} />
       {!plantId ? (
