@@ -3,6 +3,8 @@ name: Perf (load seed)
 # Brief 274: 40 lines, 400 machines, 200 people, a year of stops and 20k tickets (tests/perf/loadseed.py).
 # On PRs: a smaller seed (scale 0.1 = 42 days), compared with tests/perf/baseline.json; fails when a route's p95 or
 # query count, or a page's, is more than 25% worse. Nightly: the full seed, targets only (API p95 < 300 ms, pages < 2 s).
+# Brief 327: a PR that touches the slow routes or what they read (tests/perf/scale.py) runs the full seed too, and a
+# nightly failure on main goes into one GitHub issue (tests/perf/nightly_issue.py).
 on:
   schedule:
     - cron: "47 3 * * *"
@@ -30,6 +32,10 @@ permissions:
 
 jobs:
   load:
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
     if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -42,12 +48,29 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e packages/parser -e packages/rules -e packages/ai -e packages/jobqueue -e packages/store -e packages/cad -e packages/reports -e packages/integrations/copia -e packages/integrations/sparetech -e packages/integrations/plantkit -e "services/api[dev]" -e services/worker
+      - name: Full plant or a tenth
+        id: seed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          WANTED: ${{ github.event.inputs.scale }}
+        run: |
+          if [ -n "$PR" ]; then
+            files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename')
+            scale=$(printf '%s\n' "$files" | python3 tests/perf/scale.py)
+          else
+            scale="${WANTED:-1.0}"
+          fi
+          echo "scale=$scale" >> "$GITHUB_OUTPUT"
       - name: Seed, measure, compare with the baseline
-        run: python -m pytest tests/perf/test_load.py tests/perf/test_loadperf_unit.py -q
+        run: |
+          set -o pipefail
+          mkdir -p tests/perf/out
+          python -m pytest tests/perf/test_load.py tests/perf/test_loadperf_unit.py tests/perf/test_nightly_unit.py -q | tee tests/perf/out/pytest.log
         env:
           LOAD_PERF_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
-          # the committed baseline is for scale 0.1; the nightly and manual runs use the full seed (targets only)
-          LOAD_PERF_SCALE: ${{ github.event_name == 'pull_request' && '0.1' || github.event.inputs.scale || '1.0' }}
+          # the committed baseline is for scale 0.1; a full seed is judged on the targets only
+          LOAD_PERF_SCALE: ${{ steps.seed.outputs.scale }}
       # Briefs 309 and 315: the machine card answers with p95 under 150 ms, uncached, on its own throwaway database.
       - name: Machine card under 150 ms
         run: |
@@ -70,3 +93,10 @@ jobs:
         with:
           name: load-perf
           path: tests/perf/out/load.json
+      - name: Open or update the nightly issue
+        if: failure() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tail -n 40 tests/perf/out/pytest.log 2>/dev/null | sed 's/^/    /' > tests/perf/out/tail.md || true
+          python3 tests/perf/nightly_issue.py "Perf (load seed)" tests/perf/out/load.md tests/perf/out/tail.md

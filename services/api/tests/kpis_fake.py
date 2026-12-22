@@ -1,6 +1,8 @@
 """In-memory stand-in for store.kpis (uses the real parser matcher). Shared by route and e2e tests."""
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID, uuid4
@@ -128,6 +130,12 @@ class FakeKpis:
         self._line(s, line_id)
         return sorted((r for r in self.runs if r.tenant == s.tenant_id and r.line_id == line_id
                        and start <= r.started_at < end), key=lambda r: r.started_at)
+
+    period_rows = runs_for_line    # brief 327: the same rows with fewer columns
+
+    def run_starts(self, s, line_id, start, end):
+        return [SimpleNamespace(id=r.id, started_at=r.started_at, shift=r.shift, runs=1)
+                for r in self.runs_for_line(s, line_id, start, end)]
 
     def events_for_line(self, s, line_id, start, end):
         self._line(s, line_id)

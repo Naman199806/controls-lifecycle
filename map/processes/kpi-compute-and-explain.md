@@ -30,6 +30,7 @@ Numbers are never produced by a model. The explain feature may use only numbers 
 ## If you change this
 
 - **Hits:** KPI formulas and their cited sources, the stored `parts`, the review snapshot, goal and manager views.
+- **Speed at a big plant (brief 327):** a line writes a production row per machine per hour, so the KPI, cockpit and weekly review reads are thousands of rows. They use `store.kpis.period_rows` (what-changed: `run_starts`, one row per day and shift), and `rules.kpi` looks only at the stops that overlap a period. A new column a rule reads has to be added to `period_rows`. Check with `tests/perf/test_load.py` at scale 1.0.
 - **Does not hit:** compatibility verdicts (`rules.engine`), which is a separate decision path.
 
 ## Surfaces

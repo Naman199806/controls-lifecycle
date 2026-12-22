@@ -185,20 +185,7 @@ def _line_tz(s: Any, line_id: UUID) -> str:
     return sw.line_ref(s, line_id).tz
 
 
-def _local_day_start(s: Any, line_id: UUID, now: datetime) -> datetime:
-    from rules import weekly_review as wr
-
-    tz = _line_tz(s, line_id)
-    return wr.local_midnight(now.astimezone(wr.zone(tz)).date(), tz)
-
-
-def _local_today(s: Any, line_id: UUID, now: datetime) -> date:
-    from rules import weekly_review as wr
-
-    return now.astimezone(wr.zone(_line_tz(s, line_id))).date()
-
-
-def _kpis(s: Any, line_id: UUID, now: datetime, rate: float) -> tuple[CockpitHealthOut, CockpitLossesOut]:
+def _kpis(s: Any, line_id: UUID, now: datetime, day_start: datetime, rate: float) -> tuple[CockpitHealthOut, CockpitLossesOut]:
     """OEE today and this week, the previous week, and the top losses of the week. Sources are the MES copies."""
     from store import kpis as kpi_store
     from rules.kpi import KPI_SOURCE, compare, oee, pareto
@@ -207,8 +194,7 @@ def _kpis(s: Any, line_id: UUID, now: datetime, rate: float) -> tuple[CockpitHea
 
     start = now - timedelta(days=WEEK_DAYS)
     prev_start = now - timedelta(days=HISTORY_DAYS)
-    day_start = _local_day_start(s, line_id, now)         # the plant's day, the same one the KPI library and weekly review use
-    runs = kpi_store.runs_for_line(s, line_id, prev_start, now)
+    runs = kpi_store.period_rows(s, line_id, prev_start, now)
     events = kpi_store.events_for_line(s, line_id, prev_start, now)
     periods, stops = _periods(runs), _stops(events)
     week = [p for p in periods if start <= p.start < now]
@@ -250,10 +236,9 @@ def _kpis(s: Any, line_id: UUID, now: datetime, rate: float) -> tuple[CockpitHea
     return health, CockpitLossesOut(rows=losses, cost_per_hour=rate, cost_source="", empty=None if losses else EMPTY["kpi"])
 
 
-def _candidates(s: Any, line_id: UUID, now: datetime, ctx: Any, notes: list[str]) -> list[td.Candidate]:
+def _candidates(s: Any, line_id: UUID, now: datetime, as_of: date, ctx: Any, notes: list[str]) -> list[td.Candidate]:
     from store import cockpit as ck
 
-    as_of = _local_today(s, line_id, now)
     base = f"/lines/{_enc(line_id)}"
     out: list[td.Candidate] = []
     for i in ck.open_incidents(s, line_id):
@@ -274,14 +259,14 @@ def _candidates(s: Any, line_id: UUID, now: datetime, ctx: Any, notes: list[str]
     for m in ms or []:
         out.append(td.Candidate(kind="milestone_due", ref=str(m.id), title=f"{m.project}: {m.title}",
                                 href=f"{base}/projects", due_on=m.due_on, evidence=(f"milestone:{m.id}",)))
-    out += _obsolete(s, line_id, now, ctx, notes)
+    out += _obsolete(s, line_id, as_of, ctx, notes)
     return out
 
 
-def _obsolete(s: Any, line_id: UUID, now: datetime, ctx: Any, notes: list[str]) -> list[td.Candidate]:
+def _obsolete(s: Any, line_id: UUID, as_of: date, ctx: Any, notes: list[str]) -> list[td.Candidate]:
     """Discontinued or end-of-life installed parts with no usable spare (only when a spares list was checked)."""
     try:
-        g = gather_line(s, line_id, as_of=_local_today(s, line_id, now))
+        g = gather_line(s, line_id, as_of=as_of, ctx=ctx)
     except LineTooLarge:
         notes.append("Parts were not checked: this line has too many devices for the cockpit. Open the line health report.")
         return []
@@ -341,10 +326,14 @@ def _changed(s: Any, line_id: UUID, now: datetime) -> CockpitChangedOut:
 
 def build_cockpit(s: Any, line_id: UUID, now: datetime) -> tuple[CockpitOut, td.TodayList]:
     ctx = line_context(s, line_id)                    # 404 for another company's line
-    health, losses = _kpis(s, line_id, now, ctx.cost_per_hour)
+    from rules import weekly_review as wr
+
+    tz = _line_tz(s, line_id)                         # the plant's day, the same one the KPI library and weekly review use
+    today_here = now.astimezone(wr.zone(tz)).date()
+    health, losses = _kpis(s, line_id, now, wr.local_midnight(today_here, tz), ctx.cost_per_hour)
     losses.cost_source = ctx.cost_source
     notes: list[str] = []
-    ranked = td.rank_today(_candidates(s, line_id, now, ctx, notes), as_of=_local_today(s, line_id, now))
+    ranked = td.rank_today(_candidates(s, line_id, now, today_here, ctx, notes), as_of=today_here)
     today = CockpitTodayOut(
         items=[CockpitTodayItemOut(rank=i.rank, kind=i.kind, ref=i.ref, title=i.title, href=i.href, why=i.why, rule=i.rule,
                                    score=i.score, machine=i.machine, due_on=i.due_on, evidence=list(i.evidence))

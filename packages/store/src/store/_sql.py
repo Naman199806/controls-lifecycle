@@ -14,7 +14,7 @@ Session = TenantSession | ServiceSession
 
 
 def rows(s: Session, sql: str, /, **params: Any) -> list[Any]:
-    return list(s.conn.execute(text(sql), params))
+    return s.conn.execute(text(sql), params).fetchall()   # one driver fetch, not one per row (brief 327)
 
 
 def one_or_none(s: Session, sql: str, /, **params: Any) -> Any:
