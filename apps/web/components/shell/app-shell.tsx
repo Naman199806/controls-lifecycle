@@ -2,7 +2,7 @@
 import { ServerStatusFooter, StaleDataNote } from "@/features/server-status";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useId, useRef, useState, type ReactNode, useSyncExternalStore } from "react";
 import { cx } from "@/components/ui/primitives";
 import AuthMenu from "@/components/AuthMenu";
 import { useUnreadAlerts } from "@/features/alerts/unread-badge";
@@ -28,7 +28,6 @@ import { NewTicketButton, NewTicketShortcut } from "./new-ticket-button";
 import { NavSearch, NavSearchResults } from "./nav-search";
 import { NavLink, NavSectionBlock, RailSection, useSectionState } from "./nav-section";
 import { PersonaMenu } from "./persona-menu";
-import { AiOffBanner } from "@/features/ai-switch";
 import { RoleBanner } from "./role-banner";
 import { useRole } from "@/features/roles";
 import { ShellStateProvider, useShell } from "./shell-state";
@@ -50,6 +49,13 @@ import { RouteFocus } from "./route-focus";
 // render null until then, so the server never renders them: no `ssr: false` (it makes Next's instant validation bail on every route).
 const CommandPalette = dynamic(() => import("@/features/search/command-palette").then((m) => m.CommandPalette));
 const CustomizePanel = dynamic(() => import("./customize-panel").then((m) => m.CustomizePanel));
+const AiOffBanner = dynamic(() => import("@/features/ai-switch/banner").then((m) => m.AiOffBanner));
+/** Fetched after first paint: nearly every company has AI on, so nobody waits for this banner's code. */
+const noChanges = () => () => {};
+function LazyAiOffBanner() {
+  const mounted = useSyncExternalStore(noChanges, () => true, () => false);   // false on the server and while hydrating
+  return mounted ? <AiOffBanner /> : null;
+}
 function LazyCustomizePanel() {
   const { panelOpen } = useSidebar();
   const [seen, setSeen] = useState(false);
@@ -101,7 +107,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
         <Suspense fallback={<div data-shell-chrome className="h-12 border-b border-line bg-surface" />}><ContextBar /></Suspense>
         <main id="main" className="outline-none mx-auto w-full max-w-[1400px] flex-1 px-4 pb-6 pt-5 md:px-8 md:py-7">
           <StaleDataNote />
-          <AiOffBanner />
+          <LazyAiOffBanner />
           <Suspense fallback={null}><RoleBanner /></Suspense>
           <Suspense fallback={null}><MergedPageTabs /></Suspense>
           {children}
