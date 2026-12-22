@@ -2,8 +2,12 @@
 
 An empty Postgres (every migration, RLS), the real app (``create_app``, dev auth, inline jobs, local documents), a new
 tenant with nothing in it. ``scripts/sample_plant/make_files.py`` writes "Sample Juice Co., Line 3" (invented): PLC,
-HMI, robot, MES, CMMS, storeroom, process data, PM and manual files. Each file goes through the public API the way a
+HMI, robot, MES, CMMS, storeroom, process data, PM, manual and floor-plan files. Each file goes through the public API the way a
 plant engineer would upload it, and what Racklore read is checked against ``truth.json`` (what the generator wrote).
+
+Brief 315, the line map on top of it: the DXF floor plan is imported and published, the reads the 2D and 3D maps make
+agree with each other, and the machine card gives an operator, a technician and an engineer their own sections.
+(That the maps draw in a browser is ``tests/browser/specs/stack/line-map.stack.ts``.)
 
 Run: STORE_TEST_DATABASE_URL=postgresql://... pytest tests/e2e/test_from_zero.py -s
 The run prints a table (kind, file, what was checked, result) and writes it to ``from-zero-report.md`` in tmp.
@@ -135,7 +139,57 @@ class Run:
         return "\n".join(out)
 
 
-def test_every_file_kind_from_zero(client, tmp_path):
+OPERATOR = {"identity", "live", "stop", "what_to_do"}
+TECHNICIAN = OPERATOR | {"data_points", "alarms", "controls", "maintenance", "spares", "documents"}
+ENGINEER = TECHNICIAN | {"process", "oee_trend", "losses"}
+
+
+def card_per_role(c, engine, monkeypatch, line: str, m: dict, T: dict) -> str:
+    """The owner, then two plain members of the line, ask for the same machine's card (brief 309)."""
+    from api.core.settings import get_settings
+    from sqlalchemy import text
+
+    tenant, owner = os.environ["DEV_TENANT_ID"], os.environ["DEV_USER_ID"]
+
+    def card() -> tuple[str, dict]:
+        role, sections = None, {}
+        for part in ("first", "later"):
+            r = c.get(f"/machines/{m['Filler']}/summary", params={"for": "card", "part": part})
+            assert r.status_code == 200, r.text
+            role, sections = r.json()["role"], sections | r.json()["sections"]
+        return role, sections
+
+    def sign_in(user: str) -> None:
+        monkeypatch.setenv("DEV_USER_ID", user)
+        get_settings.cache_clear()
+
+    people = {}
+    for member in ("operator", "maintenance"):
+        uid = str(uuid.uuid4())
+        with engine.begin() as conn:
+            conn.execute(text("insert into auth.users (id) values (:u)"), {"u": uid})
+            conn.execute(text("insert into tenant_member (tenant_id, user_id, role) values (:t, :u, 'member')"),
+                         {"t": tenant, "u": uid})
+        r = c.post(f"/lines/{line}/members", json={"user_id": uid, "role": member, "display_name": f"Sample {member}"})
+        assert r.status_code == 201, r.text
+        people[member] = uid
+
+    role, full = card()
+    assert (role, set(full)) == ("engineer", ENGINEER), f"owner got {role} {sorted(full)}"
+    assert (full["identity"]["name"], full["identity"]["line_name"]) == ("Filler", make_files.LINE)
+    modules = {x["catalog_number"] for x in full["controls"]["modules"]}
+    assert set(T["L3_Filler.L5X"]["catalog_numbers"]) <= modules, f"controls section holds {sorted(modules)}"
+    try:
+        for member, want, sections in (("operator", "operator", OPERATOR), ("maintenance", "technician", TECHNICIAN)):
+            sign_in(people[member])
+            role, got = card()
+            assert (role, set(got)) == (want, sections), f"{member} got {role} {sorted(got)}"
+    finally:
+        sign_in(owner)
+    return f"operator {len(OPERATOR)}, technician {len(TECHNICIAN)}, engineer {len(ENGINEER)} sections"
+
+
+def test_every_file_kind_from_zero(client, engine, monkeypatch, tmp_path):
     files = tmp_path / "sample_plant"
     truth = make_files.make(files)
     T = truth["files"]
@@ -248,6 +302,52 @@ def test_every_file_kind_from_zero(client, tmp_path):
         k = c.get(f"/lines/{line}/kpis").json()
         return f"line KPIs answered ({str(k)[:120]})"
     run.step("Day-one numbers", "(all of the above)", "line KPIs", numbers)
+
+    # ---- the line map (brief 315): import the floor plan, publish it, read what the maps and the card read --------
+    def floor_plan():
+        name = "L3_floor_plan.dxf"
+        out = run.up(f"/lines/{line}/layout-import/preview", name)
+        matched = {i["machine_name"]: i["machine_id"] for i in out["items"] if i["machine_id"]}
+        assert matched == m and not out["machines_unmatched"], f"matched {sorted(matched)}"
+        body = {"width_mm": out["width_mm"], "height_mm": out["height_mm"],
+                "items": [{"kind": i["kind"], "machine_id": i["machine_id"], "label": i["name"],
+                           "footprint_mm": i["footprint_mm"]} for i in out["items"] if i["suggested"]]}
+        confirmed = c.post(f"/lines/{line}/layout-import/confirm", json=body)
+        assert confirmed.status_code == 200, confirmed.text
+        saved = c.put(f"/lines/{line}/layout/draft", json=confirmed.json()["drawing"])
+        assert saved.status_code == 200 and saved.json()["issues"] == [], saved.text
+        done = c.post(f"/lines/{line}/layout/versions/{saved.json()['layout']['version']}/publish")
+        assert done.status_code == 200, done.text
+        return eq(len(matched), len(T[name]["machines"]), "machines") + " matched and published"
+    run.step("Floor plan (DXF)", "L3_floor_plan.dxf", "import and publish", floor_plan)
+
+    def drawn():
+        layout = c.get(f"/lines/{line}/layout").json()["layout"]
+        return layout, [i for i in layout["items"] if i["kind"] == "machine"]
+
+    def map_2d():
+        layout, machines = drawn()
+        live = c.get(f"/lines/{line}/live", params={"params": 8})
+        assert live.status_code == 200, live.text
+        live_ids = {x["id"] for x in live.json()["machines"]}
+        assert {i["machine_id"] for i in machines} == live_ids == set(m.values()), "drawing and live differ"
+        conveyors = [i for i in layout["items"] if i["kind"] == "conveyor"]
+        eq(len(conveyors), T["L3_floor_plan.dxf"]["conveyors"], "conveyors")
+        for i in machines + conveyors:
+            assert len(i["footprint"]) >= 3 and all(
+                0 <= x <= layout["width_mm"] and 0 <= y <= layout["depth_mm"] for x, y in i["footprint"]
+            ), f"{i['label']} is off the floor"
+        return f"{len(machines)} machines on the floor, each with a live state"
+    run.step("2D map", "(published layout)", "layout and live name the same machines", map_2d)
+
+    def map_3d():
+        _, machines = drawn()
+        assert len(machines) == len(m) and all(i["height_mm"] > 0 for i in machines), "a machine has no height"
+        return "every machine has a footprint and a height to raise"
+    run.step("3D map", "(published layout)", "heights", map_3d)
+
+    run.step("Machine card", "(all of the above)", "sections per role",
+             lambda: card_per_role(c, engine, monkeypatch, line, m, T))
 
     report = run.table()
     (tmp_path / "from-zero-report.md").write_text(report, encoding="utf-8")

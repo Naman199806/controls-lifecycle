@@ -9,7 +9,9 @@ catalog numbers) so a test can check what Racklore read against what was written
 Kinds: Rockwell L5X, Siemens TIA AML, Mitsubishi GX Works3 CSV, FANUC TP program + alarm history, ABB RAPID module,
 MES production and downtime CSVs, CMMS asset and work-order exports, storeroom CSV, process-data CSV (wide),
 WinCC alarm map + FactoryTalk alarm log, PM task list, a machine manual PDF with a fault-code table, a STEP model
-of the filler.
+of the filler, a DXF floor plan of the line.
+
+The DXF needs ``ezdxf`` (installed with the parser package); every other file is standard library only.
 """
 from __future__ import annotations
 
@@ -295,8 +297,25 @@ ENDMODULE
     # ---- 15. Machine 3D model (STEP) for the filler (brief 314) --------------------------------------------------
     put("SAMPLE_filler.step", sample_machine_step(), kind="machine_model", machine="Filler")
 
+    # ---- 16. Floor plan of the line (DXF, briefs 308 and 315) ----------------------------------------------------
+    truth["files"].update(_floor_plan(out))
+
     (out / "truth.json").write_text(json.dumps(truth, indent=1), encoding="utf-8")
     return truth
+
+
+def _floor_plan(out: Path) -> dict:
+    """The SAMPLE floor plan the CAD import reads, with fixed DXF metadata so a rerun gives the same bytes."""
+    import ezdxf
+    from parser.cad_plan import write_sample_floor_plan
+
+    before = ezdxf.options.write_fixed_meta_data_for_testing
+    ezdxf.options.write_fixed_meta_data_for_testing = True
+    try:
+        plan = write_sample_floor_plan(out)
+    finally:
+        ezdxf.options.write_fixed_meta_data_for_testing = before
+    return {plan["file"]: {"kind": "floor_plan", "machines": plan["machines"], "conveyors": plan["conveyors"]}}
 
 
 def _pdf(text: str) -> bytes:
