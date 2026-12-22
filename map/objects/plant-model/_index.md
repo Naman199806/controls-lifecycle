@@ -6,5 +6,6 @@
 - [Line](line.md) - One production line: the unit people own, review weekly and connect to a PLC. (verified)
 - [Machine (asset)](machine.md) - One machine on a line; the product says machine or asset, the table is `machine`. (verified)
 - [Person and role](person-and-role.md) - Who a person is and what they may do: tenant role, line role, org seat and permission actions. (verified)
+- [Plant plan](plant-plan.md) - A plant's floor plan from its CAD drawing, with each line's outline on it; the plant map draws it. (verified)
 - [Plant](plant.md) - A customer site; it groups lines. (verified)
 - [Tenant](tenant.md) - The customer account; every row of data belongs to one tenant and Postgres row-level security enforces it. (verified)

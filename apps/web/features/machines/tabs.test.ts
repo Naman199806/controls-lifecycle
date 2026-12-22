@@ -136,10 +136,11 @@ test("search lists every line and machine page, More ones included", () => {
   assert.ok(m.some((x) => x.label === "Machine now" && x.href === "/machines/m1"));
 });
 
-test("plant hub: Overview, KPIs, Roadmap, Sharing, Add data", () => {
+test("plant hub: Overview, Map, KPIs, Roadmap, Sharing, Add data", () => {
   const s = plantSections("plant-akron");
-  assert.deepEqual(s.map((x) => x.label), ["Overview", "KPIs", "Roadmap", "Sharing", "Add data"]);
-  assert.equal(s[4].href, "/add-data?plant=plant-akron");
+  assert.deepEqual(s.map((x) => x.label), ["Overview", "Map", "KPIs", "Roadmap", "Sharing", "Add data"]);
+  assert.equal(s[5].href, "/add-data?plant=plant-akron");
+  assert.deepEqual(activePlantSection("/plants/plant-akron/map", "plant-akron"), { section: "map", sub: null });
   assert.deepEqual(activePlantSection("/plants/plant-akron/roadmap", "plant-akron"), { section: "roadmap", sub: null });
   assert.deepEqual(activePlantSection("/plants/plant-akron", "plant-akron"), { section: "overview", sub: null });
   assert.equal(activePlantSection("/plants/other", "plant-akron"), null);

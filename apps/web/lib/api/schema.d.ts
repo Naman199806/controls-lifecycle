@@ -12330,6 +12330,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/plants/{plant_id}/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plant Map */
+        get: operations["plant_map_plants__plant_id__map_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/map/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plant Map Live */
+        get: operations["plant_map_live_plants__plant_id__map_live_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/map/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save Plant Plan */
+        post: operations["save_plant_plan_plants__plant_id__map_plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/map/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Plant Plan */
+        post: operations["preview_plant_plan_plants__plant_id__map_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/plants/{plant_id}/onboarding-templates": {
         parameters: {
             query?: never;
@@ -20260,6 +20328,21 @@ export interface components {
             /** Units */
             units?: ("mm" | "cm" | "m" | "in" | "ft") | null;
         };
+        /** Body_preview_plant_plan_plants__plant_id__map_preview_post */
+        Body_preview_plant_plan_plants__plant_id__map_preview_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+            /**
+             * Line Layers
+             * @default LINE
+             */
+            line_layers: string;
+            /** Units */
+            units?: string | null;
+        };
         /** Body_preview_table_lines__line_id__table_import_preview_post */
         Body_preview_table_lines__line_id__table_import_preview_post: {
             /** Duration Units */
@@ -20293,6 +20376,23 @@ export interface components {
              * Format: binary
              */
             file: string;
+        };
+        /** Body_save_plant_plan_plants__plant_id__map_plan_post */
+        Body_save_plant_plan_plants__plant_id__map_plan_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+            /**
+             * Line Layers
+             * @default LINE
+             */
+            line_layers: string;
+            /** Places */
+            places: string;
+            /** Units */
+            units?: string | null;
         };
         /** BomLine */
         BomLine: {
@@ -40606,6 +40706,162 @@ export interface components {
             scenarios: number;
             /** Status */
             status: ("draft" | "approved" | "rejected") | null;
+        };
+        /** PlantMapDrawing */
+        PlantMapDrawing: {
+            /** Depth Mm */
+            depth_mm: number;
+            /** Shapes */
+            shapes: components["schemas"]["PlantMapShape"][];
+            /** Width Mm */
+            width_mm: number;
+        };
+        /** PlantMapLine */
+        PlantMapLine: {
+            /** @description the line's published layout, machines and conveyors */
+            drawing: components["schemas"]["PlantMapDrawing"] | null;
+            /**
+             * Footprint
+             * @description outline on the plant plan in mm; null: not placed
+             */
+            footprint: number[][] | null;
+            /** Line Id */
+            line_id: string;
+            /**
+             * Marks
+             * @description why this OEE is not compared like for like (portfolio rule)
+             */
+            marks: string[];
+            /** Name */
+            name: string;
+            /**
+             * Oee
+             * @description ratio 0..1 of the latest finished week
+             */
+            oee: number | null;
+            /**
+             * Oee Band
+             * @description high | middle | low | none
+             */
+            oee_band: string;
+            /** Sample */
+            sample: boolean;
+        };
+        /** PlantMapLineState */
+        PlantMapLineState: {
+            /** Line Id */
+            line_id: string;
+            /** Machines */
+            machines: number;
+            /** Reporting */
+            reporting: number;
+            /**
+             * State
+             * @description running | stopped | faulted | idle | unknown
+             */
+            state: string;
+        };
+        /** PlantMapLiveOut */
+        PlantMapLiveOut: {
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            /** Lines */
+            lines: components["schemas"]["PlantMapLineState"][];
+        };
+        /** PlantMapOut */
+        PlantMapOut: {
+            /** Can Edit */
+            can_edit: boolean;
+            /** Lines */
+            lines: components["schemas"]["PlantMapLine"][];
+            /** Oee Source */
+            oee_source: string;
+            plan: components["schemas"]["PlantMapPlan"] | null;
+            /** Plant Id */
+            plant_id: string;
+            /** Plant Name */
+            plant_name: string;
+            /**
+             * Plants
+             * @description the plants you may open
+             */
+            plants: components["schemas"]["PlantMapPlant"][];
+            /** State Rule */
+            state_rule: string;
+            /** Week */
+            week: string | null;
+        };
+        /** PlantMapPlan */
+        PlantMapPlan: {
+            /** Background Svg */
+            background_svg: string;
+            /** Depth Mm */
+            depth_mm: number;
+            /** Source Name */
+            source_name: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Width Mm */
+            width_mm: number;
+        };
+        /** PlantMapPlant */
+        PlantMapPlant: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** PlantMapPreviewOut */
+        PlantMapPreviewOut: {
+            /** Background Svg */
+            background_svg: string;
+            /** Depth Mm */
+            depth_mm: number;
+            /** Lines Unmatched */
+            lines_unmatched: string[];
+            /** Outlines */
+            outlines: components["schemas"]["PlantMapProposal"][];
+            /** Units */
+            units: string;
+            /** Units Source */
+            units_source: string;
+            /** Warnings */
+            warnings: string[];
+            /** Width Mm */
+            width_mm: number;
+        };
+        /** PlantMapProposal */
+        PlantMapProposal: {
+            /** Footprint */
+            footprint: number[][];
+            /** Key */
+            key: string;
+            /** Line Id */
+            line_id: string | null;
+            /** Match */
+            match: string | null;
+            /** Name */
+            name: string;
+            /** Score */
+            score: number;
+        };
+        /** PlantMapSavedOut */
+        PlantMapSavedOut: {
+            /** Placed */
+            placed: number;
+        };
+        /** PlantMapShape */
+        PlantMapShape: {
+            /** Footprint */
+            footprint: number[][];
+            /** Kind */
+            kind: string;
         };
         /** PlantOut */
         PlantOut: {
@@ -82101,6 +82357,138 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LossTreeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plant_map_plants__plant_id__map_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantMapOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plant_map_live_plants__plant_id__map_live_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantMapLiveOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_plant_plan_plants__plant_id__map_plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_save_plant_plan_plants__plant_id__map_plan_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantMapSavedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_plant_plan_plants__plant_id__map_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_preview_plant_plan_plants__plant_id__map_preview_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantMapPreviewOut"];
                 };
             };
             /** @description Validation Error */

@@ -7035,6 +7035,39 @@
         "title": "Body_preview_layout_lines__line_id__layout_import_preview_post",
         "type": "object"
       },
+      "Body_preview_plant_plan_plants__plant_id__map_preview_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          },
+          "line_layers": {
+            "default": "LINE",
+            "maxLength": 500,
+            "title": "Line Layers",
+            "type": "string"
+          },
+          "units": {
+            "anyOf": [
+              {
+                "maxLength": 8,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Units"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_preview_plant_plan_plants__plant_id__map_preview_post",
+        "type": "object"
+      },
       "Body_preview_table_lines__line_id__table_import_preview_post": {
         "properties": {
           "duration_units": {
@@ -7167,6 +7200,45 @@
           "file"
         ],
         "title": "Body_replace_storeroom_items_storerooms__storeroom_id__items_put",
+        "type": "object"
+      },
+      "Body_save_plant_plan_plants__plant_id__map_plan_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          },
+          "line_layers": {
+            "default": "LINE",
+            "maxLength": 500,
+            "title": "Line Layers",
+            "type": "string"
+          },
+          "places": {
+            "maxLength": 500000,
+            "title": "Places",
+            "type": "string"
+          },
+          "units": {
+            "anyOf": [
+              {
+                "maxLength": 8,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Units"
+          }
+        },
+        "required": [
+          "file",
+          "places"
+        ],
+        "title": "Body_save_plant_plan_plants__plant_id__map_plan_post",
         "type": "object"
       },
       "BomLine": {
@@ -65328,6 +65400,442 @@
           "scenarios"
         ],
         "title": "PlantLineOut",
+        "type": "object"
+      },
+      "PlantMapDrawing": {
+        "properties": {
+          "depth_mm": {
+            "title": "Depth Mm",
+            "type": "number"
+          },
+          "shapes": {
+            "items": {
+              "$ref": "#/components/schemas/PlantMapShape"
+            },
+            "title": "Shapes",
+            "type": "array"
+          },
+          "width_mm": {
+            "title": "Width Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "width_mm",
+          "depth_mm",
+          "shapes"
+        ],
+        "title": "PlantMapDrawing",
+        "type": "object"
+      },
+      "PlantMapLine": {
+        "properties": {
+          "drawing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlantMapDrawing"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the line's published layout, machines and conveyors"
+          },
+          "footprint": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "outline on the plant plan in mm; null: not placed",
+            "title": "Footprint"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "marks": {
+            "description": "why this OEE is not compared like for like (portfolio rule)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Marks",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "oee": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ratio 0..1 of the latest finished week",
+            "title": "Oee"
+          },
+          "oee_band": {
+            "description": "high | middle | low | none",
+            "title": "Oee Band",
+            "type": "string"
+          },
+          "sample": {
+            "title": "Sample",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "line_id",
+          "name",
+          "sample",
+          "footprint",
+          "drawing",
+          "oee",
+          "oee_band",
+          "marks"
+        ],
+        "title": "PlantMapLine",
+        "type": "object"
+      },
+      "PlantMapLineState": {
+        "properties": {
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machines": {
+            "title": "Machines",
+            "type": "integer"
+          },
+          "reporting": {
+            "title": "Reporting",
+            "type": "integer"
+          },
+          "state": {
+            "description": "running | stopped | faulted | idle | unknown",
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "state",
+          "machines",
+          "reporting"
+        ],
+        "title": "PlantMapLineState",
+        "type": "object"
+      },
+      "PlantMapLiveOut": {
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/PlantMapLineState"
+            },
+            "title": "Lines",
+            "type": "array"
+          }
+        },
+        "required": [
+          "as_of",
+          "lines"
+        ],
+        "title": "PlantMapLiveOut",
+        "type": "object"
+      },
+      "PlantMapOut": {
+        "properties": {
+          "can_edit": {
+            "title": "Can Edit",
+            "type": "boolean"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/PlantMapLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "oee_source": {
+            "title": "Oee Source",
+            "type": "string"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlantMapPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "plants": {
+            "description": "the plants you may open",
+            "items": {
+              "$ref": "#/components/schemas/PlantMapPlant"
+            },
+            "title": "Plants",
+            "type": "array"
+          },
+          "state_rule": {
+            "title": "State Rule",
+            "type": "string"
+          },
+          "week": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Week"
+          }
+        },
+        "required": [
+          "plant_id",
+          "plant_name",
+          "plants",
+          "week",
+          "plan",
+          "lines",
+          "can_edit",
+          "state_rule",
+          "oee_source"
+        ],
+        "title": "PlantMapOut",
+        "type": "object"
+      },
+      "PlantMapPlan": {
+        "properties": {
+          "background_svg": {
+            "title": "Background Svg",
+            "type": "string"
+          },
+          "depth_mm": {
+            "title": "Depth Mm",
+            "type": "number"
+          },
+          "source_name": {
+            "title": "Source Name",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "width_mm": {
+            "title": "Width Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "width_mm",
+          "depth_mm",
+          "background_svg",
+          "source_name",
+          "updated_at"
+        ],
+        "title": "PlantMapPlan",
+        "type": "object"
+      },
+      "PlantMapPlant": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "PlantMapPlant",
+        "type": "object"
+      },
+      "PlantMapPreviewOut": {
+        "properties": {
+          "background_svg": {
+            "title": "Background Svg",
+            "type": "string"
+          },
+          "depth_mm": {
+            "title": "Depth Mm",
+            "type": "number"
+          },
+          "lines_unmatched": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lines Unmatched",
+            "type": "array"
+          },
+          "outlines": {
+            "items": {
+              "$ref": "#/components/schemas/PlantMapProposal"
+            },
+            "title": "Outlines",
+            "type": "array"
+          },
+          "units": {
+            "title": "Units",
+            "type": "string"
+          },
+          "units_source": {
+            "title": "Units Source",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          },
+          "width_mm": {
+            "title": "Width Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "width_mm",
+          "depth_mm",
+          "background_svg",
+          "units",
+          "units_source",
+          "outlines",
+          "lines_unmatched",
+          "warnings"
+        ],
+        "title": "PlantMapPreviewOut",
+        "type": "object"
+      },
+      "PlantMapProposal": {
+        "properties": {
+          "footprint": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Footprint",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "match": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "footprint",
+          "line_id",
+          "match",
+          "score"
+        ],
+        "title": "PlantMapProposal",
+        "type": "object"
+      },
+      "PlantMapSavedOut": {
+        "properties": {
+          "placed": {
+            "title": "Placed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "placed"
+        ],
+        "title": "PlantMapSavedOut",
+        "type": "object"
+      },
+      "PlantMapShape": {
+        "properties": {
+          "footprint": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Footprint",
+            "type": "array"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "footprint"
+        ],
+        "title": "PlantMapShape",
         "type": "object"
       },
       "PlantOut": {
@@ -150793,6 +151301,198 @@
         "summary": "Start",
         "tags": [
           "loss-tree"
+        ]
+      }
+    },
+    "/plants/{plant_id}/map": {
+      "get": {
+        "operationId": "plant_map_plants__plant_id__map_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantMapOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plant Map",
+        "tags": [
+          "plant-map"
+        ]
+      }
+    },
+    "/plants/{plant_id}/map/live": {
+      "get": {
+        "operationId": "plant_map_live_plants__plant_id__map_live_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantMapLiveOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plant Map Live",
+        "tags": [
+          "plant-map"
+        ]
+      }
+    },
+    "/plants/{plant_id}/map/plan": {
+      "post": {
+        "operationId": "save_plant_plan_plants__plant_id__map_plan_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_save_plant_plan_plants__plant_id__map_plan_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantMapSavedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Plant Plan",
+        "tags": [
+          "plant-map"
+        ]
+      }
+    },
+    "/plants/{plant_id}/map/preview": {
+      "post": {
+        "operationId": "preview_plant_plan_plants__plant_id__map_preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_preview_plant_plan_plants__plant_id__map_preview_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantMapPreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Plant Plan",
+        "tags": [
+          "plant-map"
         ]
       }
     },
