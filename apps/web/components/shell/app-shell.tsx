@@ -8,6 +8,8 @@ import AuthMenu from "@/components/AuthMenu";
 import { useUnreadAlerts } from "@/features/alerts/unread-badge";
 import { focusPhoneBar, useFocus } from "@/features/focus";
 import { API_CONFIGURED } from "@/lib/api";
+import { navLabel } from "@/lib/i18n/nav-label";
+import { useShellT } from "@/lib/i18n/shell";
 import { PersonaProvider, usePersona } from "@/features/personas/persona-provider";
 import dynamic from "next/dynamic";
 import { ShortcutsHost } from "@/features/search/shortcuts";
@@ -47,6 +49,7 @@ import { RouteFocus } from "./route-focus";
  */
 // Brief 245: loaded on first use, not in the first-load JS. Nothing is on screen until they open, and the wrappers below
 // render null until then, so the server never renders them: no `ssr: false` (it makes Next's instant validation bail on every route).
+const AccountSettingsSync = dynamic(() => import("@/features/floor-mode/account-sync").then((m) => m.AccountSettingsSync));
 const CommandPalette = dynamic(() => import("@/features/search/command-palette").then((m) => m.CommandPalette));
 const CustomizePanel = dynamic(() => import("./customize-panel").then((m) => m.CustomizePanel));
 function LazyCustomizePanel() {
@@ -77,14 +80,15 @@ const HIDE_PAGE_CRUMBS = 'body:has([data-context-trail]) #main nav[aria-label="B
 function ShellFrame({ children }: { children: ReactNode }) {
   const { collapsed, drawerOpen, setDrawerOpen } = useShell();
   const closeDrawer = useCallback(() => setDrawerOpen(false), [setDrawerOpen]);
+  const { t } = useShellT();
 
   return (
     <div className="min-h-screen md:flex">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2 focus:shadow-pop">
-        Skip to content
+        {t("shell.skip")}
       </a>
 
-      <aside data-shell-chrome aria-label="Main" className={cx("hidden shrink-0 bg-sidebar transition-[width] md:block", collapsed ? "w-16" : "w-60")}>
+      <aside data-shell-chrome aria-label={t("shell.main")} className={cx("hidden shrink-0 bg-sidebar transition-[width] md:block", collapsed ? "w-16" : "w-60")}>
         <div className="sticky top-0 h-screen"><SidebarBody collapsed={collapsed} /></div>
       </aside>
 
@@ -108,6 +112,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
       </div>
 
       <Suspense fallback={null}><RouteFocus /><ShellExtras /></Suspense>
+      <AccountSettingsSync />
       <CustomizePanel />
     </div>
   );
@@ -138,14 +143,15 @@ function ShellExtras() {
 
 function SidebarBody({ onNavigate, collapsed = false }: { onNavigate?: () => void; collapsed?: boolean }) {
   const { toggleCollapsed } = useShell();
+  const { t } = useShellT();
   return (
     <div className="relative flex h-full flex-col">
       <div className={cx("flex h-14 shrink-0 items-center text-sidebar-ink", collapsed ? "justify-center px-2" : "px-4")}>
-        <Link href="/" onClick={onNavigate} className="rounded-md py-1" aria-label={collapsed ? "Racklore home" : undefined}>
+        <Link href="/" onClick={onNavigate} className="rounded-md py-1" aria-label={collapsed ? t("shell.home_aria") : undefined}>
           {collapsed ? <span aria-hidden className="grid size-8 place-items-center rounded-md bg-sidebar-active text-sm font-semibold text-white">R</span> : <Wordmark tone="light" />}
         </Link>
       </div>
-      <nav aria-label="Primary" className={cx("flex-1 overflow-y-auto pb-2", collapsed ? "px-2 pt-2" : "pt-0")}>
+      <nav aria-label={t("shell.primary")} className={cx("flex-1 overflow-y-auto pb-2", collapsed ? "px-2 pt-2" : "pt-0")}>
         <Suspense fallback={<NavList pathname={null} review={{ count: null }} collapsed={collapsed} onNavigate={onNavigate} />}>
           <ActiveNavList onNavigate={onNavigate} collapsed={collapsed} />
         </Suspense>
@@ -161,11 +167,11 @@ function SidebarBody({ onNavigate, collapsed = false }: { onNavigate?: () => voi
         {!collapsed && <AuthMenu />}
         {!onNavigate && (
           <div className={collapsed ? "px-2" : "px-3"}>
-            <button type="button" onClick={toggleCollapsed} aria-label={collapsed ? "Expand menu" : "Collapse menu"} title={collapsed ? "Expand menu" : "Collapse menu"}
+            <button type="button" onClick={toggleCollapsed} aria-label={t(collapsed ? "shell.expand" : "shell.collapse")} title={t(collapsed ? "shell.expand" : "shell.collapse")}
               className={cx("flex h-9 w-full items-center gap-3 rounded-md text-sm text-sidebar-ink/80 hover:bg-sidebar-active/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                 collapsed ? "justify-center" : "px-3")}>
               <Icon name={collapsed ? "expand" : "collapse"} className="size-4 shrink-0" />
-              {!collapsed && <span>Collapse menu</span>}
+              {!collapsed && <span>{t("shell.collapse")}</span>}
             </button>
           </div>
         )}
@@ -193,6 +199,7 @@ const lineInPath = (pathname: string | null) => {
 function NavList({ pathname, review, onNavigate, collapsed }: {
   pathname: string | null; review: BadgeCounts["review"]; onNavigate?: () => void; collapsed?: boolean;
 }) {
+  const { t } = useShellT();
   const { persona, homeLineId, admin } = usePersona();
   const { lastLine, openSearch } = useShell();
   const { sidebar } = useFocus();
@@ -238,8 +245,8 @@ function NavList({ pathname, review, onNavigate, collapsed }: {
       ) : (
         <div className={cx("space-y-1", !collapsed && "px-3")}>
           <div data-nav-pinned>
-            {!collapsed && <p aria-hidden className="px-3 pb-0.5 text-xs font-semibold text-sidebar-ink/70">{focusOn ? "Pilot" : "Pinned"}</p>}
-            <ul className="space-y-0.5" data-nav-pins role={focusOn ? "group" : undefined} aria-label={focusOn ? "Pilot" : "Pinned"}>
+            {!collapsed && <p aria-hidden className="px-3 pb-0.5 text-xs font-semibold text-sidebar-ink/70">{t(focusOn ? "shell.pilot" : "shell.pinned")}</p>}
+            <ul className="space-y-0.5" data-nav-pins role={focusOn ? "group" : undefined} aria-label={t(focusOn ? "shell.pilot" : "shell.pinned")}>
               {plain.map((item) => <NavLink key={navKey(item)} item={item} {...link} />)}
             </ul>
             {headed.map((g) => (
@@ -253,7 +260,7 @@ function NavList({ pathname, review, onNavigate, collapsed }: {
             <p data-nav-note className="px-3 py-1 text-xs text-sidebar-ink/70">{view.hidden > 0 ? hiddenNote(view.hidden) : overflowNote(view.overflow)}</p>
           )}
           {collapsed ? (
-            <ul className="space-y-0.5 border-t border-white/10 pt-1" aria-label="Sections">
+            <ul className="space-y-0.5 border-t border-white/10 pt-1" aria-label={t("shell.sections")}>
               {sections.map((s) => (
                 <RailSection key={s.key} section={s} current={current === s.key} open={flyKey === s.key}
                   onOpen={() => setFly({ path: pathname, key: s.key })} onClose={closeFly} {...sectionLink} />
@@ -274,15 +281,16 @@ function NavList({ pathname, review, onNavigate, collapsed }: {
 function CustomizeButton({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
   const { setPanelOpen } = useSidebar();
   const { sidebar } = useFocus();
+  const { t } = useShellT();
   if (sidebar.mode === "focus") return null;
   return (
     <div className={collapsed ? "px-2" : "px-3"}>
-      <button type="button" aria-label={collapsed ? "Customize sidebar" : undefined} title={collapsed ? "Customize sidebar" : undefined}
+      <button type="button" aria-label={collapsed ? t("shell.customize") : undefined} title={collapsed ? t("shell.customize") : undefined}
         onClick={() => { onNavigate?.(); setPanelOpen(true); }}
         className={cx("flex h-11 w-full items-center gap-3 rounded-md text-sm text-sidebar-ink/80 hover:bg-sidebar-active/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:h-9",
           collapsed ? "justify-center" : "px-3")}>
         <Icon name="settings" className="size-4 shrink-0" />
-        {!collapsed && <span>Customize sidebar</span>}
+        {!collapsed && <span>{t("shell.customize")}</span>}
       </button>
     </div>
   );
@@ -293,12 +301,13 @@ function TopBarReview() {
   const pathname = usePathname();
   const { count, more } = usePendingCount(pathname);
   const label = pendingLabel(count, more);
+  const { t } = useShellT();
   if (!label) return null;
   return (
     <Link href="/review" className="ml-auto flex h-10 items-center gap-1.5 rounded-md px-2 text-sm text-sidebar-ink hover:bg-sidebar-active hover:text-white">
       <Icon name="review" />
       <span className="rounded-full bg-accent px-1.5 text-xs font-semibold leading-5 text-accent-ink tabular-nums">{label}</span>
-      <span className="sr-only">pending reviews</span>
+      <span className="sr-only">{t("shell.pending_reviews")}</span>
     </Link>
   );
 }
@@ -306,16 +315,17 @@ function TopBarReview() {
 function PhoneBar({ items, pathname, onSearch, onMore, moreOpen }: {
   items: ReturnType<typeof phoneBar>; pathname: string; onSearch: () => void; onMore: () => void; moreOpen: boolean;
 }) {
+  const { t } = useShellT();
   const BTN = "flex h-16 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent";
   return (
-    <nav data-shell-chrome aria-label="Phone" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-white/5 bg-sidebar pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
+    <nav data-shell-chrome aria-label={t("shell.phone")} className="fixed inset-x-0 bottom-0 z-30 flex border-t border-white/5 bg-sidebar pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
       {items.map((p) => {
         if (p.href) {
           const href = p.href;
           const on = p.href === "/" ? pathname === "/" : isActive({ href: p.href, label: p.label, icon: p.icon, also: p.href === "/lines" ? ["/plants", "/machines"] : [] }, pathname);
           return (
             <Link key={p.label} href={href} aria-current={on ? "page" : undefined} className={cx(BTN, on ? "text-white" : "text-sidebar-ink/80")}>
-              <Icon name={p.icon} className={cx("size-5", on && "text-accent")} />{p.label}
+              <Icon name={p.icon} className={cx("size-5", on && "text-accent")} />{navLabel(t, p.label)}
             </Link>
           );
         }
@@ -323,7 +333,7 @@ function PhoneBar({ items, pathname, onSearch, onMore, moreOpen }: {
           <button key={p.label} type="button" onClick={p.action === "search" ? onSearch : onMore}
             aria-expanded={p.action === "more" ? moreOpen : undefined} aria-controls={p.action === "more" ? "nav-drawer" : undefined}
             className={cx(BTN, "text-sidebar-ink/80")}>
-            <Icon name={p.icon} className="size-5" />{p.label}
+            <Icon name={p.icon} className="size-5" />{navLabel(t, p.label)}
           </button>
         );
       })}
@@ -333,6 +343,7 @@ function PhoneBar({ items, pathname, onSearch, onMore, moreOpen }: {
 
 function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const closeBtn = useRef<HTMLButtonElement>(null);
+  const { t } = useShellT();
   useEffect(() => {
     if (!open) return;
     closeBtn.current?.focus();
@@ -347,10 +358,10 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
     <div data-shell-chrome className="md:hidden">
       <div aria-hidden onClick={onClose}
         className={cx("fixed inset-0 z-40 bg-ink/50 transition-opacity", open ? "opacity-100" : "pointer-events-none opacity-0")} />
-      <div id="nav-drawer" role="dialog" aria-modal="true" aria-label="Navigation" inert={!open}
+      <div id="nav-drawer" role="dialog" aria-modal="true" aria-label={t("shell.navigation")} inert={!open}
         className={cx("fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-sidebar shadow-pop transition-transform duration-200",
           open ? "translate-x-0" : "-translate-x-full")}>
-        <button ref={closeBtn} type="button" onClick={onClose} aria-label="Close navigation"
+        <button ref={closeBtn} type="button" onClick={onClose} aria-label={t("shell.close_navigation")}
           className="absolute right-2 top-2 grid size-10 place-items-center rounded-md text-sidebar-ink hover:bg-sidebar-active hover:text-white">
           <Icon name="close" className="size-5" />
         </button>

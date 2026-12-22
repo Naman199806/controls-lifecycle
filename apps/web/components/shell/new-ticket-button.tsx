@@ -6,6 +6,7 @@ import { cx } from "@/components/ui/primitives";
 import { openCapture } from "@/features/capture/capture-state";
 import { getPermissions } from "@/features/permissions/api";
 import { useTenant } from "@/features/tenants/tenant-provider";
+import { useShellT } from "@/lib/i18n/shell";
 import { isTypingTarget } from "./nav-items";
 
 /** Viewers never create; otherwise the plant's matrix decides (206). If it cannot answer, the API still checks. */
@@ -23,11 +24,12 @@ export function useCanCreateTickets(): boolean {
 
 export function NewTicketButton({ className }: { className?: string }) {
   const can = useCanCreateTickets();
+  const { t } = useShellT();
   if (!can) return null;
   return (
-    <button type="button" onClick={() => openCapture()} aria-keyshortcuts="C" data-new-ticket aria-label="Capture"
+    <button type="button" onClick={() => openCapture()} aria-keyshortcuts="C" data-new-ticket aria-label={t("shell.capture")}
       className={cx("hidden h-9 shrink-0 items-center gap-1.5 rounded-md bg-accent md:inline-flex px-3 text-sm font-medium text-accent-ink hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2", className)}>
-      <span aria-hidden>+</span> Capture
+      <span aria-hidden>+</span> {t("shell.capture")}
     </button>
   );
 }
