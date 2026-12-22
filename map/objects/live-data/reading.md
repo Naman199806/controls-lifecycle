@@ -31,7 +31,7 @@ Citations: `packages/store/src/store/connections.py:386`; `packages/store/src/st
 
 ## If you change this
 
-- **Hits:** stops, counts, OEE (and, for the `live_source` path, the live page), data-quality events, the data-health page, retention.
+- **Hits:** stops, counts, OEE (and, for the `live_source` path, the live page), data-quality events, the data-health page, retention (`packages/store/src/store/timeseries/retention.py` removes `tag_reading` rows past the company's raw setting, `db/migrations/0322_retention_every_row.sql`; `/admin/health` shows when it is behind, `services/api/src/api/core/tenant_health.py`).
 - **Does not hit:** tickets and work orders (they never read raw values).
 
 ## Points in from outside

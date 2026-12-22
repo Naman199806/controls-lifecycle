@@ -8,7 +8,7 @@ import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useState } from "react";
 import { useLoad } from "@/features/plants/use-load";
 import { getAdminHealth } from "./api";
-import { LEVEL_LABEL, LEVEL_TONE, ago, percent, slowestLine } from "./logic";
+import { LEVEL_LABEL, LEVEL_TONE, ago, oldestLine, percent, slowestLine } from "./logic";
 import type { AdminHealth, ErrorGroup, Level, SyntheticRun, TenantHealth } from "./types";
 
 const Dot = ({ level }: { level: Level }) => <Badge tone={LEVEL_TONE[level]}>{LEVEL_LABEL[level]}</Badge>;
@@ -17,7 +17,7 @@ function Tenants({ rows, now }: { rows: TenantHealth[]; now: number }) {
   if (!rows.length) return <EmptyState title="No tenants yet" body="Each plant that signs in shows up here." />;
   return (
     <Table caption="Health by tenant">
-      <thead><tr><Th>Plant</Th><Th>Status</Th><Th>Connections</Th><Th>Collector last seen</Th><Th>Error rate</Th><Th>Slowest page</Th></tr></thead>
+      <thead><tr><Th>Plant</Th><Th>Status</Th><Th>Connections</Th><Th>Collector last seen</Th><Th>Error rate</Th><Th>Slowest page</Th><Th>Oldest raw reading</Th></tr></thead>
       <tbody>
         {rows.map((t) => (
           <tr key={t.tenant_id}>
@@ -29,6 +29,8 @@ function Tenants({ rows, now }: { rows: TenantHealth[]; now: number }) {
               <div className="text-xs text-ink-muted">{t.parts.collector.line}</div></Td>
             <Td>{percent(t.error_rate)}<div className="text-xs text-ink-muted">{t.parts.errors.line}</div></Td>
             <Td>{slowestLine(t.slowest)}<div className="text-xs text-ink-muted">{t.parts.pages.line}</div></Td>
+            <Td>{t.parts.retention.status === "bad" ? <Dot level="bad" /> : oldestLine(t.retention, now)}
+              <div className="text-xs text-ink-muted">{t.parts.retention.line}</div></Td>
           </tr>
         ))}
       </tbody>

@@ -64,6 +64,12 @@ Set per company in **Settings > Security**, and shown to signed-in people on the
 | Photos (floor log, stop reasons, round findings, ticket images) | kept | 30 to 3650 days, or kept |
 | Audit trail | 7 years | 1 year or more |
 
+The nightly job `worker.ts_maintenance` removes readings past their limit, in whichever table partition they sit, in
+small batches, after building the hourly figures (and minute figures still inside their own limit). A reading can
+outlast its limit by up to a day. Readings from imported history files are not removed by this schedule.
+`GET /admin/health` shows, per company, the oldest raw reading against the setting and turns red when it is more than
+26 hours past it.
+
 The nightly job `worker.tenant_retention` removes photos past their limit. Photos attached as incident evidence are
 part of the incident record and are not removed by this setting.
 
