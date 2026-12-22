@@ -51853,6 +51853,7 @@ export interface components {
             };
             /** Requests */
             requests: number;
+            retention: components["schemas"]["TenantRetentionOut"];
             /** Slowest */
             slowest: components["schemas"]["SlowPageOut"][];
             /**
@@ -51879,6 +51880,15 @@ export interface components {
              * @enum {string}
              */
             role: "owner" | "admin" | "member";
+        };
+        /** TenantRetentionOut */
+        TenantRetentionOut: {
+            /** Default Rows */
+            default_rows: number;
+            /** Oldest Reading */
+            oldest_reading: string | null;
+            /** Raw Days */
+            raw_days: number | null;
         };
         /** ThresholdsIO */
         ThresholdsIO: {

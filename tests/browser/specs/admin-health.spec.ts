@@ -15,6 +15,9 @@ test("health page: plants worst first, reasons in words, errors with a request i
   await expect(rows.first()).toContainText("Act now");
   await expect(rows.first()).toContainText("Collector offline");
   await expect(rows.first()).toContainText("connections down");
+  await expect(rows.first()).toContainText("Retention is behind: oldest raw reading is 41 days old; the setting is 30 days.");
+  await expect(rows.first()).toContainText("12 rows in the default partition");
+  await expect(rows.nth(1)).toContainText("29 of 30 days");
   await expect(rows.nth(1)).toContainText("Healthy");
   await expect(page.getByText("Last run", { exact: false })).toContainText("all passed");
   const errors = page.getByRole("table", { name: "Error groups" });

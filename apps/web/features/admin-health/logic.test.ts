@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ago, percent, seconds, slowestLine } from "./logic";
+import { ago, oldestLine, percent, seconds, slowestLine } from "./logic";
 
 const NOW = Date.parse("2026-12-18T12:00:00Z");
 
@@ -20,4 +20,10 @@ test("numbers read plainly", () => {
   assert.equal(percent(0.15), "15%");
   assert.equal(slowestLine([]), "No data yet");
   assert.equal(slowestLine([{ route: "/lines", kind: "web", p95_ms: 2500, samples: 3, slow: true }]), "/lines 2.5 s");
+});
+
+test("oldest raw reading against the setting", () => {
+  assert.equal(oldestLine({ raw_days: 30, oldest_reading: "2026-12-06T12:00:00Z" }, NOW), "12 of 30 days");
+  assert.equal(oldestLine({ raw_days: 30, oldest_reading: null }, NOW), "none held");
+  assert.equal(oldestLine({ raw_days: null, oldest_reading: null }, NOW), "not read");
 });

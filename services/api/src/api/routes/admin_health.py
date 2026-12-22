@@ -109,11 +109,18 @@ class TenantConnectionsOut(BaseModel):
     newest_seen: Optional[datetime]
 
 
+class TenantRetentionOut(BaseModel):
+    raw_days: Optional[int]                    # the company's setting; null when it could not be read
+    oldest_reading: Optional[datetime]         # oldest raw reading held, imported history files aside
+    default_rows: int                          # rows sitting in the default partition
+
+
 class TenantHealthOut(BaseModel):
     tenant_id: str
     name: str
     status: Literal["ok", "warn", "bad"]
     parts: dict[str, PartOut]
+    retention: TenantRetentionOut
     connections: TenantConnectionsOut
     collector_last_seen: Optional[datetime]
     requests: int
@@ -199,7 +206,8 @@ def admin_health(principal=ADMIN, now: datetime = Depends(get_health_now)) -> Ad
     for r in rows:
         tid = str(r["tenant"]["id"])
         tenants.append(tenant_health(r["tenant"], r["connections"], r["collector_last_seen"], r["has_collector"],
-                                     TENANT_STATS.summary(tid), error_reports.ERROR_LOG.count_for_tenant(tid), now))
+                                     TENANT_STATS.summary(tid), error_reports.ERROR_LOG.count_for_tenant(tid), now,
+                                     retention=r.get("retention")))
     order = {"bad": 0, "warn": 1, "ok": 2}
     tenants.sort(key=lambda t: (order[t["status"]], t["name"]))
     stale = not runs or (now - runs[0]["at"]).total_seconds() > SYNTHETIC_STALE_AFTER_S

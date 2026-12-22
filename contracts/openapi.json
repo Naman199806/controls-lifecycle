@@ -96918,6 +96918,9 @@
             "title": "Requests",
             "type": "integer"
           },
+          "retention": {
+            "$ref": "#/components/schemas/TenantRetentionOut"
+          },
           "slowest": {
             "items": {
               "$ref": "#/components/schemas/SlowPageOut"
@@ -96944,6 +96947,7 @@
           "name",
           "status",
           "parts",
+          "retention",
           "connections",
           "collector_last_seen",
           "requests",
@@ -96996,6 +97000,44 @@
           "role"
         ],
         "title": "TenantOut",
+        "type": "object"
+      },
+      "TenantRetentionOut": {
+        "properties": {
+          "default_rows": {
+            "title": "Default Rows",
+            "type": "integer"
+          },
+          "oldest_reading": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldest Reading"
+          },
+          "raw_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Days"
+          }
+        },
+        "required": [
+          "raw_days",
+          "oldest_reading",
+          "default_rows"
+        ],
+        "title": "TenantRetentionOut",
         "type": "object"
       },
       "ThresholdsIO": {

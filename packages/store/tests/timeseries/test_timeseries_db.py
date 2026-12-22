@@ -255,8 +255,8 @@ def test_retention_settings_and_trust_lines(a):
         assert ts.get_retention(s).hour_days is None and ts.trust_summary(s)[2]["kept"] == "kept"
 
 
-def test_retention_drops_old_partitions_only_when_rolled_up(a, b, svc, tenants):
-    old = NOW - timedelta(days=45)
+def test_retention_drops_old_partitions_and_keeps_their_rollups(a, b, engine, tenants):
+    old = NOW - timedelta(days=65)             # past the longest setting any company can have
     with a() as s:
         m = machine(s)
         (p,) = parameters(s, m, "Old")
@@ -265,16 +265,8 @@ def test_retention_drops_old_partitions_only_when_rolled_up(a, b, svc, tenants):
         mb = machine(s)
         parameters(s, mb, "OtherTenant")
     name = f"tag_reading_p{old:%Y%m%d}"
-    with svc() as s:
-        out = ts.apply_retention(s, now=NOW)
-        assert out["skipped_partitions"] >= 1 and name in ts.list_partitions(s)       # nothing rolled up yet: kept
+    out = ts.apply_retention(engine, now=NOW)        # nobody rolled these rows up: retention does, then drops them
     with a() as s:
-        ts.refresh_range(s, old, old + timedelta(hours=3))      # rows older than the overlap need an explicit range
-        ts.refresh_rollups(s, now=NOW)
-    with b() as s:
-        ts.refresh_rollups(s, now=NOW)
-    with svc() as s:
-        out = ts.apply_retention(s, now=NOW)
         assert out["dropped_raw_partitions"] >= 1 and name not in ts.list_partitions(s)
     with a() as s:
         assert raw(s, p) == []
@@ -282,7 +274,7 @@ def test_retention_drops_old_partitions_only_when_rolled_up(a, b, svc, tenants):
         assert sum(x.n for x in hours) == 120                               # the hourly rollup outlives the raw rows
 
 
-def test_shorter_tenant_setting_deletes_its_own_rows_only(a, b, svc, tenants):
+def test_shorter_tenant_setting_deletes_its_own_rows_only(a, b, engine, tenants):
     start = NOW - timedelta(days=12)
     with a() as s:
         (pa,) = parameters(s, machine(s), "Short")
@@ -293,9 +285,8 @@ def test_shorter_tenant_setting_deletes_its_own_rows_only(a, b, svc, tenants):
         (pb,) = parameters(s, machine(s), "Long")
         seed(s, tenants[1].tenant_id, pb, start, 60)
         ts.refresh_rollups(s, now=NOW)
-    with svc() as s:
-        out = ts.apply_retention(s, now=NOW)
-        assert out["deleted_raw_rows"] >= 60
+    out = ts.apply_retention(engine, now=NOW)
+    assert out["deleted_raw_rows"] >= 60
     with a() as s:
         assert raw(s, pa) == []
     with b() as s:
@@ -304,7 +295,7 @@ def test_shorter_tenant_setting_deletes_its_own_rows_only(a, b, svc, tenants):
         ts.set_retention(s)
 
 
-def test_imported_history_survives_retention(a, svc, tenants):
+def test_imported_history_survives_retention(a, engine, tenants):
     old = (NOW - timedelta(days=50)).replace(hour=12)          # both rows in one day, at any time of day
     with a() as s:
         m = machine(s)
@@ -319,9 +310,8 @@ def test_imported_history_survives_retention(a, svc, tenants):
                             "values (:t, :p, :ts, 2)"), {"t": tenants[0].tenant_id, "p": p,
                                                          "ts": old + timedelta(minutes=1)})
         ts.refresh_rollups(s, now=NOW)
-    with svc() as s:
-        out = ts.apply_retention(s, now=NOW)
-        assert out["emptied_import_partitions"] >= 1
+    out = ts.apply_retention(engine, now=NOW)
+    assert out["deleted_raw_rows"] >= 1
     with a() as s:
         assert [v for _, v in raw(s, p)] == [1.0]
 
