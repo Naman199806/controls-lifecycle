@@ -11,6 +11,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent))
 from fleet_host import API, OLD, T0, SampleHost, signed  # noqa: E402
 
+from collector import signing  # noqa: E402
+from collector.updater import allow_downgrade  # noqa: E402
 from collector.updates import ReleaseError, blocked_now, run_apply, verify_release  # noqa: E402
 from collector.updates import manifest  # noqa: E402
 from collector.updates.__main__ import main  # noqa: E402
@@ -149,3 +151,30 @@ def test_release_tooling_signs_what_the_collector_verifies(tmp_path, capsys):
     assert verify_release(offer, (tmp_path / manifest.KEY_FILE).read_text().strip(), API).version == "1.2.0"
     with pytest.raises(FileExistsError):
         main(["keygen", "--out", str(tmp_path)])
+
+
+# ---- brief 326: downgrades and two keys in the side-folder installer ------------------------------------------------
+def test_an_older_signed_release_is_refused_unless_an_admin_allows_it(pc):
+    host, program, data, offer, _ = pc
+    offer(signed(PEM, "0.9.0"))
+    res = run_apply(program, data, host, api_url=API, current=OLD)
+    assert res.status == "failed" and "older" in res.detail and "download" not in host.calls
+    allow_downgrade(program, "0.9.0")
+    res = run_apply(program, data, host, api_url=API, current=OLD)
+    assert res.status == "updated", res.detail
+
+
+def test_the_running_service_exe_decides_the_current_version(pc):
+    host, program, data, offer, _ = pc
+    offer(signed(PEM, OLD))
+    assert run_apply(program, data, host, api_url=API).status == "idle"
+
+
+def test_the_next_key_works_and_replaces_the_keys_after_a_healthy_install(pc):
+    host, program, _, offer, apply = pc
+    next_pem, next_pub = manifest.generate_key()
+    third = manifest.generate_key()[1]
+    (program / manifest.KEY_FILE).write_text(f"{PUB}\n{next_pub}\n")
+    offer(signed(next_pem, "1.1.0", keys=[next_pub, third]))
+    assert apply().status == "updated"
+    assert signing.load_trusted_keys(program) == (next_pub, third)

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ago, configState, isSilent, parseDocument, toText, updateState } from "./logic";
+import { ago, configState, isSilent, parseDocument, toText, updateReason, updateState } from "./logic";
 import type { Collector } from "./types";
 
 const NOW = Date.parse("2026-01-05T10:00:00Z");
@@ -35,4 +35,15 @@ test("the config editor only accepts a JSON object", () => {
   assert.ok("error" in parseDocument("{"));
   assert.ok("error" in parseDocument("[1]"));
   assert.ok("error" in parseDocument("null"));
+});
+
+test("a refused update says why, and a failed download is not called refused", () => {
+  const refused = { ...base, update_status: "failed", update_version: "1.5.0", update_detail: "refused: the release has no signature" };
+  assert.equal(updateState(refused)?.label, "1.5.0 refused");
+  assert.equal(updateReason(refused), "The release has no signature");
+  const download = { ...base, update_status: "failed", update_version: "1.5.0", update_detail: "download failed: timed out" };
+  assert.equal(updateState(download)?.label, "1.5.0 not installed");
+  assert.equal(updateReason(download), "Download failed: timed out");
+  assert.equal(updateReason({ ...base, update_status: "updated", update_detail: "1.0.0 -> 1.1.0" }), null);
+  assert.equal(updateReason(base), null);
 });

@@ -46,6 +46,7 @@ SetupLogging=yes
 [Files]
 Source: "..\dist\collector.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "collector.example.toml"; DestDir: "{app}"; Flags: ignoreversion
+Source: "release-key.pub"; DestDir: "{app}"; Flags: ignoreversion
 
 [Run]
 ; Register (or re-point, on update) the service and lock the data dir to SYSTEM, Administrators and the service.

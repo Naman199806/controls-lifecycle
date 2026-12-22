@@ -49,12 +49,12 @@ def _agent(a: argparse.Namespace) -> int:
 def _apply(a: argparse.Namespace) -> int:
     from collector.updates.winhost import WindowsFleetHost
 
-    policy = load_policy(a.data_dir)
+    policy = load_policy(a.data_dir, a.program_dir)
     if not policy.enabled:
         print("idle: auto-update is switched off in updater.toml")
         return 0
     res = run_apply(a.program_dir, a.data_dir, WindowsFleetHost(), api_url=read_api_url(a.data_dir),
-                    require_signature=policy.require_signature)
+                    require_authenticode=policy.require_authenticode)
     print(f"{res.status}: {res.detail}")
     return 1 if res.status in ("failed", "rolled_back") else 0
 

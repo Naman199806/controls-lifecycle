@@ -5,6 +5,8 @@ On-call alerts (brief 291): [on-call.md](on-call.md) says what each ops alert me
 
 Bad days (brief 305): [bad-days.md](bad-days.md): API, database, power, network, disk and clock failures, drilled nightly.
 
+Collector updates (brief 326): [collector-release-keys.md](collector-release-keys.md): the release key, releasing, replacing it, a leak, and upgrading old collectors.
+
 Pilot incidents (brief 279) are in [`incidents/`](incidents/): each has a symptom, how we detect it, checks, fixes and when to escalate.
 
 | # | Incident | Detected by |
