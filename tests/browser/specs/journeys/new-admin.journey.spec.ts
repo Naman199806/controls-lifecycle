@@ -14,6 +14,7 @@ for (const size of WIDTHS) {
     await runJourney(page, info, "New plant admin, day one", size)(async (j) => {
       const main = page.getByRole("main");
       const lineName = `Bottling line ${size.width}`;
+      j.waitOnBack = true;        // every click in this journey goes Back and Forward; wait for each page (brief 327)
 
       await j.step("Sign in", async () => {
         await j.start("/login");
@@ -29,9 +30,7 @@ for (const size of WIDTHS) {
 
       await j.step("Add a line", async () => {
         // Since brief 196 "Add line" opens the step-by-step wizard instead of a one-field form.
-        await j.go(main.getByRole("link", { name: "Add line" }), /\/lines\/new\?plant=/, undefined, undefined, async () => {
-          await expect(page.getByRole("heading", { level: 1, name: "Toledo (new site)" })).toBeVisible();
-        });
+        await j.go(main.getByRole("link", { name: "Add line" }), /\/lines\/new\?plant=/);
         const name = main.getByLabel("Line name");
         await j.next(name, "the new line's name");
         await name.fill(lineName);

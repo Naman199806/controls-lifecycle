@@ -35,6 +35,11 @@ export class Journey {
   private errors: string[] = [];
   private numbers = new Map<string, { value: string; where: string }>();
   private started = false;
+  /**
+   * After Back, wait until that page's heading is drawn before going Forward. The address changes first, and Forward
+   * in between can leave the wrong page under the new address (brief 327). A journey turns it on for itself.
+   */
+  waitOnBack = false;
   readonly width: number;
 
   constructor(readonly page: Page, private info: TestInfo, readonly name: string) {
@@ -103,21 +108,19 @@ export class Journey {
     expect(far, msg).toBeLessThan(2 * screen);
   }
 
-  /**
-   * Clicks a link or button that opens another page, then checks Back returns here and Forward comes back.
-   * `returned`: waits for the page Back returns to. The address changes before that page is drawn, and Forward in
-   * between can leave it on screen under the new address (brief 327).
-   */
-  async go(target: Locator, url: RegExp, landed?: () => Promise<void>, known?: string, returned?: () => Promise<void>) {
+  /** Clicks a link or button that opens another page, then checks Back returns here and Forward comes back. */
+  async go(target: Locator, url: RegExp, landed?: () => Promise<void>, known?: string) {
     await this.next(target, "the next action", known);
     const from = this.page.url();
+    const heading = this.page.getByRole("heading", { level: 1 }).filter({ visible: true }).first();
+    const title = this.waitOnBack && (await heading.count()) ? (await heading.innerText()).trim() : null;
     await target.click();
     await expect(this.page).toHaveURL(url);
     if (landed) await landed();
     const to = this.page.url();
     await this.page.goBack();
     await expect(this.page, "Back returns where you were").toHaveURL(from);
-    if (returned) await returned();
+    if (title) await expect(heading, "Back shows the page you were on").toHaveText(title, { useInnerText: true });
     await this.page.goForward();
     await expect(this.page).toHaveURL(to);
     if (landed) await landed();
