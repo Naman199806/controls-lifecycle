@@ -167,13 +167,16 @@ class Stack:
                              "order by ts", (self.info["connection_id"], ADDRESS)).fetchall()
         return [(int(v), ts) for v, ts in rows]
 
-    def caught_up(self, since: Optional[datetime] = None) -> bool:
+    def caught_up(self, since: Optional[datetime] = None, booted: bool = False) -> bool:
         """The API answers the line's KPIs and holds everything published up to 20 s ago (after ``since``)."""
         self.api("GET", f"/lines/{self.info['line_id']}/kpis")
         cut = now() - timedelta(seconds=20)
-        have = {k for k, _ in self.stored()}
-        missing = [k for k, ts in self.truth() if ts <= cut and k not in have and (since is None or ts > since)]
-        return not missing and any(ts > (since or cut - timedelta(seconds=20)) for _, ts in self.stored())
+        if since is None:                       # baseline: nothing missing at all, and still arriving
+            truth, stored = self.truth(), self.stored()
+            have = {k for k, _ in stored}
+            return all(k in have for k, ts in truth if ts <= cut) and any(
+                ts > cut - timedelta(seconds=20) for _, ts in stored)
+        return core.caught_up(self.truth(), self.stored(), cut, since, booted)
 
     # ---- what the plant sees --------------------------------------------------------------------------
 
@@ -295,8 +298,8 @@ def plain_words(s: Stack, r: core.DrillResult, when: str, expect: Optional[str] 
     r.check(core.WORDS, ok, f"{when}: \"{text[:240]}\"" + (f" (found {bad})" if bad else ""))
 
 
-def settle_recovery(s: Stack, r: core.DrillResult, since: Optional[datetime] = None) -> None:
-    r.recover_s = wait_for("live numbers back", lambda: s.caught_up(since), 900, every=5)
+def settle_recovery(s: Stack, r: core.DrillResult, since: Optional[datetime] = None, booted: bool = False) -> None:
+    r.recover_s = wait_for("live numbers back", lambda: s.caught_up(since, booted), 900, every=5)
     r.check(core.RECOVER, r.recover_s is not None and r.recover_s <= core.RECOVER_LIMIT_S,
             "never" if r.recover_s is None else core.duration(r.recover_s))
 
@@ -365,7 +368,7 @@ def power_loss(s: Stack, r: core.DrillResult) -> tuple[datetime, datetime]:
     page_down = r.checks[-1].ok
     restored = now()
     s.start("collector")
-    settle_recovery(s, r, restored)
+    settle_recovery(s, r, restored, booted=True)
     site_silent_clears(s, r, r.detect_s, page_down)
     back = min((ts for _, ts in s.stored() if ts > restored), default=now())
     return died - timedelta(seconds=2), back

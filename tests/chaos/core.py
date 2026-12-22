@@ -103,6 +103,20 @@ class DrillResult:
         return cls(**d)
 
 
+def caught_up(truth: Iterable[tuple[int, datetime]], stored: Iterable[tuple[int, datetime]], cut: datetime,
+              since: datetime, booted: bool = False) -> bool:
+    """Is everything published after ``since`` and up to ``cut`` stored, with at least one reading after ``since``?
+    ``booted``: the plant PC was off, so count from the first reading it took once it was back. Nothing can
+    read what the plant published while the PC was still starting; those are counted apart (``unobserved``)."""
+    rows = list(stored)
+    after = [ts for _, ts in rows if ts > since]
+    if not after:
+        return False
+    start = min(after) if booted else since
+    have = {k for k, _ in rows}
+    return all(k in have for k, ts in truth if start < ts <= cut)
+
+
 def duration(seconds: Optional[float]) -> str:
     if seconds is None:
         return "not detected"
