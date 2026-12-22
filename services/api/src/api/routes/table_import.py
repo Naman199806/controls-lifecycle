@@ -431,7 +431,8 @@ def preview_table(line_id: UUID, file: Optional[UploadFile] = File(None), text: 
     loc = _locale(locale, saved, ctx.default_locale)
     out, usage = build_preview(f=f, sheet=sheet, line_id=ctx.line_id, line=ctx.line, machines=ctx.machines,
                                aliases=aliases, source_name=name, target=target, locale=loc, saved=saved,
-                               person=person, llm=llm, use_ai=use_ai, ideal_cycle_seconds=ideal_cycle_seconds,
+                               person=person, llm=llm, use_ai=use_ai and principal.has_scope("ai:use"),
+                               ideal_cycle_seconds=ideal_cycle_seconds,
                                duration_units=units)
     if usage:
         _log_usage(principal, *usage)

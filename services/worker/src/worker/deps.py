@@ -9,6 +9,7 @@ import urllib.request
 from datetime import datetime, timezone
 from typing import Callable, Optional
 
+from ai.core import switch as ai_switch
 from ai.core.llm import LLMClient
 from ai.features.lifecycle_research import FetchedPage, Fetcher
 
@@ -68,9 +69,32 @@ def documents() -> DocumentStore:
     return get_documents()
 
 
+def _ai_is_off(tenant_id: str) -> bool:
+    """Brief 321: read the company's switch. No database, no switch; a failed read raises (the guard says off)."""
+    import uuid
+
+    if not os.environ.get("DATABASE_URL", "").strip():
+        return False
+    try:
+        tid = uuid.UUID(tenant_id)
+    except ValueError:
+        return False
+    import store
+
+    from worker.jobs import _store_engine
+
+    with store.service_session(_store_engine()) as s:
+        return store.ai_switch.is_off(s, tid)
+
+
+ai_switch.set_default_lookup(_ai_is_off)  # inside the API process the API's own lookup stays
+
+
 def llm() -> LLMClient:
+    """The model client for jobs. Raises ``AiOffError`` when the job's company turned AI off."""
+    ai_switch.ensure_on()
     if _llm_factory:
-        return _llm_factory()
+        return ai_switch.guard(_llm_factory())
     from ai.core.config import get_llm
     return get_llm()
 

@@ -74,7 +74,7 @@ def client(engine, tenants, monkeypatch):
     monkeypatch.setattr("api.db.get_engine", lambda: engine)
     c, who = make_client(asset_routes.router, review.router)
     who.current = principal(tenant=tenants[0][0], user=tenants[0][1],
-                            scopes=ALL_SCOPES | {"review:read", "review:write"})
+                            scopes=ALL_SCOPES | {"review:read", "review:write", "ai:use"})
     return c, who
 
 

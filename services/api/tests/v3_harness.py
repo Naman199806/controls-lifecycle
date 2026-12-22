@@ -8,6 +8,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any
+from types import SimpleNamespace
 from uuid import UUID, uuid4
 
 import store
@@ -184,6 +185,7 @@ class Storeroom(_Repo):
 
 def install_fake_store(monkeypatch) -> FakeDB:
     db = FakeDB()
+    monkeypatch.setattr(store, "ai_switch", SimpleNamespace(is_off=lambda s, tenant_id: False), raising=False)  # brief 321
     monkeypatch.setattr(store, "plants", Plants(db))
     monkeypatch.setattr(store, "lines", Lines(db))
     monkeypatch.setattr(store, "machines", Machines(db))

@@ -18,13 +18,16 @@ from api.deps import get_llm_dep
 from api.routes import assets as asset_routes
 
 from assets_fake import install_fake_assets
-from v3_harness import TENANT_B, USER_B, install_fake_store, make_client, principal
+from v3_harness import ALL_SCOPES, TENANT_B, USER_B, install_fake_store, make_client, principal
 
 FIX = Path(__file__).resolve().parents[3] / "packages" / "parser" / "tests" / "fixtures"
 MAXIMO = (FIX / "assets_maximo.csv").read_bytes()
 GENERIC = (FIX / "assets_generic.csv").read_bytes()
 GENERIC_MAP = {"external_id": "Tag", "description": "What", "manufacturer": "Brand", "model": "Type",
                "location": "Area", "criticality": "Crit"}
+
+
+AI_SCOPES = ALL_SCOPES | {"ai:use"}      # sending rows to the model needs ai:use (brief 321)
 
 
 def ai_reply(*items, model="fake-1") -> LLMResponse:
@@ -40,6 +43,7 @@ def env(monkeypatch):
     db = install_fake_store(monkeypatch)
     repo, calls = install_fake_assets(monkeypatch, db)
     client, who = make_client(asset_routes.router)
+    who.current = principal(scopes=AI_SCOPES)
     return client, who, repo, calls
 
 
@@ -267,7 +271,7 @@ def test_other_tenant_sees_nothing(env):
     with_llm(client, ai_reply(CMP2))
     imp = upload(client, "/assets/import", MAXIMO).json()
     pid = client.get("/assets/proposals").json()["items"][0]["id"]
-    who.current = principal(tenant=TENANT_B, user=USER_B)
+    who.current = principal(tenant=TENANT_B, user=USER_B, scopes=AI_SCOPES)
     assert client.get(f"/assets/imports/{imp['id']}").status_code == 404
     assert client.get("/assets/unmatched").json()["items"] == []
     assert client.get("/assets/proposals").json()["items"] == []

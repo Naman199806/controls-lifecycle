@@ -286,7 +286,7 @@ async def import_assets(request: Request, idempotency_key: Optional[str] = Heade
         return JSONResponse(status_code=202, content=accepted.model_dump())
     normalize = _flag(fields, "normalize", True)
     return await run_in_threadpool(_import_sync, principal, data, filename, opts, plant_id,
-                                   llm if normalize else None, normalize)
+                                   llm if normalize and principal.has_scope("ai:use") else None, normalize)
 
 
 def _import_sync(principal, data: bytes, filename: str, opts: dict[str, Any], plant_id: Optional[UUID],
@@ -305,7 +305,7 @@ def _import_sync(principal, data: bytes, filename: str, opts: dict[str, Any], pl
 @router.post("/assets/imports/{import_id}/normalize", response_model=AssetImportOut)
 def normalize_import(import_id: UUID, principal=Depends(require("ingest:write")),
                      llm: Optional[LLMClient] = Depends(optional_llm)) -> AssetImportOut:
-    return _normalize(principal, import_id, llm)
+    return _normalize(principal, import_id, llm if principal.has_scope("ai:use") else None)
 
 
 def _normalize(principal, import_id: UUID, llm: Optional[LLMClient]) -> AssetImportOut:

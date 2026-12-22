@@ -30,6 +30,7 @@ ROUTES = [
     ("POST", "/copilot/ask", "ai:use"),
     ("POST", "/verdict", "rules:read"),
 ]
+ALSO_NEEDED = {"/jobs/nameplate": ["ai:use"]}       # the photo goes to the model (brief 321)
 ALL_SCOPES = sorted({s for _, _, s in ROUTES})
 IDS = [f"{m} {p}" for m, p, _ in ROUTES]
 
@@ -113,7 +114,7 @@ def test_user_admin_scope_does_not_bypass(c, method, path, scope):
 
 @pytest.mark.parametrize("method,path,scope", ROUTES, ids=IDS)
 def test_jwt_user_with_scope_is_accepted(c, method, path, scope):
-    r = c.request(method, path, headers=make_jwt([scope]))
+    r = c.request(method, path, headers=make_jwt([scope, *ALSO_NEEDED.get(path, [])]))
     assert r.status_code not in (401, 403), r.text
 
 
@@ -126,7 +127,7 @@ def test_legacy_key_is_accepted(c, method, path, scope):
 @pytest.mark.parametrize("method,path,scope", ROUTES, ids=IDS)
 def test_service_key_from_api_keys_json_is_accepted(c, monkeypatch, method, path, scope):
     monkeypatch.setenv("API_KEYS_JSON", json.dumps(
-        [{"hash": hash_api_key("svc-key"), "tenant_id": "t-svc", "scopes": [scope]}]))
+        [{"hash": hash_api_key("svc-key"), "tenant_id": "t-svc", "scopes": [scope, *ALSO_NEEDED.get(path, [])]}]))
     r = c.request(method, path, headers={"X-API-Key": "svc-key"})
     assert r.status_code not in (401, 403), r.text
 

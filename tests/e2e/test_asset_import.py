@@ -22,11 +22,12 @@ sys.path.insert(0, str(ROOT / "services" / "api" / "tests"))
 def flow(monkeypatch):
     from api.routes import assets, machines, plants
     from assets_fake import install_fake_assets
-    from v3_harness import install_fake_store, make_client
+    from v3_harness import install_fake_store, make_client, principal
 
     db = install_fake_store(monkeypatch)
     _, calls = install_fake_assets(monkeypatch, db)
-    client, _ = make_client(plants.router, machines.router, assets.router)  # assets: until main.py registers it
+    client, who = make_client(plants.router, machines.router, assets.router)  # assets: until main.py registers it
+    who.current = principal(scopes=who.current.scopes | {"ai:use"})     # AI clean-up needs it (brief 321)
     return client, calls
 
 

@@ -35,6 +35,7 @@ CODE_TO_STATUS: dict[str, int] = {
     "PARSER_FORMAT_UNSUPPORTED": 415,
     "AI_PROVIDER_NOT_CONFIGURED": 503,
     "AI_PROVIDER_UNAVAILABLE": 503,
+    "AI_OFF": 403,
     "RULES_SOURCE_MISSING": 500,
     "NOT_READY": 503,
     "CAD_TEMPLATE_UNKNOWN": 422,
@@ -87,7 +88,7 @@ def _json(status: int, content: dict, headers: dict | None = None, code: str | N
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(StarletteHTTPException)
     async def _http(request: Request, exc: StarletteHTTPException):
-        code = HTTP_STATUS_CODES.get(exc.status_code, f"HTTP_{exc.status_code}")
+        code = getattr(exc, "code", None) or HTTP_STATUS_CODES.get(exc.status_code, f"HTTP_{exc.status_code}")
         message = exc.detail if isinstance(exc.detail, str) else "Request failed"
         return _json(exc.status_code, error_body(code, message),
                      headers=getattr(exc, "headers", None), code=code)

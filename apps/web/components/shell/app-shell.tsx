@@ -28,6 +28,7 @@ import { NewTicketButton, NewTicketShortcut } from "./new-ticket-button";
 import { NavSearch, NavSearchResults } from "./nav-search";
 import { NavLink, NavSectionBlock, RailSection, useSectionState } from "./nav-section";
 import { PersonaMenu } from "./persona-menu";
+import { AiOffBanner } from "@/features/ai-switch";
 import { RoleBanner } from "./role-banner";
 import { useRole } from "@/features/roles";
 import { ShellStateProvider, useShell } from "./shell-state";
@@ -100,6 +101,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
         <Suspense fallback={<div data-shell-chrome className="h-12 border-b border-line bg-surface" />}><ContextBar /></Suspense>
         <main id="main" className="outline-none mx-auto w-full max-w-[1400px] flex-1 px-4 pb-6 pt-5 md:px-8 md:py-7">
           <StaleDataNote />
+          <AiOffBanner />
           <Suspense fallback={null}><RoleBanner /></Suspense>
           <Suspense fallback={null}><MergedPageTabs /></Suspense>
           {children}

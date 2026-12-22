@@ -3,16 +3,20 @@
 from __future__ import annotations
 
 from ai.core.config import get_llm
+from ai.core.switch import AiOffError
 from ai.core.llm import LLMClient
 from fastapi import HTTPException, Request
 from python_multipart.multipart import MultipartParser, parse_options_header
 
 # Auth: every route uses `Depends(require(scope))`; see core/auth.py and docs/auth.md.
+from .core.ai_switch import AiOffHTTP, install as install_ai_switch
 from .core.auth import Principal, get_authenticator, require  # noqa: F401  (re-exported)
 
 MAX_BYTES = 25 * 1024 * 1024
 MULTIPART_OVERHEAD = 64 * 1024  # boundaries and headers on top of the file itself
 MAX_FIELD_BYTES = 8 * 1024  # small text form fields (e.g. nameplate hint)
+
+install_ai_switch()  # brief 321: the company "AI off" switch guards every model client
 
 
 def _too_large(max_bytes: int) -> HTTPException:
@@ -106,8 +110,11 @@ async def read_upload(
 
 
 def get_llm_dep() -> LLMClient:
-    """LLM client for AI routes (overridden with FakeLLM in tests). 503 when not configured."""
+    """LLM client for AI routes (overridden with FakeLLM in tests). 403 AI_OFF when the company turned AI off,
+    503 when not configured."""
     try:
         return get_llm()
+    except AiOffError:
+        raise AiOffHTTP() from None
     except Exception:
         raise HTTPException(503, "AI provider not configured")

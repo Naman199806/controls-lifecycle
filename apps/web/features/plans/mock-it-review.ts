@@ -30,7 +30,7 @@ export const PACK: PackSection[] = [
     "Either way the collector runs on a Windows host you control and only reads."] },
   { key: "sub_processors", title: "Sub-processors", doc: "docs/security/sub-processors.md", points: [
     "On-site: none.",
-    "Cloud: Supabase (database, sign-in, files), Fly.io (API and worker), Upstash (job queue, no file contents), Vercel or Netlify (web app), and, only if you turn AI on, Anthropic or OpenAI for the text of one request.",
+    "Cloud: Supabase (database, sign-in, files), Fly.io (API and worker), Upstash (job queue, no file contents), Vercel or Netlify (web app), and, unless your company turns AI off, Anthropic or OpenAI for the text or photo of one request.",
     "Changes are announced before they take effect."] },
   { key: "export_deletion", title: "Export and deletion", doc: "docs/security/retention-and-deletion.md", points: [
     "Export everything at any time as CSV, JSON and PDF in documented formats.",

@@ -11,6 +11,8 @@ Renders screens per `app/<route>` with feature code under `features/<name>/`. Pr
 
 `features/admin-data/` (brief 303) is export, two-person deletion and retention: the cards on Settings > Security and the retention list on `/trust`.
 
+`features/ai-switch/` (brief 321): the AI features card on Settings > Security and the "AI is off" banner in the shell.
+
 `features/machine-card/` (brief 309) is the shared card popover for one machine (`MachineCard`), used from the plants list and by the line maps.
 
 `features/layout-editor/` (brief 311) is `/lines/[id]/layout-editor`: corrects the line's drawing, autosaves drafts and publishes (307). Desktop edits; phones view.

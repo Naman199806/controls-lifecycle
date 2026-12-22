@@ -187,7 +187,8 @@ async def upload_manual(machine_id: UUID, request: Request, idempotency_key: Opt
     await run_in_threadpool(_require_machine, principal, machine_id)
     ref = await run_in_threadpool(_store_document, data, filename, principal.tenant_id)
     params = {"document_ref": ref, "filename": PurePath(filename).name, "machine_id": str(machine_id),
-              "user_id": principal.user_id, "hint": (fields.get("hint") or "").strip()[:200] or None}
+              "user_id": principal.user_id, "hint": (fields.get("hint") or "").strip()[:200] or None,
+              **({} if principal.has_scope("ai:use") else {"use_ai": False})}
     accepted = await _accept(JOB_KIND, params, idem, principal.tenant_id)
     return JSONResponse(status_code=202, content=accepted.model_dump())
 

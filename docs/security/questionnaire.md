@@ -29,7 +29,7 @@ fails the build if a file cited here disappears.
 
 | # | Question | Answer | Evidence |
 |---|---|---|---|
-| C1 | SSO? | Yes: Microsoft Entra ID, Okta (SAML 2.0 or OpenID Connect) and Google Workspace, per company domain. | `services/api/src/api/core/sso.py`, `services/api/src/api/core/sso_metadata.py`, `docs/security/sso.md` |
+| C1 | SSO? | Yes: Microsoft Entra ID and Google Workspace over OpenID Connect, per company domain. SAML 2.0 and Okta settings exist but have been checked only against a mock identity provider, so treat them as not built until proven with yours. | `services/api/src/api/core/sso.py`, `services/api/src/api/core/sso_metadata.py`, `docs/security/sso.md` |
 | C1a | Does a removed person lose access promptly? | Yes: SCIM deprovisioning (Entra ID, Okta) revokes at once on one instance and within 60 seconds on all; the promise is 5 minutes. | `services/api/src/api/routes/scim.py`, `services/api/src/api/core/deprovision.py`, `services/api/tests/core/test_deprovision.py` |
 | C2 | Can we force SSO? | Yes: "SSO required" refuses password sessions for your company. It can only be turned on from an SSO session. | `services/api/src/api/core/auth.py`, `services/api/src/api/routes/tenant_admin.py` |
 | C3 | How are tokens verified? | Signature (HS256 or JWKS), expiry, audience, issuer; company from `app_metadata` only. | `services/api/src/api/core/auth.py`, `docs/auth.md` |

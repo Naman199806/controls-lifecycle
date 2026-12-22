@@ -38,6 +38,7 @@ from rules.sop import (
     check_sop, code_key, derive_skills, layout, skills_matrix,
 )
 
+from ..core.ai_switch import why_no_ai
 from ..db import tenant_db
 from ..deps import require
 
@@ -449,7 +450,7 @@ def _create_from(principal: Any, llm: Any, *, incident_id: UUID, body: FromSourc
     if body.draft and not principal.has_scope("ai:use"):
         meta.update(message="Your access has no ai:use scope, so the AI did not draft this.")
     elif body.draft and llm is None:
-        meta.update(ai_status="not_configured", message="No AI provider is configured: write it by hand.")
+        meta.update(ai_status="not_configured", message=why_no_ai("No AI provider is configured.") + " Write it by hand.")
     elif body.draft:
         started = time.monotonic()
         d = draft_sop(llm, _facts(inc, events, actions, reports), body.kind)

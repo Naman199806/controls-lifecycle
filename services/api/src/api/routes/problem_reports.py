@@ -38,6 +38,7 @@ from rules.problem_solving import (
     check_report, confirmed_knowledge, layout, open_long_term_actions,
 )
 
+from ..core.ai_switch import why_no_ai
 from ..db import tenant_db
 from ..deps import require
 
@@ -473,7 +474,7 @@ def create_report(incident_id: UUID, body: CreateIn, principal=Depends(require("
     if body.draft and not principal.has_scope("ai:use"):
         meta.update(message="Your access has no ai:use scope, so the AI did not draft this report.")
     elif body.draft and llm is None:
-        meta.update(ai_status="not_configured", message="No AI provider is configured: write the report by hand.")
+        meta.update(ai_status="not_configured", message=why_no_ai("No AI provider is configured.") + " Write the report by hand.")
     elif body.draft:
         facts = _facts(inc, machine_name, events, actions)
         started = time.monotonic()

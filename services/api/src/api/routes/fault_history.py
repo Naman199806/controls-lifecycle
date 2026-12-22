@@ -218,6 +218,7 @@ def _log_usage(principal: Any, model: Optional[str], usage: Any, latency_ms: int
 
 @router.post("/fault-history/explain", response_model=ExplainOut)
 def explain(body: SubjectIn, principal=Depends(require("plant:read")), llm=Depends(get_fault_history_llm)) -> ExplainOut:
+    llm = llm if principal.has_scope("ai:use") else None
     from ai.features.fault_history_summary import AI_LABEL, PastFix, summarize
 
     with _db(principal, "plant:read") as s:

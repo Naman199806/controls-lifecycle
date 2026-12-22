@@ -294,7 +294,8 @@ async def sync_integration(integration_id: UUID, request: Request,
     if integ.status == "syncing":
         raise HTTPException(409, "A sync is already running for this integration")
     try:
-        accepted = await _accept(JOB_KIND, {"integration_id": str(integration_id), "user_id": p.user_id},
+        accepted = await _accept(JOB_KIND, {"integration_id": str(integration_id), "user_id": p.user_id,
+                                          **({} if p.has_scope("ai:use") else {"use_ai": False})},
                                  idem, p.tenant_id)
     except ValueError:  # job kind not registered on this server yet
         raise HTTPException(503, "Syncing is not enabled on this server yet") from None

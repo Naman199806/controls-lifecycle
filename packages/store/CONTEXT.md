@@ -11,6 +11,7 @@ One job: the only code that reads or writes Postgres; every tenant read goes thr
 - `src/store/layout.py` (brief 307): versions of a line's drawing (`line_layout`, `layout_item`, `layout_link`); save, publish, restore.
 - `src/store/plant_map.py` (brief 316): the plant's floor plan and where each line sits on it (`plant_plan`, `plant_line_place`); reads the published line layouts for the plant map.
 - `src/store/machine_models.py` (brief 314): one 3D model row per machine (latest upload, last good levels).
+- `src/store/ai_switch.py` (brief 321): the company "AI off" setting (`tenant_ai_setting`); a change writes an audit row.
 - Callers pass a `TenantSession` from `tenant_session(engine, tenant_id, user_id)` (`src/store/session.py:47`).
 
 ## Does
