@@ -18,7 +18,7 @@ $sw = [System.Diagnostics.Stopwatch]::new()
 function Step([string]$name, [scriptblock]$body) {
   $sw.Restart()
   $ok = $true; $note = ""
-  try { $note = [string](& $body) } catch { $ok = $false; $note = $_.Exception.Message }
+  try { $note = "$(& $body)" } catch { $ok = $false; $note = $_.Exception.Message }
   $steps.Add([ordered]@{ step = $name; seconds = [math]::Round($sw.Elapsed.TotalSeconds, 1); ok = $ok; note = $note.Trim() })
   Write-Host ("{0,-44} {1,7:N1}s  {2}" -f $name, $sw.Elapsed.TotalSeconds, $(if ($ok) { "ok" } else { "FAILED: $note" }))
   if (-not $ok) { throw "step failed: $name" }
