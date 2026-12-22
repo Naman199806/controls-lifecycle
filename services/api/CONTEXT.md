@@ -12,7 +12,7 @@ Maps HTTP to package calls in `src/api/routes/` (about 140 files; a module that 
 
 Company export and two-person deletion (`routes/tenant_admin.py`) and photo and audit retention (`routes/data_lifecycle.py`) are brief 303; the work itself runs in the worker.
 
-`routes/machine_models.py` (brief 314) takes a STEP / IGES upload for a machine, queues the conversion and serves the GLB levels.
+`routes/machine_models.py` (brief 314) takes a STEP / IGES upload for a machine, queues the conversion, serves the GLB levels and records which way the model faces (brief 318).
 
 `routes/machine_summary.py` (brief 309) is the one-call machine card: it decides the caller's card role from the access matrix, never queries a section that role does not get, and caches the answer 5 s per machine.
 

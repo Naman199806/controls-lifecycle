@@ -16,6 +16,8 @@ test("3D: 60 machines hold 30 fps on a throttled tablet profile", async ({ page 
   await open3d(page, "/lines/line-a1/3d?sample=60");
   const view = page.locator("[data-line-3d]");
   await expect(view.locator("[data-machine]")).toHaveCount(60);
+  // Brief 318: shapes of one colour are merged and repeated ones instanced, so the count does not grow with the line.
+  await expect.poll(async () => Number(await view.getAttribute("data-draw-calls"))).toBeLessThanOrEqual(16);
 
   await session.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   const result = await view.evaluate(async (el, frames) => {
@@ -23,8 +25,9 @@ test("3D: 60 machines hold 30 fps on a throttled tablet profile", async ({ page 
     const before = Number((el as HTMLElement).dataset.frames);
     const gaps: number[] = [];
     let last = await next();
+    // Three steps each way: the view moves every frame and the line stays on screen (brief 318).
     for (let i = 0; i < frames; i++) {
-      el.dispatchEvent(new KeyboardEvent("keydown", { key: i < frames / 2 ? "ArrowLeft" : "ArrowRight", bubbles: true }));
+      el.dispatchEvent(new KeyboardEvent("keydown", { key: Math.floor(i / 3) % 2 ? "ArrowRight" : "ArrowLeft", bubbles: true }));
       const now = await next();
       gaps.push(now - last);
       last = now;

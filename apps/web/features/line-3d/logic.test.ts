@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { sampleLayout, sampleMachines } from "../line-map/mock";
 import { sampleModelGlb } from "./sample-model";
-import { blocks, cameraFor, EYE_M, fitModel, floorOf, unstack, walkStep } from "./scene";
+import { blocks, cameraFor, EYE_M, fitModel, floorOf, modelYaw, pixelRatio, unstack, walkStep } from "./scene";
 import { supportOf } from "./support";
 
 test("blocks: footprints in metres, raised to their height; flat or missing heights get the kind's default", () => {
@@ -84,4 +84,19 @@ test("labels: one that would cover another moves above it; apart ones and the to
   const three = unstack([box(0, 200), box(50, 195), box(90, 190)]);
   assert.deepEqual(three.map((l) => l.y), [200, 158, 116]);
   assert.deepEqual(unstack([box(0, 50), box(0, 45)]).map((l) => l.y), [50, 45]);
+});
+
+test("pixel ratio: fewest pixels on a weak device, one each on a tablet or modest laptop, at most 1.5 otherwise", () => {
+  assert.equal(pixelRatio({ dpr: 2, light: true }), 0.75);
+  assert.equal(pixelRatio({ dpr: 2, light: false, touch: true }), 1);
+  assert.equal(pixelRatio({ dpr: 2, light: false, memoryGb: 4 }), 1);
+  assert.equal(pixelRatio({ dpr: 2, light: false, cores: 4 }), 1);
+  assert.equal(pixelRatio({ dpr: 2, light: false, memoryGb: 8, cores: 8 }), 1.5);
+  assert.equal(pixelRatio({ dpr: 0, light: false }), 1);
+});
+
+test("a model's turn adds to the machine's own rotation, clockwise seen from above like the drawing", () => {
+  assert.equal(modelYaw(0, 0), 0);
+  assert.equal(modelYaw(0, 90), -Math.PI / 2);
+  assert.equal(modelYaw(90, 90), -Math.PI);
 });

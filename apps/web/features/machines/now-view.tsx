@@ -21,6 +21,7 @@ import { askLine } from "@/features/line-assistant/api";
 import { AnswerView } from "@/features/line-assistant/ask-view";
 import { MAX_QUESTION } from "@/features/line-assistant/logic";
 import type { LineAnswer } from "@/features/line-assistant/types";
+import { ModelCard } from "@/features/machine-models/model-card";
 import { MachineLineMain } from "@/features/line-members/machine-line-main";
 import { buildWorkList, WORK_KIND_LABEL } from "@/features/lines/work-list";
 import { getLineLive } from "@/features/live/api";
@@ -137,6 +138,7 @@ export function MachineNowPage({ machine, line }: { machine: Machine; line: Line
 
       <UsageDue machineId={machine.id} />
       <KeyFactsOnHome machine={machine.id} />
+      <ModelCard machineId={machine.id} machineName={machine.name} />
       <Details hint="the machine's own risk, line main for this machine, the floor link">
         <MachineFacts machine={machine} />
         <MachineLineMain machineId={machine.id} lineId={line.id} />

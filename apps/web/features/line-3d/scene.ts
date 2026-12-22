@@ -87,6 +87,22 @@ export function fitModel(model: { min: Vec3; max: Vec3 }, block: { centre: [numb
   return { scale, position: [block.centre[0] - mid(0) * scale, 0 - model.min[1] * scale, block.centre[1] - mid(2) * scale] };
 }
 
+/** Pixels drawn per screen pixel: three quarters on a weak device; one on a tablet or a modest laptop, whose dense
+ *  screen would otherwise cost twice the pixels; at most 1.5 anywhere. */
+export function pixelRatio({ dpr, light, touch, memoryGb, cores }: {
+  dpr: number; light: boolean; touch?: boolean; memoryGb?: number; cores?: number;
+}): number {
+  if (light) return 0.75;
+  const modest = !!touch || (memoryGb ?? 8) <= 4 || (cores ?? 8) <= 4;
+  return Math.min(dpr || 1, modest ? 1 : 1.5);
+}
+
+/** A model's rotation about y in radians: the machine's own rotation in the drawing plus the model's turn
+ *  (brief 318), both clockwise seen from above. */
+export function modelYaw(rotationDeg: number, turnDeg: number): number {
+  return (-(rotationDeg + turnDeg) * Math.PI) / 180 || 0;
+}
+
 export interface LabelBox { x: number; y: number; w: number; h: number }
 
 /** Keeps machine labels readable: one that would cover another moves up above it, lowest first. `x` is the label's

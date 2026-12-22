@@ -23,8 +23,9 @@ test("3D: 60 machines stay above 10 frames a second with the processor slowed 4x
     const before = Number((el as HTMLElement).dataset.frames);
     const gaps: number[] = [];
     let last = await next();
+    // Three steps each way: the view moves every frame and the line stays on screen (brief 318).
     for (let i = 0; i < frames; i++) {
-      el.dispatchEvent(new KeyboardEvent("keydown", { key: i < frames / 2 ? "ArrowLeft" : "ArrowRight", bubbles: true }));
+      el.dispatchEvent(new KeyboardEvent("keydown", { key: Math.floor(i / 3) % 2 ? "ArrowRight" : "ArrowLeft", bubbles: true }));
       const now = await next();
       gaps.push(now - last);
       last = now;

@@ -8465,6 +8465,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/machines/{machine_id}/model/turn": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Turn Model */
+        put: operations["turn_model_machines__machine_id__model_turn_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/machines/{machine_id}/parts": {
         parameters: {
             query?: never;
@@ -34213,6 +34230,11 @@ export interface components {
              * @enum {string}
              */
             state: "queued" | "ready" | "failed";
+            /**
+             * Turn Deg
+             * @default 0
+             */
+            turn_deg: number;
             /** Uploaded At */
             uploaded_at?: string | null;
         };
@@ -52650,6 +52672,14 @@ export interface components {
              * @enum {string}
              */
             status: "trusted" | "check" | "not_enough_data";
+        };
+        /** TurnIn */
+        TurnIn: {
+            /**
+             * Turn Deg
+             * @enum {integer}
+             */
+            turn_deg: 0 | 90 | 180 | 270;
         };
         /** TypeOut */
         TypeOut: {
@@ -74866,6 +74896,41 @@ export interface operations {
                 };
                 content: {
                     "model/gltf-binary": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    turn_model_machines__machine_id__model_turn_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TurnIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineModelOut"];
                 };
             };
             /** @description Validation Error */
