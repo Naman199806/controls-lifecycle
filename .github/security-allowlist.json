@@ -1,4 +1,10 @@
 {
   "_comment": "Brief 295. A finding is waived only while its entry is in date. Each entry: id (advisory id or package name), reason, expires (YYYY-MM-DD, at most 90 days out). An expired entry fails the build. Keep this empty unless a fix is not available yet.",
-  "entries": []
+  "entries": [
+    {
+      "id": "CVE-2026-137940",
+      "reason": "Pillow ImageMath integer overflow. No fixed release yet (13.0.0 is the newest). Neither our code nor reportlab, which brings Pillow in, calls ImageMath. Remove once Pillow ships a fix.",
+      "expires": "2027-01-21"
+    }
+  ]
 }

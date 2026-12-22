@@ -300,7 +300,7 @@ ENDMODULE
 
     # ---- 16. Floor plan of the line (DXF, briefs 308 and 315) ----------------------------------------------------
     truth["files"].update(_floor_plan(out))
-    # ---- 15. the whole plant's floor plan (CAD), for the plant map ------------------------------------------------
+    # ---- 17. the whole plant's floor plan (CAD), for the plant map ------------------------------------------------
     put(plant_plan.FILE_NAME, plant_plan.write(out).read_bytes(), kind="plant_plan",
         lines=[name for name, *_ in plant_plan.LINES])
 
