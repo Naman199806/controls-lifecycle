@@ -2,7 +2,7 @@
 import { ServerStatusFooter, StaleDataNote } from "@/features/server-status";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useCallback, useEffect, useId, useRef, useState, type ReactNode, useSyncExternalStore } from "react";
+import { Suspense, useCallback, useEffect, useId, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { cx } from "@/components/ui/primitives";
 import AuthMenu from "@/components/AuthMenu";
 import { useUnreadAlerts } from "@/features/alerts/unread-badge";
@@ -49,12 +49,12 @@ import { RouteFocus } from "./route-focus";
 // render null until then, so the server never renders them: no `ssr: false` (it makes Next's instant validation bail on every route).
 const CommandPalette = dynamic(() => import("@/features/search/command-palette").then((m) => m.CommandPalette));
 const CustomizePanel = dynamic(() => import("./customize-panel").then((m) => m.CustomizePanel));
-const AiOffBanner = dynamic(() => import("@/features/ai-switch/banner").then((m) => m.AiOffBanner));
-/** Fetched after first paint: nearly every company has AI on, so nobody waits for this banner's code. */
-const noChanges = () => () => {};
+/** Fetched after first paint: nearly every company has AI on, so nobody waits for this banner's code. If the fetch fails
+ *  (the connection dropped just then) there is no banner; a lazy component would take the whole shell down instead. */
 function LazyAiOffBanner() {
-  const mounted = useSyncExternalStore(noChanges, () => true, () => false);   // false on the server and while hydrating
-  return mounted ? <AiOffBanner /> : null;
+  const [Banner, setBanner] = useState<ComponentType | null>(null);
+  useEffect(() => { import("@/features/ai-switch/banner").then((m) => setBanner(() => m.AiOffBanner), () => {}); }, []);
+  return Banner ? <Banner /> : null;
 }
 function LazyCustomizePanel() {
   const { panelOpen } = useSidebar();
