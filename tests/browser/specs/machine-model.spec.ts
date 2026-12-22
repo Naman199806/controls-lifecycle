@@ -28,6 +28,13 @@ test("upload converts to ready; preview and turn; a bad replacement fails with t
   await model.getByRole("button", { name: "Turn left" }).click();
   await model.getByRole("button", { name: "Turn left" }).click();
   await expect(preview).toHaveAttribute("data-turn", "270");
+  // A model exported lying on its side is stood up, in quarter turns (brief 324).
+  await expect(preview).toHaveAttribute("data-tip", "0,0");
+  await model.getByRole("button", { name: "Tip forward" }).click();
+  await expect(preview).toHaveAttribute("data-tip", "90,0");
+  await expect(model).toContainText("3.5 m wide, 2.6 m deep, 3.0 m high");
+  await model.getByRole("button", { name: "Tip sideways" }).click();
+  await expect(preview).toHaveAttribute("data-tip", "90,90");
 
   await choose(page, STEP);
   await expect(model).toHaveAttribute("data-state", "converting");

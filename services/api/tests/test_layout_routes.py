@@ -169,3 +169,24 @@ def test_the_drawing_behind_the_layout_is_made_by_the_server_and_read_back(api, 
         assert c.post(f"{url}/background", files={"file": ("a.dxf", data)}).status_code == 404
     finally:
         configure_documents(None)
+
+
+def test_two_tabs_or_two_people_cannot_overwrite_each_other_unseen(api, world, tenants):
+    """Brief 324: each save says which draft it saw; a newer one is a 409 with its own code."""
+    c, who = api
+    url = f"/lines/{world['line']}/layout"
+    top = c.get(f"{url}/versions", params={"limit": 1}).json()["items"]
+    seen = {"base_version": top[0]["version"], "base_revision": top[0]["revision"]} if top else {
+        "base_version": 0, "base_revision": 0}
+    mine = c.put(f"{url}/draft", json=body(item()), params=seen).json()["layout"]
+    assert mine["revision"] == 1
+
+    r = c.put(f"{url}/draft", json=body(item()), params=seen)
+    assert r.status_code == 409 and r.json()["error"]["code"] == "STORE_DRAFT_CHANGED"
+    at = f"{url}/versions/{mine['version']}"
+    assert c.put(at, json=body(note="tab one"), params={"base_revision": 1}).json()["layout"]["revision"] == 2
+    r = c.put(at, json=body(note="tab two"), params={"base_revision": 1})
+    assert r.status_code == 409 and r.json()["error"]["code"] == "STORE_DRAFT_CHANGED"
+    assert c.get(at).json()["layout"]["note"] == "tab one"
+    assert c.put(at, json=body(), params={"base_revision": 0}).status_code == 422
+    assert c.put(f"{url}/draft", json=body(), params={"base_version": 1}).status_code == 422   # both or neither

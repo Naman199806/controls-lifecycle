@@ -47,6 +47,11 @@ export async function turnModel(machineId: string, turnDeg: number): Promise<voi
   await api.put(`/machines/${enc(machineId)}/model/turn`, { body: { turn_deg: turnDeg } });
 }
 
+export async function tipModel(machineId: string, tipX: number, tipZ: number): Promise<void> {
+  if (!API_CONFIGURED) return mockModels.tip(machineId, tipX, tipZ);
+  await api.put(`/machines/${enc(machineId)}/model/tip`, { body: { tip_x_deg: tipX, tip_z_deg: tipZ } });
+}
+
 export async function removeModel(machineId: string): Promise<void> {
   if (!API_CONFIGURED) return mockModels.remove(machineId);
   await api.delete(`/machines/${enc(machineId)}/model`);
@@ -62,7 +67,7 @@ export async function jobState(jobId: string): Promise<string | null> {
   return api.get<{ state: string }>(`/jobs/${enc(jobId)}`).then((j) => j.state, () => null);
 }
 
-export interface LineModel { glb: ArrayBuffer; turnDeg: number }
+export interface LineModel { glb: ArrayBuffer; turnDeg: number; tipX: number; tipZ: number }
 
 export async function getMachineModels(
   machineIds: ReadonlyArray<string>, source: ModelSource | null = API_CONFIGURED ? server : null,
@@ -73,10 +78,10 @@ export async function getMachineModels(
   const lod = lodFor(wanted.length);
   // A few at a time: a shop-floor tablet on Wi-Fi.
   for (let i = 0; i < wanted.length; i += 4) {
-    await Promise.all(wanted.slice(i, i + 4).map(async ({ machine_id, lods, turn_deg, built_at }) => {
+    await Promise.all(wanted.slice(i, i + 4).map(async ({ machine_id, lods, turn_deg, tip_x_deg, tip_z_deg, built_at }) => {
       try {
         const bytes = await source.glb(machine_id, Math.min(lod, lods.length - 1), built_at ?? undefined);
-        out.set(machine_id, { glb: bytes, turnDeg: turn_deg ?? 0 });
+        out.set(machine_id, { glb: bytes, turnDeg: turn_deg ?? 0, tipX: tip_x_deg ?? 0, tipZ: tip_z_deg ?? 0 });
       } catch {
         // No model for this one: its box stays.
       }

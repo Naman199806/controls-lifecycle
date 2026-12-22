@@ -42,6 +42,8 @@ Citations: `db/migrations/0316_plant_map.sql:1`; `packages/store/src/store/plant
 | API `plant_map` | read the map and live states, preview and save the plan |
 | Web `/plants/[id]/map` | the plant map and the plan import |
 
+The web shows the background as an image, so `features/plant-map/logic.ts` sets its line widths from the size on screen (brief 324). Phones get the list, not the drawing.
+
 ## See
 
 - Source: [db/migrations/0316_plant_map.sql](../../../db/migrations/0316_plant_map.sql)

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { ApiError } from "../../lib/api/client";
 import {
-  chooseMachine, confirmBody, draftFrom, explain, fileProblem, initialChoices, loadPending, planHref, savePending, scaleBetween, svgSize,
+  chooseMachine, confirmBody, draftFrom, explain, fileProblem, initialChoices, untickedKeys, loadPending, planHref, savePending, scaleBetween, svgSize,
   underlayBox,
 } from "./logic";
 import type { PreviewItem } from "./types";
@@ -80,4 +80,9 @@ test("the drawing's lines are wide enough to see in an image", () => {
   const href = planHref('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25000 9000"><path d="M0 0 1 1"/></svg>')!;
   assert.match(decodeURIComponent(href), /stroke-width:36px!important.*stroke-width:72px!important.*<\/svg>$/);
   assert.equal(planHref("<p>"), null);
+});
+
+test("footprints not put on the layout are named so the drawing behind keeps them", () => {
+  const items = [{ key: "item-1" }, { key: "item-2" }, { key: "item-3" }];
+  assert.deepEqual(untickedKeys(items, { "item-1": { use: true, machine: "" }, "item-2": { use: false, machine: "" } }), ["item-2", "item-3"]);
 });

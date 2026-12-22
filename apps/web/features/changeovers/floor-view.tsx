@@ -1,6 +1,7 @@
 "use client";
 /** The floor screen (brief 216): start a changeover, tap each step as it is done, finish. Works with no signal: taps
  *  wait on the phone and are sent later. /floor/changeover?l=<line>. */
+import { BarePage } from "@/components/shell/bare-page";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -137,9 +138,9 @@ function LineFloor({ lineId }: { lineId: string }) {
 
 function Inner() {
   const line = useSearchParams().get("l");
-  return <main data-bare-page className="min-h-screen bg-canvas px-4 py-4"><div className="mx-auto max-w-3xl">{line ? <LineFloor lineId={line} /> : <Choose />}</div></main>;
+  return <main data-bare-page className="min-h-screen bg-canvas px-4 py-4"><BarePage /><div className="mx-auto max-w-3xl">{line ? <LineFloor lineId={line} /> : <Choose />}</div></main>;
 }
 
 export function ChangeoverFloorPage() {
-  return <ErrorBoundary><Suspense fallback={<main data-bare-page className="min-h-screen bg-canvas" />}><Inner /></Suspense></ErrorBoundary>;
+  return <ErrorBoundary><Suspense fallback={<main data-bare-page className="min-h-screen bg-canvas"><BarePage /></main>}><Inner /></Suspense></ErrorBoundary>;
 }

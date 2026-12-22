@@ -9,7 +9,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
 from store import layout, lines, machines, plants
-from store.errors import StoreInvalidInput, StoreInvalidTransition, StoreNotFound
+from store.errors import StoreDraftChanged, StoreInvalidInput, StoreInvalidTransition, StoreNotFound
 
 
 def box(x, y, w=1000, d=1000):
@@ -131,3 +131,22 @@ def test_row_level_security(a, b, line):
         with b() as s:
             s.conn.execute(text("insert into layout_item (layout_id, id, tenant_id, kind, footprint) "
                                 "values (:l, :id, :t, 'zone', '[]')"), {"l": row, "id": uuid.uuid4(), "t": s.tenant_id})
+
+
+def test_a_save_over_a_draft_that_moved_on_is_refused(a, line, tenants):
+    """Brief 324: two tabs, or two people: the second save must not silently win."""
+    line_id, ms = line
+    with a() as s:
+        v1 = layout.save_draft(s, line_id, drawing(ms), seen=(0, 0))
+        assert (v1.info.version, v1.info.revision) == (1, 1)
+        with pytest.raises(StoreDraftChanged):
+            layout.save_draft(s, line_id, drawing(ms), seen=(0, 0))              # someone saved the first one already
+        assert layout.update_draft(s, line_id, 1, drawing(ms, note="tab one"), revision=1).info.revision == 2
+        with pytest.raises(StoreDraftChanged):
+            layout.update_draft(s, line_id, 1, drawing(ms, note="tab two"), revision=1)
+        with pytest.raises(StoreDraftChanged):
+            layout.save_draft(s, line_id, drawing(ms), seen=(1, 1))
+        assert layout.get(s, line_id, 1).drawing.note == "tab one"
+        assert layout.save_draft(s, line_id, drawing(ms), seen=(1, 2)).info.version == 2   # keep mine
+        newest = layout.list_versions(s, line_id, limit=1).items[0]
+        assert (newest.version, newest.revision, newest.created_by) == (2, 1, tenants[0].user_id)

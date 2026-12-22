@@ -29,14 +29,16 @@ export async function openEditor(lineId: string) {
   return { machines, versions, saved: version === null ? null : await getVersion(lineId, version) };
 }
 
-export async function saveDraft(lineId: string, drawing: Drawing): Promise<Saved> {
-  if (!API_CONFIGURED) return mockLayouts.save(lineId, drawing);
-  return api.put<Saved>(`${base(lineId)}/draft`, { body: drawing });
+/** `seen` (brief 324): the newest version the person knows of; left out, the save is not checked (a fresh import). */
+export async function saveDraft(lineId: string, drawing: Drawing, seen?: { version: number; revision: number }): Promise<Saved> {
+  if (!API_CONFIGURED) return mockLayouts.save(lineId, drawing, seen);
+  const query = seen ? { base_version: seen.version, base_revision: seen.revision } : undefined;
+  return api.put<Saved>(`${base(lineId)}/draft`, { body: drawing, query });
 }
 
-export async function updateDraft(lineId: string, version: number, drawing: Drawing): Promise<Saved> {
-  if (!API_CONFIGURED) return mockLayouts.update(lineId, version, drawing);
-  return api.put<Saved>(`${base(lineId)}/versions/${version}`, { body: drawing });
+export async function updateDraft(lineId: string, version: number, drawing: Drawing, revision?: number): Promise<Saved> {
+  if (!API_CONFIGURED) return mockLayouts.update(lineId, version, drawing, revision);
+  return api.put<Saved>(`${base(lineId)}/versions/${version}`, { body: drawing, query: { base_revision: revision } });
 }
 
 export async function publish(lineId: string, version: number): Promise<Layout> {

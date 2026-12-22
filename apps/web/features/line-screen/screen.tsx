@@ -5,6 +5,7 @@
  * refreshes by itself, drifts a few pixels every 10 minutes against burn-in. Read-only and kiosk: no buttons, no links,
  * no navigation. Status is shape and word as well as colour.
  */
+import { BarePage } from "@/components/shell/bare-page";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { StatusMark } from "../floor/glove-ui";
@@ -35,7 +36,7 @@ export function ScreenView({ data, now, stale, offsetPx }: { data: ScreenData; n
   const down = openDowntimeMinutes(machines, now);
   const co = shift?.next_changeover ?? null;
   return (
-    <main data-bare-page data-testid="line-screen" data-status={status} className="min-h-screen overflow-hidden bg-sidebar text-white">
+    <main data-bare-page data-testid="line-screen" data-status={status} className="min-h-screen overflow-hidden bg-sidebar text-white"><BarePage />
       <div className="screen-drift p-8" style={{ transform: `translate(${offsetPx.x}px, ${offsetPx.y}px)` }}>
         <header className="flex items-baseline justify-between gap-6 text-[32px]">
           <h1 className="font-bold">{data.line.line_name}</h1>
@@ -146,15 +147,15 @@ function Screen({ lineId }: { lineId: string }) {
   useEffect(() => { const id = window.setInterval(() => setNow(new Date()), 1000); return () => window.clearInterval(id); }, []);
   const offset = useMemo(() => driftOffset(now.getTime()), [now]);
 
-  if (token === undefined) return <main data-bare-page className="min-h-screen bg-sidebar" />;
+  if (token === undefined) return <main data-bare-page className="min-h-screen bg-sidebar"><BarePage /></main>;
   if (!token) return <Message title="This screen has no token" body="Ask an admin for the screen link for this line (Embed setup, line token)." />;
-  if (!data) return error ? <Message title="No signal" body="This screen could not reach Racklore. It keeps trying." /> : <main data-bare-page aria-label="Loading line screen" className="min-h-screen bg-sidebar" />;
+  if (!data) return error ? <Message title="No signal" body="This screen could not reach Racklore. It keeps trying." /> : <main data-bare-page aria-label="Loading line screen" className="min-h-screen bg-sidebar"><BarePage /></main>;
   return <ScreenView data={data} now={now} stale={isStale(fetchedAt, now.getTime())} offsetPx={offset} />;
 }
 
 function Message({ title, body }: { title: string; body: string }) {
   return (
-    <main data-bare-page data-testid="line-screen-message" className="flex min-h-screen items-center justify-center bg-sidebar p-10 text-white">
+    <main data-bare-page data-testid="line-screen-message" className="flex min-h-screen items-center justify-center bg-sidebar p-10 text-white"><BarePage />
       <div><h1 className="text-[56px] font-bold">{title}</h1><p className="mt-4 text-[32px] text-white/80">{body}</p></div>
     </main>
   );
@@ -162,5 +163,5 @@ function Message({ title, body }: { title: string; body: string }) {
 
 export function LineScreen() {
   const { line } = useParams<{ line: string }>();
-  return <Suspense fallback={<main data-bare-page className="min-h-screen bg-sidebar" />}><Screen lineId={line} /></Suspense>;
+  return <Suspense fallback={<main data-bare-page className="min-h-screen bg-sidebar"><BarePage /></main>}><Screen lineId={line} /></Suspense>;
 }

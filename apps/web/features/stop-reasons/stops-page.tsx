@@ -1,5 +1,6 @@
 "use client";
 /** /floor/stops: ?m=<machine> or ?l=<line>. Without one, the machines scanned on this phone (works offline). */
+import { BarePage } from "@/components/shell/bare-page";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
@@ -30,9 +31,9 @@ function Inner() {
   const p = useSearchParams();
   const m = p.get("m");
   const l = p.get("l");
-  return <main data-bare-page className="min-h-screen bg-canvas px-4 py-4"><div className="mx-auto max-w-3xl">{m || l ? <StopReasonsView machineId={m} lineId={m ? null : l} /> : <Choose />}</div></main>;
+  return <main data-bare-page className="min-h-screen bg-canvas px-4 py-4"><BarePage /><div className="mx-auto max-w-3xl">{m || l ? <StopReasonsView machineId={m} lineId={m ? null : l} /> : <Choose />}</div></main>;
 }
 
 export function StopsPage() {
-  return <ErrorBoundary><Suspense fallback={<main data-bare-page className="min-h-screen bg-canvas" />}><Inner /></Suspense></ErrorBoundary>;
+  return <ErrorBoundary><Suspense fallback={<main data-bare-page className="min-h-screen bg-canvas"><BarePage /></main>}><Inner /></Suspense></ErrorBoundary>;
 }

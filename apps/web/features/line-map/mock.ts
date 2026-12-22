@@ -41,7 +41,7 @@ export function sampleLayout(machines: ReadonlyArray<{ id: string; name: string 
     links.push({ id: `link-${i}`, from_item: `item-${m.id}`, to_item: `item-${machines[i + 1].id}`, kind: "product", buffer_units: 40, path });
   });
   return {
-    version: 1, status: "published", current: true, note: "Sample data", restored_from: null, created_by: null,
+    version: 1, status: "published", current: true, note: "Sample data", restored_from: null, revision: 1, created_by: null,
     created_at: "2026-01-05T06:00:00Z", published_by: null, published_at: "2026-01-05T06:00:00Z", units: "mm",
     width_mm: width, depth_mm: depth, origin_x_mm: 0, origin_y_mm: 0, rotation_deg: 0, background: null, items, links,
   };

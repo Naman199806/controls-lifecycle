@@ -50,6 +50,26 @@ test.describe("plant map @ 1440", () => {
   });
 });
 
+// Brief 324: the plan is an image, which ignores "one pixel wide": its lines must still show on a laptop and a TV.
+for (const [width, height] of [[1440, 900], [1920, 1080], [3840, 2160]]) {
+  test(`the plan's lines are about a pixel wide at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(URL);
+    const image = page.locator(`${map} [data-background] img`);
+    await expect(image).toBeVisible();
+    const onScreen = () => image.evaluate((el: HTMLImageElement) => {
+      const svg = decodeURIComponent(el.src.slice(el.src.indexOf(",") + 1));
+      const line = Number(/stroke-width:([\d.]+)px/.exec(svg)?.[1] ?? 0);
+      return (line * el.getBoundingClientRect().width) / Number(/viewBox="0 0 ([\d.]+)/.exec(svg)![1]);
+    });
+    await expect.poll(onScreen).toBeGreaterThan(0.9);
+    expect(await onScreen()).toBeLessThan(1.6);
+    for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Zoom in" }).click();
+    await expect.poll(onScreen).toBeLessThan(1.6);
+    expect(await onScreen()).toBeGreaterThan(0.9);
+  });
+}
+
 test.describe("plant map @ 390", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 

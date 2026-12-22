@@ -31,9 +31,11 @@ export async function confirm(lineId: string, body: ConfirmBody): Promise<Confir
 }
 
 /** Keep the drawing behind the layout. The server reads the file (or the job's result) itself. */
-export async function saveBackground(lineId: string, file: File | null, units: string, layers: string, jobId?: string): Promise<string> {
+export async function saveBackground(lineId: string, file: File | null, units: string, layers: string, jobId?: string, unticked: string[] = []): Promise<string> {
   if (!API_CONFIGURED) return mockImport.backgroundId;
-  return (await api.post<{ document_id: string }>(`${line(lineId)}/layout/background`, { form: form(file, units, layers, jobId) })).document_id;
+  const body = form(file, units, layers, jobId);
+  if (unticked.length) body.set("unticked", unticked.join(","));
+  return (await api.post<{ document_id: string }>(`${line(lineId)}/layout/background`, { form: body })).document_id;
 }
 
 export async function getBackground(lineId: string, documentId: string): Promise<string | null> {

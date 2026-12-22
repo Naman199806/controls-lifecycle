@@ -3,6 +3,7 @@
  * /floor/rounds (brief 218): what is due, scan the machine to start, do the round. Once opened with a connection the
  * page, the rounds and the photos stay on the phone; a finished round waits there until it can be sent.
  */
+import { BarePage } from "@/components/shell/bare-page";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
@@ -108,7 +109,7 @@ export function RoundsPage() {
   const rejected = box.queue.filter((q) => q.status === "rejected");
 
   return (
-    <main data-bare-page className="min-h-screen bg-canvas text-ink">
+    <main data-bare-page className="min-h-screen bg-canvas text-ink"><BarePage />
       <div className="mx-auto max-w-3xl space-y-4 px-4 py-3">
         <nav className="flex items-center justify-between gap-3">
           {open || scanFor ? <BigButton onClick={back}>{tr("rounds.back")}</BigButton> : <Link href="/floor" className="min-h-12 content-center font-semibold underline">{tr("rounds.floor")}</Link>}

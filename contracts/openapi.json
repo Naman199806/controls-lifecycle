@@ -7303,6 +7303,19 @@
               }
             ],
             "title": "Units"
+          },
+          "unticked": {
+            "anyOf": [
+              {
+                "maxLength": 8000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "comma separated item keys not put on the layout",
+            "title": "Unticked"
           }
         },
         "title": "Body_save_background_lines__line_id__layout_background_post",
@@ -40030,6 +40043,18 @@
             ],
             "title": "Created By"
           },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who saved it last, when the company knows the name.",
+            "title": "Created By Name"
+          },
           "current": {
             "title": "Current",
             "type": "boolean"
@@ -40099,6 +40124,11 @@
             ],
             "title": "Restored From"
           },
+          "revision": {
+            "description": "Saves made to this version; send it back as base_revision.",
+            "title": "Revision",
+            "type": "integer"
+          },
           "rotation_deg": {
             "title": "Rotation Deg",
             "type": "number"
@@ -40134,6 +40164,7 @@
           "created_at",
           "published_by",
           "published_at",
+          "revision",
           "units",
           "width_mm",
           "depth_mm",
@@ -40187,6 +40218,18 @@
             ],
             "title": "Created By"
           },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who saved it last, when the company knows the name.",
+            "title": "Created By Name"
+          },
           "current": {
             "title": "Current",
             "type": "boolean"
@@ -40230,6 +40273,11 @@
             ],
             "title": "Restored From"
           },
+          "revision": {
+            "description": "Saves made to this version; send it back as base_revision.",
+            "title": "Revision",
+            "type": "integer"
+          },
           "status": {
             "enum": [
               "draft",
@@ -40252,7 +40300,8 @@
           "created_by",
           "created_at",
           "published_by",
-          "published_at"
+          "published_at",
+          "revision"
         ],
         "title": "LineLayoutVersionOut",
         "type": "object"
@@ -45753,6 +45802,16 @@
             ],
             "title": "State",
             "type": "string"
+          },
+          "tip_x_deg": {
+            "default": 0,
+            "title": "Tip X Deg",
+            "type": "integer"
+          },
+          "tip_z_deg": {
+            "default": 0,
+            "title": "Tip Z Deg",
+            "type": "integer"
           },
           "turn_deg": {
             "default": 0,
@@ -99002,6 +99061,36 @@
         "title": "TimelineVersion",
         "type": "object"
       },
+      "TipIn": {
+        "properties": {
+          "tip_x_deg": {
+            "enum": [
+              0,
+              90,
+              180,
+              270
+            ],
+            "title": "Tip X Deg",
+            "type": "integer"
+          },
+          "tip_z_deg": {
+            "enum": [
+              0,
+              90,
+              180,
+              270
+            ],
+            "title": "Tip Z Deg",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tip_x_deg",
+          "tip_z_deg"
+        ],
+        "title": "TipIn",
+        "type": "object"
+      },
       "TopOpportunityOut": {
         "properties": {
           "href": {
@@ -129778,6 +129867,44 @@
               "title": "Line Id",
               "type": "string"
             }
+          },
+          {
+            "description": "Newest version you saw, 0 for none.",
+            "in": "query",
+            "name": "base_version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Newest version you saw, 0 for none.",
+              "title": "Base Version"
+            }
+          },
+          {
+            "description": "Its revision, 0 for none.",
+            "in": "query",
+            "name": "base_revision",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Its revision, 0 for none.",
+              "title": "Base Revision"
+            }
           }
         ],
         "requestBody": {
@@ -129960,6 +130087,25 @@
             "schema": {
               "title": "Version",
               "type": "integer"
+            }
+          },
+          {
+            "description": "The revision you are writing over.",
+            "in": "query",
+            "name": "base_revision",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The revision you are writing over.",
+              "title": "Base Revision"
             }
           }
         ],
@@ -140303,6 +140449,59 @@
           }
         },
         "summary": "Download Model",
+        "tags": [
+          "machine-models"
+        ]
+      }
+    },
+    "/machines/{machine_id}/model/tip": {
+      "put": {
+        "operationId": "tip_model_machines__machine_id__model_tip_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TipIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineModelOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tip Model",
         "tags": [
           "machine-models"
         ]

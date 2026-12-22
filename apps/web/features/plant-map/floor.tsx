@@ -2,11 +2,11 @@
 /** The plant drawn to scale (brief 316): the CAD background and one box per line, coloured and worded by state and OEE.
  *  A line is a link to its line map. Drag or arrow keys move, buttons or + and - zoom, 0 fits. */
 import Link from "next/link";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button, cx } from "@/components/ui/primitives";
 import { fitView, panBy, points, reveal, scaleBar, screenBox, zoomAt, type Size, type View } from "../line-map/geometry";
 import { MAP_STATES } from "../line-map/state";
-import { backgroundHref, fitDrawing, lineSentence, mapState, oeeText, outlineBox } from "./logic";
+import { backgroundHref, fitDrawing, lineSentence, lineWidth, mapState, oeeText, outlineBox, svgSize } from "./logic";
 import type { LineStateRow, PlantMap, PlantMapLine } from "./types";
 
 const PAN_STEP = 60;
@@ -73,7 +73,9 @@ export function PlantFloor({ plan, lines, states }: {
     e.preventDefault();
   };
 
-  const href = backgroundHref(plan.background_svg);
+  const drawn = svgSize(plan.background_svg)?.[0];
+  const line = view && drawn ? lineWidth((view.scale * plan.width_mm) / drawn) : undefined;
+  const href = useMemo(() => backgroundHref(plan.background_svg, line), [plan.background_svg, line]);
   const bar = view ? scaleBar(view.scale) : null;
   return (
     <div className="relative">

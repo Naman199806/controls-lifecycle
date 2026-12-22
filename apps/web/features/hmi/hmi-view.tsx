@@ -2,6 +2,7 @@
 /** The lineside HMI screen: full-screen, high contrast, large type, view only (no control changes anything).
  *  Works at 800×480 and 1280×800. Shows the current fault, what it means, first checks, the manual page, spares
  *  on the shelf, "seen before" and the open incident with a QR code to continue on a phone. */
+import { BarePage } from "@/components/shell/bare-page";
 import { useEffect, useState } from "react";
 import { cx } from "@/components/ui/primitives";
 import { HMI_STATE, durationSince, headline, isStale, qrPath, seenBeforeText, shelfText, stateKey } from "./logic";
@@ -151,7 +152,7 @@ export function HmiScreen({ view, updatedAt, error }: { view: HmiView | null; up
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <main data-bare-page className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-sidebar text-surface">
+    <main data-bare-page className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-sidebar text-surface"><BarePage />
       {children}
     </main>
   );
