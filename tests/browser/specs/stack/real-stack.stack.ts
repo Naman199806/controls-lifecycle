@@ -103,7 +103,10 @@ test("open an incident and add a note", async () => {
 
   await page.getByRole("button", { name: "Note", exact: true }).click();
   await page.locator("#quick-text").fill(note);   // the quick log's "What" box (another form on the page has a "What" too)
+  // wait for the save itself: the note's text is also in the box it was typed in, so seeing it proves nothing yet
+  const saved = page.waitForResponse((r) => r.request().method() === "POST" && /\/incidents\/[0-9a-f-]{36}\//.test(r.url()));
   await page.getByRole("button", { name: "Log note" }).click();
+  expect((await saved).ok()).toBe(true);
   await expect(page.getByText(note).filter(visible).first()).toBeVisible();
 
   await page.reload();   // stored, not just shown
