@@ -134,3 +134,40 @@ test("a phone shows the drawing without tools", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Publish" })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test("import a floor plan: read, set the scale, match, and it opens as a draft with the plan behind it", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Import floor plan" }).click();
+  const file = page.getByLabel("Floor plan (DXF)");
+  await file.setInputFiles({ name: "plan.dwg", mimeType: "application/octet-stream", buffer: Buffer.from("sample") });
+  await expect(page.getByRole("alert").filter({ hasText: "ASCII DXF" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Read drawing" })).toBeDisabled();
+  await file.setInputFiles({ name: "sample_plan.dxf", mimeType: "application/dxf", buffer: Buffer.from("sample") });
+  await page.getByRole("button", { name: "Read drawing" }).click();
+  await expect(page.getByRole("heading", { name: "What was read" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Set scale from two points" }).click();
+  const drawing = page.getByTestId("import-drawing");
+  const box = (await drawing.boundingBox())!;
+  await drawing.click({ position: { x: box.width * 0.3, y: box.height / 2 } });
+  await drawing.click({ position: { x: box.width * 0.7, y: box.height / 2 } });
+  await page.getByLabel("Real distance between the two points (metres)").fill("24");
+  await page.getByRole("button", { name: "Apply scale" }).click();
+  await expect(page.getByRole("button", { name: "Use the drawing's scale" })).toBeVisible();
+  await page.getByRole("button", { name: "Use the drawing's scale" }).click();
+
+  await page.getByRole("button", { name: /Open in the editor with \d+ footprints/ }).click();
+  await expect(status(page)).toHaveText("Draft saved as version 2");
+  const plan = page.locator('[data-testid="layout-canvas"] [data-floor-plan]');
+  await expect(plan).toHaveCount(1);
+  await page.getByLabel("Show floor plan").uncheck();
+  await expect(plan).toHaveCount(0);
+  await page.getByLabel("Show floor plan").check();
+
+  // Autosave writes over that draft instead of adding a version.
+  await item(page, "Filler PLC cell").focus();
+  await page.keyboard.press("ArrowRight");
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(status(page)).toHaveText("Draft saved as version 2");
+  await expect(page.getByRole("button", { name: "Publish" })).toBeEnabled();
+});

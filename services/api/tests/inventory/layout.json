@@ -2,9 +2,14 @@
  "read": {
   "/lines/{line_id}/layout": "shared",
   "/lines/{line_id}/layout/versions": "shared",
-  "/lines/{line_id}/layout/versions/{version}": "shared"
+  "/lines/{line_id}/layout/versions/{version}": "shared",
+  "/lines/{line_id}/layout/background/{document_id}": "shared"
  },
  "write": {
+  "POST /lines/{line_id}/layout/background": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
   "POST /lines/{line_id}/layout/versions/{version}/publish": {
    "status": "scope_only",
    "why": "outside the matrix: an API scope decides"
@@ -14,6 +19,10 @@
    "why": "outside the matrix: an API scope decides"
   },
   "PUT /lines/{line_id}/layout/draft": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /lines/{line_id}/layout/versions/{version}": {
    "status": "scope_only",
    "why": "outside the matrix: an API scope decides"
   }

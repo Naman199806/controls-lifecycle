@@ -1,7 +1,7 @@
 """Line layout (brief 307): versions of a line's drawing, in millimetres.
 
-Every save is a new version with who and when. A version is never edited: publishing stamps it, and the line's current
-layout is the published version stamped last. Restoring copies an old version into a new one. The fixed validation
+A save is a new version with who and when, except that the person who saved the newest draft may write over it. A
+published version is never edited: publishing stamps it, and the line's current layout is the version stamped last. Restoring copies an old version into a new one. The fixed validation
 rules live in ``rules.layout_checks``; the caller runs them. This module only checks what the database cannot: that the
 line, its machines and the background document are the caller's own (foreign keys bypass RLS).
 Read-only toward plant systems.
@@ -190,6 +190,11 @@ def _insert(s: TenantSession, line_id: UUID, d: Drawing, restored_from: Optional
             rot=d.rotation_deg, w=d.width_mm, d=d.depth_mm, doc=bg.document_id if bg else None,
             bx=bg.x_mm if bg else 0, by=bg.y_mm if bg else 0, brot=bg.rotation_deg if bg else 0,
             bscale=bg.mm_per_unit if bg else 1, note=d.note, rf=restored_from, u=s.user_id)
+    _write_contents(s, lid, d)
+    return version
+
+
+def _write_contents(s: TenantSession, lid: UUID, d: Drawing) -> None:
     for i in d.items:
         execute(s, "insert into layout_item (layout_id, id, tenant_id, kind, machine_id, label, footprint, height_mm, "
                    "rotation_deg, z) values (:l, :id, :t, :kind, :m, :label, cast(:fp as jsonb), :h, :rot, :z)",
@@ -200,7 +205,6 @@ def _insert(s: TenantSession, line_id: UUID, d: Drawing, restored_from: Optional
                    "values (:l, :id, :t, :f, :to, :kind, :b, cast(:path as jsonb))",
                 l=lid, id=x.id, t=s.tenant_id, f=x.from_item, to=x.to_item, kind=x.kind, b=x.buffer_units,
                 path=json.dumps(x.path))
-    return version
 
 
 def save_draft(s: TenantSession, line_id: UUID, drawing: Drawing) -> Layout:
@@ -208,6 +212,41 @@ def save_draft(s: TenantSession, line_id: UUID, drawing: Drawing) -> Layout:
     require_visible(s, "line", line_id)
     _require_own(s, line_id, drawing)
     return get(s, line_id, _insert(s, line_id, drawing, None))
+
+
+def update_draft(s: TenantSession, line_id: UUID, version: int, d: Drawing) -> Layout:
+    """Write over a draft (brief 317: autosave adds no version). Only the line's newest version, only while it is a
+    draft, and only by the person who saved it; anything else is history and stays as it is."""
+    require_visible(s, "line", line_id)
+    _require_own(s, line_id, d)
+    _lock(s, line_id)
+    r = _row(s, line_id, version)
+    newest = one_or_none(s, "select max(version) as v from line_layout where line_id = :line", line=line_id).v
+    if r.status != "draft" or r.created_by != s.user_id or version != newest:
+        raise StoreInvalidTransition(f"version {version} cannot be changed; save a new draft",
+                                     details={"version": version})
+    bg = d.background
+    execute(s, "update line_layout set units = :units, origin_x_mm = :ox, origin_y_mm = :oy, rotation_deg = :rot, "
+               "width_mm = :w, depth_mm = :d, background_document_id = :doc, bg_x_mm = :bx, bg_y_mm = :by, "
+               "bg_rotation_deg = :brot, bg_mm_per_unit = :bscale, note = :note, created_at = clock_timestamp() "
+               "where id = :id and status = 'draft'",
+            id=r.id, units=d.units, ox=d.origin_x_mm, oy=d.origin_y_mm, rot=d.rotation_deg, w=d.width_mm,
+            d=d.depth_mm, doc=bg.document_id if bg else None, bx=bg.x_mm if bg else 0, by=bg.y_mm if bg else 0,
+            brot=bg.rotation_deg if bg else 0, bscale=bg.mm_per_unit if bg else 1, note=d.note)
+    execute(s, "delete from layout_link where layout_id = :l", l=r.id)
+    execute(s, "delete from layout_item where layout_id = :l", l=r.id)
+    _write_contents(s, r.id, d)
+    return get(s, line_id, version)
+
+
+def background_ref(s: TenantSession, line_id: UUID, document_id: UUID) -> str:
+    """Where the bytes of a background are, only for a document some version of this line's drawing uses."""
+    require_visible(s, "line", line_id)
+    r = one_or_none(s, "select d.storage_path from document d join line_layout l on l.background_document_id = d.id "
+                       "where l.line_id = :line and d.id = :doc limit 1", line=line_id, doc=document_id)
+    if r is None:
+        raise StoreNotFound("this layout has no such background", details={"line_id": str(line_id)})
+    return r.storage_path
 
 
 def publish(s: TenantSession, line_id: UUID, version: int) -> Layout:
@@ -231,5 +270,5 @@ def restore(s: TenantSession, line_id: UUID, version: int) -> Layout:
     return get(s, line_id, _insert(s, line_id, replace(old, items=items), version))
 
 
-__all__ = ["Background", "Drawing", "Item", "Layout", "Link", "Version", "current", "get", "list_versions", "publish",
-           "restore", "save_draft"]
+__all__ = ["Background", "Drawing", "Item", "Layout", "Link", "Version", "background_ref", "current", "get",
+           "list_versions", "publish", "restore", "save_draft", "update_draft"]

@@ -26,6 +26,12 @@ above 5 MB the background worker is needed.
   spelling (below 0.9; never across different numbers, so "Press 2" is not "Press 1"). Each machine is used once.
 - **Background:** walls and everything not proposed, as SVG in mm.
 
+## On screen
+
+On a line, **Layout editor > Import floor plan**: choose the DXF, check the layers, footprints and warnings, pick a machine
+for each footprint, set the scale from two points if the drawing is wrong, then open it in the editor as a draft. Above
+5 MB the drawing is read in the background; you can leave the page and come back.
+
 ## API
 
 1. `POST /lines/{id}/layout-import/preview` (multipart: `file`; optional `units`, `machine_layers`; for an image or

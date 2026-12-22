@@ -9,14 +9,16 @@ import { ErrorNotice } from "@/components/ui/error-notice";
 import { Button, Card, Select } from "@/components/ui/primitives";
 import { useAccessView } from "@/features/access/store";
 import { accessForPath } from "@/features/access/logic";
-import { publish, restore, saveDraft, listVersions, type openEditor } from "./api";
+import { FloorPlanSwitch } from "@/features/layout-import/switch";
+import { useFloorPlan } from "@/features/layout-import/use-floor-plan";
+import { publish, restore, saveDraft, updateDraft, listVersions, type openEditor } from "./api";
 import { Canvas, fitView, type Tool, type View } from "./canvas";
 import {
   addLink, canRedo, canUndo, commit, drawingFrom, emptyDrawing, GRIDS, history, moveItem, placeMachine, redo, removeItem, rotateItem,
   undo, type History, type MachineRef,
 } from "./logic";
 import { DrawingPanel, ItemPanel, VersionPanel } from "./panel";
-import { createSaver, type SaveState } from "./saver";
+import { createDraftWriter, createSaver, type SaveState } from "./saver";
 import type { Drawing, Issue, Saved, Version } from "./types";
 
 export const AUTOSAVE_MS = 5000;
@@ -58,10 +60,14 @@ export function LayoutEditor({ lineId, initial }: { lineId: string; initial: Awa
   const [notice, setNotice] = useState("");
 
   const refresh = useCallback(() => { listVersions(lineId).then(setVersions).catch(() => {}); }, [lineId]);
+  // The draft being worked on: autosave writes over it. None after publishing, so the next change starts a new one.
+  const [draft] = useState(() => createDraftWriter(first?.layout.status === "draft" ? first.layout.version : null, {
+    create: (v: Drawing) => saveDraft(lineId, v), update: (n, v) => updateDraft(lineId, n, v),
+  }));
   const saver = useMemo(() => createSaver<Drawing, Saved>({
-    save: (d) => saveDraft(lineId, d), delay: AUTOSAVE_MS, onState: setSave,
+    save: draft.write, delay: AUTOSAVE_MS, onState: setSave,
     onSaved: (s) => { setOpened(s.layout); setIssues(s.issues); refresh(); },
-  }), [lineId, refresh]);
+  }), [draft, refresh]);
 
   // Leaving the page: save what is waiting; closing the tab before that asks first.
   useEffect(() => {
@@ -82,6 +88,7 @@ export function LayoutEditor({ lineId, initial }: { lineId: string; initial: Awa
 
   const load = (s: Saved) => {
     saver.reset();
+    draft.use(s.layout.status === "draft" ? s.layout.version : null);
     const next = history(drawingFrom(s.layout));
     historyRef.current = next;
     setH(next);
@@ -103,6 +110,7 @@ export function LayoutEditor({ lineId, initial }: { lineId: string; initial: Awa
     const version = saved?.layout.version ?? opened?.version;
     if (!version || saved?.issues.length) return;
     setOpened(await publish(lineId, version));
+    draft.use(null);
     setNotice(`Version ${version} is published.`);
   });
 
@@ -153,6 +161,7 @@ export function LayoutEditor({ lineId, initial }: { lineId: string; initial: Awa
   }, [editable, move]);
 
   const drawing = h.present;
+  const plan = useFloorPlan(lineId, drawing.background);
   const item = drawing.items.find((i) => i.id === selected);
   const flagged = useMemo(() => new Set(issues.flatMap((i) => i.item_ids)), [issues]);
   const unpublished = save.kind === "unsaved" || save.kind === "failed" || save.kind === "saving" || opened?.status === "draft";
@@ -189,6 +198,7 @@ export function LayoutEditor({ lineId, initial }: { lineId: string; initial: Awa
           <Button size="sm" onClick={() => zoom(1.25)}>Zoom out</Button>
           <Button size="sm" onClick={() => setView(fitView(drawing))}>Fit</Button>
           <span className="text-xs text-ink-muted">Floor {drawing.width_mm / 1000} m by {drawing.depth_mm / 1000} m</span>
+          <FloorPlanSwitch plan={plan} />
         </div>
         {editable && (
           <div className="flex items-center gap-2">
@@ -217,7 +227,7 @@ export function LayoutEditor({ lineId, initial }: { lineId: string; initial: Awa
         <div className="min-w-0 flex-1">
           <Canvas drawing={drawing} view={view} onView={setView} tool={editable ? tool : "select"} grid={editable ? grid : 0} selected={selected}
             linkFrom={linkFrom} flagged={flagged} editable={editable} newId={newId} onSelect={setSelected} onLinkPick={linkPick}
-            onCommit={(next) => apply(() => next)} onKey={itemKey} />
+            onCommit={(next) => apply(() => next)} onKey={itemKey} underlay={plan.underlay} />
           {editable && <p className="mt-1 text-xs text-ink-muted">{HINT[tool]}{linkFrom ? " Now pick the second item." : ""}</p>}
           {!drawing.items.length && <p className="mt-2 text-sm text-ink-muted">No layout yet. Import the plant&apos;s CAD floor plan, or place machines and draw here.</p>}
         </div>

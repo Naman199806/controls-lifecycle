@@ -1,5 +1,7 @@
 /** The floor itself, in SVG: background, zones, walls, conveyors with their direction and buffer fill. Machines, labels
  *  and buffer texts are HTML on top (see line-map.tsx) so their text stays readable at every zoom. */
+import { UnderlayImage } from "../layout-import/switch";
+import type { Underlay } from "../layout-import/types";
 import { along, bufferFill, linkPath, points, type View } from "./geometry";
 import type { LiveMachine } from "../live/types";
 import type { Layout, LayoutItem } from "./types";
@@ -12,12 +14,15 @@ const SHAPE: Record<LayoutItem["kind"], string> = {
   label: "fill-none stroke-none",
 };
 
-export function Drawing({ layout, view, liveByItem }: { layout: Layout; view: View; liveByItem: ReadonlyMap<string, LiveMachine> }) {
+export function Drawing({ layout, view, liveByItem, underlay }: {
+  layout: Layout; view: View; liveByItem: ReadonlyMap<string, LiveMachine>; underlay?: Underlay | null;
+}) {
   const items = new Map(layout.items.map((i) => [i.id, i]));
   return (
     <svg aria-hidden className="absolute inset-0 h-full w-full">
       <g transform={`translate(${view.tx} ${view.ty}) scale(${view.scale})`}>
         <rect data-background width={layout.width_mm} height={layout.depth_mm} className="fill-surface stroke-line" vectorEffect="non-scaling-stroke" />
+        {underlay && <UnderlayImage underlay={underlay} />}
         {[...layout.items].sort((a, b) => a.z - b.z).map((i) => (
           <polygon key={i.id} data-kind={i.kind} points={points(i.footprint)} className={SHAPE[i.kind]} strokeWidth={1}
             strokeDasharray={i.kind === "zone" ? "6 4" : undefined} vectorEffect="non-scaling-stroke" />

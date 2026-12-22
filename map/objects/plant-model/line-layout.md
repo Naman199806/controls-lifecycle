@@ -14,7 +14,7 @@ One drawing per line, kept as versions: footprints of machines, conveyors, zones
 
 ## Why this shape
 
-Stored once so every view draws the same floor. A save never edits an old version, so restore is a copy and history says who did what.
+Stored once so every view draws the same floor. A published version is never edited, so restore is a copy and history says who did what. Autosave writes over the person's own newest draft (brief 317) instead of adding a version each time.
 
 ## Shape
 
@@ -47,11 +47,16 @@ Proof (brief 315): `tests/e2e/test_from_zero.py:1` imports the sample DXF, publi
 
 | Surface | Role |
 |---|---|
-| API `layout` | read, save draft, publish, restore |
+| API `layout` | read, save a new draft, update your own newest draft (409 otherwise), publish, restore; keep and read the drawing behind it |
+| Web `/lines/[id]/layout-editor` > Import floor plan | upload a DXF, check what was read, match, set scale, open as a draft (brief 317); never publishes |
 | Web `/lines/[id]/layout-editor` (More > Check the setup) | move, size, turn, draw, link; autosaves drafts and publishes |
 | Web `/lines/[id]/map` | read only: the live 2D map, its overlays, shift replay and floor TV view |
 | Web `/lines/[id]/3d` | read only: the live 3D view; the 2D map where 3D cannot run |
 | API `replay` | one shift of stored stops, records and buffer levels |
+
+## The drawing behind the layout (brief 317)
+
+`background_document_id` points at an SVG the server made from the DXF (`POST /lines/{id}/layout/background`, from the file or the finished `import_layout` job). `GET /lines/{id}/layout/background/{document_id}` serves it only if a version of that line uses it, rebuilt from an allow list (`safe_svg`), and the web shows it as an image behind the editor and the 2D map, with a switch. Proof: `tests/e2e/test_floor_plan_import.py:1`, `tests/browser/specs/stack/z-line-floor-plan.stack.ts:1`.
 
 ## See
 

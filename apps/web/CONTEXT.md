@@ -14,6 +14,7 @@ Renders screens per `app/<route>` with feature code under `features/<name>/`. Pr
 `features/machine-card/` (brief 309) is the shared card popover for one machine (`MachineCard`), used from the plants list and by the line maps.
 
 `features/layout-editor/` (brief 311) is `/lines/[id]/layout-editor`: corrects the line's drawing, autosaves drafts and publishes (307). Desktop edits; phones view.
+`features/layout-import/` (brief 317) is that page's "Import floor plan": upload a DXF, match footprints, set the scale, open the result as a draft; large drawings are a job you can leave and return to. It also draws the plan faintly behind the editor and the 2D map (`use-floor-plan.ts`).
 
 `features/line-map/` (brief 310) is `/lines/[id]/map` (Equipment › Line map; `?kiosk=1` for a floor TV): the published layout and `/lines/{id}/live` drawn as SVG, a list on phones. The "holding the line back" mark is `features/line-map/state.ts` (active-period method). Read-only.
 

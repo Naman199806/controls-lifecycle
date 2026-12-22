@@ -107,3 +107,65 @@ def test_draft_publish_list_restore(api, world, tenants):
     assert c.get(url).status_code == 404
     assert c.put(f"{url}/draft", json=body()).status_code == 404
     assert c.post(f"{url}/versions/3/publish").status_code == 404
+
+
+def test_a_draft_is_updated_in_place_and_a_published_version_never(api, world, tenants):
+    """Brief 317: autosave writes over the person's own newest draft instead of adding a version each time."""
+    c, who = api
+    url = f"/lines/{world['line']}/layout"
+    first = c.put(f"{url}/draft", json=body(item(), note="one")).json()["layout"]["version"]
+    a, b = item(box(0, 0)), item(box(3000, 0))
+    link = {"id": str(uuid.uuid4()), "from_item": a["id"], "to_item": b["id"]}
+    r = c.put(f"{url}/versions/{first}", json=body(a, b, links=[link], note="two"))
+    assert r.status_code == 200, r.text
+    got = c.get(f"{url}/versions/{first}").json()["layout"]
+    assert got["version"] == first and got["note"] == "two" and len(got["items"]) == 2 and len(got["links"]) == 1
+    assert c.get(f"{url}/versions", params={"limit": 1}).json()["items"][0]["version"] == first
+    # a broken drawing is refused and the stored draft stays
+    assert c.put(f"{url}/versions/{first}", json=body(item([[0, 0], [1, 1], [2, 2]]))).status_code == 422
+    assert c.get(f"{url}/versions/{first}").json()["layout"]["note"] == "two"
+
+    cov_pg.act(who, tenants[0], role="viewer")                    # not the person who saved it
+    assert c.put(f"{url}/versions/{first}", json=body()).status_code == 409
+    cov_pg.act(who, tenants[0], scopes=cov_pg.READ)
+    assert c.put(f"{url}/versions/{first}", json=body()).status_code == 403
+    cov_pg.act(who, tenants[1])
+    assert c.put(f"{url}/versions/{first}", json=body()).status_code == 404
+
+    cov_pg.act(who, tenants[0])
+    newer = c.put(f"{url}/draft", json=body(note="newer")).json()["layout"]["version"]
+    assert c.put(f"{url}/versions/{first}", json=body()).status_code == 409      # no longer the newest
+    assert c.post(f"{url}/versions/{newer}/publish").status_code == 200
+    r = c.put(f"{url}/versions/{newer}", json=body(item(), note="changed"))
+    assert r.status_code == 409 and c.get(url).json()["layout"]["note"] == "newer"
+    assert c.put(f"{url}/versions/999", json=body()).status_code == 404
+
+
+def test_the_drawing_behind_the_layout_is_made_by_the_server_and_read_back(api, world, tenants, tmp_path, monkeypatch):
+    pytest.importorskip("ezdxf")
+    from jobqueue import configure_documents
+    from jobqueue.documents import LocalDocumentStore
+    from parser.cad_plan import write_sample_floor_plan
+
+    c, who = api
+    url = f"/lines/{world['line']}/layout"
+    write_sample_floor_plan(tmp_path)
+    data = (tmp_path / "L3_floor_plan.dxf").read_bytes()
+    configure_documents(LocalDocumentStore(tmp_path / "docs"))
+    try:
+        r = c.post(f"{url}/background", files={"file": ("L3_floor_plan.dxf", data)})
+        assert r.status_code == 200, r.text
+        doc = r.json()["document_id"]
+        assert c.post(f"{url}/background", files={"file": ("L3_floor_plan.dxf", data)}).json()["document_id"] == doc
+        assert c.get(f"{url}/background/{doc}").status_code == 404                # no version uses it yet
+        assert c.put(f"{url}/draft", json=body(background={"document_id": doc})).status_code == 200
+        svg = c.get(f"{url}/background/{doc}").json()["svg"]
+        assert svg.startswith("<svg ") and 'class="wall"' in svg and "SAMPLE DATA" in svg
+        cov_pg.act(who, tenants[0], scopes=cov_pg.READ)
+        assert c.get(f"{url}/background/{doc}").status_code == 200
+        assert c.post(f"{url}/background", files={"file": ("a.dxf", data)}).status_code == 403
+        cov_pg.act(who, tenants[1])
+        assert c.get(f"{url}/background/{doc}").status_code == 404
+        assert c.post(f"{url}/background", files={"file": ("a.dxf", data)}).status_code == 404
+    finally:
+        configure_documents(None)

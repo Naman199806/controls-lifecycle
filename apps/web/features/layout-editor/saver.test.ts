@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createSaver, type SaveState } from "./saver";
+import { createDraftWriter, createSaver, type SaveState } from "./saver";
 
 function setup(save: (v: string) => Promise<number>, delay = 1000) {
   const states: SaveState[] = [];
@@ -60,4 +60,24 @@ test("nothing to save: flush answers with the last result, and reset forgets the
   s.saver.reset();
   assert.equal(s.saver.dirty(), false);
   assert.equal(s.waiting(), false);
+});
+
+test("autosave writes over the person's own draft and starts a new one when the server says it cannot", async () => {
+  const calls: string[] = [];
+  const api = {
+    create: async (v: string) => { calls.push(`create ${v}`); return { layout: { version: 7 } }; },
+    update: async (n: number, v: string) => {
+      calls.push(`update ${n} ${v}`);
+      if (v === "late") throw Object.assign(new Error("published"), { status: 409 });
+      if (v === "down") throw Object.assign(new Error("down"), { status: 500 });
+      return { layout: { version: n } };
+    },
+  };
+  const writer = createDraftWriter<string, { layout: { version: number } }>(null, api);
+  await writer.write("a");
+  await writer.write("b");
+  writer.use(3);
+  await writer.write("late");
+  await assert.rejects(writer.write("down"));
+  assert.deepEqual(calls, ["create a", "update 7 b", "update 3 late", "create late", "update 7 down"]);
 });

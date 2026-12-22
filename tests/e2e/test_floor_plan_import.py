@@ -66,6 +66,46 @@ def client(engine, monkeypatch):
     get_settings.cache_clear()
 
 
+def test_upload_match_edit_publish_and_see_it_on_the_map(client, tmp_path):
+    """Brief 317: what the web screen does, through the real API, including the drawing behind the layout."""
+    from jobqueue import configure_documents
+    from jobqueue.documents import LocalDocumentStore
+    from parser.cad_plan import write_sample_floor_plan
+
+    truth = write_sample_floor_plan(tmp_path)
+    data = (tmp_path / truth["file"]).read_bytes()
+    plant = client.post("/plants", json={"name": "Sample Juice Co. (screen)"}).json()["id"]
+    line = client.post(f"/plants/{plant}/lines", json={"name": "Juice line 3"}).json()["id"]
+    for n in truth["machines"]:
+        client.post(f"/lines/{line}/machines", json={"name": n})
+    configure_documents(LocalDocumentStore(tmp_path / "docs"))
+    try:
+        out = client.post(f"/lines/{line}/layout-import/preview", files={"file": (truth["file"], data)}).json()
+        items = [{"kind": i["kind"], "machine_id": i["machine_id"], "label": i["name"], "footprint_mm": i["footprint_mm"]}
+                 for i in out["items"] if i["suggested"]]
+        drawing = client.post(f"/lines/{line}/layout-import/confirm", json={
+            "width_mm": out["width_mm"], "height_mm": out["height_mm"], "items": items}).json()["drawing"]
+        behind = client.post(f"/lines/{line}/layout/background", files={"file": (truth["file"], data)})
+        assert behind.status_code == 200, behind.text
+        drawing["background"] = {"document_id": behind.json()["document_id"]}
+        saved = client.put(f"/lines/{line}/layout/draft", json=drawing).json()["layout"]
+        assert saved["status"] == "draft" and client.get(f"/lines/{line}/layout").json()["layout"] is None
+
+        drawing["note"] = "checked on site"
+        edited = client.put(f"/lines/{line}/layout/versions/{saved['version']}", json=drawing)
+        assert edited.status_code == 200 and edited.json()["layout"]["version"] == saved["version"], edited.text
+        assert client.post(f"/lines/{line}/layout/versions/{saved['version']}/publish").status_code == 200
+        assert client.put(f"/lines/{line}/layout/versions/{saved['version']}", json=drawing).status_code == 409
+
+        seen = client.get(f"/lines/{line}/layout").json()["layout"]
+        assert seen["note"] == "checked on site" and sum(bool(i["machine_id"]) for i in seen["items"]) == 5
+        svg = client.get(f"/lines/{line}/layout/background/{seen['background']['document_id']}").json()["svg"]
+        assert svg.startswith("<svg ") and "SAMPLE DATA" in svg
+        assert len(client.get(f"/lines/{line}/layout/versions").json()["items"]) == 1
+    finally:
+        configure_documents(None)
+
+
 def test_the_sample_floor_plan_from_zero(client, tmp_path):
     from parser.cad_plan import write_sample_floor_plan
 

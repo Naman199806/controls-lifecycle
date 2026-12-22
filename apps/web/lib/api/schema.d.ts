@@ -5763,6 +5763,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/layout/background": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Background
+         * @description The drawing is read here (or by the import job), never taken as markup from the client.
+         */
+        post: operations["save_background_lines__line_id__layout_background_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/layout/background/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Background */
+        get: operations["background_lines__line_id__layout_background__document_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/layout/draft": {
         parameters: {
             query?: never;
@@ -5806,7 +5843,8 @@ export interface paths {
         };
         /** One Version */
         get: operations["one_version_lines__line_id__layout_versions__version__get"];
-        put?: never;
+        /** Update Draft */
+        put: operations["update_draft_lines__line_id__layout_versions__version__put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -20431,6 +20469,17 @@ export interface components {
              */
             file: string;
         };
+        /** Body_save_background_lines__line_id__layout_background_post */
+        Body_save_background_lines__line_id__layout_background_post: {
+            /** File */
+            file?: string | null;
+            /** Job Id */
+            job_id?: string | null;
+            /** Machine Layers */
+            machine_layers?: string | null;
+            /** Units */
+            units?: string | null;
+        };
         /** Body_save_plant_plan_plants__plant_id__map_plan_post */
         Body_save_plant_plan_plants__plant_id__map_plan_post: {
             /**
@@ -31926,6 +31975,19 @@ export interface components {
             x_mm: number;
             /** Y Mm */
             y_mm: number;
+        };
+        /** LineLayoutBackgroundSavedOut */
+        LineLayoutBackgroundSavedOut: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+        };
+        /** LineLayoutBackgroundSvgOut */
+        LineLayoutBackgroundSvgOut: {
+            /** Svg */
+            svg: string;
         };
         /** LineLayoutCurrentOut */
         LineLayoutCurrentOut: {
@@ -68669,6 +68731,73 @@ export interface operations {
             };
         };
     };
+    save_background_lines__line_id__layout_background_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_save_background_lines__line_id__layout_background_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineLayoutBackgroundSavedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    background_lines__line_id__layout_background__document_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineLayoutBackgroundSvgOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     save_draft_lines__line_id__layout_draft_put: {
         parameters: {
             query?: never;
@@ -68749,6 +68878,42 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineLayoutSavedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_draft_lines__line_id__layout_versions__version__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LineLayoutDrawingBody"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
