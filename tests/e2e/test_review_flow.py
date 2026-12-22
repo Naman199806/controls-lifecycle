@@ -177,6 +177,7 @@ def _tenant(engine, name):
     with engine.begin() as conn:
         conn.execute(text("insert into auth.users (id) values (:u)"), {"u": uid})
         tid = conn.execute(text("insert into tenant (name) values (:n) returning id"), {"n": name}).scalar_one()
+        conn.execute(text("update tenant_ai_setting set ai_off = false where tenant_id = :t"), {"t": tid})  # a company that turned AI on (new ones start off, 0323)
         conn.execute(text("insert into tenant_member (tenant_id, user_id, role) values (:t, :u, 'owner')"),
                      {"t": tid, "u": uid})
     return str(tid), str(uid)

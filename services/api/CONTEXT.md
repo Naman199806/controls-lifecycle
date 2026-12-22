@@ -33,3 +33,5 @@ Layer `api | worker | collector` (independent): may import `ai`, `rules`, `jobqu
 CI job `api` in `.github/workflows/ci.yml` (`pytest -q`). Coverage floor 92. Contract drift: job `contracts`.
 
 See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
+
+Every upload is read by `deps.read_upload` (or cleans itself: ticket files, papercut screenshots), so pictures are stored without hidden data (brief 323).

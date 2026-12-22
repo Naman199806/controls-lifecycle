@@ -30,3 +30,5 @@ Layer `rules | jobqueue | store | cad | integrations | reports` (independent sib
 CI job `store` in `.github/workflows/ci.yml` (`pytest -q`). Coverage floor 94; RLS tests use Postgres via testcontainers.
 
 See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
+
+`image_cleanup.py` keeps size and hash rows true when the picture clean-up rewrites a file (brief 323).

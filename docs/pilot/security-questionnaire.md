@@ -55,9 +55,9 @@ Status key: **Yes** / **Partial** / **Not yet**.
 | # | Question | Status | Answer | Evidence |
 |---|---|---|---|---|
 | D1 | Which subprocessors handle our data? | Yes | Supabase, Render, Netlify, and, if AI is used, OpenAI or Anthropic. Features you turn on (email, chat tools, sign-in) can add others, named in writing first. | `docs/security/sub-processors.md`, overview §10 |
-| D2 | What is sent to the AI provider? | Yes | What the feature in use needs. This can include names, PLC logic text, photos with location data and supplier emails. Prompts are not scrubbed. | `packages/ai/src/ai/features`, overview §6 |
+| D2 | What is sent to the AI provider? | Yes | What the feature in use needs. This can include names, PLC logic text, photos (location and camera data removed on upload; what is visible in them goes) and supplier emails. Prompts are not scrubbed. | `packages/ai/src/ai/features`, overview §6 |
 | D3 | Does AI decide whether a part is compatible or safe? | Yes | No. Fixed rules with cited sources decide; AI proposes and a person confirms. | `CLAUDE.md`, `packages/rules/src` |
-| D4 | Can AI be switched off? | Yes | Yes. An admin turns it off for the whole company; every AI route and job refuses before anything is sent, and the change is audited. Per person, AI needs the `ai:use` permission. | `services/api/src/api/routes/ai_switch.py`, `tests/e2e/test_ai_off.py` |
+| D4 | Can AI be switched off? | Yes | Yes. A new company starts with it off. An admin turns it on or off for the whole company; while off every AI route and job refuses before anything is sent, and the change is audited. Per person, AI needs the `ai:use` permission. | `services/api/src/api/routes/ai_switch.py`, `tests/e2e/test_ai_off.py` |
 | D5 | Are prompts or responses stored? | Partial | The usage log keeps only feature, model, token counts and cost. AI drafts, suggestions and chat questions are saved as your records. | `db/tests/test_migrations.py` |
 
 ## E. Application and infrastructure security

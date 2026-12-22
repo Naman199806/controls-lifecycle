@@ -29,6 +29,8 @@ from typing import Any, Optional
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi.concurrency import run_in_threadpool
+from parser.core import clean_image
 from pydantic import BaseModel, Field
 
 from ..core.rate_limit import InMemoryTokenBucket
@@ -107,7 +109,7 @@ def safe_name(name: str) -> str:
 
 
 def make_preview(data: bytes, mime: str) -> Optional[bytes]:
-    """A phone-size JPEG of a picture; None when it is not a picture (or cannot be read). The original is always kept."""
+    """A phone-size JPEG of a picture; None when it is not a picture (or cannot be read). The full picture is kept beside it."""
     if mime not in IMAGE_TYPES:
         return None
     try:
@@ -171,6 +173,7 @@ async def upload_file(ticket_id: UUID, request: Request, name: str = Query(min_l
             raise StoreInvalidInput(f"{fname} is empty.", details={"ticket_code": "TICKET_FILE_EMPTY"})
         if len(data) > MAX_BYTES:
             raise StoreInvalidInput(f"{fname} is over 25 MB. Send a smaller file.", details={"ticket_code": "TICKET_FILE_TOO_LARGE", "limit": MAX_BYTES})
+        data = await run_in_threadpool(clean_image, data)   # brief 323: no hidden data, stored or previewed
         base = f"tickets/{principal.tenant_id}/{ticket_id}/{uuid4().hex}"
         key, preview_key = f"{base}-{fname}", None
         docs = _docs()

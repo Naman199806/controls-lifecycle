@@ -3,6 +3,8 @@ tenant-scoped in-memory fake; its dataclasses, severity labels and ``timeline_fa
 The AI summary uses a scripted ``summarize`` (no network)."""
 from __future__ import annotations
 
+import io
+from PIL import Image
 import uuid
 from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
@@ -28,7 +30,16 @@ def _clock():
 WRITE = frozenset({"plant:read", "plant:write"})
 AI = frozenset({"plant:read", "plant:write", "ai:use"})
 READ = frozenset({"plant:read"})
-PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 20
+def _picture(fmt: str) -> bytes:
+    out = io.BytesIO()
+    Image.new("RGB", (2, 2), (9, 9, 9)).save(out, fmt)
+    return out.getvalue()
+
+
+PNG = (b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x02\x00\x00\x00\x02'
+       b'\x08\x02\x00\x00\x00\xfd\xd4\x9as\x00\x00\x00\x12IDATx\x9cc\xe4\xe4\xe4d'
+       b'```b\x00\x03\x00\x01n\x00\x1fP\x98V\xb5\x00\x00\x00\x00IEND\xae'
+       b'B`\x82')  # a real 2x2 picture: a broken one is refused
 
 
 class FakeIncidents:
@@ -461,8 +472,8 @@ def test_photos_are_checked_stored_and_served_per_tenant(env, monkeypatch):
     assert ev["author_name"] == "Ana"
     got = c.get(f"/incidents/{iid}/photos/{ev['id']}")
     assert got.content == PNG and got.headers["content-type"] == "image/png" and got.headers["x-content-type-options"] == "nosniff"
-    jpeg = c.post(f"/incidents/{iid}/photos", files={"file": ("a.jpg", b"\xff\xd8\xff" + b"0" * 9, "image/jpeg")})
-    webp = c.post(f"/incidents/{iid}/photos", files={"file": ("a.webp", b"RIFF0000WEBP" + b"0" * 9, "image/webp")})
+    jpeg = c.post(f"/incidents/{iid}/photos", files={"file": ("a.jpg", _picture("JPEG"), "image/jpeg")})
+    webp = c.post(f"/incidents/{iid}/photos", files={"file": ("a.webp", _picture("WEBP"), "image/webp")})
     assert jpeg.json()["data"]["photo_ref"].endswith(".jpg") and webp.json()["data"]["photo_ref"].endswith(".webp")
     assert c.post(f"/incidents/{iid}/photos", files={"file": ("a.png", b"GIF89a....", "image/gif")}).status_code == 422
     assert c.post(f"/incidents/{iid}/photos", files={"file": ("a.png", PNG, "image/png")}).status_code == 201

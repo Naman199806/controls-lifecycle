@@ -174,6 +174,7 @@ def site(engine, monkeypatch):
     tech, qm = uuid.uuid4(), uuid.uuid4()
     with engine.begin() as conn:
         tid = conn.execute(text("insert into tenant (name) values (:n) returning id"), {"n": name}).scalar_one()
+        conn.execute(text("update tenant_ai_setting set ai_off = false where tenant_id = :t"), {"t": tid})  # a company that turned AI on (new ones start off, 0323)
         for u in (tech, qm):
             conn.execute(text("insert into auth.users (id) values (:u)"), {"u": u})
             conn.execute(text("insert into tenant_member (tenant_id, user_id, role) values (:t, :u, 'member')"),

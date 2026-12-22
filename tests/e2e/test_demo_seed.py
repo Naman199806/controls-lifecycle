@@ -124,3 +124,19 @@ def test_reset_reseeds_from_scratch(engine):
     assert after["created"] is True
     assert after["plant_id"] != before["plant_id"]
     assert _counts(engine)["plant"] == 1
+
+
+def test_the_demo_company_has_ai_on_and_a_reseed_respects_a_person(engine):
+    """Brief 323: new companies start with AI off; the demo company stays on unless somebody turned it off."""
+    from store import ai_switch, service_session, tenant_session
+
+    def off():
+        with service_session(engine) as s:
+            return ai_switch.is_off(s, seed_demo.DEMO_TENANT_ID)
+
+    seed_demo.seed(engine)
+    assert off() is False
+    with tenant_session(engine, seed_demo.DEMO_TENANT_ID, seed_demo.DEMO_USER_ID) as s:
+        ai_switch.put(s, True)
+    seed_demo.seed(engine)
+    assert off() is True

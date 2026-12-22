@@ -19,6 +19,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 from uuid import UUID
 
+from . import ai_switch
 from ._sql import execute, one_or_none, rows
 from .errors import StoreInvalidInput, StoreNotFound
 from .session import ServiceSession, TenantSession
@@ -87,6 +88,7 @@ def create(s: ServiceSession, template: str = "riverside-line2", *, now: Optiona
     token = TOKEN_PREFIX + secrets.token_urlsafe(32)
     tid = one_or_none(s, "insert into tenant (name) values (:n) returning id",
                       n="Sandbox: Riverside Packaging, Line 2").id
+    ai_switch.start_on(s, tid)  # the sample company shows the AI features (its answers are canned)
     r = one_or_none(
         s,
         f"insert into sandbox_session (id, tenant_id, template, token_hash, state, created_at, expires_at) "

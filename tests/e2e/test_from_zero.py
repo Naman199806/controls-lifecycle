@@ -11,6 +11,9 @@ agree with each other, and the machine card gives an operator, a technician and 
 
 Run: STORE_TEST_DATABASE_URL=postgresql://... pytest tests/e2e/test_from_zero.py -s
 The run prints a table (kind, file, what was checked, result) and writes it to ``from-zero-report.md`` in tmp.
+Brief 323: the tenant is new, so AI is off throughout. Every file kind is read by fixed rules or mapped by hand, and
+nothing reaches the (recording) model client.
+
 Read-only toward plant systems: only the Racklore API is called.
 """
 from __future__ import annotations
@@ -56,6 +59,17 @@ def engine():
     eng.dispose()
 
 
+sent: list = []
+
+
+class _Model:
+    """Stands where the provider client would be: a call here means data left while AI was off."""
+
+    def complete(self, messages, **kw):
+        sent.append(messages)
+        raise AssertionError("the model was called while AI is off")
+
+
 @pytest.fixture
 def client(engine, monkeypatch, tmp_path):
     from fastapi.testclient import TestClient
@@ -86,6 +100,8 @@ def client(engine, monkeypatch, tmp_path):
     get_settings.cache_clear()
     _store_engine.cache_clear()             # the worker keeps one engine per process: not another module's database
     monkeypatch.setattr("api.db._engine_for", lambda url: engine)
+    sent.clear()
+    monkeypatch.setattr("ai.core.config._build", lambda provider: _Model())
     old = celery_app.conf.task_always_eager
     celery_app.conf.task_always_eager = False
     set_store(None)
@@ -198,6 +214,7 @@ def test_every_file_kind_from_zero(client, engine, monkeypatch, tmp_path):
 
     # ---- an empty workspace becomes a plant, a line and five machines --------------------------------------------
     assert c.get("/plants").json()["items"] == [], "a new tenant starts empty"
+    assert c.get("/settings/ai").json()["ai_off"] is True, "a new company starts with AI off (brief 323)"
     plant = c.post("/plants", json={"name": truth["plant"]}).json()["id"]
     line = c.post(f"/plants/{plant}/lines", json={"name": truth["line"]}).json()["id"]
     m = {name: c.post(f"/lines/{line}/machines", json={"name": name}).json()["id"] for name in truth["machines"]}
@@ -297,6 +314,34 @@ def test_every_file_kind_from_zero(client, engine, monkeypatch, tmp_path):
         return f"fault codes proposed {codes}"
     run.step("Manual PDF", "filler_manual.pdf", "fault codes", manual)
 
+    # 15. a sheet no rule can read is mapped by hand; a photo is kept although nothing reads it (brief 323)
+    def by_hand():
+        body = b"Zork,Qux,Blip,Florp\n2026-11-02,Filler,12,Sample jam\n2026-11-03,Capper,7,Sample sensor\n"
+        file = {"file": ("sample_stops.csv", body, "text/csv")}
+        seen = c.post(f"/lines/{line}/table-import/preview", files=file, data={"source_name": "Sample stops"})
+        assert seen.status_code == 200, seen.text
+        mapping = {"Zork": "start", "Qux": "machine", "Blip": "duration", "Florp": "reason"}
+        done = c.post(f"/lines/{line}/table-import", files=file,
+                      data={"source_name": "Sample stops", "target": "stops", "mapping": json.dumps(mapping)})
+        assert done.status_code == 201, done.text
+        return eq(done.json()["imported"], 2, "rows") + " mapped by a person"
+    run.step("Unknown columns", "sample_stops.csv", "mapped by hand", by_hand)
+
+    def nameplate():
+        import io
+
+        from PIL import Image
+
+        out = io.BytesIO()
+        Image.new("RGB", (8, 8), "grey").save(out, "JPEG")
+        refused = c.post("/nameplate", files={"file": ("plate.jpg", out.getvalue(), "image/jpeg")})
+        assert refused.status_code == 403 and refused.json()["error"]["code"] == "AI_OFF", refused.text
+        kept = c.post("/floor/photos", files={"file": ("plate.jpg", out.getvalue(), "image/jpeg")},
+                      data={"photo_id": str(uuid.uuid4())})
+        assert kept.status_code == 201, kept.text
+        return "photo kept; the details are typed in (the capture page offers it)"
+    run.step("Nameplate photo", "plate.jpg", "no dead end with AI off", nameplate)
+
     # ---- after the upload, the plant has numbers -----------------------------------------------------------------
     def numbers():
         k = c.get(f"/lines/{line}/kpis").json()
@@ -354,3 +399,4 @@ def test_every_file_kind_from_zero(client, engine, monkeypatch, tmp_path):
     print("\n" + report)
     fails = [r for r in run.rows if r[3] != "pass"]
     assert not fails, "\n" + report
+    assert sent == [], "something was sent to a model while AI was off"
