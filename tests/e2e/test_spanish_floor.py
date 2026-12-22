@@ -121,8 +121,8 @@ def test_floor_page_messages_are_complete_and_keep_the_glossary():
     """Brief 304: the floor pages' own catalogs (apps/web/messages): every key in both languages, the same
     placeholders, no code or part number lost, and the plant words from the glossary."""
     messages = ROOT / "apps" / "web" / "messages"
-    en = json.loads((messages / "en.json").read_text(encoding="utf-8"))
-    es = json.loads((messages / "es.json").read_text(encoding="utf-8"))
+    en, es = ({k: v for part in (messages, messages / "shell")          # shell/: the app shell's words (brief 319)
+               for k, v in json.loads((part / f"{lang}.json").read_text(encoding="utf-8")).items()} for lang in ("en", "es"))
     assert set(en) == set(es) and not set(en) & set(EN), "a key lives in one catalog only"
     off = []
     for key, text in en.items():

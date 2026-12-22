@@ -6,7 +6,7 @@ One job: cross-package and cross-surface tests: e2e, browser, security, perf, st
 - Synthetic fixtures only (`tests/fixtures/`). Never customer files.
 
 ## Does
-`e2e/` runs real flows across packages against Postgres; `stack/` runs the real API, auth and web; `browser/` is Playwright; `chaos/` breaks a live Docker stack and counts every reading ([chaos/CONTEXT.md](chaos/CONTEXT.md)); `security/`, `perf/`, `contracts/`, `load/`, `reachability/`, `public_proof/` each guard one thing.
+`e2e/` runs real flows across packages against Postgres; `stack/` runs the real API, auth and web; `browser/` is Playwright; `chaos/` breaks a live Docker stack and counts every reading ([chaos/CONTEXT.md](chaos/CONTEXT.md)); `ci/` guards CI itself (pins, clock at import, key shapes, Docker pulls; scripts in `scripts/ci/`). `security/`, `perf/`, `contracts/`, `load/`, `reachability/`, `public_proof/` each guard one thing.
 
 ## Writes
 Test results only.
@@ -16,6 +16,6 @@ Not a root package in `.importlinter`; tests may import any package.
 (From `.importlinter`; `lint-imports` in the CI job `boundaries` enforces it.)
 
 ## Checked by
-CI jobs `e2e`, `stack`, `security`, `perf` in `ci.yml`; `browser-mock` and `browser-perf` in `ci-browser.yml`; `load` in `perf-load.yml` (load seed, a year of tags, the machine card). Locally run only the tests for what you changed.
+CI jobs `e2e`, `stack`, `security`, `perf`, `guards`, `midnight` in `ci.yml`; `browser-mock` and `browser-perf` in `ci-browser.yml`; `load` in `perf-load.yml` (load seed, a year of tags, the machine card). Locally run only the tests for what you changed.
 
 See also: [map/AGENTS.md](../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).

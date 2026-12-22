@@ -57,6 +57,10 @@ def test_sample_model_from_upload_to_glb(client, worker):  # noqa: F811
         glb = client.get(f"/machines/{filler}/model.glb", params={"lod": lod["lod"]})
         assert glb.status_code == 200 and glb.content[:4] == b"glTF" and len(glb.content) == lod["bytes"]
 
+    turned = client.put(f"/machines/{filler}/model/turn", json={"turn_deg": 90})
+    assert turned.status_code == 200 and turned.json()["turn_deg"] == 90
+    assert client.get("/machine-models").json()["items"][0]["turn_deg"] == 90
+
     huge = b"ISO-10303-21;\n" + b" " * cad.MAX_MODEL_BYTES
     assert client.post(f"/machines/{filler}/model", files={"file": ("huge.step", huge)}).status_code == 413
     assert client.get("/machine-models").json()["items"][0]["file_name"] == "SAMPLE_filler.step"

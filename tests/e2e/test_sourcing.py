@@ -24,7 +24,13 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "services" / "api" / "tests"))
 
-TODAY = datetime.now(timezone.utc).date()   # the API dates in UTC
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global TODAY
+    TODAY = datetime.now(timezone.utc).date()   # the API dates in UTC
+
 
 REPLY_REFURB = """Hello,
 RE: Request for quote {ref}

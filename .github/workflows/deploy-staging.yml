@@ -42,6 +42,7 @@ on:
       - "services/worker/**"
       - "apps/web/**"
       - "db/migrations/**"
+      - "constraints.txt"
       - ".github/workflows/deploy-staging.yml"
 
 concurrency:
@@ -66,21 +67,38 @@ jobs:
           - { name: web, context: apps/web, dockerfile: apps/web/Dockerfile, limit_mb: 200 }
     steps:
       - uses: actions/checkout@v4
-      # Docker Hub sometimes refuses the buildkit image pull (auth outage): try again before failing.
+      # Docker Hub sometimes refuses pulls: buildkit reads through mirror.gcr.io, and each step is tried again.
+      - run: python3 scripts/ci/docker_images.py pull moby/buildkit:buildx-stable-1
       - id: buildx1
         uses: docker/setup-buildx-action@v3
         continue-on-error: true
+        with:
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
       - if: steps.buildx1.outcome == 'failure'
         run: sleep 45
-      - id: buildx2
-        if: steps.buildx1.outcome == 'failure'
+      - if: steps.buildx1.outcome == 'failure'
         uses: docker/setup-buildx-action@v3
+        with:
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
+      - id: build1
+        name: Build ${{ matrix.name }}
         continue-on-error: true
-      - if: steps.buildx1.outcome == 'failure' && steps.buildx2.outcome == 'failure'
-        run: sleep 90
-      - if: steps.buildx1.outcome == 'failure' && steps.buildx2.outcome == 'failure'
-        uses: docker/setup-buildx-action@v3
-      - name: Build ${{ matrix.name }}
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          load: true
+          tags: controls-lifecycle-${{ matrix.name }}:ci
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+      - if: steps.build1.outcome == 'failure'
+        run: sleep 60
+      - name: Build ${{ matrix.name }} (second try)
+        if: steps.build1.outcome == 'failure'
         uses: docker/build-push-action@v6
         with:
           context: ${{ matrix.context }}
@@ -104,7 +122,7 @@ jobs:
       - name: Free staging image boots in inline mode (no Redis, no DB)
         if: matrix.name == 'staging-free'
         run: |
-          docker run -d --name smoke -p 8000:8000 -e APP_ENV=dev controls-lifecycle-staging-free:ci
+          docker run --pull=never -d --name smoke -p 8000:8000 -e APP_ENV=dev controls-lifecycle-staging-free:ci
           for i in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:8000/ready | tee /tmp/ready.json | grep -q '"jobs"'; then exit 0; fi
             sleep 2

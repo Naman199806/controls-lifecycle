@@ -14,7 +14,12 @@ from store import lines, machines, plants, routing, tenant_session
 from store.errors import StoreInvalidInput, StoreInvalidTransition, StoreNotFound
 from store.tenants import TenantForbidden
 
-NOW = datetime.now(timezone.utc)
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global NOW
+    NOW = datetime.now(timezone.utc)
 
 
 def tag() -> str:

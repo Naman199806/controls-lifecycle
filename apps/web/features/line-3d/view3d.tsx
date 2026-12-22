@@ -2,7 +2,7 @@
 /** The line in 3D (brief 312). The scene is a canvas; each machine's name, state (word and glyph, never colour alone),
  *  stop reason and card (brief 309) are HTML on top, so they are read, reached by keyboard and tapped like on the 2D
  *  map. Hover or tap the machine or its label for the card; a mouse click opens the machine page. */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button, cx } from "@/components/ui/primitives";
 import { machineItems } from "../line-map/geometry";
 import { machineSentence, openMachine, useClickThrough } from "../line-map/machine-box";
@@ -17,6 +17,9 @@ import { unstack, type ViewName } from "./scene";
 import { createStage, type Spot, type Stage } from "./stage";
 
 const VIEWS: [ViewName, string][] = [["orbit", "Orbit view"], ["top", "Top view"], ["walk", "Walk height"]];
+/** More labels than this are placed on every other drawing while the view moves: moving them costs the browser more
+ *  than the 3D picture does (brief 318). They settle where they belong as soon as the view rests. */
+const CROWDED = 30;
 const WALK: [string, string][] = [["ArrowLeft", "Turn left"], ["ArrowUp", "Step forward"], ["ArrowDown", "Step back"], ["ArrowRight", "Turn right"]];
 
 function Label({ machineId, name, status, constraint, marks, open, onOpenChange, onFocus, attach }: {
@@ -57,6 +60,8 @@ export function Line3D({ layout, machines, constraintId, marks, light, startedAt
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const labels = useRef(new Map<string, HTMLDivElement>());
+  // Label sizes, measured once: reading them on every frame makes the browser lay the page out again.
+  const sizes = useRef({ width: 0, of: new Map<string, { w: number; h: number }>() });
   const [ready, setReady] = useState(0);
   const [view, setView] = useState<ViewName>("orbit");
   const [open, setOpen] = useState<string | null>(null);
@@ -64,6 +69,8 @@ export function Line3D({ layout, machines, constraintId, marks, light, startedAt
   const hover = useRef<{ id: string | null; timer?: ReturnType<typeof setTimeout> }>({ id: null });
   const fail = useRef(onFail);
   useEffect(() => { fail.current = onFail; });
+  // A render can change a label's words (state, stop reason, overlay marks): measure again.
+  useLayoutEffect(() => { sizes.current.of.clear(); });
 
   const drawn = machineItems(layout);
   const ids = drawn.map((i) => i.machine_id!);
@@ -72,27 +79,49 @@ export function Line3D({ layout, machines, constraintId, marks, light, startedAt
   const latest = useRef({ layout, ids, startedAt, light });
   useEffect(() => { latest.current = { layout, ids, startedAt, light }; });
 
-  const onFrame = useCallback((spots: ReadonlyMap<string, Spot>, camera: { position: number[] }) => {
-    const box = host.current!, el = region.current!;
+  const trailing = useRef<{ skipped: boolean; timer?: ReturnType<typeof setTimeout> }>({ skipped: false });
+  useEffect(() => () => clearTimeout(trailing.current.timer), []);
+
+  const place = useCallback((spots: ReadonlyMap<string, Spot>) => {
+    const box = host.current, el = region.current;
+    if (!box || !el) return;
     const width = box.clientWidth, height = box.clientHeight;
+    // Labels are narrower on a narrow screen.
+    if (width !== sizes.current.width) { sizes.current.width = width; sizes.current.of.clear(); }
     const sized = [...spots].flatMap(([id, spot]) => {
       const label = labels.current.get(id);
       if (!label) return [];
-      const w = label.offsetWidth, h = label.offsetHeight;
+      let measured = sizes.current.of.get(id);
+      if (!measured?.w) sizes.current.of.set(id, (measured = { w: label.offsetWidth, h: label.offsetHeight }));
+      const { w, h } = measured;
       // An off-screen label stays at the edge, unseen: still in the tab order, and focus turns the camera to it.
       return [{ label, spot, w, h, x: Math.min(width - w / 2, Math.max(w / 2, spot.x)), y: Math.min(height, Math.max(h, spot.y)) }];
     });
     for (const { label, spot, w, h, x, y } of [...unstack(sized.filter((s) => s.spot.inView)), ...sized.filter((s) => !s.spot.inView)]) {
       label.style.transform = `translate(${Math.round(x - w / 2)}px, ${Math.round(y - h)}px)`;
-      label.style.opacity = spot.inView ? "1" : "0";
-      label.style.pointerEvents = spot.inView ? "" : "none";
+      // Written only when it changes: each write makes the browser restyle the label.
+      const opacity = spot.inView ? "1" : "0";
+      if (label.style.opacity !== opacity) {
+        label.style.opacity = opacity;
+        label.style.pointerEvents = spot.inView ? "" : "none";
+      }
       label.dataset.at = `${Math.round(spot.bodyX)},${Math.round(spot.bodyY)}`;
     }
+  }, []);
+
+  const onFrame = useCallback((spots: ReadonlyMap<string, Spot>, camera: { position: number[] }, calls: number) => {
+    const el = region.current!;
+    const turn = trailing.current;
+    clearTimeout(turn.timer);
+    turn.skipped = spots.size > CROWDED && !turn.skipped && el.dataset.frames != null;
+    if (turn.skipped) turn.timer = setTimeout(() => place(spots), 80);
+    else place(spots);
     el.dataset.camera = camera.position.map((v) => v.toFixed(1)).join(",");
     el.dataset.frames = String(Number(el.dataset.frames ?? 0) + 1);
+    el.dataset.drawCalls = String(calls);
     const { startedAt: from } = latest.current;
     if (from != null && !el.dataset.drawMs) el.dataset.drawMs = String(Math.round(performance.now() - from));
-  }, []);
+  }, [place]);
 
   useEffect(() => {
     let gone = false;

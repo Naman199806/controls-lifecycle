@@ -8465,6 +8465,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/machines/{machine_id}/model/turn": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Turn Model */
+        put: operations["turn_model_machines__machine_id__model_turn_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/machines/{machine_id}/parts": {
         parameters: {
             query?: never;
@@ -9221,6 +9238,24 @@ export interface paths {
         /** My Deliveries */
         get: operations["my_deliveries_me_deliveries_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/floor-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Floor Settings */
+        get: operations["my_floor_settings_me_floor_settings_get"];
+        /** Save My Floor Settings */
+        put: operations["save_my_floor_settings_me_floor_settings_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -15542,6 +15577,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/settings/ai": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Ai Setting */
+        get: operations["get_ai_setting_settings_ai_get"];
+        /** Put Ai Setting */
+        put: operations["put_ai_setting_settings_ai_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/settings/compliance": {
         parameters: {
             query?: never;
@@ -18392,6 +18445,20 @@ export interface components {
             key: string;
             /** Label */
             label: string;
+        };
+        /** AiSettingIn */
+        AiSettingIn: {
+            /** Ai Off */
+            ai_off: boolean;
+        };
+        /** AiSettingOut */
+        AiSettingOut: {
+            /** Ai Off */
+            ai_off: boolean;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Updated By */
+            updated_by?: string | null;
         };
         /** AiUsageBudgetIn */
         AiUsageBudgetIn: {
@@ -27335,6 +27402,29 @@ export interface components {
             /** Plant Name */
             plant_name: string;
         };
+        /** FloorSettingsIn */
+        FloorSettingsIn: {
+            /** Glare */
+            glare?: boolean | null;
+            /** Glove */
+            glove?: boolean | null;
+            /** Locale */
+            locale?: ("en" | "es") | null;
+        };
+        /** FloorSettingsOut */
+        FloorSettingsOut: {
+            /**
+             * Default Locale
+             * @enum {string}
+             */
+            default_locale: "en" | "es";
+            /** Glare */
+            glare: boolean | null;
+            /** Glove */
+            glove: boolean | null;
+            /** Locale */
+            locale: ("en" | "es") | null;
+        };
         /** FloorSopOut */
         FloorSopOut: {
             /** Fault Code */
@@ -34213,6 +34303,11 @@ export interface components {
              * @enum {string}
              */
             state: "queued" | "ready" | "failed";
+            /**
+             * Turn Deg
+             * @default 0
+             */
+            turn_deg: number;
             /** Uploaded At */
             uploaded_at?: string | null;
         };
@@ -52650,6 +52745,14 @@ export interface components {
              * @enum {string}
              */
             status: "trusted" | "check" | "not_enough_data";
+        };
+        /** TurnIn */
+        TurnIn: {
+            /**
+             * Turn Deg
+             * @enum {integer}
+             */
+            turn_deg: 0 | 90 | 180 | 270;
         };
         /** TypeOut */
         TypeOut: {
@@ -74879,6 +74982,41 @@ export interface operations {
             };
         };
     };
+    turn_model_machines__machine_id__model_turn_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TurnIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineModelOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_parts_machines__machine_id__parts_get: {
         parameters: {
             query?: never;
@@ -76432,6 +76570,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeliveryPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_floor_settings_me_floor_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloorSettingsOut"];
+                };
+            };
+        };
+    };
+    save_my_floor_settings_me_floor_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FloorSettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloorSettingsOut"];
                 };
             };
             /** @description Validation Error */
@@ -89591,6 +89782,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RequirementProposal"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ai_setting_settings_ai_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSettingOut"];
+                };
+            };
+        };
+    };
+    put_ai_setting_settings_ai_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiSettingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSettingOut"];
                 };
             };
             /** @description Validation Error */

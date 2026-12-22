@@ -22,6 +22,7 @@ requires a row here (enforced by `tests/test_errors.py` in each package).
 | `AI_OUTPUT_INVALID` | Model did not return JSON matching the schema after one repair | `StructuredOutputError` (`ai.core.structured`) | 502 | no | Prompt/schema for the feature; eval set |
 | `AI_INPUT_INVALID` | Nameplate image missing, too large, or unsupported type | `NameplateInputError` (`ai.features.nameplate`) | 400 | no | Upload size and content type |
 | `AI_EXTRACTION_FAILED` | Nameplate extraction never produced valid output | `NameplateExtractionError` (`ai.features.nameplate`) | 502 | no | Image legibility; nameplate eval set |
+| `AI_OFF` | An admin turned AI off for the company (brief 321); nothing was sent to a provider | `AiOffError` (`ai.core.switch`), `AiOffHTTP` (`api.core.ai_switch`) | 403 | no | Settings > Security, "AI features"; the audit trail shows who turned it off |
 | `CONTRIBUTION_OFF` | The company has not turned the contribution record on (brief 229) | `api.routes.contribution` | 403 | no | An owner or admin turns it on under /team/one-pagers |
 | `CONTRIBUTION_SORT_NOT_ALLOWED` | A list of people was asked for in any order but name or department: people are never ranked | `api.routes.contribution` | 400 | no | Use `sort=name` or `sort=department` |
 | `STORE_NOT_FOUND` | Row does not exist or is not visible to this tenant (RLS) | `StoreNotFound` (`store.errors`) | 404 | no | Id is correct; caller's tenant owns the row |

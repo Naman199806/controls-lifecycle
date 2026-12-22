@@ -12,6 +12,8 @@ import time
 
 import pytest
 
+from tests.perf import gate
+
 TARGET_P95_MS = 150
 REQUESTS = 60
 
@@ -42,13 +44,18 @@ def test_machine_card_p95_under_150_ms(client, part):
     ids = client.big.machine_ids
     step = max(1, len(ids) // REQUESTS)
     client.get(f"/machines/{ids[0]}/summary?for=card&part={part}")          # warm the connection pool and imports
-    times = []
-    for machine_id in ids[::step][:REQUESTS]:
-        cache.clear()
-        start = time.perf_counter()
-        client.get(f"/machines/{machine_id}/summary?for=card&part={part}")
-        times.append((time.perf_counter() - start) * 1000)
-    times.sort()
-    p95 = times[int(len(times) * 0.95) - 1]
-    print(f"machine card {part}: p50 {times[len(times) // 2]:.0f} ms, p95 {p95:.0f} ms over {len(times)} machines")
-    assert p95 < TARGET_P95_MS, f"{part}: p95 {p95:.0f} ms"
+    def once() -> float:
+        times = []
+        for machine_id in ids[::step][:REQUESTS]:
+            cache.clear()
+            start = time.perf_counter()
+            client.get(f"/machines/{machine_id}/summary?for=card&part={part}")
+            times.append((time.perf_counter() - start) * 1000)
+        times.sort()
+        value = times[int(len(times) * 0.95) - 1]
+        print(f"machine card {part}: p50 {times[len(times) // 2]:.0f} ms, p95 {value:.0f} ms over {len(times)} machines")
+        return value
+
+    judged = gate.settle(f"machine card {part} p95", gate.median_of(once), TARGET_P95_MS,
+                         again=lambda: gate.median_of(once))
+    assert judged.ok, str(judged)

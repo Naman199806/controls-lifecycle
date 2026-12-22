@@ -28,6 +28,8 @@ from typing import Literal, Protocol, runtime_checkable
 
 from fastapi import Depends, HTTPException, Request
 
+from ai.core import switch as ai_switch
+
 from . import deprovision
 from . import sso as sso_mod
 from .request_id import tenant_id_var
@@ -317,6 +319,7 @@ class Authenticator:
             # Not reset on exit: each request runs in its own context, and the access-log middleware
             # reads the tenant after the response, so the value must outlive this dependency.
             tenant_id_var.set(principal.tenant_id)
+            ai_switch.set_company(principal.tenant_id)  # brief 321: model clients check this company's switch
             request.state.principal = principal
             yield principal
 

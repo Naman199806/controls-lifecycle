@@ -13,6 +13,8 @@ from datetime import datetime, timezone
 from typing import Any, Callable, Iterator, Optional, Sequence
 from uuid import UUID
 
+from ai.core import switch as ai_switch
+
 from worker import logs
 from worker.app import app
 from worker.schedules.channels import real_sink
@@ -175,6 +177,12 @@ class StoreOemRepo:
         self._svc = service_session
         self.n = module or real
 
+    def ai_off_for(self, oem_org_id) -> bool:
+        from store import ai_switch as setting
+
+        with self._svc() as s:
+            return setting.any_shared_company_off(s, oem_org_id)
+
     def oem_recipients(self):
         with self._svc() as s:
             return self.n.oem_recipients(s)
@@ -336,13 +344,16 @@ def tick_all(engine, *, at: Optional[datetime] = None, sink_factory=real_sink, l
                      facts=StoreFacts(lambda tgt=tgt: store.tenant_session(engine, tgt.tenant_id, tgt.user_id)),
                      sink_factory=sink_factory, llm=model, app_url=app_url(), signing_key=signing_key(),
                      events=StoreEventRepo(lambda: store.service_session(engine), tgt.tenant_id))
-            for k, v in run_tick(t).items():
+            with ai_switch.company(str(tgt.tenant_id)):  # brief 321: this company's wording only if AI is on
+                ticked = run_tick(t)
+            for k, v in ticked.items():
                 totals[k] = totals.get(k, 0) + v
             totals["tenants"] += 1
         except Exception as e:  # noqa: BLE001 - one tenant never blocks the others
             totals["tenant_errors"] += 1
             logs.log_event("notifications_tenant_failed", logging.WARNING, error_class=type(e).__name__)
-    oem = run_oem_tick(StoreOemRepo(lambda: store.service_session(engine)), at, sink_factory=sink_factory,
+    oem_repo = StoreOemRepo(lambda: store.service_session(engine))
+    oem = run_oem_tick(oem_repo, at, sink_factory=sink_factory, ai_off_for=oem_repo.ai_off_for,
                        email_config=platform_email_config(), llm=model, app_url=app_url())
     for k, v in oem.items():
         totals[f"oem_{k}"] = v

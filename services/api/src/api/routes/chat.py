@@ -48,6 +48,7 @@ from functools import lru_cache
 from typing import Any, Callable, Literal, Optional, Protocol
 from uuid import UUID, uuid4
 
+from ai.core import switch as ai_switch
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -289,7 +290,7 @@ class DbChatBackend:
         with self._session(grant) as s:
             ctx = load_context(s, machine_id, str(grant.tenant_id))
             ctx = _with_line_main(s, ctx, machine_id)
-        a = troubleshoot(self.llm, ctx, question=question, fault_code=fault_code)
+        a = troubleshoot(None if ai_switch.is_off() else self.llm, ctx, question=question, fault_code=fault_code)
         _log_usage(grant.tenant_id, "troubleshoot", a.model, a.usage)
         return answer_dict(a)
 
@@ -378,6 +379,9 @@ def handle(msg: Incoming, backend: ChatBackend, llm: Any) -> Optional[str]:
         if not ok:
             log.warning("chat_rate_limited", extra={"platform": msg.platform})
             return None
+    ai_switch.set_company(grant.tenant_id)          # brief 321
+    if ai_switch.is_off():
+        llm = None                                  # the rules pick the machine and the data answers
     line_id = _repo().line_for_channel(grant, msg.channel_id)
     log_id, machines = backend.begin(grant, event_id=msg.event_id, channel_id=msg.channel_id, question=msg.text,
                                      asked_by=msg.asked_by, line_id=line_id)

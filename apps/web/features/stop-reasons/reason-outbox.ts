@@ -6,6 +6,8 @@
  */
 import { useEffect, useSyncExternalStore } from "react";
 import { ApiError } from "@/lib/api";
+import { translator } from "@/lib/i18n";
+import { currentLocale } from "@/lib/i18n/use-locale";
 import { transport } from "../floor/api";
 import { idbStore } from "../floor/idb";
 import { isRetryable } from "../floor/queue";
@@ -74,12 +76,12 @@ export async function flushReasons(): Promise<boolean> {
     })));
     const answered = new Set(results.map((r) => r.client_id));
     for (const x of items) if (answered.has(x.client_id) && x.photo_id) void idbStore.deletePhoto(x.photo_id).catch(() => undefined);
-    commit(applyResults(state, results));
+    commit(applyResults(state, results, translator(currentLocale())));
     lastSent = Date.now();
     return true;
   } catch (e) {
     if (!isRetryable(e)) {
-      const msg = e instanceof ApiError ? e.message : "The server did not accept this.";
+      const msg = e instanceof ApiError ? e.message : translator(currentLocale())("stops.refused_batch");
       commit(state.map((x) => (ids.has(x.client_id) ? { ...x, status: "rejected" as const, error: msg } : x)));
     }
     return false;

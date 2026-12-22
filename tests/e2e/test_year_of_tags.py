@@ -38,7 +38,11 @@ def tenants(engine):
     return _fx.tenants.__wrapped__(engine)
 
 
-NOW = datetime.now(timezone.utc).replace(second=0, microsecond=0)
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global NOW
+    NOW = datetime.now(timezone.utc).replace(second=0, microsecond=0)
 
 
 def test_a_year_of_tags_flow(engine, a):

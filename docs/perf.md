@@ -49,7 +49,8 @@ the tour provider, and the access matrix (`features/access/matrix.json`, loaded 
 
 `apps/web/scripts/check-first-load.mjs` runs in CI job `browser-perf` after the build and fails when a route's first-load
 JS is more than 10% above the figure below. If a change grows a route on purpose, update the figures in the same PR and
-say why in the description.
+say why in the description. Brief 319 raised `/lines/[id]` from 402.9 to 405.0: the Spanish words for the app shell,
+stop reasons and changeover (the route was already 5 kB under its limit before them).
 
 <!-- first-load:start -->
 ```json
@@ -58,7 +59,7 @@ say why in the description.
   "/me": 353.1,
   "/my-lines": 345.3,
   "/plant/[id]": 345.6,
-  "/lines/[id]": 402.9,
+  "/lines/[id]": 405.0,
   "/tickets": 426.7,
   "/lines/[id]/kpis": 361.4,
   "/work-orders": 426.7

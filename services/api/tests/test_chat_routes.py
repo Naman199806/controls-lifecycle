@@ -256,11 +256,14 @@ def test_teams_mention_gets_a_reply_to_the_message(client):
 
 
 @pytest.mark.parametrize("auth", [
-    None, "Basic abc", teams_jwt(aud="someone-else"), teams_jwt(iss="https://evil.example.com"),
-    teams_jwt(key=OTHER_KEY), teams_jwt(exp=int(time.time()) - 3600),
-    teams_jwt(service="https://smba.trafficmanager.net/amer/"),       # claim does not match the activity
-])
+    # tokens are made when the test runs: their times are read from the clock
+    lambda: None, lambda: "Basic abc", lambda: teams_jwt(aud="someone-else"),
+    lambda: teams_jwt(iss="https://evil.example.com"), lambda: teams_jwt(key=OTHER_KEY),
+    lambda: teams_jwt(exp=int(time.time()) - 3600),
+    lambda: teams_jwt(service="https://smba.trafficmanager.net/amer/"),   # claim does not match the activity
+], ids=["none", "basic", "wrong-audience", "wrong-issuer", "wrong-key", "expired", "wrong-service"])
 def test_teams_unverified_is_refused(client, auth):
+    auth = auth()
     body = raw("teams_message.json")
     h = {"Content-Type": "application/json", **({"Authorization": auth} if auth else {})}
     assert client.post("/chat/teams/messages", content=body, headers=h).status_code == 401

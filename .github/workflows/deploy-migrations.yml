@@ -32,6 +32,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -44,18 +46,13 @@ jobs:
     if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    services:
-      postgres:
-        image: pgvector/pgvector:pg16
-        env:
-          POSTGRES_PASSWORD: postgres
-        ports: ["5432:5432"]
-        options: >-
-          --shm-size=1g --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
+      - run: python3 scripts/ci/docker_images.py postgres --shm-size 1g
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

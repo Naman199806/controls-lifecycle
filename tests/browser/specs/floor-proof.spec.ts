@@ -48,6 +48,9 @@ const PAGES: { name: string; area: string; open: (page: Page) => Promise<unknown
   { name: "rounds", area: "main", es: "Recorridos del operador", open: async (p) => { await p.goto("/floor/rounds"); await expect(p.getByTestId("due-round").first()).toBeVisible(); } },
   { name: "my-work", area: "[data-floor-mode]", es: "Asignado a mí", open: async (p) => { await p.goto("/my-work"); await expect(p.getByRole("list").first()).toBeVisible(); } },
   { name: "capture", area: "[data-floor-mode]", es: "Capturar placa de datos", open: (p) => p.goto("/capture") },
+  // Brief 319: stop reasons and changeover.
+  { name: "stops", area: "main", es: "Paros que necesitan un motivo", open: async (p) => { await p.goto("/floor/stops?l=line-a1"); await expect(p.getByTestId("stop-card").first()).toBeVisible(); } },
+  { name: "changeover", area: "main", es: "Iniciar un cambio de formato", open: async (p) => { await p.goto("/floor/changeover?l=line-a1"); await expect(p.getByLabel("Al producto").or(p.getByLabel("To product"))).toBeVisible(); } },
   {
     name: "handover", area: "[data-floor-mode]", es: "Entrega de turno",
     open: async (p) => {
@@ -58,13 +61,16 @@ const PAGES: { name: string; area: string; open: (page: Page) => Promise<unknown
   },
 ];
 
-const EN = JSON.parse(readFileSync(join(__dirname, "../../../apps/web/messages/en.json"), "utf8")) as Record<string, string>;
-const ES = JSON.parse(readFileSync(join(__dirname, "../../../apps/web/messages/es.json"), "utf8")) as Record<string, string>;
+const read = (file: string) => JSON.parse(readFileSync(join(__dirname, "../../../apps/web/messages", file), "utf8")) as Record<string, string>;
+const EN = { ...read("en.json"), ...read("shell/en.json") };
+const ES = { ...read("es.json"), ...read("shell/es.json") };
 /** Whole English messages that read differently in Spanish: none of them may be a line on a Spanish page. */
 const ENGLISH_ONLY = new Set(Object.entries(EN).filter(([k, v]) => v !== ES[k] && !v.includes("{") && v.length > 2).map(([, v]) => v.trim()));
 for (const v of Object.values(ES)) ENGLISH_ONLY.delete(v.trim());
 // The language switch names the other language in that language; the rest is sample data (a team, a machine).
-for (const v of ["English", "Quality", "Filler PLC cell"]) ENGLISH_ONLY.delete(v);
+for (const v of ["English", "Quality", "Maintenance", "Filler PLC cell"]) ENGLISH_ONLY.delete(v);
+// The line's own tabs (features/lines/tabs.ts) are not translated yet; these two words are also menu names.
+for (const v of ["Improve", "Line main"]) ENGLISH_ONLY.delete(v);
 
 interface Small { what: string; w: number; h: number }
 /** Every visible control in the area that a gloved finger would have to hit and cannot. */

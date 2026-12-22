@@ -40,7 +40,8 @@ each connection is built so that it cannot, and the test that fails if someone t
 
 ## MES
 
-* MES data arrives as files (CSV exports) through upload or the collector; there is no MES client.
+* MES data arrives as CSV exports, or through an optional collector source that reads the plant's published export
+  with REST `GET` or SQL `SELECT` only (`services/collector/src/collector/sources/mes.py`).
 
 ## The collector is outbound-only
 

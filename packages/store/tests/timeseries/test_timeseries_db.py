@@ -19,7 +19,12 @@ from store import process_params as pp
 from store import timeseries as ts
 from store.errors import StoreInvalidInput
 
-NOW = datetime.now(timezone.utc).replace(second=0, microsecond=0)
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global NOW
+    NOW = datetime.now(timezone.utc).replace(second=0, microsecond=0)
 
 
 def machine(s):
@@ -300,7 +305,7 @@ def test_shorter_tenant_setting_deletes_its_own_rows_only(a, b, svc, tenants):
 
 
 def test_imported_history_survives_retention(a, svc, tenants):
-    old = NOW - timedelta(days=50)
+    old = (NOW - timedelta(days=50)).replace(hour=12)          # both rows in one day, at any time of day
     with a() as s:
         m = machine(s)
         (p,) = parameters(s, m, "Imported")

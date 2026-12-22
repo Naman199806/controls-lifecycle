@@ -17,7 +17,15 @@ from cov267_api_helpers import READ, WRITE, client_for, install_session, princip
 from v3_harness import TENANT_B, USER_A, USER_B
 
 TODAY = date(2026, 12, 8)
-NOW = datetime.now(timezone.utc)
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global NOW
+    NOW = datetime.now(timezone.utc)
+
+
 LINE, M1 = uuid.uuid4(), uuid.uuid4()
 ENG = uuid.uuid4()
 OWNER = uuid.UUID(USER_A)

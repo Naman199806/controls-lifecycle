@@ -1,15 +1,16 @@
 /** Pure helpers for the changeover screens (brief 216). Detection and statistics are the server's fixed rules; this
  *  file only formats them and keeps the floor's queued taps. Unit-tested. */
+import { translator, type Translate } from "../../lib/i18n/index";
 import type { Entry, Floor, Op, OpResult, Pair, Run, Template } from "./types";
 
 export interface Queued extends Op { error?: string | null }
 
 export const pairKey = (p: { from_product: string; to_product: string }) => `${p.from_product}→${p.to_product}`;
-export function pairLabel(p: { from_product: string; to_product: string }): string {
-  if (!p.from_product && !p.to_product) return "Product not recorded";
+export function pairLabel(p: { from_product: string; to_product: string }, t: Translate = translator("en")): string {
+  if (!p.from_product && !p.to_product) return t("changeover.no_product");
   return `${p.from_product || "?"} → ${p.to_product || "?"}`;
 }
-export const mins = (v: number | null | undefined) => (v == null ? "not timed" : `${Math.round(v * 10) / 10} min`);
+export const mins = (v: number | null | undefined, t: Translate = translator("en")) => (v == null ? t("changeover.not_timed") : `${Math.round(v * 10) / 10} min`);
 
 export const STATUS_TEXT: Record<string, string> = {
   done: "Done", in_progress: "In progress", never_reached_rate: "Never reached rate", no_count_data: "No count data",

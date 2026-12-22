@@ -36,7 +36,15 @@ from api.routes import admin_health as routes  # noqa: E402
 from v3_harness import TENANT_A, principal  # noqa: E402
 
 LINE = "0198f2a4-7c3e-7b1a-8f00-000000001111"
-NOW = datetime.now(timezone.utc)
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global NOW
+    NOW = datetime.now(timezone.utc)
+
+
 ADMIN = principal(scopes=frozenset({"admin", "plant:read"}))
 SECRETS = ("sam.ortiz@example.test", "hunter2", "abc123def456ghi789")
 

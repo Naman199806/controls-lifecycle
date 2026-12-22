@@ -21,7 +21,7 @@ Migrations stay one release backward-compatible, so a rollback only changes whic
 
 ## Steps
 
-1. CI runs on every PR (`.github/workflows/ci.yml`, `ci-browser.yml`); nothing merges red.
+1. CI runs on every PR (`.github/workflows/ci.yml`, `ci-browser.yml`); nothing merges red. Every install and image uses the exact versions in `constraints.txt` (`scripts/ci/constraints.py lock` after a new dependency; `dependency-refresh.yml` tries newer ones weekly). Job `guards` also fails on a key-shaped literal before Netlify's secret scan would (`scripts/ci/check_key_shapes.py`).
 2. `.github/workflows/deploy-migrations.yml` checks every new migration is backward-compatible for one release (`deploy/migration_check.py`) and runs the `deploy/` tests on the PR.
 3. Staging deploys are manual: Actions, deploy-staging, Run workflow (`.github/workflows/deploy-staging.yml`, target `free`: API on Render via `infra/render/render.yaml` with health path `/ready`, web on Netlify via `apps/web/netlify.toml`, Postgres and Auth on Supabase; target `fly` is the paid shape). `migrate` applies new migrations to Supabase first.
 4. `deploy/staging_smoke.py` checks both halves are up.
@@ -29,7 +29,7 @@ Migrations stay one release backward-compatible, so a rollback only changes whic
 
 ## If you change this
 
-- **Hits:** workflows under `.github/workflows/deploy-*.yml`, `infra/`, `deploy/`, the runbooks in `docs/runbooks/`.
+- **Hits:** `constraints.txt` (a new dependency needs a new pin), `scripts/ci/`, workflows under `.github/workflows/deploy-*.yml`, `infra/`, `deploy/`, the runbooks in `docs/runbooks/`.
 - **Does not hit:** feature code and tests (deploy never edits them).
 
 ## Points in from outside

@@ -16,7 +16,7 @@ from sqlalchemy import text
 
 REPO = Path(__file__).resolve().parents[3]
 FIX = REPO / "tests" / "fixtures" / "tables"
-SCOPES = frozenset({"plant:read", "plant:write", "ingest:write", "review:write"})
+SCOPES = frozenset({"plant:read", "plant:write", "ingest:write", "review:write", "ai:use"})
 
 
 def _url() -> str:

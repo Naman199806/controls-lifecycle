@@ -16,6 +16,9 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 from jobqueue import JobStatus, get_documents, get_status, submit
 
+from ai.core import switch as ai_switch
+
+from ..core.ai_switch import AiOffHTTP
 from ..core import get_request_id
 from ..deps import MAX_BYTES, Principal, read_upload, require
 
@@ -64,6 +67,10 @@ async def jobs_ingest(request: Request, idempotency_key: Optional[str] = Header(
 @router.post("/nameplate", status_code=202, response_model=JobAccepted)
 async def jobs_nameplate(request: Request, idempotency_key: Optional[str] = Header(None),
                          principal: Principal = Depends(require("ingest:write"))):
+    if not principal.has_scope("ai:use"):
+        raise HTTPException(403, "Missing scope: ai:use")
+    if await run_in_threadpool(ai_switch.is_off):
+        raise AiOffHTTP()
     idem = _idem(idempotency_key)
     filename, data, fields = await read_upload(request, NAMEPLATE_MAX_BYTES, fields=("hint",))
     media = _MEDIA.get(PurePath(filename).suffix.lower())

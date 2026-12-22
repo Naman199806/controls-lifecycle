@@ -89,6 +89,7 @@ def env(monkeypatch):
     monkeypatch.setattr(failure_codes, "aliases_for_line", lambda s, l: {})
     install_session(monkeypatch)
     c, who = make_client(routes.router)
+    who.current = principal(scopes=who.current.scopes | {"ai:use"})     # AI mapping needs it (brief 321)
     c.app.dependency_overrides[routes.get_table_mapping_llm] = lambda: None
     return c, who, repo
 

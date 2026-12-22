@@ -19,8 +19,14 @@ from store.errors import StoreError, StoreInvalidInput, StoreInvalidTransition, 
 
 from tenant_seed import seed
 
-NOW = datetime.now(timezone.utc)
-LATER = NOW + timedelta(days=8)
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global NOW, LATER
+    NOW = datetime.now(timezone.utc)
+    LATER = NOW + timedelta(days=8)
+
 
 #: public tables that hold no company rows, so deletion has nothing to do there. A NEW table without a tenant_id fails
 #: ``test_every_table_is_a_company_table_or_knowingly_not`` until somebody decides which it is.

@@ -50,9 +50,13 @@ def bearer(t):
     return {"Authorization": f"Bearer {t}"}
 
 
-READER = bearer(token(OEM_USER, scopes=["oem:read"]))
-WRITER = bearer(token(OEM_USER, scopes=["oem:read", "oem:write"]))
-PLANT = bearer(token(PLANT_USER, tenant=PLANT_TENANT, scopes=["plant:read", "plant:write"]))
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global READER, WRITER, PLANT
+    READER = bearer(token(OEM_USER, scopes=["oem:read"]))
+    WRITER = bearer(token(OEM_USER, scopes=["oem:read", "oem:write"]))
+    PLANT = bearer(token(PLANT_USER, tenant=PLANT_TENANT, scopes=["plant:read", "plant:write"]))
 
 
 def org_row(**kw):

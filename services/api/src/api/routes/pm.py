@@ -47,6 +47,7 @@ from rules import pfmea as pf
 from rules import pm_audit
 from rules import reliability as rel
 
+from ..core.ai_switch import why_no_ai
 from ..db import tenant_db
 from ..deps import read_upload, require
 
@@ -682,7 +683,7 @@ def manual_suggestions(machine_id: UUID, body: ManualSuggestIn, principal=Depend
     repo = _repo()
     pages, hint = _manual_pages(principal, machine_id, body.document_id)
     if llm is None:
-        return ManualSuggestOut(ai_status="not_configured", message="No AI provider is configured; add PM tasks "
+        return ManualSuggestOut(ai_status="not_configured", message=why_no_ai("No AI provider is configured.") + " Add PM tasks "
                                 "by hand or import a CSV.", suggested=[], dropped=[], assumptions=list(ASSUMPTIONS))
     if not candidate_lines(pages):
         return ManualSuggestOut(ai_status="no_schedule", message="No line in this manual states a maintenance "

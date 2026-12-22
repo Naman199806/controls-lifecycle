@@ -8,6 +8,9 @@ ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN python -m venv /opt/venv
 ENV PATH=/opt/venv/bin:$PATH
 WORKDIR /src
+# exact versions, the same ones CI tests (brief 320)
+COPY constraints.txt ./
+ENV PIP_CONSTRAINT=/src/constraints.txt
 COPY packages/parser ./packages/parser
 COPY packages/rules ./packages/rules
 COPY packages/ai ./packages/ai

@@ -3,6 +3,7 @@
  * that is stored (suggestions, split and merge limits, coverage). Nothing here picks a reason: tiles are the plant's
  * most used reasons, a suggestion is only shown, and the operator taps.
  */
+import { translator, type Translate } from "../../lib/i18n/index";
 import type { QueuedReason, StopQueueItem, StopReasonChoice, StopReasonItemResult } from "./types";
 
 export const REASON_QUEUE_KEY = "racklore.floor.stop-reasons.v1";
@@ -35,13 +36,13 @@ export function visibleStops(stops: StopQueueItem[], q: QueuedReason[]): StopQue
 }
 
 /** What the server said about a batch: saved and duplicate are done; a refusal stays on the phone with its reason. */
-export function applyResults(q: QueuedReason[], results: StopReasonItemResult[]): QueuedReason[] {
+export function applyResults(q: QueuedReason[], results: StopReasonItemResult[], t: Translate = translator("en")): QueuedReason[] {
   const by = new Map(results.map((r) => [r.client_id, r]));
   const out: QueuedReason[] = [];
   for (const x of q) {
     const r = by.get(x.client_id);
     if (!r) out.push(x);
-    else if (r.status === "rejected") out.push({ ...x, status: "rejected", error: r.message ?? "The server did not accept this reason." });
+    else if (r.status === "rejected") out.push({ ...x, status: "rejected", error: r.message ?? t("stops.refused") });
   }
   return out;
 }
@@ -50,8 +51,8 @@ export function discard(q: QueuedReason[], clientId: string): QueuedReason[] {
   return q.filter((x) => x.client_id !== clientId);
 }
 
-export function waitingText(n: number): string {
-  return n > 0 ? `${n} ${n === 1 ? "reason" : "reasons"} waiting to send` : "";
+export function waitingText(n: number, t: Translate = translator("en")): string {
+  return n > 0 ? t("stops.waiting", { n }) : "";
 }
 
 /** Search the whole loss tree by words in the name or path; names that start with the words come first. */
@@ -67,20 +68,20 @@ export function searchReasons(all: StopReasonChoice[], query: string, max = SEAR
   return hits.sort((a, b) => a.rank - b.rank || a.r.path.localeCompare(b.r.path)).slice(0, max).map((h) => h.r);
 }
 
-export function minutesLabel(m: number | null | undefined): string {
-  if (m == null) return "still running";
+export function minutesLabel(m: number | null | undefined, t: Translate = translator("en")): string {
+  if (m == null) return t("stops.still_running");
   const total = Math.max(0, Math.round(m));
   if (total < 60) return `${total} min`;
   return `${Math.floor(total / 60)} h ${String(total % 60).padStart(2, "0")} min`;
 }
 
 /** "4 min ago", "2 h ago", "yesterday". */
-export function agoLabel(iso: string, now: Date): string {
+export function agoLabel(iso: string, now: Date, t: Translate = translator("en")): string {
   const min = Math.round((now.getTime() - Date.parse(iso)) / 60000);
-  if (min < 1) return "just now";
-  if (min < 60) return `${min} min ago`;
-  if (min < 24 * 60) return `${Math.floor(min / 60)} h ago`;
-  return min < 48 * 60 ? "yesterday" : `${Math.floor(min / 1440)} days ago`;
+  if (min < 1) return t("age.now");
+  if (min < 60) return t("age.min", { n: min });
+  if (min < 24 * 60) return t("age.hour", { n: Math.floor(min / 60) });
+  return min < 48 * 60 ? t("stops.yesterday") : t("age.day", { n: Math.floor(min / 1440) });
 }
 
 /** A coverage number: null (no downtime to cover) is a dash, never 100 %. */

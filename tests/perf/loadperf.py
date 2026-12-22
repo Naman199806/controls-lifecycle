@@ -13,7 +13,7 @@ import time
 from datetime import datetime, timezone
 from typing import Any, Callable
 
-from tests.perf import bigperf
+from tests.perf import bigperf, gate
 from tests.perf.bigperf import Client, p
 
 API_P95_TARGET_MS = 300       # brief 274: API p95 under 300 ms
@@ -105,6 +105,26 @@ def _seq(node: dict, out: list[str]) -> None:
         _seq(ch, out)
 
 
+# ---- timing -------------------------------------------------------------------------------------
+
+def _batch(c: Client, path: str, runs: int) -> tuple[float, float]:
+    times = []
+    for _ in range(runs):
+        t = time.perf_counter()
+        c.get(path)
+        times.append((time.perf_counter() - t) * 1000)
+    if len(times) >= 20:
+        times.remove(max(times))           # one OS hiccup on a shared machine is not the route's p95
+    return statistics.median(times), p(times, 0.95)
+
+
+def timed(c: Client, path: str, runs: int) -> dict[str, float]:
+    """p50 and p95 of one route, each the median over several runs of ``runs`` requests (brief 320)."""
+    batches = [_batch(c, path, runs) for _ in range(gate.RUNS)]
+    return {"p50_ms": round(statistics.median(b[0] for b in batches), 1),
+            "p95_ms": round(statistics.median(b[1] for b in batches), 1)}
+
+
 # ---- routes -------------------------------------------------------------------------------------
 
 def measure_routes(c: Client, runs: int = 20, warmup: int = 3, log: Callable[[str], None] = print) -> dict[str, dict]:
@@ -117,15 +137,7 @@ def measure_routes(c: Client, runs: int = 20, warmup: int = 3, log: Callable[[st
             c.get(path)
         statements = list(statements)
         worst, shape = n_plus_one(statements)
-        times = []
-        for _ in range(runs):
-            t = time.perf_counter()
-            c.get(path)
-            times.append((time.perf_counter() - t) * 1000)
-        if len(times) >= 20:
-            times.remove(max(times))           # one OS hiccup on a shared machine is not the route's p95
-        out[name] = {"path": bigperf._name(path, c.big), "p50_ms": round(statistics.median(times), 1),
-                     "p95_ms": round(p(times, 0.95), 1), "queries": len(_real(statements)),
+        out[name] = {"path": bigperf._name(path, c.big), **timed(c, path, runs), "queries": len(_real(statements)),
                      "repeat": worst, "n_plus_one": worst >= N_PLUS_ONE, "repeated_shape": shape if worst >= N_PLUS_ONE else ""}
         out[name]["_statements"] = statements
         log(f"  {name:22s} p95 {out[name]['p95_ms']:7.1f} ms  {out[name]['queries']:3d} queries")
@@ -174,7 +186,7 @@ def measure_pages(c: Client, runs: int = 10, log: Callable[[str], None] = print)
     out = []
     for page in bigperf.PAGES:
         bigperf.PAGE_BUDGET_MS.setdefault(page, PAGE_TARGET_MS)
-        r = bigperf.measure(c, page, runs)
+        r = bigperf.measure_median(c, page, runs)
         log(f"  {page:16s} p95 {r['p95_ms']:7.1f} ms  {r['queries']:4d} queries  slowest {r['slowest_call']}")
         out.append(r)
     return sorted(out, key=lambda r: -r["p95_ms"])[:10]
@@ -182,17 +194,29 @@ def measure_pages(c: Client, runs: int = 10, log: Callable[[str], None] = print)
 
 # ---- the gate -----------------------------------------------------------------------------------
 
-def compare(now: dict, baseline: dict) -> list[str]:
+def compare(now: dict, baseline: dict, again: Callable[[str, str], float] | None = None) -> list[str]:
     """What got worse by more than 25% since the committed baseline. Time is compared on the median (the p95 of 20
     runs on a shared machine jumps by half between runs; the p95 targets are checked on their own), and query counts
-    exactly as counted (they do not depend on the hardware)."""
+    exactly as counted (they do not depend on the hardware).
+
+    ``again("route" | "page", name)`` returns a new p50: a time within 20% of its limit is measured once more
+    (brief 320). Query counts are never retried."""
     bad: list[str] = []
+
+    def slower(kind: str, name: str, p50: float, base: float, noise: float) -> None:
+        limit = max(base * REGRESSION, base + noise)
+        if p50 <= limit:
+            return
+        judged = gate.settle(f"{kind} {name} p50", p50, limit, again=lambda: again(kind, name)) if again else None
+        if judged is None or not judged.ok:
+            retried = f", retry {judged.retry:.0f} ms" if judged and judged.retry is not None else ""
+            bad.append(f"{kind} {name}: p50 {p50:.0f} ms{retried}, baseline {base:.0f} ms")
+
     for name, r in now["routes"].items():
         b = baseline["routes"].get(name)
         if not b:
             continue
-        if r["p50_ms"] > b["p50_ms"] * REGRESSION and r["p50_ms"] - b["p50_ms"] > NOISE_MS:
-            bad.append(f"route {name}: p50 {r['p50_ms']:.0f} ms, baseline {b['p50_ms']:.0f} ms")
+        slower("route", name, r["p50_ms"], b["p50_ms"], NOISE_MS)
         if r["queries"] > b["queries"] * REGRESSION and r["queries"] - b["queries"] >= 2:
             bad.append(f"route {name}: {r['queries']} queries, baseline {b['queries']}")
     base_pages = {x["page"]: x for x in baseline["pages"]}
@@ -200,8 +224,7 @@ def compare(now: dict, baseline: dict) -> list[str]:
         b = base_pages.get(r["page"])
         if not b:
             continue
-        if r["p50_ms"] > b["p50_ms"] * REGRESSION and r["p50_ms"] - b["p50_ms"] > NOISE_MS * 3:
-            bad.append(f"page {r['page']}: p50 {r['p50_ms']:.0f} ms, baseline {b['p50_ms']:.0f} ms")
+        slower("page", r["page"], r["p50_ms"], b["p50_ms"], NOISE_MS * 3)
         if r["queries"] > b["queries"] * REGRESSION and r["queries"] - b["queries"] >= 3:
             bad.append(f"page {r['page']}: {r['queries']} queries, baseline {b['queries']}")
     return bad

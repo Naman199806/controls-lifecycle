@@ -9,8 +9,10 @@ One job: the only code that reads or writes Postgres; every tenant read goes thr
 - `src/store/tenant_export.py` / `tenant_delete.py` (brief 303): every table with a tenant column is found from the schema, so a new table is exported and deleted without a list to keep. `tenant_delete.execute` also removes files and writes the signed certificate.
 - `src/store/pilot_command.py` (brief 306): Racklore staff's cross-tenant reads for one pilot (service session, the tenant named in every query). Activity is aggregated by role and team in SQL; no person is returned. Writes nothing.
 - `src/store/layout.py` (brief 307): versions of a line's drawing (`line_layout`, `layout_item`, `layout_link`); save, publish, restore.
+- `src/store/floor_settings.py` (brief 319): a person's language, glove mode and glare mode (`user_locale`), own row only.
 - `src/store/plant_map.py` (brief 316): the plant's floor plan and where each line sits on it (`plant_plan`, `plant_line_place`); reads the published line layouts for the plant map.
 - `src/store/machine_models.py` (brief 314): one 3D model row per machine (latest upload, last good levels).
+- `src/store/ai_switch.py` (brief 321): the company "AI off" setting (`tenant_ai_setting`); a change writes an audit row.
 - Callers pass a `TenantSession` from `tenant_session(engine, tenant_id, user_id)` (`src/store/session.py:47`).
 
 ## Does

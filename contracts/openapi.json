@@ -1549,6 +1549,57 @@
         "title": "AdoptionTryOut",
         "type": "object"
       },
+      "AiSettingIn": {
+        "additionalProperties": false,
+        "properties": {
+          "ai_off": {
+            "title": "Ai Off",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ai_off"
+        ],
+        "title": "AiSettingIn",
+        "type": "object"
+      },
+      "AiSettingOut": {
+        "properties": {
+          "ai_off": {
+            "title": "Ai Off",
+            "type": "boolean"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          }
+        },
+        "required": [
+          "ai_off"
+        ],
+        "title": "AiSettingOut",
+        "type": "object"
+      },
       "AiUsageBudgetIn": {
         "properties": {
           "alert_at_pct": {
@@ -26587,6 +26638,107 @@
         "title": "FloorMachineOut",
         "type": "object"
       },
+      "FloorSettingsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "glare": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Glare"
+          },
+          "glove": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Glove"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "enum": [
+                  "en",
+                  "es"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale"
+          }
+        },
+        "title": "FloorSettingsIn",
+        "type": "object"
+      },
+      "FloorSettingsOut": {
+        "properties": {
+          "default_locale": {
+            "enum": [
+              "en",
+              "es"
+            ],
+            "title": "Default Locale",
+            "type": "string"
+          },
+          "glare": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Glare"
+          },
+          "glove": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Glove"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "enum": [
+                  "en",
+                  "es"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale"
+          }
+        },
+        "required": [
+          "locale",
+          "glove",
+          "glare",
+          "default_locale"
+        ],
+        "title": "FloorSettingsOut",
+        "type": "object"
+      },
       "FloorSopOut": {
         "properties": {
           "fault_code": {
@@ -45601,6 +45753,11 @@
             ],
             "title": "State",
             "type": "string"
+          },
+          "turn_deg": {
+            "default": 0,
+            "title": "Turn Deg",
+            "type": "integer"
           },
           "uploaded_at": {
             "anyOf": [
@@ -99304,6 +99461,25 @@
         "title": "TrustOut",
         "type": "object"
       },
+      "TurnIn": {
+        "properties": {
+          "turn_deg": {
+            "enum": [
+              0,
+              90,
+              180,
+              270
+            ],
+            "title": "Turn Deg",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "turn_deg"
+        ],
+        "title": "TurnIn",
+        "type": "object"
+      },
       "TypeOut": {
         "properties": {
           "ack": {
@@ -140090,6 +140266,59 @@
         ]
       }
     },
+    "/machines/{machine_id}/model/turn": {
+      "put": {
+        "operationId": "turn_model_machines__machine_id__model_turn_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TurnIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineModelOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Turn Model",
+        "tags": [
+          "machine-models"
+        ]
+      }
+    },
     "/machines/{machine_id}/parts": {
       "get": {
         "operationId": "list_parts_machines__machine_id__parts_get",
@@ -142752,6 +142981,66 @@
         "summary": "My Deliveries",
         "tags": [
           "notifications"
+        ]
+      }
+    },
+    "/me/floor-settings": {
+      "get": {
+        "operationId": "my_floor_settings_me_floor_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FloorSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Floor Settings",
+        "tags": [
+          "floor-settings"
+        ]
+      },
+      "put": {
+        "operationId": "save_my_floor_settings_me_floor_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FloorSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FloorSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save My Floor Settings",
+        "tags": [
+          "floor-settings"
         ]
       }
     },
@@ -162515,6 +162804,66 @@
         "summary": "Selection Requirement",
         "tags": [
           "selection"
+        ]
+      }
+    },
+    "/settings/ai": {
+      "get": {
+        "operationId": "get_ai_setting_settings_ai_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSettingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Ai Setting",
+        "tags": [
+          "settings"
+        ]
+      },
+      "put": {
+        "operationId": "put_ai_setting_settings_ai_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiSettingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSettingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Ai Setting",
+        "tags": [
+          "settings"
         ]
       }
     },

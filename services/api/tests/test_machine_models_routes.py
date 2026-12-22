@@ -29,10 +29,14 @@ class FakeRepo:
         old = self.rows.get((s.tenant_id, machine_id))
         self.rows[s.tenant_id, machine_id] = SimpleNamespace(
             machine_id=machine_id, file_name=file_name, source_ref=source_ref, state="queued", error_code=None,
-            error=None, job_id=None, lods=old.lods if old else [], size_mm=None, uploaded_at=None, built_at=None)
+            error=None, job_id=None, lods=old.lods if old else [], size_mm=None, uploaded_at=None, built_at=None,
+            turn_deg=old.turn_deg if old else 0)
 
     def set_job(self, s, machine_id, job_id):
         self.rows[s.tenant_id, machine_id].job_id = job_id
+
+    def set_turn(self, s, machine_id, turn_deg):
+        self.get(s, machine_id).turn_deg = turn_deg
 
     def get(self, s, machine_id):
         try:
@@ -116,3 +120,18 @@ def test_another_company_sees_no_model(env):
     assert client.get("/machine-models").json()["items"] == []
     assert client.get(f"/machines/{mid}/model.glb").status_code == 404
     assert client.delete(f"/machines/{mid}/model").status_code == 404
+
+
+def test_turn_the_model_to_face_the_right_way(env):
+    client, _, _, _, who = env
+    mid = uuid.uuid4()
+    url = f"/machines/{mid}/model/turn"
+    assert client.put(url, json={"turn_deg": 90}).status_code == 404        # nothing to turn yet
+    send(client, mid)
+    r = client.put(url, json={"turn_deg": 90})
+    assert r.status_code == 200 and r.json()["turn_deg"] == 90
+    send(client, mid)                                                       # a replacement keeps the direction
+    assert client.get("/machine-models").json()["items"][0]["turn_deg"] == 90
+    assert client.put(url, json={"turn_deg": 45}).status_code == 422
+    who.current = principal(tenant=TENANT_B)
+    assert client.put(url, json={"turn_deg": 180}).status_code == 404

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from typing import Optional
 
+from ai.core import switch as ai_switch
 from ai.core.llm import LLMClient
 from ai.features.migration import MigrationCandidate, plan_migration
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -74,7 +75,9 @@ def migration_plan(
         plan_markdown=plan.plan_markdown,
         warnings=plan.warnings,
     )
-    if llm is None:
+    if ai_switch.is_off():          # the company turned AI off: the fixed rules' plan is the answer, not an outage
+        out.warnings = [*out.warnings, ai_switch.MESSAGE]
+    elif llm is None:
         return JSONResponse(status_code=503, content=out.model_dump(mode="json"))
     return out
 

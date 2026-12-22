@@ -1,11 +1,13 @@
 /** The three.js side of the 3D line view (brief 312): the published footprints raised to their height, coloured by the
  *  same states as the 2D map. three is imported when this is first called, so it stays out of every other page. It draws
- *  only when something changed (a shop-floor tablet should not warm up for a still picture). Read-only. */
+ *  only when something changed (a shop-floor tablet should not warm up for a still picture), and in a handful of draw
+ *  calls however long the line is (brief 318): shapes of one colour are merged, repeated ones are instanced. Read-only. */
 import { along, bufferFill, linkPath, type Point } from "../line-map/geometry";
 import { MAP_STATES, type MapState } from "../line-map/state";
 import type { LiveMachine } from "../live/types";
 import type { Layout } from "../line-map/types";
-import { blocks, cameraFor, EYE_M, fitModel, floorOf, FOV_DEG, walkStep, type Block, type Pose, type ViewName } from "./scene";
+import type { LineModel } from "../machine-models/api";
+import { blocks, cameraFor, EYE_M, fitModel, floorOf, FOV_DEG, modelYaw, pixelRatio, walkStep, type Block, type Pose, type ViewName } from "./scene";
 
 /** Where a machine is on the screen, in px inside the view: above it (its label) and its middle (hover and tap). */
 export interface Spot { x: number; y: number; bodyX: number; bodyY: number; inView: boolean }
@@ -26,15 +28,20 @@ export async function createStage(host: HTMLElement, { layout, models, light, on
   layout: Layout;
   /** A weak device: no smoothing of edges, and fewer pixels from the start. */
   light: boolean;
-  models: ReadonlyMap<string, ArrayBuffer>;
-  onFrame: (spots: ReadonlyMap<string, Spot>, camera: Pose) => void;
+  models: ReadonlyMap<string, LineModel>;
+  /** After every drawing; `calls` is how many draw calls it took. */
+  onFrame: (spots: ReadonlyMap<string, Spot>, camera: Pose, calls: number) => void;
   onLost: () => void;
 }): Promise<Stage> {
   const THREE = await import("three");
   const { OrbitControls } = await import("three/addons/controls/OrbitControls.js");
+  const { mergeGeometries } = await import("three/addons/utils/BufferGeometryUtils.js");
 
   const renderer = new THREE.WebGLRenderer({ antialias: !light, alpha: true, powerPreference: "low-power" });
-  let ratio = light ? 0.75 : Math.min(window.devicePixelRatio || 1, 1.5);
+  let ratio = pixelRatio({
+    dpr: window.devicePixelRatio, light, touch: window.matchMedia("(pointer: coarse)").matches,
+    memoryGb: (navigator as { deviceMemory?: number }).deviceMemory, cores: navigator.hardwareConcurrency,
+  });
   renderer.setPixelRatio(ratio);
   const canvas = renderer.domElement;
   canvas.setAttribute("aria-hidden", "true");
@@ -78,55 +85,125 @@ export async function createStage(host: HTMLElement, { layout, models, light, on
   grid.position.set(span / 2, -0.005, span / 2);
   scene.add(ground, grid);
 
-  const raise = (block: Block, material: import("three").Material) => {
+  const raise = (block: Block) => {
     const shape = new THREE.Shape(block.ring.map(([x, z]) => new THREE.Vector2(x, z)));
     const geometry = new THREE.ExtrudeGeometry(shape, { depth: block.height, bevelEnabled: false });
     geometry.rotateX(Math.PI / 2).translate(0, block.height, 0);
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 30), edges));
-    return mesh;
+    return geometry;
+  };
+  /** Many shapes of one material as one draw call; the parts are freed. */
+  const merged = (parts: import("three").BufferGeometry[]) => {
+    const whole = parts.length ? mergeGeometries(parts) : null;
+    for (const part of parts) part.dispose();
+    return whole;
   };
 
   const all = blocks(layout);
+  const outlines: import("three").BufferGeometry[] = [];
+  const outline = (geometry: import("three").BufferGeometry) => outlines.push(new THREE.EdgesGeometry(geometry, 30));
+  for (const kind of ["wall", "conveyor", "zone"] as const) {
+    const parts = all.filter((b) => b.kind === kind).map(raise);
+    parts.forEach(outline);
+    const whole = merged(parts);
+    if (whole) scene.add(new THREE.Mesh(whole, surfaces[kind]));
+  }
+
+  // Each machine keeps its own box out of the scene, for hover and tap, also when a model is drawn in its place.
+  const picking = new THREE.MeshBasicMaterial();
   const machines = all.flatMap((block) => {
-    if (!block.machineId) {
-      if (block.kind !== "machine") scene.add(raise(block, surfaces[block.kind as "wall" | "conveyor" | "zone"]));
-      return [];
-    }
-    const material = new THREE.MeshLambertMaterial({ color: tones.nodata });
-    const box = raise(block, material);
+    if (!block.machineId) return [];
+    const box = new THREE.Mesh(raise(block), picking);
     box.userData.machineId = block.machineId;
-    // A pad in the state's colour under the machine: it still shows the state when a model replaces the box.
-    const pad = new THREE.Mesh(new THREE.BoxGeometry(block.size[0] + 0.3, 0.03, block.size[1] + 0.3), material);
-    pad.position.set(block.centre[0], 0.015, block.centre[1]);
-    const halo = new THREE.Mesh(new THREE.BoxGeometry(block.size[0] + 0.9, 0.02, block.size[1] + 0.9), surfaces.accent);
-    halo.position.set(block.centre[0], 0.01, block.centre[1]);
-    halo.visible = false;
-    scene.add(box, pad, halo);
-    return [{ block, material, box, halo }];
+    return [{ block, box }];
   });
 
+  // The machines' own models (brief 314), placed and turned, then drawn together in one plain material.
+  const modelled = new Set<string>();
+  const shapes: import("three").BufferGeometry[] = [];
   if (models.size) {
     const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
-    await Promise.all(machines.map(async ({ block, box }) => {
+    await Promise.all(machines.map(async ({ block }) => {
       const data = models.get(block.machineId!);
       if (!data) return;
       try {
-        const { scene: model } = await new GLTFLoader().parseAsync(data.slice(0), "");
-        model.rotation.y = (-block.rotationDeg * Math.PI) / 180;
+        const { scene: model } = await new GLTFLoader().parseAsync(data.glb.slice(0), "");
+        model.rotation.y = modelYaw(block.rotationDeg, data.turnDeg);
         const bounds = new THREE.Box3().setFromObject(model);
         const fit = fitModel({ min: bounds.min.toArray(), max: bounds.max.toArray() }, block);
         const holder = new THREE.Group();
         holder.add(model);
         holder.scale.setScalar(fit.scale);
         holder.position.set(...fit.position);
-        scene.add(holder);
-        box.visible = false; // hidden, still the target for hover and tap
+        holder.updateMatrixWorld(true);
+        model.traverse((o) => {
+          const mesh = o as import("three").Mesh;
+          if (!mesh.isMesh) return;
+          const flat = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+          for (const name of Object.keys(flat.attributes)) if (name !== "position") flat.deleteAttribute(name);
+          shapes.push(flat.applyMatrix4(mesh.matrixWorld));
+          mesh.geometry.dispose();
+          for (const m of [mesh.material].flat()) m.dispose();
+        });
+        modelled.add(block.machineId!);
       } catch {
         // An unreadable model keeps the box.
       }
     }));
   }
+  const whole = merged(shapes);
+  // No normals in these files, so faces are shaded flat; thin shells are seen from both sides.
+  if (whole) scene.add(new THREE.Mesh(whole, new THREE.MeshLambertMaterial({ color: 0x8c949e, flatShading: true, side: THREE.DoubleSide })));
+
+  // The boxes of the other machines: one mesh, each machine's run of vertices coloured by its state.
+  const boxed = machines.filter((m) => !modelled.has(m.block.machineId!));
+  boxed.forEach((m) => outline(m.box.geometry));
+  const bodies = merged(boxed.map((m) => m.box.geometry.clone()));
+  const runs = new Map<string, [number, number]>();
+  let at = 0;
+  for (const { block, box } of boxed) {
+    const count = box.geometry.attributes.position.count;
+    runs.set(block.machineId!, [at, count]);
+    at += count;
+  }
+  const bodyColours = new THREE.BufferAttribute(new Float32Array(at * 3), 3);
+  if (bodies) {
+    bodies.setAttribute("color", bodyColours);
+    scene.add(new THREE.Mesh(bodies, new THREE.MeshLambertMaterial({ vertexColors: true })));
+  }
+  const lines = merged(outlines);
+  if (lines) scene.add(new THREE.LineSegments(lines, edges));
+
+  // A pad in the state's colour under each machine: it still shows the state when a model replaces the box.
+  const unit = new THREE.BoxGeometry(1, 1, 1);
+  const place3 = new THREE.Object3D();
+  const set = (mesh: import("three").InstancedMesh, i: number, x: number, y: number, z: number, w: number, h: number, d: number, turn = 0) => {
+    place3.position.set(x, y, z);
+    place3.scale.set(w, h, d);
+    place3.rotation.set(0, turn, 0);
+    place3.updateMatrix();
+    mesh.setMatrixAt(i, place3.matrix);
+  };
+  const pads = new THREE.InstancedMesh(unit, new THREE.MeshLambertMaterial(), machines.length);
+  machines.forEach(({ block }, i) => {
+    set(pads, i, block.centre[0], 0.015, block.centre[1], block.size[0] + 0.3, 0.03, block.size[1] + 0.3);
+    pads.setColorAt(i, tones.nodata);
+  });
+  const halo = new THREE.Mesh(unit, surfaces.accent);
+  halo.visible = false;
+  if (machines.length) scene.add(pads);
+  scene.add(halo);
+
+  const paintMachines = (states: ReadonlyMap<string, MapState>) => {
+    machines.forEach(({ block }, i) => {
+      const tone = tones[states.get(block.machineId!) ?? "nodata"];
+      pads.setColorAt(i, tone);
+      const [from, count] = runs.get(block.machineId!) ?? [0, 0];
+      for (let v = from; v < from + count; v++) bodyColours.setXYZ(v, tone.r, tone.g, tone.b);
+    });
+    bodyColours.needsUpdate = true;
+    if (pads.instanceColor) pads.instanceColor.needsUpdate = true;
+  };
+  paintMachines(new Map());
 
   // Conveyors: the direction of each link, and the buffer level on it when one is mapped.
   const items = new Map(layout.items.map((i) => [i.id, i]));
@@ -134,23 +211,34 @@ export async function createStage(host: HTMLElement, { layout, models, light, on
   const links = layout.links.flatMap((link) => {
     const path = linkPath(link, items);
     if (!path) return [];
-    const metres = path.map(([x, y]) => [x / 1000, y / 1000] as Point);
-    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(metres.map(([x, z]) => new THREE.Vector3(x, conveyorTop, z))), edges);
-    const mid = along(metres, 0.5);
-    const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.5, 4), surfaces.ink);
-    arrow.position.set(mid.at[0], conveyorTop + 0.25, mid.at[1]);
-    arrow.rotation.set(0, (-mid.deg * Math.PI) / 180, -Math.PI / 2, "YZX");
-    const fill = new THREE.Group();
-    scene.add(line, arrow, fill);
-    return [{ link, metres, fill }];
+    return [{ link, metres: path.map(([x, y]) => [x / 1000, y / 1000] as Point) }];
   });
+  const segments = links.flatMap(({ metres }) => metres.slice(1).flatMap((b, i) =>
+    [new THREE.Vector3(metres[i][0], conveyorTop, metres[i][1]), new THREE.Vector3(b[0], conveyorTop, b[1])]));
+  // A buffer bar never has more pieces than its link.
+  const fills = new THREE.InstancedMesh(unit, surfaces.accent, segments.length / 2);
+  fills.count = 0;
+  fills.frustumCulled = false; // its pieces move with the levels
+  if (links.length) {
+    const arrows = new THREE.InstancedMesh(new THREE.ConeGeometry(0.22, 0.5, 4), surfaces.ink, links.length);
+    links.forEach(({ metres }, i) => {
+      const mid = along(metres, 0.5);
+      place3.position.set(mid.at[0], conveyorTop + 0.25, mid.at[1]);
+      place3.scale.set(1, 1, 1);
+      place3.rotation.set(0, (-mid.deg * Math.PI) / 180, -Math.PI / 2, "YZX");
+      place3.updateMatrix();
+      arrows.setMatrixAt(i, place3.matrix);
+    });
+    place3.rotation.set(0, 0, 0, "XYZ");
+    scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(segments), edges), arrows, fills);
+  }
 
   const camera = new THREE.PerspectiveCamera(FOV_DEG, 1, 0.1, 5000);
   const controls = new OrbitControls(camera, canvas);
   controls.screenSpacePanning = false;
   let view: ViewName = "orbit";
   let frame = 0;
-  let size = { width: 1, height: 1 };
+  let size = { width: 0, height: 0 };
 
   const pose = (): Pose => ({ position: camera.position.toArray(), target: controls.target.toArray() });
   const project = (x: number, y: number, z: number) => {
@@ -175,7 +263,7 @@ export async function createStage(host: HTMLElement, { layout, models, light, on
       const [x, z] = block.centre;
       const top = project(x, block.height + 0.25, z), body = project(x, block.height / 2, z);
       return [block.machineId!, { x: top.x, y: top.y, bodyX: body.x, bodyY: body.y, inView: top.inView || body.inView }];
-    })), pose());
+    })), pose(), renderer.info.render.calls);
   };
   const invalidate = () => { if (!frame) frame = requestAnimationFrame(draw); };
   controls.addEventListener("change", invalidate);
@@ -199,7 +287,9 @@ export async function createStage(host: HTMLElement, { layout, models, light, on
   let touched = false;
   controls.addEventListener("start", () => { touched = true; });
   const resize = () => {
-    size = { width: host.clientWidth || 1, height: host.clientHeight || 1 };
+    const width = host.clientWidth || 1, height = host.clientHeight || 1;
+    if (width === size.width && height === size.height) return;
+    size = { width, height };
     renderer.setSize(size.width, size.height, false);
     camera.aspect = size.width / size.height;
     camera.updateProjectionMatrix();
@@ -237,6 +327,7 @@ export async function createStage(host: HTMLElement, { layout, models, light, on
   canvas.addEventListener("wheel", wheel, { passive: false });
 
   const ray = new THREE.Raycaster();
+  let shown = "";
   return {
     setView(next) { touched = false; setView(next); },
     key(key) {
@@ -285,25 +376,32 @@ export async function createStage(host: HTMLElement, { layout, models, light, on
       invalidate();
     },
     update(live, states, constraintId) {
-      for (const m of machines) {
-        m.material.color.copy(tones[states.get(m.block.machineId!) ?? "nodata"]);
-        m.halo.visible = m.block.machineId === constraintId;
-      }
       const byMachine = new Map(live.map((m) => [m.id, m]));
       const liveOf = (itemId: string) => byMachine.get(items.get(itemId)?.machine_id ?? "");
-      for (const { link, metres, fill } of links) {
-        for (const child of [...fill.children] as import("three").Mesh[]) { child.geometry.dispose(); fill.remove(child); }
-        const share = bufferFill(link.buffer_units, liveOf(link.from_item), liveOf(link.to_item))?.share;
-        if (share == null) continue;
-        const done = along(metres, share).done;
-        done.slice(1).forEach((b, i) => {
-          const a = done[i];
-          const bar = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(b[0] - a[0], b[1] - a[1]), 0.08, 0.3), surfaces.accent);
-          bar.position.set((a[0] + b[0]) / 2, conveyorTop, (a[1] + b[1]) / 2);
-          bar.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]);
-          fill.add(bar);
-        });
+      const shares = links.map(({ link }) => bufferFill(link.buffer_units, liveOf(link.from_item), liveOf(link.to_item))?.share ?? null);
+      // Every poll brings new objects: draw only when the picture would differ.
+      const next = JSON.stringify([machines.map((m) => states.get(m.block.machineId!) ?? "nodata"), constraintId, shares]);
+      if (next === shown) return;
+      shown = next;
+      paintMachines(states);
+      const held = machines.find((m) => m.block.machineId === constraintId)?.block;
+      halo.visible = !!held;
+      if (held) {
+        halo.position.set(held.centre[0], 0.01, held.centre[1]);
+        halo.scale.set(held.size[0] + 0.9, 0.02, held.size[1] + 0.9);
       }
+      let n = 0;
+      links.forEach(({ metres }, i) => {
+        const share = shares[i];
+        if (share == null) return;
+        const done = along(metres, share).done;
+        done.slice(1).forEach((b, k) => {
+          const a = done[k];
+          set(fills, n++, (a[0] + b[0]) / 2, conveyorTop, (a[1] + b[1]) / 2, Math.hypot(b[0] - a[0], b[1] - a[1]), 0.08, 0.3, -Math.atan2(b[1] - a[1], b[0] - a[0]));
+        });
+      });
+      fills.count = n;
+      fills.instanceMatrix.needsUpdate = true;
       invalidate();
     },
     dispose() {
@@ -316,6 +414,10 @@ export async function createStage(host: HTMLElement, { layout, models, light, on
         mesh.geometry?.dispose();
         for (const m of [mesh.material].flat()) m?.dispose();
       });
+      // Not in the scene: the boxes kept for hover and tap.
+      for (const m of machines) m.box.geometry.dispose();
+      picking.dispose();
+      unit.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();

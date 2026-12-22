@@ -1,3 +1,4 @@
+import { AiSwitchCard } from "@/features/ai-switch";
 import { DeletionCard, ExportCard, RetentionCard } from "@/features/admin-data";
 import { AuditExportCard, SsoCard } from "./cards";
 
@@ -6,6 +7,7 @@ export default function SecuritySettingsPage() {
   return (
     <div className="space-y-4">
       <SsoCard />
+      <AiSwitchCard />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <ExportCard />
         <AuditExportCard />

@@ -1,6 +1,7 @@
 """Coverage for api.routes.fault_history (brief 267): last-time panel, explain (FakeLLM), fix capture, stats, repeats."""
 from __future__ import annotations
 
+import pytest
 import json
 import uuid
 from contextlib import contextmanager
@@ -16,7 +17,14 @@ from api.routes import fault_history as fh
 from cov267_api_helpers import READ, WRITE, client_for, install_session, principal, repo
 from v3_harness import TENANT_B, USER_B
 
-NOW = datetime.now(timezone.utc)
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global NOW
+    NOW = datetime.now(timezone.utc)
+
+
 MID, TID, FID, LID, PID = (uuid.uuid4() for _ in range(5))
 
 
@@ -28,7 +36,7 @@ def _cand(**kw):
     return d
 
 
-def _client(monkeypatch, scopes=WRITE, llm=None):
+def _client(monkeypatch, scopes=WRITE | {"ai:use"}, llm=None):
     install_session(monkeypatch)
     c, who = client_for(fh.router, scopes=scopes)
     c.app.dependency_overrides[fh.get_fault_history_llm] = lambda: llm

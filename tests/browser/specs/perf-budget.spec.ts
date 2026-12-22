@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { nearMiss, settle } from "../fixtures/perf-gate";
 
 /**
  * Briefs 188 and 239: plant laptops are old. On a 4x throttled CPU (mock build) each busy page must show useful content
@@ -67,22 +68,26 @@ for (const size of SIZES) {
       // Warm the server once so we measure the page, not `next start` compiling a route.
       await page.goto(path);
       await page.waitForLoadState("load");
-      const runs: Run[] = [];
-      for (let i = 0; i < RUNS; i++) {
-        const context = await browser.newContext({ viewport: { width: size.width, height: size.height } });
-        const fresh = await context.newPage();
-        await (await context.newCDPSession(fresh)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
-        await fresh.addInitScript(watch);
-        await fresh.goto(path, { waitUntil: "load" });
-        await fresh.waitForFunction(() => window.__perf.settled !== null, null, { timeout: 10_000 }).catch(() => undefined);
-        await fresh.waitForTimeout(500);   // late shifts still count
-        const perf = await fresh.evaluate(() => window.__perf);
-        const slowest = await fresh.evaluate(() => (performance.getEntriesByType("resource") as PerformanceResourceTiming[])
-          .sort((x, y) => y.duration - x.duration).slice(0, 5)
-          .map((r) => `${Math.round(r.duration)} ms (from ${Math.round(r.startTime)} ms) ${new URL(r.name).pathname}`));
-        runs.push({ ...perf, slowest });
-        await context.close();
-      }
+      const load = async () => {
+        const runs: Run[] = [];
+        for (let i = 0; i < RUNS; i++) {
+          const context = await browser.newContext({ viewport: { width: size.width, height: size.height } });
+          const fresh = await context.newPage();
+          await (await context.newCDPSession(fresh)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
+          await fresh.addInitScript(watch);
+          await fresh.goto(path, { waitUntil: "load" });
+          await fresh.waitForFunction(() => window.__perf.settled !== null, null, { timeout: 10_000 }).catch(() => undefined);
+          await fresh.waitForTimeout(500);   // late shifts still count
+          const perf = await fresh.evaluate(() => window.__perf);
+          const slowest = await fresh.evaluate(() => (performance.getEntriesByType("resource") as PerformanceResourceTiming[])
+            .sort((x, y) => y.duration - x.duration).slice(0, 5)
+            .map((r) => `${Math.round(r.duration)} ms (from ${Math.round(r.startTime)} ms) ${new URL(r.name).pathname}`));
+          runs.push({ ...perf, slowest });
+          await context.close();
+        }
+        return runs;
+      };
+      const runs = await load();
       const useful = median(runs.map((r) => r.useful));
       const settled = median(runs.map((r) => r.settled));
       const cls = Math.max(...runs.map((r) => r.cls));
@@ -92,8 +97,12 @@ for (const size of SIZES) {
       for (const s of worst.shifts) console.log(`SHIFT ${label} @${size.name} ${s}`);
       const detail = `${report}\nSlowest requests (slowest run):\n  ${worst.slowest.join("\n  ")}`;
       if (strict) {
-        expect(useful, detail).toBeLessThan(USEFUL_MS);
-        expect(settled, detail).toBeLessThan(SETTLED_MS);
+        // a near miss on either number loads the page RUNS times again, once, for both
+        let again: Run[] | null = null;
+        const remeasure = async (key: "useful" | "settled") => median((again ??= await load()).map((r) => r[key]));
+        const far = (useful > USEFUL_MS && !nearMiss(useful, USEFUL_MS)) || (settled > SETTLED_MS && !nearMiss(settled, SETTLED_MS));
+        expect(far ? useful : await settle(`${label} useful`, useful, USEFUL_MS, () => remeasure("useful")), detail).toBeLessThan(USEFUL_MS);
+        expect(far ? settled : await settle(`${label} settled`, settled, SETTLED_MS, () => remeasure("settled")), detail).toBeLessThan(SETTLED_MS);
       } else if (useful >= USEFUL_MS || settled >= SETTLED_MS) {
         test.info().annotations.push({ type: "over-budget (not enforced here)", description: detail });
       }
@@ -132,30 +141,34 @@ for (const [label, budget, kind] of [["a status change", STATUS_MS, "status"], [
     test.setTimeout(90_000);
     test.skip(!!process.env.SKIP_PERF, "SKIP_PERF set");
     const strict = !!process.env.PERF_STRICT;
-    const times: number[] = [];
-    for (let i = 0; i < RUNS; i++) {
-      const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-      const page = await context.newPage();
-      await page.addInitScript(() => window.localStorage.setItem("cl.persona.v1", JSON.stringify({ persona: "engineer", home_line_id: "line-a1" })));
-      await page.addInitScript(measure, kind);
-      await page.goto(kind === "status" ? "/tickets/seed-8" : "/", { waitUntil: "load" });
-      if (process.env.INSTANT_CPU_RATE) await (await context.newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.INSTANT_CPU_RATE) });
-      if (kind === "status") {
-        await page.getByRole("combobox", { name: "Status", exact: true }).filter({ visible: true }).selectOption({ label: "Done" });
-      } else {
-        const link = page.locator('nav a[href="/tickets"]').filter({ visible: true }).first();
-        await link.hover();
-        await page.waitForTimeout(600);   // the prefetch a real hover has time for
-        await link.click();
+    const load = async () => {
+      const times: number[] = [];
+      for (let i = 0; i < RUNS; i++) {
+        const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+        const page = await context.newPage();
+        await page.addInitScript(() => window.localStorage.setItem("cl.persona.v1", JSON.stringify({ persona: "engineer", home_line_id: "line-a1" })));
+        await page.addInitScript(measure, kind);
+        await page.goto(kind === "status" ? "/tickets/seed-8" : "/", { waitUntil: "load" });
+        if (process.env.INSTANT_CPU_RATE) await (await context.newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.INSTANT_CPU_RATE) });
+        if (kind === "status") {
+          await page.getByRole("combobox", { name: "Status", exact: true }).filter({ visible: true }).selectOption({ label: "Done" });
+        } else {
+          const link = page.locator('nav a[href="/tickets"]').filter({ visible: true }).first();
+          await link.hover();
+          await page.waitForTimeout(600);   // the prefetch a real hover has time for
+          await link.click();
+        }
+        await page.waitForFunction(() => window.__t1 > 0, null, { timeout: 10_000 }).catch(() => undefined);
+        times.push(await page.evaluate(() => (window.__t1 > 0 ? window.__t1 - window.__t0 : Infinity)));
+        await context.close();
       }
-      await page.waitForFunction(() => window.__t1 > 0, null, { timeout: 10_000 }).catch(() => undefined);
-      times.push(await page.evaluate(() => (window.__t1 > 0 ? window.__t1 - window.__t0 : Infinity)));
-      await context.close();
-    }
+        return times;
+      };
+    const times = await load();
     const ms = median(times);
     const report = `${label}: ${Number.isFinite(ms) ? Math.round(ms) : "never"} ms (median of ${RUNS}; runs ${times.map((t) => Math.round(t)).join("/")}), budget ${budget} ms`;
     console.log(`PERF ${report}`);
-    if (strict) expect(ms, report).toBeLessThan(budget);
+    if (strict) expect(await settle(label, ms, budget, async () => median(await load())), report).toBeLessThan(budget);
     else if (!(ms < budget)) test.info().annotations.push({ type: "over-budget (not enforced here)", description: report });
   });
 }

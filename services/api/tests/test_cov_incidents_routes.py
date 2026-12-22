@@ -17,7 +17,14 @@ from store.errors import StoreInvalidInput, StoreInvalidTransition, StoreNotFoun
 from api.routes import incidents as routes
 from v3_harness import TENANT_B, USER_B, install_fake_store, make_client, principal
 
-NOW = datetime.now(timezone.utc)
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global NOW
+    NOW = datetime.now(timezone.utc)
+
+
 WRITE = frozenset({"plant:read", "plant:write"})
 AI = frozenset({"plant:read", "plant:write", "ai:use"})
 READ = frozenset({"plant:read"})

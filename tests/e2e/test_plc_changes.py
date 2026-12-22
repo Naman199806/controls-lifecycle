@@ -31,7 +31,12 @@ V1 = (FIX / "plc_change_v1.L5X").read_bytes()
 V2 = (FIX / "plc_change_v2.L5X").read_bytes()
 sys.path.insert(0, str(ROOT / "services" / "api" / "tests"))
 
-TUESDAY = datetime.now(timezone.utc).replace(microsecond=0) - timedelta(days=6)
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global TUESDAY
+    TUESDAY = datetime.now(timezone.utc).replace(microsecond=0) - timedelta(days=6)
 
 
 def upload(c, mid, data, name, note=None, source="upload"):

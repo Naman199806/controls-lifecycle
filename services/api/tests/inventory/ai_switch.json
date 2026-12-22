@@ -1,0 +1,11 @@
+{
+ "read": {
+  "/settings/ai": "self"
+ },
+ "write": {
+  "PUT /settings/ai": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

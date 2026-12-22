@@ -15,9 +15,14 @@ from sqlalchemy import text
 from store import connections, lines, machines, org, plants, projects, tenant_session
 from store import report_pack_data as D
 
-NOW = datetime.now(timezone.utc).replace(microsecond=0)
-TODAY = NOW.date()
-PERIOD = {"start": (TODAY - timedelta(days=7)).isoformat(), "end": TODAY.isoformat()}
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global NOW, TODAY, PERIOD
+    NOW = datetime.now(timezone.utc).replace(microsecond=0)
+    TODAY = NOW.date()
+    PERIOD = {"start": (TODAY - timedelta(days=7)).isoformat(), "end": TODAY.isoformat()}
 
 
 def tag() -> str:

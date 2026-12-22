@@ -3,6 +3,8 @@
  *  connection is back, retry-safe by client_id. Same pattern as the stop-reason outbox (brief 211). */
 import { useEffect, useSyncExternalStore } from "react";
 import { ApiError } from "@/lib/api";
+import { translator } from "@/lib/i18n";
+import { currentLocale } from "@/lib/i18n/use-locale";
 import { isRetryable } from "../floor/queue";
 import { changeovers } from "./api";
 import { applyResults, parseQueue, waiting, type Queued } from "./logic";
@@ -42,7 +44,7 @@ export async function flush(): Promise<void> {
   } catch (e) {
     if (!isRetryable(e)) {
       const ids = new Set(ready.map((x) => x.client_id));
-      const msg = e instanceof ApiError ? e.message : "The server did not accept this.";
+      const msg = e instanceof ApiError ? e.message : translator(currentLocale())("changeover.refused");
       commit(state.map((x) => (ids.has(x.client_id) ? { ...x, error: msg } : x)));
     }
   } finally {

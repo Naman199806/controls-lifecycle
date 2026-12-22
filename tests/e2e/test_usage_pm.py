@@ -36,8 +36,13 @@ def engine():
 def tenants(engine):
     return _fx.tenants.__wrapped__(engine)
 
-NOW = datetime.now(timezone.utc).replace(microsecond=0)
-TODAY = NOW.date()
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global NOW, TODAY
+    NOW = datetime.now(timezone.utc).replace(microsecond=0)
+    TODAY = NOW.date()
 
 
 def ago(hours):

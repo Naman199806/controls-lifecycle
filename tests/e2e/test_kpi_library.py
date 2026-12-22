@@ -26,8 +26,14 @@ _fx = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_fx)
 
 SCOPES = frozenset({"plant:read", "plant:write"})
-NOW = datetime.now(timezone.utc).replace(hour=12, minute=0, second=0, microsecond=0)
-YESTERDAY = (NOW - timedelta(days=1)).replace(hour=6)
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global NOW, YESTERDAY
+    NOW = datetime.now(timezone.utc).replace(hour=12, minute=0, second=0, microsecond=0)
+    YESTERDAY = (NOW - timedelta(days=1)).replace(hour=6)
 
 
 # module scoped: tests/e2e/conftest.py gives each module its own empty database

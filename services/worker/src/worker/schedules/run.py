@@ -423,7 +423,8 @@ class OemRepo(Protocol):
 
 
 def run_oem_tick(repo: OemRepo, now: datetime, *, sink_factory=real_sink, email_config: Optional[dict] = None,
-                 llm: Optional[Any] = None, app_url: str = "http://localhost:3000") -> dict[str, int]:
+                 llm: Optional[Any] = None, app_url: str = "http://localhost:3000",
+                 ai_off_for: Optional[Callable[[Any], bool]] = None) -> dict[str, int]:
     """Monthly field stats to every active OEM portal user (in-app and email), on the 1st at 08:00 UTC."""
     from store.notifications import OEM_MONTHLY_SCHEDULE, DeliveryIn, parse_schedule
 
@@ -436,7 +437,8 @@ def run_oem_tick(repo: OemRepo, now: datetime, *, sink_factory=real_sink, email_
     for r in repo.oem_recipients():
         if r.oem_org_id not in reports:
             reports[r.oem_org_id] = C.word(C.oem_monthly_report(org_name=r.org_name, stats=repo.oem_stats(r.oem_org_id),
-                                                                period=period), llm)
+                                                                period=period),
+                                           None if ai_off_for and ai_off_for(r.oem_org_id) else llm)
         report = reports[r.oem_org_id]
         for ch in ("in_app", "email"):
             d = DeliveryIn(kind="oem_monthly", channel=ch, dedupe_key=f"oem_monthly:{period}:{r.user_id}:{ch}",
