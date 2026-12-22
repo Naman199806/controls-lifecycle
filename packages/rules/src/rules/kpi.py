@@ -34,9 +34,11 @@ These are production KPIs; they never say a part is compatible or safe to instal
 """
 from __future__ import annotations
 
+from bisect import bisect_left, bisect_right
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import datetime
+from itertools import accumulate
 from typing import Iterable, Literal, Optional, Sequence
 
 from pydantic import BaseModel, ConfigDict
@@ -268,30 +270,46 @@ def _scan(ps: Sequence[Period], stops: Sequence[Stop]) -> list[Optional[_PeriodS
     """Stop time of each period by class (None for an empty period). Excluded time (planned, not an OEE loss)
     wins over loss time in the same minutes; overlapping stops count once."""
     ss = sorted(stops, key=Stop._key)
-    # Index stops by machine once: a machine period can only be hit by its own stops and machine-less ones,
-    # so the scan is O(periods + stops) instead of O(periods x stops). Same result (_union sorts).
+    # Index stops by machine once: a machine period can only be hit by its own stops and machine-less ones.
+    # Within those, only the stops that overlap the period in time are looked at (brief 327): the rest clip to
+    # nothing. Same result (_union sorts).
     by_machine: dict = {}
     for s in ss:
         by_machine.setdefault(s.machine_id, []).append(s)
     secs = {id(s): (_sec(s.start), _sec(s.end)) for s in ss}     # each stop's seconds once, not once per period
+    index: dict = {}     # machine id (None: all stops) -> its stops by start, their starts, the latest end so far
+
+    def overlapping(p: Period) -> list[Stop]:
+        got = index.get(p.machine_id)
+        if got is None:
+            cand = ss if p.machine_id is None else sorted(
+                by_machine.get(p.machine_id, []) + by_machine.get(None, []), key=lambda s: s.start)
+            got = index[p.machine_id] = (cand, [s.start for s in cand], list(accumulate((s.end for s in cand), max)))
+        cand, starts, ends = got
+        # before the first index every stop has ended; from the last one on every stop starts too late
+        return [s for s in cand[bisect_right(ends, p.start):bisect_left(starts, p.end)]
+                if s.end > p.start and _applies(s, p)]
+
+    quiet: dict[int, _PeriodScan] = {}      # most periods have no stop: one record per length is enough
     out: list[Optional[_PeriodScan]] = []
     for p in ps:
         lo, hi = _sec(p.start), _sec(p.end)
         if hi <= lo:
             out.append(None)
             continue
-        cand = ss if p.machine_id is None else by_machine.get(p.machine_id, []) + by_machine.get(None, [])
-        mine = [s for s in cand if _applies(s, p)]
+        mine = overlapping(p)
+        if not mine:
+            out.append(quiet.get(hi - lo) or quiet.setdefault(hi - lo, _PeriodScan(hi - lo, 0, 0, 0, None, None)))
+            continue
         excluded = _union(_clip((secs[id(s)] for s in mine if not s.oee_loss), lo, hi))
         loss = _subtract(_union(_clip((secs[id(s)] for s in mine if s.oee_loss), lo, hi)), excluded)
         unplanned = _subtract(_union(_clip((secs[id(s)] for s in mine if s.oee_loss and not s.planned), lo, hi)),
                               excluded)
-        hit = [s for s in mine if s.end > p.start and s.start < p.end]
         out.append(_PeriodScan(
             period_s=hi - lo, excluded_s=_length(excluded), unplanned_s=_length(unplanned),
             planned_loss_s=_length(loss) - _length(unplanned),
-            first_stop=max(min(s.start for s in hit), p.start) if hit else None,
-            last_stop_end=min(max(s.end for s in hit), p.end) if hit else None))
+            first_stop=max(min(s.start for s in mine), p.start),
+            last_stop_end=min(max(s.end for s in mine), p.end)))
     return out
 
 

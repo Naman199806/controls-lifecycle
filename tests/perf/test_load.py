@@ -144,3 +144,44 @@ def test_part_swap_orders_are_what_the_per_machine_loop_found(client):
         new = [o.id for o in bulk.part_orders_for_machines(s, ids, lo, hi)]
     assert sorted(old) == sorted(new)
     assert new, "the seed has part orders to compare"
+
+
+# ---- brief 327: the four slow routes -------------------------------------------------------------
+
+COCKPIT_MAX_QUERIES = 45       # it was 56 to 58; a new card that needs more has to say so here
+
+
+def test_cockpit_queries_are_capped(result):
+    assert result["routes"]["cockpit"]["queries"] <= COCKPIT_MAX_QUERIES, result["routes"]["cockpit"]["queries"]
+
+
+def test_slim_production_rows_are_the_same_rows_field_by_field(client):
+    """The KPI, cockpit and weekly review reads load fewer columns than ``runs_for_line``: same rows, same order,
+    same values."""
+    from datetime import datetime, timedelta, timezone
+    from uuid import UUID
+
+    from store import kpis, tenant_session
+
+    big = client.big
+    end = datetime.now(timezone.utc)
+    start = end - timedelta(days=15)
+    fields = ("line_id", "machine_id", "shift", "started_at", "ended_at", "good", "scrap", "ideal_cycle_seconds",
+              "source_file", "source_row")
+    with tenant_session(client.engine, big.tenant_id, big.user_id) as s:
+        for line in (UUID(big.line_ids[0]), UUID(big.line_ids[-1])):
+            old = kpis.runs_for_line(s, line, start, end)
+            assert old, "the seed has production rows to compare"
+            new = kpis.period_rows(s, line, start, end)
+            text_ids = {"line_id", "machine_id"}                       # text in the slim rows, UUID in the full ones
+            assert [[getattr(r, f) for f in fields] for r in new] == \
+                [[str(getattr(r, f)) if f in text_ids and getattr(r, f) else getattr(r, f) for f in fields] for r in old]
+            first: dict = {}
+            count: dict = {}
+            for r in old:
+                key = (r.started_at.astimezone(timezone.utc).date(), r.shift)
+                count[key] = count.get(key, 0) + 1
+                if key not in first or (r.started_at, r.id) < (first[key].started_at, first[key].id):
+                    first[key] = r
+            want = sorted((r.started_at, r.id, r.shift, count[k]) for k, r in first.items())
+            assert [(r.started_at, r.id, r.shift, r.runs) for r in kpis.run_starts(s, line, start, end)] == want

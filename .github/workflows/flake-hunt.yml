@@ -90,6 +90,11 @@ jobs:
             echo "### e2e + stack: tests that failed at least once in 3 runs"
             if [ -s failures.txt ]; then echo '```'; cat failures.txt; echo '```'; else echo "none"; fi
           } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hunt-list-python
+          path: failures.txt
 
   stack:
     runs-on: ubuntu-latest
@@ -129,11 +134,19 @@ jobs:
             echo "### stack browser specs: failures in 3 runs"
             if [ -s stack-failures.txt ]; then echo '```'; cat stack-failures.txt; echo '```'; else echo "none"; fi
           } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hunt-list-stack
+          path: stack-failures.txt
 
   report:
     needs: [browser, python, stack]
     if: always()
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -145,8 +158,27 @@ jobs:
           path: hunt
       - name: List every browser test that failed at least once
         run: |
-          node tests/browser/scripts/flake-report.mjs hunt --weights shard-weights.json | tee -a "$GITHUB_STEP_SUMMARY"
+          node tests/browser/scripts/flake-report.mjs hunt --weights shard-weights.json | tee browser.md >> "$GITHUB_STEP_SUMMARY"
+          cat browser.md
       - uses: actions/upload-artifact@v4
         with:
           name: shard-weights
           path: shard-weights.json
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: hunt-list-*
+          path: lists
+      - name: Open or update the nightly issue   # brief 327
+        if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BROKEN: ${{ contains(needs.*.result, 'failure') }}
+        run: |
+          shopt -s globstar nullglob
+          lists=(lists/**/*.txt)
+          failed=$BROKEN
+          if grep -q '^| Failed |' browser.md 2>/dev/null; then failed=true; fi
+          for f in "${lists[@]}"; do if [ -s "$f" ]; then failed=true; fi; done
+          if [ "$failed" = true ]; then
+            python3 tests/perf/nightly_issue.py "Flake hunt" browser.md "${lists[@]}"
+          fi

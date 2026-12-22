@@ -107,12 +107,17 @@ export class Journey {
   async go(target: Locator, url: RegExp, landed?: () => Promise<void>, known?: string) {
     await this.next(target, "the next action", known);
     const from = this.page.url();
+    const heading = this.page.getByRole("heading", { level: 1 }).filter({ visible: true }).first();
+    const title = (await heading.count()) ? (await heading.innerText()).trim() : null;
     await target.click();
     await expect(this.page).toHaveURL(url);
     if (landed) await landed();
     const to = this.page.url();
     await this.page.goBack();
     await expect(this.page, "Back returns where you were").toHaveURL(from);
+    // The address changes before the page is drawn. Forward before that and the router can keep the page we are
+    // leaving on screen under the new address (brief 327: "Line name" stayed hidden), so wait as a person would.
+    if (title) await expect(heading, "Back shows the page you were on").toHaveText(title, { useInnerText: true });
     await this.page.goForward();
     await expect(this.page).toHaveURL(to);
     if (landed) await landed();

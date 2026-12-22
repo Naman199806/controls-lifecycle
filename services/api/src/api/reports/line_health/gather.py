@@ -92,8 +92,9 @@ def orders_in(s: Any, line_id: Any, since: date, until: date,
     return out
 
 
-def gather_line(s: Any, line_id: Any, *, as_of: date, max_devices: int = MAX_LINE_DEVICES) -> Gathered:
-    ctx = line_context(s, line_id)
+def gather_line(s: Any, line_id: Any, *, as_of: date, max_devices: int = MAX_LINE_DEVICES,
+                ctx: Optional[LineContext] = None) -> Gathered:
+    ctx = ctx or line_context(s, line_id)
     counts = pilot_store.onboarding_counts(s, ctx.line_id)
     have = provided(counts)
     facts = pilot_store.line_machines(s, ctx.line_id)
@@ -114,15 +115,15 @@ def gather_line(s: Any, line_id: Any, *, as_of: date, max_devices: int = MAX_LIN
     by_machine: dict = {}                       # one query for the line's devices, not one per machine
     for d in store.search_index.devices_for_machines(s, [m.id for m in facts]):
         by_machine.setdefault(d.machine_id, []).append(d)
+    if sum(len(by_machine.get(m.id, [])) for m in facts) > budget:
+        raise LineTooLarge(max_devices)
+    every = [d for m in facts for d in by_machine.get(m.id, [])]
+    resolved = store.risk_scores.resolve_parts(s, every) if every else {}      # the whole line at once, not per machine
+    records = store.catalog.latest_lifecycle(s, sorted(set(resolved.values()), key=str)) if resolved else {}
     for m in facts:
         stored = by_machine.get(m.id, [])
-        budget -= len(stored)
-        if budget < 0:
-            raise LineTooLarge(max_devices)
         if not stored:
             continue
-        resolved = store.risk_scores.resolve_parts(s, stored)
-        records = store.catalog.latest_lifecycle(s, sorted(set(resolved.values()), key=str)) if resolved else {}
         matches = {}
         if spares_checked:
             matches = {d.id: x for d, x in zip(stored, match_installed_base([d.device for d in stored], items))}
