@@ -54,6 +54,8 @@ export function EquipmentPage({ line, plant, machines, machinesError, reloadMach
   const selected = machines?.find((m) => m.id === selectedId) ?? null;
   const select = (id: string) => router.replace(`${pathname}?machine=${enc(id)}`, { scroll: false });
   const summary = live.data ? liveSummary(live.data.machines) : null;
+  // The form lives in a closed section below: an "Add a machine" link on this page must open it, not only move there.
+  const [adding, setAdding] = useState(false);
 
   return (
     <>
@@ -65,7 +67,7 @@ export function EquipmentPage({ line, plant, machines, machinesError, reloadMach
 
       {machinesError != null ? <ErrorNotice error={machinesError} /> : !tree ? <SkeletonRows rows={4} label="Loading machines" /> : tree.length === 0 ? (
         <EmptyState title="No machines on this line yet" body="Add the first machine below, then upload its PLC project to list its components."
-          action={<ButtonLink href="#add-machine" variant="primary">Add a machine</ButtonLink>} />
+          action={<ButtonLink href="#add-machine" variant="primary" onClick={() => setAdding(true)}>Add a machine</ButtonLink>} />
       ) : (
         <div className="mb-5 grid items-start gap-4 lg:grid-cols-[minmax(15rem,20rem)_minmax(0,1fr)]">
           <nav aria-label="Machines on this line" className="rounded-lg border border-line bg-surface p-1 shadow-card">
@@ -91,7 +93,7 @@ export function EquipmentPage({ line, plant, machines, machinesError, reloadMach
       )}
 
       <div className="space-y-3">
-        <AddMachine lineId={line.id} onAdded={reloadMachines} />
+        <AddMachine lineId={line.id} open={adding} onAdded={reloadMachines} />
         <Details summary="Lifecycle and spares by machine" hint="devices, end of life and spare coverage per machine">
           <LifecycleTable lineId={line.id} lineName={line.name} />
         </Details>
@@ -168,16 +170,16 @@ function ComponentList({ machineId, compact }: { machineId: string; compact?: bo
   );
 }
 
-function AddMachine({ lineId, onAdded }: { lineId: string; onAdded: () => void }) {
+function AddMachine({ lineId, open: asked, onAdded }: { lineId: string; open: boolean; onAdded: () => void }) {
   const [criticality, setCriticality] = useState("");
   const [downtime, setDowntime] = useState("");
   const [open, setOpen] = useState(false);
-  // "Add a machine" links land here with #add-machine: open the form.
+  // "Add a machine" links from another page land here with #add-machine: open the form.
   // eslint-disable-next-line react-hooks/set-state-in-effect -- the hash is only known in the browser
   useEffect(() => { if (window.location.hash === "#add-machine") setOpen(true); }, []);
   return (
     <div id="add-machine" className="scroll-mt-20">
-      <Details summary="Add a machine" hint="criticality and downtime cost feed the risk score" open={open}>
+      <Details summary="Add a machine" hint="criticality and downtime cost feed the risk score" open={open || asked}>
         <NameForm label="Add machine" placeholder="Filler FL-200" onSubmit={async (name) => {
           await createMachine(lineId, { name, criticality: criticality ? Number(criticality) : null, downtime_cost_per_hour: downtime ? Number(downtime) : null });
           setDowntime(""); setCriticality(""); onAdded();

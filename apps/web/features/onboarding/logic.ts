@@ -103,6 +103,6 @@ export const NEXT_STEPS: { id: NextStepId; title: string; body: string; action: 
 
 export function nextStepHref(id: NextStepId, plantId: string | null): string {
   if (id === "review") return "/review";
-  if (id === "work-orders") return "/work-orders";
+  if (id === "work-orders") return "/work-orders/import";
   return plantId ? `/plants/${encodeURIComponent(plantId)}` : "/spares";
 }

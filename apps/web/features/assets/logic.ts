@@ -108,3 +108,8 @@ export function categorySummary(categories: Record<string, number>): { key: stri
     .map(([key, count]) => ({ key, label: categoryLabel(key), count }))
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 }
+
+/** The plant to import into before anyone chooses: the company's only plant, else a new one (""). */
+export function defaultPlantId(plants: { id: string }[], chosen: string): string {
+  return chosen || (plants.length === 1 ? plants[0].id : "");
+}

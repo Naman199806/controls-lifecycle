@@ -7,6 +7,8 @@ One job: the HTTP edge (FastAPI): auth, permissions, one route file per resource
 - Packages `parser`, `rules`, `ai`, `jobqueue`, `store`, `cad`, `reports`, `integrations`.
 
 ## Does
+`core/self_serve.py` (brief 325) finds the company of a token that carries none, from the person's memberships.
+
 Maps HTTP to package calls in `src/api/routes/` (about 140 files; a module that defines `router` registers itself through `src/api/registry.py`, so `main.py` is not edited to add a route; a module with no router fails startup by name), checks permissions (`core/permissions.py`), maps error codes to status in one place (`core/errors.py`), enqueues heavy work as jobs (202 + job id). Line layouts (`routes/layout.py`, brief 307): current, draft, publish, versions, restore; update your own draft and keep/serve the drawing behind it as sanitised SVG (317).
 `routes/floor_settings.py` (brief 319) is `GET/PUT /me/floor-settings`: your own language, glove and glare.
 `routes/plant_map.py` (brief 316) is the plant floor plan: read with `plant:read`, limited to the plants a person may see (admins and operations: all; others: their teams'; a one-plant company: everyone); upload with `ingest:write`.

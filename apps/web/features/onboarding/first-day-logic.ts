@@ -39,7 +39,7 @@ const enc = encodeURIComponent;
 export function importerHref(key: FirstDayKey, lineId: string | null): string {
   switch (key) {
     case "stops": return lineId ? `/add-data/table?line=${enc(lineId)}` : "/add-data";
-    case "work_orders": return "/work-orders";
+    case "work_orders": return "/work-orders/import";
     case "assets": return "/import/assets";
     case "plc": return "/upload";
     case "storeroom": return "/onboard";

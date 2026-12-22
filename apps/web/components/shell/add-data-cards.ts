@@ -29,7 +29,7 @@ export const ADD_DATA_CARDS: AddDataCard[] = [
   { key: "assets", title: "Import assets", icon: "devices", href: "/import/assets",
     body: "A spreadsheet of machines and equipment from your CMMS or asset register.",
     keywords: ["asset register", "spreadsheet", "csv", "excel", "cmms"] },
-  { key: "work-orders", title: "Import work orders", icon: "workorders", href: "/work-orders",
+  { key: "work-orders", title: "Import work orders", icon: "workorders", href: "/work-orders/import",
     body: "Work order history, so troubleshooting can show what fixed it last time.",
     keywords: ["work orders", "maintenance history", "cmms"] },
   { key: "any-table", title: "Bring any table", icon: "upload", href: (lineId: string | null) => (lineId ? `/add-data/table?line=${enc(lineId)}` : "/lines"),

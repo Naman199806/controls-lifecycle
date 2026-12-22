@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  failureSummary, fileProblem, formatDowntime, mappingProblems, optionFields, previewCells, provenance, sortHistory,
+  failureSummary, fileProblem, formatDowntime, mappingProblems, optionFields, previewCells, provenance, sameAsset, sortHistory,
 } from "./logic";
 import { mockPreview } from "./mock";
 import type { WorkOrder } from "./types";
@@ -85,4 +85,11 @@ test("mock preview detects Maximo and asks for a mapping on unknown headers", ()
   assert.equal(g.needs_mapping, true);
   const quoted = mockPreview('Ticket,Notes\nT1,"a, b ""c"""\n', { format: "auto", columnMap: {}, dayFirst: false });
   assert.equal(quoted.rows[0].Notes, 'a, b "c"');
+});
+
+test("one choice covers every order that names the same asset (brief 325: 28 orders, 4 assets)", () => {
+  const w = (id: string, asset_ref: string | null) => ({ id, asset_ref });
+  const items = [w("1", "JL3-FIL-01"), w("2", "jl3-fil-01 "), w("3", "JL3-CAP-01"), w("4", null), w("5", null)];
+  assert.deepEqual(sameAsset(items, items[0]).map((x) => x.id), ["2"]);
+  assert.deepEqual(sameAsset(items, items[3]), []);   // no asset named: nothing to go by
 });

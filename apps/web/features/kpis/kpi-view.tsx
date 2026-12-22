@@ -10,7 +10,7 @@ import { OeeTrendChart, ParetoChart } from "./charts";
 import { MetricCard } from "@/components/metric/metric-card";
 import { MetricValue } from "@/components/metric/metric-value";
 import { fromRatio, minutesText, ratioText } from "@/features/metric-source/format";
-import { changeText, formatCount, windowText } from "./logic";
+import { changeText, emptyKpiText, formatCount, windowText } from "./logic";
 import type { KpiLoss, KpiOee, LineKpis } from "./types";
 
 /** Brief 143 order: the answer (the biggest loss in this period), three key numbers (OEE, availability,
@@ -21,10 +21,7 @@ export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: D
   const c = data.current;
   const empty = data.data.runs === 0 && data.data.events === 0;
   if (empty) {
-    return (
-      <EmptyState title="No MES data for this line yet"
-        body="Import a downtime log and production counts per shift from your MES or line logs below. OEE, top losses and MTBF / MTTR appear here once rows match this line's machines." />
-    );
+    return <EmptyState {...emptyKpiText(data.window)} />;
   }
   const i = c.inputs;
   const owner = { id: data.line.id, name: data.line.name };

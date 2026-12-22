@@ -100,3 +100,10 @@ export function sortHistory(orders: WorkOrder[]): WorkOrder[] {
 export function previewCells(row: Record<string, string | number>, headers: string[]): string[] {
   return headers.map((h) => String(row[h] ?? ""));
 }
+
+/** The other orders waiting on the same asset name as `of`: one decision answers them all. */
+export function sameAsset<T extends { id: string; asset_ref?: string | null }>(items: T[], of: T): T[] {
+  const key = (x: T) => x.asset_ref?.trim().toLowerCase() ?? "";
+  const k = key(of);
+  return k ? items.filter((x) => x.id !== of.id && key(x) === k) : [];
+}

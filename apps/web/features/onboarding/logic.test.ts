@@ -76,5 +76,5 @@ test("what to do next: review AI suggestions, storeroom list, work orders", () =
   assert.equal(nextStepHref("review", "p1"), "/review");
   assert.equal(nextStepHref("storeroom", "p1"), "/plants/p1");
   assert.equal(nextStepHref("storeroom", null), "/spares");
-  assert.equal(nextStepHref("work-orders", "p1"), "/work-orders");
+  assert.equal(nextStepHref("work-orders", "p1"), "/work-orders/import");
 });

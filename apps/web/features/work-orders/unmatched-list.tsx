@@ -5,7 +5,7 @@ import { Button, Card, CardHeader, EmptyState, Field, Select, Skeleton } from "@
 import { listLines, listMachines, listPlants } from "@/features/plants/api";
 import { useLoad } from "@/features/plants/use-load";
 import { listUnmatchedWorkOrders, matchWorkOrder } from "./api";
-import { formatDate, formatDowntime, provenance } from "./logic";
+import { formatDate, formatDowntime, provenance, sameAsset } from "./logic";
 import type { WorkOrder } from "./types";
 import { PartChip } from "@/components/parts/part-chip";
 
@@ -51,8 +51,8 @@ export function UnmatchedList({ refreshKey = 0 }: { refreshKey?: number }) {
         ) : (
           <ul className="space-y-2">
             {items.map((w) => (
-              <UnmatchedRow key={w.id} w={w} machines={machines.data} machinesError={machines.error}
-                onMatched={(label) => setDone((d) => ({ ...d, [w.id]: label }))} />
+              <UnmatchedRow key={w.id} w={w} others={sameAsset(items, w)} machines={machines.data} machinesError={machines.error}
+                onMatched={(id, label) => setDone((d) => ({ ...d, [id]: label }))} />
             ))}
           </ul>
         )}
@@ -61,9 +61,11 @@ export function UnmatchedList({ refreshKey = 0 }: { refreshKey?: number }) {
   );
 }
 
-function UnmatchedRow({ w, machines, machinesError, onMatched }: {
-  w: WorkOrder; machines: MachineOption[] | null; machinesError: unknown; onMatched: (label: string) => void;
+function UnmatchedRow({ w, others, machines, machinesError, onMatched }: {
+  w: WorkOrder; others: WorkOrder[]; machines: MachineOption[] | null; machinesError: unknown;
+  onMatched: (id: string, label: string) => void;
 }) {
+  const [all, setAll] = useState(true);
   const [machineId, setMachineId] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -72,8 +74,12 @@ function UnmatchedRow({ w, machines, machinesError, onMatched }: {
     if (!machineId) return;
     setBusy(true); setError(null);
     try {
-      await matchWorkOrder(w.id, { machine_id: machineId });
-      onMatched(machines?.find((m) => m.id === machineId)?.label ?? machineId);
+      const label = machines?.find((m) => m.id === machineId)?.label ?? machineId;
+      // This row last: it stays on screen, with the error, if one of the others fails.
+      for (const x of [...(all ? others : []), w]) {
+        await matchWorkOrder(x.id, { machine_id: machineId });
+        onMatched(x.id, label);
+      }
     } catch (e) {
       setError(e);
     } finally {
@@ -103,6 +109,12 @@ function UnmatchedRow({ w, machines, machinesError, onMatched }: {
         </div>
         <Button onClick={save} disabled={!machineId || busy}>{busy ? "Saving…" : "Confirm match"}</Button>
       </div>
+      {others.length > 0 && (
+        <label className="mt-2 flex min-h-11 items-center gap-2 text-sm text-ink md:min-h-0">
+          <input type="checkbox" className="size-4 accent-accent" checked={all} onChange={(e) => setAll(e.target.checked)} disabled={busy} />
+          Also the other {others.length} for asset {w.asset_ref}
+        </label>
+      )}
       {error != null && <ErrorNotice error={error} className="mt-2" />}
     </li>
   );

@@ -15,6 +15,11 @@ The `stack` specs follow one story:
 4. Open an incident on the Filler and add a note.
 5. Open the KPI check page.
 
+`z-from-zero.stack.ts` (brief 325) is the other story: a pilot's first day, by clicking, from no company at all.
+Its two people (`NEWCOMERS` in `tests/stack/people.py`) have a sign-in and nothing else, and it uploads the sample
+plant that `stack.py` writes to `tests/stack/out/sample_plant`. It needs a database where they have no company yet.
+The counts it takes are in [docs/pilot/first-day.md](../pilot/first-day.md).
+
 The job has a 10-minute limit.
 
 ## How the parts fit

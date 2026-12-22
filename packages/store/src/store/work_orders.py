@@ -100,10 +100,10 @@ def _map_import(r) -> WorkOrderImport:
 
 def match_candidates(s: TenantSession) -> tuple[list[MachineCandidate], list[DeviceCandidate]]:
     """Every machine and device of the tenant (RLS), bounded, for the matcher."""
-    ms = rows(s, "select id, name from machine order by id limit :n", n=MAX_CANDIDATES)
+    ms = rows(s, "select id, name, external_id from machine order by id limit :n", n=MAX_CANDIDATES)
     ds = rows(s, "select id, machine_id, name, raw_catalog_number from device "
                  "where machine_id is not null order by id limit :n", n=MAX_CANDIDATES)
-    machines = [MachineCandidate(id=str(r.id), name=r.name) for r in ms]
+    machines = [MachineCandidate(id=str(r.id), name=r.name, asset_id=r.external_id) for r in ms]
     devices = []
     for r in ds:
         base, series = normalize_catalog_number(r.raw_catalog_number or "")

@@ -29,6 +29,8 @@ Renders screens per `app/<route>` with feature code under `features/<name>/`. Pr
 
 `features/machine-models/` (briefs 314, 318) is a machine's 3D model: the "3D model" card on the machine page (`model-card.tsx`: upload STEP/IGES, converting/ready/failed, preview, turn, replace, remove; hidden where the page is read-only), the line's list of models and boxes under the 3D view (`line-list.tsx`), and `getMachineModels` for that view. Offline it runs on sample data (`mock.ts`).
 
+`lib/auth/auth-provider.tsx` registers the token source when it loads, not in an effect, so a page's first requests are signed (brief 325).
+
 ## Writes
 Browser requests to the API. No direct database access.
 

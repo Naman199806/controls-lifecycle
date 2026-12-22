@@ -17,7 +17,7 @@ Input: a Bearer JWT or an `X-API-Key`. Movement: authenticate, resolve tenant, c
 
 ## Why this shape
 
-The tenant comes from `app_metadata.tenant_id` and never from `user_metadata`, which users can edit. The database enforces the rest, so a route that forgets a filter still cannot leak.
+The tenant comes from `app_metadata.tenant_id` and never from `user_metadata`, which users can edit; a token without the claim (someone who signed themselves up) takes the company from `tenant_member` (`core/self_serve.py`). The database enforces the rest, so a route that forgets a filter still cannot leak.
 
 ## Steps
 

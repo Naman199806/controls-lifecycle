@@ -87,7 +87,7 @@ test("upload a small stop log and see it on the line", async () => {
   await page.goto(`/lines/${lineId}/kpis`);
   await expect(page.getByRole("heading", { name: "Where does Line 2 lose time?" })).toBeVisible();
   await expect(page.getByText(`Most time is lost to Bowl low level stack-${RUN} on Filler`).filter(visible)).toBeVisible();
-  await expect(page.getByText("No MES data for this line yet")).toHaveCount(0);
+  await expect(page.getByText(/^No MES data in the last/)).toHaveCount(0);
 });
 
 test("open an incident and add a note", async () => {

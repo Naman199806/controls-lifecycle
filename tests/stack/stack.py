@@ -46,7 +46,7 @@ ANON_KEY = "stack-test-anon-key"                       # placeholder: the stand-
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(REPO / "scripts"))
 
-from people import ROSTER, seed_people  # noqa: E402  (needs the path edit above)
+from people import NEWCOMERS, ROSTER, seed_people  # noqa: E402  (needs the path edit above)
 
 
 def _log(event: str, **kw) -> None:
@@ -158,6 +158,8 @@ class Stack:
         users = {DEMO_EMAIL: AuthUser(id=ids["user_id"], email=DEMO_EMAIL, tenant_id=ids["tenant_id"], scopes=scopes)}
         for p in ROSTER:   # one plain member per department (brief 271): what they may do is decided by the database
             users[p.email] = AuthUser(id=str(p.user_id), email=p.email, tenant_id=ids["tenant_id"], scopes=scopes, name=p.name)
+        for n in NEWCOMERS:   # signed up, nothing else: the first day starts here (brief 325)
+            users[n.email] = AuthUser(id=str(n.user_id), email=n.email, tenant_id="", scopes=(), name=n.name)
         state = AuthState(secret=self.secret, users=users)
         self.httpd = serve(state, port=self.args.auth_port)
         self.auth = state.base_url
@@ -214,7 +216,13 @@ def playwright(info: dict, extra: list[str]) -> int:
     from parser.cad_plan import write_sample_floor_plan   # SAMPLE drawing for the line map spec (brief 315)
 
     plan = write_sample_floor_plan(OUT / "floor_plan")
-    env = {**os.environ, "STACK_WEB_URL": info["web"], "STACK_API_URL": info["api"],
+    sys.path.insert(0, str(REPO / "scripts" / "sample_plant"))
+    import make_files   # "Sample Juice Co., Line 3" (invented): every file kind and truth.json (brief 325)
+
+    make_files.make(OUT / "sample_plant")
+    env = {**os.environ, "STACK_SAMPLE_PLANT": str(OUT / "sample_plant"),
+           "STACK_NEWCOMERS": json.dumps({n.key: {"email": n.email, "name": n.name} for n in NEWCOMERS}),
+           "STACK_WEB_URL": info["web"], "STACK_API_URL": info["api"],
            "STACK_AUTH_URL": info["auth"], "STACK_EMAIL": info["email"], "STACK_PEOPLE": json.dumps(info["people"]),
            "STACK_AUTH_DIR": str(OUT / "auth"),
            "STACK_FLOOR_PLAN": str(OUT / "floor_plan" / plan["file"])}

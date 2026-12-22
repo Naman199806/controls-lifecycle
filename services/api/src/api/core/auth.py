@@ -6,6 +6,8 @@ Three paths, tried in order by `Authenticator.authenticate(request)`:
      Brief 111: when the tenant has "SSO required" on (tenant_sso_config), the JWT must come from its
      identity provider for an address in its domain (core/sso.py); otherwise 401 `sso_required`.
      With SSO off, email sign-in works as before. API keys are not user sign-ins and are not affected.
+     Brief 325: a person who signed up themselves has no claim. Their company is then one they are a member of
+     (`tenant_member`): the one `X-Tenant-ID` names, or their only one (core/self_serve.py).
   2. `X-API-Key`                    on-prem collector key, looked up by SHA-256 hash in a KeyStore.
   3. dev mode                       APP_ENV=dev and no JWT secret/JWKS configured: a fixed principal.
 
@@ -30,7 +32,7 @@ from fastapi import Depends, HTTPException, Request
 
 from ai.core import switch as ai_switch
 
-from . import deprovision
+from . import deprovision, self_serve
 from . import sso as sso_mod
 from .request_id import tenant_id_var
 
@@ -45,6 +47,10 @@ ROUTE_SCOPES = frozenset({
     "oem:read", "oem:write",  # OEM portal users (brief 100); never granted to API keys
 })
 DEV_SCOPES = frozenset({"read", *ROUTE_SCOPES, "admin"})
+#: What a member of a company may ask for when no claim sets their scopes (brief 325). What they may then do is
+#: decided by their role in the database. Never `admin` (Racklore staff) or `oem:*` (equipment builders).
+PLANT_SCOPES = frozenset(s for s in ROUTE_SCOPES if not s.startswith("oem:"))
+TENANT_HEADER = "X-Tenant-ID"
 LEEWAY_SECONDS = 5
 
 
@@ -58,6 +64,8 @@ class Principal:
     # (amr oauth/sso); `email` is the address the token asserts. Both stay default for keys and dev.
     sso: bool = False
     email: str | None = None
+    # Brief 325: the company came from `tenant_member`, not from a claim in the token.
+    from_membership: bool = False
 
     def has_scope(self, scope: str) -> bool:
         # `admin` is a bypass for service principals (operator keys) only; a user's JWT claim of
@@ -204,18 +212,25 @@ def _check_claims(claims: dict, cfg: AuthConfig) -> None:
         raise _Invalid("wrong issuer")
 
 
-def _principal_from_claims(claims: dict) -> Principal:
+def _principal_from_claims(claims: dict, header: str | None = None,
+                           memberships: "self_serve.Memberships | None" = None) -> Principal:
     meta = claims.get("app_metadata")
-    tenant = meta.get("tenant_id") if isinstance(meta, dict) else None
-    if not isinstance(tenant, str) or not tenant.strip():
-        raise _Invalid("missing tenant claim")
+    meta = meta if isinstance(meta, dict) else {}
+    tenant = meta.get("tenant_id")
+    claimed = isinstance(tenant, str) and bool(tenant.strip())
     sub = claims.get("sub")
+    if not claimed:
+        tenant = self_serve.tenant_for(sub, header, memberships) if isinstance(sub, str) and sub else None
+        if tenant is None:
+            raise _Invalid("missing tenant claim")
     if not isinstance(sub, str) or not sub:
         raise _Invalid("missing sub")
     scopes = meta.get("scopes", [])
     scopes = frozenset(s for s in scopes if isinstance(s, str)) if isinstance(scopes, list) else frozenset()
+    if not claimed:
+        scopes |= PLANT_SCOPES
     ident = sso_mod.identity_from_claims(claims)
-    return Principal("user", sub, tenant, scopes, sso=ident.via_sso, email=ident.email)
+    return Principal("user", sub, tenant, scopes, sso=ident.via_sso, email=ident.email, from_membership=not claimed)
 
 
 def _sso_required() -> HTTPException:
@@ -228,11 +243,13 @@ def _sso_required() -> HTTPException:
 class Authenticator:
     def __init__(self, config: AuthConfig | None = None, key_store: KeyStore | None = None,
                  sso_policies: "sso_mod.PolicyLookup | None" = None,
-                 active_members: "deprovision.ActiveLookup | None" = None):
+                 active_members: "deprovision.ActiveLookup | None" = None,
+                 memberships: "self_serve.Memberships | None" = None):
         self.config = config or AuthConfig.from_env()
         self.key_store = key_store
         self.sso_policies = sso_policies
         self.active_members = active_members
+        self.memberships = memberships
 
     def _enforce_membership(self, principal: Principal) -> None:
         """Brief 276: a person the identity provider deprovisioned (SCIM) or who was removed loses access within
@@ -281,7 +298,7 @@ class Authenticator:
                 else:
                     claims = _decode_jwks(token.strip(), cfg.jwks_url, cfg.jwt_audience, cfg.jwt_issuer)
                 _check_claims(claims, cfg)
-                principal = _principal_from_claims(claims)
+                principal = _principal_from_claims(claims, request.headers.get(TENANT_HEADER), self.memberships)
             except _Invalid as e:
                 raise _unauthorized(str(e))
             self._enforce_sso(claims, principal)
@@ -393,6 +410,12 @@ def _active_members_lookup() -> "deprovision.ActiveLookup | None":
     return deprovision.lookup_for_url(url) if url else None
 
 
+def _memberships_lookup() -> "self_serve.Memberships | None":
+    """The companies a person belongs to, from the database, or None without DATABASE_URL."""
+    url = os.environ.get("DATABASE_URL", "").strip()
+    return self_serve.lookup_for_url(url) if url else None
+
+
 def get_authenticator() -> Authenticator:
     """Per-request authenticator (cheap: env read + cached key store and SSO policies). Tests override
     this with `app.dependency_overrides[get_authenticator]`."""
@@ -400,7 +423,7 @@ def get_authenticator() -> Authenticator:
     db_keys = _persistent_key_store()
     keys = ChainKeyStore(db_keys, env_keys) if db_keys is not None else env_keys
     return Authenticator(AuthConfig.from_env(), keys, sso_policies=_sso_policy_lookup(),
-                         active_members=_active_members_lookup())
+                         active_members=_active_members_lookup(), memberships=_memberships_lookup())
 
 
 def require(scope: str | None = None, authenticator: Authenticator | None = None):

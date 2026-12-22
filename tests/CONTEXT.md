@@ -6,7 +6,7 @@ One job: cross-package and cross-surface tests: e2e, browser, security, perf, st
 - Synthetic fixtures only (`tests/fixtures/`). Never customer files.
 
 ## Does
-`e2e/` runs real flows across packages against Postgres; `stack/` runs the real API, auth and web; `browser/` is Playwright; `chaos/` breaks a live Docker stack and counts every reading ([chaos/CONTEXT.md](chaos/CONTEXT.md)); `ci/` guards CI itself (pins, clock at import, key shapes, Docker pulls; scripts in `scripts/ci/`). `security/`, `perf/`, `contracts/`, `load/`, `reachability/`, `public_proof/` each guard one thing.
+`e2e/` runs real flows across packages against Postgres; `stack/` runs the real API, auth and web; `browser/` is Playwright; `browser/specs/stack/z-from-zero.stack.ts` is a pilot's first day by clicking, from an empty company (brief 325). `chaos/` breaks a live Docker stack and counts every reading ([chaos/CONTEXT.md](chaos/CONTEXT.md)); `ci/` guards CI itself (pins, clock at import, key shapes, Docker pulls; scripts in `scripts/ci/`). `security/`, `perf/`, `contracts/`, `load/`, `reachability/`, `public_proof/` each guard one thing.
 
 ## Writes
 Test results only.

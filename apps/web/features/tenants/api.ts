@@ -2,6 +2,9 @@
 import { api, API_CONFIGURED } from "@/lib/api";
 import { fetchAll } from "@/lib/api/paginate";
 import type { InviteCreated, InviteIn, Member, Tenant } from "@/lib/types";
+import { supabaseBrowser } from "@/lib/auth/browser-client";
+import { AUTH_ENABLED } from "@/lib/auth/config";
+import { withSelf } from "./logic";
 import { mockTenants, seedTenants, type MockTenantDb } from "./mock-tenants";
 
 let db: MockTenantDb | null = null;
@@ -20,7 +23,9 @@ export async function createTenant(name: string): Promise<Tenant> {
 
 export async function listMembers(tenantId: string): Promise<Member[]> {
   if (!API_CONFIGURED) return [...mockTenants.members(mock(), tenantId)];
-  return fetchAll<Member>(api.get, `/tenants/${enc(tenantId)}/members`);
+  const members = await fetchAll<Member>(api.get, `/tenants/${enc(tenantId)}/members`);
+  const sb = AUTH_ENABLED ? await supabaseBrowser() : null;
+  return withSelf(members, (await sb?.auth.getSession())?.data.session?.user ?? null);
 }
 
 export async function inviteMember(tenantId: string, body: InviteIn): Promise<InviteCreated> {

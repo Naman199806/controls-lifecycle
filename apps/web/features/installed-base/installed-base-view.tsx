@@ -100,12 +100,14 @@ export function InstalledBaseView() {
 
   if (!ready) return <LoadingView />;
   const c = result.controller;
-  if (result.devices.length === 0) {
+  // Against a real API the plant's machines and the storeroom upload stay here with no session upload.
+  const uploaded = result.devices.length > 0;
+  if (!uploaded && !API_CONFIGURED) {
     return (
       <>
         <PageHeader title="Installed base" />
         <EmptyState title="No devices yet" body="The installed base lists every device from your PLC project exports, grouped by machine. Upload a project file to fill it."
-          action={<ButtonLink href="/" variant="primary">Upload file</ButtonLink>} />
+          action={<ButtonLink href="/upload" variant="primary">Upload file</ButtonLink>} />
       </>
     );
   }
@@ -114,8 +116,8 @@ export function InstalledBaseView() {
     <div className="min-w-0 space-y-4">
       <PageHeader
         title="Installed base"
-        eyebrow={<>Project <span className="font-mono">{c.name}</span></>}
-        description={
+        eyebrow={uploaded ? <>Project <span className="font-mono">{c.name}</span></> : undefined}
+        description={!uploaded ? "The plant's machines and your storeroom stock. A machine's PLC parts are on its own page." :
           <span className="flex flex-wrap gap-x-4 gap-y-1">
             <span>Processor <span className="font-mono text-ink">{c.processor_type ?? "—"}</span></span>
             <span>Firmware <span className="font-mono text-ink">{c.firmware ?? "—"}</span></span>
@@ -143,8 +145,8 @@ export function InstalledBaseView() {
         <label className="flex h-10 items-center gap-2 text-ink"><input type="checkbox" className="size-4 accent-accent" checked={onlyNoSpare} disabled={!matches} onChange={(e) => setOnlyNoSpare(e.target.checked)} /> Only devices without spares</label>
         <input ref={csvInput} type="file" accept=".csv" className="hidden" aria-label="Storeroom CSV" onChange={(e) => uploadStoreroom(e.target.files?.[0])} />
         <Button className="h-10" onClick={() => csvInput.current?.click()} disabled={busy}>{busy ? "Matching…" : "Upload storeroom CSV"}</Button>
-        {showDevices && <span className="text-xs tabular-nums text-ink-muted">{rows.length} of {result.devices.length} devices</span>}
-        <Button className="ml-auto h-10" onClick={exportCsv}>Export CSV</Button>
+        {showDevices && uploaded && <span className="text-xs tabular-nums text-ink-muted">{rows.length} of {result.devices.length} devices</span>}
+        {uploaded && <Button className="ml-auto h-10" onClick={exportCsv}>Export CSV</Button>}
       </div>
 
       {error != null && <ErrorNotice error={error} />}
@@ -160,7 +162,7 @@ export function InstalledBaseView() {
         <EquipmentSection rows={shownEquipment} total={equipmentRows.length} loading={!equipment.data && equipment.error == null} error={equipment.error} />
       )}
 
-      {showDevices && rows.length === 0 && <EmptyState title="No devices match" body="Clear the filter or the checkboxes to see every device." />}
+      {showDevices && uploaded && rows.length === 0 && <EmptyState title="No devices match" body="Clear the filter or the checkboxes to see every device." />}
       {showDevices && groups.map((g) => {
         const groupRows = rows.filter((d) => machineOf.get(d.name) === g.machine);
         if (groupRows.length === 0) return null;
@@ -179,7 +181,7 @@ export function InstalledBaseView() {
         );
       })}
     </div>
-    <Copilot devices={result.devices} items={items} />
+    {uploaded && <Copilot devices={result.devices} items={items} />}
     </div>
   );
 }
