@@ -1,4 +1,5 @@
 "use client";
+import { BarePage } from "@/components/shell/bare-page";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AUTH_ENABLED } from "@/lib/auth/config";
@@ -106,7 +107,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div data-bare-page className="-mx-4 -my-5 flex min-h-screen items-center justify-center px-4 py-10 md:-mx-8 md:-my-7">
+    <div data-bare-page className="-mx-4 -my-5 flex min-h-screen items-center justify-center px-4 py-10 md:-mx-8 md:-my-7"><BarePage />
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center text-center">
           <Wordmark size="lg" />

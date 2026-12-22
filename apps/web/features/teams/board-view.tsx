@@ -3,6 +3,7 @@
  * The shift board (brief 200): open items by team, for a TV or kiosk. Read-only, no login on the screen: the address
  * carries a per-plant token an admin can revoke. Restricted tickets never show here. Refreshes by itself.
  */
+import { BarePage } from "@/components/shell/bare-page";
 import { useEffect, useState } from "react";
 import { Badge, EmptyState } from "@/components/ui/primitives";
 import { Loading } from "@/components/ui/states";
@@ -22,7 +23,7 @@ const PRIORITY_ORDER = { urgent: 0, high: 1, normal: 2, low: 3 } as const;
 function ServerBoardView({ token }: { token: string }) {
   const b = usePublicBoard(token);
   return (
-    <div data-bare-page className="min-h-screen bg-surface-sunken p-4 sm:p-6">
+    <div data-bare-page className="min-h-screen bg-surface-sunken p-4 sm:p-6"><BarePage />
       {b.state === "loading" ? <Loading label="Loading the board…" /> : b.state === "gone" ? (
         <div className="mx-auto max-w-md pt-16"><EmptyState title="Shift board unavailable" body="This link is not valid, has expired or was switched off by an admin." /></div>
       ) : (
@@ -68,7 +69,7 @@ function LocalBoardView({ token }: { token: string }) {
   useEffect(() => { const id = window.setInterval(() => setStamp(Date.now()), 30_000); return () => window.clearInterval(id); }, []);
   const shown = stamp || nowMs;
   return (
-    <div data-bare-page className="min-h-screen bg-surface-sunken p-4 sm:p-6">
+    <div data-bare-page className="min-h-screen bg-surface-sunken p-4 sm:p-6"><BarePage />
       {!ready || !cReady || !tReady ? <Loading label="Loading the board…" /> : state !== "ok" ? (
         <div className="mx-auto max-w-md pt-16"><EmptyState title="Shift board unavailable" body={MESSAGE[state]} /></div>
       ) : (

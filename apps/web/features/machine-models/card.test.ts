@@ -69,3 +69,12 @@ test("sample data: upload converts, a file that is not STEP fails with the reaso
   await mock.remove("mach-capper");
   assert.equal((await mock.list()).length, 1);
 });
+
+test("a tipped model's size is read the way it now stands", () => {
+  const size = [1000, 2000, 3000];
+  assert.equal(sizeText(size), "1.0 m wide, 3.0 m deep, 2.0 m high");
+  assert.equal(sizeText(size, 90, 0), "1.0 m wide, 2.0 m deep, 3.0 m high");
+  assert.equal(sizeText(size, 0, 270), "2.0 m wide, 3.0 m deep, 1.0 m high");
+  assert.equal(sizeText(size, 90, 90), "2.0 m wide, 1.0 m deep, 3.0 m high");
+  assert.equal(sizeText(size, 180, 180), sizeText(size));
+});

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { backgroundHref, choose, fitDrawing, lineSentence, mapState, oeeText, placesFor, proposedChoices } from "./logic";
+import { backgroundHref, lineWidth, choose, fitDrawing, lineSentence, mapState, oeeText, placesFor, proposedChoices } from "./logic";
 import type { Outline, PlantMapLine } from "./types";
 
 const line = (over: Partial<PlantMapLine> = {}): PlantMapLine => ({
@@ -39,4 +39,16 @@ test("a line is placed once: choosing it elsewhere frees the first outline", () 
   const next = choose(start, "b", "l1");
   assert.deepEqual(next, { a: "", b: "l1" });
   assert.deepEqual(placesFor(outlines, next), [{ line_id: "l1", footprint: [[1, 1]] }]);
+});
+
+test("the plan's lines stay about a pixel wide at any size on screen (brief 324)", () => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80000 40000"><path vector-effect="non-scaling-stroke" d="M0 0 1 1"/></svg>';
+  for (const widthOnScreen of [360, 1400, 3600]) {
+    const perUnit = widthOnScreen / 80000;
+    const px = lineWidth(perUnit) * perUnit;
+    assert.ok(px > 0.9 && px < 1.6, `${widthOnScreen}: ${px}`);
+  }
+  assert.equal(lineWidth(0.01), lineWidth(0.0102));                  // a small zoom does not redraw the image
+  const href = decodeURIComponent(backgroundHref(svg, 200)!);
+  assert.match(href, /vector-effect:none!important;stroke-width:200px!important.*stroke-width:400px!important.*<\/svg>$/);
 });

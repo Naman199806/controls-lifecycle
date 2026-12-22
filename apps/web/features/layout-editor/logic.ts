@@ -248,3 +248,9 @@ export function redo(h: History): History {
   if (!canRedo(h)) return h;
   return { past: [...h.past, h.present], present: h.future[0], future: h.future.slice(1) };
 }
+
+/** What a person is told when their save clashed (brief 324): who saved the newer draft, and when. */
+export function clashText(theirs: Pick<Version, "version" | "created_at" | "created_by_name">, when = (iso: string) => new Date(iso).toLocaleString()): string {
+  const who = theirs.created_by_name ?? "Someone else (or you in another tab)";
+  return `${who} saved version ${theirs.version} of this layout on ${when(theirs.created_at)}, after you opened it. Your latest changes are not saved.`;
+}

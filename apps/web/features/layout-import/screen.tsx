@@ -11,7 +11,7 @@ import { listMachines } from "../plants/api";
 import { useLoad } from "../plants/use-load";
 import { confirm, jobStatus, preview as readDrawing, saveBackground } from "./api";
 import {
-  chooseMachine, confirmBody, draftFrom, explain, fileProblem, initialChoices, loadPending, planHref, savePending, scaleBetween, UNITS,
+  chooseMachine, confirmBody, draftFrom, explain, fileProblem, initialChoices, loadPending, planHref, savePending, scaleBetween, untickedKeys, UNITS,
 } from "./logic";
 import type { Choices, Pending, Preview } from "./types";
 
@@ -99,7 +99,7 @@ export function ImportScreen({ lineId, onDone }: { lineId: string; onDone: () =>
     setBusy(true);
     try {
       const confirmed = await confirm(lineId, confirmBody({ width_mm: p.width_mm!, height_mm: p.height_mm! }, p.items, choices, scale));
-      const background = p.background_svg ? await saveBackground(lineId, file, units, layers, result.jobId) : null;
+      const background = p.background_svg ? await saveBackground(lineId, file, units, layers, result.jobId, untickedKeys(p.items, choices)) : null;
       await saveDraft(lineId, draftFrom(confirmed, background, scale, result.name));
       remember(null);
       onDone();

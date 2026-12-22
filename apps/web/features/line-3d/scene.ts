@@ -122,3 +122,6 @@ export function unstack<T extends LabelBox>(labels: ReadonlyArray<T>, gap = 2): 
   }
   return placed;
 }
+
+/** A model's tip (brief 324) in radians, about its own x or z axis. */
+export const quarter = (deg: number) => (deg * Math.PI) / 180;

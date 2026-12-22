@@ -1,7 +1,7 @@
 "use client";
 /**
  * Machine › 3D model (brief 318): upload a STEP or IGES file, see it converting, ready or failed with the reason,
- * preview it, turn it to face the right way, replace or remove it. Shown to people who may edit machines (the page's
+ * preview it, stand it up and turn it to face the right way, replace or remove it. Shown to people who may edit machines (the page's
  * access, brief 230; the server checks every write). The file is only read; nothing is sent to the machine.
  */
 import { usePathname } from "next/navigation";
@@ -12,7 +12,7 @@ import { Badge, Button, Card, Skeleton, cx } from "@/components/ui/primitives";
 import { accessForPath } from "@/features/access/logic";
 import { useAccessView } from "@/features/access/store";
 import { API_CONFIGURED } from "@/lib/api";
-import { jobState, listModels, previewGlb, removeModel, turnModel, uploadModel } from "./api";
+import { jobState, listModels, previewGlb, removeModel, tipModel, turnModel, uploadModel } from "./api";
 import { cardState, fileProblem, MODEL_ACCEPT, nextTurn, sizeText, type CardState, type MachineModel } from "./card";
 import { ModelPreview } from "./model-preview";
 
@@ -96,6 +96,13 @@ function Panel({ machineId, machineName }: { machineId: string; machineName: str
     setLoaded({ model: { ...model!, turn_deg: deg }, job: loaded!.job });
   });
 
+  const tip = (axis: "x" | "z") => act("tip", async () => {
+    const x = axis === "x" ? nextTurn(model!.tip_x_deg ?? 0, 1) : (model!.tip_x_deg ?? 0);
+    const z = axis === "z" ? nextTurn(model!.tip_z_deg ?? 0, 1) : (model!.tip_z_deg ?? 0);
+    await tipModel(machineId, x, z);
+    setLoaded({ model: { ...model!, tip_x_deg: x, tip_z_deg: z }, job: loaded!.job });
+  });
+
   return (
     <Card ref={root} id="model-3d" aria-labelledby="model-3d-h" data-model-card data-state={loaded ? card.state : undefined} className="mb-5 scroll-mt-20 px-4 py-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -109,7 +116,7 @@ function Panel({ machineId, machineName }: { machineId: string; machineName: str
             {card.state === "none" && "No model yet: the line's 3D view draws this machine as a box. Upload a STEP or IGES file, up to 25 MB."}
             {card.state === "converting" && `Converting ${model!.file_name}. This can take a few minutes; you can leave the page.${card.preview ? " The earlier model is shown until the new one is ready." : ""}`}
             {card.state === "failed" && `${model!.file_name} was not converted. ${card.reason}${card.preview ? " The earlier model is still shown." : ""}`}
-            {card.state === "ready" && [model!.file_name, sizeText(model!.size_mm)].filter(Boolean).join(" · ")}
+            {card.state === "ready" && [model!.file_name, sizeText(model!.size_mm, model!.tip_x_deg, model!.tip_z_deg)].filter(Boolean).join(" · ")}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             <input ref={input} type="file" accept={MODEL_ACCEPT} className="sr-only" tabIndex={-1} aria-label={`3D model file for ${machineName}`} onChange={chosen} />
@@ -125,11 +132,13 @@ function Panel({ machineId, machineName }: { machineId: string; machineName: str
       {error != null && <ErrorNotice error={error} className="mt-2" />}
       {shown && model && (
         <div className="mt-3">
-          <ModelPreview data={shown} turnDeg={model.turn_deg} label={`3D model of ${machineName}`} />
+          <ModelPreview data={shown} turnDeg={model.turn_deg} tipX={model.tip_x_deg ?? 0} tipZ={model.tip_z_deg ?? 0} label={`3D model of ${machineName}`} />
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <Button size="sm" data-write disabled={busy != null} onClick={() => void turn(-1)}>Turn left</Button>
             <Button size="sm" data-write disabled={busy != null} onClick={() => void turn(1)}>Turn right</Button>
-            <p className="text-xs text-ink-muted">The arrow points to the front: the bottom edge of the floor plan. Turns are saved.</p>
+            <Button size="sm" data-write disabled={busy != null} onClick={() => void tip("x")}>Tip forward</Button>
+            <Button size="sm" data-write disabled={busy != null} onClick={() => void tip("z")}>Tip sideways</Button>
+            <p className="text-xs text-ink-muted">The arrow points to the front: the bottom edge of the floor plan. Lying on its side? Tip it until it stands. Turns and tips are saved.</p>
           </div>
         </div>
       )}

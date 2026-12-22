@@ -1,12 +1,13 @@
 "use client";
 /** Chrome-free pieces for the embed panels: they sit in a 360-480 px CMMS side panel, a Teams tab or an HMI
  *  browser. Text carries every meaning; color only backs it up. View only: no control changes anything. */
+import { BarePage } from "@/components/shell/bare-page";
 import type { ReactNode } from "react";
 import { cx } from "@/components/ui/primitives";
 
 export function PanelShell({ children, label }: { children: ReactNode; label: string }) {
   return (
-    <main data-bare-page aria-label={label} className="min-h-screen bg-canvas px-3 py-3 text-sm text-ink">
+    <main data-bare-page aria-label={label} className="min-h-screen bg-canvas px-3 py-3 text-sm text-ink"><BarePage />
       <div className="mx-auto max-w-[720px] space-y-3">{children}</div>
     </main>
   );
@@ -54,7 +55,7 @@ export function Footnote() {
 
 export function PanelMessage({ title, body }: { title: string; body: string }) {
   return (
-    <main data-bare-page className="flex min-h-screen items-center justify-center bg-canvas p-4 text-center">
+    <main data-bare-page className="flex min-h-screen items-center justify-center bg-canvas p-4 text-center"><BarePage />
       <div className="max-w-sm space-y-2">
         <h1 className="text-base font-semibold text-ink">{title}</h1>
         <p className="text-sm text-ink-muted">{body}</p>

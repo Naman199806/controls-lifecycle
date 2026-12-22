@@ -71,10 +71,11 @@ body {
   outline-offset: 2px;
 }
 
-/* A page that renders [data-bare-page] (sign-in) hides the app shell chrome. */
-/* Next keeps visited pages mounted but hidden (display:none) for back/forward; a hidden bare page must not hide the chrome. */
-/* The hiding element can be the bare page itself or any wrapper around it, so check both. */
-body:has([data-bare-page]):not(:has([data-bare-page][hidden], [data-bare-page][style*="display: none"], [hidden] [data-bare-page], [style*="display: none"] [data-bare-page])) [data-shell-chrome] {
+/* A page that renders [data-bare-page] (sign-in) hides the app shell chrome: it marks the body with data-bare
+   (components/shell/bare-page). The second selector only covers the server render, before that has run.
+   No style or hidden attributes inside :has: that made Chrome restyle the shell on every inline style write (brief 324). */
+body[data-bare] [data-shell-chrome],
+body:not([data-bare-seen]):has([data-bare-page]) [data-shell-chrome] {
   display: none !important;
 }
 

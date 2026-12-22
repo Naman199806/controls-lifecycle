@@ -31,11 +31,12 @@ export function createMockModels(now: () => number = Date.now, glb: () => ArrayB
       const old = rows.get(machineId);
       rows.set(machineId, {
         machine_id: machineId, file_name: fileName, state: "queued", error: null, lods: old?.lods ?? [], size_mm: old?.size_mm,
-        turn_deg: old?.turn_deg ?? 0, built_at: old?.built_at, done: now() + CONVERT_MS,
+        turn_deg: old?.turn_deg ?? 0, tip_x_deg: old?.tip_x_deg, tip_z_deg: old?.tip_z_deg, built_at: old?.built_at, done: now() + CONVERT_MS,
         readable: /^\s*ISO-10303-21;/.test(head) || head.split("\n")[0].charAt(72) === "S",
       });
     },
     async turn(machineId: string, turnDeg: number): Promise<void> { get(machineId).turn_deg = turnDeg; },
+    async tip(machineId: string, tipX: number, tipZ: number): Promise<void> { Object.assign(get(machineId), { tip_x_deg: tipX, tip_z_deg: tipZ }); },
     async remove(machineId: string): Promise<void> { get(machineId); rows.delete(machineId); },
     async glb(): Promise<ArrayBuffer> { return glb(); },
   };

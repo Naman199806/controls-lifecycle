@@ -1,6 +1,7 @@
 "use client";
 /** /embed/tablet?t=<line embed token>: make this device a CMMS tablet. Scanned machine labels then open the
  *  Racklore panel for the line instead of the floor app (one label, both). Stored on this device only. */
+import { BarePage } from "@/components/shell/bare-page";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { tokenFrom } from "@/features/embed/logic";
@@ -36,5 +37,5 @@ function Setup() {
 }
 
 export default function TabletPage() {
-  return <Suspense fallback={<main data-bare-page className="min-h-screen bg-canvas" />}><Setup /></Suspense>;
+  return <Suspense fallback={<main data-bare-page className="min-h-screen bg-canvas"><BarePage /></main>}><Setup /></Suspense>;
 }

@@ -27,6 +27,7 @@ requires a row here (enforced by `tests/test_errors.py` in each package).
 | `CONTRIBUTION_SORT_NOT_ALLOWED` | A list of people was asked for in any order but name or department: people are never ranked | `api.routes.contribution` | 400 | no | Use `sort=name` or `sort=department` |
 | `STORE_NOT_FOUND` | Row does not exist or is not visible to this tenant (RLS) | `StoreNotFound` (`store.errors`) | 404 | no | Id is correct; caller's tenant owns the row |
 | `STORE_INVALID_TRANSITION` | Extraction is not `proposed`, or confirm has no `target_id` | `StoreInvalidTransition` (`store.errors`) | 409 | no | Current extraction status; pass `target_id` on confirm |
+| `STORE_DRAFT_CHANGED` | A layout save was made over a draft that another tab or person saved since (brief 324) | `StoreDraftChanged` (`store.errors`) | 409 | no | Read the newest version; keep yours as a new draft or load theirs |
 | `STORE_INVALID_CURSOR` | Pagination cursor is malformed or belongs to another list | `StoreInvalidCursor` (`store.errors`) | 400 | no | Pass back `next_cursor` unchanged, to the same list |
 | `STORE_INVALID_INPUT` | A value the database would reject, caught before SQL (e.g. unknown extraction `source_kind`) | `StoreInvalidInput` (`store.errors`) | 422 | no | Use one of the allowed values listed in `details.allowed` |
 | `STORAGE_DOCUMENT_TOO_LARGE` | Upload exceeds the document store size limit (S3_MAX_BYTES) | `jobqueue.storage_s3` | 413 | no | File size vs S3_MAX_BYTES |

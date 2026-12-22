@@ -33,3 +33,13 @@ test("versions: save a draft, publish it, restore the first", () => {
   assert.throws(() => mockLayouts.get("line-x", 9), /not found/);
   assert.deepEqual(mockLayouts.versions("line-empty", []), []);
 });
+
+test("sample data refuses a save over a draft that moved on, like the server", () => {
+  const line = "clash-line";
+  const d = sampleDrawing([{ id: "m1", name: "Filler" }]);
+  const v1 = mockLayouts.save(line, d, { version: 0, revision: 0 });
+  assert.equal(v1.layout.revision, 1);
+  assert.throws(() => mockLayouts.save(line, d, { version: 0, revision: 0 }), { code: "STORE_DRAFT_CHANGED" });
+  assert.equal(mockLayouts.update(line, 1, d, 1).layout.revision, 2);
+  assert.throws(() => mockLayouts.update(line, 1, d, 1), { code: "STORE_DRAFT_CHANGED" });
+});

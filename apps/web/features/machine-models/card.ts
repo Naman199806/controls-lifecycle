@@ -14,6 +14,8 @@ export interface MachineModel {
   lods: ReadonlyArray<{ lod: number; bytes: number; triangles: number }>;
   size_mm?: number[] | null;
   turn_deg: number;
+  tip_x_deg?: number;
+  tip_z_deg?: number;
   built_at?: string | null;
 }
 
@@ -43,10 +45,13 @@ export function cardState(model: MachineModel | null, jobState?: string | null):
 /** One quarter turn: 1 is clockwise seen from above, -1 the other way. */
 export const nextTurn = (deg: number, way: 1 | -1) => (((deg + way * 90) % 360) + 360) % 360;
 
-/** `size_mm` is width, height, depth (as the model file has it, before any turn). */
-export function sizeText(size: ReadonlyArray<number> | null | undefined): string | null {
+/** `size_mm` is width, height, depth as the model file has it. A tip (about z first, then x, as it is drawn) changes
+ *  which of them stands up; a turn is not counted. */
+export function sizeText(size: ReadonlyArray<number> | null | undefined, tipX = 0, tipZ = 0): string | null {
   if (!size || size.length < 3) return null;
-  const [w, h, d] = size.map((v) => (v / 1000).toFixed(1));
+  let [w, h, d] = size.map((v) => (v / 1000).toFixed(1));
+  if (tipZ % 180) [w, h] = [h, w];
+  if (tipX % 180) [h, d] = [d, h];
   return `${w} m wide, ${d} m deep, ${h} m high`;
 }
 

@@ -8465,6 +8465,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/machines/{machine_id}/model/tip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Tip Model */
+        put: operations["tip_model_machines__machine_id__model_tip_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/machines/{machine_id}/model/turn": {
         parameters: {
             query?: never;
@@ -20546,6 +20563,11 @@ export interface components {
             machine_layers?: string | null;
             /** Units */
             units?: string | null;
+            /**
+             * Unticked
+             * @description comma separated item keys not put on the layout
+             */
+            unticked?: string | null;
         };
         /** Body_save_plant_plan_plants__plant_id__map_plan_post */
         Body_save_plant_plan_plants__plant_id__map_plan_post: {
@@ -32273,6 +32295,11 @@ export interface components {
             created_at: string;
             /** Created By */
             created_by: string | null;
+            /**
+             * Created By Name
+             * @description Who saved it last, when the company knows the name.
+             */
+            created_by_name?: string | null;
             /** Current */
             current: boolean;
             /** Depth Mm */
@@ -32293,6 +32320,11 @@ export interface components {
             published_by: string | null;
             /** Restored From */
             restored_from: number | null;
+            /**
+             * Revision
+             * @description Saves made to this version; send it back as base_revision.
+             */
+            revision: number;
             /** Rotation Deg */
             rotation_deg: number;
             /**
@@ -32325,6 +32357,11 @@ export interface components {
             created_at: string;
             /** Created By */
             created_by: string | null;
+            /**
+             * Created By Name
+             * @description Who saved it last, when the company knows the name.
+             */
+            created_by_name?: string | null;
             /** Current */
             current: boolean;
             /** Note */
@@ -32335,6 +32372,11 @@ export interface components {
             published_by: string | null;
             /** Restored From */
             restored_from: number | null;
+            /**
+             * Revision
+             * @description Saves made to this version; send it back as base_revision.
+             */
+            revision: number;
             /**
              * Status
              * @enum {string}
@@ -34303,6 +34345,16 @@ export interface components {
              * @enum {string}
              */
             state: "queued" | "ready" | "failed";
+            /**
+             * Tip X Deg
+             * @default 0
+             */
+            tip_x_deg: number;
+            /**
+             * Tip Z Deg
+             * @default 0
+             */
+            tip_z_deg: number;
             /**
              * Turn Deg
              * @default 0
@@ -52564,6 +52616,19 @@ export interface components {
             /** Source */
             source: string;
         };
+        /** TipIn */
+        TipIn: {
+            /**
+             * Tip X Deg
+             * @enum {integer}
+             */
+            tip_x_deg: 0 | 90 | 180 | 270;
+            /**
+             * Tip Z Deg
+             * @enum {integer}
+             */
+            tip_z_deg: 0 | 90 | 180 | 270;
+        };
         /** TopOpportunityOut */
         TopOpportunityOut: {
             /** Href */
@@ -68913,7 +68978,12 @@ export interface operations {
     };
     save_draft_lines__line_id__layout_draft_put: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Newest version you saw, 0 for none. */
+                base_version?: number | null;
+                /** @description Its revision, 0 for none. */
+                base_revision?: number | null;
+            };
             header?: never;
             path: {
                 line_id: string;
@@ -69014,7 +69084,10 @@ export interface operations {
     };
     update_draft_lines__line_id__layout_versions__version__put: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The revision you are writing over. */
+                base_revision?: number | null;
+            };
             header?: never;
             path: {
                 line_id: string;
@@ -74979,6 +75052,41 @@ export interface operations {
                 };
                 content: {
                     "model/gltf-binary": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tip_model_machines__machine_id__model_tip_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TipIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineModelOut"];
                 };
             };
             /** @description Validation Error */

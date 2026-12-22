@@ -45,7 +45,7 @@ import { RouteFocus } from "./route-focus";
  * context bar, and a bottom bar Home · Lines · Incidents · Search · More (More opens the full menu).
  * Ctrl/⌘ K opens search everywhere. Brief 104: the sidebar and phone bar follow the persona (engineer, manager,
  * maintenance; switch it in the sidebar's Workspace menu); search still reaches every page. A page can opt out of the chrome (sign-in) by rendering an element with
- * `data-bare-page`; globals.css hides `[data-shell-chrome]` then.
+ * `data-bare-page` with the BarePage mark inside; globals.css hides `[data-shell-chrome]` then.
  */
 // Brief 245: loaded on first use, not in the first-load JS. Nothing is on screen until they open, and the wrappers below
 // render null until then, so the server never renders them: no `ssr: false` (it makes Next's instant validation bail on every route).

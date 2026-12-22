@@ -4,6 +4,7 @@
  * moves with history.pushState (no server round trip): /floor (scan + recent machines), ?t=<token> (a scanned
  * label), ?m=<machine> (the card), ?m=<machine>&log=1 (log work).
  */
+import { BarePage } from "@/components/shell/bare-page";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -144,7 +145,7 @@ function FloorInner() {
   const sync = useFloorSync();
 
   return (
-    <main data-bare-page className="min-h-screen bg-canvas text-ink">
+    <main data-bare-page className="min-h-screen bg-canvas text-ink"><BarePage />
       <div className="mx-auto max-w-5xl space-y-4 px-4 py-3">
         <nav className="flex items-center justify-between gap-3">
           {machine || token || view ? (

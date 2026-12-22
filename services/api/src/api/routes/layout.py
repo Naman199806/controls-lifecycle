@@ -128,6 +128,8 @@ class LineLayoutVersionOut(BaseModel):
     created_at: datetime
     published_by: Optional[UUID]
     published_at: Optional[datetime]
+    revision: int = Field(description="Saves made to this version; send it back as base_revision.")
+    created_by_name: Optional[str] = Field(None, description="Who saved it last, when the company knows the name.")
 
 
 class LineLayoutOut(LineLayoutVersionOut):
@@ -205,19 +207,25 @@ def current_layout(line_id: UUID, principal=Depends(require("plant:read"))):
 
 
 @router.put("/lines/{line_id}/layout/draft", response_model=LineLayoutSavedOut)
-def save_draft(line_id: UUID, body: LineLayoutDrawingBody, principal=Depends(require("plant:write"))):
+def save_draft(line_id: UUID, body: LineLayoutDrawingBody, principal=Depends(require("plant:write")),
+               base_version: Optional[int] = Query(None, ge=0, description="Newest version you saw, 0 for none."),
+               base_revision: Optional[int] = Query(None, ge=0, description="Its revision, 0 for none.")):
+    if (base_version is None) != (base_revision is None):
+        raise HTTPException(422, "send base_version and base_revision together")
+    seen = None if base_version is None else (base_version, base_revision)
     drawing = _drawing(body)
     _refuse([i for i in _issues(drawing) if i.blocks_save], "saved")
     with tenant_db(principal) as s:
-        return _saved(repo.save_draft(s, line_id, drawing))
+        return _saved(repo.save_draft(s, line_id, drawing, seen=seen))
 
 
 @router.put("/lines/{line_id}/layout/versions/{version}", response_model=LineLayoutSavedOut)
-def update_draft(line_id: UUID, version: int, body: LineLayoutDrawingBody, principal=Depends(require("plant:write"))):
+def update_draft(line_id: UUID, version: int, body: LineLayoutDrawingBody, principal=Depends(require("plant:write")),
+                 base_revision: Optional[int] = Query(None, ge=1, description="The revision you are writing over.")):
     drawing = _drawing(body)
     _refuse([i for i in _issues(drawing) if i.blocks_save], "saved")
     with tenant_db(principal) as s:
-        return _saved(repo.update_draft(s, line_id, version, drawing))
+        return _saved(repo.update_draft(s, line_id, version, drawing, revision=base_revision))
 
 
 # ---- the drawing behind the layout (brief 317) ----------------------------------------------------------------
@@ -277,10 +285,20 @@ def _store_background(principal, svg: str) -> UUID:
     return doc.id
 
 
+def _with_outlines(svg: str, items: list, keys: set[str]) -> str:
+    """The reader leaves every proposed footprint out of the drawing behind (it becomes a layout item). The ones a
+    person unticks become nothing, so their outlines go back into that drawing (brief 324)."""
+    paths = "".join('<path d="M' + " ".join(f"{x:g} {y:g}" for x, y in i["footprint_mm"]) + 'Z"/>'
+                    for i in items if i["key"] in keys)
+    return svg.removesuffix("</svg>") + paths + "</svg>" if svg.endswith("</svg>") else svg
+
+
 @router.post("/lines/{line_id}/layout/background", response_model=LineLayoutBackgroundSavedOut)
 def save_background(line_id: UUID, file: Optional[UploadFile] = File(None),
                     job_id: Optional[str] = Form(None, max_length=64), units: Optional[str] = Form(None, max_length=8),
                     machine_layers: Optional[str] = Form(None, max_length=500),
+                    unticked: Optional[str] = Form(None, max_length=8000,
+                                                   description="comma separated item keys not put on the layout"),
                     principal=Depends(require("plant:write"))):
     """The drawing is read here (or by the import job), never taken as markup from the client."""
     _require_line(principal, line_id)
@@ -290,20 +308,23 @@ def save_background(line_id: UUID, file: Optional[UploadFile] = File(None),
             raise HTTPException(404, "that drawing is no longer available; upload it again")
         if status.state != "succeeded":
             raise HTTPException(409, "the drawing is still being read")
-        svg = (status.result or {}).get("background_svg")
+        read = status.result or {}
     elif file is not None and (file.filename or "").lower().endswith(".dxf"):
         data = file.file.read(INLINE_MAX_BYTES + 1)
         if len(data) > INLINE_MAX_BYTES:
             raise HTTPException(413, "this drawing is large: send the job that read it instead of the file")
         try:
-            svg = preview_plan(data, file.filename, [], units=units or None,
-                               machine_layers=machine_layers.split(",") if machine_layers else None)["background_svg"]
+            read = preview_plan(data, file.filename, [], units=units or None,
+                                machine_layers=machine_layers.split(",") if machine_layers else None)
         except CadPlanTooLarge as exc:
             raise HTTPException(413, exc.message) from None
         except CadPlanError as exc:
             raise HTTPException(422, exc.message) from None
     else:
         raise HTTPException(422, "send the DXF drawing, or the job that read it")
+    svg = read.get("background_svg")
+    if svg and unticked:
+        svg = _with_outlines(svg, read.get("items") or [], set(unticked.split(",")))
     if not svg:
         raise HTTPException(422, "that drawing has nothing to show behind the layout")
     return LineLayoutBackgroundSavedOut(document_id=_store_background(principal, svg))

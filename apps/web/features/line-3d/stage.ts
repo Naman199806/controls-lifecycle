@@ -7,7 +7,7 @@ import { MAP_STATES, type MapState } from "../line-map/state";
 import type { LiveMachine } from "../live/types";
 import type { Layout } from "../line-map/types";
 import type { LineModel } from "../machine-models/api";
-import { blocks, cameraFor, EYE_M, fitModel, floorOf, FOV_DEG, modelYaw, pixelRatio, walkStep, type Block, type Pose, type ViewName } from "./scene";
+import { blocks, cameraFor, EYE_M, fitModel, floorOf, FOV_DEG, modelYaw, quarter, pixelRatio, walkStep, type Block, type Pose, type ViewName } from "./scene";
 
 /** Where a machine is on the screen, in px inside the view: above it (its label) and its middle (hover and tap). */
 export interface Spot { x: number; y: number; bodyX: number; bodyY: number; inView: boolean }
@@ -127,7 +127,8 @@ export async function createStage(host: HTMLElement, { layout, models, light, on
       if (!data) return;
       try {
         const { scene: model } = await new GLTFLoader().parseAsync(data.glb.slice(0), "");
-        model.rotation.y = modelYaw(block.rotationDeg, data.turnDeg);
+        // Stood up first (z, then x), then turned to face its way.
+        model.rotation.set(quarter(data.tipX), modelYaw(block.rotationDeg, data.turnDeg), quarter(data.tipZ), "YXZ");
         const bounds = new THREE.Box3().setFromObject(model);
         const fit = fitModel({ min: bounds.min.toArray(), max: bounds.max.toArray() }, block);
         const holder = new THREE.Group();

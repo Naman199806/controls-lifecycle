@@ -3,15 +3,16 @@
  *  front (the bottom edge of the floor plan). Drag to look around. three is imported on mount only; draws on change. */
 import { useEffect, useRef, useState } from "react";
 
-type Show = (turnDeg: number) => void;
+interface Pose { turn: number; tipX: number; tipZ: number }
+type Show = (pose: Pose) => void;
 
-export function ModelPreview({ data, turnDeg, label }: { data: ArrayBuffer; turnDeg: number; label: string }) {
+export function ModelPreview({ data, turnDeg, tipX, tipZ, label }: { data: ArrayBuffer; turnDeg: number; tipX: number; tipZ: number; label: string }) {
   const host = useRef<HTMLDivElement>(null);
   const show = useRef<Show | null>(null);
-  const turn = useRef(turnDeg);
+  const pose = useRef<Pose>({ turn: turnDeg, tipX, tipZ });
   const [error, setError] = useState(false);
 
-  useEffect(() => { turn.current = turnDeg; show.current?.(turnDeg); }, [turnDeg]);
+  useEffect(() => { pose.current = { turn: turnDeg, tipX, tipZ }; show.current?.(pose.current); }, [turnDeg, tipX, tipZ]);
 
   useEffect(() => {
     const el = host.current!;
@@ -30,11 +31,8 @@ export function ModelPreview({ data, turnDeg, label }: { data: ArrayBuffer; turn
       canvas.style.cssText = "width:100%;height:100%;display:block";
       el.appendChild(canvas);
 
-      // Stand the model's footprint on the middle of the floor, then turn about that middle.
       const bounds = new THREE.Box3().setFromObject(model);
-      const centre = bounds.getCenter(new THREE.Vector3());
       const size = bounds.getSize(new THREE.Vector3());
-      model.position.set(-centre.x, -bounds.min.y, -centre.z);
       const material = new THREE.MeshLambertMaterial({ color: 0x8c949e, flatShading: true, side: THREE.DoubleSide });
       model.traverse((o) => {
         const mesh = o as import("three").Mesh;
@@ -43,7 +41,7 @@ export function ModelPreview({ data, turnDeg, label }: { data: ArrayBuffer; turn
       const turned = new THREE.Group();
       turned.add(model);
       const radius = Math.max(size.length() / 2, 1e-6);
-      const reach = Math.max(size.x, size.z) / 2;
+      const reach = Math.max(size.x, size.y, size.z) / 2;
       const scene = new THREE.Scene();
       scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f98, 2.4));
       const sun = new THREE.DirectionalLight(0xffffff, 1.2);
@@ -55,15 +53,23 @@ export function ModelPreview({ data, turnDeg, label }: { data: ArrayBuffer; turn
       const dist = (radius / Math.sin((camera.fov * Math.PI) / 360)) * 1.15;
       camera.position.set(1, 0.8, 1.4).normalize().multiplyScalar(dist);
       const controls = new OrbitControls(camera, canvas);
-      controls.target.set(0, size.y / 2, 0);
       controls.enablePan = false;
       controls.maxPolarAngle = Math.PI / 2 - 0.03;
       controls.update();
 
       const render = () => renderer.render(scene, camera);
       controls.addEventListener("change", render);
-      show.current = (deg) => {
-        turned.rotation.y = (-deg * Math.PI) / 180;
+      show.current = ({ turn, tipX, tipZ }) => {
+        // Stand it up, then put its footprint back on the middle of the floor.
+        model.position.set(0, 0, 0);
+        model.rotation.set((tipX * Math.PI) / 180, 0, (tipZ * Math.PI) / 180, "YXZ");
+        turned.rotation.y = 0;
+        const box = new THREE.Box3().setFromObject(model);
+        const middle = box.getCenter(new THREE.Vector3());
+        model.position.set(-middle.x, -box.min.y, -middle.z);
+        controls.target.set(0, (box.max.y - box.min.y) / 2, 0);
+        controls.update();
+        turned.rotation.y = (-turn * Math.PI) / 180;
         render();
       };
       const watch = new ResizeObserver(() => {
@@ -71,7 +77,7 @@ export function ModelPreview({ data, turnDeg, label }: { data: ArrayBuffer; turn
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
-        show.current?.(turn.current);
+        show.current?.(pose.current);
       });
       watch.observe(el);
       cleanup = () => {
@@ -90,7 +96,7 @@ export function ModelPreview({ data, turnDeg, label }: { data: ArrayBuffer; turn
 
   if (error) return <p className="text-sm text-ink-muted">This device cannot show the 3D preview. The model is still on the machine.</p>;
   return (
-    <div ref={host} role="img" aria-label={label} data-model-preview data-turn={turnDeg}
+    <div ref={host} role="img" aria-label={label} data-model-preview data-turn={turnDeg} data-tip={`${tipX},${tipZ}`}
       className="relative h-64 w-full cursor-grab touch-none overflow-hidden rounded-md border border-line bg-surface-sunken" />
   );
 }

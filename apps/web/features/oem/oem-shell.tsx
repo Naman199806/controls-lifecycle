@@ -1,6 +1,7 @@
 "use client";
 /** The OEM portal's own shell (brief 100): no plant navigation, no company picker. It renders `data-bare-page`
  *  so the plant app shell hides, and covers the viewport with its own top bar. OEM users never see plant pages. */
+import { BarePage } from "@/components/shell/bare-page";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
@@ -33,7 +34,7 @@ function OemNav() {
 
 export function OemShell({ children }: { children: ReactNode }) {
   return (
-    <div data-bare-page className="fixed inset-0 z-40 overflow-y-auto bg-canvas">
+    <div data-bare-page className="fixed inset-0 z-40 overflow-y-auto bg-canvas"><BarePage />
       <a href="#oem-main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2 focus:shadow-pop">
         Skip to content
       </a>
