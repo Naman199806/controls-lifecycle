@@ -7,6 +7,7 @@ Each Orca workspace runs ONE brief. Read your brief, this file, and `docs/ARCHIT
 ## Hard rules
 - Read-only toward plant systems, always. No code that writes to a PLC, MES or CMMS.
 - Never commit customer files. Test fixtures are synthetic. `*.ACD`, `customer-data/` stay out.
+- No key-shaped literals anywhere, even fake ones in tests (`sk-...`, `rk_live...`, JWTs): build them from parts. Netlify's secret scan fails the deploy on them.
 - Untrusted XML is parsed with `defusedxml` only. Never `xml.etree` on raw input.
 - Anything that decides whether a part is safe to install is a deterministic rule with a
   cited source. No LLM calls in parsers, matchers or verdicts.
