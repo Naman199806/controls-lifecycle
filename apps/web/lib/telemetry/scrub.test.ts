@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { pathTemplate, scrubText } from "./scrub";
 
 const JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.c2lnbmF0dXJlLXRleHQ";
+const FAKE_KEY = ["sk", "live", "AbCdEf0123456789xyz"].join("-");
+
 const CASES: Array<[string, string]> = [
   ["login failed for sam.ortiz@example.test", "sam.ortiz@example.test"],
   ["Authorization: Bearer abcdefghijklmnop12345", "abcdefghijklmnop12345"],
@@ -17,7 +19,8 @@ const CASES: Array<[string, string]> = [
   ["open C:\\Users\\sam.ortiz\\Desktop\\x.csv", "sam.ortiz"],
   ["open /home/sam.ortiz/x.csv", "sam.ortiz"],
   ["blob 0123456789abcdef0123456789abcdef0123 end", "0123456789abcdef0123456789abcdef0123"],
-  ["key sk-live-AbCdEf0123456789xyz used", "sk-live-AbCdEf0123456789xyz"],
+  // Built from parts so the deploy's secret scan doesn't take this made-up key for a real one.
+  [`key ${FAKE_KEY} used`, FAKE_KEY],
 ];
 
 for (const [text, leak] of CASES) {
