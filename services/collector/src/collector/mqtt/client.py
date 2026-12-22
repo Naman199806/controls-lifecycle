@@ -52,6 +52,7 @@ class ReadOnlyMqttClient:
         self._subs: list[str] = []
         self._on_message: Optional[Callable[[str, bytes], None]] = None
         c.on_connect = self._handle_connect
+        c.on_subscribe = self._handle_subscribe
         c.on_disconnect = self._handle_disconnect
         c.on_message = self._handle_message
 
@@ -81,8 +82,19 @@ class ReadOnlyMqttClient:
             return
         if self._subs:   # clean session: subscribe again after every (re)connect
             client.subscribe([(s, 1) for s in self._subs])
-        self.connected.set()
-        log.info("mqtt.connected", extra={"host": self.broker.host, "subscriptions": len(self._subs)})
+        else:
+            self.connected.set()
+
+    def _handle_subscribe(self, client, userdata, mid, reason_codes, properties=None) -> None:
+        """"Connected" means the broker accepted our topics: before that it sends us nothing, and a broker that
+        refuses every topic (an access rule) would otherwise look connected while no data ever arrives."""
+        refused = [t for t, rc in zip(self._subs, reason_codes) if getattr(rc, "is_failure", False)]
+        if refused:
+            log.warning("mqtt.subscribe_refused", extra={"topics": refused})
+        accepted = len(self._subs) - len(refused)
+        if accepted > 0:
+            self.connected.set()
+            log.info("mqtt.connected", extra={"host": self.broker.host, "subscriptions": accepted})
 
     def _handle_disconnect(self, client, userdata, flags, reason_code, properties=None) -> None:
         self.connected.clear()
