@@ -21,6 +21,7 @@ Renders screens per `app/<route>` with feature code under `features/<name>/`. Pr
 
 `features/line-3d/` (brief 312) is `/lines/[id]/3d` (Equipment › 3D view): the same layout raised to its heights with three.js (loaded only there), sharing the 2D map's states, constraint rule (`use-line-map.ts`) and machine card. A device without WebGL2, or a weak one, gets the 2D map. A machine's own GLB model replaces its box (`models.ts`, read by brief 314's `machine-models`). Read-only.
 `features/floor-mode/` (brief 304) applies glove mode and the glare theme to the floor pages outside `/floor` (my work, capture, handover, the capture sheet) and holds the language/glove/glare card on Me › Settings. Floor-page words live in `messages/{en,es}.json` (merged with `lib/i18n/`); `i18n-coverage.test.ts` fails on a new English-only string in any file it lists, so add new floor-page files to that list. Pure logic takes `t: Translate`, English by default, and stored ticket text stays English.
+`features/pilot-command/` (brief 306) is `/admin/pilot-command`: one page per pilot for Racklore staff. It only words what the API returned; the note is edited and copied by a person.
 `features/machine-models/` (brief 314) loads each machine's converted GLB for the 3D line view (`getMachineModels`).
 
 ## Writes
