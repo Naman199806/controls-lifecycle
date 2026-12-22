@@ -96,3 +96,16 @@ def test_example_config_has_no_listener_and_no_key():
     raw = tomllib.loads((PKG / "collector.example.toml").read_text(encoding="utf-8"))
     assert not [k for k in raw if re.search(r"listen|bind|port|api_key$", k)]
     assert raw["api_url"].startswith("https://")
+
+
+def test_the_msi_ships_the_release_public_keys_next_to_the_updater(wxs):
+    sources = [f.get("Source") for f in wxs.iter("{%s}File" % NS["w"])]
+    assert "packaging\\release-key.pub" in sources
+    assert "release-key.pub" in (PKG / "installer.iss").read_text(encoding="utf-8")
+
+
+def test_an_update_cut_by_power_loss_is_recovered_at_boot(wxs):
+    ca = custom_actions(wxs)
+    create = ca["RecoveryTaskCreate"].get("ExeCommand")
+    assert "/SC ONSTART" in create and "--recover" in create
+    assert "/Delete" in ca["RecoveryTaskDelete"].get("ExeCommand")

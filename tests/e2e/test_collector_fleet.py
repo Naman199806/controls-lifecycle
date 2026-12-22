@@ -268,3 +268,43 @@ def test_bad_release_rolls_back_good_one_promotes_and_diagnostics_are_redacted(e
         actions = {r[0] for r in conn.execute(text("select action from audit_log where target_table = "
                                                    "'fleet_collector' and target_id = :i"), {"i": cid})}
     assert {"collector.ring.changed", "collector.diagnostics.requested"} <= actions
+
+
+def test_a_release_we_did_not_sign_is_refused_and_the_fleet_page_says_why(engine, plant, tmp_path):
+    """Brief 326: somebody who controls the server can offer anything; the installed updater only takes our signature."""
+    from fleet_host import API, SampleHost, signed
+
+    from collector import signing
+    from collector.updater import run_update
+    from collector.updates import RemoteAgent
+
+    class PlantPc(SampleHost):
+        def local_hour(self):
+            return 3
+
+    app, _, _, _ = plant
+    staff, collector_http = clients(app)
+    pem, public = signing.generate_key()
+    stolen_server_pem, _ = signing.generate_key()
+    program, data = tmp_path / "program", tmp_path / "data"
+    state = data / "state"
+    state.mkdir(parents=True)
+    host = PlantPc(program, state)
+    (program / signing.KEY_FILE).write_text(public)
+    (data / "collector.toml").write_text(f'api_url = "{API}"\n')
+    agent = RemoteAgent(collector_http, site="Sample refused", state_dir=state, version="1.0.0")
+    assert agent.run_once()
+
+    def mine():
+        return next(c for c in staff.get("/collector-fleet").json()["items"] if c["site"] == "Sample refused")
+
+    assert staff.put(f"/collector-fleet/{mine()['id']}/ring", json={"ring": "canary"}).status_code == 200
+    assert staff.post("/collector-fleet/releases", json=signed(stolen_server_pem, "19.8.0")).status_code == 201
+    assert agent.run_once()                                                # the offer reaches the plant PC
+    res = run_update(program, data, host)
+    assert res.status == "failed" and "signature does not match" in res.detail
+    assert host.exe.read_bytes() == b"SAMPLE-EXE 1.0.0" and "download" not in host.calls
+    assert agent.run_once()
+    row = mine()
+    assert (row["version"], row["update_status"], row["update_version"]) == ("1.0.0", "failed", None)
+    assert row["update_detail"].startswith("refused:") and "signature does not match" in row["update_detail"]

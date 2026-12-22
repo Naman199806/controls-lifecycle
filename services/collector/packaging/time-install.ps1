@@ -82,7 +82,7 @@ try {
     if ($p.ExitCode -ne 0) { throw "msiexec exit $($p.ExitCode)" }
     Start-Sleep -Seconds 2
     if (Get-Service ControlsLifecycleCollector -ErrorAction SilentlyContinue) { throw "service still registered" }
-    if (Get-ScheduledTask -TaskName "Controls Lifecycle Collector Update" -ErrorAction SilentlyContinue) { throw "update task still registered" }
+    if (Get-ScheduledTask -TaskName "Controls Lifecycle Collector Update*" -ErrorAction SilentlyContinue) { throw "update task still registered" }
     if (Test-Path $exe) { throw "binary not removed" }
     if (Test-Path $prog) { throw "program folder not removed" }
     if (-not (Test-Path (Join-Path $data "collector.toml"))) { throw "config was deleted" }

@@ -150,7 +150,7 @@ What the MSI does, in the words IT will ask for:
 | Account the service runs as | `NT SERVICE\ControlsLifecycleCollector`, a virtual account: no password, no local admin, not a domain account. It reads only the data folder and the export folders you grant. |
 | Inbound ports / firewall rules | None. The MSI adds no firewall rule and the collector listens on nothing. |
 | What is written where | Program files in `C:\Program Files\ControlsLifecycle\Collector`. Config, the DPAPI-encrypted key and the queue in `C:\ProgramData\ControlsLifecycle\Collector` (not part of the package). |
-| Scheduled task | One, `Controls Lifecycle Collector Update`, daily at 03:15 as SYSTEM, running `collector-updater.exe` (section 7). `AUTOUPDATE=0` on the msiexec line leaves it out. |
+| Scheduled task | One, `Controls Lifecycle Collector Update`, daily at 03:15 as SYSTEM, running `collector-updater.exe` (section 7). `AUTOUPDATE=0` on the msiexec line leaves it out. A second, at-boot task (`... Update Recovery`) only undoes an update cut off by a power loss. |
 | Silent uninstall | `msiexec /x ... /qn` removes the service, the task and the files and keeps config and queue. Add `PURGE=1` to delete those too. |
 | Signature | Released MSIs are signed by us; see `docs/pilot/collector-signing.md`. Check it before you deploy. |
 
@@ -172,22 +172,26 @@ Service name in every case: `ControlsLifecycleCollector`.
 
 ## 7. Update
 
-**Automatic (default with the MSI).** Each night `collector-updater.exe` asks the API for the newest release. If it is newer it downloads it,
-checks size and SHA-256 (and the Authenticode signature when `require_signature = true` in `updater.toml`), runs the new exe's `--version`,
-stops the service, keeps the old exe as `collector.exe.bak`, swaps, starts, and watches the service for 30 seconds. If the service does not
-stay up, the old exe is put back and started again, and that version is not tried again until a newer one is published.
-Every step is a line in `state\update.jsonl`; the queue, config and key are never touched. Exit code 1 and `update_rolled_back` in the log
-mean a rollback happened.
+**Automatic (default with the MSI).** Each night `collector-updater.exe` looks for a newer release. It installs it only when our
+release key signed it (public keys: `release-key.pub` in the program folder) and it is newer than the installed `collector.exe`. It then
+downloads it, checks size and SHA-256, runs the new exe's `--version`, stops the service, keeps the old exe as `collector.exe.bak`, swaps,
+starts, and watches the service for 30 seconds. If the service does not stay up, the old exe is put back and started again, and that
+version is not tried again until a newer one is published. A power cut part way is undone at the next boot
+(task `Controls Lifecycle Collector Update Recovery`). Every step is a line in `state\update.jsonl`; the queue, config and API key are never
+touched. A refused release leaves the running version in place, with `refused: <why>` in the log.
 
 `updater.toml` (next to `collector.toml`, every key optional):
 
 ```toml
-enabled = true               # false: never update by itself (change-controlled plants)
-require_signature = false    # true: refuse an exe without a valid Authenticode signature
-window_start_hour = 1        # local hours the update may run in; equal values mean any time
+enabled = true                # false: never update by itself (change-controlled plants)
+require_authenticode = false  # true: also refuse an exe without a valid Authenticode signature
+window_start_hour = 1         # local hours the update may run in; equal values mean any time
 window_end_hour = 5
-settle_s = 30                # how long the new service must stay running
+settle_s = 30                 # how long the new service must stay running
 ```
+
+The signature check cannot be switched off from this file. Going back to an older version, and upgrading a collector installed before
+signature checks, are in [collector-release-keys.md](../runbooks/collector-release-keys.md).
 
 To update by hand instead: `collector-updater.exe --check-only` says whether a release is waiting, or install the newer MSI over the old
 one (the service is stopped first; config and queue stay). The queue survives either way, so nothing is lost or uploaded twice (uploads are

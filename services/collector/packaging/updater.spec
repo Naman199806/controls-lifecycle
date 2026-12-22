@@ -10,7 +10,7 @@ SRC = os.path.join(HERE, "src")
 a = Analysis(
     [os.path.join(SRC, "collector", "updater.py")],
     pathex=[SRC],
-    hiddenimports=["parser"],
+    hiddenimports=["parser", "collector.signing"],
     excludes=["tkinter", "test", "unittest", "paho", "asyncua", "google.protobuf"],
 )
 pyz = PYZ(a.pure)

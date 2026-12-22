@@ -9,7 +9,7 @@ import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { useState } from "react";
 import { askDiagnostics, getBundle, getCollector, listCollectors, listReleases, pushConfig, revertConfig, setRing, setStage } from "./api";
-import { STAGE_LABEL, ago, configState, isSilent, parseDocument, toText, updateState } from "./logic";
+import { STAGE_LABEL, ago, configState, isSilent, parseDocument, toText, updateReason, updateState } from "./logic";
 import type { Collector, CollectorDetail, ReleaseList, Ring } from "./types";
 
 type Ask = { title: string; body: string; label: string; run: () => Promise<unknown> } | null;
@@ -17,10 +17,11 @@ type Ask = { title: string; body: string; label: string; run: () => Promise<unkn
 function Row({ c, staff, now, open, onOpen }: { c: Collector; staff: boolean; now: number; open: boolean; onOpen: () => void }) {
   const config = configState(c);
   const update = updateState(c);
+  const reason = updateReason(c);
   return (
     <tr>
       <Td className="font-medium">{staff ? `${c.tenant} · ${c.site}` : c.site}</Td>
-      <Td><span className="font-mono text-xs">{c.version}</span>{update && <div className="mt-1"><Badge tone={update.tone}>{update.label}</Badge></div>}</Td>
+      <Td><span className="font-mono text-xs">{c.version}</span>{update && <div className="mt-1"><Badge tone={update.tone}>{update.label}</Badge></div>}{reason && <p className="mt-1 max-w-64 break-words text-xs text-ink-muted">{reason}</p>}</Td>
       <Td>{c.ring === "canary" ? "Canary" : "Stable"}</Td>
       <Td>{ago(c.last_heartbeat, now)}{isSilent(c, now) && <div className="mt-1"><Badge tone="danger">Silent</Badge></div>}</Td>
       <Td><Badge tone={config.tone}>{config.label}</Badge></Td>
@@ -73,7 +74,7 @@ function Detail({ id, staff, onChanged }: { id: string; staff: boolean; onChange
       {failure ? <ErrorNotice error={failure} /> : null}
       <p role="status" className="text-sm text-success">{done}</p>
       {c.config_error && <p className="text-sm text-danger">The collector kept its old config: {c.config_error}</p>}
-      {c.update_detail && c.update_status !== "updated" && <p className="text-sm text-danger">Last update: {c.update_detail}</p>}
+      {updateReason(c) && <p className="text-sm text-danger">Last update: {updateReason(c)}</p>}
 
       {staff && (
         <div className="max-w-xs">
@@ -141,7 +142,7 @@ function Releases() {
   const list: ReleaseList["items"] = data?.items ?? [];
   return (
     <Card>
-      <CardHeader title="Releases" subtitle="Signed offline. Each collector checks the signature, and goes back by itself if the new version is not healthy in 5 minutes." />
+      <CardHeader title="Releases" subtitle="Signed offline. Each collector refuses a missing or wrong signature and any older version, and goes back by itself if a new one is not healthy in 5 minutes." />
       {error ? <ErrorNotice error={error} /> : failure ? <ErrorNotice error={failure} /> : null}
       {!data && !error ? <SkeletonRows rows={2} /> : list.length === 0 ? <p className="px-4 py-3 text-sm text-ink-muted">No releases published.</p> : (
         <ul className="divide-y divide-line" aria-label="Releases">

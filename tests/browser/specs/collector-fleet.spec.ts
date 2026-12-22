@@ -18,6 +18,8 @@ test("fleet list, linked from the admin nav", async ({ page }) => {
   await expect(rows.nth(1)).toContainText("1.3.1 rolled back");
   await expect(rows.nth(2)).toContainText("Silent");
   await expect(rows.nth(2)).toContainText("Waiting for v3");
+  await expect(rows.nth(2)).toContainText("1.3.1 refused");
+  await expect(rows.nth(2)).toContainText("not signed with our key");
   await expect(page.getByRole("list", { name: "Releases" })).toContainText("Halted");
 });
 

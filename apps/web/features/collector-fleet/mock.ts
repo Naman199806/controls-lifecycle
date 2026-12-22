@@ -17,7 +17,8 @@ function state() {
     const rows = [
       make({ id: "s-1", site: "Line 1", ring: "canary", version: "1.4.0", update_status: "updated", update_version: "1.4.0" }),
       make({ id: "s-2", site: "Line 2", update_status: "rolled_back", update_version: "1.3.1", update_detail: "it never reported healthy within 300 s of starting 1.3.1" }),
-      make({ id: "s-3", site: "Line 4", tenant_id: "t-b", tenant: "Sample Plant B", last_heartbeat: at(900), latest_config_version: 3, pending_config: true }),
+      make({ id: "s-3", site: "Line 4", tenant_id: "t-b", tenant: "Sample Plant B", last_heartbeat: at(900), latest_config_version: 3, pending_config: true,
+        update_status: "failed", update_version: "1.3.1", update_detail: "refused: release signature does not match: the manifest was not signed with our key" }),
     ];
     details = Object.fromEntries(rows.map((c) => [c.id, {
       collector: c, diagnostics: [],

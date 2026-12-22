@@ -27,9 +27,19 @@ export function configState(c: Collector): { label: string; tone: Tone } {
 
 export function updateState(c: Collector): { label: string; tone: Tone } | null {
   if (c.update_status === "rolled_back") return { label: `${c.update_version} rolled back`, tone: "danger" };
-  if (c.update_status === "failed") return { label: `${c.update_version || "Update"} refused`, tone: "danger" };
+  if (c.update_status === "failed") {
+    const refused = !c.update_detail || c.update_detail.startsWith("refused:");
+    return { label: `${c.update_version || "Update"} ${refused ? "refused" : "not installed"}`, tone: "danger" };
+  }
   if (c.update_status === "updated") return { label: `Updated to ${c.update_version}`, tone: "success" };
   return null;
+}
+
+/** Why the running version stayed, in the collector's own words. Nothing to explain after a good update. */
+export function updateReason(c: Collector): string | null {
+  if (c.update_status === "updated" || !c.update_detail) return null;
+  const why = c.update_detail.replace(/^refused:\s*/, "");
+  return why.charAt(0).toUpperCase() + why.slice(1);
 }
 
 export const STAGE_LABEL: Record<Release["stage"], string> = { canary: "Canary sites", all: "All sites", halted: "Halted" };
