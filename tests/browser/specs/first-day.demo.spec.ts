@@ -40,7 +40,7 @@ test.describe("First day, empty tenant", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Bring any table" })).toBeVisible();
     await page.goto("/");
     await importer(page, "work_orders").getByRole("link").click();
-    await expect(page).toHaveURL(/\/work-orders$/);
+    await expect(page).toHaveURL(/\/work-orders\/import$/);
     await page.goto("/");
     await importer(page, "assets").getByRole("link").click();
     await expect(page).toHaveURL(/\/import\/assets$/);
