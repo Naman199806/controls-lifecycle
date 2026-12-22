@@ -53,6 +53,14 @@ jobs:
           LOAD_PERF_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
           # the committed baseline is for scale 0.1; the nightly and manual runs use the full seed (targets only)
           LOAD_PERF_SCALE: ${{ github.event_name == 'pull_request' && '0.1' || github.event.inputs.scale || '1.0' }}
+      # Briefs 309 and 315: the machine card answers with p95 under 150 ms, uncached, on its own throwaway database.
+      - name: Machine card under 150 ms
+        run: |
+          python -c "import psycopg; psycopg.connect('postgresql://postgres:postgres@localhost:5432/postgres', autocommit=True).execute('create database perf_card')"
+          python -m pytest tests/perf/test_machine_summary.py -q -s
+        env:
+          LOAD_PERF_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/perf_card
+          LOAD_PERF_SCALE: "0.1"
       - name: A year of tags (brief 293)
         run: python -m pytest tests/perf/timeseries -q -s
         env:

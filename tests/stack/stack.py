@@ -211,9 +211,13 @@ class Stack:
 
 
 def playwright(info: dict, extra: list[str]) -> int:
+    from parser.cad_plan import write_sample_floor_plan   # SAMPLE drawing for the line map spec (brief 315)
+
+    plan = write_sample_floor_plan(OUT / "floor_plan")
     env = {**os.environ, "STACK_WEB_URL": info["web"], "STACK_API_URL": info["api"],
            "STACK_AUTH_URL": info["auth"], "STACK_EMAIL": info["email"], "STACK_PEOPLE": json.dumps(info["people"]),
-           "STACK_AUTH_DIR": str(OUT / "auth")}
+           "STACK_AUTH_DIR": str(OUT / "auth"),
+           "STACK_FLOOR_PLAN": str(OUT / "floor_plan" / plan["file"])}
     cmd = [_npx(), "playwright", "test", "-c", "specs/stack/playwright.config.ts", "--workers=1", *extra]
     return subprocess.run(cmd, cwd=BROWSER, env=env).returncode
 

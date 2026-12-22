@@ -3,7 +3,8 @@ import { expect, test } from "@playwright/test";
 /**
  * Brief 310: the live line map, mock project (offline web build, sample data). Drawn to scale with a scale bar, every
  * machine coloured and worded by state, the card on hover and keyboard, a mouse click opens the machine, a floor TV has
- * no way out, a phone gets the list, and 60 machines are drawn inside 500 ms.
+ * no way out, a phone gets the list. The 60-machine draw
+ * budget is line-map.perf.spec.ts.
  */
 const URL = "/lines/line-a1/map";
 const map = '[data-line-map]';
@@ -85,13 +86,6 @@ test.describe("line map @ 1440", () => {
     await expect(page.locator("main[data-kiosk]").getByRole("link")).toHaveCount(0);
     await expect(page.locator("main[data-kiosk]").getByRole("button")).toHaveCount(0);
     await expect(page.locator("[data-shell-chrome]").first()).toBeHidden();
-  });
-
-  test("60 machines: first draw under 500 ms", async ({ page }) => {
-    await page.goto(`${URL}?sample=60`);
-    await expect(page.locator(`${map} [data-machine]`)).toHaveCount(60);
-    await expect(page.locator(map)).toHaveAttribute("data-draw-ms", /\d+/);
-    expect(Number(await page.locator(map).getAttribute("data-draw-ms"))).toBeLessThan(500);
   });
 });
 

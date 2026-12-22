@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import statistics
 import time
 from datetime import timedelta
@@ -98,7 +99,8 @@ def test_raw_is_only_touched_for_the_last_hour(engine, fx):
             explain (costs off) select 1 from tag_reading
             where parameter_id = any(cast(:ids as uuid[])) and ts >= :cut and ts < :end"""),
                                                   {"ids": tags, "cut": now - timedelta(hours=1), "end": now}))
-        assert "Subplans Removed" in plan or plan.count("tag_reading_p") <= 3       # day partitions are pruned
+        # Day partitions are pruned: at most two are read, as an hour that starts before midnight UTC spans two days.
+        assert len(set(re.findall(r"\bon (tag_reading_p\d+)", plan))) <= 2, plan
         n = s.conn.execute(text("select count(*) from tag_reading where parameter_id = any(cast(:ids as uuid[])) "
                                 "and ts >= :cut and ts < :end"), {"ids": tags, "cut": now - timedelta(hours=1),
                                                                   "end": now}).scalar_one()
