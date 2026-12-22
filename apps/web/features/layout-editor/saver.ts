@@ -14,27 +14,38 @@ export interface SaverOptions<T, R> {
 
 const later = (fn: () => void, ms: number) => { const t = setTimeout(fn, ms); return () => clearTimeout(t); };
 
-interface Drafts<T, R> { create: (value: T) => Promise<R>; update: (version: number, value: T) => Promise<R> }
+/** The newest version a person has seen: (0, 0) when the line has none. The server refuses a save made after someone
+ *  saved past it (brief 324). */
+export interface Seen { version: number; revision: number }
+export const CLASH = "STORE_DRAFT_CHANGED";
+export const isClash = (e: unknown) => (e as { code?: unknown } | null)?.code === CLASH;
+
+interface Drafts<T, R> { create: (value: T, seen: Seen) => Promise<R>; update: (version: number, value: T, revision?: number) => Promise<R> }
 
 /** Brief 317: write over the draft this person is working on, so autosave adds no version. When the server says that
- *  draft cannot be changed (published meanwhile, someone else's, no longer the newest), start a new one. `use` names
- *  the draft to write over, or null to start a new one with the next change. */
-export function createDraftWriter<T, R extends { layout: { version: number } }>(initial: number | null, api: Drafts<T, R>) {
+ *  draft cannot be changed (published meanwhile, someone else's, no longer the newest), start a new one. A clash (the
+ *  draft was saved elsewhere) is never worked around: the person chooses. `use` names the draft to write over, or null
+ *  to start a new one with the next change, and what has been seen. */
+export function createDraftWriter<T, R extends { layout: Seen }>(initial: number | null, newest: Seen, api: Drafts<T, R>) {
   let draft = initial;
+  let seen = newest;
+  const keep = (saved: R) => {
+    draft = saved.layout.version;
+    seen = { version: saved.layout.version, revision: saved.layout.revision };
+    return saved;
+  };
   return {
-    use(version: number | null) { draft = version; },
+    use(version: number | null, next?: Seen) { draft = version; if (next) seen = { version: next.version, revision: next.revision }; },
     async write(value: T): Promise<R> {
       if (draft !== null) {
         try {
-          return await api.update(draft, value);
+          return keep(await api.update(draft, value, draft === seen.version ? seen.revision : undefined));
         } catch (e) {
           const status = (e as { status?: number }).status;
-          if (status !== 404 && status !== 409) throw e;
+          if (isClash(e) || (status !== 404 && status !== 409)) throw e;
         }
       }
-      const saved = await api.create(value);
-      draft = saved.layout.version;
-      return saved;
+      return keep(await api.create(value, seen));
     },
   };
 }

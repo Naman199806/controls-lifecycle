@@ -214,9 +214,7 @@ def parameter_events(s: TenantSession, line_id: UUID, since: datetime, *, limit:
 def projects(s: TenantSession, line_id: UUID, *, limit: int = MAX_ROWS) -> Optional[list[ProjectRow]]:
     """The line's open projects (brief 124), or ``None`` when that table is not there yet."""
     _line(s, line_id)
-    if not _present(s, "project"):
-        return None
-    have = _columns(s, "project")
+    have = _columns(s, "project")             # empty when the table is not there
     if not {"id", "line_id", "title", "status"} <= have:
         return None
     due = next((c for c in ("due_date", "due_on", "due") if c in have), None)
@@ -232,8 +230,6 @@ def milestones_due(s: TenantSession, line_id: UUID, as_of: date, *, limit: int =
     """Milestones of the line's open projects due on or before ``as_of`` and not done, or ``None`` when brief 124's
     tables (or the columns used here) are absent."""
     _line(s, line_id)
-    if not (_present(s, "project") and _present(s, "project_milestone")):
-        return None
     pc, mc = _columns(s, "project"), _columns(s, "project_milestone")
     due = "due_on" if "due_on" in mc else "due" if "due" in mc else None
     if not ({"id", "line_id", "title", "status"} <= pc and {"id", "project_id", "title"} <= mc and due):

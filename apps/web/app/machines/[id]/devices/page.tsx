@@ -197,7 +197,9 @@ function ProgramPageInner() {
           </aside>
         </div>
 
-        <Details summary="Risk, spare coverage and sub-assemblies" hint="device risk scores, spare coverage, robots on this machine">
+        {/* With no parts yet, the robot upload in here is the other way in: a robot has no PLC project. */}
+        <Details summary="Risk, spare coverage and sub-assemblies" hint="device risk scores, spare coverage, robots on this machine"
+          open={devices.data?.length === 0 || undefined}>
           <div className="grid items-start gap-4 lg:grid-cols-2">
               <Card>
                 <CardHeader title="Risk" />

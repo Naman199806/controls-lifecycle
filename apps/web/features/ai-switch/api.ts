@@ -9,6 +9,13 @@ export const AI_CHANGED = "ai-switch-changed";
 
 let sample: AiSetting = { ai_off: false, updated_by: null, updated_at: null };
 
+/** Sample mode: a company made in guided setup starts with AI off, as on the server. */
+export function startSampleCompany(): void {
+  if (API_CONFIGURED) return;
+  sample = { ai_off: true, updated_by: null, updated_at: null };
+  window.dispatchEvent(new Event(AI_CHANGED));
+}
+
 export async function getAiSetting(): Promise<AiSetting> {
   if (!API_CONFIGURED) return { ...sample };
   return api.get<AiSetting>("/settings/ai");

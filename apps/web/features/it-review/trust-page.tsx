@@ -1,6 +1,7 @@
 "use client";
 /** /trust: the public security page (brief 276). Summary, sub-processors and the downloadable pack for anyone; the
  *  filled-in questionnaire goes to a named person who asks for it. No login, no tracking, no customer data. */
+import { BarePage } from "@/components/shell/bare-page";
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Button, Card, CardHeader, Field, Input } from "@/components/ui/primitives";
@@ -54,7 +55,7 @@ function RequestForm() {
 
 export function TrustPage() {
   return (
-    <main data-bare-page className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8">
+    <main data-bare-page className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8"><BarePage />
       <header>
         <h1 className="text-2xl font-semibold text-ink">Trust and security</h1>
         <p className="mt-2 max-w-3xl text-ink-muted">What plant IT and OT security teams ask before a pilot, answered with the code or config that makes each answer true. If a statement and the code disagree, the code wins and this page has a bug: tell us.</p>

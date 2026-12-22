@@ -1,7 +1,7 @@
 /** Brief 317: the import screen's rules, pure and unit-tested. Everything sent on is in millimetres. */
 import { ApiError } from "../../lib/api/client";
 import { emptyDrawing } from "../layout-editor/logic";
-import { backgroundHref } from "../plant-map/logic";
+import { backgroundHref, svgSize } from "../plant-map/logic";
 import type { Drawing } from "../layout-editor/types";
 import type { Background, Choices, Confirmed, ConfirmBody, Pending, Preview, PreviewItem } from "./types";
 
@@ -66,20 +66,13 @@ export function draftFrom(c: Confirmed, documentId: string | null, k: number, fi
   };
 }
 
-/** The drawing's size in its own units, from its viewBox. */
-export function svgSize(svg: string): [number, number] | null {
-  const m = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg);
-  return m ? [Number(m[1]), Number(m[2])] : null;
-}
+export { svgSize };
 
-/** The drawing as an image address. An SVG shown as an image ignores "keep the line one pixel wide", which leaves a
- *  plan drawn in millimetres too thin to see: the line widths are set from the drawing's size instead. */
+/** The drawing as an image address, its line widths set from the drawing's size. */
 export function planHref(svg: string): string | null {
   const size = svgSize(svg);
   if (!size || !svg.startsWith("<svg") || !svg.endsWith("</svg>")) return null;
-  const line = Math.max(1, Math.round(Math.max(...size) / 700));
-  const widths = `<style>path{vector-effect:none!important;stroke-width:${line}px!important}path.wall{stroke-width:${line * 2}px!important}</style>`;
-  return backgroundHref(svg.slice(0, -"</svg>".length) + widths + "</svg>");
+  return backgroundHref(svg, Math.max(1, Math.round(Math.max(...size) / 700)));
 }
 
 export function underlayBox(svg: string, bg: Background): { x: number; y: number; width: number; height: number; rotation: number } | null {
@@ -110,3 +103,7 @@ export function loadPending(lineId: string, store: Store): Pending | null {
 }
 
 export type { Preview };
+
+/** The footprints read but not put on the layout: the server keeps them in the drawing behind it (brief 324). */
+export const untickedKeys = (items: ReadonlyArray<{ key: string }>, choices: Choices): string[] =>
+  items.filter((i) => !choices[i.key]?.use).map((i) => i.key);

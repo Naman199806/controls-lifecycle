@@ -30,13 +30,18 @@ class FakeRepo:
         self.rows[s.tenant_id, machine_id] = SimpleNamespace(
             machine_id=machine_id, file_name=file_name, source_ref=source_ref, state="queued", error_code=None,
             error=None, job_id=None, lods=old.lods if old else [], size_mm=None, uploaded_at=None, built_at=None,
-            turn_deg=old.turn_deg if old else 0)
+            turn_deg=old.turn_deg if old else 0, tip_x_deg=old.tip_x_deg if old else 0,
+            tip_z_deg=old.tip_z_deg if old else 0)
 
     def set_job(self, s, machine_id, job_id):
         self.rows[s.tenant_id, machine_id].job_id = job_id
 
     def set_turn(self, s, machine_id, turn_deg):
         self.get(s, machine_id).turn_deg = turn_deg
+
+    def set_tip(self, s, machine_id, tip_x_deg, tip_z_deg):
+        row = self.get(s, machine_id)
+        row.tip_x_deg, row.tip_z_deg = tip_x_deg, tip_z_deg
 
     def get(self, s, machine_id):
         try:
@@ -135,3 +140,19 @@ def test_turn_the_model_to_face_the_right_way(env):
     assert client.put(url, json={"turn_deg": 45}).status_code == 422
     who.current = principal(tenant=TENANT_B)
     assert client.put(url, json={"turn_deg": 180}).status_code == 404
+
+
+def test_tip_a_model_that_lies_on_its_side(env):
+    client, _, _, _, who = env
+    mid = uuid.uuid4()
+    url = f"/machines/{mid}/model/tip"
+    assert client.put(url, json={"tip_x_deg": 90, "tip_z_deg": 0}).status_code == 404
+    send(client, mid)
+    r = client.put(url, json={"tip_x_deg": 90, "tip_z_deg": 270})
+    assert r.status_code == 200 and (r.json()["tip_x_deg"], r.json()["tip_z_deg"]) == (90, 270)
+    send(client, mid)                                                       # a replacement keeps it
+    listed = client.get("/machine-models").json()["items"][0]
+    assert (listed["tip_x_deg"], listed["tip_z_deg"], listed["turn_deg"]) == (90, 270, 0)
+    assert client.put(url, json={"tip_x_deg": 45, "tip_z_deg": 0}).status_code == 422
+    who.current = principal(tenant=TENANT_B)
+    assert client.put(url, json={"tip_x_deg": 0, "tip_z_deg": 0}).status_code == 404

@@ -26,7 +26,7 @@ def ingest(p: Principal = Depends(authn.require("ingest:write"))): ...
 `require(scope)` authenticates, checks the scope, sets `tenant_id_var` for the request (log lines, jobs and RLS carry it) and resets it afterwards.
 
 ## Errors
-- 401 `AUTH_INVALID`: missing, malformed, expired, wrong aud/iss, bad signature, no tenant claim, unknown key. Response carries `WWW-Authenticate: Bearer`.
+- 401 `AUTH_INVALID`: missing, malformed, expired, wrong aud/iss, bad signature, no tenant claim, unknown key. Response carries `WWW-Authenticate: Bearer`. "No tenant claim" means no claim and no membership that answers for it (below).
 - 403 `FORBIDDEN`: authenticated, but lacks the scope.
 
 ## Security notes
@@ -46,9 +46,15 @@ class KeyStore(Protocol):
 Code: `services/api/src/api/routes/tenants.py`, `packages/store/src/store/tenants.py`.
 
 **First sign-in.** A new user's JWT has no `app_metadata.tenant_id`. The tenant routes accept a
-valid JWT without that claim (signature, `exp`, `aud`, `iss` still checked); every other route
-still returns 401 for it. `POST /tenants {name}` creates a tenant and makes the caller its owner.
-After that, set the claim (Supabase admin API / auth hook) or send `X-Tenant-ID`.
+valid JWT without that claim (signature, `exp`, `aud`, `iss` still checked).
+`POST /tenants {name}` creates a tenant and makes the caller its owner.
+
+**A token with no tenant claim on every other route** (brief 325, `core/self_serve.py`). The company comes
+from `tenant_member`: the only one the person belongs to, or the one named by `X-Tenant-ID` if they are a
+member of it. Otherwise 401. An owner, admin or member holds the plant scopes (every route scope except `oem:*`,
+never `admin`); a viewer holds the `:read` ones only. Routes with a permission-matrix check still apply it. Many write
+routes have no such check (`scope_only` in `services/api/tests/inventory/`), so there the scope is the only guard.
+A claim, when present, keeps working as before. A one-company answer is cached for 60 seconds.
 
 **Active tenant for a request.**
 1. The JWT claim `app_metadata.tenant_id`, when present, wins.

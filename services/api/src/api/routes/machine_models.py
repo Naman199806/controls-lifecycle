@@ -49,10 +49,17 @@ class MachineModelOut(BaseModel):
     uploaded_at: Optional[datetime] = None
     built_at: Optional[datetime] = None
     turn_deg: int = 0
+    tip_x_deg: int = 0
+    tip_z_deg: int = 0
 
 
 class TurnIn(BaseModel):
     turn_deg: Literal[0, 90, 180, 270]
+
+
+class TipIn(BaseModel):
+    tip_x_deg: Literal[0, 90, 180, 270]
+    tip_z_deg: Literal[0, 90, 180, 270]
 
 
 class MachineModelList(BaseModel):
@@ -69,7 +76,8 @@ def _out(m) -> MachineModelOut:
     lods = [LodOut(lod=i, bytes=x["bytes"], triangles=x["triangles"]) for i, x in enumerate(m.lods)]
     return MachineModelOut(machine_id=m.machine_id, file_name=m.file_name, state=m.state, error_code=m.error_code,
                            error=m.error, job_id=m.job_id, lods=lods, size_mm=m.size_mm, uploaded_at=m.uploaded_at,
-                           built_at=m.built_at, turn_deg=m.turn_deg)
+                           built_at=m.built_at, turn_deg=m.turn_deg,
+                           tip_x_deg=m.tip_x_deg, tip_z_deg=m.tip_z_deg)
 
 
 @router.get("/machine-models", response_model=MachineModelList)
@@ -126,6 +134,13 @@ def download_model(machine_id: UUID, lod: int = Query(default=0, ge=0, le=2),
 def turn_model(machine_id: UUID, body: TurnIn, principal=Depends(require("plant:write"))) -> MachineModelOut:
     with tenant_db(principal) as s:
         _repo().set_turn(s, machine_id, body.turn_deg)
+        return _out(_repo().get(s, machine_id))
+
+
+@router.put("/machines/{machine_id}/model/tip", response_model=MachineModelOut)
+def tip_model(machine_id: UUID, body: TipIn, principal=Depends(require("plant:write"))) -> MachineModelOut:
+    with tenant_db(principal) as s:
+        _repo().set_tip(s, machine_id, body.tip_x_deg, body.tip_z_deg)
         return _out(_repo().get(s, machine_id))
 
 

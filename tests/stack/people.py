@@ -57,6 +57,24 @@ ROSTER: tuple[Person, ...] = (
 BY_DEPARTMENT = {p.department: p for p in ROSTER}
 
 
+@dataclass(frozen=True)
+class Newcomer:
+    """Brief 325: a sample person with a sign-in and nothing else. No company, no role, no token claims."""
+    key: str
+    name: str
+
+    @property
+    def email(self) -> str:
+        return f"sample.{self.key}@sample-juice.example"
+
+    @property
+    def user_id(self) -> uuid.UUID:
+        return uuid.uuid5(_NS, f"newcomer-{self.key}")
+
+
+NEWCOMERS: tuple[Newcomer, ...] = (Newcomer("admin", "Sample Admin"), Newcomer("operator", "Sample Operator"))
+
+
 def roster() -> tuple[Person, ...]:
     return ROSTER
 
@@ -67,7 +85,7 @@ def seed_people(engine) -> dict:
     from store import lines, org, personas, plants, routing, service_session, tenant_session
 
     with engine.begin() as conn:   # as the connecting role: service_role has no grant on auth.users
-        for p in ROSTER:
+        for p in (*ROSTER, *NEWCOMERS):
             conn.execute(text("insert into auth.users (id) values (:u) on conflict do nothing"), {"u": p.user_id})
     with service_session(engine) as s:
         for p in ROSTER:

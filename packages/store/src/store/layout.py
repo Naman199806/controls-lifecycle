@@ -1,6 +1,8 @@
 """Line layout (brief 307): versions of a line's drawing, in millimetres.
 
 A save is a new version with who and when, except that the person who saved the newest draft may write over it. A
+save that says which draft it saw is refused when that draft has moved on (brief 324), so nobody's work is replaced
+unseen. A
 published version is never edited: publishing stamps it, and the line's current layout is the version stamped last. Restoring copies an old version into a new one. The fixed validation
 rules live in ``rules.layout_checks``; the caller runs them. This module only checks what the database cannot: that the
 line, its machines and the background document are the caller's own (foreign keys bypass RLS).
@@ -15,7 +17,7 @@ from typing import Any, Optional
 from uuid import UUID
 
 from ._sql import execute, one_or_none, require_visible, rows
-from .errors import StoreInvalidInput, StoreInvalidTransition, StoreNotFound
+from .errors import StoreDraftChanged, StoreInvalidInput, StoreInvalidTransition, StoreNotFound
 from .pagination import Page, clamp_limit, decode_cursor, encode_cursor
 from .session import TenantSession
 from .walkdowns import uuid7
@@ -82,12 +84,20 @@ class Version:
     published_by: Optional[UUID]
     published_at: Optional[datetime]
     current: bool
+    revision: int = 1                           # saves made to this version
+    created_by_name: Optional[str] = None       # who saved it last, when the company knows their name
 
 
 @dataclass(frozen=True)
 class Layout:
     info: Version
     drawing: Drawing
+
+
+# org_person.id is the user's id; a team's copy of the name fills in when the org chart has none.
+_ROWS = ("select l.*, coalesce(p.name, (select m.user_name from team_member m where m.tenant_id = l.tenant_id "
+         "and m.user_id = l.created_by limit 1), p.email) as created_by_name from line_layout l "
+         "left join org_person p on p.tenant_id = l.tenant_id and p.id = l.created_by where l.line_id = :line")
 
 
 _CURRENT_SQL = ("select version from line_layout where line_id = :line and status = 'published' "
@@ -101,11 +111,11 @@ def _current_version(s: TenantSession, line_id: UUID) -> Optional[int]:
 
 def _info(r: Any, current: Optional[int]) -> Version:
     return Version(r.version, r.status, r.note, r.restored_from, r.created_by, r.created_at, r.published_by,
-                   r.published_at, r.version == current)
+                   r.published_at, r.version == current, r.revision, r.created_by_name)
 
 
 def _row(s: TenantSession, line_id: UUID, version: int) -> Any:
-    r = one_or_none(s, "select * from line_layout where line_id = :line and version = :v", line=line_id, v=version)
+    r = one_or_none(s, _ROWS + " and l.version = :v", line=line_id, v=version)
     if r is None:
         raise StoreNotFound(f"layout version {version} not found", details={"line_id": str(line_id), "version": version})
     return r
@@ -153,8 +163,8 @@ def list_versions(s: TenantSession, line_id: UUID, *, cursor: Optional[str] = No
         except (IndexError, ValueError):
             raise StoreInvalidInput("invalid pagination cursor") from None
     cur = _current_version(s, line_id)
-    got = rows(s, "select * from line_layout where line_id = :line and (cast(:before as int) is null or version < :before) "
-                  "order by version desc limit :lim", line=line_id, before=before, lim=n + 1)
+    got = rows(s, _ROWS + " and (cast(:before as int) is null or l.version < :before) order by l.version desc limit :lim",
+               line=line_id, before=before, lim=n + 1)
     nxt = encode_cursor(_CURSOR, [got[n - 1].version]) if len(got) > n else None
     return Page(items=[_info(r, cur) for r in got[:n]], next_cursor=nxt)
 
@@ -207,20 +217,35 @@ def _write_contents(s: TenantSession, lid: UUID, d: Drawing) -> None:
                 path=json.dumps(x.path))
 
 
-def save_draft(s: TenantSession, line_id: UUID, drawing: Drawing) -> Layout:
-    """Store the drawing as the line's next version, a draft. The caller has run the save-blocking rules."""
+def _changed() -> StoreDraftChanged:
+    return StoreDraftChanged("this draft was changed somewhere else since you opened it")
+
+
+def save_draft(s: TenantSession, line_id: UUID, drawing: Drawing, *,
+               seen: Optional[tuple[int, int]] = None) -> Layout:
+    """Store the drawing as the line's next version, a draft. The caller has run the save-blocking rules. ``seen`` is
+    the (version, revision) of the newest version the caller knew of, (0, 0) for none."""
     require_visible(s, "line", line_id)
     _require_own(s, line_id, drawing)
+    if seen is not None:
+        _lock(s, line_id)
+        r = one_or_none(s, "select version, revision from line_layout where line_id = :line "
+                           "order by version desc limit 1", line=line_id)
+        if seen != ((r.version, r.revision) if r else (0, 0)):
+            raise _changed()
     return get(s, line_id, _insert(s, line_id, drawing, None))
 
 
-def update_draft(s: TenantSession, line_id: UUID, version: int, d: Drawing) -> Layout:
+def update_draft(s: TenantSession, line_id: UUID, version: int, d: Drawing, *,
+                 revision: Optional[int] = None) -> Layout:
     """Write over a draft (brief 317: autosave adds no version). Only the line's newest version, only while it is a
     draft, and only by the person who saved it; anything else is history and stays as it is."""
     require_visible(s, "line", line_id)
     _require_own(s, line_id, d)
     _lock(s, line_id)
     r = _row(s, line_id, version)
+    if revision is not None and r.revision != revision:
+        raise _changed()
     newest = one_or_none(s, "select max(version) as v from line_layout where line_id = :line", line=line_id).v
     if r.status != "draft" or r.created_by != s.user_id or version != newest:
         raise StoreInvalidTransition(f"version {version} cannot be changed; save a new draft",
@@ -228,7 +253,7 @@ def update_draft(s: TenantSession, line_id: UUID, version: int, d: Drawing) -> L
     bg = d.background
     execute(s, "update line_layout set units = :units, origin_x_mm = :ox, origin_y_mm = :oy, rotation_deg = :rot, "
                "width_mm = :w, depth_mm = :d, background_document_id = :doc, bg_x_mm = :bx, bg_y_mm = :by, "
-               "bg_rotation_deg = :brot, bg_mm_per_unit = :bscale, note = :note, created_at = clock_timestamp() "
+               "bg_rotation_deg = :brot, bg_mm_per_unit = :bscale, note = :note, created_at = clock_timestamp(), revision = revision + 1 "
                "where id = :id and status = 'draft'",
             id=r.id, units=d.units, ox=d.origin_x_mm, oy=d.origin_y_mm, rot=d.rotation_deg, w=d.width_mm,
             d=d.depth_mm, doc=bg.document_id if bg else None, bx=bg.x_mm if bg else 0, by=bg.y_mm if bg else 0,

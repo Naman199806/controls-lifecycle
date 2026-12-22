@@ -61,7 +61,7 @@ Each UI PR adds PNGs under `docs/screenshots/<brief-number>/` at 1440×900 and 3
   with a slide-out drawer (Escape or a link closes it). Nav items and active-route matching live in
   `components/shell/nav-items.ts`; the active item gets an accent bar and accent icon.
 - The Review item shows the pending review count (`features/review/api` `listPending`).
-- A page that should have no chrome (sign-in) renders an element with `data-bare-page`.
+- A page that should have no chrome (sign-in) renders an element with `data-bare-page` and puts `<BarePage />` (`components/shell/bare-page`) inside it.
 - `/` is the overview dashboard (`components/dashboard/`). `/design` is the living gallery of every
   primitive and state: when you add or change a primitive, show it there.
 - `toLifecycleStatus` and the status labels live in `components/ui/lifecycle.ts` (unit-tested) and

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ApiError } from "../../lib/api/client";
-import { addPendingInvite, canManageMembers, expiresLabel, HANDOVER_PATH, inviteLink, isHandoverRequired, memberLabel, memberErrorMessage, needsOnboarding, pickActiveTenant, removeBlock } from "./logic";
+import { addPendingInvite, canManageMembers, expiresLabel, HANDOVER_PATH, inviteLink, isHandoverRequired, memberLabel, withSelf, memberErrorMessage, needsOnboarding, pickActiveTenant, removeBlock } from "./logic";
 import { MOCK_USER_ID, mockTenants, seedTenants } from "./mock-tenants";
 
 const [acme, north] = seedTenants().tenants;
@@ -84,4 +84,12 @@ test("removing a member who still owns line work says to hand it over, and links
   assert.equal(isHandoverRequired(new Error("x")), false);
   assert.match(memberErrorMessage(e)!, /hand .*over/i);
   assert.equal(HANDOVER_PATH, "/workspace/handover");
+});
+
+test("your own row carries your name and email, which the members API does not return (brief 325)", () => {
+  const members = [{ user_id: "me", role: "owner" as const }, { user_id: "u2", role: "member" as const }];
+  const out = withSelf(members, { id: "me", email: "sample.admin@sample-juice.example", user_metadata: { full_name: "Sample Admin" } });
+  assert.deepEqual(memberLabel(out[0]), { primary: "Sample Admin", secondary: "sample.admin@sample-juice.example" });
+  assert.equal(memberLabel(out[1]).primary, "Invited user");
+  assert.deepEqual(withSelf(members, null), members);
 });

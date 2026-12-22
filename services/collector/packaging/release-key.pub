@@ -1,0 +1,3 @@
+# Collector release public keys: the current one, then the next one. One base64 key per line.
+# Empty until the founder creates them (docs/runbooks/collector-release-keys.md). With no key the collector refuses
+# every update, and packaging/release.py refuses to release. Public keys only: the private key never enters the repo.

@@ -58,3 +58,26 @@ def test_a_drawing_read_by_the_worker_is_stored_from_the_job(monkeypatch):
     assert c.post(url, files={"file": ("plan.png", b"x")}).status_code == 422
     monkeypatch.setattr(routes, "INLINE_MAX_BYTES", 10)
     assert c.post(url, files={"file": ("plan.dxf", b"x" * 11)}).status_code == 413
+
+
+def test_an_unticked_footprint_stays_in_the_drawing_behind(monkeypatch):
+    """Brief 324: what is not put on the layout is still part of the plant's drawing."""
+    from v3_harness import make_client, principal
+
+    saved = []
+    items = [{"key": "item-1", "footprint_mm": [[0, 0], [2.5, 0], [2.5, 3]]},
+             {"key": "item-2", "footprint_mm": [[5, 5], [6, 5], [6, 6]]}]
+    job = SimpleNamespace(kind="import_layout", state="succeeded",
+                          result={"background_svg": f'<svg {NS} viewBox="0 0 9 9"><path d="M1 1 2 2"/></svg>',
+                                  "items": items})
+    monkeypatch.setattr(routes, "get_status", lambda job_id, tenant: job)
+    monkeypatch.setattr(routes, "_require_line", lambda principal, line_id: None)
+    monkeypatch.setattr(routes, "_store_background", lambda principal, svg: saved.append(svg) or uuid.uuid4())
+    c, who = make_client(routes.router)
+    who.current = principal()
+    url = f"/lines/{uuid.uuid4()}/layout/background"
+    assert c.post(url, data={"job_id": "ok", "unticked": "item-1,item-99"}).status_code == 200
+    assert c.post(url, data={"job_id": "ok"}).status_code == 200
+    assert '<path d="M0 0 2.5 0 2.5 3Z"/></svg>' in saved[0] and "M5 5" not in saved[0]
+    assert "M0 0 2.5" not in saved[1]
+    assert 'd="M0 0 2.5 0 2.5 3Z"' in routes.safe_svg(saved[0].encode())

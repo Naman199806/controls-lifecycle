@@ -1,5 +1,7 @@
 """The company "AI off" switch (brief 321), over ``tenant_ai_setting`` (db/migrations/0321_ai_switch.sql).
 
+A new company starts with AI off (db/migrations/0323_ai_off_for_new_companies.sql).
+
 Members read it; only owners and admins change it (checked here and again by RLS). Every change is audited in the
 same transaction, so a switch cannot flip without a row in the trail.
 """
@@ -44,6 +46,14 @@ def put(s: TenantSession, ai_off: bool, *, request_id: str | None = None) -> AiS
     return get(s)
 
 
+def start_on(s: ServiceSession, tenant_id: UUID | str) -> None:
+    """For the sample sandbox and the demo company, which start with AI on (new companies start off, 0323).
+    A choice a person has made (``updated_by`` set) is left alone."""
+    execute(s, "insert into tenant_ai_setting (tenant_id, ai_off) values (:t, false) on conflict (tenant_id) "
+               "do update set ai_off = false, updated_at = now() where tenant_ai_setting.updated_by is null",
+            t=UUID(str(tenant_id)))
+
+
 def is_off(s: ServiceSession | TenantSession, tenant_id: UUID | str) -> bool:
     """For the model-client guard: works with the service role, which knows no user."""
     r = one_or_none(s, "select ai_off from tenant_ai_setting where tenant_id = :t", t=UUID(str(tenant_id)))
@@ -59,4 +69,4 @@ def any_shared_company_off(s: ServiceSession, oem_org_id: UUID | str) -> bool:
     return bool(r and r.off)
 
 
-__all__ = ["AiSetting", "any_shared_company_off", "get", "is_off", "put"]
+__all__ = ["AiSetting", "any_shared_company_off", "get", "is_off", "put", "start_on"]

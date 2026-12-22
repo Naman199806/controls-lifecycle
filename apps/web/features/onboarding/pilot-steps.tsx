@@ -153,7 +153,7 @@ export function ReviewStep({ q }: { q: ReviewQueue | null }) {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-xs tabular-nums text-ink-muted">{hours(i.impact_hours)} h · {money(i.impact_cost)}</span>
-                    <Link href={i.target === "work_orders" ? "/work-orders" : "/review"}
+                    <Link href={i.target === "work_orders" ? "/work-orders/import" : "/review"}
                       className="text-sm font-medium text-accent-strong underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
                       {i.target === "work_orders" ? "Match machine" : "Review"}
                     </Link>

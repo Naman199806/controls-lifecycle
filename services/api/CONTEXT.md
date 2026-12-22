@@ -7,13 +7,15 @@ One job: the HTTP edge (FastAPI): auth, permissions, one route file per resource
 - Packages `parser`, `rules`, `ai`, `jobqueue`, `store`, `cad`, `reports`, `integrations`.
 
 ## Does
-Maps HTTP to package calls in `src/api/routes/` (about 140 files; a module that defines `router` registers itself through `src/api/registry.py`, so `main.py` is not edited to add a route; a module with no router fails startup by name), checks permissions (`core/permissions.py`), maps error codes to status in one place (`core/errors.py`), enqueues heavy work as jobs (202 + job id). Line layouts (`routes/layout.py`, brief 307): current, draft, publish, versions, restore; update your own draft and keep/serve the drawing behind it as sanitised SVG (317).
+`core/self_serve.py` (brief 325) finds the company of a token that carries none, from the person's memberships.
+
+Maps HTTP to package calls in `src/api/routes/` (about 140 files; a module that defines `router` registers itself through `src/api/registry.py`, so `main.py` is not edited to add a route; a module with no router fails startup by name), checks permissions (`core/permissions.py`), maps error codes to status in one place (`core/errors.py`), enqueues heavy work as jobs (202 + job id). Line layouts (`routes/layout.py`, brief 307): current, draft, publish, versions, restore; update your own draft and keep/serve the drawing behind it as sanitised SVG (317). A draft save that names the revision it saw gets 409 `STORE_DRAFT_CHANGED` if it moved on (324).
 `routes/floor_settings.py` (brief 319) is `GET/PUT /me/floor-settings`: your own language, glove and glare.
 `routes/plant_map.py` (brief 316) is the plant floor plan: read with `plant:read`, limited to the plants a person may see (admins and operations: all; others: their teams'; a one-plant company: everyone); upload with `ingest:write`.
 
 Company export and two-person deletion (`routes/tenant_admin.py`) and photo and audit retention (`routes/data_lifecycle.py`) are brief 303; the work itself runs in the worker.
 
-`routes/machine_models.py` (brief 314) takes a STEP / IGES upload for a machine, queues the conversion, serves the GLB levels and records which way the model faces (brief 318).
+`routes/machine_models.py` (brief 314) takes a STEP / IGES upload for a machine, queues the conversion, serves the GLB levels and records which way the model faces (brief 318) and how it is tipped to stand up (324).
 
 `routes/ai_switch.py` (brief 321) is `GET/PUT /settings/ai`. `core/ai_switch.py` tells the guard around every model client how to read it, so an off company gets 403 `AI_OFF` or the rules-only answer.
 
@@ -33,3 +35,5 @@ Layer `api | worker | collector` (independent): may import `ai`, `rules`, `jobqu
 CI job `api` in `.github/workflows/ci.yml` (`pytest -q`). Coverage floor 92. Contract drift: job `contracts`.
 
 See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
+
+Every upload is read by `deps.read_upload` (or cleans itself: ticket files, papercut screenshots), so pictures are stored without hidden data (brief 323).

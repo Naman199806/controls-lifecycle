@@ -27,7 +27,7 @@ import yaml
 from sqlalchemy import text
 
 from parser import import_storeroom_csv, import_work_orders_csv, parse_aml, parse_gxworks_csv, parse_l5x
-from store import (EvidenceIn, extractions, lines, machines, make_engine, plants,
+from store import (EvidenceIn, ai_switch, extractions, lines, machines, make_engine, plants,
                    service_session, storeroom, tenant_session, tenants, work_orders)
 from store import devices as device_repo
 
@@ -148,6 +148,7 @@ def _bootstrap_tenant(engine, user_id: uuid.UUID) -> None:
     """The tenant and its owner membership through store.tenants (idempotent: fixed tenant id)."""
     with service_session(engine) as s:
         tenants.create(s, DEMO_TENANT_NAME, user_id, tenant_id=DEMO_TENANT_ID)
+        ai_switch.start_on(s, DEMO_TENANT_ID)  # the demo company stays on; new companies start off (brief 323)
 
 
 def reset(engine) -> None:

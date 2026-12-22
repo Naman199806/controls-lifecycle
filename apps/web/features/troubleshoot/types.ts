@@ -5,7 +5,7 @@
 export type Likelihood = "high" | "medium" | "low";
 export type SafetyKey = "loto" | "guards" | "high_voltage" | "stored_energy" | "read_only";
 export type CitationKind = "manual" | "fault_code" | "machine" | "part" | "work_order" | "plc";
-export type AiStatus = "used" | "not_needed" | "failed" | "unparsed" | "not_configured";
+export type AiStatus = "used" | "not_needed" | "failed" | "unparsed" | "not_configured" | "ai_off";
 
 export interface AnswerItem { text: string; sources: string[]; likelihood?: Likelihood | null }
 

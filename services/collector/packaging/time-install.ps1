@@ -18,7 +18,7 @@ $sw = [System.Diagnostics.Stopwatch]::new()
 function Step([string]$name, [scriptblock]$body) {
   $sw.Restart()
   $ok = $true; $note = ""
-  try { $note = [string](& $body) } catch { $ok = $false; $note = $_.Exception.Message }
+  try { $note = "$(& $body)" } catch { $ok = $false; $note = $_.Exception.Message }
   $steps.Add([ordered]@{ step = $name; seconds = [math]::Round($sw.Elapsed.TotalSeconds, 1); ok = $ok; note = $note.Trim() })
   Write-Host ("{0,-44} {1,7:N1}s  {2}" -f $name, $sw.Elapsed.TotalSeconds, $(if ($ok) { "ok" } else { "FAILED: $note" }))
   if (-not $ok) { throw "step failed: $name" }
@@ -82,7 +82,7 @@ try {
     if ($p.ExitCode -ne 0) { throw "msiexec exit $($p.ExitCode)" }
     Start-Sleep -Seconds 2
     if (Get-Service ControlsLifecycleCollector -ErrorAction SilentlyContinue) { throw "service still registered" }
-    if (Get-ScheduledTask -TaskName "Controls Lifecycle Collector Update" -ErrorAction SilentlyContinue) { throw "update task still registered" }
+    if (Get-ScheduledTask -TaskName "Controls Lifecycle Collector Update*" -ErrorAction SilentlyContinue) { throw "update task still registered" }
     if (Test-Path $exe) { throw "binary not removed" }
     if (Test-Path $prog) { throw "program folder not removed" }
     if (-not (Test-Path (Join-Path $data "collector.toml"))) { throw "config was deleted" }

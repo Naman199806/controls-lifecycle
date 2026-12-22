@@ -20,6 +20,12 @@ class StoreInvalidTransition(StoreError, ValueError):
     code = "STORE_INVALID_TRANSITION"
 
 
+class StoreDraftChanged(StoreError, ValueError):
+    """The draft was saved again since the caller read it (brief 324): another tab or another person."""
+
+    code = "STORE_DRAFT_CHANGED"
+
+
 class StoreInvalidCursor(StoreError, ValueError):
     """Pagination cursor is malformed or was made for another list."""
 

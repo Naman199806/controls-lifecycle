@@ -7,6 +7,7 @@ from __future__ import annotations
 from fastapi import Depends, FastAPI
 
 from .core import install
+from .core.gc_tune import freeze_startup_objects
 from .core.auth import require
 from .core.inline_jobs import install_inline_jobs
 from .core.telemetry import install_telemetry, metrics_router
@@ -34,6 +35,7 @@ def create_app() -> FastAPI:
     app.include_router(v1_router)
     register_readiness(app)
     install_inline_jobs(app)  # JOBS_MODE=inline (free staging): jobs run in-process, no Redis
+    freeze_startup_objects()  # brief 327: short garbage collections; last, after everything is built
     return app
 
 

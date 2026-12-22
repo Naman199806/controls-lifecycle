@@ -1,6 +1,6 @@
 """Match work orders to machines (asset name) and devices (catalog number). Deterministic.
 
-Machine, in order: exact name, then normalised name (case, punctuation and leading zeros
+Machine, in order: the CMMS asset ID the asset register import kept, then exact name, then normalised name (case, punctuation and leading zeros
 ignored: "PRESS-LINE-01" == "Press Line 1"), then token match (Jaccard similarity of the
 word/number tokens) at or above a threshold with a single best candidate. Ties are never guessed.
 
@@ -26,6 +26,7 @@ DeviceMethod = Literal["catalog_series", "catalog", "manual"]
 class MachineCandidate:
     id: str
     name: str
+    asset_id: Optional[str] = None   # the CMMS asset ID, when the machine came from an asset register
 
 
 @dataclass(frozen=True)
@@ -79,7 +80,10 @@ class WorkOrderMatcher:
         self._exact: dict[str, list[str]] = {}
         self._norm: dict[str, list[str]] = {}
         self._tokens: list[tuple[str, frozenset[str]]] = []
+        self._asset_ids: dict[str, list[str]] = {}
         for m in ms:
+            if m.asset_id and m.asset_id.strip():
+                self._asset_ids.setdefault(m.asset_id.strip().casefold(), []).append(m.id)
             self._exact.setdefault(m.name.strip(), []).append(m.id)
             self._norm.setdefault(normalised(m.name), []).append(m.id)
             self._tokens.append((m.id, frozenset(tokens(m.name))))
@@ -90,6 +94,11 @@ class WorkOrderMatcher:
     def _machine(self, asset: Optional[str]) -> tuple[Optional[str], Optional[MachineMethod], Optional[float], str]:
         if not asset:
             return None, None, None, "no asset reference"
+        owners = self._asset_ids.get(asset.strip().casefold(), [])
+        if len(owners) == 1:
+            return owners[0], "exact", 1.0, f"asset {asset!r} is a machine's asset ID"
+        if owners:
+            return None, None, None, f"asset {asset!r} is the asset ID of {len(owners)} machines"
         hits = self._exact.get(asset.strip(), [])
         if len(hits) == 1:
             return hits[0], "exact", 1.0, f"asset {asset!r} matches a machine name exactly"

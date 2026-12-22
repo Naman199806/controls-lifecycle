@@ -1,6 +1,6 @@
 "use client";
 /**
- * Onboarding step 4, "Your first report": counts from the plant risk report, the export button,
+ * Onboarding step 5, "Your first report": counts from the plant risk report, the export button,
  * what Unknown means (with a research request), and what to do next.
  * The counts come from the report's lifecycle statuses (rule data with cited sources); nothing here
  * says a part is compatible or safe to install.

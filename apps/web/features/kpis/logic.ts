@@ -55,3 +55,12 @@ export function fileProblem(f: { name: string; size: number }): string | null {
   if (f.size > MAX_UPLOAD_BYTES) return "The file is over 5 MB; export a shorter date range.";
   return null;
 }
+
+/** Words for a period with no rows. The line may well have older data, so never say it has none. */
+export function emptyKpiText(w: { start: string; end: string; days: number }): { title: string; body: string } {
+  const older = w.days < 90 ? " If your export is older than that, pick a longer period above." : "";
+  return {
+    title: `No MES data in the last ${w.days} days`,
+    body: `Import a downtime log and production counts per shift from your MES or line logs below. OEE, top losses and MTBF / MTTR appear here once rows match this line's machines.${older}`,
+  };
+}

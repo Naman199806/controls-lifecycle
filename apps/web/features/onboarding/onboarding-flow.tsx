@@ -1,9 +1,10 @@
 "use client";
-/** First-run wizard: company, plant + line, first data (asset list, PLC project or OEM manual), first report. */
+/** First-run wizard: company, plant + line, first data (asset list, PLC project or OEM manual), first report. AI is asked about straight after the company. */
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Button, Card, Field, Input, cx } from "@/components/ui/primitives";
+import { startSampleCompany } from "@/features/ai-switch/api";
 import { createTenant } from "@/features/tenants/api";
 import { useTenant } from "@/features/tenants/tenant-provider";
 import { createLine, createPlant } from "@/features/plants/api";
@@ -12,6 +13,7 @@ import {
   type OnboardingState, type OnboardingStep,
 } from "@/features/ingest/onboarding-state";
 import { Stepper } from "@/features/ingest/ui";
+import { AiStep } from "./ai-step";
 import { DataSourceStep } from "./data-source-step";
 import { FirstReportStep } from "./first-report-step";
 
@@ -69,6 +71,7 @@ export function OnboardingFlow() {
       // Already created before a refresh: don't make a second company.
       if (state.tenantId) { go(2); return; }
       const t = await createTenant(name);
+      startSampleCompany();
       update({ tenantId: t.id, step: 2 });
       await refresh();
       select(t.id);
@@ -84,7 +87,7 @@ export function OnboardingFlow() {
       const plantId = state.plantId ?? (await createPlant({ name: plantName })).id;
       update({ plantId });
       const lineId = state.lineId ?? (await createLine(plantId, { name: lineName })).id;
-      update({ plantId, lineId, step: 3 });
+      update({ plantId, lineId, step: 4 });
     });
   };
 
@@ -96,10 +99,10 @@ export function OnboardingFlow() {
       <header>
         <p className="text-xs font-medium text-ink-muted">Welcome to Racklore · about 10 minutes</p>
         <h1 className="mt-1 text-xl font-semibold tracking-tight text-ink">Set up your workspace</h1>
-        <p className="mt-1 text-sm text-ink-muted">Four short steps from sign-up to a cited risk report. You can skip any step and come back later.</p>
+        <p className="mt-1 text-sm text-ink-muted">Five short steps from sign-up to a cited risk report. You can skip any step and come back later.</p>
       </header>
 
-      <Stepper steps={[STEP_LABELS[1], STEP_LABELS[2], STEP_LABELS[3], STEP_LABELS[4]]} current={step} />
+      <Stepper steps={[STEP_LABELS[1], STEP_LABELS[2], STEP_LABELS[3], STEP_LABELS[4], STEP_LABELS[5]]} current={step} />
 
       <div className={cx(!hydrated && "opacity-0")} aria-busy={!hydrated}>
         {step === 1 && (
@@ -122,7 +125,9 @@ export function OnboardingFlow() {
           </Card>
         )}
 
-        {step === 2 && (
+        {step === 2 && <AiStep onBack={() => go(1)} onDone={() => go(3)} />}
+
+        {step === 3 && (
           <Card>
             <form onSubmit={submitPlant} className="space-y-4 px-4 py-4 sm:px-6 sm:py-5">
               <div>
@@ -141,35 +146,35 @@ export function OnboardingFlow() {
               </div>
               {error != null && <ErrorNotice error={error} />}
               <StepActions
-                back={<Button variant="ghost" className="h-11" onClick={() => go(1)}>Back</Button>}
+                back={<Button variant="ghost" className="h-11" onClick={() => go(2)}>Back</Button>}
                 primary={<Button type="submit" variant="primary" className="h-11 w-full sm:w-auto" disabled={busy || !state.plantName.trim() || !state.lineName.trim()}>{busy ? "Saving…" : "Continue"}</Button>}
-                skip={<Button variant="ghost" className="h-11" onClick={() => go(3)}>Skip this step</Button>}
+                skip={<Button variant="ghost" className="h-11" onClick={() => go(4)}>Skip this step</Button>}
               />
             </form>
           </Card>
         )}
 
-        {step === 3 && (
+        {step === 4 && (
           <div className="space-y-4">
             <DataSourceStep
               plantId={state.plantId} lineId={state.lineId} source={state.firstSource}
               onSource={(firstSource) => update({ firstSource })}
               onImported={(machineId) => update({ machineId })}
-              onReport={() => go(4)}
+              onReport={() => go(5)}
             />
             <StepActions
-              back={<Button variant="ghost" className="h-11" onClick={() => go(2)}>Back</Button>}
+              back={<Button variant="ghost" className="h-11" onClick={() => go(3)}>Back</Button>}
               skip={<Button variant="ghost" className="h-11" onClick={() => finish()}>Skip for now</Button>}
-              primary={<Button className="h-11 w-full sm:w-auto" onClick={() => go(4)}>See your first report</Button>}
+              primary={<Button className="h-11 w-full sm:w-auto" onClick={() => go(5)}>See your first report</Button>}
             />
           </div>
         )}
 
-        {step === 4 && (
+        {step === 5 && (
           <div className="space-y-4">
-            <FirstReportStep plantId={state.plantId} onAddData={() => go(3)} onFinish={(href) => finish(href)} />
+            <FirstReportStep plantId={state.plantId} onAddData={() => go(4)} onFinish={(href) => finish(href)} />
             <StepActions
-              back={<Button variant="ghost" className="h-11" onClick={() => go(3)}>Back</Button>}
+              back={<Button variant="ghost" className="h-11" onClick={() => go(4)}>Back</Button>}
               primary={<Button className="h-11 w-full sm:w-auto" onClick={() => finish()}>Finish setup</Button>}
             />
           </div>

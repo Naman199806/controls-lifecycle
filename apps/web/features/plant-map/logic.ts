@@ -45,9 +45,25 @@ export function fitDrawing(box: Box, drawing: NonNullable<PlantMapLine["drawing"
   }));
 }
 
-/** The background made by the server, as an image address: an <img> never runs anything. */
-export const backgroundHref = (svg: string): string | null =>
-  svg.startsWith("<svg") ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replaceAll("currentColor", "gray"))}` : null;
+/** The drawing's size in its own units, from its viewBox. */
+export function svgSize(svg: string): [number, number] | null {
+  const m = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg);
+  return m ? [Number(m[1]), Number(m[2])] : null;
+}
+
+/** A line width in the drawing's units that shows about a pixel wide. In steps, so a small zoom keeps the same image. */
+export const lineWidth = (pxPerUnit: number): number => Number((2 ** (Math.round(2 * Math.log2(1.25 / pxPerUnit)) / 2)).toPrecision(3));
+
+/** The background made by the server, as an image address: an <img> never runs anything. An SVG shown as an image
+ *  ignores "keep the line one pixel wide", which leaves a plan drawn in millimetres too thin to see (briefs 317, 324):
+ *  `line` sets the widths in the drawing's units instead, walls twice as wide. */
+export function backgroundHref(svg: string, line?: number): string | null {
+  if (!svg.startsWith("<svg")) return null;
+  const whole = line && svg.endsWith("</svg>")
+    ? `${svg.slice(0, -"</svg>".length)}<style>path{vector-effect:none!important;stroke-width:${line}px!important}path.wall{stroke-width:${line * 2}px!important}</style></svg>`
+    : svg;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(whole.replaceAll("currentColor", "gray"))}`;
+}
 
 /** Outline key -> chosen line id, starting from the names the drawing matched. */
 export const proposedChoices = (outlines: ReadonlyArray<Outline>): Record<string, string> =>

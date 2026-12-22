@@ -83,14 +83,20 @@ class AuthState:
     lock: threading.Lock = field(default_factory=threading.Lock)
 
     @staticmethod
+    def app_metadata(u: AuthUser) -> dict:
+        """A person who just signed up has neither a company nor scopes in the token (brief 325)."""
+        if not u.tenant_id:
+            return {"provider": "email"}
+        return {"provider": "email", "tenant_id": u.tenant_id, "scopes": list(u.scopes)}
+
+    @staticmethod
     def metadata(u: AuthUser) -> dict:
         return {"full_name": u.name} if u.name else {}
 
     def user_json(self, u: AuthUser) -> dict:
         return {"id": u.id, "aud": "authenticated", "role": "authenticated", "email": u.email,
                 "email_confirmed_at": "2026-01-01T00:00:00Z", "confirmed_at": "2026-01-01T00:00:00Z",
-                "app_metadata": {"provider": "email", "providers": ["email"], "tenant_id": u.tenant_id,
-                                 "scopes": list(u.scopes)},
+                "app_metadata": {**self.app_metadata(u), "providers": ["email"]},
                 "user_metadata": self.metadata(u), "identities": [], "created_at": "2026-01-01T00:00:00Z",
                 "updated_at": "2026-01-01T00:00:00Z"}
 
@@ -98,7 +104,7 @@ class AuthState:
         now = int(time.time())
         claims = {"sub": u.id, "aud": "authenticated", "role": "authenticated", "email": u.email,
                   "iat": now, "exp": now + ACCESS_TTL, "amr": [{"method": "otp", "timestamp": now}],
-                  "app_metadata": {"provider": "email", "tenant_id": u.tenant_id, "scopes": list(u.scopes)},
+                  "app_metadata": self.app_metadata(u),
                   "user_metadata": self.metadata(u), "session_id": secrets.token_hex(8)}
         refresh = secrets.token_urlsafe(24)
         with self.lock:

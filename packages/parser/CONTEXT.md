@@ -20,3 +20,5 @@ Nothing from this repo. It is the bottom layer. `parser.core` imports nothing el
 CI job `parser` in `.github/workflows/ci.yml` (`pytest -q`).
 
 See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
+
+`parser.core.clean_image` (`core/images.py`) is the one place uploaded pictures lose their hidden data (brief 323); Pillow is the `images` extra, used by api and worker.

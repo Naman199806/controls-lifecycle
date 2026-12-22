@@ -65,12 +65,12 @@ jobs:
     if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # Four shards, balanced by how long each TEST takes (scripts/shard-files.mjs reads tests/browser/shard-weights.json),
+    # Five shards, balanced by how long each TEST takes (scripts/shard-files.mjs reads tests/browser/shard-weights.json),
     # not by count: the crawl specs are a few cases that run for minutes.
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5]
     env:
       CI: "true"
       # Mock mode: blank every API / Supabase setting (the Playwright config blanks them too).
@@ -120,7 +120,7 @@ jobs:
 
       - name: Pick this shard's tests (balanced by duration)
         working-directory: tests/browser
-        run: node scripts/shard-files.mjs ${{ matrix.shard }} 4 shard-tests.txt
+        run: node scripts/shard-files.mjs ${{ matrix.shard }} 5 shard-tests.txt
       - name: Run Playwright (mock project)
         working-directory: tests/browser
         run: npx playwright test --project=mock --workers=3 --test-list shard-tests.txt

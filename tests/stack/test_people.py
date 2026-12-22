@@ -94,3 +94,19 @@ def test_seeding_twice_changes_nothing(seeded):
 def _plant(s):
     from store import plants
     return plants.list(s).items[0].id
+
+
+def test_newcomers_have_a_sign_in_and_nothing_else(seeded):
+    """Brief 325: the first day starts with no company."""
+    import stack
+    from sqlalchemy import text
+    from store import make_engine
+
+    engine = make_engine(stack._sqlalchemy_url(seeded))
+    try:
+        with engine.connect() as c:
+            for n in people.NEWCOMERS:
+                assert c.execute(text("select count(*) from auth.users where id = :u"), {"u": n.user_id}).scalar() == 1
+                assert c.execute(text("select count(*) from tenant_member where user_id = :u"), {"u": n.user_id}).scalar() == 0
+    finally:
+        engine.dispose()

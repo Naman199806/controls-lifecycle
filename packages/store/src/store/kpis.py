@@ -12,7 +12,7 @@ import json
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any, NamedTuple, Optional
 from uuid import UUID
 
 from parser.mes import LineRef, MachineRef, MesMatcher, MesResult, import_mes
@@ -273,6 +273,52 @@ def runs_for_line(s: TenantSession, line_id: UUID, start: datetime, end: datetim
     return [_run(r) for r in got]
 
 
+class PeriodRow(NamedTuple):
+    """What the KPI rules read of a production row. A named tuple: a few weeks of a line are thousands of these."""
+    line_id: str | None
+    machine_id: str | None
+    shift: str | None
+    started_at: datetime
+    ended_at: datetime
+    good: int
+    scrap: int
+    ideal_cycle_seconds: float
+    source_file: str | None
+    source_row: int | None
+
+
+class RunStart(NamedTuple):
+    """The first production row of one UTC day and shift label, and how many rows that day and label have."""
+    id: UUID
+    started_at: datetime
+    shift: str | None
+    runs: int
+
+
+def period_rows(s: TenantSession, line_id: UUID, start: datetime, end: datetime) -> list[PeriodRow]:
+    """The same rows as ``runs_for_line``, with only what the KPI rules read (brief 327): a line writes a row per
+    machine per hour. Attribute names are ``StoredRun``'s; the two ids come as text, which is what the rules take."""
+    require_visible(s, "line", line_id)
+    return list(map(PeriodRow._make, rows(
+        s, "select r.line_id::text, r.machine_id::text, r.shift, r.started_at, r.ended_at, r.good_count, "
+           f"r.scrap_count, r.ideal_cycle_seconds::float8, i.filename, r.source_row {_RUN_FROM} "
+           "where r.line_id = :l and r.started_at >= :a and r.started_at < :b order by r.started_at, r.id limit :n",
+        l=line_id, a=start, b=end, n=MAX_READ)))
+
+
+def run_starts(s: TenantSession, line_id: UUID, start: datetime, end: datetime) -> list[RunStart]:
+    """The same rows as ``runs_for_line``, one per UTC day and shift label: all that what-changed reads (whether a
+    label ran in a window of whole UTC days, and its first row there). Oldest first."""
+    require_visible(s, "line", line_id)
+    day = "(started_at at time zone 'UTC')::date"
+    return list(map(RunStart._make, rows(
+        s, f"select id, started_at, shift, runs from (select distinct on ({day}, shift) id, started_at, shift, "
+           f"count(*) over (partition by {day}, shift) as runs from (select id, started_at, shift from production_run "
+           "where line_id = :l and started_at >= :a and started_at < :b order by started_at, id limit :n) r "
+           f"order by {day}, shift, started_at, id) first order by started_at, id",
+        l=line_id, a=start, b=end, n=MAX_READ)))
+
+
 def events_for_line(s: TenantSession, line_id: UUID, start: datetime, end: datetime) -> list[StoredEvent]:
     """Stops of a line or its machines overlapping [start, end), oldest first."""
     require_visible(s, "line", line_id)
@@ -309,6 +355,6 @@ def machine_names(s: TenantSession, ids: Sequence[UUID]) -> dict[UUID, str]:
 
 __all__ = [
     "MAX_READ", "MesImport", "StoredEvent", "StoredRun", "events_between", "events_for_line", "get_import",
-    "import_file", "line_names", "machine_names", "match_candidates", "runs_between", "runs_for_line",
+    "import_file", "line_names", "machine_names", "match_candidates", "period_rows", "run_starts", "runs_between", "runs_for_line",
     "save_import",
 ]

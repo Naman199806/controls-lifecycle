@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DEMO_LINE_KPIS, DEMO_SUMMARY } from "./demo-data";
-import { changeText, emptyLineKpis, fileProblem } from "./logic";
+import { changeText, emptyKpiText, emptyLineKpis, fileProblem } from "./logic";
 
 test("percent and points formatting", () => {
   assert.equal(changeText({ oee_points: 2.46, availability_points: null, performance_points: null, quality_points: null, direction: "up" }),
@@ -34,4 +34,11 @@ test("file problems before upload", () => {
   assert.equal(fileProblem({ name: "stops.xlsx", size: 10 }), null);
   assert.match(fileProblem({ name: "stops.xls", size: 10 }) ?? "", /xlsx/);
   assert.match(fileProblem({ name: "big.csv", size: 6 * 1024 * 1024 }) ?? "", /5 MB/);
+});
+
+test("an empty period does not claim the line has no data (brief 325: last month's export, default 7 days)", () => {
+  const e = emptyKpiText({ start: "2026-12-15T00:00:00Z", end: "2026-12-22T00:00:00Z", days: 7 });
+  assert.equal(e.title, "No MES data in the last 7 days");
+  assert.match(e.body, /older.*pick a longer period/);
+  assert.doesNotMatch(emptyKpiText({ start: "2026-09-23T00:00:00Z", end: "2026-12-22T00:00:00Z", days: 90 }).body, /longer period/);
 });

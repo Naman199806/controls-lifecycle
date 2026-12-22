@@ -11,14 +11,14 @@ import { useAccessView } from "@/features/access/store";
 import { accessForPath } from "@/features/access/logic";
 import { FloorPlanSwitch } from "@/features/layout-import/switch";
 import { useFloorPlan } from "@/features/layout-import/use-floor-plan";
-import { publish, restore, saveDraft, updateDraft, listVersions, type openEditor } from "./api";
+import { getVersion, publish, restore, saveDraft, updateDraft, listVersions, type openEditor } from "./api";
 import { Canvas, fitView, type Tool, type View } from "./canvas";
 import {
-  addLink, canRedo, canUndo, commit, drawingFrom, emptyDrawing, GRIDS, history, moveItem, placeMachine, redo, removeItem, rotateItem,
+  addLink, canRedo, canUndo, clashText, commit, drawingFrom, emptyDrawing, GRIDS, history, moveItem, placeMachine, redo, removeItem, rotateItem,
   undo, type History, type MachineRef,
 } from "./logic";
 import { DrawingPanel, ItemPanel, VersionPanel } from "./panel";
-import { createDraftWriter, createSaver, type SaveState } from "./saver";
+import { createDraftWriter, createSaver, isClash, type SaveState } from "./saver";
 import type { Drawing, Issue, Saved, Version } from "./types";
 
 export const AUTOSAVE_MS = 5000;
@@ -58,16 +58,25 @@ export function LayoutEditor({ lineId, initial }: { lineId: string; initial: Awa
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [notice, setNotice] = useState("");
+  // Brief 324: the newer draft someone saved over ours, until the person chooses what to do.
+  const [theirs, setTheirs] = useState<Version | null>(null);
 
   const refresh = useCallback(() => { listVersions(lineId).then(setVersions).catch(() => {}); }, [lineId]);
   // The draft being worked on: autosave writes over it. None after publishing, so the next change starts a new one.
-  const [draft] = useState(() => createDraftWriter(first?.layout.status === "draft" ? first.layout.version : null, {
-    create: (v: Drawing) => saveDraft(lineId, v), update: (n, v) => updateDraft(lineId, n, v),
-  }));
+  const [draft] = useState(() => {
+    const newest = first && first.layout.version === initial.versions[0]?.version ? first.layout : initial.versions[0];
+    return createDraftWriter(first?.layout.status === "draft" ? first.layout.version : null, newest ?? { version: 0, revision: 0 }, {
+      create: (v: Drawing, seen) => saveDraft(lineId, v, seen), update: (n, v, revision) => updateDraft(lineId, n, v, revision),
+    });
+  });
   const saver = useMemo(() => createSaver<Drawing, Saved>({
-    save: draft.write, delay: AUTOSAVE_MS, onState: setSave,
+    save: draft.write, delay: AUTOSAVE_MS,
+    onState: (s) => {
+      setSave(s);
+      if (s.kind === "failed" && isClash(s.error)) listVersions(lineId).then((v) => { setVersions(v); setTheirs(v[0] ?? null); }).catch(() => {});
+    },
     onSaved: (s) => { setOpened(s.layout); setIssues(s.issues); refresh(); },
-  }), [draft, refresh]);
+  }), [draft, refresh, lineId]);
 
   // Leaving the page: save what is waiting; closing the tab before that asks first.
   useEffect(() => {
@@ -88,7 +97,7 @@ export function LayoutEditor({ lineId, initial }: { lineId: string; initial: Awa
 
   const load = (s: Saved) => {
     saver.reset();
-    draft.use(s.layout.status === "draft" ? s.layout.version : null);
+    draft.use(s.layout.status === "draft" ? s.layout.version : null, s.layout);
     const next = history(drawingFrom(s.layout));
     historyRef.current = next;
     setH(next);
@@ -102,7 +111,7 @@ export function LayoutEditor({ lineId, initial }: { lineId: string; initial: Awa
     setBusy(true);
     setError(null);
     setNotice("");
-    try { await job(); } catch (e) { setError(e); } finally { setBusy(false); refresh(); }
+    try { await job(); } catch (e) { if (!isClash(e)) setError(e); } finally { setBusy(false); refresh(); }
   };
 
   const doPublish = () => run(async () => {
@@ -118,6 +127,20 @@ export function LayoutEditor({ lineId, initial }: { lineId: string; initial: Awa
     await saver.flush();
     load(await restore(lineId, version));
     setNotice(`Version ${version} restored as a new draft. Publish it to use it.`);
+  });
+
+  const keepMine = () => run(async () => {
+    draft.use(null, theirs!);
+    setTheirs(null);
+    saver.change(historyRef.current.present);
+    const saved = await saver.flush();
+    if (saved) setNotice(`Your changes are saved as a new draft, version ${saved.layout.version}. Theirs stays in the history.`);
+  });
+
+  // A newest version that was already published has no draft to write over: the next change starts one.
+  const loadTheirs = () => run(async () => {
+    load(await getVersion(lineId, theirs!.version));
+    setTheirs(null);
   });
 
   const linkPick = (id: string) => {
@@ -203,12 +226,22 @@ export function LayoutEditor({ lineId, initial }: { lineId: string; initial: Awa
         {editable && (
           <div className="flex items-center gap-2">
             <span role="status" data-testid="save-status" className="text-sm text-ink-muted">{status}</span>
-            <Button size="sm" disabled={busy || save.kind === "saving" || !saver.dirty()} onClick={() => run(async () => { await saver.flush(); })}>Save draft</Button>
-            <Button size="sm" variant="primary" disabled={busy || !unpublished || issues.length > 0} onClick={doPublish}>Publish</Button>
+            <Button size="sm" disabled={busy || !!theirs || save.kind === "saving" || !saver.dirty()} onClick={() => run(async () => { await saver.flush(); })}>Save draft</Button>
+            <Button size="sm" variant="primary" disabled={busy || !!theirs || !unpublished || issues.length > 0} onClick={doPublish}>Publish</Button>
           </div>
         )}
       </div>
-      {save.kind === "failed" && <ErrorNotice error={save.error} />}
+      {save.kind === "failed" && !isClash(save.error) && <ErrorNotice error={save.error} />}
+      {theirs && editable && (
+        <div role="alert" data-testid="draft-clash" className="space-y-2 rounded-md border border-danger bg-danger-soft px-3 py-2 text-sm text-ink">
+          <p>{clashText(theirs)}</p>
+          <p>Keep yours as a new draft (theirs stays in the history), or load theirs and lose your unsaved changes.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="primary" disabled={busy} onClick={keepMine}>Keep mine as a new draft</Button>
+            <Button size="sm" disabled={busy} onClick={loadTheirs}>Load theirs</Button>
+          </div>
+        </div>
+      )}
       {error != null && <ErrorNotice error={error} />}
       {notice && <p role="status" className="rounded-md border border-line bg-success-soft px-3 py-2 text-sm text-ink">{notice}</p>}
       {issues.length > 0 && (
@@ -236,7 +269,7 @@ export function LayoutEditor({ lineId, initial }: { lineId: string; initial: Awa
             {editable && (item
               ? <ItemPanel key={item.id} drawing={drawing} item={item} machines={machines} apply={apply} />
               : <DrawingPanel drawing={drawing} machines={machines} apply={apply} onPlace={place} />)}
-            <VersionPanel versions={versions} open={opened?.version ?? null} onRestore={doRestore} busy={busy} editable={editable} />
+            <VersionPanel versions={versions} open={opened?.version ?? null} onRestore={doRestore} busy={busy || !!theirs} editable={editable} />
           </div>
         )}
       </div>

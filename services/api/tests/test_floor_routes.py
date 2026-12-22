@@ -8,6 +8,7 @@ import uuid
 from types import SimpleNamespace
 
 import pytest
+from parser.core import clean_image
 
 import store.machine_tags as real
 from api.routes import floor as floor_routes
@@ -18,7 +19,10 @@ from v3_harness import TENANT_B, USER_B, install_fake_store, make_client, princi
 
 NOW = "2026-12-08T09:30:00Z"
 BASE = "https://floor.example.com"
-PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
+PNG = (b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x02\x00\x00\x00\x02'
+       b'\x08\x02\x00\x00\x00\xfd\xd4\x9as\x00\x00\x00\x12IDATx\x9cc\xe4\xe4\xe4d'
+       b'```b\x00\x03\x00\x01n\x00\x1fP\x98V\xb5\x00\x00\x00\x00IEND\xae'
+       b'B`\x82')  # a real 2x2 picture: a broken one is refused
 
 
 @pytest.fixture
@@ -177,7 +181,7 @@ def test_photo_upload_is_idempotent_and_served_with_its_log(api):
     x = log.json()["accepted"][0]
     assert x["photo_url"] == f"/floor/logs/{x['id']}/photo" and x["photo_caption"] == "Bent bracket"
     got = client.get(x["photo_url"])
-    assert got.status_code == 200 and got.content == PNG and got.headers["content-type"] == "image/png"
+    assert got.status_code == 200 and got.content == clean_image(PNG) and got.headers["content-type"] == "image/png"
 
 
 def test_stock_proposals_need_a_person_and_change_no_stock(api):

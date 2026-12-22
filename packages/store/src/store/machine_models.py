@@ -16,7 +16,8 @@ from .errors import StoreNotFound
 from .session import TenantSession
 
 _SELECT = ("select machine_id, file_name, source_ref, source_sha256, source_bytes, state, error_code, error, job_id, "
-           "lods, size_mm, built_at, uploaded_at, turn_deg from machine_model")
+           "lods, size_mm, built_at, uploaded_at, turn_deg, "
+           "tip_x_deg, tip_z_deg from machine_model")
 
 
 @dataclass(frozen=True)
@@ -35,6 +36,8 @@ class MachineModel:
     built_at: Optional[datetime] = None
     uploaded_at: Optional[datetime] = None
     turn_deg: int = 0
+    tip_x_deg: int = 0
+    tip_z_deg: int = 0
 
 
 def _model(r: Any) -> MachineModel:
@@ -52,6 +55,13 @@ def set_upload(s: TenantSession, machine_id: UUID, *, file_name: str, source_ref
                     uploaded_by = excluded.uploaded_by, uploaded_at = now(),
                     state = 'queued', error_code = null, error = null, job_id = null""",
             t=s.tenant_id, m=machine_id, name=file_name[:200], ref=source_ref, sha=sha256, size=size, u=s.user_id)
+
+
+def set_tip(s: TenantSession, machine_id: UUID, tip_x_deg: int, tip_z_deg: int) -> None:
+    """Stands a model exported on its side up (brief 324). A later upload keeps it."""
+    if execute(s, "update machine_model set tip_x_deg = :x, tip_z_deg = :z where machine_id = :m",
+               x=tip_x_deg, z=tip_z_deg, m=machine_id) == 0:
+        raise StoreNotFound("This machine has no 3D model", details={"table": "machine_model", "id": str(machine_id)})
 
 
 def set_job(s: TenantSession, machine_id: UUID, job_id: str) -> None:

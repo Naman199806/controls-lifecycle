@@ -20,3 +20,5 @@ Layer `api | worker | collector`: same imports as `api`. Never the API or collec
 CI job `worker` in `.github/workflows/ci.yml` (`pytest -q`).
 
 See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
+
+`jobs_clean_images.py` is the one-off, re-runnable clean-up of pictures stored before brief 323 (`scripts/clean_stored_images.py`).

@@ -27,7 +27,7 @@ test.describe("First day, empty tenant", () => {
     expect(keys).toEqual(["stops", "work_orders", "assets", "plc", "storeroom", "manuals"]);
     await expect(importer(page, "stops")).toContainText("baseline");
     // The first undone step is the primary action.
-    const links = { stops: "/add-data/table?line=line-a1", work_orders: "/work-orders", assets: "/import/assets", plc: "/upload", storeroom: "/onboard", manuals: "/upload" };
+    const links = { stops: "/add-data/table?line=line-a1", work_orders: "/work-orders/import", assets: "/import/assets", plc: "/upload", storeroom: "/onboard", manuals: "/upload" };
     for (const [key, href] of Object.entries(links)) {
       await expect(importer(page, key).getByRole("link")).toHaveAttribute("href", href);
     }
@@ -40,7 +40,7 @@ test.describe("First day, empty tenant", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Bring any table" })).toBeVisible();
     await page.goto("/");
     await importer(page, "work_orders").getByRole("link").click();
-    await expect(page).toHaveURL(/\/work-orders$/);
+    await expect(page).toHaveURL(/\/work-orders\/import$/);
     await page.goto("/");
     await importer(page, "assets").getByRole("link").click();
     await expect(page).toHaveURL(/\/import\/assets$/);
@@ -57,7 +57,7 @@ test.describe("First day, empty tenant", () => {
     await expect(checklist(page).getByText("1 of 6 files in")).toBeVisible();
     await expect(importer(page, "stops")).toHaveAttribute("data-done", "true");
     await expect(importer(page, "stops")).toContainText("Imported");
-    await expect(importer(page, "work_orders").getByRole("link")).toHaveAttribute("href", "/work-orders");
+    await expect(importer(page, "work_orders").getByRole("link")).toHaveAttribute("href", "/work-orders/import");
     await expect(checklist(page).getByRole("button", { name: "Dismiss" })).toHaveCount(0);
 
     await imported(page, { stops: 40, work_orders: 9, assets: 5, plc: 2, storeroom: 80, manuals: 3 });

@@ -28,6 +28,8 @@ Untrusted files are parsed in one place with `defusedxml`; the API rejects the w
 5. The worker runs the job, classifies failures into retryable and permanent (`worker/jobs.py:32`), calls the `parser` formats (`packages/parser/src/parser/formats/`) and saves through `store`.
 6. Status is polled from `jobqueue.pg_status`.
 
+A first day runs every file kind through its screen: `tests/browser/specs/stack/z-from-zero.stack.ts`, with what is still awkward in [first-day](../../docs/pilot/first-day.md). Work orders match a machine by exact asset ID first (`parser.workorders`).
+
 ## If you change this
 
 - **Hits:** parser formats and their tests, the registry's accepted extensions, job kinds, the collector's upload client.

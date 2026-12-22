@@ -386,7 +386,7 @@ def line_kpis(line_id: UUID, days: int = Query(default=7, ge=1, le=MAX_DAYS),
     prev_start = start - (stop - start)
     with tenant_db(principal) as s:
         line = kpi_store.line_names(s, [line_id]).get(line_id)
-        runs = kpi_store.runs_for_line(s, line_id, prev_start, stop)   # 404 for another tenant's line
+        runs = kpi_store.period_rows(s, line_id, prev_start, stop)     # 404 for another tenant's line
         events = kpi_store.events_for_line(s, line_id, prev_start, stop)
         if line is None:
             line = store.lines.get(s, line_id).name

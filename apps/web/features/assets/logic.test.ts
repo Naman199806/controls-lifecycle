@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
+import { defaultPlantId,
   aiStatusText, categoryLabel, categorySummary, confidenceLabel, evidenceSource, fileProblem, mappingProblems, optionFields,
   previewCells,
 } from "./logic";
@@ -49,4 +49,11 @@ test("labels and evidence source", () => {
   assert.equal(evidenceSource({ evidence: [] }), "Imported file");
   assert.deepEqual(previewCells({ A: 1, B: "x" }, ["A", "C"]), ["1", ""]);
   assert.deepEqual(categorySummary({ pump: 1, compressor: 2, conveyor: 1 }).map((c) => c.key), ["compressor", "conveyor", "pump"]);
+});
+
+test("a company with one plant imports into it, not into a new \"Asset register\" plant (brief 325)", () => {
+  assert.equal(defaultPlantId([{ id: "p1" }], ""), "p1");
+  assert.equal(defaultPlantId([{ id: "p1" }, { id: "p2" }], ""), "");
+  assert.equal(defaultPlantId([], ""), "");
+  assert.equal(defaultPlantId([{ id: "p1" }], "p9"), "p9");   // a plant already chosen stays
 });

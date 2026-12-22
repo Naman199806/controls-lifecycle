@@ -58,7 +58,7 @@ export interface ManualJobResult {
   duplicates: number;
   candidates: number;
   candidates_truncated: boolean;
-  ai_status: "used" | "not_needed" | "not_configured" | "failed";
+  ai_status: "used" | "not_needed" | "not_configured" | "ai_off" | "failed";
   ai_calls: number;
   ai_dropped: number;
   ai_skipped_lines: number;

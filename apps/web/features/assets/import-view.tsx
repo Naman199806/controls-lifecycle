@@ -12,7 +12,7 @@ import { API_CONFIGURED } from "@/lib/api";
 import type { JobState } from "@/lib/types";
 import { importAssets, previewAssets } from "./api";
 import {
-  aiStatusText, categoryLabel, categorySummary, FORMAT_LABELS, fileProblem, mappingProblems, PREVIEW_LIMIT, previewCells,
+  aiStatusText, categoryLabel, defaultPlantId, categorySummary, FORMAT_LABELS, fileProblem, mappingProblems, PREVIEW_LIMIT, previewCells,
 } from "./logic";
 import { MappingEditor } from "./mapping-editor";
 import { ProposalList, UnmatchedAssets } from "./review-lists";
@@ -31,10 +31,14 @@ const DEFAULT_OPTIONS: ImportOptions = { format: "auto", columnMap: {}, plantId:
 export function AssetImportView() {
   const initialPlantId = useSearchParams()?.get("plant") ?? "";
   const input = useRef<HTMLInputElement>(null);
-  const plants = useLoad(() => listPlants(), []);
+  const [opts, setOpts] = useState<ImportOptions>({ ...DEFAULT_OPTIONS, plantId: initialPlantId });
+  const plants = useLoad(async () => {
+    const list = await listPlants();
+    setOpts((o) => ({ ...o, plantId: defaultPlantId(list, o.plantId) }));
+    return list;
+  }, []);
   const [over, setOver] = useState(false);
   const [file, setFile] = useState<File | null>(null);
-  const [opts, setOpts] = useState<ImportOptions>({ ...DEFAULT_OPTIONS, plantId: initialPlantId });
   const [preview, setPreview] = useState<AssetPreview | null>(null);
   const [loading, setLoading] = useState(false);
   const [importing, setImporting] = useState(false);

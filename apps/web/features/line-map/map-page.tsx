@@ -1,6 +1,7 @@
 "use client";
 /** Line › Equipment › Map (brief 310). With ?kiosk=1 it is a floor TV (brief 294): no navigation, no links, the last
  *  data kept on the screen and marked stale when the network drops, and it reconnects by itself. */
+import { BarePage } from "@/components/shell/bare-page";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -101,7 +102,7 @@ function Inner() {
     const level = kioskLevel({ online: live.error == null, fetchedAt: live.updatedAt, now });
     const savedAt = live.updatedAt ? new Date(live.updatedAt).toISOString() : kept.savedAt;
     return (
-      <main data-bare-page data-kiosk data-level={level} className="fixed inset-0 z-40 overflow-auto bg-canvas p-4">
+      <main data-bare-page data-kiosk data-level={level} className="fixed inset-0 z-40 overflow-auto bg-canvas p-4"><BarePage />
         <h1 className="mb-2 text-2xl font-semibold text-ink">{d?.lineName ?? lineName}{!API_CONFIGURED && " · sample data"}</h1>
         <p role="status" className="mb-2 text-sm font-semibold text-danger">{d && level !== "live" ? staleWords("stale", savedAt) : ""}</p>
         {d ? <LineBody layout={d.layout} live={d.data} constraintId={d.constraintId} kiosk />

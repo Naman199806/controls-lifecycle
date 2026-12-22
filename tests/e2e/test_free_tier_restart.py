@@ -143,7 +143,10 @@ def test_upload_survives_a_restart_and_unsafe_jobs_say_upload_again(free_tier):
         while c1.get(f"/jobs/{job_id}").json()["state"] != "running" and time.monotonic() < end:
             time.sleep(0.02)
         assert c1.get(f"/jobs/{job_id}").json()["state"] == "running"
-        n = c1.post("/jobs/nameplate", files={"file": ("plate.jpg", b"\xff\xd8\xff fake jpeg")})
+        n = c1.post("/jobs/nameplate", files={"file": ("plate.png", (b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x02\x00\x00\x00\x02'
+       b'\x08\x02\x00\x00\x00\xfd\xd4\x9as\x00\x00\x00\x12IDATx\x9cc\xe4\xe4\xe4d'
+       b'```b\x00\x03\x00\x01n\x00\x1fP\x98V\xb5\x00\x00\x00\x00IEND\xae'
+       b'B`\x82'))})
         assert n.status_code == 202, n.text
         nameplate_id = n.json()["job_id"]
 

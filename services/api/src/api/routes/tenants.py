@@ -75,7 +75,7 @@ def signed_in(request: Request, authn: Authenticator = Depends(get_authenticator
     """A signed-in user, with or without a tenant claim. 401 if unknown, 403 for API keys."""
     try:
         p = authn.authenticate(request)
-        kind, user_id, claim_tenant = p.kind, p.user_id, p.tenant_id
+        kind, user_id, claim_tenant = p.kind, p.user_id, None if p.from_membership else p.tenant_id
     except HTTPException as exc:
         if exc.status_code != 401:
             raise

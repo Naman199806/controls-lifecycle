@@ -183,9 +183,9 @@ def gather(s: Any, line_id: UUID, as_of: date) -> tuple[WhatChangedOut, wc.WhatC
                                             work_order=o.external_id or ""))
     sources.append(WhatChangedSourceOut(key="part_swaps", label="Work orders that recorded a part", rows=len(swaps)))
 
-    runs = [wc.WhatChangedRun(ref=f"production_run:{r.id}", start=r.started_at, shift=r.shift)
-            for r in kpi_store.runs_for_line(s, line_id, a, b)]
-    sources.append(WhatChangedSourceOut(key="runs", label="Production runs (shift)", rows=len(runs),
+    starts = kpi_store.run_starts(s, line_id, a, b)           # one per day and shift, with how many rows it stands for
+    runs = [wc.WhatChangedRun(ref=f"production_run:{r.id}", start=r.started_at, shift=r.shift) for r in starts]
+    sources.append(WhatChangedSourceOut(key="runs", label="Production runs (shift)", rows=sum(r.runs for r in starts),
                                         note="Production runs carry no product name yet: new products are not "
                                              "checked."))
 

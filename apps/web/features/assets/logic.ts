@@ -81,7 +81,7 @@ export function aiStatusText(status: AiStatus, proposals: number, needsReview: n
     case "done": return `${n} waiting for review. Nothing is applied until a person accepts it.`;
     case "partial": return `${n} waiting for review. Some rows got no suggestion; they stay in the unmatched list.`;
     case "skipped": return `AI suggestions were turned off. ${needsReview} row${needsReview === 1 ? "" : "s"} stay unmatched for a person.`;
-    case "not_configured": return `AI is not set up for this workspace. ${needsReview} row${needsReview === 1 ? "" : "s"} stay unmatched for a person.`;
+    case "not_configured": return `AI is off or not set up for this workspace. ${needsReview} row${needsReview === 1 ? "" : "s"} stay unmatched for a person.`;
     case "failed": return "AI suggestions could not be made this time. The machines are imported; try again later.";
   }
 }
@@ -107,4 +107,9 @@ export function categorySummary(categories: Record<string, number>): { key: stri
   return Object.entries(categories)
     .map(([key, count]) => ({ key, label: categoryLabel(key), count }))
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+}
+
+/** The plant to import into before anyone chooses: the company's only plant, else a new one (""). */
+export function defaultPlantId(plants: { id: string }[], chosen: string): string {
+  return chosen || (plants.length === 1 ? plants[0].id : "");
 }

@@ -94,6 +94,11 @@ LOAD_PERF_DATABASE_URL=postgresql://.../perf_load LOAD_PERF_SCALE=0.1 python -m 
 # CI nightly / manual: LOAD_PERF_SCALE=1.0 (the full seed). Job: .github/workflows/perf-load.yml
 ```
 
+**Full scale on a pull request (brief 327):** `scale.py` lists the files (the KPI, weekly review, what-changed and
+cockpit routes, what they read, the rules behind them, migrations) that make the pull request run 1.0 instead of 0.1.
+**Nightly failures:** `nightly_issue.py` opens, or comments on, one GitHub issue ("Nightly run failing on main") with
+the numbers; the load, chaos and flake hunt workflows call it on `main`.
+
 Results are in `tests/perf/out/load.md` (git-ignored). `baseline.json` was recorded on a laptop; the first CI run's
 `load-perf` artifact is the number to commit if CI hardware differs much (query counts are hardware independent).
 

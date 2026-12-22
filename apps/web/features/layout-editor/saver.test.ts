@@ -65,19 +65,46 @@ test("nothing to save: flush answers with the last result, and reset forgets the
 test("autosave writes over the person's own draft and starts a new one when the server says it cannot", async () => {
   const calls: string[] = [];
   const api = {
-    create: async (v: string) => { calls.push(`create ${v}`); return { layout: { version: 7 } }; },
+    create: async (v: string) => { calls.push(`create ${v}`); return { layout: { version: 7, revision: 1 } }; },
     update: async (n: number, v: string) => {
       calls.push(`update ${n} ${v}`);
       if (v === "late") throw Object.assign(new Error("published"), { status: 409 });
       if (v === "down") throw Object.assign(new Error("down"), { status: 500 });
-      return { layout: { version: n } };
+      return { layout: { version: n, revision: 2 } };
     },
   };
-  const writer = createDraftWriter<string, { layout: { version: number } }>(null, api);
+  const writer = createDraftWriter<string, { layout: { version: number; revision: number } }>(null, { version: 0, revision: 0 }, api);
   await writer.write("a");
   await writer.write("b");
   writer.use(3);
   await writer.write("late");
   await assert.rejects(writer.write("down"));
   assert.deepEqual(calls, ["create a", "update 7 b", "update 3 late", "create late", "update 7 down"]);
+});
+
+const saved = (version: number, revision: number) => ({ layout: { version, revision } });
+const clash = () => Object.assign(new Error("changed"), { status: 409, code: "STORE_DRAFT_CHANGED" });
+
+test("each save says which draft it saw", async () => {
+  const calls: unknown[] = [];
+  const writer = createDraftWriter<string, ReturnType<typeof saved>>(null, { version: 1, revision: 1 }, {
+    create: async (v, seen) => { calls.push(["create", v, seen]); return saved(2, 1); },
+    update: async (n, v, revision) => { calls.push(["update", n, v, revision]); return saved(n, revision! + 1); },
+  });
+  await writer.write("a");
+  await writer.write("b");
+  await writer.write("c");
+  assert.deepEqual(calls, [["create", "a", { version: 1, revision: 1 }], ["update", 2, "b", 1], ["update", 2, "c", 2]]);
+});
+
+test("a draft saved somewhere else is never written over or replaced unasked", async () => {
+  let created = 0;
+  const writer = createDraftWriter<string, ReturnType<typeof saved>>(3, { version: 3, revision: 1 }, {
+    create: async (_, seen) => { created++; return saved(seen.version + 1, 1); },
+    update: async () => { throw clash(); },
+  });
+  await assert.rejects(writer.write("mine"), { code: "STORE_DRAFT_CHANGED" });
+  assert.equal(created, 0);
+  writer.use(null, { version: 3, revision: 4 });                       // the person chose to keep theirs as a new draft
+  assert.equal((await writer.write("mine")).layout.version, 4);
 });

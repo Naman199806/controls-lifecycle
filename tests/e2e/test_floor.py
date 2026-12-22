@@ -13,12 +13,16 @@ import uuid
 from pathlib import Path
 
 import pytest
+from parser.core import clean_image
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "services" / "api" / "tests"))
 
 BASE = "https://floor.example.com"
-PNG = b"\x89PNG\r\n\x1a\n" + b"\x01" * 128
+PNG = (b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x02\x00\x00\x00\x02'
+       b'\x08\x02\x00\x00\x00\xfd\xd4\x9as\x00\x00\x00\x12IDATx\x9cc\xe4\xe4\xe4d'
+       b'```b\x00\x03\x00\x01n\x00\x1fP\x98V\xb5\x00\x00\x00\x00IEND\xae'
+       b'B`\x82')  # a real 2x2 picture: a broken one is refused
 
 
 @pytest.fixture
@@ -84,7 +88,7 @@ def test_floor_print_scan_log_offline_sync(client):
     assert sorted(x["note"] or "" for x in logs if x["client_id"] == queued[2]["client_id"]) == [
         "Test welds OK", "Test welds OK, 20 parts checked"]             # two entries, nothing overwritten
     with_photo = next(x for x in logs if x["photo_url"])
-    assert c.get(with_photo["photo_url"]).content == PNG
+    assert c.get(with_photo["photo_url"]).content == clean_image(PNG)  # stored as cleaned (323)
 
     # 5. Parts used are a proposal: a person decides; no stock was written.
     prop = c.get("/floor/stock-proposals").json()["items"]

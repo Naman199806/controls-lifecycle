@@ -129,3 +129,12 @@ def test_a_named_person_carries_their_name_like_a_real_profile():
     assert state.user_json(named)["user_metadata"] == {"full_name": "Lena Brandt"}
     assert verify_hs256(state.session(named)["access_token"], state.secret)["user_metadata"] == {"full_name": "Lena Brandt"}
     assert state.user_json(state.users["plain@lakeside.example"])["user_metadata"] == {}
+
+
+def test_a_person_who_just_signed_up_has_no_company_and_no_scopes_in_the_token():
+    """Brief 325: what Supabase sends for a new account. The API must work it out from the database."""
+    new = AuthUser(id="33333333-3333-4333-8333-333333333333", email="sample.admin@sample-juice.example",
+                   tenant_id="", scopes=())
+    state = AuthState(secret=secrets.token_hex(32), users={new.email: new})
+    claims = verify_hs256(state.session(new)["access_token"], state.secret)
+    assert claims["app_metadata"] == {"provider": "email"}

@@ -60,7 +60,7 @@ def env(monkeypatch):
         return LineContext(line_id=LINE, line="Line 4", plant_id=uuid4(), plant="Plant 2", pilot=None, cost_per_hour=1200.0,
                            cost_source="Pilot default")
 
-    def gather(s, line_id, as_of):
+    def gather(s, line_id, as_of, ctx=None):
         if STATE["too_large"]:
             raise LineTooLarge(500)
         return N(inputs=None)
@@ -70,7 +70,7 @@ def env(monkeypatch):
     monkeypatch.setattr(routes, "gather_line", gather)
     monkeypatch.setattr(routes.lh, "line_health", lambda inputs: fake_report())
     monkeypatch.setattr(routes.pilot_store, "line_machines", lambda s, line_id: [N(id=M1, criticality=5)])
-    monkeypatch.setattr(kpi_store, "runs_for_line", lambda s, l, a, b: [] if STATE["empty"] else [run(i) for i in range(0, 10)])
+    monkeypatch.setattr(kpi_store, "period_rows", lambda s, l, a, b: [] if STATE["empty"] else [run(i) for i in range(0, 10)])
     monkeypatch.setattr(kpi_store, "events_for_line", lambda s, l, a, b: [] if STATE["empty"] else [event(i) for i in range(0, 5)]
                         + [event(1, machine=None)])
     monkeypatch.setattr(kpi_store, "machine_names", lambda s, ids: {str(i): "Filler" for i in ids})

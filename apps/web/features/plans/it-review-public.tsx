@@ -2,6 +2,7 @@
 /** The IT reviewer's page (brief 116): /it-review/<token>, no login. The security pack, the read-only proof per source,
  *  a checklist, questions and answers, and "approve with your name" (the pilot's clock starts that day). The signed,
  *  expiring token is the only credential; nothing here can change anything in the plant. */
+import { BarePage } from "@/components/shell/bare-page";
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, cx, Field, Input } from "@/components/ui/primitives";
@@ -179,7 +180,7 @@ export function ItReviewPage({ token }: { token: string }) {
   const v = latest ?? load.data;
   const badge = reviewBadge(v?.status);
   return (
-    <main data-bare-page className="mx-auto w-full max-w-5xl space-y-4 px-4 py-6">
+    <main data-bare-page className="mx-auto w-full max-w-5xl space-y-4 px-4 py-6"><BarePage />
       <Brand />
       {load.error != null && !v ? (
         <Card className="px-4 py-4">

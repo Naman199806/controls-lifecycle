@@ -43,7 +43,7 @@ export function sampleIssues(d: Drawing): Issue[] {
   return out;
 }
 
-interface Stored { version: number; status: "draft" | "published"; drawing: Drawing; restored_from: number | null; at: string; publishedAt: string | null; order: number }
+interface Stored { version: number; revision?: number; status: "draft" | "published"; drawing: Drawing; restored_from: number | null; at: string; publishedAt: string | null; order: number }
 const memory = new Map<string, Stored[]>();
 const key = (lineId: string) => `cl.mock-layout.${lineId}`;
 
@@ -67,7 +67,7 @@ const currentOf = (all: Stored[]) => all.filter((v) => v.status === "published")
 function info(all: Stored[], v: Stored): Version {
   return {
     version: v.version, status: v.status, current: currentOf(all) === v.version, note: v.drawing.note, restored_from: v.restored_from,
-    created_by: null, created_at: v.at, published_by: null, published_at: v.publishedAt,
+    created_by: null, created_at: v.at, revision: v.revision ?? 1, created_by_name: null, published_by: null, published_at: v.publishedAt,
   };
 }
 
@@ -91,6 +91,8 @@ function add(lineId: string, drawing: Drawing, restored_from: number | null): Sa
   return saved(next, v);
 }
 
+const clash = () => Object.assign(new Error("This draft was changed somewhere else since you opened it"), { status: 409, code: "STORE_DRAFT_CHANGED" });
+
 export const mockLayouts = {
   versions(lineId: string, machines: readonly MachineRef[]): Version[] {
     let all = load(lineId);
@@ -105,12 +107,17 @@ export const mockLayouts = {
     const all = load(lineId);
     return saved(all, find(all, version));
   },
-  save: (lineId: string, drawing: Drawing): Saved => add(lineId, drawing, null),
-  update(lineId: string, version: number, drawing: Drawing): Saved {
+  save(lineId: string, drawing: Drawing, seen?: { version: number; revision: number }): Saved {
+    const newest = load(lineId).at(-1);
+    if (seen && (seen.version !== (newest?.version ?? 0) || seen.revision !== (newest ? (newest.revision ?? 1) : 0))) throw clash();
+    return add(lineId, drawing, null);
+  },
+  update(lineId: string, version: number, drawing: Drawing, revision?: number): Saved {
     const all = load(lineId);
     const old = find(all, version);
+    if (revision !== undefined && revision !== (old.revision ?? 1)) throw clash();
     if (old.status !== "draft" || version !== all.length) throw Object.assign(new Error("This version cannot be changed"), { status: 409 });
-    const v: Stored = { ...old, drawing, at: new Date().toISOString() };
+    const v: Stored = { ...old, drawing, revision: (old.revision ?? 1) + 1, at: new Date().toISOString() };
     const next = all.map((x) => (x.version === version ? v : x));
     store(lineId, next);
     return saved(next, v);

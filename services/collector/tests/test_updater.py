@@ -9,14 +9,22 @@ from pathlib import Path
 import httpx
 import pytest
 
+from collector import signing
 from collector import updater as up
 
 API = "https://api.example.test"
 NOW = lambda: datetime(2026, 12, 18, 3, 0, tzinfo=timezone.utc)  # noqa: E731
 NEW_BYTES = b"MZ new collector 0.2.0"
+PEM, PUB = signing.generate_key()          # throwaway, made at run time
 
 
 def manifest(**over):
+    """A signed offer, as the release script makes it."""
+    text = json.dumps(fields(**over))
+    return {"manifest": text, "signature": signing.sign_manifest(PEM, text)}
+
+
+def fields(**over):
     m = {"version": "0.2.0", "url": f"{API}/dl/collector-0.2.0.exe", "sha256": hashlib.sha256(NEW_BYTES).hexdigest(), "size": len(NEW_BYTES)}
     return {**m, **over}
 
@@ -71,6 +79,7 @@ def dirs(tmp_path: Path):
     prog, data = tmp_path / "Program", tmp_path / "Data"
     prog.mkdir(); data.mkdir()
     (prog / "collector.exe").write_bytes(b"MZ old collector 0.1.0")
+    (prog / signing.KEY_FILE).write_text(PUB)
     (data / "collector.toml").write_text(f'api_url = "{API}"\nfolders = []\n')
     return prog, data
 
@@ -101,8 +110,8 @@ def test_up_to_date_changes_nothing(dirs):
 
 def test_wrong_hash_is_refused_before_anything_is_stopped_and_not_retried(dirs):
     prog, data = dirs
-    h = FakeHost(manifest(), payload=b"MZ tampered 0.2.0!!!!!!")
-    h.man["size"] = len(h.payload)
+    bad = b"MZ tampered 0.2.0!!!!!!"
+    h = FakeHost(manifest(size=len(bad)), payload=bad)
     r = run(dirs, h)
     assert r.status == "failed" and "sha256" in r.detail
     assert ("stop",) not in h.calls and (prog / "collector.exe").read_bytes() == b"MZ old collector 0.1.0"
@@ -110,7 +119,6 @@ def test_wrong_hash_is_refused_before_anything_is_stopped_and_not_retried(dirs):
     h2 = FakeHost(manifest())
     assert run(dirs, h2).status == "skipped" and ("download", f"{API}/dl/collector-0.2.0.exe") not in h2.calls
     h3 = FakeHost(manifest(version="0.2.1"), reported="0.2.1")
-    h3.man["sha256"] = hashlib.sha256(NEW_BYTES).hexdigest()
     assert run(dirs, h3).status == "updated"                        # a newer release is tried again
     assert not (data / "state" / "update-blocked.json").exists()
 
@@ -121,13 +129,13 @@ def test_the_new_exe_must_start_and_say_the_version_in_the_manifest(dirs):
     assert r.status == "failed" and "says it is" in r.detail
 
 
-def test_signature_is_required_only_when_the_policy_says_so(dirs):
+def test_authenticode_is_required_only_when_the_policy_says_so(dirs):
     prog, data = dirs
     assert run(dirs, FakeHost(manifest(), sig=False)).status == "updated"
     (prog / "collector.exe").write_bytes(b"MZ old collector 0.1.0")
-    (data / "updater.toml").write_text("require_signature = true\n")
+    (data / "updater.toml").write_text("require_authenticode = true\n")
     r = run(dirs, FakeHost(manifest(version="0.2.0"), sig=False))
-    assert r.status == "failed" and "signature" in r.detail
+    assert r.status == "failed" and "Authenticode" in r.detail
 
 
 def test_a_new_version_that_stops_is_rolled_back_and_the_service_restarted(dirs):
@@ -161,7 +169,7 @@ def test_network_trouble_is_retried_later_not_blocked(dirs):
 ])
 def test_manifest_must_be_https_on_the_api_host_and_well_formed(over, why):
     with pytest.raises(up.UpdateError, match=why):
-        up.parse_manifest(manifest(**over), API)
+        up.parse_manifest(fields(**over), API)
 
 
 def test_manifest_missing_fields():

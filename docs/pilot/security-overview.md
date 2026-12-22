@@ -19,6 +19,13 @@ The product covers **all plant equipment**, not only PLCs. It starts from files 
 | PLC project exports | Studio 5000 `.L5X`, TIA Portal `.aml`, GX Works2/3 `.csv` | Browser upload, or the optional on-site collector | `packages/parser/src/parser`, `services/collector/src/collector/scanner.py` |
 | OEM manuals and spare-parts lists | PDF | Browser upload | `packages/parser/src/parser/documents/pdf.py` |
 | Nameplate photos | JPEG / PNG / WebP | Browser upload | `packages/ai/src/ai/features/nameplate.py` |
+
+Every picture uploaded (nameplate, capture, ticket, handover, rounds, documents) is written again
+from its pixels before it is stored: location (GPS), camera data, comments and embedded thumbnails are
+gone, and it is turned the right way up first. HEIC, AVIF, TIFF and camera raw are refused because
+they cannot be cleaned here. Pictures inside a PDF or Office file are not changed. Pictures stored
+before this are cleaned once by `scripts/clean_stored_images.py`, which reports how many it changed
+(`packages/parser/src/parser/core/images.py`, `tests/e2e/test_clean_photos.py`).
 | Storeroom list and work-order history | CSV | Browser upload, or an optional read-only CMMS connection (section 2) | `packages/parser/src/parser/workorders` |
 
 People also type records into the product (stops, fixes, shift notes, procedures). Some optional
@@ -115,6 +122,7 @@ Each customer is a tenant. **The database enforces isolation, not only applicati
 | Claim | Evidence |
 |---|---|
 | Parsers, spare matching, risk scores and compatibility verdicts are fixed rules. AI never says a part is compatible or safe to install. | `CLAUDE.md`, `packages/rules/src` |
+| A new company starts with AI **off**. Guided setup says what AI does, what is sent and to whom, and an admin turns it on or not. The sample and demo company start on. Companies that existed before this kept their setting. | `db/migrations/0323_ai_off_for_new_companies.sql`, `apps/web/features/onboarding/ai-step.tsx`, `tests/e2e/test_ai_off.py` |
 | An admin can turn AI off for the whole company in Settings > Security. Every AI route and background job then refuses before anything is sent, screens say so, rule-based results keep working, and the change is in the audit trail. | `packages/ai/src/ai/core/switch.py`, `services/api/src/api/routes/ai_switch.py`, `tests/e2e/test_ai_off.py` |
 | AI features also need the `ai:use` permission, including asset-list clean-up and the manual readers. | `services/api/src/api/routes/assets.py`, `services/api/src/api/routes/manuals.py`, `tests/e2e/test_ai_off.py` |
 | The AI usage log stores feature, model, token counts and cost, not the prompt or the reply. | `db/tests/test_migrations.py` |
@@ -137,7 +145,7 @@ names, goes as written. Do not rely on AI features being free of personal or con
 |---|---|---|
 | Imports: asset-list clean-up, column mapping | Rows the rules could not read (description, manufacturer, model, category); column headers with a few sample values | `packages/ai/src/ai/features/asset_normalize.py`, `packages/ai/src/ai/features/table_mapping` |
 | Manual readers: parts, fault codes, PM tasks | Lines of the manual | `packages/ai/src/ai/features/manual_parts.py`, `packages/ai/src/ai/features/troubleshoot` |
-| Nameplate reader | **The original photo, including any location data inside it**, and an optional hint | `packages/ai/src/ai/features/nameplate.py` |
+| Nameplate reader | The photo, with its location and camera data already removed, and an optional hint. Whatever is visible in the picture goes. | `packages/ai/src/ai/features/nameplate.py` |
 | Assistants: copilot, line questions, troubleshooting, voice | The question and history, and the records looked up to answer it: devices (including IP addresses), parts and stock, work orders, manual text, PLC rung text and tag values, names | `packages/ai/src/ai/features/copilot`, `packages/ai/src/ai/features/line_assistant`, `packages/ai/src/ai/features/troubleshoot` |
 | Incidents and reports: summaries, job briefs, 8D, SOP drafts, shift reports | The incident's timeline, fixes, handover notes and the names in them | `packages/ai/src/ai/features` |
 | PLC code help: change summaries, rung explanations | Rung text, comments, tags, live values, I/O addresses | `packages/ai/src/ai/features` |

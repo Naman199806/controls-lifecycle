@@ -16,6 +16,7 @@ from ai.core import switch as ai_switch
 from jobqueue.errors import JobError, PermanentJobError, RetryableJobError
 from jobqueue.status import JobError as StatusError
 from jobqueue.status import get_store, transition
+from parser.core import clean_image
 
 _TRANSIENT = (OSError, TimeoutError, ConnectionError, SoftTimeLimitExceeded)
 
@@ -214,7 +215,7 @@ def extract_nameplate(self, document_ref: str, media_type: str, hint: Optional[s
                       tenant_id: str, job_id: Optional[str] = None) -> dict:
     def work() -> dict:
         from ai.features.nameplate import extract_nameplate as extract
-        image = deps.documents().get(document_ref, tenant_id)
+        image = clean_image(deps.documents().get(document_ref, tenant_id))  # a job queued before brief 323
         return _to_dict(extract(deps.llm(), image, media_type, hint))
     return run_job(self, "extract_nameplate", job_id, request_id, tenant_id, work)
 

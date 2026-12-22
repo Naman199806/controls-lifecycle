@@ -1,6 +1,8 @@
+import io
 import json
 
 import pytest
+from PIL import Image
 
 from ai.core.fake import FakeLLM
 from ai.core.llm import LLMResponse, ToolCall
@@ -13,9 +15,20 @@ CSV = (
     b"1756-L61/B,ControlLogix,Rockwell Automation,0,A-02-01,1,\n"
     b"1756-PA72,power supply,Rockwell,abc,A-03-01,,\n"
 )
-PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
-JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 64
-WEBP = b"RIFF\x24\x00\x00\x00WEBPVP8 " + b"\x00" * 64
+
+def _picture(fmt: str) -> bytes:
+    out = io.BytesIO()
+    Image.new("RGB", (2, 2), (9, 9, 9)).save(out, fmt)
+    return out.getvalue()
+
+
+PNG = (b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x02\x00\x00\x00\x02'
+       b'\x08\x02\x00\x00\x00\xfd\xd4\x9as\x00\x00\x00\x12IDATx\x9cc\xe4\xe4\xe4d'
+       b'```b\x00\x03\x00\x01n\x00\x1fP\x98V\xb5\x00\x00\x00\x00IEND\xae'
+       b'B`\x82')  # a real 2x2 picture: a broken one is refused
+JPEG = _picture("JPEG")
+WEBP = (b'RIFF$\x00\x00\x00WEBPVP8 \x18\x00\x00\x000\x01\x00\x9d'
+       b'\x01*\x02\x00\x02\x00\x01@&%\xa4\x00\x03p\x00\xfe\xfc\xca\xb0\x00')
 
 DEVICE = {
     "name": "Slot1_DI", "catalog_number": "1756-IB16", "series": "A",
@@ -163,7 +176,7 @@ def test_nameplate_null_fields(client, headers, fake_llm):
 def test_nameplate_not_an_image_415(client, headers, fake_llm):
     fake_llm([])
     assert _np(client, headers, b"hello world", "plate.png", "image/png").status_code == 415
-    assert _np(client, headers, b"GIF89a....", "plate.gif", "image/gif").status_code == 415
+    assert _np(client, headers, _picture("GIF"), "plate.gif", "image/gif").status_code == 415
 
 
 def test_nameplate_too_large_413(client, headers, fake_llm):

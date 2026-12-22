@@ -22,5 +22,8 @@ CI job `collector` in `.github/workflows/ci.yml` (`pytest -q`). Installer: `.git
 
 See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
 
-## Fleet (brief 302)
-`updates/` updates and configures the collector from the cloud (`python -m collector.updates agent|apply|keygen|sign`): signed releases, side-folder install, 5-minute rollback, blocked windows, a strict config allow list. `diagnostics/` builds the redacted support bundle. Release key and updater state live in the admin-only program folder, never in the folder the service account writes. Not yet started by the service or installer: the running service must start `RemoteAgent` and call `apply_settings`.
+## Fleet (brief 302) and signed updates (brief 326)
+`updates/` updates and configures the collector from the cloud (`python -m collector.updates agent|apply|keygen|sign`): signed releases, side-folder install, 5-minute rollback, blocked windows, a strict config allow list. `diagnostics/` builds the redacted support bundle. Not yet started by the service or installer: the running service must start `RemoteAgent` and call `apply_settings`.
+
+`signing.py` is the one check that a release is ours (current and next public key). Both `updater.py` (the MSI's nightly exe) and `updates/installer.py` use it, and both refuse older versions unless an administrator allows that one. Trust decisions are read only from the program folder, never from the data folder the service account can write. `packaging/release.py` builds, signs, verifies and publishes; keys: `docs/runbooks/collector-release-keys.md`.
+

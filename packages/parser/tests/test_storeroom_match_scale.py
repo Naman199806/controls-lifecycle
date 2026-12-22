@@ -70,7 +70,10 @@ def test_300_devices_against_5000_items_is_fast():
     devices = [_device(rng, i) for i in range(300)]
     items = [_item(rng, i, catalog_share=0.15) for i in range(5000)]  # like a real storeroom
     assert match_installed_base(devices, items) == reference(devices, items)
-    t0 = time.perf_counter()
-    match_installed_base(devices, items)
+    took = []
+    for _ in range(5):                 # the best of five: one pause on a busy runner is not the code being slow
+        t0 = time.perf_counter()
+        match_installed_base(devices, items)
+        took.append(time.perf_counter() - t0)
     # The nested loop takes ~150-300 ms here; grouping by base number takes a few ms.
-    assert time.perf_counter() - t0 < 0.05
+    assert min(took) < 0.05

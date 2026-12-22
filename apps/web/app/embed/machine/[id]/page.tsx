@@ -1,6 +1,7 @@
 "use client";
 /** /embed/machine/{id}?t=<embed token>: the fault-to-fix card for a CMMS side panel, work-order tab, Teams tab or
  *  HMI browser. No login; the token is the only credential (machine or line scope). View only. */
+import { BarePage } from "@/components/shell/bare-page";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { MachinePanel } from "@/features/embed/machine-panel";
@@ -17,10 +18,10 @@ function Page() {
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setParent(parentOrigin(window)); }, []);
   if (!token) return <PanelMessage title="This panel link has no token" body="Ask an engineer for the Racklore panel link for this machine." />;
-  if (parent === undefined) return <main data-bare-page className="min-h-screen bg-canvas" />;
+  if (parent === undefined) return <main data-bare-page className="min-h-screen bg-canvas"><BarePage /></main>;
   return <MachinePanel machineId={id} token={token} parent={parent} />;
 }
 
 export default function EmbedMachinePage() {
-  return <Suspense fallback={<main data-bare-page className="min-h-screen bg-canvas" />}><Page /></Suspense>;
+  return <Suspense fallback={<main data-bare-page className="min-h-screen bg-canvas"><BarePage /></main>}><Page /></Suspense>;
 }

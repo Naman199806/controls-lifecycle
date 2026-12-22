@@ -3,6 +3,7 @@
  * A guest link (brief 200): one ticket for an outside OEM tech or contractor. They can read it and comment, nothing else.
  * No login: the address carries a token that expires and can be revoked. Owners, followers and other tickets stay hidden.
  */
+import { BarePage } from "@/components/shell/bare-page";
 import { useState } from "react";
 import { Button, Card, CardHeader, EmptyState, Field } from "@/components/ui/primitives";
 import { Loading } from "@/components/ui/states";
@@ -23,7 +24,7 @@ function ServerGuestView({ token }: { token: string }) {
   const [msg, setMsg] = useState("");
   const v = g.ticket;
   return (
-    <div data-bare-page className="min-h-screen bg-surface-sunken p-4 sm:p-6">
+    <div data-bare-page className="min-h-screen bg-surface-sunken p-4 sm:p-6"><BarePage />
       {g.state === "loading" ? <Loading label="Opening the link…" /> : g.state === "gone" || !v ? (
         <div className="mx-auto max-w-md pt-16"><EmptyState title="This link does not open" body="This link is not valid, has expired or was switched off by the plant." /></div>
       ) : (
@@ -62,7 +63,7 @@ function LocalGuestView({ token }: { token: string }) {
   const ticket = state === "ok" && link?.ticket_id ? readAllTickets().find((t) => t.id === link.ticket_id) ?? null : null;
   const v = ticket ? guestView(ticket) : null;
   return (
-    <div data-bare-page className="min-h-screen bg-surface-sunken p-4 sm:p-6">
+    <div data-bare-page className="min-h-screen bg-surface-sunken p-4 sm:p-6"><BarePage />
       {!ready || !tReady ? <Loading label="Opening the link…" /> : state !== "ok" || !v ? (
         <div className="mx-auto max-w-md pt-16"><EmptyState title="This link does not open" body={state === "ok" ? "The ticket is not available." : MESSAGE[state]} /></div>
       ) : (

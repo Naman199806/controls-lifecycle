@@ -14,6 +14,12 @@ interface AuthState {
   signOut: () => Promise<void>;
 }
 
+// Registered when this module loads, not in an effect: a child's effect runs before its parent's, so the shell's
+// first requests of every page load went out with no token and came back 401.
+if (AUTH_ENABLED && typeof window !== "undefined") {
+  setAccessTokenProvider(async () => (await (await supabaseBrowser())?.auth.getSession())?.data.session?.access_token ?? null);
+}
+
 const AuthContext = createContext<AuthState>({ enabled: false, user: null, ready: true, signOut: async () => {} });
 
 /** Tracks the Supabase session and feeds its access token to the API client as `Authorization: Bearer`. */
@@ -26,16 +32,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let gone = false;
     void supabaseBrowser().then((sb) => {
       if (!sb || gone) return;
-      setAccessTokenProvider(async () => (await sb.auth.getSession()).data.session?.access_token ?? null);
       sb.auth.getUser().then(({ data }) => {
         setUser(data.user);
         setReady(true);
       });
       const { data } = sb.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
-      off = () => {
-        data.subscription.unsubscribe();
-        setAccessTokenProvider(undefined);
-      };
+      off = () => data.subscription.unsubscribe();
     });
     return () => {
       gone = true;

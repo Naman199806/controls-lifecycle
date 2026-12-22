@@ -14,7 +14,7 @@ One drawing per line, kept as versions: footprints of machines, conveyors, zones
 
 ## Why this shape
 
-Stored once so every view draws the same floor. A published version is never edited, so restore is a copy and history says who did what. Autosave writes over the person's own newest draft (brief 317) instead of adding a version each time.
+Stored once so every view draws the same floor. A published version is never edited, so restore is a copy and history says who did what. Autosave writes over the person's own newest draft (brief 317) instead of adding a version each time. A draft counts its saves (`revision`), and a save says which one it saw; if someone saved since, it is refused (`STORE_DRAFT_CHANGED`) and the editor offers to keep mine as a new draft or load theirs (brief 324).
 
 ## Shape
 
@@ -38,7 +38,7 @@ Citations: `db/migrations/0307_line_layout.sql:11`; `packages/rules/src/rules/la
 
 The 2D map (`apps/web/features/line-map/state.ts:1`, brief 310) reads it with `GET /lines/{id}/live`; machine footprints are matched to live states by `machine_id`. Origin is top-left, y down.
 
-The 3D view (`apps/web/features/line-3d/scene.ts:1`, brief 312) raises each footprint to its `height_mm` (a default per kind when 0) with y as the floor's depth, and turns a machine's model by `rotation_deg` plus the model's own `turn_deg` (see [Machine](machine.md)). It shares the 2D map's states and constraint rule.
+The 3D view (`apps/web/features/line-3d/scene.ts:1`, brief 312) raises each footprint to its `height_mm` (a default per kind when 0) with y as the floor's depth, and turns a machine's model by `rotation_deg` plus the model's own `turn_deg`, after standing it up by its tips (see [Machine](machine.md)). It shares the 2D map's states and constraint rule.
 Overlays and shift replay (brief 313): `apps/web/features/map-overlays/overlays.ts:1` marks each machine; `GET /lines/{id}/replay` (`services/api/src/api/routes/replay.py:1`, `packages/store/src/store/replay.py:1`) reads one stored shift. It also moves with the stop log, `production_run`, tag rollups, the shift calendar, PM tasks and data-quality findings. Idle, starved and blocked states are not stored, only stops.
 
 Proof (brief 315): `tests/e2e/test_from_zero.py:1` imports the sample DXF, publishes it and reads it as the maps and the card do, per role; `tests/browser/specs/stack/z-line-map.stack.ts:1` draws it on the real stack; `tests/browser/specs/line-map.perf.spec.ts:1` (60 machines under 500 ms), `tests/browser/specs/line-map-3d.perf.spec.ts:1` (30 fps) and `tests/perf/test_machine_summary.py:1` (card under 150 ms) hold the speed. The 3D checks skip until the 3D view (brief 312) is in the tree.
@@ -47,7 +47,7 @@ Proof (brief 315): `tests/e2e/test_from_zero.py:1` imports the sample DXF, publi
 
 | Surface | Role |
 |---|---|
-| API `layout` | read, save a new draft, update your own newest draft (409 otherwise), publish, restore; keep and read the drawing behind it |
+| API `layout` | read, save a new draft, update your own newest draft (409 otherwise, and on a clash), publish, restore; keep and read the drawing behind it |
 | Web `/lines/[id]/layout-editor` > Import floor plan | upload a DXF, check what was read, match, set scale, open as a draft (brief 317); never publishes |
 | Web `/lines/[id]/layout-editor` (More > Check the setup) | move, size, turn, draw, link; autosaves drafts and publishes |
 | Web `/lines/[id]/map` | read only: the live 2D map, its overlays, shift replay and floor TV view |
@@ -56,7 +56,9 @@ Proof (brief 315): `tests/e2e/test_from_zero.py:1` imports the sample DXF, publi
 
 ## The drawing behind the layout (brief 317)
 
-`background_document_id` points at an SVG the server made from the DXF (`POST /lines/{id}/layout/background`, from the file or the finished `import_layout` job). `GET /lines/{id}/layout/background/{document_id}` serves it only if a version of that line uses it, rebuilt from an allow list (`safe_svg`), and the web shows it as an image behind the editor and the 2D map, with a switch. Proof: `tests/e2e/test_floor_plan_import.py:1`, `tests/browser/specs/stack/z-line-floor-plan.stack.ts:1`.
+`background_document_id` points at an SVG the server made from the DXF (`POST /lines/{id}/layout/background`, from the file or the finished `import_layout` job). `GET /lines/{id}/layout/background/{document_id}` serves it only if a version of that line uses it, rebuilt from an allow list (`safe_svg`), and the web shows it as an image behind the editor and the 2D map, with a switch. Footprints unticked in the import are drawn into it (brief 324). Proof: `tests/e2e/test_floor_plan_import.py:1`, `tests/browser/specs/stack/z-line-floor-plan.stack.ts:1`.
+
+Two editors at once (brief 324): `tests/browser/specs/stack/z-layout-clash.stack.ts:1`.
 
 ## See
 

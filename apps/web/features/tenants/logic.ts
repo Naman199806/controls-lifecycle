@@ -58,6 +58,13 @@ export function needsOnboarding(tenants: Tenant[] | null, pathname: string): boo
  */
 export type MemberProfile = Member & { email?: string | null; name?: string | null };
 
+/** Your own name and email, from your session: the one profile the browser has without the API. */
+export function withSelf(members: Member[], me: { id: string; email?: string; user_metadata?: { full_name?: unknown } } | null): MemberProfile[] {
+  if (!me) return members;
+  const full = me.user_metadata?.full_name;
+  return members.map((m) => (m.user_id === me.id ? { ...m, name: typeof full === "string" ? full : null, email: me.email ?? null } : m));
+}
+
 export function memberLabel(m: MemberProfile): { primary: string; secondary: string | null } {
   const name = m.name?.trim() || null;
   const email = m.email?.trim() || null;

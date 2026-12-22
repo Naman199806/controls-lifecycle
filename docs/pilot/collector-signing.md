@@ -1,6 +1,7 @@
 # Signing the collector (manual step)
 
-Plant IT will check that the installer comes from us and was not changed. The CI build produces **unsigned** artifacts on purpose:
+This page is the Windows (Authenticode) signature. The signature the updater always requires is a different one, on the release
+manifest: [collector-release-keys.md](../runbooks/collector-release-keys.md). Plant IT will check that the installer comes from us and was not changed. The CI build produces **unsigned** artifacts on purpose:
 a signing certificate is a secret and it never goes into the repository, a workflow file or a chat. Signing is done by a person who holds
 the certificate, on their own machine, before a release is handed to a plant.
 
@@ -8,7 +9,7 @@ the certificate, on their own machine, before a release is handed to a plant.
 
 | File | Why |
 |---|---|
-| `collector.exe`, `collector-updater.exe` | Inside the MSI. The updater checks the signature of a downloaded `collector.exe` when `require_signature = true`. |
+| `collector.exe`, `collector-updater.exe` | Inside the MSI. The updater checks the Authenticode signature of a downloaded `collector.exe` when `require_authenticode = true`. |
 | `ControlsLifecycleCollector-<version>.msi` | What IT double-clicks or deploys. |
 
 Sign the two exes first, then build the MSI around the signed exes, then sign the MSI. CI uploads the unsigned exes next to the MSI, so
@@ -29,9 +30,9 @@ certificate expires.
 ## Then
 
 1. Publish the signed MSI and its SHA-256 (`Get-FileHash`) where the pilot plant downloads it.
-2. For auto-update, publish the signed `collector.exe` at the URL in the release manifest the API serves at
-   `/collector/releases/latest` (`version`, `url`, `sha256`, `size`; the URL must be https on the API host). Plants that want a hard
-   guarantee set `require_signature = true` in `updater.toml`.
+2. For auto-update, release the Authenticode-signed `collector.exe` with `packaging/release.py release --exe` (see
+   [collector-release-keys.md](../runbooks/collector-release-keys.md)). Plants that also insist on Authenticode set
+   `require_authenticode = true` in `updater.toml`.
 3. Tell IT how to check: right-click the MSI, Properties, Digital Signatures; or `Get-AuthenticodeSignature <file>` must say `Valid`.
 
 ## Never

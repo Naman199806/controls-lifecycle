@@ -23,8 +23,9 @@ import httpx
 
 from collector import __version__
 from collector.errors import CollectorError
-from collector.updater import Log, UpdateError, is_newer, sha256_file
-from collector.updates.manifest import load_public_key, verify_release
+from collector.signing import load_trusted_keys, verify_offer
+from collector.updater import (Log, UpdateError, allowed_downgrade, finish_install, installed_version, is_newer,
+                               older_refusal, sha256_file)
 from collector.updates.remote_config import load_settings, read_json, write_json
 from collector.updates.windows import blocked_now
 
@@ -74,9 +75,10 @@ def _blocked_file(program_dir: Path) -> Path:
     return Path(program_dir) / "update-state" / "blocked.json"
 
 
-def run_apply(program_dir: Path, data_dir: Path, host: FleetHost, *, api_url: str, current: str = __version__,
-              require_signature: bool = False, health_timeout_s: int = HEALTH_TIMEOUT_S) -> ApplyResult:
-    """One pass: finish an interrupted update, or install the offered release if it is newer and allowed now."""
+def run_apply(program_dir: Path, data_dir: Path, host: FleetHost, *, api_url: str, current: str | None = None,
+              require_authenticode: bool = False, health_timeout_s: int = HEALTH_TIMEOUT_S) -> ApplyResult:
+    """One pass: finish an interrupted update, or install the offered release if it is signed with our key, newer (or
+    the one older version an administrator allowed) and not inside a blocked window."""
     program_dir, data_dir = Path(program_dir), Path(data_dir)
     state = data_dir / "state"
     log = Log(program_dir / "update-state" / "update.jsonl", host.now)
@@ -97,14 +99,22 @@ def run_apply(program_dir: Path, data_dir: Path, host: FleetHost, *, api_url: st
     if not offer:
         return done("idle", "no release offered")
     try:
-        release = verify_release(offer, load_public_key(program_dir), api_url)
+        verified = verify_offer(offer, load_trusted_keys(program_dir), api_url)
     except UpdateError as e:
-        return done("failed", e.message)
+        return done("failed", f"refused: {e.message}")
+    release = verified.release
     v = release.version
-    if not is_newer(v, current):
-        return done("idle", f"{current} is already {v} or newer", v)
+    current = current or installed_version(program_dir, host.service_exe(), host)
+    allowed = allowed_downgrade(program_dir) == v
+    downgrade = v != current and not is_newer(v, current)
+    if v == current:
+        if read_json(state / "update-result.json").get("status") == "failed":
+            (state / "update-result.json").unlink()         # what was refused before no longer applies
+        return done("idle", f"{current} is already installed", v)
+    if downgrade and not allowed:
+        return done("failed", older_refusal(v, current), v)
     blocked = read_json(_blocked_file(program_dir))
-    if v in blocked:
+    if v in blocked and not allowed:
         return done("idle", f"{v} failed here before; waiting for a newer release", v)
     window = blocked_now(load_settings(state).get("blocked_windows") or [], host.local_now(),
                          span_s=health_timeout_s + 60)
@@ -131,7 +141,7 @@ def run_apply(program_dir: Path, data_dir: Path, host: FleetHost, *, api_url: st
     if sha256_file(part) != release.sha256:
         return refuse("sha256 does not match the signed manifest")
     part.replace(exe)
-    if require_signature and not host.signature_valid(exe):
+    if require_authenticode and not host.signature_valid(exe):
         return refuse("the Authenticode signature is missing or invalid")
     try:
         got = host.exe_version(exe)
@@ -141,7 +151,7 @@ def run_apply(program_dir: Path, data_dir: Path, host: FleetHost, *, api_url: st
         return refuse(f"the new exe says it is {got!r}, the manifest says {v!r}")
 
     pending = {"version": v, "new": str(exe), "previous": str(host.service_exe()), "from": current,
-               "switched_at": host.now().isoformat()}
+               "switched_at": host.now().isoformat(), "keys": list(verified.next_keys), "downgrade": downgrade}
     write_json(_pending_file(program_dir), pending)         # before the switch, so a crash can be undone
     try:
         host.stop_service()
@@ -162,6 +172,10 @@ def _watch(program_dir: Path, state: Path, host: FleetHost, pending: dict, timeo
             return _roll_back(program_dir, host, pending, "the switch to the new version never finished")
         running = host.service_state() == "running"
         if running and _healthy(state, v, since):
+            finish_install(program_dir, v, tuple(pending.get("keys") or ()))
+            if pending.get("downgrade"):                    # or the next pass would put the newer one straight back
+                write_json(_blocked_file(program_dir), {**read_json(_blocked_file(program_dir)),
+                                                        str(pending.get("from")): f"an administrator went back to {v}"})
             _pending_file(program_dir).unlink(missing_ok=True)
             return "updated", f"{pending.get('from')} -> {v}", v
         waited = (host.now() - since).total_seconds()
