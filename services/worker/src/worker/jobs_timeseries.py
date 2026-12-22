@@ -46,8 +46,7 @@ def maintain(engine, *, now: Optional[datetime] = None) -> dict[str, Any]:
 
     with service_session(engine) as ss:
         made = ts.ensure_ahead(ss, now=now)
-    with service_session(engine) as ss:
-        done = ts.apply_retention(ss, now=now)
+    done = ts.apply_retention(engine, now=now)
     logs.log_event("ts_maintenance", partitions_created=made, **{k: v for k, v in done.items()})
     return {"partitions_created": made, **done}
 

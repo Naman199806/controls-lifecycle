@@ -1,8 +1,9 @@
 """Per-tenant pilot health (brief 279): fixed rules over counts, no AI.
 
 One row per tenant: are the connections fresh, when did the collector last report, how many errors, how fast are
-the pages. The status is the worst of the parts, and each part says why in one line so an operator can act.
-Read-only toward the plant: the SQL only reads our own ``connection`` and ``live_source`` copies.
+the pages, and are old raw readings removed on time (brief 322). The status is the worst of the parts, and each part says
+why in one line so an operator can act.
+Read-only toward the plant: everything read is our own copy.
 """
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ COLLECTOR_OFFLINE_AFTER = timedelta(minutes=30)
 ERROR_RATE_WARN = 0.02
 ERROR_RATE_BAD = 0.10
 MIN_REQUESTS_FOR_RATE = 20  # a rate over a handful of requests is noise
+RETENTION_SLACK = timedelta(hours=26)  # the cleanup runs daily; past one missed run plus two hours it is behind
 
 _ORDER = {"ok": 0, "warn": 1, "bad": 2, "unknown": 0}
 
@@ -76,28 +78,58 @@ def pages_part(stats: dict) -> Part:
     return Part("ok", "Pages are quick.")
 
 
+def retention_part(r: Optional[dict], now: datetime) -> Part:
+    """``r``: one row of ``store.timeseries.retention_health``. Imported history files are not part of it."""
+    if r is None:
+        return Part("unknown", "Retention was not read.")
+    stray = r["default_rows"]
+    where = f" {stray} {'row' if stray == 1 else 'rows'} in the default partition." if stray else ""
+    if r["oldest"] is None:
+        return Part("ok", "No raw readings held." + where)
+    age = now - r["oldest"]
+    days = max(age.days, 0)
+    line = (f"oldest raw reading is {days} {'day' if days == 1 else 'days'} old; "
+            f"the setting is {r['raw_days']} {'day' if r['raw_days'] == 1 else 'days'}.")
+    if age > timedelta(days=r["raw_days"]) + RETENTION_SLACK:
+        return Part("bad", "Retention is behind: " + line + where)
+    return Part("ok", line[0].upper() + line[1:] + where)
+
+
 def tenant_health(tenant: dict, connections: list[dict], collector_last_seen: Optional[datetime], has_collector: bool,
-                  stats: dict, error_reports: int, now: Optional[datetime] = None) -> dict:
+                  stats: dict, error_reports: int, now: Optional[datetime] = None,
+                  retention: Optional[dict] = None) -> dict:
     now = now or datetime.now(timezone.utc)
     conn, counts = connections_part(connections, now)
     parts = {"connections": conn, "collector": collector_part(collector_last_seen, has_collector, now),
-             "errors": errors_part(stats, error_reports), "pages": pages_part(stats)}
+             "errors": errors_part(stats, error_reports), "pages": pages_part(stats),
+             "retention": retention_part(retention, now)}
     worst = max(parts.values(), key=lambda p: _ORDER[p.status]).status
     status = "ok" if worst == "unknown" else worst
     return {"tenant_id": str(tenant["id"]), "name": tenant["name"], "status": status,
             "parts": {k: {"status": p.status, "line": p.line} for k, p in parts.items()},
             "connections": counts, "collector_last_seen": collector_last_seen,
             "requests": stats["requests"], "error_rate": stats["error_rate"], "slowest": stats["slowest"],
-            "error_reports": error_reports}
+            "error_reports": error_reports,
+            "retention": {"raw_days": retention and retention["raw_days"],
+                          "oldest_reading": retention and retention["oldest"],
+                          "default_rows": retention["default_rows"] if retention else 0}}
+
+
+def retention_health(session: Any) -> list[dict]:
+    from store import timeseries
+
+    return timeseries.retention_health(session)
 
 
 # ---- reads (plain SQL: this brief owns no store module; see the PR's integration notes) ----------------------------
 
 def load_rows(session: Any, limit: int = 200) -> list[dict]:
-    """Every tenant with its connections and newest collector contact. ``session`` is a store ServiceSession."""
+    """Every tenant with its connections, newest collector contact and retention figures. ``session`` is a store
+    ServiceSession."""
     from sqlalchemy import text
     conn = session.conn if hasattr(session, "conn") else session
     tenants = conn.execute(text("select id, name from tenant order by created_at desc limit :n"), {"n": limit}).mappings().all()
+    kept = {r["tenant_id"]: r for r in retention_health(session)}
     out = []
     for t in tenants:
         tid = str(t["id"])
@@ -105,7 +137,7 @@ def load_rows(session: Any, limit: int = 200) -> list[dict]:
         live = conn.execute(text("select count(*) as n, max(last_seen) as seen from live_source where tenant_id = :t"),
                             {"t": tid}).mappings().one()
         out.append({"tenant": {"id": tid, "name": t["name"]}, "connections": [dict(c) for c in cons],
-                    "collector_last_seen": live["seen"], "has_collector": bool(live["n"])})
+                    "collector_last_seen": live["seen"], "has_collector": bool(live["n"]), "retention": kept.get(tid)})
     return out
 
 

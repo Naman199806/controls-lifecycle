@@ -89,10 +89,12 @@ class _Conn:
         return _Result([{"n": 1, "seen": NOW}])
 
 
-def test_load_rows_reads_only():
+def test_load_rows_reads_only(monkeypatch):
+    held = {"tenant_id": "t1", "raw_days": 30, "oldest": NOW, "default_rows": 0}
+    monkeypatch.setattr(th, "retention_health", lambda s: [held])
     class S:
         conn = _Conn()
 
     rows = th.load_rows(S())
     assert rows == [{"tenant": {"id": "t1", "name": "Synthetic Plant"}, "connections": [{"status": "on", "last_seen": NOW}],
-                     "collector_last_seen": NOW, "has_collector": True}]
+                     "collector_last_seen": NOW, "has_collector": True, "retention": held}]

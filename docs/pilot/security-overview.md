@@ -177,6 +177,7 @@ run, so do not plan on it. MFA comes only from your identity provider when you s
 | An owner or admin exports everything themselves: all your tables and files in one archive, by a signed link that works for 7 days. | `packages/store/src/store/tenant_export.py`, `tests/e2e/test_tenant_lifecycle.py` |
 | An owner or admin can ask for the company to be deleted. A second owner or admin must approve, then there is a 7-day hold, then rows and files are deleted and a signed certificate is issued. | `services/api/src/api/routes/tenant_admin.py`, `services/worker/src/worker/jobs_tenant_delete.py`, `tests/e2e/test_tenant_lifecycle.py` |
 | Retention can be set: audit trail (7 years by default, at least 1), photos, and machine readings. | `services/api/src/api/routes/data_lifecycle.py`, `services/api/src/api/routes/data_retention.py` |
+| Raw machine readings older than your setting (30 days by default, 1 to 60) are removed by a daily job, however they arrived, late and replayed ones included. So one can outlast the setting by up to a day. Hourly figures are built first. Readings from history files you import are not removed by this schedule. | `db/migrations/0322_retention_every_row.sql`, `packages/store/tests/timeseries/test_retention_property_db.py` |
 | Otherwise records are kept until the company is deleted. | `docs/security/retention-and-deletion.md` |
 
 Backups age out on Supabase's schedule; we tell you the date by which the last one expires. Logs

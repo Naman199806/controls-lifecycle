@@ -4,7 +4,8 @@ export type Part = { status: Level; line: string };
 export type SlowPage = { route: string; kind: "api" | "web"; p95_ms: number; samples: number; slow: boolean };
 export type TenantHealth = {
   tenant_id: string; name: string; status: "ok" | "warn" | "bad";
-  parts: Record<"connections" | "collector" | "errors" | "pages", Part>;
+  parts: Record<"connections" | "collector" | "errors" | "pages" | "retention", Part>;
+  retention: { raw_days: number | null; oldest_reading: string | null; default_rows: number };
   connections: { on: number; fresh: number; stale: number; down: number; newest_seen: string | null };
   collector_last_seen: string | null; requests: number; error_rate: number; slowest: SlowPage[]; error_reports: number;
 };

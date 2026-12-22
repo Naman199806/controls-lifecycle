@@ -8,13 +8,14 @@ from .partitions import ensure_ahead, ensure_minute_partitions, ensure_partition
 from .reads import (
     Bucket, ParameterSummary, buckets, parameter_ids_of, shift_stats, summary, trend, weekly_summary,
 )
-from .retention import apply_retention
+from .retention import apply_retention, retention_health
 from .rollups import RefreshResult, refresh_range, refresh_rollups, refresh_targets, rolled_through
 from .settings import Retention, get_retention, set_retention, trust_summary
 
 __all__ = [
     "BackfillResult", "Bucket", "ParameterSummary", "RefreshResult", "Retention", "apply_retention",
     "backfill_samples", "buckets", "ensure_ahead", "ensure_minute_partitions", "ensure_partitions", "get_retention",
-    "list_partitions", "parameter_ids_of", "refresh_range", "refresh_rollups", "refresh_targets", "rolled_through", "set_retention",
+    "list_partitions", "parameter_ids_of", "refresh_range", "refresh_rollups", "refresh_targets", "retention_health", "rolled_through",
+    "set_retention",
     "shift_stats", "summary", "trend", "trust_summary", "weekly_summary",
 ]
