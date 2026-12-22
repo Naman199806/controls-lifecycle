@@ -1,5 +1,8 @@
 /** Pure helpers for nameplate capture (no React), so they run under `node --test`. */
+import { translator, type Translate } from "../../lib/i18n/index";
 import type { NameplateProposal } from "../../lib/types";
+
+const EN = translator("en");
 
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -8,25 +11,26 @@ export const LOW_CONFIDENCE = 0.6;
 
 export type FieldKey = Exclude<keyof NameplateProposal, "confidence" | "notes" | "overall_confidence" | "unreadable_fields">;
 
-export const FIELDS: { key: FieldKey; label: string; mono?: boolean }[] = [
-  { key: "manufacturer", label: "Manufacturer" },
-  { key: "catalog_number", label: "Catalog number (as read)", mono: true },
-  { key: "catalog_number_normalized", label: "Catalog number (normalized)", mono: true },
-  { key: "series", label: "Series", mono: true },
-  { key: "product_type", label: "Product type" },
-  { key: "serial_number", label: "Serial number", mono: true },
-  { key: "firmware", label: "Firmware", mono: true },
-  { key: "voltage", label: "Voltage" },
-  { key: "current", label: "Current" },
-  { key: "frequency", label: "Frequency" },
-  { key: "date_code", label: "Date code", mono: true },
+/** The label of each field is the message `capture.field_<key>`. */
+export const FIELDS: { key: FieldKey; mono?: boolean }[] = [
+  { key: "manufacturer" },
+  { key: "catalog_number", mono: true },
+  { key: "catalog_number_normalized", mono: true },
+  { key: "series", mono: true },
+  { key: "product_type" },
+  { key: "serial_number", mono: true },
+  { key: "firmware", mono: true },
+  { key: "voltage" },
+  { key: "current" },
+  { key: "frequency" },
+  { key: "date_code", mono: true },
 ];
 
 export type Draft = Record<FieldKey, string>;
 
-export function imageProblem(file: { type: string; size: number }): string | null {
-  if (!IMAGE_TYPES.includes(file.type)) return "Unsupported image type. Use JPEG, PNG or WebP.";
-  if (file.size > MAX_IMAGE_BYTES) return "Image is larger than 10 MB.";
+export function imageProblem(file: { type: string; size: number }, t: Translate = EN): string | null {
+  if (!IMAGE_TYPES.includes(file.type)) return t("capture.bad_type");
+  if (file.size > MAX_IMAGE_BYTES) return t("capture.too_big");
   return null;
 }
 

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { DisplayProvider } from "./display-provider";
 import { OfflineBanner } from "./offline-banner";
+import "../floor-mode/floor-mode.css";
 
 export function FloorChrome({ children }: { children: ReactNode }) {
   const path = usePathname();

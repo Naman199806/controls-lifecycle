@@ -1,7 +1,8 @@
 "use client";
 /** Small shared state for two-tap capture (brief 256): is the sheet open, the toasts, and the offline queue on this device. */
 import { useSyncExternalStore } from "react";
-import { parseQueue, QUEUE_KEY, type CaptureKind, type QueuedCapture } from "./quick";
+import type { CaptureKind } from "./quick";
+import { parseQueue, QUEUE_KEY, type QueuedCapture } from "./quick-queue";
 
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((f) => f());

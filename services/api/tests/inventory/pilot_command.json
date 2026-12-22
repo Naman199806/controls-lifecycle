@@ -1,0 +1,7 @@
+{
+ "read": {
+  "/admin/pilot-command": "shared",
+  "/admin/pilot-command/{plan_id}": "shared",
+  "/admin/pilot-command/{plan_id}/note": "shared"
+ }
+}

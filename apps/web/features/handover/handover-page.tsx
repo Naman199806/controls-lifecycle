@@ -9,12 +9,14 @@ import { LineTabs } from "@/features/lines/line-tabs";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { API_CONFIGURED } from "@/lib/api";
+import { useT } from "@/lib/i18n/use-locale";
 import { buildHandover, listHandovers, waitingHandovers } from "./api";
 import { HandoverCard } from "./handover-card";
 import { defaultWindow, handoverHref, statusText, waitingText, windowText } from "./logic";
 import type { Handover } from "./types";
 
 export function HandoverPage({ lineId, lineName }: { lineId: string; lineName: string }) {
+  const { t, locale } = useT();
   const router = useRouter();
   const wanted = useSearchParams().get("id");
   const [q, setQ] = useState("");
@@ -43,40 +45,40 @@ export function HandoverPage({ lineId, lineName }: { lineId: string; lineName: s
 
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader eyebrow={lineName} title="Shift handover"
-        description="Drafted from the shift's own stops, alarms, work orders and fixes. Every line links to its source."
-        actions={<>{!API_CONFIGURED && <Badge tone="info">Sample data</Badge>}<Button variant="primary" className="min-h-11" disabled={building} onClick={draft}>Draft handover for the last shift</Button></>} />
+      <PageHeader eyebrow={lineName} title={t("handover.title")}
+        description={t("handover.desc")}
+        actions={<>{!API_CONFIGURED && <Badge tone="info">{t("handover.sample")}</Badge>}<Button variant="primary" className="min-h-11" disabled={building} onClick={draft}>{t("handover.draft")}</Button></>} />
       <LineTabs lineId={lineId} />
       {(waiting.data ?? []).map((w) => (
         <p key={w.id} role="status" className={`mb-3 rounded-md border px-3 py-2 text-sm ${w.overdue ? "border-danger bg-danger-soft text-ink" : "border-accent bg-accent-soft text-ink"}`}>
-          Shift {w.shift_name}, signed by {w.signed_name}: {waitingText(w)} for the incoming lead.
+          {t("handover.waiting_for", { shift: w.shift_name, name: w.signed_name ?? "", waiting: waitingText(w, t) })}
         </p>
       ))}
       {error != null && <ErrorNotice error={error} />}
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         <div className="min-w-0">
-          {building ? <SkeletonRows rows={6} label="Drafting the handover" />
+          {building ? <SkeletonRows rows={6} label={t("handover.drafting")} />
             : shown ? <HandoverCard key={shown.id} h={shown} onChange={changed} />
             : list.error != null ? <ErrorNotice error={list.error} />
-            : !list.data ? <SkeletonRows rows={6} label="Loading handovers" />
-            : <EmptyState title="No handover yet" body={query ? "No handover matches that search." : "Draft one for the shift that just ended."} />}
+            : !list.data ? <SkeletonRows rows={6} label={t("handover.loading")} />
+            : <EmptyState title={t("handover.none")} body={t(query ? "handover.no_match" : "handover.draft_one")} />}
         </div>
         <aside className="space-y-3">
           <Card>
-            <CardHeader title="History" />
+            <CardHeader title={t("handover.history")} />
             <form role="search" className="flex gap-2 px-4 py-3" onSubmit={(e) => { e.preventDefault(); setQuery(q.trim()); setOverride(null); }}>
-              <Input type="search" aria-label="Search handovers" placeholder="Search, e.g. capper" value={q} onChange={(e) => setQ(e.target.value)} className="h-11" />
-              <Button type="submit" className="min-h-11">Search</Button>
+              <Input type="search" aria-label={t("handover.search_aria")} placeholder={t("handover.search_ph")} value={q} onChange={(e) => setQ(e.target.value)} className="h-11" />
+              <Button type="submit" className="min-h-11">{t("handover.search")}</Button>
             </form>
-            {items.length === 0 ? <p className="px-4 pb-3 text-sm text-ink-muted">None yet.</p> : (
+            {items.length === 0 ? <p className="px-4 pb-3 text-sm text-ink-muted">{t("handover.none_yet")}</p> : (
               <ul className="divide-y divide-line">
                 {items.map((h) => (
                   <li key={h.id}>
                     <a href={handoverHref(lineId, h.id)} aria-current={h.id === shown?.id ? "page" : undefined}
                       onClick={(e) => { e.preventDefault(); setOverride(null); router.replace(handoverHref(lineId, h.id)); }}
                       className="block min-h-11 px-4 py-2 text-sm hover:bg-surface-sunken">
-                      <span className="font-medium text-ink">Shift {h.shift_name}</span>
-                      <span className="block text-xs text-ink-muted">{windowText(h)} · {statusText(h.status)}</span>
+                      <span className="font-medium text-ink">{t("handover.shift", { shift: h.shift_name })}</span>
+                      <span className="block text-xs text-ink-muted">{windowText(h, t, locale)} · {statusText(h.status, t)}</span>
                     </a>
                   </li>
                 ))}

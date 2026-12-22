@@ -115,3 +115,24 @@ def test_spanish_refusal_keeps_the_english_text_and_calls_no_model():
 def test_unsupported_language_falls_back_to_english():
     d = answer_dict(troubleshoot(_es_llm(), evals.sp200(), question="encoder", fault_code="E-102", language="de"))
     assert d["language"] == "en" and all(line["translation"] is None for line in d["safety"])
+
+
+def test_floor_page_messages_are_complete_and_keep_the_glossary():
+    """Brief 304: the floor pages' own catalogs (apps/web/messages): every key in both languages, the same
+    placeholders, no code or part number lost, and the plant words from the glossary."""
+    messages = ROOT / "apps" / "web" / "messages"
+    en = json.loads((messages / "en.json").read_text(encoding="utf-8"))
+    es = json.loads((messages / "es.json").read_text(encoding="utf-8"))
+    assert set(en) == set(es) and not set(en) & set(EN), "a key lives in one catalog only"
+    off = []
+    for key, text in en.items():
+        assert es[key].strip(), key
+        assert sorted(re.findall(r"\{\w+\}", text)) == sorted(re.findall(r"\{\w+\}", es[key])), key
+        assert CATALOG_NUMBER.findall(text) == CATALOG_NUMBER.findall(es[key]), key
+        if key.startswith("mode.lang_"):     # a language names itself
+            continue
+        for term in GLOSSARY["terms"]:
+            if re.search(rf"\b{re.escape(term['en'])}\b", re.sub(r"\{\w+\}", "", text), re.I):
+                if not any(f.lower() in es[key].lower() for f in term["es"]):
+                    off.append((key, term["en"], es[key]))
+    assert not off, off

@@ -30,7 +30,7 @@ describe("glove rules", () => {
     assert.equal(MIN_TARGET_PX, 56);
   });
   it("status always has a shape and a word", () => {
-    for (const m of Object.values(STATUS_MARK)) { assert.ok(m.shape.length > 0); assert.ok(m.word.length > 0); }
+    for (const m of Object.values(STATUS_MARK)) { assert.ok(m.shape.length > 0); assert.match(m.key, /^status\./); }
     assert.equal(new Set(Object.values(STATUS_MARK).map((m) => m.shape)).size, 4);
   });
 });

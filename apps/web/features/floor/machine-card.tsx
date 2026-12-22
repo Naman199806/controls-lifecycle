@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/primitives";
 import { PartChip } from "@/components/parts/part-chip";
 import { useLoad } from "@/features/plants/use-load";
 import { useT } from "@/lib/i18n/use-locale";
-import type { Translate } from "@/lib/i18n";
+import { formatDate, type Locale, type Translate } from "@/lib/i18n";
 import { isMockMode, loadCard } from "./api";
 import { cacheAgeLabel, durationLabel, minutesBetween } from "./logic";
 import type { QueuedLog } from "./queue";
@@ -18,7 +18,7 @@ import { BigButton, BigLink, PartBadge, SampleBadge, Section } from "./ui";
 import { loadStarted, setStarted, useFloorSync } from "./use-floor-sync";
 
 const enc = encodeURIComponent;
-const whenIn = (locale: string) => (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short" }) : "");
+const whenIn = (locale: Locale) => (iso: string | null) => (iso ? formatDate(locale, iso, { day: "numeric", month: "short" }) : "");
 
 function CardSkeleton({ t }: { t: Translate }) {
   return (
@@ -101,23 +101,23 @@ export function MachineCard({ machineId, onLog, onFault, onBack }: { machineId: 
       </header>
       {!fromCache && <FloorLiveStrip lineId={m.line_id} lineName={m.line_name} />}
 
-      <section aria-label="What's wrong?" className="rounded-lg border-2 border-danger bg-surface" data-testid="whats-wrong">
-        <h2 className="border-b-2 border-danger bg-danger-soft px-4 py-2.5 text-base font-semibold text-danger">What&apos;s wrong?</h2>
+      <section aria-label={t("card.whats_wrong")} className="rounded-lg border-2 border-danger bg-surface" data-testid="whats-wrong">
+        <h2 className="border-b-2 border-danger bg-danger-soft px-4 py-2.5 text-base font-semibold text-danger">{t("card.whats_wrong")}</h2>
         <div className="space-y-3 px-4 py-3">
           {card.open_faults.length > 0 && (
             <div className="grid gap-2">
-              <p className="text-sm text-ink-muted">Open stops, newest first</p>
+              <p className="text-sm text-ink-muted">{t("card.open_stops")}</p>
               {[...card.open_faults].sort((a, b) => b.started_at.localeCompare(a.started_at)).map((f) => (
-                <BigButton key={f.id} onClick={() => onFault(f.fault_code || "UNKNOWN")} className="min-h-14 w-full justify-start text-left" aria-label={`${f.fault_code ?? "Fault"}: ${f.title}`}>
+                <BigButton key={f.id} onClick={() => onFault(f.fault_code || "UNKNOWN")} className="min-h-14 w-full justify-start text-left" aria-label={`${f.fault_code ?? t("card.fault")}: ${f.title}`}>
                   {f.fault_code ? <span className="font-mono">{f.fault_code}</span> : null}<span className="min-w-0">{f.title}</span>
                 </BigButton>
               ))}
             </div>
           )}
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (typed.trim()) onFault(typed.trim()); }}>
-            <input aria-label="Type the fault code" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Fault code, e.g. F-217" maxLength={40}
+            <input aria-label={t("card.type_code")} value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t("card.code_ph")} maxLength={40}
               className="min-h-12 min-w-0 flex-1 rounded-lg border-2 border-ink/60 bg-surface px-3 text-base text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none" />
-            <BigButton type="submit" disabled={!typed.trim()}>Find</BigButton>
+            <BigButton type="submit" disabled={!typed.trim()}>{t("card.find")}</BigButton>
           </form>
         </div>
       </section>
@@ -140,7 +140,7 @@ export function MachineCard({ machineId, onLog, onFault, onBack }: { machineId: 
               {card.open_faults.map((f) => (
                 <li key={f.id} className="py-2">
                   <p className="text-base font-semibold text-ink">{f.title}</p>
-                  <p className="text-sm text-ink-muted">{f.fault_code ? <><span className="font-mono">{f.fault_code}</span> · </> : null}{f.status} · {t("floor.since", { date: when(f.started_at) })}</p>
+                  <p className="text-sm text-ink-muted">{f.fault_code ? <><span className="font-mono">{f.fault_code}</span> · </> : null}{f.status === "open" ? t("card.fault_status_open") : f.status} · {t("floor.since", { date: when(f.started_at) })}</p>
                 </li>
               ))}
             </ul>
@@ -173,8 +173,8 @@ export function MachineCard({ machineId, onLog, onFault, onBack }: { machineId: 
           )}
         </Section>
 
-        <Section title="Line main for this machine" count={lineMain.length}>
-          {lineMain.length === 0 ? <p className="text-base text-ink-muted">Nothing on line main for this machine yet.</p> : (
+        <Section title={t("card.line_main")} count={lineMain.length}>
+          {lineMain.length === 0 ? <p className="text-base text-ink-muted">{t("card.line_main_none")}</p> : (
             <ul className="divide-y divide-line">
               {lineMain.map((x) => (
                 <li key={`${x.label}-${x.library_item_id ?? x.workspace_item_id}`} className="py-2">

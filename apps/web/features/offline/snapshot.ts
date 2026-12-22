@@ -2,7 +2,11 @@
  * Last data a floor page showed (brief 294): the page keeps it with the time it was fresh, so offline it can say
  * "Offline, showing 10:42" and show that data instead of an empty page. Pure helpers here; storage is in store.ts.
  */
+import { translator, intlTag, type Locale, type Translate } from "../../lib/i18n/index";
+
 export interface Snapshot<T> { savedAt: string; data: T }
+
+const EN = translator("en");
 
 export const SNAPSHOT_MAX_AGE_MS = 7 * 24 * 3_600_000;           // a week-old page is more confusing than empty
 
@@ -24,12 +28,13 @@ export const hhmm = (iso: string): string => {
 };
 
 /** The line under the page header. Empty while online and fresh. A snapshot from another day says so. */
-export function offlineLine(o: { online: boolean; savedAt: string | null; now?: Date }): string {
+export function offlineLine(o: { online: boolean; savedAt: string | null; now?: Date }, t: Translate = EN, locale: Locale = "en"): string {
   if (o.online) return "";
-  if (!o.savedAt) return "Offline, nothing saved to show yet";
+  if (!o.savedAt) return t("offline.nothing_saved");
   const now = o.now ?? new Date();
   const sameDay = new Date(o.savedAt).toDateString() === now.toDateString();
-  return sameDay ? `Offline, showing ${hhmm(o.savedAt)}` : `Offline, showing ${new Date(o.savedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} ${hhmm(o.savedAt)}`;
+  const day = new Date(o.savedAt).toLocaleDateString(locale === "en" ? "en-GB" : intlTag(locale), { day: "numeric", month: "short" });
+  return t("offline.showing", { time: sameDay ? hhmm(o.savedAt) : `${day} ${hhmm(o.savedAt)}` });
 }
 
 /** Data older than `maxMs` is "stale" (kiosk screens): shown, but marked. */

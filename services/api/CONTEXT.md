@@ -8,12 +8,15 @@ One job: the HTTP edge (FastAPI): auth, permissions, one route file per resource
 
 ## Does
 Maps HTTP to package calls in `src/api/routes/` (about 140 files; a module that defines `router` registers itself through `src/api/registry.py`, so `main.py` is not edited to add a route; a module with no router fails startup by name), checks permissions (`core/permissions.py`), maps error codes to status in one place (`core/errors.py`), enqueues heavy work as jobs (202 + job id). Line layouts (`routes/layout.py`, brief 307): current, draft, publish, versions, restore.
+`routes/plant_map.py` (brief 316) is the plant floor plan: read with `plant:read`, limited to the plants a person may see (admins and operations: all; others: their teams'; a one-plant company: everyone); upload with `ingest:write`.
 
 Company export and two-person deletion (`routes/tenant_admin.py`) and photo and audit retention (`routes/data_lifecycle.py`) are brief 303; the work itself runs in the worker.
 
 `routes/machine_models.py` (brief 314) takes a STEP / IGES upload for a machine, queues the conversion and serves the GLB levels.
 
 `routes/machine_summary.py` (brief 309) is the one-call machine card: it decides the caller's card role from the access matrix, never queries a section that role does not get, and caches the answer 5 s per machine.
+
+`routes/pilot_command.py` (brief 306) is Racklore staff's one page per pilot (admin scope): the risk, go / no-go and weekly-note rules live in that file; it reads across tenants through `store.pilot_command` and sends nothing.
 
 ## Writes
 Access decisions per route module in `tests/inventory/<module>.json` (read access and write permission, one small file each).

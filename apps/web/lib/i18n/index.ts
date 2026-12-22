@@ -4,6 +4,8 @@
  *  The catalog-completeness test (index.test.ts) keeps the two files in step. */
 import en from "./en.json" with { type: "json" };
 import es from "./es.json" with { type: "json" };
+import enFloor from "../../messages/en.json" with { type: "json" };
+import esFloor from "../../messages/es.json" with { type: "json" };
 
 export const LOCALES = ["en", "es"] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -12,7 +14,13 @@ export const DEFAULT_LOCALE: Locale = "en";
 export type Vars = Record<string, string | number>;
 export type Translate = (key: string, vars?: Vars) => string;
 
-const CATALOGS: Record<Locale, Record<string, string>> = { en, es };
+/** `lib/i18n/*.json` holds brief 131's screens; `messages/*.json` the floor pages added by brief 304. */
+const CATALOGS: Record<Locale, Record<string, string>> = { en: { ...en, ...enFloor }, es: { ...es, ...esFloor } };
+
+/** The tag numbers and dates are formatted with: US plants, so es is es-US (decimal point, 12 h clock). */
+export const intlTag = (locale: Locale): string => (locale === "es" ? "es-US" : "en-US");
+export const formatNumber = (locale: Locale, n: number, o?: Intl.NumberFormatOptions): string => n.toLocaleString(intlTag(locale), o);
+export const formatDate = (locale: Locale, iso: string | number | Date, o?: Intl.DateTimeFormatOptions): string => new Date(iso).toLocaleString(intlTag(locale), o);
 
 /** 'es', 'es-MX', 'ES_us' -> 'es'; anything unsupported -> the default. */
 export function normalizeLocale(value: string | null | undefined): Locale {

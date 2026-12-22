@@ -24,6 +24,14 @@ The baseline is locked before the pilot so the result cannot be flattered later;
 
 Citations: `db/migrations/0040_pilot.sql:11`; `packages/rules/src/rules/pilot_scorecard.py:66`; `packages/reports/src/reports/pilot_proof.py:47`; `services/api/src/api/routes/pilot.py:25`
 
+## Pilot command center (brief 306)
+
+Racklore staff's one page per pilot, `/admin/pilot-command` (admin only, read-only, no AI). Risk, go / no-go and weekly
+note rules are in `services/api/src/api/routes/pilot_command.py`; its cross-tenant reads are in
+`packages/store/src/store/pilot_command.py`. It reads this scorecard's rule, `rules.impact`, the locked baseline, the
+stop log, the line member list, teams, reviews, handovers, tickets, papercuts, connections and collectors. Adoption is
+aggregated by role and team in SQL, never by person. A change to any of those records' shape hits this page.
+
 ## Connected to
 
 - **joins:** [weekly-review](../numbers/weekly-review.md), [oee](../numbers/oee.md)

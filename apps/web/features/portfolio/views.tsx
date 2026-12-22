@@ -42,6 +42,8 @@ export function PlantTable({ rows, filters }: { rows: PortfolioPlant[]; filters:
     { id: "plant", header: "Plant", pinned: true, phone: 1, value: (r) => r.plant_name },
     ...sharedColumns<PortfolioPlant>(filters, (r) => ({ id: r.plant_id, name: r.plant_name })),
     { id: "ranked", header: "Lines compared", numeric: true, value: (r) => r.ranked_lines, cell: (r) => `${r.ranked_lines} of ${r.lines}` },
+    { id: "map", header: "Floor plan", sortable: false, noExport: true, value: () => "",
+      cell: (r) => <Link className="font-medium text-ink underline" href={`/plants/${encodeURIComponent(r.plant_id)}/map`}>Plant map</Link> },
   ];
   return <DataTable tableId="portfolio-plants" label="Plants" noun={{ one: "plant", many: "plants" }} columns={columns} rows={rows}
     rowId={(r) => r.plant_id} rowHref={(r) => portfolioHref(filters, { plant: r.plant_id })} csvName="portfolio-plants" />;

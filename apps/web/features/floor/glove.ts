@@ -1,4 +1,7 @@
 /** Glove-friendly rules for the floor (brief 251). Pure, so they are tested without a browser. */
+import { translator, type Translate } from "../../lib/i18n/index";
+
+const EN = translator("en");
 
 export const MIN_TARGET_PX = 56;
 export const TARGET_GAP_PX = 12;
@@ -27,25 +30,24 @@ export function smallTargets(boxes: Box[], min = MIN_TARGET_PX): Box[] {
 
 /** Status carried by shape and word as well as colour. */
 export type Status = "ok" | "warn" | "stop" | "offline";
-export const STATUS_MARK: Record<Status, { shape: string; word: string }> = {
-  ok: { shape: "●", word: "Running" },
-  warn: { shape: "▲", word: "Warning" },
-  stop: { shape: "■", word: "Stopped" },
-  offline: { shape: "◌", word: "No signal" },
+export const STATUS_MARK: Record<Status, { shape: string; key: string }> = {
+  ok: { shape: "●", key: "status.ok" },
+  warn: { shape: "▲", key: "status.warn" },
+  stop: { shape: "■", key: "status.stop" },
+  offline: { shape: "◌", key: "status.offline" },
 };
 
 export interface Waiting { tickets: number; logs: number; reasons: number; rounds: number; changeovers: number }
 export const totalWaiting = (w: Waiting): number => w.tickets + w.logs + w.reasons + w.rounds + w.changeovers;
 
 /** "3 waiting to send" and, while offline, the plain truth that nothing has left the phone. */
-export function offlineText(n: number, online: boolean): string {
-  const waiting = n > 0 ? `${n} waiting to send` : "";
-  if (!online) return n > 0 ? `No signal. ${waiting}. Saved on this phone only.` : "No signal. What you enter is kept on this phone only until you are back online.";
-  return waiting;
+export function offlineText(n: number, online: boolean, t: Translate = EN): string {
+  if (!online) return n > 0 ? t("banner.offline_waiting", { n }) : t("banner.offline_idle");
+  return n > 0 ? t("banner.waiting", { n }) : "";
 }
 
 /** Lines for the details sheet, only the kinds that have something waiting. */
-export function waitingLines(w: Waiting): string[] {
-  const rows: [number, string, string][] = [[w.tickets, "ticket", "tickets"], [w.logs, "work log", "work logs"], [w.reasons, "stop reason", "stop reasons"], [w.rounds, "round", "rounds"], [w.changeovers, "changeover step", "changeover steps"]];
-  return rows.filter(([n]) => n > 0).map(([n, one, many]) => `${n} ${n === 1 ? one : many}`);
+export function waitingLines(w: Waiting, t: Translate = EN): string[] {
+  const rows: [number, string][] = [[w.tickets, "banner.ticket"], [w.logs, "banner.log"], [w.reasons, "banner.reason"], [w.rounds, "banner.round"], [w.changeovers, "banner.changeover"]];
+  return rows.filter(([n]) => n > 0).map(([n, key]) => t(key, { n }));
 }

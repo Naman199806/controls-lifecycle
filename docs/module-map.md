@@ -34,7 +34,7 @@ Order and content follow the person's role (next section); the section holding t
 | Parts | Sourcing | `/sourcing` | Quotes and suppliers | L | Main |
 | Data & setup | Add data | `/add-data` (`/upload`, `/import/*`, `/onboard`) | Bring files and tables in | L A | Main |
 | Data & setup | Settings | `/settings/team` (`/settings/*`, `/it-review/*`) | Team, company, connections, IT review | A | Main (admins) |
-| Data & setup | Admin | `/admin/pilots` (`/admin/*`) | Pilots, go-live, pipeline | A | Main (admins) |
+| Data & setup | Admin | `/admin/pilots` (`/admin/*`) | Pilots, pilot command, go-live, pipeline | A | Main (admins) |
 | More tools | HMI screens | `/hmi` | Lineside screens | L T | More |
 | More tools | Voice notes | `/voice` | Spoken notes turned into text | T L | More |
 | More tools | Use cases | `/use-cases` | Worked examples for choosing a start | M | More |

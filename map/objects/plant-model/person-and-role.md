@@ -27,6 +27,7 @@ Citations: `db/migrations/0001_core_schema.sql:16`; `db/migrations/0057_line_mem
 
 ## Connected to
 
+- **Floor settings (brief 304):** language (English or Spanish), glove mode and glare mode are picked on Me › Settings and kept in the browser, not on the person's account (`apps/web/features/floor-mode/`; words in `apps/web/messages/`).
 - **owned-by:** [tenant](../plant-model/tenant.md)
 - **joins:** [department](../plant-model/department.md), [line](../plant-model/line.md)
 - **looks-like-but-is-not:** the ownership `handover` row (a person leaving a line), see [handover](../work/handover.md)

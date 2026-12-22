@@ -368,6 +368,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/pilot-command": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Pilot Command */
+        get: operations["list_pilot_command_admin_pilot_command_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pilot-command/{plan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Pilot Command */
+        get: operations["get_pilot_command_admin_pilot_command__plan_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pilot-command/{plan_id}/note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Pilot Note
+         * @description The draft for the customer's sponsor. We edit it and send it ourselves; nothing is sent from here.
+         */
+        get: operations["get_pilot_note_admin_pilot_command__plan_id__note_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/pilot-health": {
         parameters: {
             query?: never;
@@ -12330,6 +12384,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/plants/{plant_id}/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plant Map */
+        get: operations["plant_map_plants__plant_id__map_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/map/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plant Map Live */
+        get: operations["plant_map_live_plants__plant_id__map_live_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/map/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save Plant Plan */
+        post: operations["save_plant_plan_plants__plant_id__map_plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/map/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Plant Plan */
+        post: operations["preview_plant_plan_plants__plant_id__map_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/plants/{plant_id}/onboarding-templates": {
         parameters: {
             query?: never;
@@ -20260,6 +20382,21 @@ export interface components {
             /** Units */
             units?: ("mm" | "cm" | "m" | "in" | "ft") | null;
         };
+        /** Body_preview_plant_plan_plants__plant_id__map_preview_post */
+        Body_preview_plant_plan_plants__plant_id__map_preview_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+            /**
+             * Line Layers
+             * @default LINE
+             */
+            line_layers: string;
+            /** Units */
+            units?: string | null;
+        };
         /** Body_preview_table_lines__line_id__table_import_preview_post */
         Body_preview_table_lines__line_id__table_import_preview_post: {
             /** Duration Units */
@@ -20293,6 +20430,23 @@ export interface components {
              * Format: binary
              */
             file: string;
+        };
+        /** Body_save_plant_plan_plants__plant_id__map_plan_post */
+        Body_save_plant_plan_plants__plant_id__map_plan_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+            /**
+             * Line Layers
+             * @default LINE
+             */
+            line_layers: string;
+            /** Places */
+            places: string;
+            /** Units */
+            units?: string | null;
         };
         /** BomLine */
         BomLine: {
@@ -39283,6 +39437,314 @@ export interface components {
             /** Start */
             start: string | null;
         };
+        /** PilotCommandAdoption */
+        PilotCommandAdoption: {
+            /** Full Weeks */
+            full_weeks: number;
+            pilot_to_date: components["schemas"]["PilotCommandWork"];
+            /** Review Held This Week */
+            review_held_this_week: boolean;
+            /** Reviews Held */
+            reviews_held: number;
+            /** Roles */
+            roles: components["schemas"]["PilotCommandGroup"][];
+            /** Teams */
+            teams: components["schemas"]["PilotCommandGroup"][];
+            this_week: components["schemas"]["PilotCommandWork"];
+        };
+        /** PilotCommandCheck */
+        PilotCommandCheck: {
+            /** Detail */
+            detail: string;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "criteria" | "data" | "reviews" | "adoption" | "value" | "support";
+            /** Label */
+            label: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "go" | "no_go" | "unknown";
+        };
+        /** PilotCommandCriterion */
+        PilotCommandCriterion: {
+            /** Confirmed Met */
+            confirmed_met: boolean | null;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Looks Met */
+            looks_met: boolean | null;
+            /** Target */
+            target: number;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: number | null;
+        };
+        /** PilotCommandData */
+        PilotCommandData: {
+            /** Collector Heartbeat At */
+            collector_heartbeat_at: string | null;
+            /** Collectors */
+            collectors: number;
+            /** Connections Fresh */
+            connections_fresh: number;
+            /** Connections On */
+            connections_on: number;
+            /** Guard Fires 7D */
+            guard_fires_7d: number;
+            /** Last Guard At */
+            last_guard_at: string | null;
+            /** Newest Data At */
+            newest_data_at: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "ok" | "stale" | "none";
+        };
+        /** PilotCommandGroup */
+        PilotCommandGroup: {
+            /** Active */
+            active: number;
+            /** Last Active On */
+            last_active_on: string | null;
+            /** Name */
+            name: string;
+            /** People */
+            people: number;
+        };
+        /** PilotCommandItem */
+        PilotCommandItem: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "go" | "no_go" | "not_yet";
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Ended */
+            ended: boolean;
+            /** Line */
+            line: string;
+            /** Plan Id */
+            plan_id: string;
+            /** Plant */
+            plant: string;
+            /** Risks */
+            risks: number;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "green" | "amber" | "red";
+            /** Tenant */
+            tenant: string;
+            /** Top Risk */
+            top_risk: string | null;
+            /** Week */
+            week: number;
+            /** Weeks Total */
+            weeks_total: number;
+        };
+        /** PilotCommandKpi */
+        PilotCommandKpi: {
+            /** Baseline */
+            baseline: number | null;
+            /** Change Pct */
+            change_pct: number | null;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "better" | "worse" | "flat" | "unknown";
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Now */
+            now: number | null;
+            /** Unit */
+            unit: string;
+        };
+        /** PilotCommandList */
+        PilotCommandList: {
+            /** Items */
+            items: components["schemas"]["PilotCommandItem"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** PilotCommandNote */
+        PilotCommandNote: {
+            /**
+             * Sent By Racklore
+             * @default false
+             */
+            sent_by_racklore: boolean;
+            /** Subject */
+            subject: string;
+            /** Text */
+            text: string;
+            /**
+             * Written By
+             * @default Fixed rules, from the records. No AI wording.
+             */
+            written_by: string;
+        };
+        /** PilotCommandPage */
+        PilotCommandPage: {
+            adoption: components["schemas"]["PilotCommandAdoption"];
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Checklist */
+            checklist: components["schemas"]["PilotCommandCheck"][];
+            data: components["schemas"]["PilotCommandData"];
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "go" | "no_go" | "not_yet";
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Ended */
+            ended: boolean;
+            /** Line */
+            line: string;
+            /** Plan Id */
+            plan_id: string;
+            /** Plant */
+            plant: string;
+            /** Risks */
+            risks: components["schemas"]["PilotCommandRisk"][];
+            /** Rules Source */
+            rules_source: string;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "green" | "amber" | "red";
+            support: components["schemas"]["PilotCommandSupport"];
+            /** Tenant */
+            tenant: string;
+            value: components["schemas"]["PilotCommandValue"];
+            /** Week */
+            week: number;
+            /** Weeks Total */
+            weeks_total: number;
+        };
+        /** PilotCommandRisk */
+        PilotCommandRisk: {
+            /** Action */
+            action: string;
+            /** Href */
+            href: string;
+            /** Message */
+            message: string;
+            /**
+             * Rule
+             * @enum {string}
+             */
+            rule: "no_data" | "no_weekly_review" | "role_inactive" | "kpi_worse";
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "red" | "amber";
+        };
+        /** PilotCommandSupport */
+        PilotCommandSupport: {
+            /** Median First Reply Hours */
+            median_first_reply_hours: number | null;
+            /** Oldest Unanswered Hours */
+            oldest_unanswered_hours: number | null;
+            /** Open Tickets */
+            open_tickets: number;
+            /** Overdue Tickets */
+            overdue_tickets: number;
+            /** Requests Open */
+            requests_open: number;
+            /** Requests Total */
+            requests_total: number;
+            /** Requests Unanswered */
+            requests_unanswered: number;
+            /** Urgent Tickets */
+            urgent_tickets: number;
+        };
+        /** PilotCommandValue */
+        PilotCommandValue: {
+            /**
+             * Baseline From
+             * Format: date
+             */
+            baseline_from: string;
+            /** Baseline Locked */
+            baseline_locked: boolean;
+            /**
+             * Baseline To
+             * Format: date
+             */
+            baseline_to: string;
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "none" | "low" | "moderate" | "good";
+            /** Confidence Words */
+            confidence_words: string;
+            /** Criteria */
+            criteria: components["schemas"]["PilotCommandCriterion"][];
+            /** Kpis */
+            kpis: components["schemas"]["PilotCommandKpi"][];
+            /** Message */
+            message: string;
+            /**
+             * Now From
+             * Format: date
+             */
+            now_from: string;
+            /**
+             * Now To
+             * Format: date
+             */
+            now_to: string;
+            /** Recovered Minutes */
+            recovered_minutes: number | null;
+        };
+        /** PilotCommandWork */
+        PilotCommandWork: {
+            /** Captures */
+            captures: number;
+            /** Cmms Closed */
+            cmms_closed: number;
+            /** Handovers Signed */
+            handovers_signed: number;
+            /** Tickets Closed */
+            tickets_closed: number;
+        };
         /** PilotDashboardLine */
         PilotDashboardLine: {
             /** Days Since First Data */
@@ -40606,6 +41068,162 @@ export interface components {
             scenarios: number;
             /** Status */
             status: ("draft" | "approved" | "rejected") | null;
+        };
+        /** PlantMapDrawing */
+        PlantMapDrawing: {
+            /** Depth Mm */
+            depth_mm: number;
+            /** Shapes */
+            shapes: components["schemas"]["PlantMapShape"][];
+            /** Width Mm */
+            width_mm: number;
+        };
+        /** PlantMapLine */
+        PlantMapLine: {
+            /** @description the line's published layout, machines and conveyors */
+            drawing: components["schemas"]["PlantMapDrawing"] | null;
+            /**
+             * Footprint
+             * @description outline on the plant plan in mm; null: not placed
+             */
+            footprint: number[][] | null;
+            /** Line Id */
+            line_id: string;
+            /**
+             * Marks
+             * @description why this OEE is not compared like for like (portfolio rule)
+             */
+            marks: string[];
+            /** Name */
+            name: string;
+            /**
+             * Oee
+             * @description ratio 0..1 of the latest finished week
+             */
+            oee: number | null;
+            /**
+             * Oee Band
+             * @description high | middle | low | none
+             */
+            oee_band: string;
+            /** Sample */
+            sample: boolean;
+        };
+        /** PlantMapLineState */
+        PlantMapLineState: {
+            /** Line Id */
+            line_id: string;
+            /** Machines */
+            machines: number;
+            /** Reporting */
+            reporting: number;
+            /**
+             * State
+             * @description running | stopped | faulted | idle | unknown
+             */
+            state: string;
+        };
+        /** PlantMapLiveOut */
+        PlantMapLiveOut: {
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            /** Lines */
+            lines: components["schemas"]["PlantMapLineState"][];
+        };
+        /** PlantMapOut */
+        PlantMapOut: {
+            /** Can Edit */
+            can_edit: boolean;
+            /** Lines */
+            lines: components["schemas"]["PlantMapLine"][];
+            /** Oee Source */
+            oee_source: string;
+            plan: components["schemas"]["PlantMapPlan"] | null;
+            /** Plant Id */
+            plant_id: string;
+            /** Plant Name */
+            plant_name: string;
+            /**
+             * Plants
+             * @description the plants you may open
+             */
+            plants: components["schemas"]["PlantMapPlant"][];
+            /** State Rule */
+            state_rule: string;
+            /** Week */
+            week: string | null;
+        };
+        /** PlantMapPlan */
+        PlantMapPlan: {
+            /** Background Svg */
+            background_svg: string;
+            /** Depth Mm */
+            depth_mm: number;
+            /** Source Name */
+            source_name: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Width Mm */
+            width_mm: number;
+        };
+        /** PlantMapPlant */
+        PlantMapPlant: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** PlantMapPreviewOut */
+        PlantMapPreviewOut: {
+            /** Background Svg */
+            background_svg: string;
+            /** Depth Mm */
+            depth_mm: number;
+            /** Lines Unmatched */
+            lines_unmatched: string[];
+            /** Outlines */
+            outlines: components["schemas"]["PlantMapProposal"][];
+            /** Units */
+            units: string;
+            /** Units Source */
+            units_source: string;
+            /** Warnings */
+            warnings: string[];
+            /** Width Mm */
+            width_mm: number;
+        };
+        /** PlantMapProposal */
+        PlantMapProposal: {
+            /** Footprint */
+            footprint: number[][];
+            /** Key */
+            key: string;
+            /** Line Id */
+            line_id: string | null;
+            /** Match */
+            match: string | null;
+            /** Name */
+            name: string;
+            /** Score */
+            score: number;
+        };
+        /** PlantMapSavedOut */
+        PlantMapSavedOut: {
+            /** Placed */
+            placed: number;
+        };
+        /** PlantMapShape */
+        PlantMapShape: {
+            /** Footprint */
+            footprint: number[][];
+            /** Kind */
+            kind: string;
         };
         /** PlantOut */
         PlantOut: {
@@ -56785,6 +57403,100 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OpsStatusOut"];
+                };
+            };
+        };
+    };
+    list_pilot_command_admin_pilot_command_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PilotCommandList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_pilot_command_admin_pilot_command__plan_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PilotCommandPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_pilot_note_admin_pilot_command__plan_id__note_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PilotCommandNote"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -82101,6 +82813,138 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LossTreeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plant_map_plants__plant_id__map_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantMapOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plant_map_live_plants__plant_id__map_live_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantMapLiveOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_plant_plan_plants__plant_id__map_plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_save_plant_plan_plants__plant_id__map_plan_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantMapSavedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_plant_plan_plants__plant_id__map_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_preview_plant_plan_plants__plant_id__map_preview_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantMapPreviewOut"];
                 };
             };
             /** @description Validation Error */

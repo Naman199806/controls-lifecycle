@@ -4,6 +4,7 @@
  * Uses the existing plant services (API or offline mock db); "New machine" creates one on save.
  */
 import { useState } from "react";
+import { useT } from "@/lib/i18n/use-locale";
 import { ButtonLink, Field, Input, Select, Skeleton } from "@/components/ui/primitives";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { createMachine, listLines, listMachines, listPlants } from "@/features/plants/api";
@@ -75,14 +76,15 @@ export async function resolveMachine(t: ResolvedTarget, fallbackName: string): P
   return null;
 }
 
-export function TargetFields({ picker, newNameHint = "Defaults to the file name." }: { picker: TargetPicker; newNameHint?: string }) {
+export function TargetFields({ picker, newNameHint }: { picker: TargetPicker; newNameHint?: string }) {
+  const { t } = useT();
   const { choice, setChoice, plants, lines, machines, resolved, picked, allowPreview } = picker;
   const set = (patch: Partial<TargetChoice>) => setChoice((c) => ({ ...c, ...patch }));
 
   if (plants.error != null) return <ErrorNotice error={plants.error} />;
   if (plants.data == null) {
     return (
-      <div className="grid gap-3 sm:grid-cols-3" aria-busy="true" aria-label="Loading plants">
+      <div className="grid gap-3 sm:grid-cols-3" aria-busy="true" aria-label={t("picker.loading")}>
         {[0, 1, 2].map((i) => <div key={i}><Skeleton className="mb-1.5 h-3 w-16" /><Skeleton className="h-10 w-full" /></div>)}
       </div>
     );
@@ -90,11 +92,11 @@ export function TargetFields({ picker, newNameHint = "Defaults to the file name.
   if (plants.data.length === 0) {
     return (
       <div className="rounded-lg border border-dashed border-line-strong bg-surface px-4 py-5 text-center">
-        <p className="text-sm font-semibold text-ink">No plants yet</p>
+        <p className="text-sm font-semibold text-ink">{t("picker.no_plants")}</p>
         <p className="mx-auto mt-1 max-w-md text-sm text-ink-muted">
-          Devices are saved to a machine on a line in a plant. Add a plant first{allowPreview ? ", or upload now to preview the file without saving it" : ""}.
+          {t(allowPreview ? "picker.no_plants_preview" : "picker.no_plants_body")}
         </p>
-        <div className="mt-3 flex justify-center"><ButtonLink href="/plants" size="sm">Add a plant</ButtonLink></div>
+        <div className="mt-3 flex justify-center"><ButtonLink href="/plants" size="sm">{t("picker.add_plant")}</ButtonLink></div>
       </div>
     );
   }
@@ -102,17 +104,17 @@ export function TargetFields({ picker, newNameHint = "Defaults to the file name.
   return (
     <div className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-3">
-        <Field label="Plant">
+        <Field label={t("picker.plant")}>
           <Select className="h-10" value={resolved.plant?.id ?? ""} onChange={(e) => set({ plantId: e.target.value, lineId: "", machineId: "" })}>
             {plants.data.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </Select>
         </Field>
-        <Field label="Line">
+        <Field label={t("picker.line")}>
           {lines.error != null ? <ErrorNotice error={lines.error} />
             : lines.data == null ? <Skeleton className="h-10 w-full" />
             : lines.data.length === 0 ? (
               <p className="flex h-10 items-center rounded-md border border-dashed border-line-strong px-3 text-xs text-ink-muted">
-                No lines in this plant yet.
+                {t("picker.no_lines")}
               </p>
             ) : (
               <Select className="h-10" value={resolved.line?.id ?? ""} onChange={(e) => set({ lineId: e.target.value, machineId: "" })}>
@@ -120,28 +122,28 @@ export function TargetFields({ picker, newNameHint = "Defaults to the file name.
               </Select>
             )}
         </Field>
-        <Field label="Machine">
+        <Field label={t("picker.machine")}>
           {machines.error != null ? <ErrorNotice error={machines.error} />
             : resolved.line && machines.data == null ? <Skeleton className="h-10 w-full" />
             : (
               <Select className="h-10" value={picked} onChange={(e) => set({ machineId: e.target.value })}>
                 {(machines.data ?? []).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-                {resolved.line && <option value={NEW_MACHINE}>New machine…</option>}
-                {allowPreview && <option value={PREVIEW_ONLY}>Don&apos;t save, preview only</option>}
+                {resolved.line && <option value={NEW_MACHINE}>{t("picker.new")}</option>}
+                {allowPreview && <option value={PREVIEW_ONLY}>{t("picker.preview_opt")}</option>}
               </Select>
             )}
         </Field>
       </div>
       {resolved.mode === "new" && (
-        <Field label="New machine name" hint={newNameHint}>
-          <Input className="h-10" maxLength={200} value={choice.newMachineName} onChange={(e) => set({ newMachineName: e.target.value })} placeholder="Filler PLC cell" />
+        <Field label={t("picker.new_name")} hint={newNameHint ?? t("picker.default_hint")}>
+          <Input className="h-10" maxLength={200} value={choice.newMachineName} onChange={(e) => set({ newMachineName: e.target.value })} placeholder={t("picker.name_ph")} />
         </Field>
       )}
       {resolved.line && machines.data?.length === 0 && resolved.mode === "new" && (
-        <p className="text-xs text-ink-muted">This line has no machines yet. A new one is created when you save.</p>
+        <p className="text-xs text-ink-muted">{t("picker.no_machines")}</p>
       )}
       {resolved.mode === "preview" && (
-        <p className="text-xs text-ink-muted">Preview only: devices show in Installed base for this session and are not saved to a machine.</p>
+        <p className="text-xs text-ink-muted">{t("picker.preview_note")}</p>
       )}
     </div>
   );
