@@ -12,7 +12,12 @@ from sqlalchemy import text
 from store import line_book, lines, machines, plants, projects, rounds, routing, tickets
 from store.errors import StoreInvalidInput, StoreNotFound
 
-NOW = datetime.now(timezone.utc).replace(microsecond=0)
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global NOW
+    NOW = datetime.now(timezone.utc).replace(microsecond=0)
 
 
 def tag() -> str:
@@ -55,7 +60,8 @@ def rows_for(machine_name):
             cell("Oil level", "choice", choices="Full, Low", normal="Full", area="Gearbox")]
 
 
-def run(s, sec, by, cid=None, now=NOW, **kw):
+def run(s, sec, by, cid=None, now=None, **kw):
+    now = now or NOW
     kw.setdefault("answers", answers())
     return rounds.record_run(s, section_id=sec, version=1, client_id=cid or f"c-{uuid.uuid4().hex}", started_at=now - timedelta(minutes=5),
                              finished_at=now, period_start=None, scanned=False, by=by, now=now, **kw)

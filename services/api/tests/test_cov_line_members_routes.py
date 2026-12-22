@@ -12,7 +12,12 @@ import pytest
 from api.core.auth import Principal
 from api.routes import line_members as routes
 
-TOMORROW = (date.today() + timedelta(days=30)).isoformat()
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global TOMORROW
+    TOMORROW = (date.today() + timedelta(days=30)).isoformat()
 
 
 @pytest.fixture(scope="module")

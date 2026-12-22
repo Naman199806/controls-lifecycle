@@ -1,0 +1,78 @@
+name: dependency-refresh
+
+# Brief 320: CI and the images install the exact versions in constraints.txt. Once a week this takes the newest versions
+# the pyproject ranges allow (asyncua stays below 3), runs the Python suites with them, and opens (or updates) one issue
+# saying what would change and what breaks. Nothing is committed: a person copies the new file over in a PR.
+on:
+  schedule:
+    - cron: "11 6 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/dependency-refresh.yml"
+
+concurrency:
+  group: dependency-refresh-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  newest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TESTCONTAINERS_RYUK_DISABLED: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"
+        shell: bash
+      - run: python3 scripts/ci/docker_images.py postgres
+      - run: pip install uv pyyaml
+      - name: Newest versions
+        run: |
+          cp constraints.txt /tmp/old.txt
+          python scripts/ci/constraints.py lock --upgrade
+          diff <(grep -v '^#' /tmp/old.txt) <(grep -v '^#' constraints.txt) > changes.diff || true
+          cat changes.diff
+      - name: Install and test with them
+        id: test
+        if: always()
+        run: |
+          : > broken.txt
+          [ -s changes.diff ] || exit 0
+          pip install -r tests/e2e/requirements.txt pytest-cov hypothesis "testcontainers[postgres]" reportlab ezdxf pillow respx || echo "pip install failed" >> broken.txt
+          for dir in packages/store packages/parser packages/rules packages/ai packages/cad packages/jobqueue packages/integrations/plantkit services/api services/worker services/collector services/plantsim; do
+            (cd $dir && pytest -q -p no:cacheprovider) > run.log 2>&1 || { echo "$dir"; grep -E '^(FAILED|ERROR)' run.log | head -15; } >> broken.txt
+          done
+          STORE_TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres pytest -q -p no:cacheprovider tests/e2e tests/stack > run.log 2>&1 || { echo tests/e2e; grep -E '^(FAILED|ERROR)' run.log | head -15; } >> broken.txt
+          cat broken.txt
+      - name: Keep the new file
+        uses: actions/upload-artifact@v4
+        with:
+          name: constraints-newest
+          path: |
+            constraints.txt
+            changes.diff
+      - name: Open or update the issue
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -s changes.diff ] || exit 0
+          {
+            echo "Newest versions were tried: $RUN_URL"
+            echo "The new file is the artifact \`constraints-newest\`."
+            echo; echo "### What breaks"
+            if [ -s broken.txt ]; then echo '```'; head -c 30000 broken.txt; echo '```'; else echo "Nothing: the Python suites pass."; fi
+            echo "### Changes"; echo '```diff'; head -c 20000 changes.diff; echo '```'
+          } > body.md
+          title="Dependency refresh: newer versions available"
+          number=$(gh issue list --state open --search "in:title \"$title\"" --json number -q '.[0].number')
+          if [ -n "$number" ]; then gh issue edit "$number" --body-file body.md; else gh issue create --title "$title" --body-file body.md; fi

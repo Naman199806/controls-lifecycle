@@ -26,6 +26,7 @@ on:
       - "infra/migrate/**"
       - "infra/render/Dockerfile"
       - "apps/web/Dockerfile"
+      - "constraints.txt"
       - ".github/workflows/deploy-rehearsal.yml"
 
 concurrency:
@@ -40,14 +41,6 @@ jobs:
     if: ${{ (github.event_name != 'pull_request' || !github.event.pull_request.draft) && inputs.target != 'staging' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    services:
-      postgres:
-        image: pgvector/pgvector:pg16
-        env:
-          POSTGRES_PASSWORD: postgres
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DB: postgresql://postgres:postgres@localhost:5432/postgres
       RELEASE_STATE: ${{ github.workspace }}/release-state.json
@@ -55,18 +48,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - run: python3 scripts/ci/docker_images.py postgres
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - uses: docker/setup-buildx-action@v3
       - name: Previous release = the base branch (a worktree)
         run: git worktree add ../previous "origin/${{ github.base_ref || 'main' }}"
       - name: Build previous and current images
         run: |
-          docker build -q -t cl-api:previous -f ../previous/infra/render/Dockerfile ../previous
-          docker build -q -t cl-web:previous ../previous/apps/web
-          docker build -q -t cl-api:current -f infra/render/Dockerfile .
-          docker build -q -t cl-web:current apps/web
+          bash scripts/ci/retry.sh docker build -q -t cl-api:previous -f ../previous/infra/render/Dockerfile ../previous
+          bash scripts/ci/retry.sh docker build -q -t cl-web:previous ../previous/apps/web
+          bash scripts/ci/retry.sh docker build -q -t cl-api:current -f infra/render/Dockerfile .
+          bash scripts/ci/retry.sh docker build -q -t cl-web:current apps/web
       - name: 1. Previous release, on its own schema
         run: |
           SUPABASE_SHIM=1 MIGRATIONS_DIR=../previous/db/migrations DATABASE_URL="$DB" sh ../previous/infra/migrate/migrate.sh

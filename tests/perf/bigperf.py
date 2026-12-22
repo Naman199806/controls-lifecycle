@@ -17,6 +17,8 @@ from typing import Any, Callable
 
 from sqlalchemy import event
 
+from tests.perf import gate
+
 PAGE_BUDGET_MS = {"line home": 800, "plant overview": 1200, "tickets list": 600, "machine page": 800,
                   "weekly review": 1500, "search": 400}
 CALL_BUDGET_MS = 300          # API list endpoints, per page of results
@@ -258,6 +260,23 @@ def measure(c: Client, page: str, runs: int, warmup: int = 2) -> dict[str, Any]:
             "p95_ms": round(p(totals, 0.95), 1), "slowest_call": slowest,
             "endpoints": {k: {"p50_ms": round(statistics.median(v), 1), "p95_ms": round(p(v, 0.95), 1),
                               "list": k in lists} for k, v in per_call.items()}}
+
+
+def median_results(results: list[dict[str, Any]]) -> dict[str, Any]:
+    """One result from several measurements of a page: every timing is the median; counts come from the first."""
+    def mid(values: list[float]) -> float:
+        return round(statistics.median(values), 1)
+
+    first = results[0]
+    endpoints = {k: {**v, "p50_ms": mid([r["endpoints"][k]["p50_ms"] for r in results]),
+                     "p95_ms": mid([r["endpoints"][k]["p95_ms"] for r in results])}
+                 for k, v in first["endpoints"].items()}
+    return {**first, "p50_ms": mid([r["p50_ms"] for r in results]), "p95_ms": mid([r["p95_ms"] for r in results]),
+            "endpoints": endpoints}
+
+
+def measure_median(c: Client, page: str, runs: int) -> dict[str, Any]:
+    return median_results([measure(c, page, runs) for _ in range(gate.RUNS)])
 
 
 def table(results: list[dict[str, Any]], counts: dict[str, int]) -> str:

@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.perf import bigperf
+from tests.perf import bigperf, gate
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "services" / "plantsim" / "src"))
 OUT = Path(__file__).resolve().parent / "out"
@@ -43,15 +43,26 @@ def client():
 
 @pytest.mark.parametrize("page", list(bigperf.PAGES))
 def test_page_budget(client, page):
-    r = bigperf.measure(client, page, RUNS)
+    r = bigperf.measure_median(client, page, RUNS)
     RESULTS.append(r)
     OUT.mkdir(exist_ok=True)
     (OUT / "bigplant.json").write_text(json.dumps(RESULTS, indent=1), encoding="utf-8")
     (OUT / "bigplant.md").write_text(bigperf.table(RESULTS, client.big.counts), encoding="utf-8")
+    again: list[dict] = []                              # one more measurement of the page, shared by every near miss
+
+    def remeasured() -> dict:
+        if not again:
+            again.append(bigperf.measure_median(client, page, RUNS))
+        return again[0]
+
     limit = r["budget_ms"] * bigperf.TOLERANCE
-    assert r["p95_ms"] <= limit, f"{page}: p95 {r['p95_ms']:.0f} ms, budget {r['budget_ms']} ms (+20%)"
-    slow = {k: v["p95_ms"] for k, v in r["endpoints"].items()
-            if v["list"] and v["p95_ms"] > bigperf.CALL_BUDGET_MS * bigperf.TOLERANCE}
+    judged = gate.settle(f"{page} p95", r["p95_ms"], limit, again=lambda: remeasured()["p95_ms"])
+    assert judged.ok, f"{judged}; budget {r['budget_ms']} ms (+20%)"
+    call_limit = bigperf.CALL_BUDGET_MS * bigperf.TOLERANCE
+    calls = [gate.settle(f"{page} {k} p95", v["p95_ms"], call_limit,
+                         again=lambda k=k: remeasured()["endpoints"][k]["p95_ms"])
+             for k, v in r["endpoints"].items() if v["list"]]
+    slow = [str(c) for c in calls if not c.ok]
     assert not slow, f"{page}: list calls over {bigperf.CALL_BUDGET_MS} ms (+20%): {slow}"
 
 

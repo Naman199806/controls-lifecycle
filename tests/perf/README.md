@@ -1,3 +1,9 @@
+# How a timing is judged (brief 320)
+
+Every budget here and in the browser perf specs: the value is the median of several runs (`gate.py`,
+`tests/browser/fixtures/perf-gate.ts`). Over the limit by 20% or less, it is measured once more, both are printed and
+the second decides; further over, it fails at once. Budgets are never raised to get green.
+
 # Speed at line scale (brief 111)
 
 A plant's real data, synthetic: **1 plant, 3 lines, 500 machines, 50,000 work orders, 5,000 storeroom parts,

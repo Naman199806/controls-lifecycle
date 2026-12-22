@@ -33,7 +33,14 @@ from api.core.telemetry import install_telemetry  # noqa: E402
 from collector.heartbeat import Heartbeat, Snapshot, TagClock  # noqa: E402
 from v3_harness import TENANT_A, principal  # noqa: E402
 
-START = datetime.now(timezone.utc).replace(microsecond=0)
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global START
+    START = datetime.now(timezone.utc).replace(microsecond=0)
+
+
 ADMIN = principal(scopes=frozenset({"admin"}))
 COLLECTOR = principal(scopes=frozenset({"ingest:write"}))
 

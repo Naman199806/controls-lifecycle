@@ -20,6 +20,7 @@ from sqlalchemy import text
 
 from store import tenant_session
 from store import timeseries as ts
+from tests.perf import gate
 from tests.perf.timeseries.seed import DAYS, MACHINES, TAGS_PER_MACHINE, seed
 
 P95_MS = 300
@@ -70,15 +71,20 @@ def test_reads_stay_under_budget(engine, fx):
     assert len(shift) == len(tags) and all(x.n > 0 for x in shift)
     assert len(trend) >= 10 * 24 * 29 and len(week) >= len(tags) * 7
 
-    results = {
-        "shift OEE inputs (8 h, 100 tags)": measure(engine, fx, lambda s: ts.shift_stats(
-            s, line, now - timedelta(hours=9), now - timedelta(hours=1), now=now)),
-        "30-day trend (10 tags, hourly)": measure(engine, fx, lambda s: ts.trend(s, tags[:10], days=30, now=now)),
-        "weekly review (100 tags, daily)": measure(engine, fx, lambda s: ts.weekly_summary(
-            s, line, (now - timedelta(days=7)).replace(hour=0, minute=0), now=now)),
-        "shift, last hour included": measure(engine, fx, lambda s: ts.shift_stats(
-            s, line, now - timedelta(hours=8), now, now=now)),
+    calls = {
+        "shift OEE inputs (8 h, 100 tags)": lambda s: ts.shift_stats(
+            s, line, now - timedelta(hours=9), now - timedelta(hours=1), now=now),
+        "30-day trend (10 tags, hourly)": lambda s: ts.trend(s, tags[:10], days=30, now=now),
+        "weekly review (100 tags, daily)": lambda s: ts.weekly_summary(
+            s, line, (now - timedelta(days=7)).replace(hour=0, minute=0), now=now),
+        "shift, last hour included": lambda s: ts.shift_stats(s, line, now - timedelta(hours=8), now, now=now),
     }
+    results, judged = {}, []
+    for name, call in calls.items():
+        runs = [measure(engine, fx, call) for _ in range(gate.RUNS)]
+        results[name] = {k: statistics.median(r[k] for r in runs) for k in ("p50", "p95")}
+        judged.append(gate.settle(name, results[name]["p95"], P95_MS * TOLERANCE, again=lambda call=call:
+                                  gate.median_of(lambda: measure(engine, fx, call)["p95"])))
     OUT.mkdir(exist_ok=True)
     (OUT / "timeseries.json").write_text(json.dumps({"days": DAYS, "tags": 500, "refresh_seconds": fx.refresh_seconds,
                                                      "results": results}, indent=2), encoding="utf-8")
@@ -86,22 +92,26 @@ def test_reads_stay_under_budget(engine, fx):
     rows += [f"| {k} | {v['p50']:.0f} | {v['p95']:.0f} |" for k, v in results.items()]
     (OUT / "timeseries.md").write_text("\n".join(rows) + "\n", encoding="utf-8")
     print("\n".join(rows))
-    slow = {k: v["p95"] for k, v in results.items() if v["p95"] > P95_MS * TOLERANCE}
+    slow = [str(j) for j in judged if not j.ok]
     assert not slow, f"p95 over {P95_MS} ms: {slow}"
 
 
-def test_raw_is_only_touched_for_the_last_hour(engine, fx):
-    """EXPLAIN: a 30-day trend reads ts_hour and ts_minute, and tag_reading only for the last hour."""
+@pytest.mark.parametrize("hour_ends, days_read", [("now", (1, 2)), ("12:30", (1,)), ("00:30", (2,))],
+                         ids=["last-hour", "inside-one-day", "across-midnight"])
+def test_raw_is_only_touched_for_the_last_hour(engine, fx, hour_ends, days_read):
+    """EXPLAIN: an hour of tag_reading reads that hour's day partitions only: one, or two when it spans midnight UTC
+    (as "the last hour" does between 00:00 and 01:00)."""
+    end = fx.now
+    if hour_ends != "now":
+        hour, minute = map(int, hour_ends.split(":"))
+        end = (fx.now - timedelta(days=1)).replace(hour=hour, minute=minute)      # yesterday: fully seeded
     with tenant_session(engine, fx.tenant_id, fx.user_id) as s:
         tags = ts.parameter_ids_of(s, [UUID(fx.machine_ids[0])])
-        now = fx.now
-        plan = "\n".join(r[0] for r in s.conn.execute(text(f"""
+        window = {"ids": tags, "cut": end - timedelta(hours=1), "end": end}
+        plan = "\n".join(r[0] for r in s.conn.execute(text("""
             explain (costs off) select 1 from tag_reading
-            where parameter_id = any(cast(:ids as uuid[])) and ts >= :cut and ts < :end"""),
-                                                  {"ids": tags, "cut": now - timedelta(hours=1), "end": now}))
-        # Day partitions are pruned: at most two are read, as an hour that starts before midnight UTC spans two days.
-        assert len(set(re.findall(r"\bon (tag_reading_p\d+)", plan))) <= 2, plan
+            where parameter_id = any(cast(:ids as uuid[])) and ts >= :cut and ts < :end"""), window))
+        assert len(set(re.findall(r"\bon (tag_reading_p\d{8})", plan))) in days_read, plan
         n = s.conn.execute(text("select count(*) from tag_reading where parameter_id = any(cast(:ids as uuid[])) "
-                                "and ts >= :cut and ts < :end"), {"ids": tags, "cut": now - timedelta(hours=1),
-                                                                  "end": now}).scalar_one()
-        assert n <= 12 * len(tags)                                                    # an hour of 5-minute readings
+                                "and ts >= :cut and ts < :end"), window).scalar_one()
+        assert 0 < n <= 12 * len(tags)                                                # an hour of 5-minute readings

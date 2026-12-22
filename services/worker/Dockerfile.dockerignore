@@ -1,5 +1,6 @@
 # BuildKit uses this file (next to the Dockerfile) instead of a root .dockerignore.
 **
+!constraints.txt
 !packages/parser
 !packages/rules
 !packages/ai

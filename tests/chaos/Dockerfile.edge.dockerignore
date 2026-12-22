@@ -1,4 +1,5 @@
 **
+!constraints.txt
 !packages/parser
 !services/collector
 !services/plantsim

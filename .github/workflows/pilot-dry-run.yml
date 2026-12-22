@@ -39,19 +39,14 @@ jobs:
     timeout-minutes: 30
     # Postgres 16 with pgvector, as in the e2e job: hop 10 (the IT self-check) reads the real catalog of a migrated database.
     # tests/pilot/conftest.py gives the module its own fresh database on this server.
-    services:
-      postgres:
-        image: pgvector/pgvector:pg16
-        env:
-          POSTGRES_PASSWORD: postgres
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       STORE_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
       PILOT_REPORT_DIR: out/pilot
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
+      - run: python3 scripts/ci/docker_images.py postgres
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

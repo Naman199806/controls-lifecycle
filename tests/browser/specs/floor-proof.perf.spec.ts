@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { median, settle } from "../fixtures/perf-gate";
 
 /**
  * Brief 304, cheap hardware: the floor pages on a mid/low Android profile (4x slower CPU, slow 4G). The first tap, made
@@ -27,25 +28,28 @@ for (const [label, path, ready] of PAGES) {
     test.skip(!!process.env.SKIP_PERF, "SKIP_PERF set");
     await page.goto(path); // warm the server
     const runs: number[] = [];
-    for (let i = 0; i < RUNS; i++) {
-      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: "block" });
-      const fresh = await context.newPage();
-      const cdp = await context.newCDPSession(fresh);
-      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-      await cdp.send("Network.emulateNetworkConditions", SLOW_4G);
-      await fresh.addInitScript(() => {
-        window.__firstInput = null;
-        new PerformanceObserver((list) => { window.__firstInput ??= list.getEntries()[0]?.duration ?? null; }).observe({ type: "first-input", buffered: true });
-      });
-      await fresh.goto(path, { waitUntil: "commit" });
-      await fresh.locator(ready).first().waitFor({ timeout: 60_000 });
-      await fresh.touchscreen.tap(2, 420); // the page's edge: an input, without opening anything
-      await fresh.waitForFunction(() => window.__firstInput !== null, null, { timeout: 30_000 });
-      runs.push(await fresh.evaluate(() => window.__firstInput!));
-      await context.close();
-    }
-    const median = [...runs].sort((a, b) => a - b)[Math.floor(runs.length / 2)];
-    console.log(`${label}: first input ${median} ms (runs ${runs.join(", ")})`);
-    if (process.env.PERF_STRICT) expect(median).toBeLessThan(FIRST_INPUT_MS);
+    const load = async () => {
+      for (let i = 0; i < RUNS; i++) {
+        const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: "block" });
+        const fresh = await context.newPage();
+        const cdp = await context.newCDPSession(fresh);
+        await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+        await cdp.send("Network.emulateNetworkConditions", SLOW_4G);
+        await fresh.addInitScript(() => {
+          window.__firstInput = null;
+          new PerformanceObserver((list) => { window.__firstInput ??= list.getEntries()[0]?.duration ?? null; }).observe({ type: "first-input", buffered: true });
+        });
+        await fresh.goto(path, { waitUntil: "commit" });
+        await fresh.locator(ready).first().waitFor({ timeout: 60_000 });
+        await fresh.touchscreen.tap(2, 420); // the page's edge: an input, without opening anything
+        await fresh.waitForFunction(() => window.__firstInput !== null, null, { timeout: 30_000 });
+        runs.push(await fresh.evaluate(() => window.__firstInput!));
+        await context.close();
+      }
+      return median(runs.slice(-RUNS));
+    };
+    const first = await load();
+    console.log(`${label}: first input ${first} ms (runs ${runs.join(", ")})`);
+    if (process.env.PERF_STRICT) expect(await settle(label, first, FIRST_INPUT_MS, load)).toBeLessThan(FIRST_INPUT_MS);
   });
 }

@@ -25,7 +25,13 @@ REPO = Path(__file__).resolve().parents[3]
 FIX = REPO / "packages" / "parser" / "tests" / "fixtures"
 V1 = (FIX / "plc_change_v1.L5X").read_bytes()
 V2 = (FIX / "plc_change_v2.L5X").read_bytes()
-NOW = datetime.now(timezone.utc)
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global NOW
+    NOW = datetime.now(timezone.utc)
 
 
 def ev(start, minutes=10, code="E-104"):
