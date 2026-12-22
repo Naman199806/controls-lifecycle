@@ -12,8 +12,13 @@ from store import devices, documents, lines, machines, plants, storeroom, work_o
 from store import pilot as pl
 from store.errors import StoreInvalidInput, StoreInvalidTransition, StoreNotFound
 
-NOW = datetime.now(timezone.utc)
-SINCE = NOW - timedelta(days=90)
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global NOW, SINCE
+    NOW = datetime.now(timezone.utc)
+    SINCE = NOW - timedelta(days=90)
 
 
 def a_line(s, tag=None):

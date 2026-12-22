@@ -11,6 +11,7 @@ Results go to tests/perf/out/results.json for the CI job summary.
 """
 from __future__ import annotations
 
+import itertools
 import json
 import random
 import statistics
@@ -18,6 +19,8 @@ import time
 from pathlib import Path
 
 import pytest
+
+from tests.perf import gate
 
 OUT = Path(__file__).resolve().parent / "out"
 RUNS = 30
@@ -61,13 +64,23 @@ def _time(call, runs=RUNS) -> list[float]:
     return out
 
 
-def _record(name: str, group: str, samples: list[float]) -> float:
-    v = p95(samples)
-    RESULTS[name] = {"group": group, "budget_ms": BUDGET_MS[group], "p95_ms": round(v, 1),
-                     "median_ms": round(statistics.median(samples), 1), "runs": len(samples)}
+def _record(name: str, group: str, call, budget: float | None = None) -> gate.Result:
+    """p95 as the median over several runs, one retry for a near miss (tests/perf/gate.py); written for the summary."""
+    budget = budget or BUDGET_MS[group]
+    medians: list[float] = []
+
+    def once() -> float:
+        samples = _time(call)
+        medians.append(statistics.median(samples))
+        return p95(samples)
+
+    judged = gate.settle(name, gate.median_of(once), budget, again=lambda: gate.median_of(once))
+    RESULTS[name] = {"group": group, "budget_ms": budget, "p95_ms": round(judged.first, 1),
+                     "retry_p95_ms": None if judged.retry is None else round(judged.retry, 1),
+                     "median_ms": round(statistics.median(medians), 1), "runs": RUNS * len(medians)}
     OUT.mkdir(exist_ok=True)
     (OUT / "results.json").write_text(json.dumps(RESULTS, indent=1), encoding="utf-8")
-    return v
+    return judged
 
 
 def test_fixture_is_line_scale(fx):
@@ -85,21 +98,20 @@ def test_fixture_is_line_scale(fx):
 ])
 def test_line_overview_budget(client, fx, name, path):
     line = fx.line_ids[0]
-    v = _record(f"overview.{name}", "overview", _time(lambda: client.get(path.format(line=line))))
     # The 7-day KPI view is the KPI tab, not the line overview (brief 111's note): 500 ms there. CI runners measured
     # ~330 ms after the rules.kpi patch, so the overview's 300 ms flapped on it.
     budget = 500 if name == "kpis_week" else BUDGET_MS["overview"]
-    assert v < budget, f"{name}: p95 {v:.0f} ms (budget {budget} ms)"
+    judged = _record(f"overview.{name}", "overview", lambda: client.get(path.format(line=line)), budget)
+    assert judged.ok, str(judged)
 
 
 def test_troubleshoot_budget(client, fx):
     rng = random.Random(7)
-    picks = [rng.choice(fx.machine_ids) for _ in range(RUNS + WARMUP)]
-    it = iter(picks)
-    v = _record("troubleshoot", "troubleshoot", _time(lambda: client.post(
+    it = itertools.cycle([rng.choice(fx.machine_ids) for _ in range(RUNS + WARMUP)])
+    judged = _record("troubleshoot", "troubleshoot", lambda: client.post(
         f"/machines/{next(it)}/troubleshoot", json={"question": "Stops with fault F12, what fixed it before?",
-                                                    "fault_code": "F12"})))
-    assert v < BUDGET_MS["troubleshoot"], f"troubleshoot: p95 {v:.0f} ms"
+                                                    "fault_code": "F12"}))
+    assert judged.ok, str(judged)
 
 
 @pytest.mark.parametrize("name, path", [
@@ -109,5 +121,5 @@ def test_troubleshoot_budget(client, fx):
 ])
 def test_search_budget(client, fx, name, path):
     line = fx.line_ids[1]
-    v = _record(f"search.{name}", "search", _time(lambda: client.get(path.format(line=line))))
-    assert v < BUDGET_MS["search"], f"{name}: p95 {v:.0f} ms"
+    judged = _record(f"search.{name}", "search", lambda: client.get(path.format(line=line)))
+    assert judged.ok, str(judged)

@@ -27,8 +27,13 @@ ROOT = Path(__file__).resolve().parents[2]
 FX = ROOT / "packages" / "parser" / "tests" / "migration" / "fixtures"
 sys.path.insert(0, str(ROOT / "services" / "api" / "tests"))
 
-RECENT_DAY = (datetime.now(timezone.utc) - timedelta(days=2)).strftime("%Y-%m-%d")
-RECENT = f"{RECENT_DAY} 08:00"
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global RECENT_DAY, RECENT
+    RECENT_DAY = (datetime.now(timezone.utc) - timedelta(days=2)).strftime("%Y-%m-%d")
+    RECENT = f"{RECENT_DAY} 08:00"
 
 
 # ---- always: SQL behind Power BI -> collector -> migration center (no database server) -----

@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -e packages/parser -e "packages/integrations/plantkit[dev]" amqtt
@@ -28,11 +30,14 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -e packages/parser -e "packages/integrations/plantkit[dev]"
       - name: start Mosquitto
         run: |
+          python3 scripts/ci/docker_images.py pull eclipse-mosquitto:2
           docker run -d --name broker -p 1883:1883 --memory 128m \
             -v "$PWD/packages/integrations/plantkit/ci/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro" eclipse-mosquitto:2
           sleep 3
@@ -46,11 +51,14 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -e packages/parser -e "packages/integrations/plantkit[dev]"
       - name: start EMQX
         run: |
+          python3 scripts/ci/docker_images.py pull emqx/emqx:5.8.0
           docker run -d --name broker -p 1883:1883 --memory 1g emqx/emqx:5.8.0
           for i in $(seq 1 40); do docker exec broker emqx ctl status >/dev/null 2>&1 && break; sleep 2; done
       - run: pytest -q packages/integrations/plantkit/tests/test_mqtt_broker.py

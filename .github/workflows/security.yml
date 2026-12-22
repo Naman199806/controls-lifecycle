@@ -13,6 +13,7 @@ on:
       - "apps/web/package*.json"
       - "**/pyproject.toml"
       - "**/Dockerfile"
+      - "constraints.txt"
       - ".github/security-allowlist.json"
       - ".trivyignore.yaml"
       - ".github/workflows/security.yml"
@@ -33,6 +34,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: Install what the API ships
@@ -78,7 +81,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build ${{ matrix.name }}
-        run: docker build -f ${{ matrix.dockerfile }} -t controls-${{ matrix.name }}:scan ${{ matrix.context }}
+        run: bash scripts/ci/retry.sh docker build -f ${{ matrix.dockerfile }} -t controls-${{ matrix.name }}:scan ${{ matrix.context }}
       - name: Scan the image (HIGH and CRITICAL fail; waivers in .trivyignore.yaml expire)
         uses: aquasecurity/trivy-action@v0.36.0
         with:

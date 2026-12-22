@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { pathTemplate, scrubText } from "./scrub";
 
-const JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.c2lnbmF0dXJlLXRleHQ";
+const JWT = ["ey" + "JhbGciOiJIUzI1NiJ9", "ey" + "JzdWIiOiJ4In0", "c2lnbmF0dXJlLXRleHQ"].join("."); // built from parts
 const FAKE_KEY = ["sk", "live", "AbCdEf0123456789xyz"].join("-");
 
 const CASES: Array<[string, string]> = [

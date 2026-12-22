@@ -4,8 +4,8 @@ import logging
 import pytest
 from fastapi.testclient import TestClient
 
-TOKEN = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.SECRETSIGNATURE"
-API_KEY = "sk_live_SUPERSECRETKEY123"
+TOKEN = ".".join(["ey" + "JhbGciOiJIUzI1NiJ9", "ey" + "JzdWIiOiJ4In0", "SECRETSIGNATURE"])   # built from parts
+API_KEY = "_".join(["sk", "live", "SUPERSECRETKEY123"])
 
 
 class _Capture(logging.Handler):

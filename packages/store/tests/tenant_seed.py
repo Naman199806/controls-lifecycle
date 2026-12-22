@@ -19,7 +19,7 @@ from sqlalchemy import text
 
 from store.tenant_export import tenant_tables
 
-NOW = datetime.now(timezone.utc).replace(microsecond=0)
+NOW: datetime   # set by seed(): the clock is read when a test seeds, never at import (brief 320)
 _counter = itertools.count(1)
 
 def _hex64(ctx, tenant):
@@ -77,11 +77,13 @@ OVERRIDES: dict[str, dict[str, Any]] = {
     "process_event": {"rule_id": "nelson_1"},
     "round_trend_link": {"ticket_id": _parent("ticket"), "project_id": None},
     "routing_rule": {"kinds": lambda ctx, t: ["work_order"]},
-    "sandbox_session": {"token_hash": _hex64, "created_at": NOW, "expires_at": NOW + timedelta(hours=1)},
+    "sandbox_session": {"token_hash": _hex64, "created_at": lambda ctx, t: NOW,
+                        "expires_at": lambda ctx, t: NOW + timedelta(hours=1)},
     "suggestion": {"action": json.dumps({"href": "/home", "label": "Open"})},
     "table_mapping": {"signature": lambda ctx, t: uuid.uuid4().hex},
     "tenant_invite": {"token_hash": _hex64},
-    "weekly_review_snapshot": {"window_from": NOW - timedelta(days=7), "window_to": NOW},
+    "weekly_review_snapshot": {"window_from": lambda ctx, t: NOW - timedelta(days=7),
+                               "window_to": lambda ctx, t: NOW},
 }
 
 
@@ -239,6 +241,8 @@ def _insert(conn, schema: Schema, table: str, row: dict[str, Any]) -> dict[str, 
 def seed(engine, tenants: list[tuple[uuid.UUID, uuid.UUID]]) -> tuple[Schema, dict[str, str]]:
     """One row per tenant table per tenant. ``tenants`` = [(tenant_id, owner_id)] that already exist.
     Returns the schema and {table: last error} for tables that could not be seeded."""
+    global NOW
+    NOW = datetime.now(timezone.utc).replace(microsecond=0)
     failed: dict[str, str] = {}
     with engine.begin() as conn:
         schema = Schema(conn)

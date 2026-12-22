@@ -14,8 +14,13 @@ from store import lines, machines, plants
 from store.errors import StoreInvalidInput, StoreInvalidTransition, StoreNotFound
 from store.session import tenant_session
 
-END = datetime.now(timezone.utc).replace(microsecond=0)
-START = END - timedelta(hours=8)
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global END, START
+    END = datetime.now(timezone.utc).replace(microsecond=0)
+    START = END - timedelta(hours=8)
 
 
 def seed(s):

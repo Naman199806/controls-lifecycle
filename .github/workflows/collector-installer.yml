@@ -21,6 +21,8 @@ jobs:
         shell: pwsh
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

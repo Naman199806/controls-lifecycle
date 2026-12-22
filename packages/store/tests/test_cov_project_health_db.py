@@ -14,7 +14,12 @@ from store import lines, plants, project_board, projects, tickets
 from store import project_health as PH
 from store.errors import StoreInvalidInput, StoreNotFound
 
-TODAY = date.today()
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global TODAY
+    TODAY = date.today()
 
 
 def tag() -> str:

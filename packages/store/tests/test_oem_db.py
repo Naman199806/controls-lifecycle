@@ -16,7 +16,14 @@ from store import oem
 from store.errors import StoreInvalidInput
 from store.oem import OemForbidden, oem_session
 
-NOW = datetime.now(timezone.utc)
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global NOW
+    NOW = datetime.now(timezone.utc)
+
+
 FAULTS = {"codes": [{"code": "E-101", "meaning": "Infeed jam", "causes": ["Bottle down"], "remedy": "Clear infeed"},
                     {"code": "E-7", "meaning": "Guard open"}]}
 

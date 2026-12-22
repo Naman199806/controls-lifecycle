@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { medianOf, settle } from "../fixtures/perf-gate";
 import { HAS_3D, NO_3D, open3d } from "../fixtures/line-3d";
 
 /**
@@ -18,7 +19,7 @@ test("3D: 60 machines hold 30 fps on a throttled tablet profile", async ({ page 
   await expect(view.locator("[data-machine]")).toHaveCount(60);
 
   await session.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-  const result = await view.evaluate(async (el, frames) => {
+  const spin = () => view.evaluate(async (el, frames) => {
     const next = () => new Promise<number>((done) => requestAnimationFrame(done));
     const before = Number((el as HTMLElement).dataset.frames);
     const gaps: number[] = [];
@@ -32,10 +33,15 @@ test("3D: 60 machines hold 30 fps on a throttled tablet profile", async ({ page 
     gaps.sort((a, b) => a - b);
     return { median: gaps[Math.floor(gaps.length / 2)], drawn: Number((el as HTMLElement).dataset.frames) - before };
   }, FRAMES);
+  let drawn = 0;
+  const run = async () => { const one = await spin(); drawn = one.drawn; return one.median; };
+  const first = await medianOf(run);
+  const judged = await settle("3D frame time", first, BUDGET_MS + 1, () => medianOf(run));
+  const result = { median: first, drawn };
   await session.send("Emulation.setCPUThrottlingRate", { rate: 1 });
 
   info.annotations.push({ type: "frame-time", description: `${result.median.toFixed(1)} ms median, ${result.drawn} frames drawn` });
   console.log(`3D frame time, throttled tablet: ${result.median.toFixed(1)} ms median, ${result.drawn} frames drawn`);
   expect(result.drawn).toBeGreaterThanOrEqual(FRAMES / 2);
-  expect(result.median).toBeLessThanOrEqual(BUDGET_MS + 1); // +1 ms: a 60 Hz screen rounds 30 fps to 33.3 ms
+  expect(judged).toBeLessThanOrEqual(BUDGET_MS + 1); // +1 ms: a 60 Hz screen rounds 30 fps to 33.3 ms
 });

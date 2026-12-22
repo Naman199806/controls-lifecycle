@@ -90,7 +90,7 @@ def test_rows_are_per_person_and_per_tenant(engine, tenants, me):
     st.EntryIn("a", "gone"),
     st.EntryIn("a", "snoozed"),
     st.EntryIn("a", "snoozed", until=datetime(2020, 1, 1, tzinfo=UTC)),
-    st.EntryIn("a", "snoozed", until=datetime.now(UTC) + timedelta(days=40)),
+    st.EntryIn("a", "snoozed", until=datetime(9999, 1, 1, tzinfo=UTC)),       # far past the longest snooze
     st.EntryIn("a", "done", snapshot={"text": "x" * 3000}),
 ])
 def test_bad_entries_are_refused(me, entry):

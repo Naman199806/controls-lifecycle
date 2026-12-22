@@ -12,7 +12,12 @@ from store import lines, plants
 from store import plans as pl
 from store.errors import StoreInvalidInput, StoreInvalidTransition, StoreNotFound
 
-LATER = datetime.now(timezone.utc) + timedelta(days=14)
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global LATER
+    LATER = datetime.now(timezone.utc) + timedelta(days=14)
 
 
 def a_pilot(s, *, status="active"):

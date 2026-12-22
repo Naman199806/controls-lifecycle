@@ -12,7 +12,12 @@ from store import changeovers as C
 from store import connections, lines, loss_tree, machines, plants, projects
 from store.errors import StoreInvalidInput, StoreNotFound
 
-NOW = datetime.now(timezone.utc).replace(microsecond=0)
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global NOW
+    NOW = datetime.now(timezone.utc).replace(microsecond=0)
 
 
 def tag() -> str:

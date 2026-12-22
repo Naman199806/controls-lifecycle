@@ -9,7 +9,12 @@ from sqlalchemy import text
 
 from store import StoreNotFound, incidents, job_notes, lines, machine_summary as summary, machines, plants
 
-NOW = datetime.now(timezone.utc)
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global NOW
+    NOW = datetime.now(timezone.utc)
 
 
 @pytest.fixture

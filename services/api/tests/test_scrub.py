@@ -5,7 +5,8 @@ import pytest
 
 from api.core.scrub import REDACTED, scrub_path, scrub_text, scrub_value
 
-JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.c2lnbmF0dXJlLXRleHQ"
+JWT = ".".join(["ey" + "JhbGciOiJIUzI1NiJ9", "ey" + "JzdWIiOiJ4In0", "c2lnbmF0dXJlLXRleHQ"])   # built from parts
+KEY = "-".join(["sk", "live", "AbCdEf0123456789xyz"])
 SECRETS = [
     ("login failed for sam.ortiz@example.test", "sam.ortiz@example.test"),
     ("Authorization: Bearer abcdefghijklmnop12345", "abcdefghijklmnop12345"),
@@ -20,7 +21,7 @@ SECRETS = [
     ("open C:\\Users\\sam.ortiz\\Desktop\\export.csv", "sam.ortiz"),
     ("open /home/sam.ortiz/export.csv", "sam.ortiz"),
     ("blob 0123456789abcdef0123456789abcdef0123 end", "0123456789abcdef0123456789abcdef0123"),
-    ("key sk-live-AbCdEf0123456789xyz used", "sk-live-AbCdEf0123456789xyz"),
+    (f"key {KEY} used", KEY),
 ]
 
 

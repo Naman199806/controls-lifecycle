@@ -13,9 +13,14 @@ from store import lines, machines, plants, projects, tenant_session, tickets
 from store import weekly_review as W
 from store.errors import StoreInvalidInput, StoreInvalidTransition, StoreNotFound
 
-NOW = datetime.now(timezone.utc).replace(microsecond=0)
-TODAY = NOW.date()
-MONDAY = TODAY - timedelta(days=TODAY.weekday())
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global NOW, TODAY, MONDAY
+    NOW = datetime.now(timezone.utc).replace(microsecond=0)
+    TODAY = NOW.date()
+    MONDAY = TODAY - timedelta(days=TODAY.weekday())
 
 
 @pytest.fixture(autouse=True)

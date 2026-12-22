@@ -25,6 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -37,6 +39,10 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
+      - name: pull the devcontainer images, with retries
+        run: python3 scripts/ci/docker_images.py pull --compose .devcontainer/docker-compose.yml --compose scripts/dev/compose.yml
       - name: make dev (headless) in the devcontainer
         uses: devcontainers/ci@v0.3
         with:

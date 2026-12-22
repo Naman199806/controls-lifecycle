@@ -1,0 +1,6 @@
+# Tools that workflows install by name (the rest of the pins come from the pyproject.toml and requirements files).
+import-linter
+pip-audit
+playwright
+psutil
+uv

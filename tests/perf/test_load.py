@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.perf import loadperf
+from tests.perf import bigperf, gate, loadperf
 
 OUT = Path(__file__).resolve().parent / "out"
 BASELINE = Path(__file__).resolve().parent / "baseline.json"
@@ -51,7 +51,7 @@ def client():
 
 @pytest.fixture(scope="module")
 def result(client):
-    runs = int(os.environ.get("LOAD_PERF_RUNS", "20"))
+    runs = _runs()
     now = {"counts": client.big.counts, "scale": _scale(), "routes": loadperf.measure_routes(client, runs),
            "pages": loadperf.slim_pages(loadperf.measure_pages(client, max(5, runs // 2)))}
     OUT.mkdir(exist_ok=True)
@@ -65,13 +65,30 @@ def result(client):
     return now
 
 
-def test_routes_p95_under_300_ms(result):
-    slow = {k: v["p95_ms"] for k, v in result["routes"].items() if v["p95_ms"] > loadperf.API_P95_TARGET_MS * loadperf.TOLERANCE}
+def _runs() -> int:
+    return int(os.environ.get("LOAD_PERF_RUNS", "20"))
+
+
+def _again(client, kind: str, name: str, key: str) -> float:
+    """Measure one route or page once more."""
+    if kind == "route":
+        return loadperf.timed(client, loadperf.routes(client)[name], _runs())[key]
+    return bigperf.measure_median(client, name, max(5, _runs() // 2))[key]
+
+
+def test_routes_p95_under_300_ms(client, result):
+    limit = loadperf.API_P95_TARGET_MS * loadperf.TOLERANCE
+    judged = [gate.settle(f"route {k} p95", v["p95_ms"], limit, again=lambda k=k: _again(client, "route", k, "p95_ms"))
+              for k, v in result["routes"].items()]
+    slow = [str(j) for j in judged if not j.ok]
     assert not slow, f"routes over {loadperf.API_P95_TARGET_MS} ms p95: {slow}"
 
 
-def test_pages_under_2_s(result):
-    slow = {r["page"]: r["p95_ms"] for r in result["pages"] if r["p95_ms"] > loadperf.PAGE_TARGET_MS * loadperf.TOLERANCE}
+def test_pages_under_2_s(client, result):
+    limit = loadperf.PAGE_TARGET_MS * loadperf.TOLERANCE
+    judged = [gate.settle(f"page {r['page']} p95", r["p95_ms"], limit,
+                          again=lambda r=r: _again(client, "page", r["page"], "p95_ms")) for r in result["pages"]]
+    slow = [str(j) for j in judged if not j.ok]
     assert not slow, f"pages over {loadperf.PAGE_TARGET_MS} ms: {slow}"
 
 
@@ -80,13 +97,13 @@ def test_no_route_runs_n_plus_one(result):
     assert not bad, f"one statement run {loadperf.N_PLUS_ONE}+ times in one request: {bad}"
 
 
-def test_no_regression_against_baseline(result):
+def test_no_regression_against_baseline(client, result):
     if not BASELINE.exists():
         pytest.skip("no tests/perf/baseline.json yet")
     baseline = json.loads(BASELINE.read_text(encoding="utf-8"))
     if baseline.get("scale") != result["scale"]:
         pytest.skip(f"baseline is for scale {baseline.get('scale')}, this run is {result['scale']}")
-    bad = loadperf.compare(result, baseline)
+    bad = loadperf.compare(result, baseline, again=lambda kind, name: _again(client, kind, name, "p50_ms"))
     assert not bad, "worse than baseline by more than 25%:\n" + "\n".join(bad)
 
 

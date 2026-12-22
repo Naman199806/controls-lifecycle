@@ -21,6 +21,8 @@ jobs:
         working-directory: packages/parser
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -35,6 +37,8 @@ jobs:
         working-directory: packages/cad
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -49,6 +53,8 @@ jobs:
         working-directory: services/api
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -62,6 +68,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -76,6 +84,8 @@ jobs:
         working-directory: packages/ai
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -91,6 +101,8 @@ jobs:
         working-directory: packages/rules
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -103,6 +115,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -117,6 +131,8 @@ jobs:
         working-directory: packages/jobqueue
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -131,12 +147,18 @@ jobs:
         working-directory: packages/store
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -e ../parser -e ../rules
       - run: pip install -e ".[dev]"
+      # testcontainers starts Postgres; pull it here, where a refused pull is retried
+      - run: python3 ../../scripts/ci/docker_images.py pull pgvector/pgvector:pg16
       - run: pytest -q -rs --cov=store --cov-fail-under=94   # coverage floor (docs/coverage.md): only goes up; Postgres RLS tests run via testcontainers (Docker is available on runners)
+        env:
+          TESTCONTAINERS_RYUK_DISABLED: "true"   # one less image to pull; the runner is thrown away
 
   collector:
     if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
@@ -146,6 +168,8 @@ jobs:
         working-directory: services/collector
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -161,6 +185,8 @@ jobs:
         working-directory: services/worker
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -173,6 +199,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -198,6 +226,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -209,6 +239,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -219,20 +251,15 @@ jobs:
   e2e:
     if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    # Postgres 16 (with pgvector: 0001 creates the extension). Every DB test runs here: tests/e2e/conftest.py gives
-    # each test module its own fresh database on this server, so no module sees another's rows or schema.
-    services:
-      postgres:
-        image: pgvector/pgvector:pg16
-        env:
-          POSTGRES_PASSWORD: postgres
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    # Postgres 16 (with pgvector: 0001 creates the extension), started by docker_images.py so the pull is retried.
+    # Every DB test runs here: tests/e2e/conftest.py gives each test module its own fresh database on this server.
     env:
       STORE_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
+      - run: python3 scripts/ci/docker_images.py postgres
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -252,18 +279,13 @@ jobs:
     if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    services:
-      postgres:
-        image: pgvector/pgvector:pg16
-        env:
-          POSTGRES_PASSWORD: postgres
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       STACK_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
+      - run: python3 scripts/ci/docker_images.py postgres
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -295,16 +317,11 @@ jobs:
 
   perf:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: pgvector/pgvector:pg16
-        env:
-          POSTGRES_PASSWORD: postgres
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
+      - run: python3 scripts/ci/docker_images.py postgres
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -332,3 +349,66 @@ jobs:
       - run: npm run lint
       - run: npm run test:coverage   # web logic floor (docs/coverage.md)
       - run: npm run build
+      # Netlify scans the build output too (brief 320)
+      - run: python3 ../../scripts/ci/check_key_shapes.py apps/web/.next
+
+  # Brief 320: the things that turned good PRs red, or broke deploys without CI noticing. Seconds, standard tools.
+  guards:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"
+        shell: bash
+      - run: pip install pytest pyyaml
+      - name: No key-shaped literals (Netlify's secret scan would fail the deploy)
+        run: python scripts/ci/check_key_shapes.py
+      - name: Every install uses constraints.txt and nothing is unpinned
+        run: python scripts/ci/constraints.py check
+      - name: No test reads the clock at import
+        run: python scripts/ci/check_test_clock.py
+      - name: Every Docker pull is retried
+        run: python scripts/ci/check_docker_pulls.py
+      - run: pytest -q -p no:cacheprovider tests/ci tests/perf/test_gate_unit.py
+
+  # Brief 320: the Python suites once with the clock set just before midnight UTC, so "today" changes while they run.
+  # The runner's own clock is moved (Postgres in Docker follows it) and put back before the job ends.
+  midnight:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      TESTCONTAINERS_RYUK_DISABLED: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"
+        shell: bash
+      # also pulls the image testcontainers uses for the store tests
+      - run: python3 scripts/ci/docker_images.py postgres
+      - run: pip install -r tests/e2e/requirements.txt pytest-cov hypothesis "testcontainers[postgres]" reportlab ezdxf pillow respx
+      - name: libraries and services, set to 23:59 UTC
+        run: |
+          bash scripts/ci/set_clock.sh 23:59:00
+          failed=0
+          for dir in packages/store services/api packages/parser packages/rules packages/ai packages/jobqueue services/worker services/collector; do
+            echo "::group::$dir"
+            (cd "$dir" && pytest -q -p no:cacheprovider) || { failed=1; echo "::error::$dir failed with the clock just before midnight"; }
+            echo "::endgroup::"
+          done
+          exit $failed
+      - name: e2e and stack, set to 23:59 UTC
+        if: success() || failure()
+        env:
+          STORE_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: |
+          bash scripts/ci/set_clock.sh 23:59:00
+          pytest -q -rs -p no:cacheprovider tests/e2e tests/stack
+      - name: Put the clock back
+        if: always()
+        run: bash scripts/ci/set_clock.sh restore

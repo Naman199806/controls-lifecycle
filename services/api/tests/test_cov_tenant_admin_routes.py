@@ -19,7 +19,14 @@ from api.core.auth import Principal
 from api.routes import tenant_admin as routes
 from v3_harness import TENANT_A, TENANT_B, USER_A, USER_B, make_client
 
-NOW = datetime.now(timezone.utc)
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global NOW
+    NOW = datetime.now(timezone.utc)
+
+
 SCOPES = frozenset({"plant:read", "plant:write"})
 
 

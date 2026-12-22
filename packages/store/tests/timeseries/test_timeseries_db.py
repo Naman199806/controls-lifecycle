@@ -19,7 +19,12 @@ from store import process_params as pp
 from store import timeseries as ts
 from store.errors import StoreInvalidInput
 
-NOW = datetime.now(timezone.utc).replace(second=0, microsecond=0)
+
+@pytest.fixture(scope="module", autouse=True)
+def _clock():
+    """Read the clock when this module's tests start, never at import (brief 320)."""
+    global NOW
+    NOW = datetime.now(timezone.utc).replace(second=0, microsecond=0)
 
 
 def machine(s):
