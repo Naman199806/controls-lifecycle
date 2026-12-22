@@ -11,42 +11,42 @@ from __future__ import annotations
 
 import threading
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping
 from uuid import UUID
 
 CACHE_SECONDS = 60.0
 CACHE_MAX = 50_000
 
-#: user_id -> the ids of the companies they are a member of.
-Memberships = Callable[[str], Sequence[str]]
+#: user_id -> {company id: their role there (owner, admin, member, viewer)}.
+Memberships = Callable[[str], Mapping[str, str]]
 
 
-def tenant_for(user_id: str, header: str | None, memberships: Memberships | None) -> str | None:
+def tenant_for(user_id: str, header: str | None, memberships: Memberships | None) -> tuple[str, str] | None:
+    """(company id, the person's role there), or None."""
     if memberships is None:
         return None
-    mine = list(memberships(user_id))
-    if header:
-        return header if header in mine else None
-    return mine[0] if len(mine) == 1 else None
+    mine = memberships(user_id)
+    tenant = header or (next(iter(mine)) if len(mine) == 1 else None)
+    return (tenant, mine[tenant]) if tenant in mine else None
 
 
 class StoreMemberships:
     def __init__(self, engine, ttl: float = CACHE_SECONDS, clock: Callable[[], float] = time.monotonic):
         self._engine, self._ttl, self._clock = engine, ttl, clock
-        self._cache: dict[str, tuple[float, tuple[str, ...]]] = {}
+        self._cache: dict[str, tuple[float, dict[str, str]]] = {}
         self._lock = threading.Lock()
 
-    def _load(self, user_id: str) -> tuple[str, ...]:
+    def _load(self, user_id: str) -> dict[str, str]:
         from store import service_session, tenants
 
         with service_session(self._engine) as s:
-            return tuple(str(m.tenant_id) for m in tenants.list_for_user(s, UUID(user_id)))
+            return {str(m.tenant_id): m.role for m in tenants.list_for_user(s, UUID(user_id))}
 
-    def __call__(self, user_id: str) -> tuple[str, ...]:
+    def __call__(self, user_id: str) -> dict[str, str]:
         try:
             UUID(user_id)
         except ValueError:
-            return ()
+            return {}
         now = self._clock()
         with self._lock:
             hit = self._cache.get(user_id)

@@ -16,7 +16,7 @@ ME, OTHER = str(uuid4()), str(uuid4())
 MINE, SECOND, THEIRS = str(uuid4()), str(uuid4()), str(uuid4())
 
 
-def client(members: dict[str, list[str]], **kw):
+def client(members: dict[str, list[str]], role: str = "owner", **kw):
     app = FastAPI()
     install_error_handlers(app)
 
@@ -24,12 +24,16 @@ def client(members: dict[str, list[str]], **kw):
     def plant(p=Depends(require("plant:write"))):
         return {"tenant": p.tenant_id, "user": p.user_id}
 
+    @app.get("/look")
+    def look(p=Depends(require("plant:read"))):
+        return {"scopes": sorted(p.scopes)}
+
     @app.get("/platform")
     def platform(p=Depends(require("admin"))):
         return {}
 
     authn = Authenticator(AuthConfig(app_env="prod", jwt_secret=SECRET), InMemoryKeyStore(),
-                          memberships=lambda uid: members.get(uid, []), **kw)
+                          memberships=lambda uid: dict.fromkeys(members.get(uid, []), role), **kw)
     app.dependency_overrides[get_authenticator] = lambda: authn
     return TestClient(app)
 
@@ -73,6 +77,16 @@ def test_a_member_gets_plant_scopes_and_never_platform_admin():
     assert get(client({ME: [MINE]}), path="/platform", header=MINE).status_code == 403
 
 
+def test_a_view_only_person_can_look_and_change_nothing():
+    for role in ("viewer", "a role added later"):
+        c = client({ME: [MINE]}, role=role)
+        seen = get(c, path="/look", header=MINE)
+        assert seen.status_code == 200 and all(s.endswith(":read") for s in seen.json()["scopes"])
+        assert get(c, header=MINE).status_code == 403          # plant:write
+    for role in ("owner", "admin", "member"):
+        assert get(client({ME: [MINE]}, role=role), header=MINE).status_code == 200
+
+
 def test_a_removed_or_deprovisioned_person_is_still_refused():
     c = client({ME: [MINE]}, active_members=lambda tenant, user: False)
     assert get(c, header=MINE).status_code == 401
@@ -89,7 +103,7 @@ def test_company_routes_still_see_no_claim():
     install_error_handlers(app)
     app.include_router(routes.router)
     authn = Authenticator(AuthConfig(app_env="prod", jwt_secret=SECRET), InMemoryKeyStore(),
-                          memberships=lambda uid: [tid])
+                          memberships=lambda uid: {tid: "owner"})
     app.dependency_overrides[get_authenticator] = lambda: authn
     app.dependency_overrides[routes.get_tenant_repo] = lambda: repo
     r = TestClient(app).get("/tenants/active", headers={"Authorization": f"Bearer {jwt_for(ME)}", "X-Tenant-ID": tid})

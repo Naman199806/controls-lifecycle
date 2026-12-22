@@ -51,8 +51,9 @@ valid JWT without that claim (signature, `exp`, `aud`, `iss` still checked).
 
 **A token with no tenant claim on every other route** (brief 325, `core/self_serve.py`). The company comes
 from `tenant_member`: the only one the person belongs to, or the one named by `X-Tenant-ID` if they are a
-member of it. Otherwise 401. Such a member holds the plant scopes (every route scope except `oem:*`,
-never `admin`); what they may do is still decided by the permission matrix and RLS, as for anyone else.
+member of it. Otherwise 401. An owner, admin or member holds the plant scopes (every route scope except `oem:*`,
+never `admin`); a viewer holds the `:read` ones only. Routes with a permission-matrix check still apply it. Many write
+routes have no such check (`scope_only` in `services/api/tests/inventory/`), so there the scope is the only guard.
 A claim, when present, keeps working as before. A one-company answer is cached for 60 seconds.
 
 **Active tenant for a request.**

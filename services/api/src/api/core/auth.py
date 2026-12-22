@@ -47,9 +47,12 @@ ROUTE_SCOPES = frozenset({
     "oem:read", "oem:write",  # OEM portal users (brief 100); never granted to API keys
 })
 DEV_SCOPES = frozenset({"read", *ROUTE_SCOPES, "admin"})
-#: What a member of a company may ask for when no claim sets their scopes (brief 325). What they may then do is
-#: decided by their role in the database. Never `admin` (Racklore staff) or `oem:*` (equipment builders).
+#: What a member of a company may ask for when no claim sets their scopes (brief 325). Never `admin` (Racklore staff)
+#: or `oem:*` (equipment builders). Many write routes are guarded by a scope alone (tests/inventory: scope_only), so a
+#: view-only person, or a role this code does not know, gets the read scopes and nothing else.
 PLANT_SCOPES = frozenset(s for s in ROUTE_SCOPES if not s.startswith("oem:"))
+READ_SCOPES = frozenset(s for s in PLANT_SCOPES if s.endswith(":read"))
+WRITING_ROLES = frozenset({"owner", "admin", "member"})
 TENANT_HEADER = "X-Tenant-ID"
 LEEWAY_SECONDS = 5
 
@@ -219,16 +222,18 @@ def _principal_from_claims(claims: dict, header: str | None = None,
     tenant = meta.get("tenant_id")
     claimed = isinstance(tenant, str) and bool(tenant.strip())
     sub = claims.get("sub")
+    role = None
     if not claimed:
-        tenant = self_serve.tenant_for(sub, header, memberships) if isinstance(sub, str) and sub else None
-        if tenant is None:
+        found = self_serve.tenant_for(sub, header, memberships) if isinstance(sub, str) and sub else None
+        if found is None:
             raise _Invalid("missing tenant claim")
+        tenant, role = found
     if not isinstance(sub, str) or not sub:
         raise _Invalid("missing sub")
     scopes = meta.get("scopes", [])
     scopes = frozenset(s for s in scopes if isinstance(s, str)) if isinstance(scopes, list) else frozenset()
     if not claimed:
-        scopes |= PLANT_SCOPES
+        scopes |= PLANT_SCOPES if role in WRITING_ROLES else READ_SCOPES
     ident = sso_mod.identity_from_claims(claims)
     return Principal("user", sub, tenant, scopes, sso=ident.via_sso, email=ident.email, from_membership=not claimed)
 
