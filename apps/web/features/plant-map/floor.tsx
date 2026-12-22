@@ -110,7 +110,7 @@ export function PlantFloor({ plan, lines, states }: {
               const state = states.get(l.line_id);
               return (
                 <Link key={l.line_id} href={lineMapHref(l.line_id)} data-line={l.line_id} data-state={mapState(state?.state)}
-                  aria-label={lineSentence(l, state)} title={lineSentence(l, state)}
+                  title={lineSentence(l, state)}
                   onFocus={() => size && change((v) => reveal(v, screenBox(v, l.footprint as [number, number][], 44), size))}
                   className={cx("absolute block overflow-hidden rounded-md border-2 text-xs", MAP_STATES[mapState(state?.state)].box)}
                   style={{ left: at.x, top: at.y, width: at.w, height: at.h }}>
@@ -123,6 +123,7 @@ export function PlantFloor({ plan, lines, states }: {
                   )}
                   <span className="relative flex h-full flex-col items-center justify-center px-1 text-center leading-tight">
                     <span className="flex max-w-full flex-col items-center rounded bg-surface px-1.5 py-0.5"><LineWords line={l} state={state} /></span>
+                    {l.marks.length > 0 && <span className="sr-only">Not compared: {l.marks.join("; ")}</span>}
                   </span>
                 </Link>
               );

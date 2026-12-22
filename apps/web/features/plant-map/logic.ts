@@ -15,7 +15,7 @@ export function oeeText(oee: number | null | undefined, band: string): string {
   return `OEE ${Math.round(oee * 100)}%${word ? ` (${word})` : ""}`;
 }
 
-/** Everything the line box says, for the screen reader and the tooltip. */
+/** Everything about the line box in one sentence, for its tooltip. */
 export function lineSentence(line: PlantMapLine, state: LineStateRow | undefined): string {
   const parts = [`${line.name}: ${MAP_STATES[mapState(state?.state)].label}`, oeeText(line.oee, line.oee_band)];
   if (line.marks.length) parts.push(`not compared: ${line.marks.join("; ")}`);
