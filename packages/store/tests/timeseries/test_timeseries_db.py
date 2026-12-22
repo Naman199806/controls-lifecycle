@@ -305,7 +305,7 @@ def test_shorter_tenant_setting_deletes_its_own_rows_only(a, b, svc, tenants):
 
 
 def test_imported_history_survives_retention(a, svc, tenants):
-    old = NOW - timedelta(days=50)
+    old = (NOW - timedelta(days=50)).replace(hour=12)          # both rows in one day, at any time of day
     with a() as s:
         m = machine(s)
         (p,) = parameters(s, m, "Imported")
