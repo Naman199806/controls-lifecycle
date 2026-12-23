@@ -76,6 +76,7 @@ jobs:
           path: |
             tests/chaos/out/result-*.json
             tests/chaos/out/stack.log
+            tests/chaos/out/ctl/diag.txt
             tests/chaos/out/ctl/truth.jsonl
 
   report:

@@ -21,6 +21,8 @@ from collector.mapping.config import ConnectionConfig
 from collector.mapping.runner import run_connection
 from collector.sources import OpcuaSource
 
+import dump
+
 SITE = "Chaos plant / Line 1"
 
 
@@ -42,7 +44,9 @@ async def main() -> None:
     except NotImplementedError:   # Windows
         pass
     try:
-        await run_connection(cfg, source=OpcuaSource(c["opcua"]), http=http, stop=stop)
+        stats: dict = {}
+        dump.install(ctl / "diag.txt", stats)
+        await run_connection(cfg, source=OpcuaSource(c["opcua"]), http=http, stop=stop, stats_out=stats)
     finally:
         beat_stop.set()
 

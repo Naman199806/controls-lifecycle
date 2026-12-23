@@ -11,4 +11,4 @@ COPY packages/parser ./packages/parser
 COPY services/collector ./services/collector
 COPY services/plantsim ./services/plantsim
 RUN pip install ./packages/parser "./services/collector[opcua]" ./services/plantsim
-COPY tests/chaos/plant.py tests/chaos/edge.py /chaos/
+COPY tests/chaos/plant.py tests/chaos/edge.py tests/chaos/dump.py tests/chaos/clock_stress.py /chaos/

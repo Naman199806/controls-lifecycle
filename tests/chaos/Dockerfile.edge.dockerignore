@@ -5,9 +5,13 @@
 !services/plantsim
 !tests/chaos/plant.py
 !tests/chaos/edge.py
+!tests/chaos/dump.py
+!tests/chaos/clock_stress.py
 **/tests/**
 !tests/chaos/plant.py
 !tests/chaos/edge.py
+!tests/chaos/dump.py
+!tests/chaos/clock_stress.py
 **/__pycache__
 **/*.egg-info
 **/.venv
