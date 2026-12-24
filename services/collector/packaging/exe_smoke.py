@@ -103,7 +103,7 @@ def plant(tmp: Path, ready: threading.Event, ports: dict, stop: threading.Event)
             holding[100] = n
             db.execute("insert into signals values ('Sample.Speed', ?, ?)", (ts.isoformat(), n))
             db.commit()
-            if n % 10 == 1:
+            if n % 3 == 1:                    # names are learned from births: well inside listen_seconds
                 edge.birth(ts)
             edge.put("Counts/Good", n, ts)
             await asyncio.sleep(0.3)
@@ -162,6 +162,7 @@ def main(exe: str) -> int:
         stop.set()
         log.close()
     got = {k: len(values[v]) for k, v in IDS.items()}
+    print("addresses browsed per source:", {k: len(browsed.get(v, [])) for k, v in IDS.items()})
     print("values received per source:", got)
     print("health:", {k: (health.get(v, {}).get("status"), health.get(v, {}).get("error")) for k, v in IDS.items()})
     failed = [k for k in READING if got[k] < 3]
