@@ -24,10 +24,7 @@ async function load(key: string): Promise<void> {
   asked.add(key);
   try {
     let view = await getPermissions();
-    if (!API_CONFIGURED) {
-      const sample = window.localStorage.getItem("sample-allowed");
-      view = { ...view, me: { ...view.me, allowed: sample === null ? [...view.matrix.map((r) => r.action), ...view.admin_only, "company.settings"] : (JSON.parse(sample) as string[]) } };
-    }
+    if (!API_CONFIGURED) view = { ...view, me: { ...view.me, allowed: JSON.parse(window.localStorage.getItem("sample-allowed") ?? "[]") as string[] } };
     if (!Array.isArray(view?.me?.allowed)) return;
     views.set(key, view);
     for (const l of listeners) l();
@@ -42,7 +39,8 @@ export function useMayChange(action: string | null): { allowed: boolean; who: st
   const key = `${userId ?? "sample"}:${active?.id ?? ""}`;
   const view = useSyncExternalStore(subscribe, useCallback(() => views.get(key) ?? null, [key]), () => null);
   useEffect(() => {
-    if (action && (!API_CONFIGURED || userId)) void load(key);
+    // The sample with no role set has everything on: nothing to ask.
+    if (action && (API_CONFIGURED ? userId : window.localStorage.getItem("sample-allowed") !== null)) void load(key);
   }, [action, key, userId]);
   if (!action || !view || mayDo(view, action)) return { allowed: true, who: "" };
   return { allowed: false, who: whoCan(view, action) };
