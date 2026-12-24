@@ -10,6 +10,9 @@ One job: the on-prem, read-only agent on a plant PC: watches export folders and 
 ## Does
 Normalises values (`normalize/normaliser.py`), keeps them in a local SQLite buffer (`mapping/buffer.py`) and outbox (`outbox.py`), uploads oldest-first with frozen batch ids.
 
+## Delivery watchdog (brief 333)
+`mapping/watchdog.py`: a link that answers does not prove values arrive. Sources with a direct read (OPC UA, SQL, MES, historians) are read now and then; a value that differs from the last delivered one, with nothing arriving for the grace time, means subscribe again, take the current values and say why (log, data health). A constant tag never differs. MQTT has no direct read: it subscribes again when every tag that normally changes is quiet longer than ever (at least 10 min). Health says "quiet" after 2 min with nothing new, not "up". The API must be updated before a collector that sends this.
+
 ## Writes
 HTTP requests to the API only; its own local SQLite state and the backfill progress file (`backfill.py`, JSON in `state_dir`). Never writes to a PLC, MES or CMMS.
 

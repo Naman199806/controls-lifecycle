@@ -4,8 +4,9 @@ Three tasks share one stop event:
   reader    connect (backoff 1 s, 2 s ... reconnect_max_s) -> browse -> report the test result -> fetch the signal
             map -> subscribe its addresses. Every map_refresh_s the map is fetched again; when its addresses
             change the reader resubscribes. A lost source is reported (health "down") and retried.
+            A link that is up but has stopped delivering (watchdog.py, brief 333) is subscribed again.
   uploader  every flush_interval_s, send buffered values (oldest first) to the API in a worker thread.
-  health    every health_interval_s, report up / down, the buffered count and this host's clock.
+  health    every health_interval_s, report up / quiet / down, the buffered count and this host's clock.
 
 Values go to the disk buffer first, so an internet outage loses nothing (store-and-forward). Read-only toward the
 plant always: the source adapter only reads; the only writes are HTTPS calls to our own API.
@@ -26,11 +27,24 @@ from collector.mapping.buffer import SignalBuffer
 from collector.mapping.config import ConnectionConfig
 from collector.mapping.signal_map import load_signal_map
 from collector.mapping.uplink import SignalMap, Uplink
+from collector.mapping.watchdog import DeliveryWatch
 from collector.sources.base import Source, Value
 
 log = logging.getLogger("collector.connection")
 
 CHECK_EVERY_S = 5.0                      # how often a quiet source is asked "are you still there?"
+READ_TIMEOUT_S = 30.0
+
+
+def _watch_times(cfg: ConnectionConfig, source: Source) -> tuple[float, float]:
+    """(how often to check delivery, how long a newer value may stay undelivered). A polled source answers a whole
+    query per check, so it is asked less often and given several polls."""
+    period = cfg.period_ms / 1000.0
+    polled = type(source).subscribe is Source.subscribe
+    if polled:
+        period = max(period, source.poll_seconds)
+    every = cfg.watch_every_s or (max(60.0, 3 * period) if polled else 10.0)
+    return every, cfg.watch_grace_s or max(10.0, 3 * period)
 
 
 async def _sleep(stop: asyncio.Event, seconds: float) -> None:
@@ -46,13 +60,18 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
     """`clock` is the one source of time for the map refresh and the upload back-off. Production uses the monotonic clock; the
     plant rig passes a simulated clock so a slow machine and a fast one take the same decisions."""
     stats: dict[str, Any] = stats_out if stats_out is not None else {}
-    stats.update(connected=False, values=0, sent=0, dropped=0, buffered=0, last_error=None, subscribed=0, evicted=0)
+    stats.update(connected=False, values=0, sent=0, dropped=0, buffered=0, last_error=None, subscribed=0, evicted=0,
+                 resubscribes=0)
     buffer = SignalBuffer(cfg.state_dir / f"connection-{cfg.connection_id}.sqlite", max_rows=cfg.buffer_max_rows)
     evicted_before = buffer.dropped                      # the disk file keeps its count across restarts; stats count this run
     uplink = Uplink(http, cfg.connection_id, backoff_base=min(5.0, cfg.flush_interval_s), clock=clock)
     fatal: list[BaseException] = []
+    watch_every, watch_grace = _watch_times(cfg, source)
+    watch = DeliveryWatch(clock=clock, grace_s=watch_grace, quiet_after_s=cfg.quiet_after_s)
+    recovered: dict[str, Any] = {}                       # the last resubscribe: at (monotonic), reason
 
     def on_value(v: Value) -> None:
+        watch.delivered(v)
         if not v.good:
             return
         if isinstance(v.value, float) and not math.isfinite(v.value):     # NaN / inf cannot be sent as JSON
@@ -60,6 +79,46 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
             return
         buffer.add([v])
         stats["values"] += 1
+
+    async def report() -> None:
+        quiet = watch.quiet_for() if stats["connected"] else None
+        status = "down" if not stats["connected"] else "quiet" if quiet is not None else "up"
+        again = None if not recovered else {"ago_s": round(max(0.0, clock() - recovered["at"]), 1),
+                                             "reason": recovered["reason"][:500], "count": stats["resubscribes"]}
+        await asyncio.to_thread(uplink.send_health, status, buffered=buffer.count(),
+                                error=None if stats["connected"] else stats["last_error"], quiet_for_s=quiet,
+                                resubscribed=again)
+
+    async def current_values(addresses: list[str]) -> Optional[list[Value]]:
+        try:
+            return await asyncio.wait_for(source.read(addresses), READ_TIMEOUT_S)
+        except Exception:                                    # check() decides whether the link itself is gone
+            log.warning("could not read the current values", extra={"kind": cfg.kind}, exc_info=True)
+            return None
+
+    async def check_delivery(addresses: list[str]) -> None:
+        """Connected, but is anything arriving? If not: subscribe again, take the current values, say why."""
+        if source._direct_read:
+            got = await current_values(addresses)
+            why = watch.compare(got) if got is not None else None
+        else:
+            why = watch.silent()
+        if why is None:
+            return
+        log.warning("delivery stopped; subscribing again: %s", why, extra={"kind": cfg.kind})
+        stats["resubscribes"] += 1
+        recovered.update(at=clock(), reason=why)
+        await source.unsubscribe()
+        if not source._direct_read:                          # a broker sends nothing again on the same session
+            await source.close()
+            await source.connect()
+        await source.subscribe(addresses, on_value, period_ms=cfg.period_ms)
+        watch.subscribed(addresses)
+        got = [v for v in await current_values(addresses) or [] if v.good]
+        source._rewind({v.address: v.ts for v in got})
+        for v in got:                                        # the API keeps each (address, time) once
+            on_value(v)
+        await report()
 
     async def reader() -> None:
         attempt = 0
@@ -83,6 +142,7 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
                 nodes = await source.browse()
                 await asyncio.to_thread(_quiet, uplink.send_browse, nodes, ok=True)
                 next_map = 0.0
+                next_watch = clock() + watch_every
                 while not stop.is_set():
                     await source.check()                         # a dead link raises here, and we reconnect below
                     if clock() >= next_map:
@@ -91,10 +151,14 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
                         if m is not None and m.addresses != current:
                             await source.unsubscribe()
                             if m.addresses:
+                                watch.subscribed(m.addresses)
                                 await source.subscribe(m.addresses, on_value, period_ms=cfg.period_ms)
                             current = m.addresses
                             stats["subscribed"] = len(current)
-                    await _sleep(stop, min(cfg.map_refresh_s, CHECK_EVERY_S))
+                    if current and clock() >= next_watch:
+                        next_watch = clock() + watch_every
+                        await check_delivery(current)
+                    await _sleep(stop, min(cfg.map_refresh_s, CHECK_EVERY_S, watch_every))
             except CollectorConfigError as e:                        # e.g. an OPC UA user that can write
                 fatal.append(e)
                 stop.set()
@@ -123,8 +187,7 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
 
     async def health() -> None:
         while not stop.is_set():
-            await asyncio.to_thread(uplink.send_health, "up" if stats["connected"] else "down",
-                                    buffered=buffer.count(), error=None if stats["connected"] else stats["last_error"])
+            await report()
             await _sleep(stop, cfg.health_interval_s)
 
     try:

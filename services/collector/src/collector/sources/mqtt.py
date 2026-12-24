@@ -36,6 +36,7 @@ def _dig(obj: Any, path: Optional[str]) -> Any:
 
 class MqttSource(Source):
     kind = "mqtt"
+    _direct_read = False            # read() is the newest message received, so it cannot show what was missed
 
     def __init__(self, broker: BrokerConfig, *, password: Optional[str] = None,
                  topics: Sequence[str] = ("spBv1.0/+/NBIRTH/#", "spBv1.0/+/DBIRTH/#", "spBv1.0/+/NDATA/#",

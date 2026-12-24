@@ -28382,13 +28382,16 @@ export interface components {
             edge?: components["schemas"]["EdgeHealthIn"] | null;
             /** Error */
             error?: string | null;
+            /** Quiet For S */
+            quiet_for_s?: number | null;
+            resubscribed?: components["schemas"]["ResubscribedIn"] | null;
             /** Sent At */
             sent_at?: string | null;
             /**
              * Status
              * @enum {string}
              */
-            status: "up" | "down";
+            status: "up" | "quiet" | "down";
         };
         /** HealthKpiOut */
         HealthKpiOut: {
@@ -45065,6 +45068,18 @@ export interface components {
         ResubmitIn: {
             /** Reason */
             reason?: string | null;
+        };
+        /**
+         * ResubscribedIn
+         * @description The collector stopped being given values and subscribed again (brief 333).
+         */
+        ResubscribedIn: {
+            /** Ago S */
+            ago_s: number;
+            /** Count */
+            count: number;
+            /** Reason */
+            reason: string;
         };
         /** ResultDay */
         ResultDay: {

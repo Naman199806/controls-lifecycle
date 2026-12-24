@@ -4,7 +4,8 @@
 
 Only the collector process sees the faked wall clock. The plant (plant.py) and the stand-in API (this process) keep true
 time. After every move of the clock a newer reading must reach the stand-in API within ``--stall`` seconds; when none
-does, the collector is asked for its thread stacks and tasks (dump.py), and the run fails. SIMULATED, sample data only.
+does, the collector is asked for its thread stacks and tasks (dump.py). The run also fails when any single reading is
+missing, or the collector's watchdog had to subscribe again. SIMULATED, sample data only.
 """
 from __future__ import annotations
 
@@ -26,6 +27,7 @@ ADDRESS = "ns=2;s=Filler3.GoodCount"
 OFFSETS = ("+600s", "+0", "-600s", "+0", "+3600s", "+0", "-3600s", "+0")
 
 got = {"k": 0, "at": 0.0, "batches": 0}
+seen: set[int] = set()         # every reading delivered, to name any single one that went missing
 
 
 class Api(BaseHTTPRequestHandler):
@@ -49,7 +51,9 @@ class Api(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
         if self.path.endswith("/signals"):
-            top = max((int(i["value"]) for i in body["items"] if i["address"] == ADDRESS), default=0)
+            ks = [int(i["value"]) for i in body["items"] if i["address"] == ADDRESS]
+            seen.update(ks)
+            top = max(ks, default=0)
             got["batches"] += 1
             if top > got["k"]:
                 got.update(k=top, at=time.monotonic())
@@ -101,7 +105,15 @@ def main() -> int:
             elif time.monotonic() - moved_at >= a.every:
                 (ctl / "faketime").write_text(OFFSETS[n % len(OFFSETS)] + "\n")
                 n, moved_at = n + 1, time.monotonic()
-        print(f"{n} clock moves, {got['k']} readings delivered in {got['batches']} batches, {len(stalls)} stalls")
+        missing = sorted(set(range(min(seen), got["k"] + 1)) - seen)        # all before the newest must be there
+        healed = [ln for ln in (ctl / "edge.log").read_text(errors="replace").splitlines() if "delivery stopped" in ln]
+        if missing:
+            stalls.append(f"{len(missing)} readings never delivered, first {missing[:5]}")
+        if healed:                              # the watchdog repairing it must not hide it from this run
+            stalls.append(f"the collector had to subscribe again {len(healed)} time(s): {healed[0][-200:]}")
+        for what in stalls:
+            print(f"FAIL {what}")
+        print(f"{n} clock moves, {got['k']} readings, {len(missing)} missing, {len(healed)} resubscribes")
     finally:
         edge.kill()
         plant.kill()
