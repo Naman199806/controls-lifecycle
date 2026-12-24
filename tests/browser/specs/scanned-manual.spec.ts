@@ -37,6 +37,7 @@ test.describe("scanned manual", () => {
     await expect(form.getByRole("status")).toHaveText("Fault code E-200 saved, from page 3.");
     await page.keyboard.press("Escape");
     await expect(form).toBeHidden();
+    await expect(page.getByRole("button", { name: "Add by hand" })).toBeFocused();
     await expect(page.getByText("Added by hand").filter({ visible: true }).first()).toBeVisible();
   });
 

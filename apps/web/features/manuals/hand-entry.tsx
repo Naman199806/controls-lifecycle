@@ -25,8 +25,14 @@ export function HandEntry({ machineId, manual, onSaved, onClose }:
     ? v.part_number.trim() && v.manufacturer.trim()
     : v.code.trim() && (v.meaning.trim() || v.cause.trim() || v.remedy.trim()));
 
+  // Focus moves into the panel, and back to the button that opened it when the panel closes.
   useEffect(() => {
+    const opener = document.activeElement;
     closeBtn.current?.focus();
+    return () => { if (opener instanceof HTMLElement && opener.isConnected) opener.focus(); };
+  }, []);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
