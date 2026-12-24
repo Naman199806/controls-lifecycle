@@ -24,7 +24,7 @@ from pathlib import Path
 import core
 
 HERE = Path(__file__).resolve().parent
-FAKETIME = "/usr/lib/x86_64-linux-gnu/faketime/libfaketimeMT.so.1"
+FAKETIME = os.environ.get("FAKETIME_LIB", "/usr/lib/x86_64-linux-gnu/faketime/libfaketimeMT.so.1")
 ADDRESS = "ns=2;s=Filler3.GoodCount"
 OFFSETS = ("+600s", "+0", "-600s", "+0", "+3600s", "+0", "-3600s", "+0")
 
@@ -108,13 +108,19 @@ def main() -> int:
                 core.set_clock(ctl / "faketime", OFFSETS[n % len(OFFSETS)])
                 n, moved_at = n + 1, time.monotonic()
         missing = sorted(set(range(min(seen), got["k"] + 1)) - seen)        # all before the newest must be there
-        healed = [ln for ln in (ctl / "edge.log").read_text(errors="replace").splitlines() if "delivery stopped" in ln]
+        lines = (ctl / "edge.log").read_text(errors="replace").splitlines()
+        healed = [ln for ln in lines if "delivery stopped" in ln]
+        faults = [ln for ln in lines if "CLOCK FAULT" in ln]
+        lost = [ln for ln in lines if "source lost" in ln or "status changed" in ln]
         if missing:
             stalls.append(f"{len(missing)} readings never delivered, first {missing[:5]}")
         if healed:                              # the watchdog repairing it must not hide it from this run
             stalls.append(f"the collector had to subscribe again {len(healed)} time(s): {healed[0][-200:]}")
         for what in stalls:
             print(f"FAIL {what}")
+        for ln in faults[:10] + lost[:10]:
+            print(ln[:250])
+        print(f"{len(faults)} monotonic clock faults (harness), {len(lost)} lines about a lost link")
         print(f"{n} clock moves, {got['k']} readings, {len(missing)} missing, {len(healed)} resubscribes")
     finally:
         edge.kill()

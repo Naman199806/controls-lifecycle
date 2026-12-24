@@ -139,3 +139,23 @@ def test_the_pc_clock_jumping_back_and_forth_loses_nothing(tmp_path, monkeypatch
         assert api.health[-1]["status"] == "up"
 
     assert drive(tmp_path, scenario)["resubscribes"] == 0
+
+
+def test_one_slow_answer_from_the_server_does_not_drop_the_subscription(tmp_path):
+    """asyncua's own probe gave up after 1 s and tore the session down, losing what was published until we were back."""
+    async def scenario(plc, api, source, publish):
+        count = plc.node_id("GoodCount")
+        probe = source._session._c.nodes.server_state
+        answer = probe.read_value
+
+        async def slow():
+            await asyncio.sleep(3)
+            return await answer()
+
+        probe.read_value = slow
+        k = await publish(100)                               # 15 s: past the probe, however often it runs
+        await until(lambda: k in api.got[count])
+        assert sorted(set(api.got[count]) - {0}) == list(range(1, k + 1))
+
+    stats = drive(tmp_path, scenario)
+    assert stats.get("reconnects", 0) == 0 and stats["resubscribes"] == 0

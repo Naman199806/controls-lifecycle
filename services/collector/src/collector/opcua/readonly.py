@@ -74,7 +74,7 @@ class _Handler:
             log.exception("opcua value handler failed", extra={"node_id": nid})
 
     def status_change_notification(self, status: Any) -> None:
-        log.warning("opcua subscription status changed", extra={"status": str(status)})
+        log.warning("opcua subscription status changed: %s", status, extra={"status": str(status)})
 
 
 class ReadOnlySession:
@@ -114,7 +114,9 @@ class ReadOnlySession:
     async def connect(self) -> None:
         from asyncua import Client
 
-        c = Client(self._endpoint, timeout=self._timeout)
+        # asyncua probes the server itself and, by default, gives up after 1 s: the session is torn down and what the
+        # plant publishes until we are back is lost. One slow answer gets the same patience as any other request.
+        c = Client(self._endpoint, timeout=self._timeout, watchdog_intervall=self._timeout)
         if self._username:
             c.set_user(self._username)
             c.set_password(self._password or "")
