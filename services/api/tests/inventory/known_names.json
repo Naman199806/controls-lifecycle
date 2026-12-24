@@ -1,12 +1,12 @@
 {
  "write": {
   "POST /known-names": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.import"
   },
   "POST /known-names/check": {
-   "status": "scope_only",
-   "why": "writes nothing; an API scope decides"
+   "group": "rule",
+   "why": "changes nothing: it computes or previews an answer (the API scope decides)"
   }
  }
 }

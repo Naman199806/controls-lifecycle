@@ -188,10 +188,10 @@ one guard on every request (`services/api/tests/test_write_rules_roles.py`). A r
 |---|---|---|---|---|---|---|---|---|---|
 | Company setting: change company settings | yes | no | no | no | no | no | no | no | 84: ai switch, ai usage, api keys, audit, case studies, chat, contribution, data lifecycle, data retention, embed, integrations, it review, kpi library, line book, line hub, line members, moc, notifications, oem, papercuts, partners, person onboarding, personas, plans, references, report schedules, sandbox, sidebar, tenant admin, v1 webhooks |
 | Company setting: manage links that need no login | yes | no | no | no | no | no | no | no | 2: permissions |
-| Company setting: change who can do what | yes | no | no | no | no | no | no | no | 22: access, collector fleet, org, permissions, rollup, security routes |
+| Company setting: change who can do what | yes | no | no | no | no | no | no | no | 23: access, collector fleet, org, permissions, rollup, security routes |
 | Plant setup: edit live connections | yes | yes | no | no | no | yes | no | no | 4: connections |
 | Plant setup: edit plant settings | yes | yes | no | no | no | no | no | no | 20: go live, loss tree, pilot, pilot ready, plans, plants |
-| Plant setup: import plant data files | yes | yes | yes | yes | yes | yes | no | no | 16: assets, day one, hmi, ingest, jobs, kpis, machine ingest, migration, process, table import, work orders |
+| Plant setup: import plant data files | yes | yes | yes | yes | yes | yes | no | no | 17: assets, day one, hmi, ingest, jobs, known names, kpis, machine ingest, migration, process, table import, work orders |
 | Plant setup: set quality limits and baselines | yes | yes | no | yes | yes | yes | no | no | 3: process |
 | Plant setup: set up lines, stations and machines | yes | yes | yes | yes | no | yes | no | no | 51: alerts quality, bulk, changeovers, day one, floor, hmi, layout, layout import, line setup, line sim, machine models, machines, plant map, plants, shifts, sops, v1 assets |
 | Plant setup: edit maintenance plans and machine records | yes | yes | yes | yes | no | yes | no | no | 49: bulk, bulletins, cad, day one, library, loto, machine record, manuals, plc versions, pm, rounds, sops, troubleshoot, usage meters |
@@ -209,10 +209,10 @@ one guard on every request (`services/api/tests/test_write_rules_roles.py`). A r
 
 | Keeps its own rule | Routes: areas |
 |---|---|
-| Racklore staff only (the admin API scope, which no company role gets) | 24: admin health, collector fleet, loi, oem, pipeline |
+| Racklore staff only (the admin API scope, which no company role gets) | 27: admin health, collector fleet, collector releases, loi, oem, pipeline |
 | Slack or Teams, checked by their request signature | 2: chat |
-| any signed-in person; the route checks their company role | 4: tenants |
-| changes nothing: it computes or previews an answer (the API scope decides) | 40: answer feedback, assets, availability, cad, copilot, derived stops, fault history, fault trace, input checks, kpi library, kpis, layout import, library, line assistant, loss tree, match, migration, nameplate, plant map, plc versions, pm, process, proposals, retrofit, risk, roadmaps, selection, sourcing, table import, troubleshoot, verdict, what changed, work orders |
+| any signed-in person; the route checks their company role | 6: tenants |
+| changes nothing: it computes or previews an answer (the API scope decides) | 41: answer feedback, assets, availability, cad, copilot, derived stops, fault history, fault trace, input checks, known names, kpi library, kpis, layout import, library, line assistant, loss tree, match, migration, nameplate, plant map, plc versions, pm, process, proposals, retrofit, risk, roadmaps, selection, sourcing, table import, troubleshoot, verdict, what changed, work orders |
 | public link: the token in the link (or the rate limit) is the access | 11: case studies, it review, notifications, report schedules, roi, routing, sandbox |
 | the equipment builder's own portal roles | 8: oem |
 | the on-site collector's API key and its scope | 8: collector fleet, collector ingest, connections, telemetry ops |

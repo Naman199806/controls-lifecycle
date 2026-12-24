@@ -36,8 +36,7 @@ Citations: `db/migrations/0001_core_schema.sql:16`; `db/migrations/0057_line_mem
 
 ## If you change this
 
-- **Hits:** every route's permission list (`core/write_rules.py`), the web's `features/write-access` gates, the role table in `docs/pilot/security-overview.md`, the permissions page, SSO role mapping and SCIM, onboarding.
-- **Hits:** a new job changes both job tables (store and web); every route's permission list, the permissions page, SSO role mapping and SCIM, onboarding.
+- **Hits:** a new job changes both job tables (store and web); every route's permission list (`core/write_rules.py`), the web's `features/write-access` gates, the role table in `docs/pilot/security-overview.md`, the permissions page, SSO role mapping and SCIM, onboarding.
 - **Does not hit:** what a role may see inside the database (RLS only knows tenants; role checks live in the API).
 
 ## Points in from outside

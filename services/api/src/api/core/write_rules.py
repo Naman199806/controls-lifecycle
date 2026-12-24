@@ -146,6 +146,7 @@ PUT /access/grants
 POST /collector-fleet/{collector_id}/config/{version}/revert
 POST /collector-fleet/{collector_id}/diagnostics
 PUT /collector-fleet/{collector_id}/config
+PUT /collector-fleet/{collector_id}/updates
 PUT /security/audit-log/retention
 DELETE /org/positions/{position_id}
 PATCH /org/positions/{position_id}
@@ -210,6 +211,7 @@ POST /migration/projects/{project_id}/detect
 POST /migration/projects/{project_id}/import
 POST /migration/projects/{project_id}/resync
 POST /machines/{machine_id}/process/import
+POST /known-names
 DELETE /table-mappings/{mapping_id}
 POST /lines/{line_id}/table-import
 POST /work-orders/import
@@ -645,6 +647,8 @@ POST /connections/{connection_id}/collector/signals
 POST /collector/heartbeat
 """,
     "membership": """
+DELETE /tenants/{tenant_id}/invites/{invite_id}
+PATCH /tenants/{tenant_id}/members/{user_id}
 DELETE /tenants/{tenant_id}/members/{user_id}
 POST /invites/{token}/accept
 POST /tenants
@@ -674,6 +678,7 @@ POST /public/sandbox
 POST /public/sandbox/ask
 """,
     "reads": """
+POST /known-names/check
 POST /answers/check
 POST /assets/preview
 POST /parts/availability
@@ -741,6 +746,9 @@ POST /moc/{moc_id}/decisions
 POST /admin/health/synthetic
 POST /collector-fleet/releases
 POST /collector-fleet/releases/{version}/halt
+POST /collector-fleet/releases/{version}/pause
+POST /collector-fleet/releases/{version}/resume
+PUT /collector-fleet/releases/{version}/file/{part}
 POST /collector-fleet/releases/{version}/promote
 PUT /collector-fleet/{collector_id}/ring
 DELETE /admin/lois/{loi_id}/link

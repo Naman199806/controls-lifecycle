@@ -5,8 +5,8 @@
  },
  "write": {
   "PUT /collector-fleet/releases/{version}/file/{part}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   }
  }
 }

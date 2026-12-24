@@ -27,7 +27,7 @@ export const PAGE_GATES: readonly (readonly [RegExp, string])[] = [
   [/^\/(lines\/new|lines\/[^/]+\/(setup|layout-editor)|hmi\/setup\/[^/]+|floor\/labels)$/, "plant_settings.lines"],
   [/^\/(cad(\/[^/]+)?|lines\/[^/]+\/pm|lines\/[^/]+\/engineering\/(fmea|doe)(\/[^/]+)?)$/, "plant_settings.maintenance"],
   [/^\/(sourcing(\/[^/]+)?|lines\/[^/]+\/sourcing)$/, "plant_settings.spares"],
-  [/^\/(import\/assets|work-orders\/import|add-data\/table|upload)$/, "plant_settings.import"],
+  [/^\/(import\/assets|work-orders\/import|add-data\/(table|files)|upload)$/, "plant_settings.import"],
   [/^\/(migrate(\/[^/]+)?|lines\/[^/]+\/(proposals|roadmap))$/, "projects.edit"],
 ];
 
