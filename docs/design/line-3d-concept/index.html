@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big line in 3D</title>
+<meta name="claude:search" content="A clickable concept of a 60-machine bottling line in 3D for Racklore. It opens on the whole line with six areas and labels only the machines that need someone; click an area or machine to fly in and see names, state and what to do. Sample data. Like a digital twin or plant floor viewer.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#16202b,#eef2f5);--mute:light-dark(#51606e,#a5b0ba);--card:light-dark(#f3f5f7,#1a2027);--line:light-dark(#d3d9df,#303a44);--acc:#e98a0c;--run:light-dark(#1d8246,#46b874);--stop:light-dark(#c42b2b,#ff7a72);--wait:light-dark(#a86a00,#f0b542);--no:light-dark(#76828d,#8a96a1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.stopped{--c:var(--stop)}.waiting{--c:var(--wait)}.running{--c:var(--run)}.nodata{--c:var(--no)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.wrap{max-width:1320px;margin:auto;padding:18px 16px 32px}
+h1{font-size:clamp(26px,3.6vw,38px);line-height:1.1;margin:0;font-weight:650}
+.sub{color:var(--mute);margin:4px 0 14px;font-size:15px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+#stage{position:relative;height:min(62vh,580px);min-height:360px;border-radius:12px;overflow:hidden;background:#dfe4e9}
+#c{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;width:max-content;max-width:190px;pointer-events:auto;cursor:pointer;border:0;background:#fff;color:#16202b;border-radius:8px;padding:5px 10px;font-size:14px;line-height:1.25;text-align:center;box-shadow:0 2px 8px #0003}
+.lb b{display:block}.lb small{font-size:13px;color:#46525f}
+.lb.bad{border:2px solid #c42b2b}.lb.bad b{color:#b32020}.lb.con{border:2px solid #e98a0c}
+.lb.area{background:#16202b;color:#fff}.lb.area small{color:#cfd8e0}
+@media(max-width:560px){#stage{height:350px;min-height:0}}.lb.name{padding:3px 8px;font-size:13px}.lb.sel{outline:3px solid #e98a0c}
+#nav{position:absolute;left:10px;top:10px;display:flex;gap:8px}
+#nav button{min-height:44px;border:0;border-radius:8px;padding:8px 14px;background:#16202b;color:#fff;cursor:pointer;font-weight:600;font-size:15px}
+#nav button[hidden]{display:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#46525f}
+</style>
+<div class="wrap">
+<h1 id="head">Two machines need someone</h1>
+<p class="sub">Bottling line 1, 60 machines. Concept with sample data.</p>
+<div class="main"><div>
+<div id="stage"><p id="load">Loading the 3D line</p><canvas id="c" aria-label="3D view of the line. The area buttons and the machine list do the same with a keyboard."></canvas><div id="labels"></div>
+<div id="nav"><button id="back" hidden>← Whole line</button><button id="go">Go to the problem</button></div></div>
+<style>
+#areas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:10px}
+@media(max-width:1100px){#areas{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:480px){#areas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#areas button{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 11px;cursor:pointer;line-height:1.3}
+#areas button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+#areas b{display:block;font-size:15px}#areas small{font-size:13px;color:var(--c,var(--mute))}
+.ticks{display:flex;gap:2px;margin:7px 0 5px;align-items:end;height:18px}.ticks i{flex:1;height:9px;border-radius:2px;background:var(--c)}.ticks .stopped{height:18px}.ticks .waiting{height:13px}.ticks .nodata{background:none;border:1px dashed var(--no)}
+</style>
+<div id="areas" role="group" aria-label="Areas of the line, in the order product flows"></div>
+</div>
+<style>
+aside h2{font-size:17px;margin:0 0 8px}aside{display:flex;flex-direction:column;gap:12px}
+#q{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px 12px}
+.row{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 2px;min-height:44px;cursor:pointer;line-height:1.35}
+.row:hover{background:var(--card)}.row b{display:block}.row span{color:var(--c);font-weight:600;font-size:14px}.row small{color:var(--mute);font-size:14px}
+#panel p{margin:6px 0}#panel .do{background:var(--card);border-radius:8px;padding:10px 12px}
+</style>
+<aside><input id="q" type="search" placeholder="Find a machine" aria-label="Find a machine" autocomplete="off"><div id="panel" aria-live="polite"></div></aside>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const AREAS=[["Unloading","box","Depalletizer 1,Depalletizer 2,Layer remover,Bottle unscrambler,Infeed table,Air conveyor,Empty bottle check,Reject gate 1,Rinser 1,Rinser 2"],
+["Filling","tank","Mixer,Buffer tank,Pasteurizer,Cooler,Filler 1,Filler 2,Nitrogen doser,Fill level check,Reject gate 2,Drip tray"],
+["Capping","press","Cap sorter,Cap elevator,Capper 1,Capper 2,Torque check,Seal inspector,Reject gate 3,Bottle dryer,Date coder 1,Coder check"],
+["Labelling","tank","Bottle orienter,Label applicator 1,Label applicator 2,Label check,Reject gate 4,Sleeve applicator,Shrink tunnel,Date coder 2,Vision check,Accumulation table"],
+["Case packing","robot","Case erector,Lane divider,Case packer 1,Case packer 2,Insert placer,Case sealer,Checkweigher,Case labeler,Reject gate 5,Case turner"],
+["Palletizing","robot","Case infeed,Layer former,Palletizer 1,Palletizer 2,Pallet dispenser,Slip sheet placer,Pallet wrapper,Pallet labeler,Pallet scale,Outfeed lift"]];
+const SPECIAL={"Label applicator 2":["stopped","Label reel empty",6,"Fit the spare reel, then jog three labels to check they line up."],"Pallet wrapper":["stopped","Film broke",14,"Thread the film again. Third break this shift, so check the roller tension."],
+"Label check":["waiting","No bottles coming in",5],"Sleeve applicator":["waiting","No bottles coming in",5],"Shrink tunnel":["waiting","No bottles coming in",4],"Reject gate 4":["waiting","No bottles coming in",4],"Date coder 2":["waiting","No bottles coming in",3],"Vision check":["waiting","No bottles coming in",3],"Drip tray":["nodata"],"Pallet scale":["nodata"],"Case turner":["nodata"]};
+const HOLD="Filler 1",WORD={running:"Running",stopped:"Stopped",waiting:"Waiting",nodata:"No data"};
+const ms=AREAS.flatMap(([area,kind,names],a)=>names.split(",").map((name,k)=>{const [state="running",why="",min=0,todo=""]=SPECIAL[name]||[];
+  const row=a<3?0:1,col=row?5-a:a,cx=(col-1)*15.6,cz=row?6:-6,dx=(k-4.5)*1.32*(row?-1:1);
+  return{name,area,a,kind:(kind==="tank"||kind==="press")&&/gate|check|tray|doser|sorter|elevator|dryer|coder|table|inspector|tunnel/i.test(name)?"box":kind,state,why,min,todo,hold:name===HOLD,x:cx+dx,z:cz+(k%2?1.65:-1.65),cx,cz}}));
+const stopped=ms.filter(m=>m.state==="stopped").sort((p,q)=>q.min-p.min),hold=ms.find(m=>m.hold);
+const sum=a=>{const l=ms.filter(m=>m.a===a),n=s=>l.filter(m=>m.state===s).length,t=[];if(n("stopped"))t.push(n("stopped")+" stopped");if(n("waiting"))t.push(n("waiting")+" waiting");if(n("nodata"))t.push(n("nodata")+" no data");if(t.length===1&&n("nodata"))t.unshift(n("running")+" running");return{cls:n("stopped")?"stopped":n("waiting")?"waiting":"",text:t.join(", ")||"All "+l.length+" running"}};
+let area=null,sel=null;
+
+$("areas").innerHTML=AREAS.map(([n],a)=>`<button data-a="${a}" aria-pressed="false" class="${sum(a).cls}"><b>${n}</b><span class="ticks" aria-hidden="true">${ms.filter(m=>m.a===a).map(m=>`<i class="${m.state}"></i>`).join("")}</span><small>${sum(a).text}</small></button>`).join("");
+const line=m=>`<button class="row ${m.state}" data-m="${ms.indexOf(m)}"><b>${m.name}</b><span>${WORD[m.state]}${m.min?" "+m.min+" min":""}</span> <small>${m.why||(m.hold?"Holding the line back":"")}</small></button>`;
+const panel=()=>{const q=$("q").value.trim().toLowerCase();let h;
+  if(q){const f=ms.filter(m=>m.name.toLowerCase().includes(q));h=`<h2>${f.length} found</h2>`+f.slice(0,8).map(line).join("")}
+  else if(sel)h=`<h2>${sel.name}</h2><p class="${sel.state}"><b style="color:var(--c)">${WORD[sel.state]}${sel.min?" for "+sel.min+" minutes":""}</b><br>${sel.why||(sel.hold?"The slowest step on the line right now.":sel.state==="nodata"?"This machine is not connected yet, so nothing is shown as running.":"Nothing to do here.")}</p>${sel.todo?`<p class="do"><b>Do this first</b><br>${sel.todo}</p>`:""}<p style="color:var(--mute)">${sel.area}, Bottling line 1</p>`;
+  else if(area!==null)h=`<h2>${AREAS[area][0]}</h2>`+ms.filter(m=>m.a===area).sort((p,q)=>"stopped,waiting,nodata,running".indexOf(p.state)-"stopped,waiting,nodata,running".indexOf(q.state)).map(line).join("");
+  else h=`<h2>Needs someone now</h2>${stopped.map(line).join("")}<h2 style="margin-top:18px">Setting the pace</h2>${line(hold)}`;
+  $("panel").innerHTML=h};
+
+const stage=$("stage"),reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let fly=()=>{};
+const show=(a,m)=>{area=a;sel=m;$("back").hidden=a===null;$("go").textContent=m&&stopped.includes(m)?"Next problem":"Go to the problem";
+  document.querySelectorAll("#areas button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.a===a));panel();fly()};
+const pickM=m=>{$("q").value="";show(m.a,m)};
+$("areas").onclick=e=>{const b=e.target.closest("button");if(b){$("q").value="";show(+b.dataset.a,null)}};
+$("panel").onclick=e=>{const b=e.target.closest("[data-m]");if(b)pickM(ms[b.dataset.m])};
+$("back").onclick=()=>show(null,null);$("go").onclick=()=>pickM(stopped[(stopped.indexOf(sel)+1)%stopped.length]);$("q").oninput=panel;panel();
+
+try{
+const T=THREE,r=new T.WebGLRenderer({canvas:$("c"),antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,1.75));r.outputEncoding=T.sRGBEncoding;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+const s=new T.Scene();s.background=new T.Color(0xdfe4e9).convertSRGBToLinear();s.add(new T.HemisphereLight(0xffffff,0xaab2ba,.78));
+const sun=new T.DirectionalLight(0xfff3e2,.72);sun.position.set(-14,30,16);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-32,right:32,top:22,bottom:-22,far:80});sun.shadow.bias=-.0006;s.add(sun);
+const mat=(c,o)=>{const m=new T.MeshStandardMaterial({color:c,roughness:.6,metalness:.08,...o});m.color.convertSRGBToLinear();return m};
+const M={body:mat(0xf4f6f7),steel:mat(0xa9b3bc,{metalness:.35}),dark:mat(0x2f3a45),floor:mat(0xc6cbd0),plate:mat(0xd9dde1),hot:mat(0xf6e3c4),belt:mat(0x39424b),blue:mat(0x3277b8),org:mat(0xe9762d),card:mat(0xc89b66),ghost:mat(0xe4e8eb,{transparent:true,opacity:.45}),running:mat(0x23944d),stopped:mat(0xd83232),waiting:mat(0xe9a91c),nodata:mat(0x8b96a0),yel:mat(0xe7b52a)};
+for(const k of["running","stopped","waiting"]){M[k].emissive=M[k].color.clone();M[k].emissiveIntensity=.45}
+const bg=new T.BoxGeometry(1,1,1),cg=new T.CylinderGeometry(.5,.5,1,20);
+const add=(g,m,x,y,z,w,h,d,p,rz=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.z=rz;o.castShadow=o.receiveShadow=true;p.add(o);return o};
+const B=(...a)=>add(bg,...a),C=(...a)=>add(cg,...a);
+B(M.floor,0,-.2,0,120,.3,90,s);
+const plates=AREAS.map((_,a)=>{const m=ms[a*10];const p=B(M.plate,m.cx,-.03,m.cz,14.2,.06,8.4,s);p.castShadow=false;return p});
+for(const z of[-.8,.8])B(M.yel,0,-.04,z,46,.03,.12,s).castShadow=false;
+for(const z of[-6,6]){B(M.steel,.7,.62,z,48.4,.1,.9,s);B(M.belt,.7,.68,z,48.4,.06,.74,s)}B(M.steel,24.5,.62,0,.9,.1,12.8,s);B(M.belt,24.5,.68,0,.74,.06,12.7,s);
+for(const z of[-6,6])for(let x=-23;x<25;x+=2.4)B(M.steel,x,.3,z,.1,.6,.7,s);
+const jam=ms.find(m=>m.name==="Label applicator 2"),btl=[];for(let x=-23;x<24;x+=.42)btl.push([x,-6]);for(let z=-5.4;z<5.6;z+=.42)btl.push([24.5,z]);for(let x=24;x>jam.x;x-=.42)btl.push([x,6]);
+const im=new T.InstancedMesh(cg,M.blue,btl.length),o3=new T.Object3D();btl.forEach(([x,z],i)=>{o3.position.set(x,.93,z);o3.scale.set(.2,.46,.2);o3.updateMatrix();im.setMatrixAt(i,o3.matrix)});im.castShadow=true;s.add(im);
+for(let x=8;x>-23;x-=2.6)B(M.card,x,.9,6,.5,.4,.45,s);
+const bodies=ms.map(m=>{const g=new T.Group();g.position.set(m.x,0,m.z);s.add(g);const b=m.state==="nodata"?M.ghost:M.body;
+  if(m.kind==="box"){B(b,0,.75,0,1.7,1.5,1.5,g);B(M.dark,0,1.05,m.z>m.cz?.76:.76,.9,.5,.03,g);B(M.steel,0,1.55,0,1.8,.1,1.6,g)}
+  if(m.kind==="tank"){B(b,0,.4,0,1.7,.8,1.6,g);C(M.steel,0,1.3,0,1.15,1.1,1.15,g);C(b,0,1.95,0,1.3,.2,1.3,g);C(M.blue,.45,2.2,0,.12,.5,.12,g)}
+  if(m.kind==="press"){B(M.dark,0,.3,0,1.7,.6,1.6,g);for(const x of[-.7,.7])B(b,x,1.15,0,.26,1.2,1.3,g);B(b,0,1.95,0,1.75,.55,1.5,g);B(M.org,0,1.25,0,.9,.22,.9,g);C(M.steel,0,1.6,0,.25,.5,.25,g)}
+  if(m.kind==="robot"){if(m.state==="nodata"||/gate|scale|weigher|labeler|sealer|wrapper|lift/i.test(m.name)){B(b,0,.65,0,1.6,1.3,1.4,g);C(M.steel,0,1.6,0,.3,.7,.3,g)}else{C(M.dark,0,.2,0,1,.4,1,g);C(M.org,0,.6,0,.7,.5,.7,g);B(M.org,-.2,1.3,0,.28,1.3,.3,g,.28);B(M.org,.28,1.9,0,1.15,.24,.26,g,-.12);B(M.dark,.8,1.65,0,.3,.35,.3,g)}}
+  C(M.steel,.7,2.35,-.5,.06,.7,.06,g);C(M[m.state],.7,2.75,-.5,.24,.34,.24,g);
+  if(m.state!=="running"||m.hold){const k=m.hold?M.yel:M[m.state];for(const[x,z,w,d]of[[0,1,2.1,.12],[0,-1,2.1,.12],[1,0,.12,2.1],[-1,0,.12,2.1]])B(k,x,.03,z,w,.04,d,g).castShadow=false}
+  const hit=B(M.body,0,1.2,0,2,2.4,2,g);hit.visible=false;hit.userData.m=m;return hit});
+const cam=new T.PerspectiveCamera(32,1,.5,300),oc=new T.OrbitControls(cam,r.domElement);oc.maxPolarAngle=1.4;oc.minDistance=7;oc.maxDistance=130;oc.enablePan=true;
+const V=(x,y,z)=>new T.Vector3(x,y,z);let anim=null,queued=false;
+
+const make=(cls,html,at,f,pri)=>{const e=document.createElement("button");e.className="lb "+cls;e.innerHTML=html;e.onclick=f;$("labels").append(e);return{e,at,pri,w:0,h:0}};
+let labels=[];
+const build=()=>{$("labels").textContent="";labels=[];const up=m=>V(m.x,3.2,m.z);
+  const tag=(m,p)=>labels.push(make((m.state==="stopped"?"bad":m.hold?"con":"name")+(m===sel?" sel":""),m.state==="stopped"?`<b>Stopped ${m.min} min</b>${m.name}`:m.hold&&(area===null||m===sel)?`<b>${m.name}</b><small>Holding the line back</small>`:m.state==="running"?m.name:`${m.name}<br><small>${WORD[m.state]}</small>`,up(m),()=>pickM(m),p));
+  if(area===null){stopped.forEach((m,i)=>tag(m,i));tag(hold,5);stage.clientWidth>560&&AREAS.forEach(([n],a)=>{const m=ms[a*10];labels.push(make("area",`<b>${n}</b><small>${sum(a).text}</small>`,V(m.cx,0,m.cz+4.4),()=>show(a,null),10+a))})}
+  else ms.filter(m=>m.a===area).forEach((m,i)=>tag(m,m===sel?-1:m.state==="stopped"?0:m.state==="running"?20+i:10+i));
+  labels.sort((p,q)=>p.pri-q.pri);labels.forEach(l=>{l.w=l.e.offsetWidth;l.h=l.e.offsetHeight})};
+const draw=()=>{queued=false;if(anim){const t=Math.min(1,(performance.now()-anim.t)/900),k=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;cam.position.lerpVectors(anim.p,anim.p1,k);oc.target.lerpVectors(anim.q,anim.q1,k);if(t===1)anim=null;else ask()}
+  oc.update();r.render(s,cam);const W=stage.clientWidth,H=stage.clientHeight,done=[{x:0,y:0,w:$("back").hidden?200:340,h:62}];
+  for(const l of labels){const p=l.at.clone().project(cam);let x=(p.x+1)*W/2-l.w/2,y=(1-p.y)*H/2-l.h;const out=p.z>1||x<-l.w||x>W||y<-l.h||y>H;x=Math.max(4,Math.min(W-l.w-4,x));y=Math.max(4,Math.min(H-l.h-4,y));
+    let ok=!out;if(ok){ok=false;for(const d of[0,-l.h-6,l.h+6,-2*l.h-12]){const yy=y+d;if(yy<4||yy+l.h>H-4)continue;if(done.every(o=>x+l.w+4<o.x||x>o.x+o.w+4||yy+l.h+4<o.y||yy>o.y+o.h+4)){y=yy;ok=true;break}}}
+    l.e.style.visibility=ok?"":"hidden";if(ok){l.e.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`;done.push({x,y,w:l.w,h:l.h})}}};
+const ask=()=>{if(!queued){queued=true;requestAnimationFrame(draw)}};
+fly=(now)=>{plates.forEach((p,a)=>p.material=a===area?M.hot:M.plate);build();const asp=cam.aspect,m=area===null?null:ms[area*10],q1=sel?V(sel.x,1,sel.z):m?V(m.cx,.8,m.cz):V(.6,0,.6),wide=sel?8:m?15.5:50,tall=sel?6:m?9:24,h=Math.tan(16*Math.PI/180),d=Math.max(wide/2/(h*asp),tall/2/h)*1.06+(sel?3:0),n=V(-.13,m?.62:.82,.8).normalize();
+  const p1=q1.clone().addScaledVector(n,d);if(now===true||reduce){cam.position.copy(p1);oc.target.copy(q1);anim=null}else anim={t:performance.now(),p:cam.position.clone(),q:oc.target.clone(),p1,q1};ask()};
+oc.addEventListener("change",ask);oc.addEventListener("start",()=>{anim=null});
+let down=null;const c=$("c");c.addEventListener("pointerdown",e=>down=[e.clientX,e.clientY]);c.addEventListener("click",e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const b=c.getBoundingClientRect(),ray=new T.Raycaster();ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam);const h=ray.intersectObjects([...bodies,...plates])[0];if(!h)return;const m=h.object.userData.m;const a=m?m.a:plates.indexOf(h.object);if(area===a&&m)pickM(m);else show(a,null)});
+const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();fly(true)};
+const ro=new ResizeObserver(size);ro.observe(stage);$("load").remove();document.fonts?.ready.then(()=>fly(true));
+}catch(e){$("load").textContent="This device cannot draw 3D. The areas and the machine list still work.";console.error(e)}
+}
+</script></body></html>
