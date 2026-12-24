@@ -71,6 +71,7 @@ class Stack:
         self.secret = secrets.token_hex(32)
         self.env = {**os.environ, "CHAOS_JWT_SECRET": self.secret}
         self.info: dict = {}
+        self.source_options: dict = {}     # extra OpcuaSource arguments for the collector
 
     # ---- docker ---------------------------------------------------------------------------------------
 
@@ -167,6 +168,30 @@ class Stack:
                              "order by ts", (self.info["connection_id"], ADDRESS)).fetchall()
         return [(int(v), ts) for v, ts in rows]
 
+    def gaps(self) -> list[tuple[datetime, datetime]]:
+        """The stretches the product itself recorded as not read."""
+        import psycopg
+
+        with psycopg.connect(DB, connect_timeout=5) as c:   # read only
+            return [(a, b) for a, b in c.execute("select started_at, ended_at from connection_gap where "
+                                                 "connection_id = %s order by started_at",
+                                                 (self.info["connection_id"],)).fetchall()]
+
+    def kpi_rows_inside(self, start: datetime, end: datetime) -> int:
+        """KPI rows (running or stopped time) that reach into (start, end)."""
+        import psycopg
+
+        with psycopg.connect(DB, connect_timeout=5) as c:   # read only
+            return sum(c.execute(f"select count(*) from {table} where connection_id = %s and ended_at > %s "
+                                 "and started_at < %s", (self.info["connection_id"], start, end)).fetchone()[0]
+                       for table in ("production_run", "downtime_event"))
+
+    def plant_link(self, up: bool) -> None:
+        cid = self.compose("ps", "-a", "-q", "collector").strip()
+        log("PLC link restored" if up else "PLC link cut (PLC <-> plant PC)")
+        subprocess.run(["docker", "network", "connect" if up else "disconnect", "chaos_plant", cid], check=True,
+                       capture_output=True)
+
     def caught_up(self, since: Optional[datetime] = None, booted: bool = False) -> bool:
         """The API answers the line's KPIs and holds everything published up to 20 s ago (after ``since``)."""
         self.api("GET", f"/lines/{self.info['line_id']}/kpis")
@@ -231,7 +256,7 @@ class Stack:
         key = self.api("POST", "/api-keys", {"name": "chaos collector", "scopes": ["ingest:write"]})["key"]
         self.info.update(line_id=line, machine_id=machine, connection_id=cid)
         (CTL / "edge.json").write_text(json.dumps({"api_url": api_from_plant, "api_key": key, "connection_id": cid,
-                                                   "opcua": opcua}), encoding="utf-8")
+                                                   "opcua": opcua, "source": self.source_options}), encoding="utf-8")
         self.start_collector()
         if wait_for("collector browsed the PLC", lambda: self.api("GET", f"/connections/{cid}/browse")["items"], 90) is None:
             raise RuntimeError("the collector never reported its browse")
@@ -431,6 +456,59 @@ def clock_skew(s: Stack, r: core.DrillResult) -> None:
             f"{'cleared' if cleared is not None else 'did not clear'}")
 
 
+# ---- the link between the PLC and the plant PC (brief 336) -------------------------------------------------
+
+#: The simulated server forgets a dropped session after this long, so a longer cut needs history or leaves a gap.
+PLC_SESSION_S = 40
+LONG_CUT_S = 90
+SHORT_CUT_S = 10
+
+
+def cut_plant_link(s: Stack, r: core.DrillResult, seconds: int) -> tuple[datetime, datetime]:
+    """Cut, wait, restore, wait for live numbers. Returns (cut at, restored at)."""
+    broke, cut_at = time.monotonic(), now()
+    s.plant_link(False)
+    cid = s.info["connection_id"]
+    if wait_for("the connection reports down", lambda: s.api("GET", f"/connections/{cid}/health")["status"] == "down",
+                seconds, every=2) is not None:
+        r.detect_s = time.monotonic() - broke
+    time.sleep(max(0, seconds - (time.monotonic() - broke)))
+    restored = now()
+    s.plant_link(True)
+    settle_recovery(s, r, restored + timedelta(seconds=15))     # live again; the missed stretch is judged at the end
+    return cut_at, restored
+
+
+def plc_drop_history(s: Stack, r: core.DrillResult) -> None:
+    cut_plant_link(s, r, LONG_CUT_S)
+    r.check(core.GAPS, not s.gaps(), f"the server keeps history, so nothing is a gap: {s.gaps() or 'none recorded'}")
+
+
+def plc_drop_no_history(s: Stack, r: core.DrillResult) -> None:
+    cut_plant_link(s, r, SHORT_CUT_S)
+    short = s.gaps()
+    r.check("a short cut loses nothing without history", not short,
+            f"{SHORT_CUT_S} s cut, the server's queue: {short or 'no gap'}")
+    cut_at, restored = cut_plant_link(s, r, LONG_CUT_S)
+    wait_for("the gap recorded", s.gaps, 90, every=5)
+    gaps = s.gaps()
+    slack = timedelta(seconds=20)
+    r.check(core.GAPS, bool(gaps) and all(cut_at - slack <= a and b <= restored + slack for a, b in gaps),
+            f"cut {cut_at:%H:%M:%S} to {restored:%H:%M:%S}, recorded "
+            f"{[(f'{a:%H:%M:%S}', f'{b:%H:%M:%S}') for a, b in gaps]}")
+    time.sleep(10)                                             # the KPI rows are rebuilt when the gap arrives
+    inside = sum(s.kpi_rows_inside(a, b) for a, b in gaps)
+    r.check("no running or stopped time inside a gap", bool(gaps) and not inside, f"{inside} KPI rows reach into one")
+
+
+#: Drills that end with stretches nothing could read; for every other drill a recorded gap excuses nothing.
+MAY_LEAVE_GAPS = {"plc_drop_no_history"}
+#: Environment of the stack and arguments of the collector's source, for drills that need them.
+SETTINGS: dict[str, tuple[dict, dict]] = {
+    "plc_drop_history": ({"CHAOS_PLC_HISTORY": "1"}, {"session_timeout_s": PLC_SESSION_S}),
+    "plc_drop_no_history": ({}, {"session_timeout_s": PLC_SESSION_S}),
+}
+
 DRILLS: dict[str, tuple[str, Callable]] = {
     "api_restart": ("API killed mid-ingest", api_restart),
     "postgres_restart": ("Postgres restarted", postgres_restart),
@@ -438,12 +516,16 @@ DRILLS: dict[str, tuple[str, Callable]] = {
     "network_drop": ("Network cut, then restored", network_drop),
     "disk_full": ("Plant PC disk 95% full", disk_full),
     "clock_skew": ("Plant PC clock 10 min off", clock_skew),
+    "plc_drop_history": ("PLC link cut, server keeps history", plc_drop_history),
+    "plc_drop_no_history": ("PLC link cut, server keeps no history", plc_drop_no_history),
 }
 
 
 def run(name: str, s: Stack) -> core.DrillResult:
     title, drill = DRILLS[name]
     r = core.DrillResult(name, title)
+    env, s.source_options = SETTINGS.get(name, ({}, {}))
+    s.env.update(env)
     try:
         s.up()
         s.configure()
@@ -457,17 +539,22 @@ def run(name: str, s: Stack) -> core.DrillResult:
         (CTL / "rate").write_text("0")                                  # end of the shift: now everything must arrive
         time.sleep(2)
 
+        def gaps() -> list:
+            return s.gaps() if name in MAY_LEAVE_GAPS else []
+
         def drained() -> bool:
-            have = {k for k, _ in s.stored()}
-            return all(k in have or (off and off[0] <= ts <= off[1]) for k, ts in s.truth())
+            have, spans = {k for k, _ in s.stored()}, gaps()
+            return all(k in have or (off and off[0] <= ts <= off[1]) or any(a <= ts <= b for a, b in spans)
+                       for k, ts in s.truth())
 
         wait_for("buffer drained", drained, 960 if r.recover_s is not None else 120, every=5)
-        c = core.compare(s.truth(), s.stored(), unobserved=off)
+        c = core.compare(s.truth(), s.stored(), unobserved=off, gaps=gaps())
         r.published, r.lost, r.duplicated = c.published, c.data_lost, len(c.duplicated)
         r.check(core.NO_LOSS, c.exactly_once,
                 f"{c.stored} stored of {c.published} published; lost {c.lost[:10]}, duplicated {c.duplicated[:10]}, "
                 f"wrong time {c.wrong_time[:10]}, unknown {c.unknown[:10]}"
-                + (f"; {len(c.unobserved)} published while the PC was off" if c.unobserved else ""))
+                + (f"; {len(c.unobserved)} published while the PC was off" if c.unobserved else "")
+                + (f"; {len(c.gapped)} inside a recorded gap" if c.gapped else ""))
         if c.unobserved:
             r.notes.append(f"{len(c.unobserved)} readings were published while the PC had no power. Nothing could read "
                            "them: recover them from a historian (runbook). They are not counted as lost.")

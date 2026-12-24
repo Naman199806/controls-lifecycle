@@ -31,7 +31,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 from fastapi.concurrency import run_in_threadpool
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 from ..db import tenant_db
 from ..deps import require
@@ -216,6 +216,29 @@ class SignalsOut(BaseModel):
     late: int = 0                     # values accepted from a batch flagged late: valid, marked as backfill
     rebuilt: Optional[Rebuilt] = None
     incidents_opened: list[IncidentOpened] = Field(default_factory=list)
+
+
+class GapReportIn(_In):
+    """A stretch the collector could not read after a dropped link and could not get back (brief 336)."""
+    start: AwareDatetime
+    end: AwareDatetime
+    reason: str = Field(min_length=1, max_length=300)
+    addresses: list[str] = Field(default_factory=list, max_length=2000)
+
+    @model_validator(mode="after")
+    def _ordered(self):
+        if self.end <= self.start:
+            raise ValueError("a gap must end after it starts")
+        return self
+
+
+class GapsIn(_In):
+    items: list[GapReportIn] = Field(min_length=1, max_length=500)
+
+
+class GapsOut(BaseModel):
+    saved: int
+    rebuilt: Optional[Rebuilt] = None
 
 
 class ResubscribedIn(_In):
@@ -446,7 +469,8 @@ def _report(st: Any, s: Any, conn: Any, start: datetime, end: datetime):
     rows = st.get_map(s, conn.id)
     machines, addr = _configs(rows, conn.line_id)
     sigs = _signals(st, s, conn.id, addr, start, end)
-    rep = sg.report(sigs, machines, start=start, end=end, shifts=_shift_windows(s, conn.line_id, start, end))
+    rep = sg.report(sigs, machines, start=start, end=end, shifts=_shift_windows(s, conn.line_id, start, end),
+                    gaps=[(g.start, g.end) for g in st.gaps_between(s, conn.id, start, end)])
     return rep, sigs, machines
 
 
@@ -736,6 +760,19 @@ def _signals_sync(principal: Any, connection_id: UUID, body: SignalsIn) -> Signa
     return SignalsOut(received=res.received, accepted=res.accepted, duplicates=res.duplicates,
                       unmapped=res.unmapped, batch_id=body.batch_id, replayed=replayed,
                       late=res.accepted if body.late else 0, rebuilt=rebuilt, incidents_opened=opened)
+
+
+@router.post("/connections/{connection_id}/collector/gaps", response_model=GapsOut)
+def collector_gaps(connection_id: UUID, body: GapsIn, principal=Depends(require("ingest:write"))) -> GapsOut:
+    """Stretches nothing could be read for. The KPIs from the first of them on are worked out again without them."""
+    st = _store()
+    with tenant_db(principal) as s:
+        conn = st.get(s, connection_id)
+        saved = st.save_gaps(s, connection_id, [st.GapIn(g.start, g.end, g.reason, g.addresses) for g in body.items])
+        rebuilt = None
+        if conn.status == "on":
+            rebuilt, _new = _rebuild(st, s, conn, min(g.start for g in body.items), max(g.end for g in body.items))
+    return GapsOut(saved=saved, rebuilt=rebuilt)
 
 
 def _keep_edge(st: Any, s: Any, conn: Any, edge: EdgeHealthIn, sent_at: Optional[datetime]) -> None:

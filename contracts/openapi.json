@@ -28215,6 +28215,85 @@
         "title": "FromSourceIn",
         "type": "object"
       },
+      "GapReportIn": {
+        "additionalProperties": false,
+        "description": "A stretch the collector could not read after a dropped link and could not get back (brief 336).",
+        "properties": {
+          "addresses": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 2000,
+            "title": "Addresses",
+            "type": "array"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "reason"
+        ],
+        "title": "GapReportIn",
+        "type": "object"
+      },
+      "GapsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GapReportIn"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "GapsIn",
+        "type": "object"
+      },
+      "GapsOut": {
+        "properties": {
+          "rebuilt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Rebuilt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "saved": {
+            "title": "Saved",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "saved"
+        ],
+        "title": "GapsOut",
+        "type": "object"
+      },
       "GenerateIn": {
         "properties": {
           "days": {
@@ -36982,6 +37061,32 @@
         "title": "KpiDetailOut",
         "type": "object"
       },
+      "KpiGap": {
+        "description": "A stretch nothing could be read for (brief 336): not counted as running or stopped.",
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "reason"
+        ],
+        "title": "KpiGap",
+        "type": "object"
+      },
       "KpiImportOut": {
         "properties": {
           "created_at": {
@@ -39946,6 +40051,14 @@
           },
           "data": {
             "$ref": "#/components/schemas/KpiDataCounts"
+          },
+          "gaps": {
+            "description": "Stretches nothing could be read for, oldest first",
+            "items": {
+              "$ref": "#/components/schemas/KpiGap"
+            },
+            "title": "Gaps",
+            "type": "array"
           },
           "line": {
             "$ref": "#/components/schemas/KpiRef"
@@ -120211,6 +120324,60 @@
           }
         },
         "summary": "Collector Browse",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/connections/{connection_id}/collector/gaps": {
+      "post": {
+        "description": "Stretches nothing could be read for. The KPIs from the first of them on are worked out again without them.",
+        "operationId": "collector_gaps_connections__connection_id__collector_gaps_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GapsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Collector Gaps",
         "tags": [
           "connections"
         ]

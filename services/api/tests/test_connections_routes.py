@@ -386,3 +386,40 @@ def test_edge_health_refuses_unknown_fields(env):
     cid = wizard_to_mapped(c, ids)
     r = c.post(f"/connections/{cid}/collector/health", json={"status": "up", "edge": {"write_tag": "x"}})
     assert r.status_code == 422
+
+
+# ---- stretches that could not be read (brief 336) -----------------------------------------------
+
+def test_a_reported_gap_is_taken_out_of_the_kpis_and_shown_with_them(env):
+    c, _who, _conns, _kpis, _inc, ids = env
+    cid = wizard_to_mapped(c, ids)
+    upload(c, cid)
+    assert c.post(f"/connections/{cid}/status", json={"on": True}).status_code == 200
+
+    def line():
+        r = c.get(f"/lines/{ids['line']}/kpis", params={"days": 1, "end": iso(t(8))})
+        assert r.status_code == 200, r.text
+        return r.json()
+
+    before = line()
+    assert before["gaps"] == []
+    body = {"items": [{"start": iso(t(6, 45)), "end": iso(t(7, 15)), "reason": "the link dropped",
+                       "addresses": ["ns=2;s=Filler3.State"]}]}
+    r = c.post(f"/connections/{cid}/collector/gaps", json=body)
+    assert r.status_code == 200, r.text
+    assert r.json()["saved"] == 1 and r.json()["rebuilt"] is not None
+    after = line()
+    assert [(g["start"], g["end"]) for g in after["gaps"]] == [(iso(t(6, 45)), iso(t(7, 15)))]
+    assert after["data"]["runs"] >= 1 and after != before
+    assert c.post(f"/connections/{cid}/collector/gaps", json=body).status_code == 200    # a resend is one gap
+    assert line()["gaps"] == after["gaps"]
+
+
+def test_a_gap_must_end_after_it_starts_and_stays_with_its_tenant(env):
+    c, who, *_rest, ids = env
+    cid = wizard_to_mapped(c, ids)
+    bad = {"items": [{"start": iso(t(7)), "end": iso(t(7)), "reason": "x"}]}
+    assert c.post(f"/connections/{cid}/collector/gaps", json=bad).status_code == 422
+    who.current = principal(tenant=TENANT_B, user=USER_B)
+    good = {"items": [{"start": iso(t(7)), "end": iso(t(8)), "reason": "x"}]}
+    assert c.post(f"/connections/{cid}/collector/gaps", json=good).status_code == 404

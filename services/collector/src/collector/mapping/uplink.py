@@ -3,6 +3,7 @@
     GET  /connections/{id}/collector/map        the signal map a person confirmed in the wizard
     POST /connections/{id}/collector/browse     connection test result + what could be browsed
     POST /connections/{id}/collector/signals    raw values, oldest first, at most 5000 per call, with a batch id
+    POST /connections/{id}/collector/gaps       stretches that could not be read after a dropped link (brief 336)
     POST /connections/{id}/collector/health     up / down, buffered count, the collector's clock and edge health
 
 The API key goes in X-API-Key (ingest:write) and is never logged. Failures back off (base, 2x ... 15 min);
@@ -203,6 +204,9 @@ class Uplink:
         if self._clock() < self._next:
             return FlushResult(skipped=True)
         sent = dropped = batches = late = 0
+        error = self._send_gaps(buffer)                  # first, so the rebuild of these values already knows them
+        if error:
+            return self._fail(0, 0, error)
         for _ in range(MAX_BATCHES_PER_FLUSH):
             b = buffer.next_batch(MAX_BATCH)
             if b is None:
@@ -250,6 +254,23 @@ class Uplink:
         self._next = 0.0
         self.last_error = None
         return FlushResult(sent=sent, dropped=dropped, batches=batches, late=late)
+
+    def _send_gaps(self, buffer: SignalBuffer) -> Optional[str]:
+        items = buffer.gaps()
+        if not items:
+            return None
+        try:
+            r = self._http.post(self._path("gaps"), json={"items": items})
+        except httpx.HTTPError as e:
+            return type(e).__name__
+        if r.status_code == 404:          # an API older than this collector: keep them, the values still go
+            return None
+        if r.status_code >= 300 and r.status_code not in PERMANENT:
+            return f"HTTP {r.status_code}"
+        if r.status_code >= 300:
+            log.warning("connection gaps rejected", extra={"status": r.status_code, "count": len(items)})
+        buffer.gaps_sent(i["start"] for i in items)
+        return None
 
     def _fail(self, sent: int, dropped: int, error: str, batches: int = 0, late: int = 0) -> FlushResult:
         self._attempts += 1

@@ -175,11 +175,15 @@ class LiveMapper:
 
     # ---- state events -------------------------------------------------------------------------
 
-    def _state_change(self, machine: str, raw: Any, table: dict[str, str], ts: datetime) -> list[Output]:
+    def _state_change(self, machine: str, raw: Any, table: dict[str, str], ts: datetime, *,
+                      historical: bool = False) -> list[Output]:
         state = normalize_state(raw, table)
         if state is None:
             self.stats.unknown_state += 1
             return []
+        if historical:              # a past value (store-and-forward): kept with its time, not the current state
+            self.stats.events += 1
+            return [Output(machine, "event", StateEvent(state=state, ts=ts, reason_code=None, reason_text=None))]
         code, text = self._reason.get(machine, (None, None)) if state != "running" else (None, None)
         if self._state.get(machine, (None, None))[0] == state:
             return []
@@ -276,7 +280,7 @@ class LiveMapper:
         for b in self._spb.get((t.group_id, t.edge_node_id, t.device_id), []):
             # reasons first, so a stop and its reason in one message become one event
             for name, m in named:
-                if m.is_null:
+                if m.is_null or m.is_historical:
                     continue
                 if name == b.reason_code_metric or name == b.reason_text_metric:
                     code, text = self._reason.get(b.machine_id, (None, None))
@@ -286,11 +290,11 @@ class LiveMapper:
                         text = _text(m.value)
                     self._reason[b.machine_id] = (code, text)
             for name, m in named:
-                if m.is_null:
+                if m.is_null or (m.is_historical and m.timestamp is None):
                     continue
                 ts = m.timestamp or p.timestamp or now
                 if name == b.state_metric:
-                    out += self._state_change(b.machine_id, m.value, b.states, ts)
+                    out += self._state_change(b.machine_id, m.value, b.states, ts, historical=m.is_historical)
                 elif name in b.metrics:
                     mm = b.metrics[name]
                     out += self._sample(b.machine_id, mm.tag, mm.unit, m.value, ts)

@@ -37,6 +37,8 @@ EVENT_KINDS = ("created", "tested", "test_failed", "browsed", "mapped", "on", "o
                "automation")
 MAX_BROWSE = 5_000           # browse rows kept on the connection
 MAX_MAP = 2_000              # mapped addresses per connection
+MAX_GAPS_IN = 500            # gaps per upload
+MAX_GAPS_READ = 2_000
 MAX_SIGNALS_IN = 5_000       # raw signals per upload
 MAX_SIGNALS_READ = 100_000   # raw signals read for one rebuild / preview window
 MAX_TEXT = 200
@@ -116,6 +118,22 @@ class SaveSignalsResult:
     unmapped: int
     first_ts: Optional[datetime]
     last_ts: Optional[datetime]
+
+
+@dataclass(frozen=True)
+class ConnectionGap:
+    connection_id: UUID
+    start: datetime
+    end: datetime
+    reason: str
+
+
+@dataclass(frozen=True)
+class GapIn:
+    start: datetime
+    end: datetime
+    reason: str
+    addresses: Sequence[str] = ()
 
 
 @dataclass(frozen=True)
@@ -447,6 +465,40 @@ def timestamps_since(s: TenantSession, connection_id: UUID, since: datetime) -> 
     return out
 
 
+# ---- stretches that could not be read (brief 336) -----------------------------------------------------
+
+def save_gaps(s: TenantSession, connection_id: UUID, gaps: Sequence[GapIn]) -> int:
+    """Keep each gap once (by its start); a resend with a later end widens it. Returns how many were given."""
+    require_visible(s, "connection", connection_id)
+    for g in gaps:
+        if _aware(g.end, "end") <= _aware(g.start, "start"):
+            raise _bad("end", "a gap must end after it starts")
+        execute(s, "insert into connection_gap (id, tenant_id, connection_id, started_at, ended_at, reason, addresses) "
+                   "values (:id, :t, :c, :a, :b, :why, cast(:ad as jsonb)) on conflict (connection_id, started_at) "
+                   "do update set ended_at = greatest(connection_gap.ended_at, excluded.ended_at)",
+                id=uuid7(), t=s.tenant_id, c=connection_id, a=g.start, b=g.end, why=g.reason[:300] or "not read",
+                ad=json.dumps([str(a)[:500] for a in g.addresses][:MAX_MAP]))
+    return len(gaps)
+
+
+def gaps_between(s: TenantSession, connection_id: UUID, start: datetime, end: datetime) -> list[ConnectionGap]:
+    """The connection's gaps that overlap [start, end), oldest first (bounded)."""
+    require_visible(s, "connection", connection_id)
+    got = rows(s, "select connection_id, started_at, ended_at, reason from connection_gap where connection_id = :c "
+                  "and ended_at > :a and started_at < :b order by started_at limit :n",
+               c=connection_id, a=start, b=end, n=MAX_GAPS_READ)
+    return [ConnectionGap(r.connection_id, r.started_at, r.ended_at, r.reason) for r in got]
+
+
+def line_gaps(s: TenantSession, line_id: UUID, start: datetime, end: datetime) -> list[ConnectionGap]:
+    """Gaps of the line's connections that are on, overlapping [start, end): the newest MAX_GAPS_READ, oldest first."""
+    got = rows(s, "select g.connection_id, g.started_at, g.ended_at, g.reason from connection_gap g join connection c "
+                  "on c.id = g.connection_id where c.line_id = :l and c.status = 'on' and g.ended_at > :a "
+                  "and g.started_at < :b order by g.started_at desc limit :n",
+               l=line_id, a=start, b=end, n=MAX_GAPS_READ)
+    return [ConnectionGap(r.connection_id, r.started_at, r.ended_at, r.reason) for r in reversed(got)]
+
+
 # ---- derived KPI rows -------------------------------------------------------------------------------
 
 def derived_start(s: TenantSession, connection_id: UUID, at_: datetime) -> datetime:
@@ -508,7 +560,8 @@ def replace_derived(s: TenantSession, connection_id: UUID, start: datetime, end:
 
 
 __all__ = [
-    "Connection", "ConnEvent", "DEFAULT_AUTOMATION", "DerivedRun", "DerivedStop", "KINDS", "MapIn", "MapRow",
+    "Connection", "ConnectionGap", "ConnEvent", "DEFAULT_AUTOMATION", "GapIn", "gaps_between", "line_gaps",
+    "save_gaps", "DerivedRun", "DerivedStop", "KINDS", "MapIn", "MapRow",
     "RawSignal", "ROLES", "STATUSES", "SaveSignalsResult", "SignalIn", "check_label", "create", "derived_start",
     "get", "get_map", "last_before", "list_connections", "list_events", "log_event", "replace_derived",
     "save_browse", "save_map", "save_signals", "set_automation", "set_health", "set_status", "signals_between",

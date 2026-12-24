@@ -18,6 +18,10 @@
    "group": "rule",
    "why": "the on-site collector's API key and its scope"
   },
+  "POST /connections/{connection_id}/collector/gaps": {
+   "group": "rule",
+   "why": "the on-site collector's API key and its scope"
+  },
   "POST /connections/{connection_id}/collector/health": {
    "group": "rule",
    "why": "the on-site collector's API key and its scope"

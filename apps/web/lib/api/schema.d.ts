@@ -2668,6 +2668,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/connections/{connection_id}/collector/gaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Collector Gaps
+         * @description Stretches nothing could be read for. The KPIs from the first of them on are worked out again without them.
+         */
+        post: operations["collector_gaps_connections__connection_id__collector_gaps_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/connections/{connection_id}/collector/health": {
         parameters: {
             query?: never;
@@ -28173,6 +28193,37 @@ export interface components {
             /** Title */
             title?: string | null;
         };
+        /**
+         * GapReportIn
+         * @description A stretch the collector could not read after a dropped link and could not get back (brief 336).
+         */
+        GapReportIn: {
+            /** Addresses */
+            addresses?: string[];
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+        };
+        /** GapsIn */
+        GapsIn: {
+            /** Items */
+            items: components["schemas"]["GapReportIn"][];
+        };
+        /** GapsOut */
+        GapsOut: {
+            rebuilt?: components["schemas"]["Rebuilt"] | null;
+            /** Saved */
+            saved: number;
+        };
         /** GenerateIn */
         GenerateIn: {
             /**
@@ -31357,6 +31408,24 @@ export interface components {
              */
             trend: components["schemas"]["KpiValueOut"][];
         };
+        /**
+         * KpiGap
+         * @description A stretch nothing could be read for (brief 336): not counted as running or stopped.
+         */
+        KpiGap: {
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+        };
         /** KpiImportOut */
         KpiImportOut: {
             /** Created At */
@@ -32395,6 +32464,11 @@ export interface components {
             change: components["schemas"]["KpiChange"];
             current: components["schemas"]["KpiOee"];
             data: components["schemas"]["KpiDataCounts"];
+            /**
+             * Gaps
+             * @description Stretches nothing could be read for, oldest first
+             */
+            gaps?: components["schemas"]["KpiGap"][];
             line: components["schemas"]["KpiRef"];
             /** Pareto Machine */
             pareto_machine: components["schemas"]["KpiLoss"][];
@@ -62870,6 +62944,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LiveConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    collector_gaps_connections__connection_id__collector_gaps_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GapsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GapsOut"];
                 };
             };
             /** @description Validation Error */

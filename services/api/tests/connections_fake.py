@@ -12,7 +12,7 @@ import store
 from kpis_fake import FakeEvent, FakeKpis, FakeRun
 from store import connections as real
 from store.connections import (  # noqa: F401  (the route reads these names from the module)
-    DEFAULT_AUTOMATION, KINDS, ROLES, ConnEvent, Connection, DerivedRun, DerivedStop, MapIn, MapRow, RawSignal,
+    DEFAULT_AUTOMATION, ConnectionGap, GapIn, KINDS, ROLES, ConnEvent, Connection, DerivedRun, DerivedStop, MapIn, MapRow, RawSignal,
     SaveSignalsResult, SignalIn, check_label,
 )
 from store.errors import StoreInvalidInput, StoreNotFound
@@ -35,15 +35,18 @@ class _Conn:
 
 class FakeConnections:
     MapIn, SignalIn, DerivedStop, DerivedRun = MapIn, SignalIn, DerivedStop, DerivedRun
+    GapIn = GapIn
     KINDS, ROLES = KINDS, ROLES
 
     def __init__(self, db, kpis: FakeKpis):
         self.db = db
         self.kpis = kpis
+        kpis.gap_source = self.line_gaps
         self.conns: dict[UUID, _Conn] = {}
         self.maps: dict[UUID, list[MapRow]] = {}
         self.events: dict[UUID, list[ConnEvent]] = {}
         self.signals: dict[UUID, dict[tuple[str, datetime], Any]] = {}
+        self.gaps: dict[UUID, dict[datetime, ConnectionGap]] = {}
 
     # ---- connection
     def _c(self, s, cid) -> _Conn:
@@ -190,6 +193,22 @@ class FakeConnections:
         return out
 
     # ---- derived rows
+    def save_gaps(self, s, cid, gaps):
+        c = self._c(s, cid)
+        kept = self.gaps.setdefault(c.id, {})
+        for g in gaps:
+            end = max(g.end, kept[g.start].end) if g.start in kept else g.end
+            kept[g.start] = ConnectionGap(c.id, g.start, end, g.reason)
+        return len(gaps)
+
+    def gaps_between(self, s, cid, start, end):
+        got = self.gaps.get(self._c(s, cid).id, {})
+        return [g for _a, g in sorted(got.items()) if g.end > start and g.start < end]
+
+    def line_gaps(self, s, line_id, start, end):
+        return [g for c in self.conns.values() if c.tenant == s.tenant_id and c.line_id == line_id and c.status == "on"
+                for g in self.gaps_between(s, c.id, start, end)]
+
     def derived_start(self, s, cid, at_):
         starts = [e.started_at for e in self.kpis.events if getattr(e, "source_file", None) == f"conn:{cid}"
                   and e.started_at < at_ <= e.ended_at]

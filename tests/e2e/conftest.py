@@ -34,3 +34,32 @@ def _fresh_database_per_module(request):
             yield
         finally:
             os.environ["STORE_TEST_DATABASE_URL"] = _BASE_URL
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _no_engine_left_over(_fresh_database_per_module):
+    """The app caches its settings and one engine per process (brief 336, seen in 329). A module that loaded the app
+    left later modules talking to its dropped database. Forget both around every module, and undo a module (or a
+    script it ran) replacing ``api.db.get_engine`` or ``DATABASE_URL`` for good."""
+    try:
+        from api import db
+        from api.core.settings import get_settings
+    except ImportError:            # a run without the API installed has nothing cached
+        yield
+        return
+    get_engine, url = db.get_engine, os.environ.get("DATABASE_URL")
+
+    def forget() -> None:
+        get_settings.cache_clear()
+        db._engine_for.cache_clear()
+
+    forget()
+    try:
+        yield
+    finally:
+        db.get_engine = get_engine
+        if url is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = url
+        forget()

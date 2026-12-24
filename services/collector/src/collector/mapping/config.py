@@ -32,9 +32,10 @@ from collector.sources.base import Source
 
 COMMON = {"kind"}
 KEYS: dict[str, set[str]] = {
-    "opcua": {"endpoint", "username", "password_env", "security", "certificate", "private_key", "browse_depth"},
+    "opcua": {"endpoint", "username", "password_env", "security", "certificate", "private_key", "browse_depth", "queue_size",
+              "session_timeout_s"},
     "mqtt": {"host", "port", "tls", "ca_file", "client_id", "username", "password_env", "topics", "value_path",
-             "ts_path", "listen_seconds"},
+             "ts_path", "listen_seconds", "persistent_session"},
     "sql": {"dialect", "dsn_env", "sqlite_path", "allow_list", "query", "shape", "address_column", "ts_column",
             "value_column", "poll_seconds"},
     "pi": {"base_url", "username", "password_env", "data_server", "name_filter", "verify", "poll_seconds"},
@@ -143,14 +144,17 @@ def make_source(cfg: ConnectionConfig, env: Optional[Mapping[str, str]] = None) 
         return src.OpcuaSource(str(s["endpoint"]), username=s.get("username"),
                                password=_secret(env, s.get("password_env")), security=s.get("security", "None"),
                                certificate=s.get("certificate"), private_key=s.get("private_key"),
-                               browse_depth=int(s.get("browse_depth", 4)))
+                               browse_depth=int(s.get("browse_depth", 4)),
+                               queue_size=int(s.get("queue_size", 1000)),
+                               session_timeout_s=float(s.get("session_timeout_s", 300)))
     if cfg.kind == "mqtt":
         from collector.mqtt.config import BrokerConfig
 
         broker = BrokerConfig(host=str(s["host"]), client_id=str(s.get("client_id") or f"collector-{cfg.connection_id[:8]}"),
                               port=int(s.get("port", 8883)), tls=bool(s.get("tls", True)),
                               ca_file=Path(s["ca_file"]) if s.get("ca_file") else None, username=s.get("username"),
-                              password_env=s.get("password_env"))
+                              password_env=s.get("password_env"),
+                              persistent_session=bool(s.get("persistent_session", True)))
         kw: dict[str, Any] = {k: s[k] for k in ("value_path", "ts_path", "listen_seconds") if k in s}
         if s.get("topics"):
             kw["topics"] = list(s["topics"])

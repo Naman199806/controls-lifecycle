@@ -38,6 +38,7 @@ import { OpenStopsTable } from "./open-stops-table";
 // Brief 245: the cards under the answer load after first paint (with the skeleton rows while they do).
 const cardLoading = () => <SkeletonRows rows={2} />;
 const FixesThisMonth = dynamic(() => import("@/features/fix-check/fixes-list").then((m) => m.FixesThisMonth), { loading: cardLoading });
+const LineGapsCard = dynamic(() => import("@/features/kpis/line-gaps-card").then((m) => m.LineGapsCard));
 const LineMapCard = dynamic(() => import("@/features/line-setup/line-map-card").then((m) => m.LineMapCard), { loading: cardLoading });
 const StopReasonCoverageCard = dynamic(() => import("@/features/stop-reasons/coverage-card").then((m) => m.StopReasonCoverageCard), { loading: cardLoading });
 const LineProblemSolvingCard = dynamic(() => import("@/features/problem-reports/line-problem-solving-card").then((m) => m.LineProblemSolvingCard), { loading: cardLoading });
@@ -104,6 +105,7 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
         </KeyNumbers>
       )}
 
+      <LineGapsCard lineId={line.id} lineName={line.name} />
       <LineMapCard lineId={line.id} />
       <StopReasonCoverageCard lineId={line.id} />
 

@@ -158,6 +158,13 @@ class KpiDataCounts(BaseModel):
     events: int
 
 
+class KpiGap(BaseModel):
+    """A stretch nothing could be read for (brief 336): not counted as running or stopped."""
+    start: datetime
+    end: datetime
+    reason: str
+
+
 class LineKpisOut(BaseModel):
     line: KpiRef
     window: KpiWindow
@@ -175,6 +182,7 @@ class LineKpisOut(BaseModel):
     planned_downtime_minutes: float
     data: KpiDataCounts
     source: str
+    gaps: list[KpiGap] = Field(default_factory=list, description="Stretches nothing could be read for, oldest first")
 
 
 class KpiLineSummary(BaseModel):
@@ -287,6 +295,18 @@ def _loss(p: Any, names: dict[str, str], risk: dict[str, Optional[int]]) -> KpiL
                    share=p.share, cumulative_share=p.cumulative_share)
 
 
+def _gaps(kpi_store: Any, s: Any, line_id: UUID, start: datetime, stop: datetime) -> list[KpiGap]:
+    """The line's unread stretches inside the window, overlaps joined."""
+    out: list[KpiGap] = []
+    for g in sorted(kpi_store.line_gaps(s, line_id, start, stop), key=lambda g: g.start):
+        a, b = max(g.start, start), min(g.end, stop)
+        if out and a <= out[-1].end:
+            out[-1].end = max(out[-1].end, b)
+        elif b > a:
+            out.append(KpiGap(start=a, end=b, reason=g.reason))
+    return out
+
+
 def _machine_names(s: Any, events: list[Any]) -> dict[str, str]:
     from store import kpis as kpi_store  # not re-exported by store/__init__ yet (see PR notes)
 
@@ -391,6 +411,7 @@ def line_kpis(line_id: UUID, days: int = Query(default=7, ge=1, le=MAX_DAYS),
         if line is None:
             line = store.lines.get(s, line_id).name
         names = _machine_names(s, events)
+        gaps = _gaps(kpi_store, s, line_id, start, stop)
         rep = line_report(_periods(runs), _stops(events), start=start, end=stop, line_id=str(line_id))
         risk = _risk(s, sorted({p.machine_id for p in rep.top_losses if p.machine_id}))
     in_window = sum(1 for r in runs if start <= r.started_at < stop)
@@ -406,7 +427,7 @@ def line_kpis(line_id: UUID, days: int = Query(default=7, ge=1, le=MAX_DAYS),
         top_losses=[_loss(p, names, risk) for p in rep.top_losses],
         reliability=[KpiReliability(**r.model_dump(), machine_name=names.get(r.machine_id)) for r in rep.reliability],
         planned_downtime_minutes=rep.planned_downtime_minutes,
-        data=KpiDataCounts(runs=in_window, events=ev_window), source=rep.source)
+        data=KpiDataCounts(runs=in_window, events=ev_window), source=rep.source, gaps=gaps)
 
 
 @router.get("/kpis/summary", response_model=KpiSummaryOut)
