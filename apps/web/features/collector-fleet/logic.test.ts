@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ago, configState, isSilent, parseDocument, toText, updateReason, updateState } from "./logic";
-import type { Collector } from "./types";
+import { ago, configState, isSilent, offerState, parseDocument, releaseNote, toText, updateReason, updateState } from "./logic";
+import type { Collector, Release } from "./types";
 
 const NOW = Date.parse("2026-01-05T10:00:00Z");
 const base: Collector = {
   id: "c", tenant_id: "t", tenant: "Sample Plant", site: "Line 1", version: "1.0.0", ring: "stable", last_heartbeat: "2026-01-05T09:59:30Z",
   applied_config_version: 2, latest_config_version: 2, pending_config: false, config_error: null, update_status: null, update_version: null, update_detail: null,
+  updates_paused: false, offered_version: null,
 };
 
 test("heartbeat age and silence", () => {
@@ -46,4 +47,16 @@ test("a refused update says why, and a failed download is not called refused", (
   assert.equal(updateReason(download), "Download failed: timed out");
   assert.equal(updateReason({ ...base, update_status: "updated", update_detail: "1.0.0 -> 1.1.0" }), null);
   assert.equal(updateReason(base), null);
+});
+
+test("what a collector is waiting for, and why a release is not being offered", () => {
+  assert.equal(offerState(base), null);
+  assert.equal(offerState({ ...base, offered_version: "1.1.0" })?.label, "Waiting to install 1.1.0");
+  assert.equal(offerState({ ...base, updates_paused: true })?.label, "Updates paused");
+  const r: Release = { version: "1.1.0", stage: "canary", published_at: "2026-01-05T09:00:00Z", blockers: [], paused: false, hosted: true, file_ready: true };
+  assert.equal(releaseNote(r), null);
+  assert.equal(releaseNote({ ...r, file_ready: false }), "File not uploaded yet: not offered");
+  assert.equal(releaseNote({ ...r, hosted: false, file_ready: false }), null);
+  assert.equal(releaseNote({ ...r, paused: true }), "Paused: not offered");
+  assert.equal(releaseNote({ ...r, stage: "halted", paused: true }), null);
 });

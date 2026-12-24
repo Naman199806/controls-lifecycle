@@ -122,7 +122,7 @@ def run_apply(program_dir: Path, data_dir: Path, host: FleetHost, *, api_url: st
         return done("waiting", f"blocked window {window['start']}-{window['end']}", v)
 
     exe = program_dir / "versions" / v / "collector.exe"
-    part = exe.with_suffix(".part")
+    part = exe.parent / f"collector-{release.sha256[:12]}.part"     # kept when the line drops, and continued
 
     def refuse(why: str) -> ApplyResult:
         part.unlink(missing_ok=True)
@@ -133,9 +133,11 @@ def run_apply(program_dir: Path, data_dir: Path, host: FleetHost, *, api_url: st
     exe.parent.mkdir(parents=True, exist_ok=True)
     try:
         host.download(release.url, part, release.size)
-    except (httpx.HTTPError, OSError, CollectorError) as e:
-        part.unlink(missing_ok=True)
+    except (httpx.HTTPError, OSError) as e:
         return done("failed", f"download failed: {e}", v)   # network: tried again next time, not blocked
+    except CollectorError as e:
+        part.unlink(missing_ok=True)
+        return done("failed", f"download failed: {e.message}", v)
     if part.stat().st_size != release.size:
         return refuse("size does not match the signed manifest")
     if sha256_file(part) != release.sha256:

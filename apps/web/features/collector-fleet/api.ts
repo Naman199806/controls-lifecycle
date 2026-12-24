@@ -1,6 +1,6 @@
 /** Fleet calls (brief 302). Offline they run on ./mock. */
 import { API_CONFIGURED, api } from "@/lib/api";
-import { mockDetail, mockDiagnostics, mockList, mockPush, mockReleases, mockRevert, mockRing, mockStage } from "./mock";
+import { mockDetail, mockDiagnostics, mockList, mockPause, mockPush, mockReleases, mockRevert, mockRing, mockStage, mockUpdates } from "./mock";
 import type { CollectorDetail, CollectorPage, ReleaseList, Ring } from "./types";
 
 const at = (id: string) => `/collector-fleet/${encodeURIComponent(id)}`;
@@ -25,3 +25,7 @@ export const setRing = (id: string, ring: Ring) =>
 export const listReleases = () => (API_CONFIGURED ? api.get<ReleaseList>("/collector-fleet/releases") : offline(mockReleases));
 export const setStage = (version: string, stage: "all" | "halted") =>
   API_CONFIGURED ? api.post<ReleaseList>(`/collector-fleet/releases/${version}/${stage === "all" ? "promote" : "halt"}`) : offline(() => mockStage(version, stage));
+export const setReleasePaused = (version: string, paused: boolean) =>
+  API_CONFIGURED ? api.post<ReleaseList>(`/collector-fleet/releases/${version}/${paused ? "pause" : "resume"}`) : offline(() => mockPause(version, paused));
+export const setUpdatesPaused = (id: string, paused: boolean) =>
+  API_CONFIGURED ? api.put<CollectorDetail>(`${at(id)}/updates`, { body: { paused } }) : offline(() => mockUpdates(id, paused));

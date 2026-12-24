@@ -27,6 +27,9 @@ RINGS = ("canary", "stable")
 DIAGNOSTICS_DAYS = 30
 MAX_DOCUMENT_BYTES = 256 * 1024
 MAX_BUNDLE_BYTES = 1024 * 1024
+#: A release's program file is kept in parts of this size (the last one is what remains).
+FILE_PART_BYTES = 4 * 1024 * 1024
+MAX_FILE_BYTES = 200 * 1024 * 1024          # the collector's own limit (collector.updater.MAX_EXE_BYTES)
 _SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
@@ -56,6 +59,7 @@ class Collector:
     update_detail: Optional[str]
     failed_versions: list[str]
     last_checkin_at: datetime
+    updates_paused: bool = False
 
 
 @dataclass(frozen=True)
@@ -83,6 +87,23 @@ class Release:
     signature: str
     stage: str
     published_at: datetime
+    paused: bool = False
+    file_parts: int = 0
+    file_ready: bool = False
+
+    @property
+    def hosted(self) -> bool:
+        """The signed manifest says to download it from us, so it is offered only once we hold the file."""
+        try:
+            url = str(json.loads(self.manifest)["url"])
+        except (ValueError, KeyError, TypeError):
+            return False
+        return url.endswith(file_path(self.version))
+
+
+def file_path(version: str) -> str:
+    """Where the API serves a release's file; the signed manifest's url ends with this."""
+    return f"/collector/releases/{version}/collector.exe"
 
 
 def _bad(message: str, **details: Any) -> StoreInvalidInput:
@@ -145,9 +166,27 @@ def choose_release(releases: Iterable[Release], *, ring: str, current: str,
     """The newest release this collector should install: canary sites get canary and general releases, the rest only
     general ones. Halted releases and versions that rolled back here are never offered."""
     ok = [r for r in releases
-          if (r.stage == "all" or (r.stage == "canary" and ring == "canary"))
-          and r.version not in failed and version_key(r.version) > version_key(current)]
+          if _on(r, ring) and r.version not in failed and version_key(r.version) > version_key(current)]
     return max(ok, key=lambda r: version_key(r.version), default=None)
+
+
+def _on(release: Release, ring: str) -> bool:
+    """Whether a release is switched on for a ring: its stage, not paused, and its file here if we host it."""
+    staged = release.stage == "all" or (release.stage == "canary" and ring == "canary")
+    return staged and not release.paused and (release.file_ready or not release.hosted)
+
+
+def offered_to(releases: Iterable[Release], c: Collector) -> Optional[Release]:
+    """What this collector is offered now; nothing while its updates are paused."""
+    if c.updates_paused:
+        return None
+    return choose_release(releases, ring=c.ring, current=c.version, failed=c.failed_versions)
+
+
+def may_download(release: Release, collectors: Iterable[Collector]) -> bool:
+    """A plant may fetch a file that is switched on for one of its collectors. The version is not compared: an
+    administrator there may be going back to an older one, which the collector itself allows or refuses."""
+    return release.file_ready and any(not c.updates_paused and _on(release, c.ring) for c in collectors)
 
 
 def promotion_blockers(collectors: Iterable[Collector], version: str) -> list[str]:
@@ -181,7 +220,7 @@ _SELECT = ("select c.*, t.name as tenant_name, coalesce((select max(f.version) f
 def _collector(r: Any) -> Collector:
     return Collector(r.id, r.tenant_id, r.tenant_name, r.site, r.version, r.ring, r.applied_config_version,
                      r.latest_config_version, r.config_error, r.update_status, r.update_version, r.update_detail,
-                     list(r.failed_versions or []), r.last_checkin_at)
+                     list(r.failed_versions or []), r.last_checkin_at, r.updates_paused)
 
 
 def get_collector(s: Session, collector_id: UUID) -> Collector:
@@ -202,6 +241,23 @@ def list_collectors(s: Session, cursor: Optional[str] = None, limit: Optional[in
     got = rows(s, f"{_SELECT}{where} order by c.id limit :_lim", **p, _lim=n + 1)
     return Page(items=[_collector(r) for r in got[:n]],
                 next_cursor=encode_cursor(_CURSOR, [got[n - 1].id]) if len(got) > n else None)
+
+
+def find_collector(s: TenantSession, site: str) -> Optional[Collector]:
+    r = one_or_none(s, f"{_SELECT} and c.tenant_id = :t and c.site = :s", t=s.tenant_id, s=site)
+    return _collector(r) if r else None
+
+
+def tenant_collectors(s: TenantSession) -> list[Collector]:
+    """Every collector of the session's company (bounded)."""
+    return [_collector(r) for r in rows(s, f"{_SELECT} and c.tenant_id = :t order by c.id limit 500", t=s.tenant_id)]
+
+
+def set_updates_paused(s: Session, collector_id: UUID, paused: bool, user_id: Optional[UUID]) -> Collector:
+    c = get_collector(s, collector_id)
+    execute(s, "update fleet_collector set updates_paused = :p where id = :id", p=paused, id=c.id)
+    _audit(s, c, user_id, "collector.updates.paused" if paused else "collector.updates.resumed", {})
+    return get_collector(s, c.id)
 
 
 def all_collectors(s: Session) -> list[Collector]:
@@ -375,9 +431,10 @@ def get_bundle(s: Session, collector_id: UUID, diagnostics_id: UUID, *, now: dat
 # ---- releases -------------------------------------------------------------------------------------------------------
 
 def list_releases(s: Session) -> list[Release]:
-    got = rows(s, "select version, manifest, signature, stage, published_at from collector_release "
-                  "order by published_at desc limit 100")
-    return [Release(r.version, r.manifest, r.signature, r.stage, r.published_at) for r in got]
+    got = rows(s, "select version, manifest, signature, stage, published_at, paused, file_parts, "
+                  "file_ready_at is not null as file_ready from collector_release order by published_at desc limit 100")
+    return [Release(r.version, r.manifest, r.signature, r.stage, r.published_at, r.paused, r.file_parts, r.file_ready)
+            for r in got]
 
 
 def get_release(s: Session, version: str) -> Release:
@@ -404,6 +461,19 @@ def publish_release(s: Session, manifest: str, signature: str) -> Release:
     return get_release(s, version)
 
 
+def set_paused(s: Session, version: str, paused: bool) -> Release:
+    """Stop offering a release until resumed. Sites already on it stay on it."""
+    get_release(s, version)
+    execute(s, "update collector_release set paused = :p where version = :v", p=paused, v=version)
+    return get_release(s, version)
+
+
+def set_file_progress(s: Session, version: str, *, parts: int, ready: bool) -> None:
+    """How many parts of the file are stored; ``ready`` once they hash to the signed sha256. Never un-readied."""
+    execute(s, "update collector_release set file_parts = :n, file_ready_at = case when :r then now() end "
+               "where version = :v and file_ready_at is null", n=parts, r=ready, v=version)
+
+
 def set_stage(s: Session, version: str, stage: str) -> Release:
     """canary -> all (only when the canary rule allows) or -> halted. A halted release stays halted."""
     r = get_release(s, version)
@@ -421,7 +491,9 @@ def set_stage(s: Session, version: str, stage: str) -> Release:
     return get_release(s, version)
 
 
-__all__ = ["Collector", "ConfigVersion", "DIAGNOSTICS_DAYS", "Diagnostics", "RINGS", "Release", "all_collectors",
+__all__ = ["Collector", "ConfigVersion", "DIAGNOSTICS_DAYS", "Diagnostics", "FILE_PART_BYTES",
+           "MAX_FILE_BYTES", "RINGS", "Release", "all_collectors", "file_path", "find_collector", "may_download",
+           "offered_to", "set_file_progress", "set_paused", "set_updates_paused", "tenant_collectors",
            "check_in", "choose_release", "get_bundle", "get_collector", "get_config", "get_release",
            "list_collectors", "list_configs", "list_diagnostics", "list_releases", "pending_config",
            "pending_diagnostics", "promotion_blockers", "publish_config", "publish_release", "purge_diagnostics",

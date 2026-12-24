@@ -8,8 +8,8 @@ import { Badge, Button, Card, CardHeader, EmptyState, Field, Input, PageHeader, 
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { useState } from "react";
-import { askDiagnostics, getBundle, getCollector, listCollectors, listReleases, pushConfig, revertConfig, setRing, setStage } from "./api";
-import { STAGE_LABEL, ago, configState, isSilent, parseDocument, toText, updateReason, updateState } from "./logic";
+import { askDiagnostics, getBundle, getCollector, listCollectors, listReleases, pushConfig, revertConfig, setReleasePaused, setRing, setStage, setUpdatesPaused } from "./api";
+import { STAGE_LABEL, ago, configState, isSilent, offerState, parseDocument, releaseNote, toText, updateReason, updateState } from "./logic";
 import type { Collector, CollectorDetail, ReleaseList, Ring } from "./types";
 
 type Ask = { title: string; body: string; label: string; run: () => Promise<unknown> } | null;
@@ -18,10 +18,11 @@ function Row({ c, staff, now, open, onOpen }: { c: Collector; staff: boolean; no
   const config = configState(c);
   const update = updateState(c);
   const reason = updateReason(c);
+  const offer = offerState(c);
   return (
     <tr>
       <Td className="font-medium">{staff ? `${c.tenant} · ${c.site}` : c.site}</Td>
-      <Td><span className="font-mono text-xs">{c.version}</span>{update && <div className="mt-1"><Badge tone={update.tone}>{update.label}</Badge></div>}{reason && <p className="mt-1 max-w-64 break-words text-xs text-ink-muted">{reason}</p>}</Td>
+      <Td><span className="font-mono text-xs">{c.version}</span>{update && <div className="mt-1"><Badge tone={update.tone}>{update.label}</Badge></div>}{offer && <div className="mt-1"><Badge tone={offer.tone}>{offer.label}</Badge></div>}{reason && <p className="mt-1 max-w-64 break-words text-xs text-ink-muted">{reason}</p>}</Td>
       <Td>{c.ring === "canary" ? "Canary" : "Stable"}</Td>
       <Td>{ago(c.last_heartbeat, now)}{isSilent(c, now) && <div className="mt-1"><Badge tone="danger">Silent</Badge></div>}</Td>
       <Td><Badge tone={config.tone}>{config.label}</Badge></Td>
@@ -75,6 +76,13 @@ function Detail({ id, staff, onChanged }: { id: string; staff: boolean; onChange
       <p role="status" className="text-sm text-success">{done}</p>
       {c.config_error && <p className="text-sm text-danger">The collector kept its old config: {c.config_error}</p>}
       {updateReason(c) && <p className="text-sm text-danger">Last update: {updateReason(c)}</p>}
+
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <Button disabled={busy} onClick={() => act(() => setUpdatesPaused(id, !c.updates_paused), c.updates_paused ? "Updates resumed." : "Updates paused. This collector stays on its version.")}>
+          {c.updates_paused ? "Resume updates" : "Pause updates"}
+        </Button>
+        <span className="text-ink-muted">{c.updates_paused ? "Held on its version until you resume." : "Blocked windows in the config set the times it must not update."}</span>
+      </div>
 
       {staff && (
         <div className="max-w-xs">
@@ -135,10 +143,11 @@ function Releases() {
   const { data, error, reload } = useLoad(listReleases, []);
   const [failure, setFailure] = useState<unknown>(null);
   const [ask, setAsk] = useState<Ask>(null);
-  const change = (version: string, stage: "all" | "halted") => async () => {
+  const run = (call: () => Promise<unknown>) => async () => {
     setFailure(null);
-    try { await setStage(version, stage); reload(); } catch (e) { setFailure(e); }
+    try { await call(); reload(); } catch (e) { setFailure(e); }
   };
+  const change = (version: string, stage: "all" | "halted") => run(() => setStage(version, stage));
   const list: ReleaseList["items"] = data?.items ?? [];
   return (
     <Card>
@@ -150,11 +159,13 @@ function Releases() {
             <li key={r.version} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-sm">
               <span className="flex flex-wrap items-center gap-2"><span className="font-mono">{r.version}</span>
                 <Badge tone={r.stage === "halted" ? "danger" : r.stage === "all" ? "success" : "info"}>{STAGE_LABEL[r.stage]}</Badge>
+                {releaseNote(r) && <span className="text-ink-muted">{releaseNote(r)}</span>}
                 {r.blockers.length > 0 && <span className="text-ink-muted">Not ready for every site: {r.blockers.join("; ")}</span>}</span>
               {r.stage !== "halted" && (
                 <span className="flex flex-wrap gap-2">
                   {r.stage === "canary" && <Button disabled={r.blockers.length > 0} onClick={() => setAsk({ title: `Send ${r.version} to every site?`,
                     body: "Collectors install it outside their blocked windows.", label: "Send to all", run: change(r.version, "all") })}>Send {r.version} to all</Button>}
+                  <Button onClick={run(() => setReleasePaused(r.version, !r.paused))}>{r.paused ? "Resume" : "Pause"} {r.version}</Button>
                   <Button variant="danger" onClick={() => setAsk({ title: `Halt ${r.version}?`, body: "No collector will be offered it again. Sites already on it stay on it.",
                     label: "Halt", run: change(r.version, "halted") })}>Halt {r.version}</Button>
                 </span>

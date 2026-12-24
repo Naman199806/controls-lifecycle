@@ -14,7 +14,15 @@
    "status": "scope_only",
    "why": "outside the matrix: an API scope decides"
   },
+  "POST /collector-fleet/releases/{version}/pause": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
   "POST /collector-fleet/releases/{version}/promote": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "POST /collector-fleet/releases/{version}/resume": {
    "status": "scope_only",
    "why": "outside the matrix: an API scope decides"
   },
@@ -47,6 +55,12 @@
   "PUT /collector-fleet/{collector_id}/ring": {
    "status": "scope_only",
    "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /collector-fleet/{collector_id}/updates": {
+   "status": "checked",
+   "actions": [
+    "permissions.edit"
+   ]
   }
  }
 }

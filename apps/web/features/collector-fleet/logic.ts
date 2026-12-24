@@ -42,6 +42,19 @@ export function updateReason(c: Collector): string | null {
   return why.charAt(0).toUpperCase() + why.slice(1);
 }
 
+/** What the server is offering this collector now, or that someone is holding it on its version. */
+export function offerState(c: Collector): { label: string; tone: Tone } | null {
+  if (c.updates_paused) return { label: "Updates paused", tone: "neutral" };
+  return c.offered_version ? { label: `Waiting to install ${c.offered_version}`, tone: "info" } : null;
+}
+
+/** Why a release that is not halted still reaches nobody. */
+export function releaseNote(r: Release): string | null {
+  if (r.stage === "halted") return null;
+  if (r.hosted && !r.file_ready) return "File not uploaded yet: not offered";
+  return r.paused ? "Paused: not offered" : null;
+}
+
 export const STAGE_LABEL: Record<Release["stage"], string> = { canary: "Canary sites", all: "All sites", halted: "Halted" };
 
 /** The config document as the text a person edits. */

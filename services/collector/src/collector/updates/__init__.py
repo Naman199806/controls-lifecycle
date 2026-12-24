@@ -9,11 +9,28 @@ Two processes, both outbound-only:
 
 Nothing here connects to a PLC or listens on a port, and no cloud setting can enable a write.
 """
-from collector.updates.agent import RemoteAgent
-from collector.updates.installer import HEALTH_TIMEOUT_S, ApplyResult, run_apply
-from collector.updates.manifest import Release, ReleaseError, verify_release
-from collector.updates.remote_config import apply_config, apply_settings, load_settings, validate_document
-from collector.updates.windows import blocked_now
+from importlib import import_module
+from typing import TYPE_CHECKING, Any
 
-__all__ = ["HEALTH_TIMEOUT_S", "ApplyResult", "Release", "ReleaseError", "RemoteAgent", "apply_config",
-           "apply_settings", "blocked_now", "load_settings", "run_apply", "validate_document", "verify_release"]
+# Loaded on first use (brief 331): collector-updater.exe needs ``windows`` but must not pull in the live-source stack
+# that ``remote_config`` reaches through ``collector.mapping``.
+_PUBLIC = {"RemoteAgent": "agent", "HEALTH_TIMEOUT_S": "installer", "ApplyResult": "installer",
+           "run_apply": "installer", "Release": "manifest", "ReleaseError": "manifest", "verify_release": "manifest",
+           "apply_config": "remote_config", "apply_settings": "remote_config", "load_settings": "remote_config",
+           "validate_document": "remote_config", "blocked_now": "windows"}
+
+if TYPE_CHECKING:  # pragma: no cover - also how PyInstaller's analysis sees them
+    from collector.updates.agent import RemoteAgent
+    from collector.updates.installer import HEALTH_TIMEOUT_S, ApplyResult, run_apply
+    from collector.updates.manifest import Release, ReleaseError, verify_release
+    from collector.updates.remote_config import apply_config, apply_settings, load_settings, validate_document
+    from collector.updates.windows import blocked_now
+
+
+def __getattr__(name: str) -> Any:
+    if name not in _PUBLIC:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    return getattr(import_module(f"{__name__}.{_PUBLIC[name]}"), name)
+
+
+__all__ = list(_PUBLIC)

@@ -2,13 +2,14 @@
 """The founder's collector release: build, sign, verify, publish (brief 326).
 
     python packaging/release.py keygen --out <folder outside the repo>
-    python packaging/release.py release --key <path to release.pem> --url https://<api host>/.../collector.exe \\
-        --api https://<api host> [--exe dist/collector.exe] [--rotate-to new-keys.pub] [--publish]
+    python packaging/release.py release --key <path to release.pem> --api https://<api host> \\
+        [--url https://<other place>/collector.exe] [--exe dist/collector.exe] [--rotate-to new-keys.pub] [--publish]
 
 ``release`` builds the two exes with PyInstaller (unless --exe is given), signs the manifest, verifies it with the
-public keys the collector ships (packaging/release-key.pub) and writes dist/release-<version>.json. With --publish it
-first downloads --url and compares it with what was signed, then registers the release for canary sites
-(``COLLECTOR_RELEASE_API_KEY``, an admin key, from the environment). The private key is read from the path given,
+public keys the collector ships (packaging/release-key.pub) and writes dist/release-<version>.json. Without --url the
+manifest points at the API itself (brief 331): --publish registers the release for canary sites and uploads the exe,
+which the API keeps only if it matches what was signed. With --url (hosted elsewhere on the API host) it first
+downloads that and compares it. ``COLLECTOR_RELEASE_API_KEY``, an admin key, comes from the environment. The private key is read from the path given,
 never copied, never printed. Its passphrase is typed, never an argument. Runbook: docs/runbooks/collector-release-keys.md.
 """
 from __future__ import annotations
@@ -35,6 +36,7 @@ PACKAGING = Path(__file__).resolve().parent
 COLLECTOR = PACKAGING.parent
 REPO = COLLECTOR.parents[1]
 API_KEY_ENV = "COLLECTOR_RELEASE_API_KEY"
+PART_BYTES = 4 * 1024 * 1024            # the API takes the file in parts of this size
 
 
 class ReleaseError(CollectorError):
@@ -105,10 +107,18 @@ def make_release(*, key: Path, exe: Path, url: str, api: str, trusted: Path, out
     return target
 
 
-def publish(offer_file: Path, api: str, api_key: str, http: httpx.Client) -> None:
-    """Check the hosted file is the signed one, then register the release for canary sites."""
+def api_url_for(api: str, version: str = __version__) -> str:
+    """Where the API serves a release it hosts."""
+    return f"{api.rstrip('/')}/collector/releases/{version}/collector.exe"
+
+
+def publish(offer_file: Path, api: str, api_key: str, http: httpx.Client, exe: Optional[Path] = None) -> None:
+    """Register the release for canary sites. Hosted by the API: upload ``exe``. Hosted elsewhere: check that file first."""
     offer = json.loads(Path(offer_file).read_text(encoding="utf-8"))
     manifest = json.loads(offer["manifest"])
+    if manifest["url"] == api_url_for(api, manifest["version"]):
+        _publish_and_upload(offer, manifest, api, api_key, http, exe)
+        return
     digest, got = hashlib.sha256(), 0
     with http.stream("GET", manifest["url"]) as r:          # no API key: the download needs none
         r.raise_for_status()
@@ -124,6 +134,26 @@ def publish(offer_file: Path, api: str, api_key: str, http: httpx.Client) -> Non
         raise ReleaseError(f"the API did not take the release (HTTP {r.status_code})")
 
 
+def _publish_and_upload(offer: dict, manifest: dict, api: str, api_key: str, http: httpx.Client,
+                        exe: Optional[Path]) -> None:
+    if exe is None or Path(exe).stat().st_size != manifest["size"] or sha256_file(Path(exe)) != manifest["sha256"]:
+        raise ReleaseError(f"{exe} does not match the signed manifest; not published")
+    base, headers = api.rstrip("/"), {"X-API-Key": api_key}
+    r = http.post(f"{base}/collector-fleet/releases", json=offer, headers=headers)
+    if r.status_code not in (201, 409):                      # 409: registered before, the upload was cut: go on
+        raise ReleaseError(f"the API did not take the release (HTTP {r.status_code})")
+    with Path(exe).open("rb") as f:
+        for n, chunk in enumerate(iter(lambda: f.read(PART_BYTES), b"")):
+            r = http.put(f"{base}/collector-fleet/releases/{manifest['version']}/file/{n}", content=chunk,
+                         headers={**headers, "Content-Type": "application/octet-stream"})
+            if r.status_code == 409 and "already stored" in r.text:
+                return
+            if r.status_code != 200:
+                raise ReleaseError(f"the API did not take part {n} of the file (HTTP {r.status_code})")
+    if not any(x["version"] == manifest["version"] and x["file_ready"] for x in r.json()["items"]):
+        raise ReleaseError("the API does not report the file as stored")
+
+
 def main(argv: list[str] | None = None) -> int:  # pragma: no cover - prompts and PyInstaller
     ap = argparse.ArgumentParser(prog="release.py", description="Build, sign, verify and publish a collector release.")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -131,7 +161,7 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - prompts an
     k.add_argument("--out", type=Path, required=True)
     r = sub.add_parser("release")
     r.add_argument("--key", type=Path, required=True)
-    r.add_argument("--url", required=True, help="where collector.exe will be downloaded from (https, on the API host)")
+    r.add_argument("--url", help="download from elsewhere on the API host; default: the API keeps and serves it")
     r.add_argument("--api", required=True)
     r.add_argument("--exe", type=Path, help="an already built collector.exe; default: build now")
     r.add_argument("--rotate-to", type=Path, help="public key file collectors should trust from this release on")
@@ -149,15 +179,17 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - prompts an
         if a.publish and not api_key:
             raise ReleaseError(f"set {API_KEY_ENV} to publish")
         exe = a.exe or build()
-        offer = make_release(key=a.key, exe=exe, url=a.url, api=a.api, rotate_to=a.rotate_to,
+        url = a.url or api_url_for(a.api)
+        offer = make_release(key=a.key, exe=exe, url=url, api=a.api, rotate_to=a.rotate_to,
                              trusted=PACKAGING / signing.KEY_FILE, out=COLLECTOR / "dist",
                              passphrase=lambda: getpass.getpass("Release key passphrase: ").encode("utf-8"))
         print(f"Signed and verified: {offer}")
         if not a.publish:
-            print(f"Upload {exe} to {a.url}, then run again with --exe {exe} --publish")
+            where = f"Upload {exe} to {a.url}, then run" if a.url else "Run"
+            print(f"{where} again with --exe {exe} --publish")
             return 0
         with httpx.Client(timeout=60, follow_redirects=False) as http:
-            publish(offer, a.api, api_key, http)
+            publish(offer, a.api, api_key, http, exe)
         print("Published to canary sites. Promote it on Admin > Collectors once a canary runs it.")
         return 0
     except (CollectorError, FileExistsError, FileNotFoundError, httpx.HTTPError) as e:

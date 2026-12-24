@@ -31,6 +31,8 @@ KEY = Principal("service", str(uuid.uuid4()), str(TENANT), frozenset({"ingest:wr
 
 class FakeStore:
     validate_document = staticmethod(real.validate_document)
+    offered_to = staticmethod(real.offered_to)
+    may_download = staticmethod(real.may_download)
     choose_release = staticmethod(real.choose_release)
     promotion_blockers = staticmethod(real.promotion_blockers)
 
@@ -125,6 +127,34 @@ class FakeStore:
     def publish_release(self, s, manifest, signature):
         self.releases.append(real.Release(json.loads(manifest)["version"], manifest, signature, "canary", NOW))
 
+    def get_release(self, s, version):
+        found = next((r for r in self.releases if r.version == version), None)
+        if found is None:
+            from store import StoreNotFound
+            raise StoreNotFound("release not found")
+        return found
+
+    def find_collector(self, s, site):
+        return next((c for c in self.collectors.values() if c.site == site and c.tenant_id == s), None)
+
+    def tenant_collectors(self, s):
+        return [c for c in self.collectors.values() if c.tenant_id == s]
+
+    def _release(self, version, **kw):
+        from dataclasses import replace
+        self.releases = [replace(r, **kw) if r.version == version else r for r in self.releases]
+
+    def set_paused(self, s, version, paused):
+        self.get_release(s, version)
+        self._release(version, paused=paused)
+
+    def set_file_progress(self, s, version, *, parts, ready):
+        self._release(version, file_parts=parts, file_ready=ready)
+
+    def set_updates_paused(self, s, cid, paused, user_id):
+        self.get_collector(s, cid)
+        self._set(cid, updates_paused=paused)
+
     def set_stage(self, s, version, stage):
         from dataclasses import replace
         if stage == "all" and real.promotion_blockers(self.all_collectors(s), version):
@@ -140,12 +170,18 @@ class Resolver:
 
 @pytest.fixture
 def api():
+    return make_api()
+
+
+def make_api(*more_routers):
     store = FakeStore()
     who = {"p": STAFF}
     app = FastAPI()
     install_error_handlers(app)
     app.add_middleware(ErrorMiddleware)
     app.include_router(routes.router)
+    for r in more_routers:
+        app.include_router(r)
 
     @contextmanager
     def session(principal, *, staff):

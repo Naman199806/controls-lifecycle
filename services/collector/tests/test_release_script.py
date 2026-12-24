@@ -98,3 +98,29 @@ def test_publish_checks_the_hosted_file_first_and_the_api_key_comes_from_the_cal
     post = seen[-1]
     assert (post.method, post.url.path, post.headers["x-api-key"]) == ("POST", "/collector-fleet/releases", api_key)
     assert json.loads(post.content) == json.loads(offer.read_text())
+
+
+def test_a_release_the_api_hosts_is_registered_and_its_file_uploaded_in_parts(work, monkeypatch):
+    monkeypatch.setattr(release, "PART_BYTES", 4)
+    offer = release.make_release(**{**work, "url": release.api_url_for(API)})
+    seen: list[httpx.Request] = []
+    again = {"registered": False}
+
+    def handler(request):
+        seen.append(request)
+        if request.method == "POST":
+            return httpx.Response(409 if again["registered"] else 201, json={"items": []})
+        n = int(request.url.path.rsplit("/", 1)[1])
+        return httpx.Response(200, json={"items": [{"version": __version__, "file_ready": n == 2}]})
+
+    http = httpx.Client(transport=httpx.MockTransport(handler))
+    api_key = "sample-" + "staff-key"
+    release.publish(offer, API, api_key, http, work["exe"])
+    assert [r.method for r in seen] == ["POST", "PUT", "PUT", "PUT"]
+    assert b"".join(r.content for r in seen[1:]) == work["exe"].read_bytes()
+    assert all(r.headers["x-api-key"] == api_key for r in seen)
+    again["registered"] = True                                     # a cut upload is run again
+    release.publish(offer, API, api_key, http, work["exe"])
+    work["exe"].write_bytes(b"something else")
+    with pytest.raises(release.ReleaseError, match="does not match"):
+        release.publish(offer, API, api_key, http, work["exe"])

@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import os
+import platform
+import re
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -13,9 +15,18 @@ from collector.errors import CollectorConfigError
 DEFAULT_INCLUDE = ["*.L5X", "*.l5x", "*.aml", "*.AML", "*.csv", "*.CSV"]
 _KNOWN_KEYS = {
     "api_url", "api_key_env", "credential_target", "folders", "include", "proxy", "max_file_mb",
-    "stable_seconds", "scan_interval_s", "state_dir", "allow_insecure_http", "poll_jobs", "plc",
+    "stable_seconds", "scan_interval_s", "state_dir", "allow_insecure_http", "poll_jobs", "plc", "site",
 }
 _SECRET_KEYS = {"api_key", "key", "token", "password", "secret"}
+_SITE = re.compile(r"^[\w .\-/]{1,80}$")          # what the API accepts as a site name
+
+
+def site_name(value: str = "", *, node: str | None = None) -> str:
+    """What the fleet page calls this collector: `site` in collector.toml, else the computer's name."""
+    if value:
+        return value
+    node = platform.node() if node is None else node
+    return re.sub(r"[^\w .\-/]", "-", node)[:80] or "collector"
 
 
 @dataclass(frozen=True)
@@ -32,6 +43,7 @@ class Config:
     credential_target: str | None = None
     poll_jobs: bool = True
     plcs: tuple[dict, ...] = ()          # [[plc]] tables: native PLC reads (brief 280), read-only
+    site: str = ""                       # the name on the fleet page (brief 331); empty: the computer's name
 
     @property
     def max_file_bytes(self) -> int:
@@ -142,6 +154,10 @@ def parse_config(raw: Mapping, *, base_dir: Path = Path("."), check_folders: boo
     if not state_dir.is_absolute():
         state_dir = base_dir / state_dir
 
+    site = str(raw.get("site", "")).strip()
+    if site and not _SITE.match(site):
+        errors.append("site may hold letters, digits, spaces and . - / _ (at most 80)")
+
     if errors:
         raise CollectorConfigError("Invalid collector config:\n  - " + "\n  - ".join(errors),
                                    details={"errors": errors})
@@ -149,7 +165,7 @@ def parse_config(raw: Mapping, *, base_dir: Path = Path("."), check_folders: boo
                   proxy=str(proxy) if proxy else None, max_file_mb=max_mb, stable_seconds=stable,
                   scan_interval_s=interval, state_dir=state_dir,
                   credential_target=raw.get("credential_target"), poll_jobs=bool(raw.get("poll_jobs", True)),
-                  plcs=tuple(plcs))
+                  plcs=tuple(plcs), site=site)
 
 
 def _credential_manager(target: str) -> str | None:  # pragma: no cover - Windows only

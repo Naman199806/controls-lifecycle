@@ -10,7 +10,9 @@ GET  /collector-fleet/{id}                 config versions and diagnostics
 PUT  /collector-fleet/{id}/config          a new config version        POST .../config/{version}/revert
 POST /collector-fleet/{id}/diagnostics     ask for a bundle            GET  .../diagnostics/{bundle}
 PUT  /collector-fleet/{id}/ring            canary or stable (staff)
-GET/POST /collector-fleet/releases         signed releases (staff)     POST .../{version}/promote | halt
+GET/POST /collector-fleet/releases         signed releases (staff)     POST .../{version}/promote | halt | pause | resume
+PUT  /collector-fleet/{id}/updates         pause or resume one collector's updates (the plant's admins, staff)
+The program file itself is in ``collector_releases`` (brief 331).
 
 The collector pulls; we never connect to it. No setting can enable a write (store.collector_fleet refuses every key
 outside its allow-list, and so does the collector). Releases are signed offline; the API only passes them on.
@@ -145,6 +147,8 @@ class FleetCollectorOut(BaseModel):
     update_status: Optional[str]
     update_version: Optional[str]
     update_detail: Optional[str]
+    updates_paused: bool
+    offered_version: Optional[str]
 
 
 class FleetCollectorPage(BaseModel):
@@ -198,6 +202,13 @@ class FleetReleaseOut(BaseModel):
     stage: Literal["canary", "all", "halted"]
     published_at: datetime
     blockers: list[str]
+    paused: bool
+    hosted: bool
+    file_ready: bool
+
+
+class FleetUpdatesIn(_In):
+    paused: bool
 
 
 class FleetReleaseList(BaseModel):
@@ -210,13 +221,15 @@ def _heartbeat(c: fleet.Collector) -> datetime:
     return max([c.last_checkin_at, *beats])
 
 
-def _out(c: fleet.Collector) -> FleetCollectorOut:
+def _out(c: fleet.Collector, st: Any, releases: list) -> FleetCollectorOut:
+    offered = st.offered_to(releases, c)
     return FleetCollectorOut(
         id=c.id, tenant_id=c.tenant_id, tenant=c.tenant_name, site=c.site, version=c.version, ring=c.ring,
         last_heartbeat=_heartbeat(c), applied_config_version=c.applied_config_version,
         latest_config_version=c.latest_config_version,
         pending_config=c.latest_config_version > c.applied_config_version, config_error=c.config_error,
-        update_status=c.update_status, update_version=c.update_version, update_detail=c.update_detail)
+        update_status=c.update_status, update_version=c.update_version, update_detail=c.update_detail,
+        updates_paused=c.updates_paused, offered_version=offered.version if offered else None)
 
 
 def _config_out(v: fleet.ConfigVersion) -> FleetConfigOut:
@@ -238,7 +251,7 @@ def checkin(body: FleetCheckinIn, principal: Principal = Depends(_INGEST), facto
         c = st.check_in(s, site=body.site, version=body.version, config_version=body.config_version,
                         config_error=body.config_error, update=body.update.model_dump() if body.update else None)
         config = st.pending_config(s, c)
-        release = st.choose_release(st.list_releases(s), ring=c.ring, current=c.version, failed=c.failed_versions)
+        release = st.offered_to(st.list_releases(s), c)
         wanted = st.pending_diagnostics(s, c)
     return FleetCheckinOut(
         collector_id=c.id,
@@ -274,7 +287,8 @@ def _releases(st: Any, s: Any) -> FleetReleaseList:
     canaries = st.all_collectors(s)
     return FleetReleaseList(items=[FleetReleaseOut(
         version=r.version, stage=r.stage, published_at=r.published_at,
-        blockers=st.promotion_blockers(canaries, r.version) if r.stage == "canary" else [])
+        blockers=st.promotion_blockers(canaries, r.version) if r.stage == "canary" else [],
+        paused=r.paused, hosted=r.hosted, file_ready=r.file_ready)
         for r in st.list_releases(s)])
 
 
@@ -309,6 +323,22 @@ def halt_release(version: str, principal: Principal = Depends(_STAFF), factory=D
         return _releases(st, s)
 
 
+@router.post("/collector-fleet/releases/{version}/pause", response_model=FleetReleaseList)
+def pause_release(version: str, principal: Principal = Depends(_STAFF), factory=Depends(get_session_factory),
+                  st=Depends(get_fleet_store)) -> FleetReleaseList:
+    with factory(principal, staff=True) as s:
+        st.set_paused(s, version, True)
+        return _releases(st, s)
+
+
+@router.post("/collector-fleet/releases/{version}/resume", response_model=FleetReleaseList)
+def resume_release(version: str, principal: Principal = Depends(_STAFF), factory=Depends(get_session_factory),
+                   st=Depends(get_fleet_store)) -> FleetReleaseList:
+    with factory(principal, staff=True) as s:
+        st.set_paused(s, version, False)
+        return _releases(st, s)
+
+
 # ---- the fleet page -------------------------------------------------------------------------------------------------
 
 @router.get("/collector-fleet", response_model=FleetCollectorPage)
@@ -317,12 +347,13 @@ def list_collectors(cursor: Optional[str] = None, limit: Optional[int] = Query(d
                     st=Depends(get_fleet_store)) -> FleetCollectorPage:
     with factory(principal, staff=_staff(principal)) as s:
         page = st.list_collectors(s, cursor=cursor, limit=limit)
-    return FleetCollectorPage(items=[_out(c) for c in page.items], next_cursor=page.next_cursor,
+        releases = st.list_releases(s)
+    return FleetCollectorPage(items=[_out(c, st, releases) for c in page.items], next_cursor=page.next_cursor,
                               staff=_staff(principal))
 
 
 def _detail(st: Any, s: Any, collector_id: UUID, now: datetime) -> FleetDetailOut:
-    return FleetDetailOut(collector=_out(st.get_collector(s, collector_id)),
+    return FleetDetailOut(collector=_out(st.get_collector(s, collector_id), st, st.list_releases(s)),
                           configs=[_config_out(v) for v in st.list_configs(s, collector_id)],
                           diagnostics=[_diag_out(d) for d in st.list_diagnostics(s, collector_id, now=now)])
 
@@ -376,4 +407,13 @@ def put_ring(collector_id: UUID, body: FleetRingIn, principal: Principal = Depen
              now: datetime = Depends(get_now)) -> FleetDetailOut:
     with factory(principal, staff=True) as s:
         st.set_ring(s, collector_id, body.ring, _user_id(principal))
+        return _detail(st, s, collector_id, now)
+
+
+@router.put("/collector-fleet/{collector_id}/updates", response_model=FleetDetailOut)
+def put_updates(collector_id: UUID, body: FleetUpdatesIn, principal: Principal = Depends(fleet_access),
+                factory=Depends(get_session_factory), st=Depends(get_fleet_store),
+                now: datetime = Depends(get_now)) -> FleetDetailOut:
+    with factory(principal, staff=_staff(principal)) as s:
+        st.set_updates_paused(s, collector_id, body.paused, _user_id(principal))
         return _detail(st, s, collector_id, now)

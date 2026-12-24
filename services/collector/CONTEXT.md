@@ -23,7 +23,9 @@ CI job `collector` in `.github/workflows/ci.yml` (`pytest -q`). Installer: `.git
 See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
 
 ## Fleet (brief 302) and signed updates (brief 326)
-`updates/` updates and configures the collector from the cloud (`python -m collector.updates agent|apply|keygen|sign`): signed releases, side-folder install, 5-minute rollback, blocked windows, a strict config allow list. `diagnostics/` builds the redacted support bundle. Not yet started by the service or installer: the running service must start `RemoteAgent` and call `apply_settings`.
+`updates/` updates and configures the collector from the cloud (`python -m collector.updates agent|apply|keygen|sign`): signed releases, side-folder install, 5-minute rollback, blocked windows, a strict config allow list. `diagnostics/` builds the redacted support bundle.
+
+**Brief 331.** The installed service (`service.run_service`) starts `fleet_start.py`: the fleet agent and the heartbeat, each in its own thread, so a broken agent never stops the reading. `collector-updater.exe` signs in with the collector's key (`keystore.py`), resumes a cut download, honours blocked windows and rolls back a version that does not check in. Keep `updater.py`'s imports light: `updater.spec` leaves out paho, asyncua and protobuf. The service reads export folders only, so `apply_settings` still has no live connection to apply a pushed tag map to there.
 
 `signing.py` is the one check that a release is ours (current and next public key). Both `updater.py` (the MSI's nightly exe) and `updates/installer.py` use it, and both refuse older versions unless an administrator allows that one. Trust decisions are read only from the program folder, never from the data folder the service account can write. `packaging/release.py` builds, signs, verifies and publishes; keys: `docs/runbooks/collector-release-keys.md`.
 

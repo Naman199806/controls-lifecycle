@@ -25743,6 +25743,17 @@
             "title": "Latest Config Version",
             "type": "integer"
           },
+          "offered_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offered Version"
+          },
           "pending_config": {
             "title": "Pending Config",
             "type": "boolean"
@@ -25801,6 +25812,10 @@
             ],
             "title": "Update Version"
           },
+          "updates_paused": {
+            "title": "Updates Paused",
+            "type": "boolean"
+          },
           "version": {
             "title": "Version",
             "type": "string"
@@ -25820,7 +25835,9 @@
           "config_error",
           "update_status",
           "update_version",
-          "update_detail"
+          "update_detail",
+          "updates_paused",
+          "offered_version"
         ],
         "title": "FleetCollectorOut",
         "type": "object"
@@ -26066,6 +26083,18 @@
             "title": "Blockers",
             "type": "array"
           },
+          "file_ready": {
+            "title": "File Ready",
+            "type": "boolean"
+          },
+          "hosted": {
+            "title": "Hosted",
+            "type": "boolean"
+          },
+          "paused": {
+            "title": "Paused",
+            "type": "boolean"
+          },
           "published_at": {
             "format": "date-time",
             "title": "Published At",
@@ -26089,7 +26118,10 @@
           "version",
           "stage",
           "published_at",
-          "blockers"
+          "blockers",
+          "paused",
+          "hosted",
+          "file_ready"
         ],
         "title": "FleetReleaseOut",
         "type": "object"
@@ -26159,6 +26191,20 @@
           "status"
         ],
         "title": "FleetUpdateReport",
+        "type": "object"
+      },
+      "FleetUpdatesIn": {
+        "additionalProperties": false,
+        "properties": {
+          "paused": {
+            "title": "Paused",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "paused"
+        ],
+        "title": "FleetUpdatesIn",
         "type": "object"
       },
       "FloorCardOut": {
@@ -118005,6 +118051,57 @@
         ]
       }
     },
+    "/collector-fleet/releases/{version}/file/{part}": {
+      "put": {
+        "operationId": "put_release_part_collector_fleet_releases__version__file__part__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "part",
+            "required": true,
+            "schema": {
+              "title": "Part",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetReleaseList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Release Part",
+        "tags": [
+          "collector-fleet"
+        ]
+      }
+    },
     "/collector-fleet/releases/{version}/halt": {
       "post": {
         "operationId": "halt_release_collector_fleet_releases__version__halt_post",
@@ -118047,6 +118144,48 @@
         ]
       }
     },
+    "/collector-fleet/releases/{version}/pause": {
+      "post": {
+        "operationId": "pause_release_collector_fleet_releases__version__pause_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetReleaseList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pause Release",
+        "tags": [
+          "collector-fleet"
+        ]
+      }
+    },
     "/collector-fleet/releases/{version}/promote": {
       "post": {
         "operationId": "promote_release_collector_fleet_releases__version__promote_post",
@@ -118084,6 +118223,48 @@
           }
         },
         "summary": "Promote Release",
+        "tags": [
+          "collector-fleet"
+        ]
+      }
+    },
+    "/collector-fleet/releases/{version}/resume": {
+      "post": {
+        "operationId": "resume_release_collector_fleet_releases__version__resume_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetReleaseList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resume Release",
         "tags": [
           "collector-fleet"
         ]
@@ -118386,6 +118567,59 @@
         ]
       }
     },
+    "/collector-fleet/{collector_id}/updates": {
+      "put": {
+        "operationId": "put_updates_collector_fleet__collector_id__updates_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collector_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collector Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FleetUpdatesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Updates",
+        "tags": [
+          "collector-fleet"
+        ]
+      }
+    },
     "/collector/alarm-map": {
       "get": {
         "operationId": "collector_alarm_map_collector_alarm_map_get",
@@ -118595,6 +118829,95 @@
         "summary": "Collector Heartbeat",
         "tags": [
           "ops"
+        ]
+      }
+    },
+    "/collector/releases/latest": {
+      "get": {
+        "description": "What this collector is offered, for the updater when the service has left no offer on disk.",
+        "operationId": "latest_release_collector_releases_latest_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "site",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Site",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetSignedRelease"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "204": {
+            "description": "Nothing offered"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Latest Release",
+        "tags": [
+          "collector-fleet"
+        ]
+      }
+    },
+    "/collector/releases/{version}/collector.exe": {
+      "get": {
+        "operationId": "release_file_collector_releases__version__collector_exe_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {}
+            },
+            "description": "Successful Response"
+          },
+          "206": {
+            "description": "Part of the file"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Release File",
+        "tags": [
+          "collector-fleet"
         ]
       }
     },

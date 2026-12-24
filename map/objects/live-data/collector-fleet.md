@@ -17,9 +17,11 @@ The plant may be hours away, and we never connect into it. The collector asks (o
 
 ## Shape
 
-- `fleet_collector` (one per tenant and site), `fleet_config` (versioned, revert makes a new version), `fleet_diagnostics` (kept 30 days), `collector_release` (global, no tenant; canary, all, halted).
+- `fleet_collector` (one per tenant and site), `fleet_config` (versioned, revert makes a new version), `fleet_diagnostics` (kept 30 days), `collector_release` (global, no tenant; canary, all, halted; pausable).
 - Releases are Ed25519-signed offline (`packaging/release.py`); the collector verifies signature and hash, refuses older versions unless a plant administrator allows that one, installs to a side folder and rolls back by itself if the new version is not healthy in 5 minutes.
 - Trusted keys (current and next) live in the program folder; a signed manifest can replace them. The MSI's nightly updater (`collector/updater.py`) applies the same rules (`collector/signing.py`).
+- The API keeps the program file (brief 331, `api/routes/collector_releases.py`): parts in object storage under `platform/collector-releases/<sha256>/`, offered only when they hash to the signed manifest, served with Range to a plant's collector key.
+- A release or one collector (`updates_paused`) can be paused. The installed service starts the agent and heartbeat (`collector/fleet_start.py`).
 - Server: `store/collector_fleet.py`, `api/routes/collector_fleet.py`. Plant PC: `collector/updates/`, `collector/signing.py`, `collector/updater.py`, `collector/diagnostics/`.
 
 ## Connected to

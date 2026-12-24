@@ -135,3 +135,40 @@ def test_collector_config_diagnostics_releases_and_rls(engine, a, b, svc, tenant
         assert fleet.get_collector(s, c.id).failed_versions == [version] == rolled.failed_versions
         with pytest.raises(StoreInvalidInput):
             fleet.check_in(s, site="Fleet site", version="1", update={"status": "odd"})
+
+
+def test_a_hosted_file_pause_and_a_held_collector(engine, a, b, svc, tenants):
+    """Brief 331: offered only once the file is stored and not paused; a plant may hold one of its own collectors."""
+    version = f"{uuid.uuid4().int % 1000 + 2000}.0.0"
+    url = f"https://api.example.test{fleet.file_path(version)}"
+    text_ = json.dumps({"version": version, "url": url, "sha256": "a" * 64, "size": 10})
+    with svc() as s:
+        r = fleet.publish_release(s, text_, "sig")
+        assert r.hosted and not r.file_ready and r.file_parts == 0
+    with a() as s:
+        c = fleet.check_in(s, site="Held site", version="1.0.0")
+    with svc() as s:
+        fleet.set_ring(s, c.id, "canary", None)
+    with a() as s:
+        c = fleet.find_collector(s, "Held site")
+        assert [x.id for x in fleet.tenant_collectors(s) if x.id == c.id] == [c.id]
+        assert fleet.offered_to([fleet.get_release(s, version)], c) is None
+    with svc() as s:
+        fleet.set_file_progress(s, version, parts=1, ready=True)
+        fleet.set_file_progress(s, version, parts=0, ready=False)          # a stored file is never taken back
+        assert fleet.get_release(s, version).file_ready and fleet.get_release(s, version).file_parts == 1
+        assert fleet.set_paused(s, version, True).paused
+        assert fleet.offered_to([fleet.get_release(s, version)], c) is None
+        assert not fleet.set_paused(s, version, False).paused
+    with a() as s:
+        assert fleet.offered_to([fleet.get_release(s, version)], c).version == version
+        held = fleet.set_updates_paused(s, c.id, True, tenants[0].user_id)
+        assert held.updates_paused and not fleet.may_download(fleet.get_release(s, version), [held])
+        actions = [e.action for e in audit.search(s, audit.AuditFilter(action="collector.updates")).items]
+        assert "collector.updates.paused" in actions
+    with b() as s:
+        assert fleet.find_collector(s, "Held site") is None
+        with pytest.raises(StoreNotFound):
+            fleet.set_updates_paused(s, c.id, False, None)
+    with svc() as s:
+        fleet.set_stage(s, version, "halted")

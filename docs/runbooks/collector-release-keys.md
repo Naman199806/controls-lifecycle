@@ -31,12 +31,16 @@ Each asks for a passphrase and never overwrites. Put the two `release-key.pub` l
 
 1. Bump the version in `services/collector/pyproject.toml` and `collector/__init__.py`. Merge.
 2. From `services/collector`, with `.[windows]` installed:
-   `python packaging/release.py release --key E:\release-key-current\release.pem --api https://<api> --url https://<api>/<path>/collector.exe`
+   `python packaging/release.py release --key E:\release-key-current\release.pem --api https://<api>`
    It builds, checks the exe's `--version`, signs, verifies with the committed public keys and writes `dist/release-<version>.json`.
-3. Upload `dist\collector.exe` to that URL.
-4. Publish to canary sites: set `COLLECTOR_RELEASE_API_KEY` (an admin API key) in your shell, then run step 2 again with
-   `--exe dist\collector.exe --publish`. It downloads the hosted file, compares it with what was signed, and only then registers it.
-5. Promote on **Admin > Collectors** once a canary runs it.
+   The signed manifest points at the API itself (`https://<api>/collector/releases/<version>/collector.exe`).
+3. Publish to canary sites: set `COLLECTOR_RELEASE_API_KEY` (an admin API key) in your shell, then run step 2 again with
+   `--exe dist\collector.exe --publish`. It registers the release and uploads the exe in 4 MB parts. The API keeps the file
+   only if it hashes to what you signed, and never changes it afterwards. If the upload is cut, run the same command again.
+4. Promote on **Admin > Collectors** once a canary runs it. **Pause** stops the offer until you resume; **Halt** ends it.
+
+The API stores the file in object storage (`DOCUMENT_STORE=s3` in production; a local disk that is wiped on redeploy would
+lose it). To host it elsewhere on the API host, pass `--url`: upload the file there first, and publishing checks it.
 
 ## Replace a key (planned)
 
@@ -85,10 +89,7 @@ automatic update**: that replaces only `collector.exe`, not the updater that doe
 
 Sites installed with the older Inno Setup exe have no updater: install the MSI the same way.
 
-## Not wired yet
+## Still waiting for the founder
 
-- The collector service does not start the fleet agent (`python -m collector.updates agent`), so a plant's check-in, and
-  with it the refusal reason on Admin > Collectors, needs that process running.
-- Without the agent's offer file, `collector-updater.exe` asks `/collector/releases/latest`, which the API does not serve.
-  The night run then records "could not read the release manifest" and changes nothing.
-- The API does not host the exe: put it at an HTTPS URL on the API host yourself.
+- The two release keys (above). `packaging/release-key.pub` is empty, so every collector refuses every update.
+- A code-signing certificate (`docs/pilot/collector-signing.md`).
