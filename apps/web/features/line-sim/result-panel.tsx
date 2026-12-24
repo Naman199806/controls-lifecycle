@@ -7,6 +7,7 @@ import { AxisTicks, RangeBar, StationCompare, StationLegend } from "./charts";
 import { changeText, minutesRange, oeeAxis, rangeText } from "./logic";
 import { ratioText } from "@/features/metric-source/format";
 import type { LineModel, SimRun } from "./types";
+import { Needs } from "@/features/write-access/needs";
 
 function Tile({ label, value, hint }: { label: string; value: React.ReactNode; hint?: React.ReactNode }) {
   return (
@@ -78,9 +79,11 @@ export function ResultPanel({ run, model, lineId }: { run: SimRun; model: LineMo
         {run.proposal_id && (
           <div className="flex flex-wrap items-center gap-3 rounded-md bg-surface-sunken px-3 py-2 text-sm">
             <span className="text-ink">Use these recovered minutes in the proposal&apos;s payback instead of the estimate.</span>
-            <Button size="sm" variant="primary" onClick={apply} disabled={applied === "busy" || applied === "done"}>
-              {applied === "done" ? "Payback updated" : "Use in payback"}
-            </Button>
+            <Needs action="projects.edit">
+              <Button size="sm" variant="primary" onClick={apply} disabled={applied === "busy" || applied === "done"}>
+                {applied === "done" ? "Payback updated" : "Use in payback"}
+              </Button>
+            </Needs>
             <Link className="text-sm text-ink underline-offset-2 hover:underline"
               href={`/lines/${encodeURIComponent(lineId)}/proposals#${run.proposal_id}`}>Open the proposal</Link>
             {applied !== "idle" && applied !== "busy" && applied !== "done" && <span className="text-danger">{applied}</span>}

@@ -5,6 +5,7 @@ import { Badge, Button, Card, CardHeader, Field, Select } from "@/components/ui/
 import { importMesExport } from "./api";
 import { fileProblem } from "./logic";
 import type { KpiImport, MesKind } from "./types";
+import { Needs } from "@/features/write-access/needs";
 
 /** Upload a downtime log or production counts export (CSV/XLSX). Read-only: nothing goes back to the MES. */
 export function MesImportCard({ onImported }: { onImported: () => void }) {
@@ -32,6 +33,7 @@ export function MesImportCard({ onImported }: { onImported: () => void }) {
     <Card>
       <CardHeader title="Import MES exports"
         subtitle="Downtime log (start, end, machine, reason, planned) or production counts per shift (good, scrap, ideal cycle time). CSV or XLSX; nothing is written back to the MES." />
+      <Needs action="plant_settings.import" block>
       <div className="flex flex-wrap items-end gap-3 px-4 py-3">
         <Field label="Export file">
           <input type="file" accept=".csv,.txt,.xlsx"
@@ -49,6 +51,7 @@ export function MesImportCard({ onImported }: { onImported: () => void }) {
         </div>
         <Button variant="primary" disabled={!file || !!problem || busy} onClick={upload}>{busy ? "Importing…" : "Import file"}</Button>
       </div>
+      </Needs>
       {problem && <p className="px-4 pb-3 text-sm text-danger">{problem}</p>}
       {error != null && <div className="px-4 pb-3"><ErrorNotice error={error} /></div>}
       {result && <ImportResult r={result} />}

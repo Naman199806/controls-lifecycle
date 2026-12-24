@@ -6,6 +6,7 @@ import { useLoad } from "@/features/plants/use-load";
 import { bookApi } from "./book-api";
 import { Problem, useAction } from "./book-ui";
 import type { ImportResult, StockRow } from "./book-types";
+import { Needs, useMayChange } from "@/features/write-access/needs";
 
 const BLANK = { catalog_number: "", on_hand: "0", min_qty: "0", max_qty: "", bin: "" };
 const num = (v: string) => (v.trim() === "" ? null : Number(v));
@@ -17,13 +18,14 @@ export function StockPanel({ plantId }: { plantId: string }) {
   const [imp, setImp] = useState<ImportResult | null>(null);
   const [form, setForm] = useState(BLANK);
   const file = useRef<HTMLInputElement>(null);
+  const { allowed: mayStock } = useMayChange("plant_settings.spares");
 
   return (
     <Card aria-labelledby="stock-title">
       <CardHeader title={<span id="stock-title">Stock</span>}
         subtitle="Counts here are the plant's own. Racklore never writes to your CMMS or storeroom system: import its export to refresh."
         actions={(
-          <>
+          <Needs action="plant_settings.spares">
             <input ref={file} type="file" accept=".csv,text/csv" className="sr-only" aria-label="Stock CSV" onChange={async (e) => {
               const f = e.target.files?.[0];
               if (!f) return;
@@ -32,9 +34,10 @@ export function StockPanel({ plantId }: { plantId: string }) {
               e.target.value = "";
             }} />
             <Button size="sm" onClick={() => file.current?.click()}>Import stock CSV</Button>
-          </>
+          </Needs>
         )} />
       <div className="space-y-4 px-4 py-4">
+        <Needs action="plant_settings.spares" block>
         <form className="grid gap-3 sm:grid-cols-[2fr_5rem_5rem_5rem_1fr_auto] sm:items-end" onSubmit={async (e) => {
           e.preventDefault();
           const ok = await act.run(() => bookApi.setStock(plantId, {
@@ -49,6 +52,7 @@ export function StockPanel({ plantId }: { plantId: string }) {
           <Field label="Bin"><Input value={form.bin} onChange={(e) => setForm({ ...form, bin: e.target.value })} maxLength={80} /></Field>
           <Button type="submit" variant="primary" disabled={act.busy}>Save part</Button>
         </form>
+        </Needs>
         <Problem text={act.error} />
         {imp && (
           <p role="status" className="text-sm text-ink-muted">
@@ -62,7 +66,7 @@ export function StockPanel({ plantId }: { plantId: string }) {
           : (
             <ul className="divide-y divide-line rounded-lg border border-line" aria-label="Stock">
               {stock.data.map((s) => (
-                <StockLine key={s.id} s={s} busy={act.busy}
+                <StockLine key={s.id} s={s} busy={act.busy || !mayStock}
                   onCount={(n) => act.run(() => bookApi.setStock(plantId, { catalog_number: s.catalog_number, on_hand: n }))} />
               ))}
             </ul>

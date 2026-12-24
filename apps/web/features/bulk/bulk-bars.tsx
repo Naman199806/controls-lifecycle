@@ -8,6 +8,7 @@ import { CopyLineDialog } from "./copy-line";
 import { PasteImportDialog } from "./paste-import";
 import { machinesTarget, pmTarget } from "./targets";
 import type { PasteTarget } from "./logic";
+import { Needs } from "@/features/write-access/needs";
 
 export function PmBulkBar({ lineId, ids, onDone }: { lineId: string; ids: string[]; onDone: () => void }) {
   const people = usePeople();
@@ -54,7 +55,9 @@ export function PasteMachinesButton({ lines, machines, onDone }: { lines: { id: 
         <option value="">Paste machines into…</option>
         {lines.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
       </Select>
-      <Button size="sm" disabled={!line} onClick={() => setOpen(true)}>Paste from Excel</Button>
+      <Needs action="plant_settings.lines">
+        <Button size="sm" disabled={!line} onClick={() => setOpen(true)}>Paste from Excel</Button>
+      </Needs>
       {open && line && <PasteImportDialog open onOpenChange={setOpen} target="machines" scopeId={line} machines={machines[line] ?? []} onDone={onDone} />}
     </span>
   );
