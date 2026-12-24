@@ -102,8 +102,8 @@ def test_not_caught_up_while_nothing_new_arrives():
     assert not core.caught_up(truth(10), truth(3), at(10), at(3.5), booted=True)
 
 
-def test_the_clock_file_is_never_empty_or_half_written(tmp_path, monkeypatch):
-    """libfaketime reads it on every clock call, and ends the process when it reads an empty one."""
+def test_the_clock_file_is_replaced_not_written_in_place(tmp_path, monkeypatch):
+    """libfaketime reads it on every clock call, and can end the process when it changes under the read."""
     f = tmp_path / "faketime"
     f.write_text("+0\n")
     seen, real = [], os.replace

@@ -120,8 +120,8 @@ def caught_up(truth: Iterable[tuple[int, datetime]], stored: Iterable[tuple[int,
 
 
 def set_clock(path: Path, offset: str) -> None:
-    """Move the plant PC's faked clock. In one step: libfaketime reads this file on every clock call, and a write in
-    place leaves it empty for a moment, which makes libfaketime end the collector ("failed to parse FAKETIME")."""
+    """Move the plant PC's faked clock, in one step. libfaketime reads this file on every clock call; a read while it
+    is being written in place makes libfaketime end the collector ("failed to parse FAKETIME"): clock_race.py."""
     new = path.with_name(path.name + ".new")
     new.write_text(offset + "\n")
     os.replace(new, path)
