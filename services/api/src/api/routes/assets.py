@@ -43,7 +43,7 @@ SYNC_MAX_BYTES = 1024 * 1024        # bigger uploads are imported by the worker
 PREVIEW_ROWS = 20
 MAX_REJECTED_SHOWN = 200
 _EXTS = {".csv", ".txt", ".xlsx"}
-_FIELDS = ("format", "column_map", "plant_id", "normalize")
+_FIELDS = ("format", "column_map", "plant_id", "normalize", "device_rows")
 
 Format = Literal["maximo", "sap_pm", "fiix", "maintainx", "generic"]
 AiStatus = Literal["not_needed", "done", "partial", "skipped", "not_configured", "failed"]
@@ -74,6 +74,16 @@ class PlannedRowOut(BaseModel):
     review_reasons: list[str]
 
 
+class DeviceRowOut(BaseModel):
+    """A PLC or drive row: a part of a machine, if the person says so."""
+    row: int
+    external_id: str
+    name: str
+    location: Optional[str]
+    model: Optional[str]
+    suggested_parent: Optional[str] = Field(description="Asset id of a machine row in this file, when it says which")
+
+
 class AssetPreviewOut(BaseModel):
     detected_format: Optional[Format] = Field(description="Format detected from headers; null means generic")
     format: Format
@@ -92,6 +102,9 @@ class AssetPreviewOut(BaseModel):
     categories: dict[str, int] = Field(default_factory=dict, description="category -> planned machine count")
     planned: list[PlannedRowOut] = Field(default_factory=list, description="Plan for the first 20 valid rows")
     formats: list[FormatOut]
+    device_rows: list[DeviceRowOut] = Field(default_factory=list, description="Every PLC and drive row of the file")
+    machine_rows: list[list[str]] = Field(default_factory=list,
+                                          description="[asset id, name, line] of every row that is not a PLC or drive")
 
 
 class AssetImportOut(BaseModel):
@@ -111,6 +124,7 @@ class AssetImportOut(BaseModel):
     ai_status: AiStatus
     rejected: list[RejectedRowOut]
     created_at: Optional[datetime] = None
+    devices_added: int = Field(default=0, description="PLC and drive rows added as devices of a machine")
 
 
 class AssetMachineOut(BaseModel):
@@ -208,6 +222,19 @@ def _plant_id(fields: dict[str, str]) -> Optional[UUID]:
         raise HTTPException(422, "plant_id must be a UUID") from None
 
 
+def _device_rows(fields: dict[str, str]) -> Optional[dict[str, str]]:
+    raw = fields.get("device_rows")
+    if not raw:
+        return None
+    try:
+        got = json.loads(raw)
+    except json.JSONDecodeError:
+        got = None
+    if not isinstance(got, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in got.items()):
+        raise HTTPException(422, "device_rows must be a JSON object of asset id -> machine")
+    return got
+
+
 def _flag(fields: dict[str, str], name: str, default: bool) -> bool:
     raw = (fields.get(name) or "").strip().lower()
     return default if not raw else raw in ("1", "true", "yes", "on")
@@ -235,8 +262,8 @@ async def preview_assets(request: Request, principal=Depends(require("ingest:wri
 
 def _preview(data: bytes, opts: dict[str, Any]) -> AssetPreviewOut:
     from parser.assets import (
-        GENERIC_FIELDS, PROFILES, REQUIRED_FIELDS, AssetParseError, detect_format, import_assets, plan_assets,
-        preview_assets, suggest_mapping,
+        GENERIC_FIELDS, PROFILES, REQUIRED_FIELDS, AssetParseError, detect_format, device_rows, import_assets,
+        plan_assets, preview_assets, suggest_mapping,
     )
 
     headers, rows = preview_assets(data, PREVIEW_ROWS)
@@ -254,7 +281,13 @@ def _preview(data: bytes, opts: dict[str, Any]) -> AssetPreviewOut:
                                column_map=opts["column_map"] or suggest_mapping(headers), total_rows=0,
                                valid_rows=0, rejected=[])
     plans = plan_assets(r.assets)
+    parts = device_rows(r.assets)
+    part_ids = {d.external_id for d in parts}
     return AssetPreviewOut(
+        device_rows=[DeviceRowOut(row=d.row, external_id=d.external_id, name=d.name, location=d.location,
+                                  model=d.model, suggested_parent=d.suggested_parent) for d in parts],
+        machine_rows=[[p.row.external_id, p.name, p.line_name or ""] for p in plans
+                      if p.row.external_id not in part_ids][:MAX_REJECTED_SHOWN],
         **base, format=r.format, needs_mapping=False, column_map=r.column_map, total_rows=r.total_rows,
         valid_rows=len(r.assets),
         rejected=[RejectedRowOut(row=x.row_number, reason=x.reason) for x in r.rejected[:MAX_REJECTED_SHOWN]],
@@ -278,28 +311,33 @@ async def import_assets(request: Request, idempotency_key: Optional[str] = Heade
     filename, data, fields = await read_upload(request, MAX_BYTES, fields=_FIELDS)
     opts = _options(filename, fields)
     plant_id = _plant_id(fields)
+    on = _device_rows(fields)
     if len(data) > SYNC_MAX_BYTES:
         ref = await run_in_threadpool(_store_document, data, filename, principal.tenant_id)
         params = {"document_ref": ref, "filename": filename, "user_id": principal.user_id,
-                  "plant_id": str(plant_id) if plant_id else None, **opts}
+                  "plant_id": str(plant_id) if plant_id else None, "device_rows": on, **opts}
         accepted = await _accept(JOB_KIND, params, idem, principal.tenant_id)
         return JSONResponse(status_code=202, content=accepted.model_dump())
     normalize = _flag(fields, "normalize", True)
     return await run_in_threadpool(_import_sync, principal, data, filename, opts, plant_id,
-                                   llm if normalize and principal.has_scope("ai:use") else None, normalize)
+                                   llm if normalize and principal.has_scope("ai:use") else None, normalize, on)
 
 
 def _import_sync(principal, data: bytes, filename: str, opts: dict[str, Any], plant_id: Optional[UUID],
-                 llm: Optional[LLMClient], normalize: bool) -> AssetImportOut:
+                 llm: Optional[LLMClient], normalize: bool,
+                 on: Optional[dict[str, str]] = None) -> AssetImportOut:
     from parser.assets import import_assets as parse
     from store import assets
 
     result = parse(data, **opts)  # parse errors -> 422 before a session opens
     with tenant_db(principal) as s:
-        saved = assets.save_import(s, PurePath(filename).name, result, plant_id=plant_id)
+        saved = assets.save_import(s, PurePath(filename).name, result, plant_id=plant_id, devices=on)
     if not saved.needs_ai or not normalize:
-        return _import_out(saved.import_)
-    return _normalize(principal, saved.import_.id, llm)
+        out = _import_out(saved.import_)
+    else:
+        out = _normalize(principal, saved.import_.id, llm)
+    out.devices_added = saved.devices_added
+    return out
 
 
 @router.post("/assets/imports/{import_id}/normalize", response_model=AssetImportOut)

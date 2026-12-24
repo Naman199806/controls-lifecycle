@@ -239,11 +239,25 @@ def _read(principal: Any, plant_id: UUID, file: UploadFile, units: Optional[str]
     return filename, out, lines
 
 
+def _known_lines(principal, out: dict, lines) -> None:
+    """An outline name a person already said is one of this plant's lines is matched to it (brief 329)."""
+    from store import known_names
+
+    with tenant_db(principal) as s:
+        known = known_names.aliases(s)
+    ids = [str(i) for i, _ in lines]
+    for item in out["items"]:
+        lid = known.line(item["name"], ids) if not item["machine_id"] else None
+        if lid and all(str(i["machine_id"]) != lid for i in out["items"]):
+            item.update(machine_id=lid, match="alias", score=1.0)
+
+
 @router.post("/plants/{plant_id}/map/preview", response_model=PlantMapPreviewOut)
 def preview_plant_plan(plant_id: UUID, file: UploadFile = File(...), units: Optional[str] = Form(None, max_length=8),
                        line_layers: str = Form(DEFAULT_LINE_LAYERS, max_length=500),
                        principal=Depends(require("ingest:write"))) -> PlantMapPreviewOut:
     _, out, lines = _read(principal, plant_id, file, units, line_layers)
+    _known_lines(principal, out, lines)
     outlines = [PlantMapProposal(key=i["key"], name=i["name"], footprint=i["footprint_mm"], line_id=i["machine_id"],
                                  match=i["match"], score=i["score"])
                 for i in out["items"] if i["kind"] != "conveyor"]

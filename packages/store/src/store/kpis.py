@@ -15,8 +15,9 @@ from datetime import datetime
 from typing import Any, NamedTuple, Optional
 from uuid import UUID
 
-from parser.mes import LineRef, MachineRef, MesMatcher, MesResult, import_mes
+from parser.mes import LineRef, MachineRef, MesMatch, MesMatcher, MesResult, import_mes
 
+from . import known_names
 from ._sql import execute, one_or_none, require_visible, rows
 from .errors import StoreNotFound
 from .session import TenantSession
@@ -192,8 +193,17 @@ def save_import(s: TenantSession, filename: str, result: MesResult) -> MesImport
     matched = 0
     unmatched: list[dict[str, Any]] = []
     items = result.events if result.kind == "downtime" else result.runs
+    known = known_names.aliases(s)
+    line_names = {ln.id: ln.name for ln in lines}
+    line_of = {mc.id: mc.line_id for mc in machines}
     for item in items:
-        m = matcher.match(item.machine_ref, item.line_ref)
+        lid = known.line(item.line_ref)
+        mid = known.machine(item.machine_ref, lid)
+        if mid is not None:
+            m = MesMatch(mid, line_of[mid], "alias",
+                         f"a person confirmed what {item.machine_ref!r} is called here")
+        else:
+            m = matcher.match(item.machine_ref, line_names.get(lid or "", item.line_ref))
         if m.matched:
             matched += 1
         elif len(unmatched) < MAX_UNMATCHED_STORED:

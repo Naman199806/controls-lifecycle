@@ -8,7 +8,10 @@ plan (parser.assets.plan_assets); this module only persists it with provenance:
 * machine: matched by (source_format, external_id), else adopted when exactly one machine of the
   plant has the same normalised name and no external id, else created. A re-import updates
   deterministic fields and never clears a manufacturer, model or category a person accepted;
-* parent: second pass, by external id inside the same import.
+* parent: second pass, by external id inside the same import;
+* names (brief 329): a location or a description a person said is one of this plant's lines or machines is that
+  one, and the machine keeps the plant's name;
+* PLC and drive rows a person put on a machine (`devices`) become devices of it, not machines.
 
 Rows that did not map cleanly are returned as `needs_ai`. AI proposals for them are stored as
 extractions (source_kind 'asset_register', target_table 'machine') with the row text as evidence,
@@ -25,9 +28,11 @@ from decimal import Decimal
 from typing import Any, Optional
 from uuid import UUID
 
-from parser.assets import MACHINE_CATEGORIES, AssetResult, plan_assets
+from parser import Device, normalize_catalog_number
+from parser.assets import MACHINE_CATEGORIES, AssetResult, AssetRow, canonical_manufacturer, plan_assets
 
-from . import extractions
+from . import devices as device_repo
+from . import extractions, known_names
 from ._sql import execute, one_or_none, paged_by_id, require_visible, rows
 from .errors import StoreInvalidInput, StoreInvalidTransition, StoreNotFound
 from .models import Extraction
@@ -96,6 +101,7 @@ class NeedsReview:
 class SavedAssets:
     import_: AssetImport
     needs_ai: list[NeedsReview]
+    devices_added: int = 0
 
 
 @dataclass(frozen=True)
@@ -156,8 +162,11 @@ def _plant(s: TenantSession, plant_id: UUID | None) -> UUID:
 
 
 def save_import(s: TenantSession, filename: str, result: AssetResult, *, plant_id: UUID | None = None,
-                document_id: UUID | None = None) -> SavedAssets:
-    """Persist a parsed asset register as machines (with provenance). Returns rows needing review."""
+                document_id: UUID | None = None, devices: Optional[dict[str, str]] = None) -> SavedAssets:
+    """Persist a parsed asset register as machines (with provenance). Returns rows needing review.
+
+    ``devices``: asset id of a PLC or drive row -> the machine it is part of (an asset id of this file, or a
+    machine id). Only rows a person listed; every other row is a machine."""
     if document_id is not None:
         require_visible(s, "document", document_id)
     pid = _plant(s, plant_id)
@@ -177,7 +186,9 @@ def save_import(s: TenantSession, filename: str, result: AssetResult, *, plant_i
                  + [(a.source_row, f"asset id {a.external_id!r} is already imported into plant "
                                    f"{elsewhere[a.external_id]!r}; import this file into that plant")
                     for a in result.assets if a.external_id in elsewhere])
-    plans = plan_assets(kept)
+    on = {a.external_id: devices[a.external_id] for a in kept if devices and devices.get(a.external_id)}
+    parts = [a for a in kept if a.external_id in on]
+    plans = plan_assets([a for a in kept if a.external_id not in on])
     rejected = [{"row": n, "reason": why} for n, why in bad[:MAX_REJECTED_STORED]]
     imp_id = uuid7()
     execute(s, "insert into asset_import (id, tenant_id, filename, format, plant_id, source_document_id, total_rows, "
@@ -190,11 +201,17 @@ def save_import(s: TenantSession, filename: str, result: AssetResult, *, plant_i
     # lines of this plant, by name
     line_ids = {r.name: r.id for r in rows(s, "select id, name from line where plant_id = :p order by id", p=pid)}
     lines_created = 0
+    known = known_names.aliases(s)
+    plant_lines = [str(i) for i in line_ids.values()]
 
     def line_for(name: Optional[str]) -> UUID:
         nonlocal lines_created
         key = (name or UNASSIGNED_LINE)[:200]
         if key not in line_ids:
+            answered = known.line(key, plant_lines) or next(
+                (str(i) for n, i in line_ids.items() if known_names.is_exact(n, key)), None)
+            if answered is not None:
+                return UUID(answered)
             line_ids[key] = one_or_none(s, "insert into line (tenant_id, plant_id, name) values (:t, :p, :n) "
                                            "returning id", t=s.tenant_id, p=pid, n=key).id
             lines_created += 1
@@ -213,10 +230,15 @@ def save_import(s: TenantSession, filename: str, result: AssetResult, *, plant_i
                       cat=p.category, crit=r.criticality, yr=r.install_year, loc=r.location,
                       ext=r.external_id, fmt=result.format, row=r.source_row, imp=imp_id, txt=p.ai_text[:2000] or None)
         mid = existing.get(r.external_id)
+        answered = known.machine(p.name, str(params["l"]))
         if mid is None:
             same = by_name.get(_norm_name(p.name), [])
             if len(same) == 1:
                 mid = same.pop()
+            elif answered is not None and UUID(answered) not in ids.values():
+                mid = UUID(answered)
+        if mid is not None and answered is not None and str(mid) == answered:
+            params["n"] = one_or_none(s, "select name from machine where id = :id", id=mid).name
         if mid is None:
             mid = uuid7()
             execute(s, "insert into machine (id, tenant_id, line_id, name, oem, model, serial_number, category, "
@@ -239,6 +261,14 @@ def save_import(s: TenantSession, filename: str, result: AssetResult, *, plant_i
         execute(s, "update machine set parent_machine_id = :pm where id = :id",
                 pm=ids.get(p.parent_external_id) if p.parent_external_id else None, id=ids[p.row.external_id])
 
+    added, orphans = _add_devices(s, parts, on, ids, document_id)
+    if orphans:
+        bad += orphans
+        rejected = [{"row": n, "reason": why} for n, why in sorted(bad)[:MAX_REJECTED_STORED]]
+        execute(s, "update asset_import set imported_rows = :imp, rejected_rows = :rej, "
+                   "rejected = cast(:rejected as jsonb) where id = :id",
+                imp=len(kept) - len(orphans), rej=len(bad), rejected=json.dumps(rejected), id=imp_id)
+
     unresolved = rows(s, f"select count(*) as n from machine where id = any(:ids) and {_UNRESOLVED}",
                       ids=list(ids.values()))[0].n
     needs_ai = needs_review(s, imp_id)
@@ -246,7 +276,32 @@ def save_import(s: TenantSession, filename: str, result: AssetResult, *, plant_i
                "clean_rows = :clean, needs_review_rows = :nr, ai_status = :ai where id = :id",
             c=created, u=updated, lc=lines_created, clean=sum(p.clean for p in plans), nr=unresolved,
             ai="not_needed" if not needs_ai else "skipped", id=imp_id)
-    return SavedAssets(import_=get_import(s, imp_id), needs_ai=needs_ai)
+    return SavedAssets(import_=get_import(s, imp_id), needs_ai=needs_ai, devices_added=added)
+
+
+def _add_devices(s: TenantSession, parts: list[AssetRow], on: dict[str, str], ids: dict[str, UUID],
+                 document_id: UUID | None) -> tuple[int, list[tuple[int, str]]]:
+    """Each PLC or drive row on the machine a person chose; (devices added, rows with no such machine)."""
+    by_machine: dict[UUID, list[Device]] = {}
+    orphans: list[tuple[int, str]] = []
+    for a in parts:
+        target = on[a.external_id]
+        mid = ids.get(target)
+        if mid is None:
+            try:
+                mid = UUID(target)
+            except ValueError:
+                orphans.append((a.source_row, f"{target!r} is not a machine of this file"))
+                continue
+        raw = a.model_raw or ""
+        base, series = normalize_catalog_number(raw)
+        by_machine.setdefault(mid, []).append(Device(
+            name=a.external_id, catalog_number=base, series=series, raw_catalog_number=raw,
+            vendor=canonical_manufacturer(a.manufacturer_raw) or a.manufacturer_raw or "", firmware=None, parent=None, slot=None, address=None, keying=None,
+            is_controller="plc" in (a.description or "").lower()))
+    for mid, got in by_machine.items():
+        device_repo.upsert_from_ingest(s, mid, document_id, got, source="manual")     # 404 for a machine not ours
+    return sum(map(len, by_machine.values())), orphans
 
 
 def needs_review(s: TenantSession, import_id: UUID, limit: int = 50_000) -> list[NeedsReview]:

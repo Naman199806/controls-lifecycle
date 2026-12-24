@@ -58,7 +58,7 @@ class LayoutImportItemOut(BaseModel):
     suggested: bool = Field(description="ticked by default; a person still confirms")
     machine_id: Optional[str]
     machine_name: Optional[str]
-    match: Optional[Literal["exact", "normalised", "fuzzy"]]
+    match: Optional[Literal["exact", "normalised", "fuzzy", "alias"]]
     score: float
 
 
@@ -124,6 +124,21 @@ def _line(principal: Any, line_id: UUID) -> Any:
         return table_mappings.line_context(s, line_id)       # 404 for a line of another tenant
 
 
+def _known_machines(principal: Any, ctx: Any, out: dict) -> None:
+    """A drawing name a person already said is one of this line's machines is matched to it (brief 329)."""
+    from store import known_names
+
+    with tenant_db(principal) as s:
+        known = known_names.aliases(s)
+    names = dict(ctx.machines)
+    for item in out["items"]:
+        mid = known.machine(item["name"], str(ctx.line_id)) if not item["machine_id"] else None
+        if mid in names and all(i["machine_id"] != mid for i in out["items"]):
+            item.update(machine_id=mid, machine_name=names[mid], match="alias", score=1.0, suggested=True)
+    matched = {i["machine_id"] for i in out["items"]}
+    out["machines_unmatched"] = [name for mid, name in ctx.machines if mid not in matched]
+
+
 def _calibration(values: tuple[Optional[float], ...]):
     if all(v is None for v in values):
         return None
@@ -166,6 +181,7 @@ def preview_layout(line_id: UUID, file: UploadFile = File(...), units: Optional[
         raise HTTPException(413, exc.message) from None
     except CadPlanError as exc:
         raise HTTPException(422, exc.message) from None
+    _known_machines(principal, ctx, out)
     return LayoutImportPreviewOut(line_id=ctx.line_id, line=ctx.line, **out)
 
 

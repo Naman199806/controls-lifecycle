@@ -173,6 +173,9 @@ def _confirmed_aliases(s: TenantSession) -> dict[str, str]:
     seen: dict[str, set[str]] = {}
     for r in rows(s, "select normalised, machine_id from machine_alias order by id limit :n", n=MAX_CANDIDATES):
         seen.setdefault(r.normalised, set()).add(str(r.machine_id))
+    for r in rows(s, "select raw_name, machine_id from known_name where kind = 'machine' and same "
+                     "order by id limit :n", n=MAX_CANDIDATES):
+        seen.setdefault(normalise_machine_name(r.raw_name), set()).add(str(r.machine_id))
     return {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}
 
 
