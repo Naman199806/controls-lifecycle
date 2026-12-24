@@ -4,6 +4,7 @@ import { ErrorNotice } from "@/components/ui/error-notice";
 import { Button, Card, CardHeader, Skeleton, cx } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
 import { getManualPage } from "./api";
+import { PagePicture } from "./pictures";
 import { quoteLineIndex } from "./logic";
 import type { ManualPart } from "./types";
 
@@ -38,7 +39,12 @@ export function PageViewer({ machineId, part, filename, onClose }:
         actions={<Button ref={closeBtn} variant="secondary" onClick={onClose} aria-label="Close page">Close</Button>}
       />
       <div className="px-4 py-3">
-        {page.error != null ? <ErrorNotice error={page.error} /> : !page.data ? (
+        {page.data?.scanned ? (
+          <>
+            <PagePicture machineId={machineId} documentId={part.document_id ?? ""} page={part.page} />
+            <p className="mt-2 text-xs text-ink-muted">This page is a picture (a scan). Compare what was read with it.</p>
+          </>
+        ) : page.error != null ? <ErrorNotice error={page.error} /> : !page.data ? (
           <div className="space-y-2" aria-label="Loading page">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-4 w-full" />)}</div>
         ) : (
           <>

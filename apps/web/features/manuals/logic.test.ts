@@ -4,6 +4,7 @@ import {
   AI_LABEL, RULE_LABEL, confidencePct, confirmProblem, counts, displayPartNumber, fileProblem, fmtBytes, jobSummary,
   quoteLineIndex, splitRows, trustLabel,
 } from "./logic";
+import { isReading, scanSummary } from "./logic";
 import { MOCK_PAGES, mockManuals, seedManualDb, seedParts } from "./mock";
 import type { ManualJobResult, ManualPart } from "./types";
 
@@ -120,4 +121,31 @@ test("citedPage turns a citation link into a page to open", async () => {
 test("the demo manual has the fault-table page that answers cite (p.14)", () => {
   const page = mockManuals.page("doc-manual-cp200", 14);
   assert.ok(page.lines.some((l) => l.includes("E-415")));
+});
+
+const manual = { document_id: "d", filename: "s.pdf", size_bytes: 1, created_at: "2026-12-24T00:00:00Z", proposed: 0, confirmed: 0, rejected: 0 };
+const scan = { ...manual, page_count: 300, text_pages: 12, scan_pages: 288, scan_done: 40, scan_state: "reading" };
+
+test("says how many pages have text and how many are pictures, and how far they are read", () => {
+  assert.equal(scanSummary(scan), "12 pages with text, 288 pictures (scans). Reading 40 of 288.");
+  assert.equal(scanSummary({ ...scan, scan_state: "done", scan_done: 288, scan_failed: 2 }), "12 pages with text, 288 pictures (scans). All read. 2 could not be read.");
+  assert.ok(scanSummary({ ...scan, scan_state: "unavailable" })?.includes("no OCR program"));
+  assert.ok(scanSummary({ ...scan, scan_stalled: true })?.includes("Reading stopped at 40 of 288"));
+  assert.equal(isReading(scan), true);
+  assert.equal(isReading({ ...scan, scan_stalled: true }), false);
+  assert.equal(scanSummary(manual), null);
+  assert.equal(scanSummary({ ...manual, page_count: 3, text_pages: 3, scan_pages: 0 }), "All 3 pages have text.");
+});
+
+test("offline, a scan upload gives rows marked as read from a scan, and typing by hand saves with its page", () => {
+  const db = seedManualDb();
+  const r = mockManuals.upload(db, "mach-new", "sample-scan.pdf", 1000);
+  assert.deepEqual([r.text_pages, r.scan_pages], [0, 4]);
+  const rows = mockManuals.parts(db, "mach-new");
+  assert.deepEqual(rows.map((x) => [trustLabel(x), x.low_confidence]), [["Read from a scan · needs review", false], ["Read from a scan · needs review", true]]);
+  assert.match(mockManuals.placePicture(db, "mach-new", rows[0].id), /^data:image\//);
+  mockManuals.addPart(db, "mach-new", r.document_id, { page: 2, part_number: "LS-4471", manufacturer: "Sick" });
+  const added = mockManuals.parts(db, "mach-new").at(-1)!;
+  assert.deepEqual([added.status, added.origin, added.page, added.manufacturer], ["confirmed", "hand", 2, "SICK"]);
+  assert.throws(() => mockManuals.addPart(db, "mach-new", r.document_id, { page: 2, part_number: "LS-4471", manufacturer: "Sick" }), /already here/);
 });

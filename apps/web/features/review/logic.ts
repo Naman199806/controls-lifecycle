@@ -137,6 +137,17 @@ export function manualEvidence(item: ReviewItem): { page: number | null; line: n
   };
 }
 
+/** For a value read from a scanned page: the picture of the place and whether it was hard to read. */
+export function scanEvidence(item: ReviewItem): { picture: string | null; hardToRead: boolean } | null {
+  const p = item.payload as { from_scan?: boolean; ocr_confidence?: number };
+  if (!p.from_scan) return null;
+  const png = (item.evidence.find((e) => e.kind === "image_region")?.locator as { png?: unknown } | undefined)?.png;
+  return {
+    picture: typeof png === "string" && /^[A-Za-z0-9+/=]+$/.test(png) ? `data:image/png;base64,${png}` : null,
+    hardToRead: typeof p.ocr_confidence === "number" && p.ocr_confidence < 0.8,
+  };
+}
+
 export function canReject(item: ReviewItem): boolean {
   return item.status === "proposed";
 }

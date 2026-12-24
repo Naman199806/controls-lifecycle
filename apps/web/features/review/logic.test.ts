@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   KIND_FILTERS, assetEvidence, itemSubtitle, itemTitle, kindOf, manualEvidence, ageLabel, confidenceLabel, confirmBlock, highlightSegments, isTypingTarget, moveSelection, nextAfterRemoval, sourceDomain, quoteTerms, removeOptimistic, safeHttpUrl, sourceUrl, supportingQuote,
 } from "./logic";
+import { scanEvidence } from "./logic";
 import { mockReview, seedReview } from "./mock-review";
 
 const [verified, , , unverified] = seedReview();
@@ -171,4 +172,12 @@ test("mock queue filters and counts by kind and confirms each kind behind the sa
   assert.equal(a.machine_id, asset.payload.machine_id);
   assert.equal(mockReview.counts(db).all, counts.all - 2);
   assert.throws(() => mockReview.confirm(db, verified.id, { manufacturer: "Siemens" }), /confirmed as proposed/);
+});
+
+const item = (png: unknown, sure: number) => ({ payload: { from_scan: true, ocr_confidence: sure }, evidence: [{ id: "1", kind: "image_region", locator: { png } }] }) as unknown as Parameters<typeof scanEvidence>[0];
+
+test("shows the picture of the place and says when it was hard to read", () => {
+  assert.deepEqual(scanEvidence(item("aGk=", 0.4)), { picture: "data:image/png;base64,aGk=", hardToRead: true });
+  assert.deepEqual(scanEvidence(item("\"><script>", 0.99)), { picture: null, hardToRead: false });
+  assert.equal(scanEvidence({ payload: {}, evidence: [] } as unknown as Parameters<typeof scanEvidence>[0]), null);
 });

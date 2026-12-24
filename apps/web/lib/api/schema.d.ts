@@ -8551,6 +8551,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/machines/{machine_id}/manual-values/{extraction_id}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Manual Value Picture
+         * @description The place on the scanned page a part or fault code was read from.
+         */
+        get: operations["manual_value_picture_machines__machine_id__manual_values__extraction_id__picture_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/machines/{machine_id}/manuals": {
         parameters: {
             query?: never;
@@ -8569,6 +8589,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/machines/{machine_id}/manuals/{document_id}/fault-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Fault Code */
+        post: operations["add_fault_code_machines__machine_id__manuals__document_id__fault_codes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/machines/{machine_id}/manuals/{document_id}/pages/{page}": {
         parameters: {
             query?: never;
@@ -8580,6 +8617,63 @@ export interface paths {
         get: operations["manual_page_machines__machine_id__manuals__document_id__pages__page__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/manuals/{document_id}/pages/{page}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Manual Page Picture */
+        get: operations["manual_page_picture_machines__machine_id__manuals__document_id__pages__page__picture_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/manuals/{document_id}/parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Part
+         * @description A person types a part from a page. Saving is their yes; the page is its source.
+         */
+        post: operations["add_part_machines__machine_id__manuals__document_id__parts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/manuals/{document_id}/read-scan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Scan
+         * @description Go on with a scan whose reading stopped (the server restarted, or the OCR program was missing).
+         */
+        post: operations["read_scan_machines__machine_id__manuals__document_id__read_scan_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -26799,7 +26893,7 @@ export interface components {
              * Origin
              * @enum {string}
              */
-            origin: "rule" | "ai";
+            origin: "rule" | "ai" | "hand";
             /** Page */
             page: number;
             /** Quote */
@@ -28423,6 +28517,33 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HandFaultIn */
+        HandFaultIn: {
+            /** Cause */
+            cause?: string | null;
+            /** Code */
+            code: string;
+            /** Meaning */
+            meaning?: string | null;
+            /** Page */
+            page: number;
+            /** Remedy */
+            remedy?: string | null;
+        };
+        /** HandFaultOut */
+        HandFaultOut: {
+            /** Code */
+            code: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Meaning */
+            meaning: string | null;
+            /** Page */
+            page: number;
+        };
         /** HandOffIn */
         HandOffIn: {
             /**
@@ -28451,6 +28572,19 @@ export interface components {
              * @description Shown on the timeline as who did it
              */
             your_name: string;
+        };
+        /** HandPartIn */
+        HandPartIn: {
+            /** Description */
+            description?: string | null;
+            /** Manufacturer */
+            manufacturer: string;
+            /** Page */
+            page: number;
+            /** Part Number */
+            part_number: string;
+            /** Quantity */
+            quantity?: number | null;
         };
         /** HandoverDraftIn */
         HandoverDraftIn: {
@@ -35079,6 +35213,12 @@ export interface components {
         };
         /** ManualOut */
         ManualOut: {
+            /**
+             * Codes Found
+             * @description Fault codes read from the scanned pages
+             * @default 0
+             */
+            codes_found: number;
             /** Confirmed */
             confirmed: number;
             /**
@@ -35093,12 +35233,52 @@ export interface components {
             document_id: string;
             /** Filename */
             filename: string | null;
+            /**
+             * Page Count
+             * @description Pages in the file; null for older uploads
+             */
+            page_count?: number | null;
             /** Proposed */
             proposed: number;
             /** Rejected */
             rejected: number;
+            /**
+             * Scan Done
+             * @description Scanned pages tried so far
+             * @default 0
+             */
+            scan_done: number;
+            /**
+             * Scan Failed
+             * @description Scanned pages that could not be read
+             * @default 0
+             */
+            scan_failed: number;
+            /**
+             * Scan Pages
+             * @description Pages with no text: pictures, read by OCR
+             * @default 0
+             */
+            scan_pages: number;
+            /**
+             * Scan Stalled
+             * @description Reading, but no page saved for a while
+             * @default false
+             */
+            scan_stalled: boolean;
+            /**
+             * Scan State
+             * @description none | reading | done | unavailable
+             * @default none
+             */
+            scan_state: string;
             /** Size Bytes */
             size_bytes: number | null;
+            /**
+             * Text Pages
+             * @description Pages with text
+             */
+            text_pages?: number | null;
         };
         /** ManualPageOut */
         ManualPageOut: {
@@ -35113,6 +35293,12 @@ export interface components {
             page: number;
             /** Page Count */
             page_count: number;
+            /**
+             * Scanned
+             * @description The page has no text: look at its picture
+             * @default false
+             */
+            scanned: boolean;
         };
         /** ManualPartOut */
         ManualPartOut: {
@@ -35135,6 +35321,12 @@ export interface components {
             /** Document Id */
             document_id: string | null;
             /**
+             * From Scan
+             * @description Read by OCR from a page that is only a picture
+             * @default false
+             */
+            from_scan: boolean;
+            /**
              * Id
              * Format: uuid
              */
@@ -35150,6 +35342,12 @@ export interface components {
              */
             line: number | null;
             /**
+             * Low Confidence
+             * @description Hard to read: compare with the picture
+             * @default false
+             */
+            low_confidence: boolean;
+            /**
              * Manufacturer
              * @description Full vendor name, when the manual or the reviewer named it
              */
@@ -35157,11 +35355,16 @@ export interface components {
             /** Model */
             model: string | null;
             /**
+             * Ocr Confidence
+             * @description The OCR engine's lowest word confidence
+             */
+            ocr_confidence?: number | null;
+            /**
              * Origin
              * @description rule: read from a parts table by fixed rules; ai: proposed by the AI
              * @enum {string}
              */
-            origin: "rule" | "ai";
+            origin: "rule" | "ai" | "hand";
             /**
              * Page
              * @description 1-based page of the manual
@@ -39980,6 +40183,14 @@ export interface components {
             event_id: string;
             /** Incident Id */
             incident_id: string;
+        };
+        /** PictureOut */
+        PictureOut: {
+            /**
+             * Image
+             * @description data: URL of a PNG
+             */
+            image: string;
         };
         /** PilotCardOut */
         PilotCardOut: {
@@ -57229,7 +57440,7 @@ export interface components {
              * Origin
              * @enum {string}
              */
-            origin: "rule" | "ai";
+            origin: "rule" | "ai" | "hand";
             /** Page */
             page: number;
             /**
@@ -75603,6 +75814,38 @@ export interface operations {
             };
         };
     };
+    manual_value_picture_machines__machine_id__manual_values__extraction_id__picture_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+                extraction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PictureOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_manuals_machines__machine_id__manuals_get: {
         parameters: {
             query?: never;
@@ -75667,6 +75910,42 @@ export interface operations {
             };
         };
     };
+    add_fault_code_machines__machine_id__manuals__document_id__fault_codes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HandFaultIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandFaultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     manual_page_machines__machine_id__manuals__document_id__pages__page__get: {
         parameters: {
             query?: never;
@@ -75687,6 +75966,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ManualPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    manual_page_picture_machines__machine_id__manuals__document_id__pages__page__picture_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+                document_id: string;
+                page: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PictureOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_part_machines__machine_id__manuals__document_id__parts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HandPartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualPartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_scan_machines__machine_id__manuals__document_id__read_scan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobAccepted"];
                 };
             };
             /** @description Validation Error */

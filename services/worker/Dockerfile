@@ -30,6 +30,9 @@ RUN pip install ./packages/parser ./packages/rules "./packages/ai[anthropic,open
 FROM python:3.12-slim
 ENV PATH=/opt/venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     WORKER_CONCURRENCY=2
+# Tesseract reads scanned manuals inside this worker (brief 332): no outside service.
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng \
+    && rm -rf /var/lib/apt/lists/*
 ARG CAD_KERNEL=0
 RUN if [ "$CAD_KERNEL" = 1 ]; then apt-get update \
     && apt-get install -y --no-install-recommends libgl1 libxrender1 libxext6 libsm6 \

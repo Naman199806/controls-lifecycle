@@ -3,7 +3,7 @@
 import { api, API_CONFIGURED, type JobCallbacks } from "@/lib/api";
 import { runJob } from "@/lib/api/jobs";
 import { mockManuals, seedManualDb, type MockManualDb } from "./mock";
-import type { Manual, ManualJobResult, ManualList, ManualPageText, ManualPart, ManualPartPage } from "./types";
+import type { HandFault, HandPart, Manual, ManualJobResult, ManualList, ManualPageText, ManualPart, ManualPartPage } from "./types";
 
 const enc = encodeURIComponent;
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -32,6 +32,34 @@ export async function listManualParts(machineId: string): Promise<ManualPart[]> 
 export async function getManualPage(machineId: string, documentId: string, page: number): Promise<ManualPageText> {
   if (!API_CONFIGURED) { await pause(150); return mockManuals.page(documentId, page); }
   return api.get<ManualPageText>(`/machines/${enc(machineId)}/manuals/${enc(documentId)}/pages/${page}`);
+}
+
+/** One page drawn as a picture (a data: URL). */
+export async function getPagePicture(machineId: string, documentId: string, page: number): Promise<string> {
+  if (!API_CONFIGURED) { await pause(150); return mockManuals.pagePicture(documentId, page); }
+  return (await api.get<{ image: string }>(`/machines/${enc(machineId)}/manuals/${enc(documentId)}/pages/${page}/picture`)).image;
+}
+
+/** The place on a scanned page a value was read from. */
+export async function getPlacePicture(machineId: string, id: string): Promise<string> {
+  if (!API_CONFIGURED) { await pause(100); return mockManuals.placePicture(mock(), machineId, id); }
+  return (await api.get<{ image: string }>(`/machines/${enc(machineId)}/manual-values/${enc(id)}/picture`)).image;
+}
+
+export async function addPartByHand(machineId: string, documentId: string, body: HandPart): Promise<void> {
+  if (!API_CONFIGURED) { await pause(200); mockManuals.addPart(mock(), machineId, documentId, body); return; }
+  await api.post(`/machines/${enc(machineId)}/manuals/${enc(documentId)}/parts`, { body });
+}
+
+export async function addFaultByHand(machineId: string, documentId: string, body: HandFault): Promise<void> {
+  if (!API_CONFIGURED) { await pause(200); mockManuals.addFault(documentId, body); return; }
+  await api.post(`/machines/${enc(machineId)}/manuals/${enc(documentId)}/fault-codes`, { body });
+}
+
+/** Go on with a scan whose reading stopped. */
+export async function readScanAgain(machineId: string, documentId: string): Promise<void> {
+  if (!API_CONFIGURED) return;
+  await api.post(`/machines/${enc(machineId)}/manuals/${enc(documentId)}/read-scan`, {});
 }
 
 /** POST the PDF (202 + job), then poll the job until the rows are in the review list. */

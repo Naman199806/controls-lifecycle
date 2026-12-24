@@ -70,6 +70,10 @@ class FakeStore:
         mp.setattr(store, "documents", Documents())
         mp.setattr(store, "extractions", Extractions())
         mp.setattr(store, "fault_codes", fc, raising=False)
+        scans = SimpleNamespace(register=lambda s, m, d, **kw: (SimpleNamespace(
+            text_pages=kw["text_pages"], scan_pages=tuple(kw["scan_pages"]), scan_state="none"), False))
+        mp.setattr(store, "manual_scans", scans, raising=False)
+        mp.setitem(sys.modules, "store.manual_scans", scans)
         mp.setitem(sys.modules, "store.fault_codes", fc)
         mp.setattr(store, "llm_call_log", SimpleNamespace(record=lambda s, **kw: fake.usage.append(kw)))
         return self

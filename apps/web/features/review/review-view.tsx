@@ -10,7 +10,7 @@ import type { ReviewItem } from "@/lib/types";
 import { confirmProposal, listPending, rejectProposal } from "./api";
 import {
   KIND_FILTERS, KIND_LABEL, ageLabel, assetEvidence, confidenceLabel, confirmBlock, highlightSegments, isTypingTarget, itemSubtitle,
-  itemTitle, kindOf, manualEvidence, moveSelection, nextAfterRemoval, payloadOf, quoteTerms, removeOptimistic, safeHttpUrl,
+  itemTitle, kindOf, manualEvidence, scanEvidence, moveSelection, nextAfterRemoval, payloadOf, quoteTerms, removeOptimistic, safeHttpUrl,
   sourceDomain, sourceUrl, supportingQuote, type KindFilter, type ReviewKind,
 } from "./logic";
 
@@ -221,11 +221,26 @@ function AssetEvidence({ item }: { item: ReviewItem }) {
   );
 }
 
+function ScanPicture({ item }: { item: ReviewItem }) {
+  const scan = scanEvidence(item);
+  if (!scan) return null;
+  return (
+    <Section title="Picture of the place on the scanned page">
+      {scan.hardToRead && <p className="text-sm text-danger">Hard to read. Compare every character with the picture.</p>}
+      {scan.picture
+        // eslint-disable-next-line @next/next/no-img-element -- a data: URL; nothing for next/image to resize
+        ? <img src={scan.picture} alt="The line of the scanned page this was read from" className="max-w-full rounded-md border border-line" />
+        : <p className="text-sm text-ink-muted">No picture was kept.</p>}
+    </Section>
+  );
+}
+
 function ManualEvidence({ item }: { item: ReviewItem }) {
   const p = payloadOf(item);
   const e = manualEvidence(item);
   return (
     <>
+      <ScanPicture item={item} />
       <Section title="Part row">
         <Values rows={[["Part number", p.part_number ? <CatalogNo>{p.part_number}</CatalogNo> : null], ["Description", p.description],
           ["Quantity", p.quantity != null ? <span className="tabular-nums">{p.quantity}</span> : null], ["Manufacturer", p.manufacturer]]} />

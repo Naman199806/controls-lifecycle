@@ -17,6 +17,7 @@ from jobqueue.documents import DocumentStore, configure_documents, get_documents
 
 _llm_factory: Optional[Callable[[], LLMClient]] = None
 _fetcher: Optional[Fetcher] = None
+_ocr: Optional[Callable] = None
 
 
 def _check_public_https(url: str) -> None:
@@ -58,11 +59,16 @@ class UrllibFetcher:
             return FetchedPage(url, r.status, text, datetime.now(timezone.utc))
 
 
-def configure(*, documents=None, llm_factory=None, fetcher=None) -> None:
+def configure(*, documents=None, llm_factory=None, fetcher=None, ocr=None) -> None:
     """Wire dependencies (tests/dev). Documents are shared with the API via jobqueue."""
-    global _llm_factory, _fetcher
+    global _llm_factory, _fetcher, _ocr
     configure_documents(documents)
-    _llm_factory, _fetcher = llm_factory, fetcher
+    _llm_factory, _fetcher, _ocr = llm_factory, fetcher, ocr
+
+
+def ocr() -> Optional[Callable]:
+    """An injected OCR engine (image -> words); None: the real one (Tesseract)."""
+    return _ocr
 
 
 def documents() -> DocumentStore:

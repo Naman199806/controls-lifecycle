@@ -78,17 +78,20 @@ def list_for_machine(s: TenantSession, machine_id: UUID, *, status: Optional[str
 
 
 def list_manuals(s: TenantSession, machine_id: UUID, limit: int = 100) -> list[ManualSummary]:
-    """Manuals that produced at least one part row for the machine, newest first, with counts."""
+    """Manuals uploaded for the machine (or that gave it part rows), newest first, with part-row counts."""
     require_visible(s, "machine", machine_id)
     got = rows(
         s,
         "select d.id, d.filename, d.size_bytes, d.created_at, "
-        "count(*) filter (where x.status = 'proposed') as proposed, "
-        "count(*) filter (where x.status = 'confirmed') as confirmed, "
-        "count(*) filter (where x.status = 'rejected') as rejected "
-        "from document d join extraction x on x.source_document_id = d.id "
-        f"where x.source_kind = '{SOURCE_KIND}' and x.target_table = '{TARGET_TABLE}' "
-        "and x.payload->>'machine_id' = :m group by d.id order by d.created_at desc, d.id limit :lim",
+        "count(x.id) filter (where x.status = 'proposed') as proposed, "
+        "count(x.id) filter (where x.status = 'confirmed') as confirmed, "
+        "count(x.id) filter (where x.status = 'rejected') as rejected "
+        "from document d left join extraction x on x.source_document_id = d.id "
+        f"and x.source_kind = '{SOURCE_KIND}' and x.target_table = '{TARGET_TABLE}' and x.payload->>'machine_id' = :m "
+        "where d.id in (select source_document_id from extraction "
+        f"where source_kind = '{SOURCE_KIND}' and target_table = '{TARGET_TABLE}' and payload->>'machine_id' = :m "
+        "union select document_id from machine_manual where machine_id = cast(:m as uuid)) "
+        "group by d.id order by d.created_at desc, d.id limit :lim",
         m=str(machine_id), lim=max(1, min(limit, 500)))
     return [ManualSummary(document_id=r.id, filename=r.filename, size_bytes=r.size_bytes,
                           created_at=r.created_at, proposed=r.proposed, confirmed=r.confirmed,

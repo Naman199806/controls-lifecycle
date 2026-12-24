@@ -23,7 +23,19 @@ The product covers **all plant equipment**, not only PLCs. It starts from files 
 Every picture uploaded (nameplate, capture, ticket, handover, rounds, documents) is written again
 from its pixels before it is stored: location (GPS), camera data, comments and embedded thumbnails are
 gone, and it is turned the right way up first. HEIC, AVIF, TIFF and camera raw are refused because
-they cannot be cleaned here. Pictures inside a PDF or Office file are not changed. Pictures stored
+they cannot be cleaned here.
+
+Pictures **inside** a PDF, Word, Excel or PowerPoint upload also lose their location, author, camera and comment
+records, without being drawn again, so the file opens the same (`packages/parser/src/parser/core/documents.py`,
+`packages/parser/tests/test_clean_documents.py`). In Office files this covers JPEG and PNG pictures; in a PDF, JPEG
+pictures stored as they are (the usual case for scans and inserted photos). We do **not** clean: signed or
+password-protected files; pictures a PDF has compressed a second time or keeps in another format; GIF, TIFF, EMF and
+WMF pictures; files embedded inside files; the old .doc, .xls and .ppt formats; a document's own properties (its
+author and title) or separate metadata records; and documents stored before this change.
+
+A manual that is only pictures (a scan) is read by an OCR program (Tesseract) inside our own worker: the page is not
+sent to any outside service or AI model. Every value read this way waits for a person's yes, with a picture of the
+place it came from. Pictures stored
 before this are cleaned once by `scripts/clean_stored_images.py`, which reports how many it changed
 (`packages/parser/src/parser/core/images.py`, `tests/e2e/test_clean_photos.py`).
 | Storeroom list and work-order history | CSV | Browser upload, or an optional read-only CMMS connection (section 2) | `packages/parser/src/parser/workorders` |

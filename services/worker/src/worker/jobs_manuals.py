@@ -16,7 +16,7 @@ from uuid import UUID
 
 from jobqueue.errors import PermanentJobError
 
-from worker import deps, logs
+from worker import deps, jobs_scans, logs
 from worker.app import app
 from worker.jobs import _store_engine, run_job
 from worker.jobs_lifecycle import _ModelRecorder
@@ -87,7 +87,7 @@ def _run_ai(doc, extraction, known: set, hint: Optional[str], tenant_id: str, us
 
 
 def extract(document_ref: str, filename: str, machine_id: str, user_id: str, tenant_id: str,
-            hint: Optional[str] = None, use_ai: bool = True) -> dict:
+            hint: Optional[str] = None, use_ai: bool = True, request_id: str = "") -> dict:
     import store
     import store.manual_parts as manual_parts
     from parser.documents import ManualPdfError, extract_parts, read_pdf
@@ -126,7 +126,8 @@ def extract(document_ref: str, filename: str, machine_id: str, user_id: str, ten
                 evidence=[store.EvidenceIn("text_span", {"document_id": str(d.id), "page": row.page,
                                                          "line": row.line}, row.quote)])
             queued[row.origin] += 1
-    return {"document_id": str(d.id), "machine_id": machine_id, "filename": PurePath(filename).name,
+    scans = jobs_scans.register_and_start(_store_engine(), doc, machine_id, d.id, user_id, tenant_id, request_id)
+    return {**scans, "document_id": str(d.id), "machine_id": machine_id, "filename": PurePath(filename).name,
             "pages_read": len(doc.pages), "page_count": doc.page_count, "truncated": doc.truncated,
             "active_content": list(doc.active_content), "tables": len(table.tables),
             "rule_rows": queued["rule"], "ai_rows": queued["ai"], "duplicates": duplicates,
@@ -138,4 +139,4 @@ def extract_manual_parts(self, document_ref: str, filename: str, machine_id: str
                          request_id: str, tenant_id: str, job_id: Optional[str] = None,
                          hint: Optional[str] = None, use_ai: bool = True) -> dict:
     return run_job(self, KIND, job_id, request_id, tenant_id,
-                   lambda: extract(document_ref, filename, machine_id, user_id, tenant_id, hint, use_ai))
+                   lambda: extract(document_ref, filename, machine_id, user_id, tenant_id, hint, use_ai, request_id))
