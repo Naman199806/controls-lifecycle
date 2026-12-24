@@ -5,6 +5,7 @@ import { Button, Card, CardHeader, EmptyState, Field, Select, Skeleton } from "@
 import { listLines, listMachines, listPlants } from "@/features/plants/api";
 import { useLoad } from "@/features/plants/use-load";
 import { listUnmatchedWorkOrders, matchWorkOrder } from "./api";
+import { answerName } from "@/features/add-files/names-api";
 import { formatDate, formatDowntime, provenance, sameAsset } from "./logic";
 import type { WorkOrder } from "./types";
 import { PartChip } from "@/components/parts/part-chip";
@@ -75,6 +76,8 @@ function UnmatchedRow({ w, others, machines, machinesError, onMatched }: {
     setBusy(true); setError(null);
     try {
       const label = machines?.find((m) => m.id === machineId)?.label ?? machineId;
+      // Picking the machine is the person's "yes, that is the same one": later files read it too.
+      if (w.asset_ref) await answerName("machine", w.asset_ref, machineId, true);
       // This row last: it stays on screen, with the error, if one of the others fails.
       for (const x of [...(all ? others : []), w]) {
         await matchWorkOrder(x.id, { machine_id: machineId });
@@ -98,6 +101,7 @@ function UnmatchedRow({ w, others, machines, machinesError, onMatched }: {
         {w.part_ref && <> · Part <PartChip catalog={w.part_ref} /></>} · Downtime {formatDowntime(w.downtime_minutes)}
       </p>
       {w.match_reason && <p className="mt-1 text-xs text-ink-muted">Why: {w.match_reason}</p>}
+      <p className="mt-1 text-xs text-ink-muted">Expected the asset ID or name of one of your machines. Choose it here; the choice is remembered.</p>
       <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-end">
         <div className="sm:w-80">
           <Field label="Machine">

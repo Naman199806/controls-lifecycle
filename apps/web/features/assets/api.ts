@@ -26,13 +26,15 @@ export async function previewAssets(file: File, o: ImportOptions): Promise<Asset
 }
 
 /** Small files import synchronously (200); large ones come back as a job (202) that we poll. */
-export async function importAssets(file: File, o: ImportOptions, cb: JobCallbacks = {}): Promise<AssetImport> {
+export async function importAssets(file: File, o: ImportOptions, cb: JobCallbacks = {},
+  deviceRows: Record<string, string> = {}): Promise<AssetImport> {
   if (!API_CONFIGURED) {
     for (const s of ["queued", "running"] as const) { cb.onState?.(s); await pause(350); }
     cb.onState?.("succeeded");
     return mockImport(file.name, isXlsx(file) ? null : await file.text(), o);
   }
   const body = form(file, o);
+  if (Object.keys(deviceRows).length) body.append("device_rows", JSON.stringify(deviceRows));
   const first = await api.post<AssetImport | JobAccepted>("/assets/import", { form: body, signal: cb.signal });
   if (!("job_id" in first)) return first;
   const accepted = first;

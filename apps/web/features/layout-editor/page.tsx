@@ -1,6 +1,7 @@
 "use client";
 import { useParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { peek } from "@/features/add-files/handoff";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, PageHeader } from "@/components/ui/primitives";
@@ -34,7 +35,10 @@ function LayoutEditorInner() {
   const access = useAccessView();
   const readOnly = !!access && accessForPath(`/lines/${id}/layout-editor`, access)?.access === "read-only";
   // Coming back while a large drawing is still being read opens the import again.
-  const [choice, setChoice] = useState<boolean | null>(null);
+  const [choice, setChoice] = useState<boolean | null>(() => (peek("floor_plan") ? true : null));
+  // A page the router kept alive is shown again without new state: a floor plan handed to it still opens the import.
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- once per showing, from outside React
+  useEffect(() => { if (peek("floor_plan")) setChoice(true); }, []);
   const importing = !readOnly && (choice ?? (typeof window !== "undefined" && loadPending(id, window.localStorage) !== null));
 
   if (ctx.error != null) return <ErrorNotice error={ctx.error} />;

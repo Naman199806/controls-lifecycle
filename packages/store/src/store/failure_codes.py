@@ -245,7 +245,10 @@ def aliases_for_line(s: TenantSession, line_id: UUID) -> dict[str, str]:
     """normalised name -> machine id (text), for ``parser.messy.match_machine_names``."""
     got = rows(s, "select normalised, machine_id from machine_alias where line_id = :l order by id limit :n",
                l=line_id, n=MAX_ALIASES)
-    return {r.normalised: str(r.machine_id) for r in got}
+    out = {normalise_machine_name(r.raw_name): str(r.machine_id) for r in rows(
+        s, "select raw_name, machine_id from known_name where kind = 'machine' and same and line_id = :l "
+           "order by id limit :n", l=line_id, n=MAX_ALIASES)}
+    return out | {r.normalised: str(r.machine_id) for r in got}
 
 
 def list_aliases(s: TenantSession, line_id: UUID, *, cursor: Optional[str] = None,

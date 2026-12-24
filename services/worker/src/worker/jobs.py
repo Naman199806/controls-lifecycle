@@ -189,7 +189,8 @@ def import_work_orders(self, document_ref: str, filename: str, user_id: str, req
 @app.task(bind=True, name="worker.import_assets", acks_late=True)
 def import_assets(self, document_ref: str, filename: str, user_id: str, request_id: str, tenant_id: str,
                   plant_id: Optional[str] = None, format: Optional[str] = None,  # noqa: A002
-                  column_map: Optional[dict] = None, job_id: Optional[str] = None, **_ignored: Any) -> dict:
+                  column_map: Optional[dict] = None, job_id: Optional[str] = None,
+                  device_rows: Optional[dict] = None, **_ignored: Any) -> dict:
     """Large equipment-master export: parse and store machines (tenant session, RLS). Read-only toward the CMMS."""
     def work() -> dict:
         from uuid import UUID
@@ -205,7 +206,8 @@ def import_assets(self, document_ref: str, filename: str, user_id: str, request_
         import store
         with store.tenant_session(_store_engine(), tenant_id, user_id) as s:
             imp = store.assets.save_import(s, PurePath(filename).name, result,
-                                           plant_id=UUID(plant_id) if plant_id else None)
+                                           plant_id=UUID(plant_id) if plant_id else None,
+                                           **({"devices": device_rows} if device_rows else {}))
         return {"import_id": str(getattr(imp, "id", imp))}
     return run_job(self, "import_assets", job_id, request_id, tenant_id, work)
 

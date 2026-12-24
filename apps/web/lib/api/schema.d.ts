@@ -4442,6 +4442,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/installed-devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Installed Devices */
+        get: operations["installed_devices_installed_devices_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/integrations": {
         parameters: {
             query?: never;
@@ -4612,6 +4629,40 @@ export interface paths {
         put?: never;
         /** Decide */
         post: operations["decide_knowledge_suggestions__suggestion_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/known-names": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer */
+        post: operations["answer_known_names_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/known-names/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check Names */
+        post: operations["check_names_known_names_check_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -19971,6 +20022,12 @@ export interface components {
             clean_rows: number;
             /** Created At */
             created_at?: string | null;
+            /**
+             * Devices Added
+             * @description PLC and drive rows added as devices of a machine
+             * @default 0
+             */
+            devices_added: number;
             /** Filename */
             filename: string;
             /**
@@ -20085,6 +20142,11 @@ export interface components {
              */
             detected_format: ("maximo" | "sap_pm" | "fiix" | "maintainx" | "generic") | null;
             /**
+             * Device Rows
+             * @description Every PLC and drive row of the file
+             */
+            device_rows?: components["schemas"]["DeviceRowOut"][];
+            /**
              * Fields
              * @description Fields a column mapping may set
              */
@@ -20103,6 +20165,11 @@ export interface components {
              * @description Line names the import would use
              */
             lines?: string[];
+            /**
+             * Machine Rows
+             * @description [asset id, name, line] of every row that is not a PLC or drive
+             */
+            machine_rows?: string[][];
             /**
              * Needs Mapping
              * @description True when a column mapping must be supplied before importing
@@ -25225,6 +25292,27 @@ export interface components {
             /** Weights Version */
             weights_version: string;
         };
+        /**
+         * DeviceRowOut
+         * @description A PLC or drive row: a part of a machine, if the person says so.
+         */
+        DeviceRowOut: {
+            /** External Id */
+            external_id: string;
+            /** Location */
+            location: string | null;
+            /** Model */
+            model: string | null;
+            /** Name */
+            name: string;
+            /** Row */
+            row: number;
+            /**
+             * Suggested Parent
+             * @description Asset id of a machine row in this file, when it says which
+             */
+            suggested_parent: string | null;
+        };
         /** DiffLine */
         DiffLine: {
             /**
@@ -29852,6 +29940,38 @@ export interface components {
              */
             status: "active" | "disabled";
         };
+        /** InstalledDeviceOut */
+        InstalledDeviceOut: {
+            /** Catalog Number */
+            catalog_number: string;
+            /** Firmware */
+            firmware: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Line Name */
+            line_name: string;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string;
+            /** Name */
+            name: string;
+            /** Vendor */
+            vendor: string;
+        };
+        /** InstalledDevicePage */
+        InstalledDevicePage: {
+            /** Items */
+            items: components["schemas"]["InstalledDeviceOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         /** InstalledOnOut */
         InstalledOnOut: {
             /** Count */
@@ -30793,6 +30913,95 @@ export interface components {
             /** Suggestions */
             suggestions: components["schemas"]["LibSuggestionOut"][];
         };
+        /** KnownAnswerIn */
+        KnownAnswerIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "line" | "machine";
+            /** Name */
+            name: string;
+            /** Same */
+            same: boolean;
+            /**
+             * Target Id
+             * Format: uuid
+             */
+            target_id: string;
+        };
+        /** KnownAnswerOut */
+        KnownAnswerOut: {
+            /**
+             * Saved
+             * @default true
+             */
+            saved: boolean;
+        };
+        /** KnownNameOut */
+        KnownNameOut: {
+            /** Name */
+            name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "exact" | "known" | "ask" | "none";
+            /** @description The one it is (exact, known) or might be (ask) */
+            target: components["schemas"]["KnownOptionOut"] | null;
+        };
+        /** KnownNamesIn */
+        KnownNamesIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "line" | "machine";
+            /**
+             * Line Id
+             * @description Look for machines of this line only
+             */
+            line_id?: string | null;
+            /** Names */
+            names: string[];
+            /**
+             * Plant Id
+             * @description Look in this plant only
+             */
+            plant_id?: string | null;
+        };
+        /** KnownNamesOut */
+        KnownNamesOut: {
+            /** Items */
+            items: components["schemas"]["KnownNameOut"][];
+            /**
+             * Options
+             * @description What a person may choose from
+             */
+            options: components["schemas"]["KnownOptionOut"][];
+        };
+        /** KnownOptionOut */
+        KnownOptionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /** Name */
+            name: string;
+            /**
+             * Plant Id
+             * Format: uuid
+             */
+            plant_id: string;
+        };
         /** KpiChange */
         KpiChange: {
             /** Availability Points */
@@ -31706,7 +31915,7 @@ export interface components {
             /** Machine Name */
             machine_name: string | null;
             /** Match */
-            match: ("exact" | "normalised" | "fuzzy") | null;
+            match: ("exact" | "normalised" | "fuzzy" | "alias") | null;
             /** Name */
             name: string;
             /** Path Mm */
@@ -44618,6 +44827,8 @@ export interface components {
             reason: string;
             /** Row */
             row: number;
+            /** Unknown Machine */
+            unknown_machine?: string | null;
         };
         /** RejectedRowOut */
         RejectedRowOut: {
@@ -66350,6 +66561,38 @@ export interface operations {
             };
         };
     };
+    installed_devices_installed_devices_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstalledDevicePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_integrations_integrations_get: {
         parameters: {
             query?: never;
@@ -66716,6 +66959,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LibDecisionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_known_names_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KnownAnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KnownAnswerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_names_known_names_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KnownNamesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KnownNamesOut"];
                 };
             };
             /** @description Validation Error */

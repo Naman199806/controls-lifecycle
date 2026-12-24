@@ -12,6 +12,7 @@ import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, ButtonLink, Card, Field, Input, Select, Skeleton, Stat, Table, Td, Th, cx } from "@/components/ui/primitives";
 import { importTable, previewTable } from "./api";
 import { TemplatePicker } from "./template-picker";
+import { NameQuestions } from "@/features/add-files/name-questions";
 import type { ImportTemplate } from "@/features/pilot-ready/types";
 import { explainMissing, plainImportError } from "../ingest/hub-logic";
 import { recordImport } from "../ingest/hub-store";
@@ -145,7 +146,7 @@ export function TableImportView({ lineId, lineName }: { lineId: string; lineName
       {busy === "read" && !preview && <Card className="space-y-2 px-4 py-4"><Skeleton className="h-5 w-1/3" /><Skeleton className="h-24 w-full" /></Card>}
 
       {preview && !result && (
-        <PreviewPanel p={preview} columns={columns} lineName={lineName} busy={busy} ideal={ideal} setIdeal={setIdeal}
+        <PreviewPanel lineId={lineId} p={preview} columns={columns} lineName={lineName} busy={busy} ideal={ideal} setIdeal={setIdeal}
           checked={checked} setChecked={setChecked} open={open} canImport={canImport} onImport={doImport} onChoose={choose}
           onTarget={(t) => { setTarget(t); setEdits({}); read({ target: t, mapping: null }); }}
           onSheet={(s) => { setSheet(s); setEdits({}); read({ sheet: s, mapping: null }); }}
@@ -157,8 +158,8 @@ export function TableImportView({ lineId, lineName }: { lineId: string; lineName
   );
 }
 
-function PreviewPanel({ p, columns, lineName, busy, ideal, setIdeal, checked, setChecked, open, canImport, onImport, onChoose,
-  onTarget, onSheet, onRefresh }: {
+function PreviewPanel({ lineId, p, columns, lineName, busy, ideal, setIdeal, checked, setChecked, open, canImport, onImport, onChoose,
+  onTarget, onSheet, onRefresh }: { lineId: string;
   p: TableImportPreview; columns: TableImportColumn[]; lineName?: string | null; busy: "read" | "import" | null;
   ideal: number | null; setIdeal: (n: number | null) => void; checked: boolean; setChecked: (b: boolean) => void;
   open: string[]; canImport: boolean; onImport: () => void; onChoose: (h: string, f: string) => void;
@@ -294,9 +295,12 @@ function PreviewPanel({ p, columns, lineName, busy, ideal, setIdeal, checked, se
           </p>
         )}
         {review.length > 0 && (
-          <p className="mt-2 text-xs text-ink-muted">
-            Not matched to a machine of this line yet: {review.map((m) => m.raw).join(", ")}. They are kept as written; confirm them once in the day-one review and every later import reuses it.
-          </p>
+          <div className="mt-2 space-y-2">
+            <p className="text-xs text-ink-muted">
+              Not matched to a machine of this line yet: {review.map((m) => m.raw).join(", ")}. Answer below and every later import reuses it; unanswered names are kept as written.
+            </p>
+            <NameQuestions kind="machine" names={review.map((m) => m.raw)} lineId={lineId} onAnswered={onRefresh} />
+          </div>
         )}
       </Card>
 

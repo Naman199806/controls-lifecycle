@@ -160,6 +160,7 @@ class RetireIn(BaseModel):
 class RejectedRow(BaseModel):
     row: int
     reason: str
+    unknown_machine: Optional[str] = None   # a machine name the line does not have: a person may say which it is
 
 
 class TaskImportOut(BaseModel):
@@ -622,11 +623,14 @@ async def import_tasks_csv(line_id: UUID, request: Request,
         ms = repo.line_machines(s, line_id)
         by_name = {m.name.casefold(): m.id for m in ms}
         by_id = {str(m.id): m.id for m in ms}
+        known = getattr(repo, "known_machine", None)     # names a person answered for (brief 329)
+        expected = ", ".join(sorted(m.name for m in ms)) or "none yet"
         for n, r in enumerate(rows, start=2):
             ref = r.get("machine") or r.get("machine_name") or r.get("asset") or ""
-            mid = by_id.get(ref) or by_name.get(ref.casefold())
+            mid = by_id.get(ref) or by_name.get(ref.casefold()) or by_id.get((known(s, ref, line_id) if known else None) or "")
             if mid is None:
-                rejected.append(RejectedRow(row=n, reason=f"machine '{ref}' is not on this line"))
+                rejected.append(RejectedRow(row=n, unknown_machine=ref or None,
+                                            reason=f"machine '{ref}' is not on this line. Expected one of: {expected}"))
                 continue
             kind = _task_kind(r.get("kind"))
             try:

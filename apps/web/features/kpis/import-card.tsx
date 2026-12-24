@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, Field, Select } from "@/components/ui/primitives";
+import { NameQuestions } from "@/features/add-files/name-questions";
+import { useHandoff } from "@/features/add-files/use-handoff";
 import { importMesExport } from "./api";
 import { fileProblem } from "./logic";
 import type { KpiImport, MesKind } from "./types";
@@ -15,6 +17,7 @@ export function MesImportCard({ onImported }: { onImported: () => void }) {
   const [error, setError] = useState<unknown>(null);
   const [result, setResult] = useState<KpiImport | null>(null);
   const problem = file ? fileProblem(file) : null;
+  useHandoff("mes", (f) => { setFile(f); setResult(null); setError(null); });
 
   async function upload() {
     if (!file || problem) return;
@@ -49,13 +52,26 @@ export function MesImportCard({ onImported }: { onImported: () => void }) {
             </Select>
           </Field>
         </div>
+        {file && <p className="w-full text-xs text-ink-muted">Chosen: {file.name}</p>}
         <Button variant="primary" disabled={!file || !!problem || busy} onClick={upload}>{busy ? "Importing…" : "Import file"}</Button>
       </div>
       </Needs>
       {problem && <p className="px-4 pb-3 text-sm text-danger">{problem}</p>}
       {error != null && <div className="px-4 pb-3"><ErrorNotice error={error} /></div>}
       {result && <ImportResult r={result} />}
+      {result && result.unmatched.length > 0 && <Unmatched r={result} onAgain={upload} />}
     </Card>
+  );
+}
+
+/** Rows that matched nothing: what was expected, and the choice, here (brief 329). Answering imports the file again. */
+function Unmatched({ r, onAgain }: { r: KpiImport; onAgain: () => void }) {
+  const names = (pick: "line_ref" | "machine_ref") => [...new Set(r.unmatched.map((x) => x[pick]).filter((v): v is string => !!v))];
+  return (
+    <div className="space-y-2 px-4 pb-3">
+      <NameQuestions kind="line" names={names("line_ref")} onAnswered={onAgain} />
+      <NameQuestions kind="machine" names={names("machine_ref")} onAnswered={onAgain} />
+    </div>
   );
 }
 

@@ -5107,6 +5107,12 @@
             ],
             "title": "Created At"
           },
+          "devices_added": {
+            "default": 0,
+            "description": "PLC and drive rows added as devices of a machine",
+            "title": "Devices Added",
+            "type": "integer"
+          },
           "filename": {
             "title": "Filename",
             "type": "string"
@@ -5446,6 +5452,14 @@
             "description": "Format detected from headers; null means generic",
             "title": "Detected Format"
           },
+          "device_rows": {
+            "description": "Every PLC and drive row of the file",
+            "items": {
+              "$ref": "#/components/schemas/DeviceRowOut"
+            },
+            "title": "Device Rows",
+            "type": "array"
+          },
           "fields": {
             "description": "Fields a column mapping may set",
             "items": {
@@ -5485,6 +5499,17 @@
               "type": "string"
             },
             "title": "Lines",
+            "type": "array"
+          },
+          "machine_rows": {
+            "description": "[asset id, name, line] of every row that is not a PLC or drive",
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Machine Rows",
             "type": "array"
           },
           "needs_mapping": {
@@ -20158,6 +20183,67 @@
         "title": "DeviceRiskOut",
         "type": "object"
       },
+      "DeviceRowOut": {
+        "description": "A PLC or drive row: a part of a machine, if the person says so.",
+        "properties": {
+          "external_id": {
+            "title": "External Id",
+            "type": "string"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          },
+          "suggested_parent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Asset id of a machine row in this file, when it says which",
+            "title": "Suggested Parent"
+          }
+        },
+        "required": [
+          "row",
+          "external_id",
+          "name",
+          "location",
+          "model",
+          "suggested_parent"
+        ],
+        "title": "DeviceRowOut",
+        "type": "object"
+      },
       "DiffLine": {
         "properties": {
           "op": {
@@ -33039,6 +33125,91 @@
         "title": "InstallStatusIn",
         "type": "object"
       },
+      "InstalledDeviceOut": {
+        "properties": {
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "firmware": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firmware"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "title": "Machine Name",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "vendor": {
+            "title": "Vendor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "catalog_number",
+          "vendor",
+          "firmware",
+          "machine_id",
+          "machine_name",
+          "line_name"
+        ],
+        "title": "InstalledDeviceOut",
+        "type": "object"
+      },
+      "InstalledDevicePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InstalledDeviceOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "InstalledDevicePage",
+        "type": "object"
+      },
       "InstalledOnOut": {
         "properties": {
           "count": {
@@ -35674,6 +35845,201 @@
         "title": "KnowledgeOut",
         "type": "object"
       },
+      "KnownAnswerIn": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "line",
+              "machine"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "same": {
+            "title": "Same",
+            "type": "boolean"
+          },
+          "target_id": {
+            "format": "uuid",
+            "title": "Target Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "target_id",
+          "same"
+        ],
+        "title": "KnownAnswerIn",
+        "type": "object"
+      },
+      "KnownAnswerOut": {
+        "properties": {
+          "saved": {
+            "default": true,
+            "title": "Saved",
+            "type": "boolean"
+          }
+        },
+        "title": "KnownAnswerOut",
+        "type": "object"
+      },
+      "KnownNameOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "exact",
+              "known",
+              "ask",
+              "none"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KnownOptionOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The one it is (exact, known) or might be (ask)"
+          }
+        },
+        "required": [
+          "name",
+          "status",
+          "target"
+        ],
+        "title": "KnownNameOut",
+        "type": "object"
+      },
+      "KnownNamesIn": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "line",
+              "machine"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Look for machines of this line only",
+            "title": "Line Id"
+          },
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Names",
+            "type": "array"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Look in this plant only",
+            "title": "Plant Id"
+          }
+        },
+        "required": [
+          "kind",
+          "names"
+        ],
+        "title": "KnownNamesIn",
+        "type": "object"
+      },
+      "KnownNamesOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/KnownNameOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "options": {
+            "description": "What a person may choose from",
+            "items": {
+              "$ref": "#/components/schemas/KnownOptionOut"
+            },
+            "title": "Options",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "options"
+        ],
+        "title": "KnownNamesOut",
+        "type": "object"
+      },
+      "KnownOptionOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "line_id",
+          "line_name",
+          "plant_id"
+        ],
+        "title": "KnownOptionOut",
+        "type": "object"
+      },
       "KpiChange": {
         "properties": {
           "availability_points": {
@@ -38172,7 +38538,8 @@
                 "enum": [
                   "exact",
                   "normalised",
-                  "fuzzy"
+                  "fuzzy",
+                  "alias"
                 ],
                 "type": "string"
               },
@@ -75846,6 +76213,17 @@
           "row": {
             "title": "Row",
             "type": "integer"
+          },
+          "unknown_machine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unknown Machine"
           }
         },
         "required": [
@@ -125582,6 +125960,74 @@
         ]
       }
     },
+    "/installed-devices": {
+      "get": {
+        "operationId": "installed_devices_installed_devices_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 200,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstalledDevicePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Installed Devices",
+        "tags": [
+          "installed-devices"
+        ]
+      }
+    },
     "/integrations": {
       "get": {
         "operationId": "list_integrations_integrations_get",
@@ -126129,6 +126575,88 @@
         "summary": "Decide",
         "tags": [
           "library"
+        ]
+      }
+    },
+    "/known-names": {
+      "post": {
+        "operationId": "answer_known_names_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnownAnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnownAnswerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer",
+        "tags": [
+          "known-names"
+        ]
+      }
+    },
+    "/known-names/check": {
+      "post": {
+        "operationId": "check_names_known_names_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnownNamesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnownNamesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Check Names",
+        "tags": [
+          "known-names"
         ]
       }
     },
