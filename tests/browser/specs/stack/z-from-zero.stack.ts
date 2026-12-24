@@ -339,9 +339,14 @@ test("the admin's floor part, the shift handover and the pilot report", async ()
 
 test("an operator joins from the invite and does the floor part on a phone", async ({ browser }) => {
   let link = "";
-  await step("admin", "Invite the operator and put them on the line", async () => {
+  await step("admin", "Invite the operator with their job and line", async () => {
     await go(admin, "/settings/team");
     await main(admin).getByRole("textbox", { name: /^Email/ }).fill(PEOPLE.operator.email);
+    await choose(main(admin).getByRole("combobox", { name: /^Job/ }), { label: "Operator" });
+    const lines = main(admin).getByRole("combobox", { name: /^Line/ });
+    const option = lines.locator("option", { hasText: truth().line });
+    await expect(option).toHaveCount(1);
+    await choose(lines, (await option.getAttribute("value"))!);
     await click(main(admin).getByRole("button", { name: "Send invite" }));
     const shown = main(admin).locator("a, input, code").filter({ hasText: "/invite/" }).or(main(admin).locator("input[value*='/invite/']"));
     await expect(shown.first()).toBeVisible();
@@ -358,18 +363,23 @@ test("an operator joins from the invite and does the floor part on a phone", asy
     await signIn(operator, PEOPLE.operator.email);
     await click(operator.getByRole("button", { name: "Accept and join" }));
     await expect(operator).toHaveURL(/\/(\?.*)?$/);
+    // Brief 330: their Home is their line, with the current stop and the handover, and never the file import list.
+    const home = operator.getByTestId("operator-home");
+    await expect(home.getByRole("heading", { level: 1, name: truth().line })).toBeVisible();
+    await expect(home.getByTestId("current-stop")).toBeVisible();
+    await expect(home.getByTestId("handover-summary")).toBeVisible();
+    await expect(operator.getByTestId("first-day")).toHaveCount(0);
+    expect(await operator.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
   watch(operator, "operator");
 
-  await step("admin", "Add the operator to the line", async () => {
+  await step("admin", "See the operator by name, on the line", async () => {
     await go(admin, `/lines/${lineId}/members`);
-    const person = main(admin).getByRole("combobox", { name: "Person" });
-    const option = person.locator("option", { hasText: "(member)" });
-    await expect(option).toHaveCount(1);
-    await choose(person, (await option.getAttribute("value"))!);
-    await choose(main(admin).getByRole("combobox", { name: "Role" }), { label: "Operator" });
-    await click(main(admin).getByRole("button", { name: "Add to line" }));
-    await expect(region(admin, "Who can read this line")).toContainText("1 person");
+    await expect(region(admin, "Who can read this line")).toContainText(PEOPLE.operator.name);
+    await go(admin, "/settings/team");
+    const row = main(admin).locator(`[data-team-row="${PEOPLE.operator.email}"]`);
+    await expect(row).toContainText(PEOPLE.operator.name);
+    await expect(row).not.toContainText("Invited user");
   });
 
   await machineCard(operator, "operator", false);
@@ -382,4 +392,35 @@ test("an operator joins from the invite and does the floor part on a phone", asy
   });
 
   expect(refused, "no signed-in screen asks for data without its token").toEqual([]);
+});
+
+/** Brief 330, item 5: two browsers. What the admin changes in one counts on the other's very next request. */
+test("changing the operator's job, then removing them, takes effect on their next request", async () => {
+  const email = PEOPLE.operator.email;
+  const nextMembers = () => operator.waitForResponse((r) => r.url().startsWith(API) && /\/me\/profile$/.test(r.url()));
+
+  await go(operator, "/");
+  await expect(operator.getByTestId("operator-home")).toBeVisible();
+
+  await go(admin, "/settings/team");
+  const row = main(admin).locator(`[data-team-row="${email}"]`);
+  const saved = admin.waitForResponse((r) => r.request().method() === "PATCH" && r.url().includes("/members/"));
+  await row.getByRole("combobox", { name: /^Job for/ }).selectOption("manager");
+  expect((await saved).status()).toBe(204);
+
+  let answer = nextMembers();
+  await operator.reload();
+  expect((await (await answer).json()).job).toBe("manager");
+  await expect(operator.getByTestId("operator-home")).toHaveCount(0);
+
+  await go(admin, "/settings/team");
+  await row.getByRole("button", { name: "Remove", exact: true }).click();
+  const gone = admin.waitForResponse((r) => r.request().method() === "DELETE" && r.url().includes("/members/"));
+  await admin.getByRole("button", { name: "Remove member" }).click();
+  expect((await gone).status()).toBe(204);
+  await expect(row).toHaveCount(0);
+
+  answer = nextMembers();
+  await operator.reload();
+  expect((await answer).status()).toBe(401);
 });
