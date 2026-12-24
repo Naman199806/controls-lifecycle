@@ -8,40 +8,40 @@
  },
  "write": {
   "POST /migration/plan": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "changes nothing: it computes or previews an answer (the API scope decides)"
   },
   "POST /migration/projects": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "projects.edit"
   },
   "POST /migration/projects/{project_id}/detect": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.import"
   },
   "POST /migration/projects/{project_id}/dry-run": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "changes nothing: it computes or previews an answer (the API scope decides)"
   },
   "POST /migration/projects/{project_id}/import": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.import"
   },
   "POST /migration/projects/{project_id}/resync": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.import"
   },
   "PUT /migration/projects/{project_id}/cutover": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "projects.edit"
   },
   "PUT /migration/projects/{project_id}/phase": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "projects.edit"
   },
   "PUT /migration/templates/{source}/{entity}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "projects.edit"
   }
  }
 }

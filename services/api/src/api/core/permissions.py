@@ -53,7 +53,8 @@ def get_permission_resolver() -> PermissionResolver:
 
 def forbidden(action: str) -> HTTPException:
     spec = matrix.ACTIONS.get(action)
-    what = spec.label[0].lower() + spec.label[1:] if spec else "do this"
+    label = spec.label if spec else matrix.ADMIN_ONLY_LABEL.get(action, "Do this")
+    what = label[0].lower() + label[1:]
     admin_only = action in matrix.ADMIN_ONLY
     who = "Only a plant admin can do this." if admin_only else "Ask a plant admin if you need it."
     return HTTPException(403, f"Your role is not allowed to {what}. {who}")

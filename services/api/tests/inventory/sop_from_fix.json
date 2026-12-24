@@ -5,8 +5,7 @@
  },
  "write": {
   "POST /machines/{machine_id}/sop-candidates/draft": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   }
  }
 }

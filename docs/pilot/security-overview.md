@@ -169,6 +169,57 @@ Never sent: whole export files, API keys and passwords.
 only against a mock identity provider (`tests/e2e/test_it_security_pack.py`); no real SAML sign-in has been
 run, so do not plan on it. MFA comes only from your identity provider when you sign in through it.
 
+### Who can change what
+
+Every route that changes something is in one group, listed in `services/api/src/api/core/write_rules.py` and enforced by
+one guard on every request (`services/api/tests/test_write_rules_roles.py`). A route with no group fails the build
+(`services/api/tests/test_write_route_permissions.py`, which also generates the table below).
+
+* A person's plant role (Plant manager, Maintenance, Line owner, Quality, Controls) is their persona. A member starts as
+  Line owner. **People can choose their own persona**, and an admin can change it: company settings therefore do not
+  depend on it.
+* "Operator" is a member who is on lines only as operator or viewer. "Viewer" is a company role that only reads.
+* An admin can take a permission away from a role in Settings > Permissions, never add one.
+* API keys and service principals are decided by their scopes.
+
+<!-- write-access:start (generated, do not edit) -->
+
+| What can be changed | Owner, admin | Plant manager | Maintenance | Line owner (member default) | Quality | Controls | Operator | Viewer | Routes: areas |
+|---|---|---|---|---|---|---|---|---|---|
+| Company setting: change company settings | yes | no | no | no | no | no | no | no | 84: ai switch, ai usage, api keys, audit, case studies, chat, contribution, data lifecycle, data retention, embed, integrations, it review, kpi library, line book, line hub, line members, moc, notifications, oem, papercuts, partners, person onboarding, personas, plans, references, report schedules, sandbox, sidebar, tenant admin, v1 webhooks |
+| Company setting: manage links that need no login | yes | no | no | no | no | no | no | no | 2: permissions |
+| Company setting: change who can do what | yes | no | no | no | no | no | no | no | 22: access, collector fleet, org, permissions, rollup, security routes |
+| Plant setup: edit live connections | yes | yes | no | no | no | yes | no | no | 4: connections |
+| Plant setup: edit plant settings | yes | yes | no | no | no | no | no | no | 20: go live, loss tree, pilot, pilot ready, plans, plants |
+| Plant setup: import plant data files | yes | yes | yes | yes | yes | yes | no | no | 16: assets, day one, hmi, ingest, jobs, kpis, machine ingest, migration, process, table import, work orders |
+| Plant setup: set quality limits and baselines | yes | yes | no | yes | yes | yes | no | no | 3: process |
+| Plant setup: set up lines, stations and machines | yes | yes | yes | yes | no | yes | no | no | 52: alerts quality, alerts rules, bulk, changeovers, day one, floor, hmi, layout, layout import, line setup, line sim, machine models, machines, plant map, plants, shifts, sops, v1 assets |
+| Plant setup: edit maintenance plans and machine records | yes | yes | yes | yes | no | yes | no | no | 49: bulk, bulletins, cad, day one, library, loto, machine record, manuals, plc versions, pm, rounds, sops, troubleshoot, usage meters |
+| Plant setup: manage spares, stock and buying | yes | yes | yes | yes | no | yes | no | no | 20: sourcing, spares book, storeroom, storerooms v3 |
+| Plant setup: edit projects | yes | yes | no | yes | no | yes | no | no | 39: changeovers, department work, line sim, migration, person onboarding, project board, project health, projects, proposals, roadmaps |
+| Plant setup: edit teams, routing rules and owners | yes | yes | no | no | no | no | no | no | 8: routing |
+| Floor work | yes | yes | yes | yes | yes | yes | yes | no | 119: alerts, alerts quality, alerts rules, changeovers, day one, derived stops, fault history, floor, handover, hmi, incidents, input checks, job notes, jobs, kpi library, library, line book, line hub, line sim, loto, manuals, moc, partners, pilot, plans, plc versions, problem reports, review, risk, rounds, routing, shifts, sop from fix, sops, spares book, stop reasons, suggestions, ticket views, tickets, troubleshoot, usage meters, voice, walkdowns, weekly review meeting, work orders |
+| Floor work: edit general line-book sections | yes | yes | yes | yes | yes | yes | yes | no | 6: line book |
+| Floor work: propose a change to a controlled section | yes | yes | yes | yes | yes | yes | yes | no | 5: line book |
+| Floor work: post a project status | yes | yes | yes | yes | yes | yes | yes | no | 2: project board, projects |
+| Floor work: assign or reassign a ticket | yes | yes | yes | yes | no | yes | yes | no | 5: routing, tickets |
+| Floor work: comment on a ticket | yes | yes | yes | yes | yes | yes | yes | no | 8: department work, ticket files, tickets |
+| Floor work: create a ticket | yes | yes | yes | yes | yes | yes | yes | no | 6: department work, ticket files, tickets, weekly review meeting |
+| Own record | yes | yes | yes | yes | yes | yes | yes | preferences only | 54: access, admin health, alerts, alerts rules, answer feedback, contribution, floor settings, focus, line hub, my lines, my team, notifications, papercuts, person onboarding, personas, report schedules, security routes, sidebar, ticket views, tickets |
+
+| Keeps its own rule | Routes: areas |
+|---|---|
+| Racklore staff only (the admin API scope, which no company role gets) | 24: admin health, collector fleet, loi, oem, pipeline |
+| Slack or Teams, checked by their request signature | 2: chat |
+| any signed-in person; the route checks their company role | 4: tenants |
+| changes nothing: it computes or previews an answer (the API scope decides) | 40: answer feedback, assets, availability, cad, copilot, derived stops, fault history, fault trace, input checks, kpi library, kpis, layout import, library, line assistant, loss tree, match, migration, nameplate, plant map, plc versions, pm, process, proposals, retrofit, risk, roadmaps, selection, sourcing, table import, troubleshoot, verdict, what changed, work orders |
+| public link: the token in the link (or the rate limit) is the access | 11: case studies, it review, notifications, report schedules, roi, routing, sandbox |
+| the equipment builder's own portal roles | 8: oem |
+| the on-site collector's API key and its scope | 8: collector fleet, collector ingest, connections, telemetry ops |
+| the people named on that record (owner, approver, steward); the server checks | 20: goals, line hub, line members, loss tree, moc |
+
+<!-- write-access:end -->
+
 ## 8. Logging and records of use
 
 | Claim | Evidence |

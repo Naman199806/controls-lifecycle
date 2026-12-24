@@ -6,20 +6,19 @@
  },
  "write": {
   "DELETE /kpi-library/custom/{key}": {
-   "status": "scope_only",
-   "why": "KPI library: API scope; creating, deleting and recomputing are owners and admins only, checked in the store"
+   "group": "company",
+   "action": "company.settings"
   },
   "POST /kpi-library/custom": {
-   "status": "scope_only",
-   "why": "KPI library: API scope; creating, deleting and recomputing are owners and admins only, checked in the store"
+   "group": "company",
+   "action": "company.settings"
   },
   "POST /kpi-library/custom/preview": {
-   "status": "scope_only",
-   "why": "KPI library: API scope; creating, deleting and recomputing are owners and admins only, checked in the store"
+   "group": "rule",
+   "why": "changes nothing: it computes or previews an answer (the API scope decides)"
   },
   "POST /kpi-library/refresh": {
-   "status": "scope_only",
-   "why": "KPI library: API scope; creating, deleting and recomputing are owners and admins only, checked in the store"
+   "group": "floor"
   }
  }
 }

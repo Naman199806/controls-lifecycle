@@ -11,40 +11,40 @@
  },
  "write": {
   "DELETE /admin/lois/{loi_id}/link": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   },
   "POST /admin/lois": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   },
   "POST /admin/lois/{loi_id}/declined": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   },
   "POST /admin/lois/{loi_id}/expired": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   },
   "POST /admin/lois/{loi_id}/link": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   },
   "POST /admin/lois/{loi_id}/send": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   },
   "POST /admin/lois/{loi_id}/signed": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   },
   "PUT /admin/lois/{loi_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   },
   "PUT /admin/lois/{loi_id}/notes": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   }
  }
 }

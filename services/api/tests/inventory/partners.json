@@ -11,24 +11,22 @@
  },
  "write": {
   "DELETE /partners/{connection_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   },
   "POST /partner-links/{link_id}/confirm": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "POST /partner-links/{link_id}/reject": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "POST /partners": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   },
   "POST /partners/{connection_id}/sync": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   }
  }
 }

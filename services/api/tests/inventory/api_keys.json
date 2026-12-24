@@ -4,12 +4,12 @@
  },
  "write": {
   "DELETE /api-keys/{key_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   },
   "POST /api-keys": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   }
  }
 }

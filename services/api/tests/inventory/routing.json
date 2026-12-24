@@ -7,68 +7,64 @@
  },
  "write": {
   "DELETE /access-links/{link_id}": {
-   "needs": "routing.edit",
-   "status": "pending"
+   "group": "plant",
+   "action": "routing.edit"
   },
   "DELETE /teams/{team_id}": {
-   "needs": "routing.edit",
-   "status": "pending"
+   "group": "plant",
+   "action": "routing.edit"
   },
   "POST /plants/{plant_id}/access-links": {
-   "needs": "routing.edit",
-   "status": "pending"
+   "group": "plant",
+   "action": "routing.edit"
   },
   "POST /plants/{plant_id}/routing/escalate": {
-   "needs": "routing.edit",
-   "status": "pending"
+   "group": "floor"
   },
   "POST /plants/{plant_id}/teams": {
-   "needs": "routing.edit",
-   "status": "pending"
+   "group": "plant",
+   "action": "routing.edit"
   },
   "POST /public/guest/{token}/comments": {
-   "status": "scope_only",
-   "why": "public by design: the token is the access"
+   "group": "rule",
+   "why": "public link: the token in the link (or the rate limit) is the access"
   },
   "POST /ticket-signoffs/{signoff_id}/release": {
-   "needs": "tickets.close",
-   "status": "pending"
+   "group": "floor"
   },
   "POST /tickets/{ticket_id}/hand-back": {
-   "needs": "tickets.assign",
-   "status": "pending"
+   "group": "floor"
   },
   "POST /tickets/{ticket_id}/hand-off": {
-   "needs": "tickets.assign",
-   "status": "pending"
+   "group": "floor",
+   "action": "tickets.assign"
   },
   "POST /tickets/{ticket_id}/reassign": {
-   "needs": "tickets.assign",
-   "status": "pending"
+   "group": "floor",
+   "action": "tickets.assign"
   },
   "POST /tickets/{ticket_id}/route": {
-   "needs": "tickets.assign",
-   "status": "pending"
+   "group": "floor",
+   "action": "tickets.assign"
   },
   "POST /tickets/{ticket_id}/take": {
-   "needs": "tickets.assign",
-   "status": "pending"
+   "group": "floor"
   },
   "PUT /plants/{plant_id}/routing/owners": {
-   "needs": "routing.edit",
-   "status": "pending"
+   "group": "plant",
+   "action": "routing.edit"
   },
   "PUT /plants/{plant_id}/routing/rules": {
-   "needs": "routing.edit",
-   "status": "pending"
+   "group": "plant",
+   "action": "routing.edit"
   },
   "PUT /plants/{plant_id}/routing/settings": {
-   "needs": "routing.edit",
-   "status": "pending"
+   "group": "plant",
+   "action": "routing.edit"
   },
   "PUT /plants/{plant_id}/teams/{team_id}": {
-   "needs": "routing.edit",
-   "status": "pending"
+   "group": "plant",
+   "action": "routing.edit"
   }
  }
 }

@@ -18,68 +18,57 @@
  },
  "write": {
   "PATCH /workspace/items/{item_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   },
   "POST /change-requests/{cr_id}/close": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   },
   "POST /change-requests/{cr_id}/resubmit": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   },
   "POST /change-requests/{cr_id}/reviews": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "the people named on that record (owner, approver, steward); the server checks"
   },
   "POST /line-hub/members/{user_id}/handover": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   },
   "POST /line-hub/members/{user_id}/handover/skip": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   },
   "POST /line-main/{item_id}/branch": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   },
   "POST /line-main/{item_id}/suggest": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "POST /lines/{line_id}/change-requests": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   },
   "POST /lines/{line_id}/hub/adopt-suggestions": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "the people named on that record (owner, approver, steward); the server checks"
   },
   "POST /workspace/items": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   },
   "POST /workspace/notes/import": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   },
   "POST /workspace/projects": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   },
   "PUT /lines/{line_id}/stewards": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "the people named on that record (owner, approver, steward); the server checks"
   },
   "PUT /lines/{line_id}/stewards/{user_id}/away": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   },
   "PUT /workspace/items/{item_id}/sharing": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   }
  }
 }

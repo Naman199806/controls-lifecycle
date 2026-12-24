@@ -7,20 +7,17 @@
  },
  "write": {
   "POST /alerts/mutes": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "POST /alerts/mutes/{mute_id}/end": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "POST /me/alerts/{alert_id}/resolve": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "PUT /alerts/line-settings/{line_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.lines"
   }
  }
 }

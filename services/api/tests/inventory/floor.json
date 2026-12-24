@@ -9,28 +9,25 @@
  },
  "write": {
   "POST /floor/logs/{log_id}/stock-decision": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "POST /floor/photos": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "POST /floor/sync": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "POST /floor/tags/{tag_id}/revoke": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.lines"
   },
   "POST /lines/{line_id}/floor/labels.pdf": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.lines"
   },
   "POST /machines/{machine_id}/floor/tag/reissue": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.lines"
   }
  }
 }

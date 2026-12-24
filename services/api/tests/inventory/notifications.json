@@ -12,52 +12,47 @@
  },
  "write": {
   "DELETE /me/notifications": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   },
   "DELETE /notifications/channels/{channel}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   },
   "POST /me/inbox/{delivery_id}/read": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   },
   "POST /notifications/channels/{channel}/test": {
-   "needs": "plant_settings.edit",
-   "status": "pending"
+   "group": "company",
+   "action": "company.settings"
   },
   "POST /notifications/deliveries/{delivery_id}/retry": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   },
   "POST /public/unsubscribe": {
-   "status": "scope_only",
-   "why": "public: a signed one-time unsubscribe token decides"
+   "group": "rule",
+   "why": "public link: the token in the link (or the rate limit) is the access"
   },
   "PUT /me/inbox/state": {
-   "status": "scope_only",
-   "why": "own rows: your own Done and Snooze choices on inbox items (brief 258), like /me/notification-modes; signed-in user only"
+   "group": "own"
   },
   "PUT /me/notification-modes": {
-   "status": "scope_only",
-   "why": "a person's own notification choices; signed-in user only"
+   "group": "own"
   },
   "PUT /me/notifications": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   },
   "PUT /notifications/channels/{channel}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   },
   "PUT /notifications/channels/{channel}/enabled": {
-   "needs": "plant_settings.edit",
-   "status": "pending"
+   "group": "company",
+   "action": "company.settings"
   },
   "PUT /notifications/settings": {
-   "needs": "plant_settings.edit",
-   "status": "pending"
+   "group": "company",
+   "action": "company.settings"
   }
  }
 }

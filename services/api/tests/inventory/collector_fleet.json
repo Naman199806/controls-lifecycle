@@ -7,46 +7,40 @@
  },
  "write": {
   "POST /collector-fleet/releases": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   },
   "POST /collector-fleet/releases/{version}/halt": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   },
   "POST /collector-fleet/releases/{version}/promote": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   },
   "POST /collector-fleet/{collector_id}/config/{version}/revert": {
-   "status": "checked",
-   "actions": [
-    "permissions.edit"
-   ]
+   "group": "company",
+   "action": "permissions.edit"
   },
   "POST /collector-fleet/{collector_id}/diagnostics": {
-   "status": "checked",
-   "actions": [
-    "permissions.edit"
-   ]
+   "group": "company",
+   "action": "permissions.edit"
   },
   "POST /collector/fleet/checkin": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "the on-site collector's API key and its scope"
   },
   "POST /collector/fleet/diagnostics/{request_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "the on-site collector's API key and its scope"
   },
   "PUT /collector-fleet/{collector_id}/config": {
-   "status": "checked",
-   "actions": [
-    "permissions.edit"
-   ]
+   "group": "company",
+   "action": "permissions.edit"
   },
   "PUT /collector-fleet/{collector_id}/ring": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   }
  }
 }

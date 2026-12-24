@@ -7,8 +7,8 @@
  },
  "write": {
   "POST /go-live/plants/{plant_id}/rehearsal": {
-   "needs": "plant_settings.edit",
-   "status": "pending"
+   "group": "plant",
+   "action": "plant_settings.edit"
   }
  }
 }

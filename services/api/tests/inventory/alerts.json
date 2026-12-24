@@ -6,20 +6,16 @@
  },
  "write": {
   "POST /alerts/read": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   },
   "POST /alerts/read-all": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   },
   "POST /alerts/scan": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "PUT /alerts/preferences": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   }
  }
 }

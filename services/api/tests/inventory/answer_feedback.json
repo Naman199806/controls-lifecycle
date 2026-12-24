@@ -6,12 +6,11 @@
  },
  "write": {
   "POST /answers/check": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "changes nothing: it computes or previews an answer (the API scope decides)"
   },
   "POST /answers/{answer_id}/feedback": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   }
  }
 }

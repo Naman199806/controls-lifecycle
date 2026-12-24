@@ -9,56 +9,56 @@
  },
  "write": {
   "POST /sourcing/decisions/{decision_id}/status": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.spares"
   },
   "POST /sourcing/on-order": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "changes nothing: it computes or previews an answer (the API scope decides)"
   },
   "POST /sourcing/quotes/{quote_id}/confirm": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.spares"
   },
   "POST /sourcing/quotes/{quote_id}/withdraw": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.spares"
   },
   "POST /sourcing/rfqs": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.spares"
   },
   "POST /sourcing/rfqs/{rfq_id}/cancel": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.spares"
   },
   "POST /sourcing/rfqs/{rfq_id}/decisions": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.spares"
   },
   "POST /sourcing/rfqs/{rfq_id}/quotes": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.spares"
   },
   "POST /sourcing/rfqs/{rfq_id}/quotes/extract": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "changes nothing: it computes or previews an answer (the API scope decides)"
   },
   "POST /sourcing/rfqs/{rfq_id}/recipients": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.spares"
   },
   "POST /sourcing/rfqs/{rfq_id}/sent": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.spares"
   },
   "POST /sourcing/suppliers": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.spares"
   },
   "PUT /sourcing/suppliers/{supplier_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.spares"
   }
  }
 }

@@ -4,12 +4,12 @@
  },
  "write": {
   "POST /plants/{plant_id}/storerooms": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.spares"
   },
   "PUT /storerooms/{storeroom_id}/items": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.spares"
   }
  }
 }

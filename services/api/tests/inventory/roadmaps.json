@@ -9,32 +9,32 @@
  },
  "write": {
   "DELETE /lines/{line_id}/roadmap/packages/{key}/estimate": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "projects.edit"
   },
   "DELETE /roadmap-scenarios/{scenario_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "projects.edit"
   },
   "POST /lines/{line_id}/roadmap/scenarios": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "projects.edit"
   },
   "POST /roadmap-scenarios/{scenario_id}/decision": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "projects.edit"
   },
   "POST /roadmap-scenarios/{scenario_id}/summary": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "changes nothing: it computes or previews an answer (the API scope decides)"
   },
   "PUT /lines/{line_id}/roadmap/packages/{key}/estimate": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "projects.edit"
   },
   "PUT /roadmap-scenarios/{scenario_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "projects.edit"
   }
  }
 }

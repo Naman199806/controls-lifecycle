@@ -13,48 +13,48 @@
  },
  "write": {
   "DELETE /oem-sharing/{org_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   },
   "POST /oem/invites/redeem": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "the equipment builder's own portal roles"
   },
   "POST /oem/orgs": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   },
   "POST /oem/orgs/{org_id}/field-stats/refresh": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "the equipment builder's own portal roles"
   },
   "POST /oem/orgs/{org_id}/invites": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "the equipment builder's own portal roles"
   },
   "POST /oem/orgs/{org_id}/products": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "the equipment builder's own portal roles"
   },
   "POST /oem/orgs/{org_id}/publications": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "the equipment builder's own portal roles"
   },
   "POST /oem/publications/{publication_id}/publish": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "the equipment builder's own portal roles"
   },
   "POST /oem/publications/{publication_id}/versions": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "the equipment builder's own portal roles"
   },
   "POST /oem/publications/{publication_id}/withdraw": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "the equipment builder's own portal roles"
   },
   "PUT /oem-sharing/{org_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   }
  }
 }

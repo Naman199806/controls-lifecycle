@@ -5,12 +5,12 @@
  },
  "write": {
   "DELETE /ai-usage/budget": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   },
   "PUT /ai-usage/budget": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   }
  }
 }

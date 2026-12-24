@@ -7,24 +7,24 @@
  },
  "write": {
   "POST /machines/{machine_id}/process/import": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.import"
   },
   "POST /machines/{machine_id}/process/specs": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.limits"
   },
   "POST /process/parameters/{parameter_id}/explain": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "changes nothing: it computes or previews an answer (the API scope decides)"
   },
   "PUT /process/parameters/{parameter_id}/baseline": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.limits"
   },
   "PUT /process/parameters/{parameter_id}/spec": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.limits"
   }
  }
 }

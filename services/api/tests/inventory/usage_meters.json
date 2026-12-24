@@ -7,24 +7,22 @@
  },
  "write": {
   "POST /machines/{machine_id}/usage-meters/{kind}/readings": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "POST /machines/{machine_id}/usage-plans": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.maintenance"
   },
   "POST /usage-plans/{plan_id}/retire": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.maintenance"
   },
   "POST /usage-plans/{plan_id}/ticket": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "PUT /plants/{plant_id}/usage-settings": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.maintenance"
   }
  }
 }

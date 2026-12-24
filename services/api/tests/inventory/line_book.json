@@ -19,64 +19,62 @@
  },
  "write": {
   "PATCH /book/changes/{change_id}": {
-   "needs": "line_book.propose_change",
-   "status": "pending"
+   "group": "floor",
+   "action": "line_book.propose_change"
   },
   "PATCH /book/pages/{page_id}": {
-   "needs": "line_book.edit_general",
-   "status": "pending"
+   "group": "floor",
+   "action": "line_book.edit_general"
   },
   "POST /book/acks/{ack_id}/ack": {
-   "status": "scope_only",
-   "why": "a person acknowledges their own read-and-understood; signed-in user only"
+   "group": "floor"
   },
   "POST /book/changes/{change_id}/comments": {
-   "needs": "line_book.propose_change",
-   "status": "pending"
+   "group": "floor",
+   "action": "line_book.propose_change"
   },
   "POST /book/changes/{change_id}/decisions": {
-   "status": "scope_only",
-   "why": "approval rights per section type are checked by the line book approval rules (line_book.approve.<section>) inside the route"
+   "group": "floor"
   },
   "POST /book/changes/{change_id}/submit": {
-   "needs": "line_book.propose_change",
-   "status": "pending"
+   "group": "floor",
+   "action": "line_book.propose_change"
   },
   "POST /book/changes/{change_id}/withdraw": {
-   "needs": "line_book.propose_change",
-   "status": "pending"
+   "group": "floor",
+   "action": "line_book.propose_change"
   },
   "POST /book/pages/{page_id}/archive": {
-   "needs": "line_book.edit_general",
-   "status": "pending"
+   "group": "floor",
+   "action": "line_book.edit_general"
   },
   "POST /book/pages/{page_id}/sections": {
-   "needs": "line_book.edit_general",
-   "status": "pending"
+   "group": "floor",
+   "action": "line_book.edit_general"
   },
   "POST /book/sections/{section_id}/changes": {
-   "needs": "line_book.propose_change",
-   "status": "pending"
+   "group": "floor",
+   "action": "line_book.propose_change"
   },
   "POST /book/sections/{section_id}/revert": {
-   "needs": "line_book.edit_general",
-   "status": "pending"
+   "group": "floor",
+   "action": "line_book.edit_general"
   },
   "POST /plants/{plant_id}/book/pages": {
-   "needs": "line_book.edit_general",
-   "status": "pending"
+   "group": "floor",
+   "action": "line_book.edit_general"
   },
   "POST /plants/{plant_id}/book/settings/{type_key}/make-general": {
-   "needs": "plant_settings.edit",
-   "status": "pending"
+   "group": "company",
+   "action": "company.settings"
   },
   "PUT /book/sections/{section_id}": {
-   "needs": "line_book.edit_general",
-   "status": "pending"
+   "group": "floor",
+   "action": "line_book.edit_general"
   },
   "PUT /plants/{plant_id}/book/settings/{type_key}": {
-   "needs": "plant_settings.edit",
-   "status": "pending"
+   "group": "company",
+   "action": "company.settings"
   }
  }
 }

@@ -7,20 +7,20 @@
  },
  "write": {
   "DELETE /line-members/{member_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "the people named on that record (owner, approver, steward); the server checks"
   },
   "PATCH /line-members/{member_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "the people named on that record (owner, approver, steward); the server checks"
   },
   "POST /lines/{line_id}/members": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "the people named on that record (owner, approver, steward); the server checks"
   },
   "PUT /line-access": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   }
  }
 }

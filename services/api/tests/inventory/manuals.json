@@ -6,16 +6,14 @@
  },
  "write": {
   "POST /machines/{machine_id}/manual-parts/{extraction_id}/confirm": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "POST /machines/{machine_id}/manual-parts/{extraction_id}/reject": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "POST /machines/{machine_id}/manuals": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.maintenance"
   }
  }
 }

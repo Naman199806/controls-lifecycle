@@ -5,12 +5,12 @@
  },
  "write": {
   "POST /plants/{plant_id}/map/plan": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.lines"
   },
   "POST /plants/{plant_id}/map/preview": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "changes nothing: it computes or previews an answer (the API scope decides)"
   }
  }
 }

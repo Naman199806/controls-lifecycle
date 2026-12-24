@@ -6,12 +6,10 @@
  },
  "write": {
   "POST /incidents/{incident_id}/job-summary/draft": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "POST /job-summaries/{summary_id}/confirm": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   }
  }
 }

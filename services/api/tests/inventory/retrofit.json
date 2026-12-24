@@ -5,12 +5,12 @@
  },
  "write": {
   "POST /machines/{machine_id}/retrofit/pack": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "changes nothing: it computes or previews an answer (the API scope decides)"
   },
   "POST /machines/{machine_id}/retrofit/pack/pdf": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "changes nothing: it computes or previews an answer (the API scope decides)"
   }
  }
 }

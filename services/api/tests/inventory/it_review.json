@@ -6,28 +6,28 @@
  },
  "write": {
   "DELETE /plans/{plan_id}/it-review/link": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   },
   "POST /plans/{plan_id}/it-review/not-needed": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   },
   "POST /plans/{plan_id}/it-review/questions/{question_id}/answer": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   },
   "POST /plans/{plan_id}/it-review/send": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   },
   "POST /public/it-review/{token}/decision": {
-   "status": "scope_only",
-   "why": "public by design: the token is the access"
+   "group": "rule",
+   "why": "public link: the token in the link (or the rate limit) is the access"
   },
   "POST /public/it-review/{token}/questions": {
-   "status": "scope_only",
-   "why": "public by design: the token is the access"
+   "group": "rule",
+   "why": "public link: the token in the link (or the rate limit) is the access"
   }
  }
 }

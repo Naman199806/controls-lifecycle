@@ -4,8 +4,7 @@
  },
  "write": {
   "PUT /me/floor-settings": {
-   "status": "scope_only",
-   "why": "own row: your own language, glove and glare (brief 319), display only, like /me/sidebar"
+   "group": "own"
   }
  }
 }

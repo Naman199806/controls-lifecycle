@@ -10,20 +10,16 @@
  },
  "write": {
   "POST /my-team/one-on-one/{person_id}/met": {
-   "status": "scope_only",
-   "why": "own records only (1:1 notes of the two people, own opt-in): the signed-in person, checked inside the route"
+   "group": "own"
   },
   "PUT /my-team/one-on-one/{person_id}/notes": {
-   "status": "scope_only",
-   "why": "own records only (1:1 notes of the two people, own opt-in): the signed-in person, checked inside the route"
+   "group": "own"
   },
   "PUT /my-team/shared-notes/{leader_id}": {
-   "status": "scope_only",
-   "why": "own records only (1:1 notes of the two people, own opt-in): the signed-in person, checked inside the route"
+   "group": "own"
   },
   "PUT /my-team/weekly-note": {
-   "status": "scope_only",
-   "why": "own records only (1:1 notes of the two people, own opt-in): the signed-in person, checked inside the route"
+   "group": "own"
   }
  }
 }

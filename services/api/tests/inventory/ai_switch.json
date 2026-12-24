@@ -4,8 +4,8 @@
  },
  "write": {
   "PUT /settings/ai": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   }
  }
 }

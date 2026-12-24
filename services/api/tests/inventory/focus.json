@@ -5,12 +5,10 @@
  },
  "write": {
   "DELETE /focus": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   },
   "PUT /focus": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   }
  }
 }

@@ -86,12 +86,10 @@ def _link_out(r: dict[str, Any]) -> dict[str, Any]:
 @router.get("/settings/permissions")
 def get_permissions(principal=Depends(require("plant:read"))) -> dict[str, Any]:
     with tenant_db(principal) as s:
-        ctx = matrix.context(s)
+        ctx, mine = matrix.allowed_actions(s)
         ov = matrix.overrides(s)
         teams = [{"id": str(r.id), "name": r.name} for r in s.conn.execute(
             text("select id, name from team order by name limit 100"))]
-        mine = sorted(a for a in matrix.ACTIONS if matrix.is_allowed(
-            a, role=ctx.role, team_ids=ctx.team_ids, tenant_admin=ctx.tenant_admin, overrides=ov))
     return {
         "roles": [{"id": r, "label": matrix.ROLE_LABEL[r]} for r in matrix.ROLES],
         "domains": [{"id": d, "label": matrix.DOMAIN_LABEL[d]} for d in matrix.DOMAINS],

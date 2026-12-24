@@ -8,76 +8,52 @@
  },
  "write": {
   "DELETE /org/positions/{position_id}": {
-   "actions": [
-    "permissions.edit"
-   ],
-   "status": "checked"
+   "group": "company",
+   "action": "permissions.edit"
   },
   "PATCH /org/positions/{position_id}": {
-   "actions": [
-    "permissions.edit"
-   ],
-   "status": "checked"
+   "group": "company",
+   "action": "permissions.edit"
   },
   "POST /org/import/apply": {
-   "actions": [
-    "permissions.edit"
-   ],
-   "status": "checked"
+   "group": "company",
+   "action": "permissions.edit"
   },
   "POST /org/import/preview": {
-   "actions": [
-    "permissions.edit"
-   ],
-   "status": "checked"
+   "group": "company",
+   "action": "permissions.edit"
   },
   "POST /org/positions": {
-   "actions": [
-    "permissions.edit"
-   ],
-   "status": "checked"
+   "group": "company",
+   "action": "permissions.edit"
   },
   "POST /org/positions/{position_id}/dotted-lines/add": {
-   "actions": [
-    "permissions.edit"
-   ],
-   "status": "checked"
+   "group": "company",
+   "action": "permissions.edit"
   },
   "POST /org/positions/{position_id}/dotted-lines/remove": {
-   "actions": [
-    "permissions.edit"
-   ],
-   "status": "checked"
+   "group": "company",
+   "action": "permissions.edit"
   },
   "POST /org/positions/{position_id}/move": {
-   "actions": [
-    "permissions.edit"
-   ],
-   "status": "checked"
+   "group": "company",
+   "action": "permissions.edit"
   },
   "POST /org/positions/{position_id}/move/undo": {
-   "actions": [
-    "permissions.edit"
-   ],
-   "status": "checked"
+   "group": "company",
+   "action": "permissions.edit"
   },
   "PUT /org/departments/{key}": {
-   "actions": [
-    "permissions.edit"
-   ],
-   "status": "checked"
+   "group": "company",
+   "action": "permissions.edit"
   },
   "PUT /org/positions/{position_id}/dotted-lines": {
-   "actions": [
-    "permissions.edit"
-   ],
-   "status": "checked"
+   "group": "company",
+   "action": "permissions.edit"
   },
   "PUT /org/positions/{position_id}/ownership": {
-   "actions": [
-    "permissions.edit"
-   ],
-   "status": "checked"
+   "group": "company",
+   "action": "permissions.edit"
   }
  }
 }

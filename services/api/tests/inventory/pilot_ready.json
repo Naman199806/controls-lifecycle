@@ -8,12 +8,12 @@
  },
  "write": {
   "DELETE /lines/{line_id}/pilot-ready/baseline-lock": {
-   "status": "scope_only",
-   "why": "Locks the case-study baseline for a line: any signed-in writer of the tenant (243); role gating is pending with the access matrix."
+   "group": "plant",
+   "action": "plant_settings.edit"
   },
   "POST /lines/{line_id}/pilot-ready/baseline-lock": {
-   "status": "scope_only",
-   "why": "Locks the case-study baseline for a line: any signed-in writer of the tenant (243); role gating is pending with the access matrix."
+   "group": "plant",
+   "action": "plant_settings.edit"
   }
  }
 }

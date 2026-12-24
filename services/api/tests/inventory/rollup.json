@@ -6,16 +6,12 @@
  },
  "write": {
   "DELETE /company/operations/{user_id}": {
-   "actions": [
-    "permissions.edit"
-   ],
-   "status": "checked"
+   "group": "company",
+   "action": "permissions.edit"
   },
   "PUT /company/operations/{user_id}": {
-   "actions": [
-    "permissions.edit"
-   ],
-   "status": "checked"
+   "group": "company",
+   "action": "permissions.edit"
   }
  }
 }
