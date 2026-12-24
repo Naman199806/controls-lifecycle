@@ -464,7 +464,7 @@ LONG_CUT_S = 90
 SHORT_CUT_S = 10
 
 
-def cut_plant_link(s: Stack, r: core.DrillResult, seconds: int) -> tuple[datetime, datetime]:
+def cut_plant_link(s: Stack, r: core.DrillResult, seconds: int, *, lossy: bool = False) -> tuple[datetime, datetime]:
     """Cut, wait, restore, wait for live numbers. Returns (cut at, restored at)."""
     broke, cut_at = time.monotonic(), now()
     s.plant_link(False)
@@ -475,7 +475,9 @@ def cut_plant_link(s: Stack, r: core.DrillResult, seconds: int) -> tuple[datetim
     time.sleep(max(0, seconds - (time.monotonic() - broke)))
     restored = now()
     s.plant_link(True)
-    settle_recovery(s, r, restored + timedelta(seconds=15))     # live again; the missed stretch is judged at the end
+    # Live again; the missed stretch is judged at the end. Without history the back-off's last wait is lost too, so
+    # "live" counts from the first reading taken once the link was back.
+    settle_recovery(s, r, restored, booted=lossy)
     return cut_at, restored
 
 
@@ -489,11 +491,11 @@ def plc_drop_no_history(s: Stack, r: core.DrillResult) -> None:
     short = s.gaps()
     r.check("a short cut loses nothing without history", not short,
             f"{SHORT_CUT_S} s cut, the server's queue: {short or 'no gap'}")
-    cut_at, restored = cut_plant_link(s, r, LONG_CUT_S)
+    cut_at, restored = cut_plant_link(s, r, LONG_CUT_S, lossy=True)
     wait_for("the gap recorded", s.gaps, 90, every=5)
     gaps = s.gaps()
-    slack = timedelta(seconds=20)
-    r.check(core.GAPS, bool(gaps) and all(cut_at - slack <= a and b <= restored + slack for a, b in gaps),
+    early, late = timedelta(seconds=20), timedelta(seconds=90)   # late: the collector's reconnect back-off
+    r.check(core.GAPS, bool(gaps) and all(cut_at - early <= a and b <= restored + late for a, b in gaps),
             f"cut {cut_at:%H:%M:%S} to {restored:%H:%M:%S}, recorded "
             f"{[(f'{a:%H:%M:%S}', f'{b:%H:%M:%S}') for a, b in gaps]}")
     time.sleep(10)                                             # the KPI rows are rebuilt when the gap arrives

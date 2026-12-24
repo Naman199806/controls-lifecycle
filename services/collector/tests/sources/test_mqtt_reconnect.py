@@ -31,6 +31,7 @@ def test_the_session_is_persistent_unless_switched_off():
 def test_what_arrives_before_the_subscription_is_not_lost():
     async def scenario():
         src = MqttSource(broker())
+        src._connection_changed(True, True, T0)          # the broker kept our session: this was queued for us
         for i in range(3):
             src.on_message("synthetic/line1/count", b'{"value": %d, "ts": "2026-12-01T06:00:0%dZ"}' % (i, i))
         got = []
@@ -77,3 +78,16 @@ def test_a_missing_sparkplug_sequence_number_is_a_gap():
     src.on_message(topic("DDATA", "Filler"), payload([metric(None, "A", alias=11)], seq=2))
     src.on_message(topic("DDATA", "Filler"), payload([metric(None, "B", alias=11)], seq=9))
     assert len(src.take_gaps()) == 1
+
+
+def test_a_first_connect_replays_nothing_seen_before_the_map_was_chosen():
+    async def scenario():
+        src = MqttSource(broker())
+        src._connection_changed(True, False, T0)
+        src.on_message("synthetic/line1/count", b'{"value": 1, "ts": "2026-12-01T06:00:00Z"}')
+        got = []
+        await src.subscribe(["synthetic/line1/count"], got.append)
+        await asyncio.sleep(0)
+        return got
+
+    assert asyncio.run(scenario()) == []

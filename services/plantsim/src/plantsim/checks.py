@@ -34,12 +34,20 @@ def stored_stops(api, ch, splits: Optional[list] = None) -> list[StoredStop]:
     Known API issue F1 (brief 194 findings): a stop that is open when one upload is rebuilt is closed at that moment, and the
     next upload starts its window at the hour edge, so a stop that crosses an hour is stored as two pieces with the minutes
     between them missing. The pieces are joined here and counted in `splits`, and the scenario reports the count as a finding,
-    so the rig stays green on a defect somebody else owns while the defect stays visible."""
+    so the rig stays green on a defect somebody else owns while the defect stays visible.
+
+    A stop that runs across a stretch the product recorded as not read is stored on both sides of it, with nothing in
+    between (brief 336). Those two pieces are one stop here; a hole with no recorded gap over it is not joined."""
     out: list[StoredStop] = []
+    unread = api.gaps(ch.cid)
+    slack = timedelta(seconds=1)
     for e in api.stops(ch.cid, ch.machine_id):
         prev = out[-1] if out else None
         on_edge = e.started_at.minute == 0 and e.started_at.second == 0 and e.started_at.microsecond == 0
-        if prev and prev.reason_code == e.reason_code and (
+        if prev and prev.reason_code == e.reason_code and any(
+                a - slack <= prev.end and e.started_at <= b + slack for a, b in unread):
+            out[-1] = StoredStop(prev.start, e.ended_at, e.reason_code, prev.state)
+        elif prev and prev.reason_code == e.reason_code and (
                 prev.end == e.started_at or (on_edge and timedelta(0) < e.started_at - prev.end <= timedelta(hours=1))):
             if prev.end != e.started_at and splits is not None:
                 splits.append(f"{prev.start.strftime('%H:%M:%S')} {prev.reason_code or 'idle'}: stored {prev.start.strftime('%H:%M:%S')}"

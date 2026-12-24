@@ -93,14 +93,18 @@ class OpcuaSource(Source):
             return [], []
         current = {r.node_id: r for r in await self._session.read(list(anchors))}
         server_now = await self._session.server_time() or datetime.now(timezone.utc)
+        # How long we were not hearing, by the server's clock; the gap itself is placed by the values' own clock, which
+        # may be the PLC's and need not agree with the server's.
+        away = max(server_now - heard, timedelta(0)) + CHECK_SLACK if heard is not None else None
+        latest = max([r.ts for r in current.values() if r.good] + list(anchors.values()))
         values: list[Value] = []
         unfilled: list[tuple[str, datetime, datetime]] = []
         for address, anchor in anchors.items():
             cur = current.get(address)
             if cur is not None and cur.good and cur.ts == anchor:    # it has not changed since we delivered it
                 continue
-            end = latest = max(server_now, cur.ts if cur is not None else server_now)
-            got = await self._session.history(address, anchor - CHECK_SLACK, latest + CHECK_SLACK)
+            end = cur.ts if cur is not None and cur.good and cur.ts > anchor else latest
+            got = await self._session.history(address, anchor - CHECK_SLACK, max(latest, end) + CHECK_SLACK)
             if got is not None and got[0]:
                 readings, complete = got
                 newer = [r for r in readings if r.ts > anchor]
@@ -111,7 +115,7 @@ class OpcuaSource(Source):
                     anchor = readings[-1].ts
                 elif newer:
                     end = newer[0].ts
-            start = max(anchor, heard - CHECK_SLACK) if heard is not None else anchor
+            start = max(anchor, end - away) if away is not None else anchor
             unfilled.append((address, start, max(end, start + timedelta(milliseconds=1))))
         if not unfilled:
             return values, []

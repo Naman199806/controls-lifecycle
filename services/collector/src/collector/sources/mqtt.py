@@ -92,7 +92,7 @@ class MqttSource(Source):
                     self._latest[v.address] = v
             values = old + values
             subs = list(self._subs)
-            if not subs:
+            if not subs and self._session_present:       # queued for us by the broker: hand over on subscribe
                 self._backlog.extend(values)
         for wanted, cb, loop in subs:
             for v in values:

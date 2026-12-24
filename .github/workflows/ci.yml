@@ -175,6 +175,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -e ../../packages/parser
       - run: pip install -e ".[dev]"
+      - run: pip install -e ../plantsim   # test-only: the reconnect tests use its OPC UA server (brief 336)
       - run: pytest -q
 
   worker:
