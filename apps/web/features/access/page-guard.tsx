@@ -75,7 +75,7 @@ export function PageGuard({ children }: { children: ReactNode }) {
 
   if (waiting) return <PageSkeleton shape={SHAPES[key] ?? "list"} label="Checking your access" heading />;
   if (found?.access === "none") return <NoAccess key={pathname} pageKey={found.key} label={found.label} adminName={view!.adminName} />;
-  return <ReadOnly on={found?.access === "read-only"}><Needs key={pathname} action={gateForPath(pathname)}>{children}</Needs></ReadOnly>;
+  return <ReadOnly on={found?.access === "read-only"}><Needs action={gateForPath(pathname)}>{children}</Needs></ReadOnly>;
 }
 
 /**
