@@ -17,10 +17,10 @@
    "group": "plant",
    "action": "plant_settings.maintenance"
   },
-  "POST /machines/{machine_id}/manuals/{document_id}/parts": {
+  "POST /machines/{machine_id}/manuals/{document_id}/fault-codes": {
    "group": "floor"
   },
-  "POST /machines/{machine_id}/manuals/{document_id}/fault-codes": {
+  "POST /machines/{machine_id}/manuals/{document_id}/parts": {
    "group": "floor"
   },
   "POST /machines/{machine_id}/manuals/{document_id}/read-scan": {

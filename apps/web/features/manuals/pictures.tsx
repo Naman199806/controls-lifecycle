@@ -3,7 +3,7 @@
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Skeleton } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
-import { getPagePicture, getPlacePicture } from "./api";
+import { getPagePicture, getPlacePicture } from "./scan-api";
 
 function Picture({ load, deps, alt, className }: { load: () => Promise<string>; deps: unknown[]; alt: string; className: string }) {
   const pic = useLoad(load, deps);

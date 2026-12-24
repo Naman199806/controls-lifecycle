@@ -13,7 +13,8 @@ import { PartAvailability } from "@/features/parts/part-availability";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import type { JobState } from "@/lib/types";
-import { confirmManualPart, listManualParts, listManuals, readScanAgain, rejectManualPart, uploadManual } from "./api";
+import { confirmManualPart, listManualParts, listManuals, rejectManualPart, uploadManual } from "./api";
+import { readScanAgain } from "./scan-api";
 import {
   citedPage, confidencePct, confirmProblem, counts, displayPartNumber, fileProblem, fmtBytes, jobSummary, splitRows, trustLabel,
   isReading, scanSummary,

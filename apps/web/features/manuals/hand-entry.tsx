@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Button, Card, CardHeader, Field, Input } from "@/components/ui/primitives";
-import { addFaultByHand, addPartByHand } from "./api";
+import { addFaultByHand, addPartByHand } from "./scan-api";
 import { PagePicture } from "./pictures";
 import type { Manual } from "./types";
 
