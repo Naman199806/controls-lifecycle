@@ -15,6 +15,7 @@ import { API_CONFIGURED } from "@/lib/api";
 import { jobState, listModels, previewGlb, removeModel, tipModel, turnModel, uploadModel } from "./api";
 import { cardState, fileProblem, MODEL_ACCEPT, nextTurn, sizeText, type CardState, type MachineModel } from "./card";
 import { ModelPreview } from "./model-preview";
+import { useHandoff } from "@/features/add-files/use-handoff";
 
 const POLL_MS = API_CONFIGURED ? 3000 : 1000;
 const BADGE: Record<CardState["state"], { tone: "neutral" | "info" | "success" | "danger"; word: string }> = {
@@ -77,14 +78,17 @@ function Panel({ machineId, machineName }: { machineId: string; machineName: str
     }
   };
 
-  const chosen = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
+  const take = (file: File) => {
     const wrong = fileProblem(file);
     setProblem(wrong);
     if (!wrong) void act("upload", () => uploadModel(machineId, file));
   };
+  const chosen = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (file) take(file);
+  };
+  useHandoff("machine_model", take, loaded != null);
 
   const model = loaded?.model ?? null;
   const card = cardState(model, loaded?.job);

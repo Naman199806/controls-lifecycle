@@ -39,6 +39,8 @@ export interface AssetPreview {
   categories: Record<string, number>;
   planned: PlannedRow[];
   formats: { name: AssetFormat; label: string }[];
+  device_rows?: { row: number; external_id: string; name: string; location: string | null; model: string | null; suggested_parent: string | null }[];
+  machine_rows?: string[][];
 }
 
 export interface AssetImport {
@@ -58,6 +60,7 @@ export interface AssetImport {
   ai_status: AiStatus;
   rejected: RejectedRow[];
   created_at?: string | null;
+  devices_added?: number;
 }
 
 export interface AssetMachine {

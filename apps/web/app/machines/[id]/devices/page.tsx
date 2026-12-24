@@ -31,6 +31,7 @@ import { RobotSection } from "@/features/robots/robot-section";
 import { MachineTabs } from "@/features/machines/machine-tabs";
 import { scoreRisk } from "@/lib/api/services";
 import type { JobState, MachineIngestResult, RiskScore } from "@/lib/types";
+import { useHandoff } from "@/features/add-files/use-handoff";
 
 function fmtTime(iso: string | null): string {
   if (!iso) return "never";
@@ -87,6 +88,7 @@ function ProgramPageInner() {
   const rows = useMemo(() => sortRows(filterRows(allRows, filter), riskSort), [allRows, filter, riskSort]);
   const controllerFw = devices.data?.find((d) => d.device.is_controller)?.device.firmware ?? null;
 
+  useHandoff("plc", (f) => void onFile(f), ctx.data != null);
   if (ctx.error != null) return <ErrorNotice error={ctx.error} />;
   if (!ctx.data) return <SkeletonRows rows={8} label="Loading machine" />;
   const { machine, line } = ctx.data;

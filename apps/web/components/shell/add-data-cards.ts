@@ -23,6 +23,9 @@ const onLine = (seg: string) => (lineId: string | null) => (lineId ? `/lines/${e
 const pickMachine = (next: string) => (lineId: string | null) => (lineId ? `/add-data/machine?line=${enc(lineId)}&next=${next}` : "/lines");
 
 export const ADD_DATA_CARDS: AddDataCard[] = [
+  { key: "files", title: "Add your files", icon: "upload", href: "/add-data/files",
+    body: "Drop any export. It says what the file is and takes it to the screen that reads it.",
+    keywords: ["drop a file", "any file", "which screen", "import", "upload"] },
   { key: "upload", title: "Upload files", icon: "upload", href: "/upload",
     body: "PLC and project exports: Rockwell L5X, Siemens AML, Mitsubishi GX, robot backups and manuals.",
     keywords: ["l5x", "aml", "gx works", "robot", "manual", "pdf", "plc project", "import"] },

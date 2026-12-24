@@ -134,7 +134,7 @@ export interface AnalyseResult {
 export interface TaskImportResult {
   created: number;
   updated: number;
-  rejected: { row: number; reason: string }[];
+  rejected: { row: number; reason: string; unknown_machine?: string | null }[];
   tasks: PmTask[];
 }
 

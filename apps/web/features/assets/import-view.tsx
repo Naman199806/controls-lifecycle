@@ -14,10 +14,12 @@ import { importAssets, previewAssets } from "./api";
 import {
   aiStatusText, categoryLabel, defaultPlantId, categorySummary, FORMAT_LABELS, fileProblem, mappingProblems, PREVIEW_LIMIT, previewCells,
 } from "./logic";
+import { NameQuestions } from "@/features/add-files/name-questions";
 import { MappingEditor } from "./mapping-editor";
 import { ProposalList, UnmatchedAssets } from "./review-lists";
 import { SAMPLE_CSV, SAMPLE_NAME } from "./sample";
 import type { AssetFormat, AssetImport, AssetPreview, ImportOptions, PlannedRow, RejectedRow } from "./types";
+import { useHandoff } from "@/features/add-files/use-handoff";
 
 const SOURCES = [
   { label: "IBM Maximo", line: "ASSET list export (ASSETNUM, MANUFACTURER, LOCATION, PARENT…)" },
@@ -25,6 +27,11 @@ const SOURCES = [
   { label: "Fiix", line: "Assets export (Code, Name, Make, Model…)" },
   { label: "Any other CSV or Excel", line: "Map the columns yourself" },
 ];
+
+const KEEP = "keep";
+type DeviceRow = NonNullable<AssetPreview["device_rows"]>[number];
+const deviceMap = (rows: DeviceRow[], choiceOf: (d: DeviceRow) => string): Record<string, string> =>
+  Object.fromEntries(rows.filter((d) => choiceOf(d) && choiceOf(d) !== KEEP).map((d) => [d.external_id, choiceOf(d)]));
 
 const DEFAULT_OPTIONS: ImportOptions = { format: "auto", columnMap: {}, plantId: "", normalize: true };
 
@@ -47,6 +54,8 @@ export function AssetImportView() {
   const [result, setResult] = useState<AssetImport | null>(null);
   const [showMapping, setShowMapping] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  // PLC and drive rows: asset id -> what the person chose (undefined: the register's own suggestion).
+  const [onMachine, setOnMachine] = useState<Record<string, string>>({});
 
   async function load(f: File, o: ImportOptions) {
     setLoading(true); setError(null);
@@ -69,10 +78,12 @@ export function AssetImportView() {
     const problem = fileProblem(f);
     if (problem) { setError(new Error(problem)); return; }
     const next = { ...DEFAULT_OPTIONS, plantId: opts.plantId, normalize: opts.normalize };
-    setFile(f); setResult(null); setPreview(null); setJob(null); setShowMapping(false);
+    setFile(f); setResult(null); setPreview(null); setJob(null); setShowMapping(false); setOnMachine({});
     setOpts(next);
     load(f, next);
   }
+
+  useHandoff("assets", choose, plants.data != null || plants.error != null);
 
   function change(next: ImportOptions) {
     setOpts(next);
@@ -83,7 +94,7 @@ export function AssetImportView() {
     if (!file) return;
     setImporting(true); setError(null); setJob(null);
     try {
-      setResult(await importAssets(file, opts, { onState: setJob }));
+      setResult(await importAssets(file, opts, { onState: setJob }, deviceMap(devices, choiceOf)));
       setRefreshKey((k) => k + 1);
     } catch (e) {
       setJob((j) => (j ? "failed" : j));
@@ -103,6 +114,11 @@ export function AssetImportView() {
   const problems = preview && (preview.needs_mapping || showMapping) ? mappingProblems(effectiveMap, preview.required_fields) : [];
   const canImport = !!preview && !preview.needs_mapping && preview.valid_rows > 0 && !loading && !importing && problems.length === 0;
   const busy = loading || importing;
+  const devices = preview?.device_rows ?? [];
+  const choiceOf = (d: DeviceRow) => onMachine[d.external_id] ?? d.suggested_parent ?? "";
+  const unanswered = devices.filter((d) => !choiceOf(d)).length;
+  const machineCount = preview ? preview.valid_rows - devices.filter((d) => choiceOf(d) && choiceOf(d) !== KEEP).length : 0;
+  const partCount = preview ? preview.valid_rows - machineCount : 0;
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-4">
@@ -226,6 +242,12 @@ export function AssetImportView() {
                   <Stat label="Rejected" value={preview.rejected.length} tone={preview.rejected.length ? "danger" : undefined} />
                 </div>
                 <PlanSummary preview={preview} />
+                {devices.length > 0 && (
+                  <DeviceRows devices={devices} machines={preview.machine_rows ?? []} choiceOf={choiceOf} disabled={busy}
+                    onChoose={(id, v) => setOnMachine((m) => ({ ...m, [id]: v }))} />
+                )}
+                <NameQuestions kind="line" names={preview.lines.filter((l) => l !== "Unassigned assets")} plantId={opts.plantId || undefined} />
+                <NameQuestions kind="machine" names={(preview.machine_rows ?? []).map((r) => r[1])} plantId={opts.plantId || undefined} />
               </>
             )}
             {preview.rejected.length > 0 && <RejectedList rows={preview.rejected} title="Rows that will not be imported" />}
@@ -233,10 +255,11 @@ export function AssetImportView() {
             <JobProgress state={job} />
             {error != null && <ErrorNotice error={error} />}
             <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
-              <Button variant="primary" onClick={runImport} disabled={!canImport}>
-                {importing ? "Importing…" : preview.needs_mapping ? "Import machines" : `Import ${preview.valid_rows} machine${preview.valid_rows === 1 ? "" : "s"}`}
+              <Button variant="primary" onClick={runImport} disabled={!canImport || unanswered > 0}>
+                {importing ? "Importing…" : preview.needs_mapping ? "Import machines" : `Import ${machineCount} machine${machineCount === 1 ? "" : "s"}${partCount ? ` and ${partCount} device${partCount === 1 ? "" : "s"}` : ""}`}
               </Button>
               <Button variant="ghost" onClick={reset} disabled={importing}>Choose another file</Button>
+              {unanswered > 0 && <span className="text-xs text-ink-muted">Say which machine each PLC and drive is part of.</span>}
               {preview.needs_mapping && <span className="text-xs text-ink-muted">Map the columns and apply the mapping to continue.</span>}
             </div>
           </div>
@@ -352,6 +375,31 @@ function PlanSummary({ preview }: { preview: AssetPreview }) {
   );
 }
 
+/** PLC and drive rows are parts of a machine. The person says which, or keeps one as a machine. */
+function DeviceRows({ devices, machines, choiceOf, onChoose, disabled }: {
+  devices: DeviceRow[]; machines: string[][]; choiceOf: (d: DeviceRow) => string;
+  onChoose: (externalId: string, value: string) => void; disabled: boolean;
+}) {
+  return (
+    <section aria-label="PLC and drive rows" className="space-y-2">
+      <h3 className="text-sm font-semibold text-ink">PLC and drive rows: which machine is each part of?</h3>
+      <ul className="divide-y divide-line rounded-md border border-line">
+        {devices.map((d) => (
+          <li key={d.external_id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
+            <span className="text-ink"><span className="font-mono text-xs">{d.external_id}</span> {d.name}</span>
+            <Select aria-label={`Machine for ${d.external_id}`} className="h-10 w-full sm:w-72" value={choiceOf(d)} disabled={disabled}
+              onChange={(e) => onChoose(d.external_id, e.target.value)}>
+              <option value="">Choose a machine</option>
+              {machines.map(([id, name]) => <option key={id} value={id}>Part of {name}</option>)}
+              <option value={KEEP}>Keep as its own machine</option>
+            </Select>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function PlanBadge({ p }: { p: PlannedRow }) {
   return p.clean
     ? <Badge tone="success">Fixed rule</Badge>
@@ -378,6 +426,7 @@ function ResultCard({ result, onAgain }: { result: AssetImport; onAgain: () => v
           <Stat label="Machines created" value={result.machines_created} hint={`of ${result.total_rows} rows`} />
           <Stat label="Machines updated" value={result.machines_updated} hint="same asset ID as before" />
           <Stat label="Lines created" value={result.lines_created} />
+          {!!result.devices_added && <Stat label="Devices added" value={result.devices_added} hint="PLC and drive rows" />}
           <Stat label="Waiting for review" value={result.proposals} tone={result.proposals ? "accent" : undefined} hint="AI suggestions" />
           <Stat label="Rejected" value={result.rejected_rows} tone={result.rejected_rows ? "danger" : undefined} />
         </div>

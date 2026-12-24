@@ -16,6 +16,7 @@ import {
   statusOf, withUnit,
 } from "./logic";
 import type { ExplainResult, ProcessEvent, ProcessParameter } from "./types";
+import { useHandoff } from "@/features/add-files/use-handoff";
 
 const enc = encodeURIComponent;
 
@@ -268,6 +269,7 @@ export function ProcessView({ machineId }: { machineId: string }) {
     } catch (error) { setUpload({ error }); }
   }
 
+  useHandoff("process", (f) => void onFile(f, "data"), ctx.data != null);
   if (ctx.error != null) return <ErrorNotice error={ctx.error} />;
   if (!ctx.data) return <SkeletonRows rows={8} label="Loading machine" />;
   const { machine, line, plant } = ctx.data;

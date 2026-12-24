@@ -11,6 +11,8 @@ import { PasteButton, PmBulkBar } from "@/features/bulk/bulk-bars";
 import { CopyLineDialog } from "@/features/bulk/copy-line";
 import { listMachines } from "@/features/plants/api";
 import { useLoad } from "@/features/plants/use-load";
+import { NameQuestions } from "@/features/add-files/name-questions";
+import { useHandoff } from "@/features/add-files/use-handoff";
 import { importTasksCsv, reviewTask, tasksFromCmms } from "./api";
 import { KIND_LABEL, SOURCE_LABEL, interval, tasksByStatus } from "./logic";
 import type { PmTask } from "./types";
@@ -87,6 +89,7 @@ export function TasksPanel({ lineId, tasks, onChange, onImported }: {
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [failed, setFailed] = useState<Record<string, string>>({});
+  const [unknown, setUnknown] = useState<{ file: File; names: string[] } | null>(null);
   /** Accept or reject shows at once; a refusal puts the task back in the queue with the reason. */
   const review = async (t: PmTask, accept: boolean, reason?: string) => {
     setFailed((f) => Object.fromEntries(Object.entries(f).filter(([id]) => id !== t.id)));
@@ -100,14 +103,18 @@ export function TasksPanel({ lineId, tasks, onChange, onImported }: {
   };
   const [copying, setCopying] = useState(false);
   const machines = useLoad(async () => (await listMachines(lineId)).map((m) => m.name), [lineId]);
-  const run = async (fn: () => Promise<{ created: number; updated: number; rejected: { row: number; reason: string }[] }>) => {
+  const run = async (fn: () => Promise<{ created: number; updated: number; rejected: { row: number; reason: string; unknown_machine?: string | null }[] }>, from?: File) => {
     setBusy(true); setError(null); setMsg(null);
     try {
       const r = await fn();
       setMsg(`${r.created} added, ${r.updated} updated${r.rejected.length ? `, ${r.rejected.length} rows skipped (${r.rejected.slice(0, 3).map((x) => `row ${x.row}: ${x.reason}`).join("; ")})` : ""}.`);
+      const names = [...new Set(r.rejected.map((x) => x.unknown_machine).filter((v): v is string => !!v))];
+      setUnknown(from && names.length ? { file: from, names } : null);
       onImported();
     } catch (e) { setError(e); } finally { setBusy(false); }
   };
+  const importCsv = (f: File) => void run(() => importTasksCsv(lineId, f), f);
+  useHandoff("pm_tasks", importCsv);
   return (
     <div className="space-y-4">
       {g.suggested.length > 0 && (
@@ -125,7 +132,7 @@ export function TasksPanel({ lineId, tasks, onChange, onImported }: {
           </div>
           <div className="flex flex-wrap gap-2">
             <input ref={file} type="file" accept=".csv,text/csv" className="sr-only" aria-label="PM task CSV"
-              onChange={(e) => { const f = e.target.files?.[0]; if (f) run(() => importTasksCsv(lineId, f)); e.target.value = ""; }} />
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) importCsv(f); e.target.value = ""; }} />
             <PasteButton target="pm" scopeId={lineId} machines={machines.data ?? []} onDone={onImported} label="Paste from Excel" />
             <Button size="sm" disabled={busy} onClick={() => setCopying(true)}>Copy plan to another line…</Button>
             <Button size="sm" disabled={busy} onClick={() => file.current?.click()}>Import CSV</Button>
@@ -135,6 +142,7 @@ export function TasksPanel({ lineId, tasks, onChange, onImported }: {
         <div className="px-4 py-3">
           {msg && <p className="mb-3 text-sm text-ink-muted" role="status">{msg}</p>}
           {error != null && <ErrorNotice className="mb-3" error={error} />}
+          {unknown && <div className="mb-3"><NameQuestions kind="machine" names={unknown.names} lineId={lineId} onAnswered={() => importCsv(unknown.file)} /></div>}
           {g.active.length === 0 ? (
             <EmptyState title="No PM tasks on this line"
               body="Import a CSV (machine, title, kind, interval_days, fault_codes, task_id) or read them from the CMMS sync." />
