@@ -2,8 +2,8 @@
 
 Every ``own`` and ``floor`` write of ``api.core.write_rules`` is called as a signed-in member against the real app and a
 real Postgres, with a body built from the route's own schema that asks for as much as it can (manager, owner, admin,
-their own id). What they may do is read before and after. Skips without STORE_TEST_DATABASE_URL; give it a fresh
-database. Sample data only."""
+their own id). What they may do is read before and after. Skips without STORE_TEST_DATABASE_URL; one fresh
+database per module. Sample data only."""
 from __future__ import annotations
 
 import re
@@ -19,9 +19,7 @@ from api.core.write_rules import RULES
 from api.main import create_app
 from store import lines, plants, tenant_session
 from store import permissions as matrix
-from tenants_harness import SECRET
-from test_permissions_routes import _jwt
-from test_write_rules_roles import engine  # noqa: F401  (the migrated database)
+from test_permissions import SECRET, _jwt, _url, engine  # noqa: F401  (engine is the module's fixture)
 
 MINE = sorted(key for key, rule in RULES.items() if rule.group in ("own", "floor"))
 #: What a greedy request asks for, on top of what the schema says.
@@ -93,8 +91,7 @@ def test_no_own_or_floor_write_raises_what_a_member_may_do(engine, monkeypatch, 
         if on_line:
             s.conn.execute(text("insert into line_member (tenant_id, line_id, user_id, role, display_name) "
                                 "values (:t, :l, :u, :r, 'Sample person')"), {"t": tid, "l": line.id, "u": me, "r": on_line})
-    url = engine.url.render_as_string(hide_password=False)
-    monkeypatch.setenv("DATABASE_URL", url)
+    monkeypatch.setenv("DATABASE_URL", _url())
     monkeypatch.setenv("RATE_LIMIT_PER_MIN", "0")     # hundreds of calls in seconds, on purpose
     monkeypatch.setattr("api.db.get_engine", lambda: engine)
     get_settings.cache_clear()
@@ -102,7 +99,8 @@ def test_no_own_or_floor_write_raises_what_a_member_may_do(engine, monkeypatch, 
     get_settings.cache_clear()                                 # no later test inherits these settings
     app.dependency_overrides[get_authenticator] = lambda: Authenticator(AuthConfig(app_env="test", jwt_secret=SECRET), None)
     client = TestClient(app, raise_server_exceptions=False)
-    headers = {"Authorization": "Bearer " + _jwt(me, tid, sorted(PLANT_SCOPES))}
+    monkeypatch.setattr("test_permissions.SCOPES", sorted(PLANT_SCOPES))     # every scope a company member can hold
+    headers = {"Authorization": "Bearer " + _jwt(me, tid)}
     spec = app.openapi()
     ids = {"user_id": me, "tenant_id": tid, "plant_id": str(plant.id), "line_id": str(line.id), "person_id": me}
     before = _state(engine, tid, me)

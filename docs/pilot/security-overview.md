@@ -178,7 +178,7 @@ one guard on every request (`services/api/tests/test_write_rules_roles.py`). A r
 * A person's permissions come from the **job** an owner or admin gave them (or their identity provider): Operator,
   Technician, Supervisor, Engineer, Manager, Quality or Controls. A member without a job has floor work only.
 * What a person **sees** is their own choice (their view). Changing it never changes what they may do, and no route lets
-  a member give themselves a job (`services/api/tests/test_job_is_given.py`; the database refuses it too).
+  a member give themselves a job (`tests/e2e/test_job_is_given.py`; the database refuses it too).
 * Someone who is on lines only as operator or viewer gets no plant setup, whatever their job. "Viewer" is a company role
   that only reads.
 * An admin can take a permission away from a role in Settings > Permissions, never add one.
