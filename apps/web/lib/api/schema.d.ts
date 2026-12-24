@@ -2146,6 +2146,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/collector-fleet/releases/{version}/file/{part}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Release Part */
+        put: operations["put_release_part_collector_fleet_releases__version__file__part__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/collector-fleet/releases/{version}/halt": {
         parameters: {
             query?: never;
@@ -2163,6 +2180,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/collector-fleet/releases/{version}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause Release */
+        post: operations["pause_release_collector_fleet_releases__version__pause_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/collector-fleet/releases/{version}/promote": {
         parameters: {
             query?: never;
@@ -2174,6 +2208,23 @@ export interface paths {
         put?: never;
         /** Promote Release */
         post: operations["promote_release_collector_fleet_releases__version__promote_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collector-fleet/releases/{version}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume Release */
+        post: operations["resume_release_collector_fleet_releases__version__resume_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2282,6 +2333,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/collector-fleet/{collector_id}/updates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Updates */
+        put: operations["put_updates_collector_fleet__collector_id__updates_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/collector/alarm-map": {
         parameters: {
             query?: never;
@@ -2361,6 +2429,43 @@ export interface paths {
         put?: never;
         /** Collector Heartbeat */
         post: operations["collector_heartbeat_collector_heartbeat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collector/releases/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Latest Release
+         * @description What this collector is offered, for the updater when the service has left no offer on disk.
+         */
+        get: operations["latest_release_collector_releases_latest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collector/releases/{version}/collector.exe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Release File */
+        get: operations["release_file_collector_releases__version__collector_exe_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -27125,6 +27230,8 @@ export interface components {
             last_heartbeat: string;
             /** Latest Config Version */
             latest_config_version: number;
+            /** Offered Version */
+            offered_version: string | null;
             /** Pending Config */
             pending_config: boolean;
             /**
@@ -27147,6 +27254,8 @@ export interface components {
             update_status: string | null;
             /** Update Version */
             update_version: string | null;
+            /** Updates Paused */
+            updates_paused: boolean;
             /** Version */
             version: string;
         };
@@ -27244,6 +27353,12 @@ export interface components {
         FleetReleaseOut: {
             /** Blockers */
             blockers: string[];
+            /** File Ready */
+            file_ready: boolean;
+            /** Hosted */
+            hosted: boolean;
+            /** Paused */
+            paused: boolean;
             /**
              * Published At
              * Format: date-time
@@ -27289,6 +27404,11 @@ export interface components {
              * @default
              */
             version: string;
+        };
+        /** FleetUpdatesIn */
+        FleetUpdatesIn: {
+            /** Paused */
+            paused: boolean;
         };
         /** FloorCardOut */
         FloorCardOut: {
@@ -61514,6 +61634,38 @@ export interface operations {
             };
         };
     };
+    put_release_part_collector_fleet_releases__version__file__part__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version: string;
+                part: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetReleaseList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     halt_release_collector_fleet_releases__version__halt_post: {
         parameters: {
             query?: never;
@@ -61545,7 +61697,69 @@ export interface operations {
             };
         };
     };
+    pause_release_collector_fleet_releases__version__pause_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetReleaseList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     promote_release_collector_fleet_releases__version__promote_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetReleaseList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_release_collector_fleet_releases__version__resume_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -61772,6 +61986,41 @@ export interface operations {
             };
         };
     };
+    put_updates_collector_fleet__collector_id__updates_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collector_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FleetUpdatesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     collector_alarm_map_collector_alarm_map_get: {
         parameters: {
             query: {
@@ -61923,6 +62172,82 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["OpsHeartbeatOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    latest_release_collector_releases_latest_get: {
+        parameters: {
+            query: {
+                site: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetSignedRelease"];
+                };
+            };
+            /** @description Nothing offered */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    release_file_collector_releases__version__collector_exe_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
+                };
+            };
+            /** @description Part of the file */
+            206: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -5,7 +5,8 @@ const at = (s: number) => new Date(Date.now() - s * 1000).toISOString();
 
 const make = (over: Partial<Collector> & Pick<Collector, "id" | "site">): Collector => ({
   tenant_id: "t-a", tenant: "Sample Plant A", version: "1.3.0", ring: "stable", last_heartbeat: at(20), applied_config_version: 2,
-  latest_config_version: 2, pending_config: false, config_error: null, update_status: null, update_version: null, update_detail: null, ...over,
+  latest_config_version: 2, pending_config: false, config_error: null, update_status: null, update_version: null, update_detail: null,
+  updates_paused: false, offered_version: null, ...over,
 });
 
 let details: Record<string, CollectorDetail> | null = null;
@@ -16,7 +17,7 @@ function state() {
     const doc = { read: { period_ms: 1000 }, blocked_windows: [{ start: "05:45", end: "06:30" }] };
     const rows = [
       make({ id: "s-1", site: "Line 1", ring: "canary", version: "1.4.0", update_status: "updated", update_version: "1.4.0" }),
-      make({ id: "s-2", site: "Line 2", update_status: "rolled_back", update_version: "1.3.1", update_detail: "it never reported healthy within 300 s of starting 1.3.1" }),
+      make({ id: "s-2", site: "Line 2", offered_version: "1.4.0", update_status: "rolled_back", update_version: "1.3.1", update_detail: "it never reported healthy within 300 s of starting 1.3.1" }),
       make({ id: "s-3", site: "Line 4", tenant_id: "t-b", tenant: "Sample Plant B", last_heartbeat: at(900), latest_config_version: 3, pending_config: true,
         update_status: "failed", update_version: "1.3.1", update_detail: "refused: release signature does not match: the manifest was not signed with our key" }),
     ];
@@ -27,8 +28,9 @@ function state() {
         reverted_from: null, created_by: null, created_at: at(86400 * (c.latest_config_version - version + 1)),
       })),
     } satisfies CollectorDetail]));
-    releases = [{ version: "1.4.0", stage: "canary", published_at: at(3600), blockers: [] },
-                { version: "1.3.1", stage: "halted", published_at: at(86400 * 3), blockers: [] }];
+    const release = { blockers: [], paused: false, hosted: true, file_ready: true };
+    releases = [{ version: "1.4.0", stage: "canary", published_at: at(3600), ...release },
+                { version: "1.3.1", stage: "halted", published_at: at(86400 * 3), ...release }];
   }
   return { details, releases: releases! };
 }
@@ -64,4 +66,15 @@ export function mockRing(id: string, ring: Collector["ring"]): CollectorDetail {
 export function mockStage(version: string, stage: "all" | "halted"): ReleaseList {
   state().releases.find((r) => r.version === version)!.stage = stage;
   return mockReleases();
+}
+
+export function mockPause(version: string, paused: boolean): ReleaseList {
+  state().releases.find((r) => r.version === version)!.paused = paused;
+  return mockReleases();
+}
+
+export function mockUpdates(id: string, paused: boolean): CollectorDetail {
+  const d = state().details[id];
+  d.collector = { ...d.collector, updates_paused: paused, offered_version: paused || d.collector.version === "1.4.0" ? null : "1.4.0" };
+  return mockDetail(id);
 }

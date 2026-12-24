@@ -7,7 +7,8 @@
 Runs from a daily scheduled task (set up by the MSI), never inside the collector service, so the service keeps its
 least-privilege account and the swap of `collector.exe` is done by a separate, short-lived process.
 
-One run: ask the API (same host as the collector's own `api_url`, HTTPS, outbound only) for the newest release; if it
+One run: take the offer the service left, or ask the API (same host as the collector's own `api_url`, HTTPS, outbound
+only, with the collector's API key) for the one for this site; if it
 is signed with our release key (`collector.signing`, brief 326) and newer than the installed `collector.exe`, download
 it to a staging folder in the program folder, check its SHA-256 (and its Authenticode signature when
 `require_authenticode = true`), smoke-test it (`--version` must print the release version), stop the service, keep
@@ -16,6 +17,10 @@ wrong the old exe is put back and the service started again; `update-state/pendi
 a power cut. The service account can write the data folder but not the program folder, so the public keys, the
 downgrade allowance and the switch that turns signature checks off are only read from the program folder. A version that failed is never retried (`update-blocked.json`)
 until a newer one is published. Every step is a line in `state\\update.jsonl`. The queue, config and key are never touched.
+
+A download cut by a slow line is kept and continued (HTTP Range), today or tomorrow. The cloud config's blocked windows
+hold the update back. When the old version was checking in with our API, the new one must too within 5 minutes, or it is
+rolled back.
 
 Nothing here connects to a PLC or listens on a port. Windows specifics sit behind `Host`, so the logic is tested with a fake.
 """
@@ -32,10 +37,10 @@ import time
 import tomllib
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Protocol
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 import httpx
 
@@ -46,6 +51,10 @@ SERVICE_NAME = "ControlsLifecycleCollector"
 MANIFEST_PATH = "/collector/releases/latest"
 MAX_EXE_BYTES = 200 * 1024 * 1024
 MAX_MANIFEST_BYTES = 16 * 1024
+CHECKIN_TIMEOUT_S = 300          # how long a new version has to check in, when the old one was doing so
+CHECKIN_FRESH_S = 300
+_STALLS = 3                      # tries in a row that bring no new byte before a download gives up for today
+_TRIES = 200
 _SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
@@ -225,6 +234,29 @@ def older_refusal(version: str, current: str) -> str:
             f"collector-updater --allow-version {version}")
 
 
+# --- check-ins and blocked windows ------------------------------------------------------------------
+def checked_in(data_dir: Path, version: str, since: datetime) -> bool:
+    """Whether that version reached our API after ``since`` (the marker the fleet agent writes on a check-in)."""
+    try:
+        doc = json.loads((Path(data_dir) / "state" / "health.json").read_text(encoding="utf-8"))
+        return doc["version"] == version and datetime.fromisoformat(doc["at"]) >= since
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
+def _blocked_window(data_dir: Path, host: Any, span_s: int) -> dict[str, Any] | None:
+    """The cloud config's blocked window this update would run into (the service account writes it: it only delays)."""
+    from collector.updates.windows import blocked_now
+
+    try:
+        doc = json.loads((Path(data_dir) / "state" / "remote-config" / "settings.json").read_text(encoding="utf-8"))
+        windows = doc.get("blocked_windows") or []
+        local = getattr(host, "local_now", datetime.now)()
+        return blocked_now(windows, local, span_s=span_s) if windows else None
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
 # --- the update ---------------------------------------------------------------------------------
 def _report(data_dir: Path, status: str, version: str, detail: str, at: datetime) -> None:
     """What the next fleet check-in sends, so the fleet page can say why."""
@@ -284,13 +316,16 @@ def run_update(program_dir: Path, data_dir: Path, host: Host, *, current: str | 
     stage_root = program_dir / "updates"
     exe, bak = program_dir / "collector.exe", program_dir / "collector.exe.bak"
     waiting = release_file or data_dir / "state" / "release-offer.json"        # the fleet agent leaves it here
+    cfg = _toml(data_dir / "collector.toml")
     try:
         if release_file or waiting.exists():
             offer = json.loads(Path(waiting).read_text(encoding="utf-8"))
         else:
-            offer = host.get_json(policy.manifest_url or api_url.rstrip("/") + MANIFEST_PATH)
+            offer = host.get_json(policy.manifest_url or latest_url(api_url, str(cfg.get("site") or "")))
     except (UpdateError, httpx.HTTPError, OSError, ValueError) as e:
         return done("failed", f"could not read the release manifest: {e}")
+    if offer == {}:
+        return done("skipped", "no release offered")
     try:
         if not isinstance(offer, dict):
             raise signing.ReleaseError("release offer is not an object")
@@ -319,10 +354,15 @@ def run_update(program_dir: Path, data_dir: Path, host: Host, *, current: str | 
         return done("skipped", f"{m.version} failed here before; waiting for a newer release")
     if check_only:
         return done("skipped", f"{m.version} is available (check only)")
+    window = None if release_file else _blocked_window(data_dir, host, CHECKIN_TIMEOUT_S + policy.settle_s + 60)
+    if window:
+        return done("skipped", f"blocked window {window['start']}-{window['end']}")
 
     stage = stage_root / m.version                          # in the program folder: nobody can swap the file after checks
     new = stage / "collector.exe"
     stage.mkdir(parents=True, exist_ok=True)
+    part = stage / f"collector-{m.sha256[:12]}.part"        # kept when the line drops, and continued
+    resumed = part.exists()
 
     def block(version: str, why: str) -> None:
         blocked.parent.mkdir(parents=True, exist_ok=True)
@@ -330,19 +370,26 @@ def run_update(program_dir: Path, data_dir: Path, host: Host, *, current: str | 
 
     def fail_before_swap(why: str) -> Result:
         block(m.version, why)
+        part.unlink(missing_ok=True)
         new.unlink(missing_ok=True)
         return done("failed", why)
 
     try:
-        host.download(m.url, new, min(m.size, MAX_EXE_BYTES))
-    except (httpx.HTTPError, OSError, UpdateError) as e:
-        new.unlink(missing_ok=True)
+        host.download(m.url, part, min(m.size, MAX_EXE_BYTES))
+    except (httpx.HTTPError, OSError) as e:
         return done("failed", f"download failed: {e}")      # a network problem is retried tomorrow, not blocked
-    log("downloaded", version=m.version, bytes=new.stat().st_size)
-    if new.stat().st_size != m.size:
-        return fail_before_swap(f"size {new.stat().st_size} does not match the manifest {m.size}")
-    if sha256_file(new) != m.sha256:
+    except UpdateError as e:
+        part.unlink(missing_ok=True)
+        return done("failed", f"download failed: {e.message}")
+    log("downloaded", version=m.version, bytes=part.stat().st_size)
+    if part.stat().st_size != m.size or sha256_file(part) != m.sha256:
+        if resumed:                                          # this disk may have damaged the old half: once more, clean
+            part.unlink(missing_ok=True)
+            return done("failed", "the continued download does not match the manifest; it will download it again")
+        if part.stat().st_size != m.size:
+            return fail_before_swap(f"size {part.stat().st_size} does not match the manifest {m.size}")
         return fail_before_swap("sha256 does not match the manifest")
+    os.replace(part, new)
     if policy.require_authenticode and not host.signature_valid(new):
         return fail_before_swap("the Authenticode signature is missing or invalid")
     try:
@@ -354,6 +401,7 @@ def run_update(program_dir: Path, data_dir: Path, host: Host, *, current: str | 
 
     # The swap. From here every failure puts the old exe back, now or (pending.json) after a power cut.
     was_running = host.service_state() == "running"
+    talking = was_running and checked_in(data_dir, current, now() - timedelta(seconds=CHECKIN_FRESH_S))
     bak.unlink(missing_ok=True)
     _write_state(program_dir, "pending.json", {"version": m.version, "from": current, "was_running": was_running})
 
@@ -374,6 +422,7 @@ def run_update(program_dir: Path, data_dir: Path, host: Host, *, current: str | 
         os.replace(exe, bak)
         log("swapped_out", kept=str(bak))
         os.replace(new, exe)
+        switched = now()
         host.start_service()
         waited = 0
         while waited < policy.settle_s:
@@ -383,6 +432,13 @@ def run_update(program_dir: Path, data_dir: Path, host: Host, *, current: str | 
                 return roll_back(f"the service stopped within {waited}s of starting {m.version}")
         if host.service_state() != "running":
             return roll_back(f"the service is not running after starting {m.version}")
+        while talking and not checked_in(data_dir, m.version, switched):
+            if waited >= CHECKIN_TIMEOUT_S:
+                return roll_back(f"{m.version} never checked in within {CHECKIN_TIMEOUT_S} s of starting")
+            host.sleep(5)
+            waited += 5
+            if host.service_state() != "running":
+                return roll_back(f"the service stopped within {waited}s of starting {m.version}")
     except Exception as e:  # noqa: BLE001
         return roll_back(f"swap failed: {e}")
     log("settled", version=m.version, previous_kept=str(bak))   # kept until the next update: the way back for an admin too
@@ -406,28 +462,105 @@ def finish_install(program_dir: Path, version: str, next_keys: tuple[str, ...]) 
 
 
 # --- Windows / network host -----------------------------------------------------------------------
+def latest_url(api_url: str, site: str) -> str:
+    from collector.config import site_name
+
+    return f"{api_url.rstrip('/')}{MANIFEST_PATH}?{urlencode({'site': site_name(site)})}"
+
+
+def _origin(url: httpx.URL) -> tuple[str, str, int | None]:
+    return url.scheme, url.host.lower(), url.port or {"https": 443, "http": 80}.get(url.scheme)
+
+
+class _ApiKey(httpx.Auth):
+    """The collector's key, on requests to our own API (same scheme, host and port) and on no other."""
+
+    def __init__(self, api_url: str, key: str) -> None:
+        self.origin, self.key = _origin(httpx.URL(api_url)), key
+
+    def auth_flow(self, request: httpx.Request):
+        if _origin(request.url) == self.origin:
+            request.headers["X-API-Key"] = self.key
+        yield request
+
+
+def transport_settings(data_dir: Path) -> dict[str, Any]:
+    """How to reach the API, from the collector's own files: URL, proxy and the API key (env var, DPAPI key file or
+    Credential Manager). No key found means no key sent, and the API says so."""
+    from types import SimpleNamespace
+
+    from collector.keystore import DpapiProtector, resolve_key
+
+    raw = _toml(Path(data_dir) / "collector.toml")
+    key = ""
+    try:
+        cfg = SimpleNamespace(api_key_env=str(raw.get("api_key_env") or "COLLECTOR_API_KEY"),
+                              credential_target=raw.get("credential_target"))
+        protector = DpapiProtector() if sys.platform == "win32" else None
+        key = resolve_key(cfg, Path(data_dir) / "api_key.dpapi", protector)
+    except CollectorError:
+        pass
+    return {"api_url": str(raw.get("api_url", "")), "api_key": key, "proxy": raw.get("proxy")}
+
+
 class WindowsHost:
-    def __init__(self, timeout: float = 30.0) -> None:
-        self.client = httpx.Client(timeout=timeout, follow_redirects=False)
+    def __init__(self, timeout: float = 30.0, *, api_url: str = "", api_key: str = "", proxy: str | None = None,
+                 transport: httpx.BaseTransport | None = None, verify: Any = True) -> None:
+        self.client = httpx.Client(timeout=timeout, follow_redirects=False, proxy=proxy, transport=transport,
+                                   verify=verify, auth=_ApiKey(api_url, api_key) if api_url and api_key else None)
 
     def get_json(self, url: str) -> dict[str, Any]:
         r = self.client.get(url, headers={"Accept": "application/json", "User-Agent": f"ControlsLifecycleCollectorUpdater/{__version__}"})
         r.raise_for_status()
+        if r.status_code == 204:
+            return {}
         if len(r.content) > MAX_MANIFEST_BYTES:
             raise UpdateError("release manifest is too large")
         return r.json()
 
     def download(self, url: str, dest: Path, max_bytes: int) -> None:
-        got = 0
-        with self.client.stream("GET", url) as r, dest.open("wb") as f:
+        """Fetch into ``dest``, continuing what is already there. Gives up (keeping it) after tries that add nothing."""
+        stalls = 0
+        for _ in range(_TRIES):
+            have = dest.stat().st_size if dest.exists() else 0
+            if have > max_bytes:
+                dest.unlink()
+                have = 0
+            if have == max_bytes:
+                return
+            try:
+                if self._fetch(url, dest, have, max_bytes):
+                    return
+            except httpx.TransportError:
+                stalls = 0 if dest.exists() and dest.stat().st_size > have else stalls + 1
+                if stalls >= _STALLS:
+                    raise
+                self.sleep(2 * stalls)
+        raise UpdateError("the download keeps breaking off")
+
+    def _fetch(self, url: str, dest: Path, have: int, max_bytes: int) -> bool:
+        """One request. True when the server finished its answer; False to ask again from the start."""
+        headers = {"Accept-Encoding": "identity", **({"Range": f"bytes={have}-"} if have else {})}
+        with self.client.stream("GET", url, headers=headers) as r:
+            if r.status_code == 416 and have:
+                dest.unlink()
+                return False
             r.raise_for_status()
-            for chunk in r.iter_bytes(1 << 20):
-                got += len(chunk)
-                if got > max_bytes:
-                    raise UpdateError("download is larger than the manifest says")
-                f.write(chunk)
-            f.flush()
-            os.fsync(f.fileno())        # on disk before it is swapped in
+            more = r.status_code == 206
+            if more and not r.headers.get("content-range", "").startswith(f"bytes {have}-"):
+                raise UpdateError("the server answered with another part of the file")
+            got = have if more else 0
+            with dest.open("ab" if more else "wb") as f:
+                try:
+                    for chunk in r.iter_bytes():
+                        got += len(chunk)
+                        if got > max_bytes:
+                            raise UpdateError("download is larger than the manifest says")
+                        f.write(chunk)
+                finally:
+                    f.flush()
+                    os.fsync(f.fileno())        # on disk before it is swapped in, or continued tomorrow
+        return True
 
     def signature_valid(self, exe: Path) -> bool:
         ps = f"(Get-AuthenticodeSignature -LiteralPath '{exe}').Status -eq 'Valid'"
@@ -458,6 +591,9 @@ class WindowsHost:
     def local_hour(self) -> int:
         return datetime.now().hour
 
+    def local_now(self) -> datetime:
+        return datetime.now()
+
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="collector-updater", description="Check for a newer collector and update it, with rollback.")
@@ -475,10 +611,11 @@ def main(argv: list[str] | None = None) -> int:
             allow_downgrade(a.program_dir, a.allow_version)
             print(f"{a.allow_version} may now be installed once, even though it is older")
             return 0
+        host = WindowsHost(**transport_settings(a.data_dir))
         if a.recover:
-            res = recover_update(a.program_dir, a.data_dir, WindowsHost()) or Result("skipped", "nothing to recover")
+            res = recover_update(a.program_dir, a.data_dir, host) or Result("skipped", "nothing to recover")
         else:
-            res = run_update(a.program_dir, a.data_dir, WindowsHost(), check_only=a.check_only, release_file=a.release)
+            res = run_update(a.program_dir, a.data_dir, host, check_only=a.check_only, release_file=a.release)
     except CollectorError as e:
         print(f"{e.code}: {e.message}", file=sys.stderr)
         return 2

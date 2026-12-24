@@ -30,13 +30,14 @@ the doctor check with `key rejected (HTTP 403)`.
 
 | Direction | From | To | Port | Why |
 |---|---|---|---|---|
-| Outbound | Collector host | API host from `api_url` (or your proxy) | TCP 443 | Upload files, check job status |
+| Outbound | Collector host | API host from `api_url` (or your proxy) | TCP 443 | Upload files, check job status, check in every minute, fetch updates |
 | Inbound | – | – | – | **None.** The collector opens no listening socket. |
 
-No other destinations: no telemetry and no separate update server. The daily update check (section 7) asks the same API host for
-`/collector/releases/latest` and downloads from the same host. The only network code is the HTTPS client
-(`services/collector/src/collector/client.py`) and the doctor's DNS/TLS/proxy probes
-(`services/collector/src/collector/doctor.py`).
+No other destinations and no separate update server. The service checks in with the same API host every minute (its version,
+site name and what the last update did) and sends a heartbeat (buffer depth, newest value time, clock offset). Updates are
+asked for and downloaded from the same host (section 7). The network code is the HTTPS clients in `client.py`,
+`fleet_start.py` and `updater.py` and the doctor's DNS/TLS/proxy probes (`doctor.py`), all under
+`services/collector/src/collector/`.
 
 **TLS inspection: exclude the API host.** Uploads use the CA bundle shipped inside the exe
 (httpx's default, `certifi`), not the Windows certificate store, so a corporate inspection CA is not
@@ -69,6 +70,7 @@ stable_seconds = 10
 scan_interval_s = 15
 state_dir = 'C:\ProgramData\ControlsLifecycle\collector'
 poll_jobs = true
+# site = "Plant 1 / Line 3"            # the name on the fleet page; default: the computer's name
 ```
 
 Notes:
@@ -152,7 +154,7 @@ What the MSI does, in the words IT will ask for:
 | What is written where | Program files in `C:\Program Files\ControlsLifecycle\Collector`. Config, the DPAPI-encrypted key and the queue in `C:\ProgramData\ControlsLifecycle\Collector` (not part of the package). |
 | Scheduled task | One, `Controls Lifecycle Collector Update`, daily at 03:15 as SYSTEM, running `collector-updater.exe` (section 7). `AUTOUPDATE=0` on the msiexec line leaves it out. A second, at-boot task (`... Update Recovery`) only undoes an update cut off by a power loss. |
 | Silent uninstall | `msiexec /x ... /qn` removes the service, the task and the files and keeps config and queue. Add `PURGE=1` to delete those too. |
-| Signature | Released MSIs are signed by us; see `docs/pilot/collector-signing.md`. Check it before you deploy. |
+| Signature | Not Authenticode-signed yet (we have no code-signing certificate): compare the SHA-256 we send you. See `docs/pilot/collector-signing.md`. |
 
 **Manual alternatives** (sites that cannot run an MSI): copy `collector.exe` and `collector.toml` to the program folder, then run
 `collector service install` (the same native service), or use NSSM:
@@ -172,13 +174,27 @@ Service name in every case: `ControlsLifecycleCollector`.
 
 ## 7. Update
 
-**Automatic (default with the MSI).** Each night `collector-updater.exe` looks for a newer release. It installs it only when our
+**Who decides.** We publish a release to canary sites first and to the rest once one runs it. Your owners and admins see each
+collector's version, what it is waiting to install and why anything was refused on **Admin > Collectors**, can **pause updates**
+for a collector, and can set blocked windows (for example shift start) in its config.
+
+**Automatic (default with the MSI).** Each night `collector-updater.exe` takes the release the service was offered, or asks the
+API for this site's (with the collector's own API key; the same proxy as uploads). It installs it only when our
 release key signed it (public keys: `release-key.pub` in the program folder) and it is newer than the installed `collector.exe`. It then
-downloads it, checks size and SHA-256, runs the new exe's `--version`, stops the service, keeps the old exe as `collector.exe.bak`, swaps,
-starts, and watches the service for 30 seconds. If the service does not stay up, the old exe is put back and started again, and that
+downloads it (a download cut by a slow line is continued where it stopped, the same night or the next), checks size and SHA-256, runs the new exe's `--version`, stops the service, keeps the old exe as `collector.exe.bak`, swaps,
+starts, and watches the service for 30 seconds. If the old version was checking in with our API, the new one must too within
+5 minutes. If the service does not stay up or does not check in, the old exe is put back and started again, and that
 version is not tried again until a newer one is published. A power cut part way is undone at the next boot
 (task `Controls Lifecycle Collector Update Recovery`). Every step is a line in `state\update.jsonl`; the queue, config and API key are never
-touched. A refused release leaves the running version in place, with `refused: <why>` in the log.
+touched. A refused release leaves the running version in place, with `refused: <why>` in the log and on the fleet page. The
+service stops for the swap, so plant values changing during those seconds are not read; values already read wait on disk and
+are sent afterwards.
+
+**Not yet in place (we must do these before the first automatic update):**
+
+- **The two release keys.** Not created yet. Until `release-key.pub` in your install holds them, every update is refused.
+- **A code-signing certificate.** Not bought yet. The exe and MSI carry no Authenticode signature, so leave
+  `require_authenticode = false`; check the MSI's SHA-256 with us instead.
 
 `updater.toml` (next to `collector.toml`, every key optional):
 

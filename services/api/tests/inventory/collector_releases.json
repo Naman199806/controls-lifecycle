@@ -1,0 +1,12 @@
+{
+ "read": {
+  "/collector/releases/latest": "self",
+  "/collector/releases/{version}/collector.exe": "self"
+ },
+ "write": {
+  "PUT /collector-fleet/releases/{version}/file/{part}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  }
+ }
+}

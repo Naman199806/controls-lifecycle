@@ -14,9 +14,17 @@
    "group": "rule",
    "why": "Racklore staff only (the admin API scope, which no company role gets)"
   },
+  "POST /collector-fleet/releases/{version}/pause": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
   "POST /collector-fleet/releases/{version}/promote": {
    "group": "rule",
    "why": "Racklore staff only (the admin API scope, which no company role gets)"
+  },
+  "POST /collector-fleet/releases/{version}/resume": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
   },
   "POST /collector-fleet/{collector_id}/config/{version}/revert": {
    "group": "company",
@@ -41,6 +49,14 @@
   "PUT /collector-fleet/{collector_id}/ring": {
    "group": "rule",
    "why": "Racklore staff only (the admin API scope, which no company role gets)"
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PUT /collector-fleet/{collector_id}/updates": {
+   "status": "checked",
+   "actions": [
+    "permissions.edit"
+   ]
   }
  }
 }

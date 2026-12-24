@@ -37,18 +37,18 @@ import httpx
 from collector import __version__
 from collector.agent import Collector
 from collector.client import ApiClient
-from collector.config import Config, load_config, parse_config, resolve_api_key
+from collector.config import Config, load_config, parse_config
 from collector.doctor import Check, check_folders, check_network
 from collector.errors import CollectorConfigError, CollectorError
+from collector.fleet_start import start_fleet
+from collector.keystore import (API_KEY_ENV, KEY_FILE_MAGIC, DpapiProtector, SecretProtector, check_key,
+                                load_api_key, resolve_key, save_api_key)
 
 SERVICE_NAME = "ControlsLifecycleCollector"
 SERVICE_DISPLAY = "Controls Lifecycle Collector"
 SERVICE_DESCRIPTION = ("Reads controller exports from configured folders and uploads them to the "
                        "Controls Lifecycle API over outbound HTTPS. Never connects to PLCs.")
 SERVICE_ACCOUNT = rf"NT SERVICE\{SERVICE_NAME}"
-API_KEY_ENV = "COLLECTOR_API_KEY"
-KEY_FILE_MAGIC = b"CLC1"
-MAX_KEY_LEN = 512
 REQUIRED_SCOPES = ("ingest:write", "jobs:read")
 
 log = logging.getLogger("collector")
@@ -89,123 +89,6 @@ def config_path(explicit: str | Path | None = None, *, env: Mapping[str, str] | 
     if env.get("COLLECTOR_CONFIG"):
         return Path(env["COLLECTOR_CONFIG"])
     return (paths or InstallPaths.default(env)).config_file
-
-
-# --- API key at rest: Windows DPAPI -------------------------------------------------------------
-class SecretProtector(Protocol):
-    def protect(self, data: bytes) -> bytes: ...
-    def unprotect(self, blob: bytes) -> bytes: ...
-
-
-class DpapiProtector:
-    """CryptProtectData, machine scope: the installer (an admin) encrypts and the service account
-    decrypts. Machine scope means any local process could decrypt the blob, so the key file is also
-    ACL'd to SYSTEM, Administrators and the service SID only (see data_dir_acl_command)."""
-
-    _ENTROPY = b"ControlsLifecycleCollector/api-key/v1"
-    _FLAGS = 0x1 | 0x4  # CRYPTPROTECT_UI_FORBIDDEN | CRYPTPROTECT_LOCAL_MACHINE
-
-    def __init__(self) -> None:
-        if sys.platform != "win32":
-            raise CollectorConfigError("DPAPI key storage is only available on Windows; "
-                                       f"set the {API_KEY_ENV} environment variable instead")
-        import ctypes
-        from ctypes import wintypes
-
-        class Blob(ctypes.Structure):
-            _fields_ = [("cbData", wintypes.DWORD), ("pbData", ctypes.POINTER(ctypes.c_ubyte))]
-
-        self._ctypes, self._Blob = ctypes, Blob
-        self._crypt32 = ctypes.WinDLL("crypt32", use_last_error=True)
-        self._kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-        argtypes = [ctypes.POINTER(Blob), wintypes.LPCWSTR, ctypes.POINTER(Blob), ctypes.c_void_p,
-                    ctypes.c_void_p, wintypes.DWORD, ctypes.POINTER(Blob)]
-        self._crypt32.CryptProtectData.argtypes = argtypes
-        self._crypt32.CryptProtectData.restype = wintypes.BOOL
-        unprotect_args = list(argtypes)
-        unprotect_args[1] = ctypes.c_void_p  # ppszDataDescr (out, unused)
-        self._crypt32.CryptUnprotectData.argtypes = unprotect_args
-        self._crypt32.CryptUnprotectData.restype = wintypes.BOOL
-        self._kernel32.LocalFree.argtypes = [ctypes.c_void_p]
-        self._kernel32.LocalFree.restype = ctypes.c_void_p
-
-    def _blob(self, data: bytes):
-        c = self._ctypes
-        buf = (c.c_ubyte * len(data)).from_buffer_copy(data) if data else (c.c_ubyte * 1)()
-        return self._Blob(len(data), c.cast(buf, c.POINTER(c.c_ubyte))), buf
-
-    def _call(self, fn, data: bytes, description) -> bytes:
-        c = self._ctypes
-        inp, _keep1 = self._blob(data)
-        ent, _keep2 = self._blob(self._ENTROPY)
-        out = self._Blob()
-        if not fn(c.byref(inp), description, c.byref(ent), None, None, self._FLAGS, c.byref(out)):
-            raise OSError(c.get_last_error(), "DPAPI call failed")
-        try:
-            return c.string_at(out.pbData, out.cbData)
-        finally:
-            self._kernel32.LocalFree(c.cast(out.pbData, c.c_void_p))
-
-    def protect(self, data: bytes) -> bytes:
-        return self._call(self._crypt32.CryptProtectData, data, "Controls Lifecycle collector API key")
-
-    def unprotect(self, blob: bytes) -> bytes:
-        return self._call(self._crypt32.CryptUnprotectData, blob, None)
-
-
-def _check_key(key: str) -> str:
-    key = (key or "").strip()
-    if not key:
-        raise CollectorConfigError("API key is empty")
-    if len(key) > MAX_KEY_LEN or any(ch.isspace() for ch in key):
-        raise CollectorConfigError("API key looks wrong (spaces, line breaks or too long); "
-                                   "paste exactly the key shown when it was created")
-    return key
-
-
-def save_api_key(path: Path, key: str, protector: SecretProtector) -> None:
-    """Encrypt and write atomically. The plain key never touches disk."""
-    key = _check_key(key)
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_bytes(KEY_FILE_MAGIC + protector.protect(key.encode("utf-8")))
-    os.replace(tmp, path)
-
-
-def load_api_key(path: Path, protector: SecretProtector) -> str | None:
-    path = Path(path)
-    if not path.is_file():
-        return None
-    raw = path.read_bytes()
-    if not raw.startswith(KEY_FILE_MAGIC):
-        raise CollectorConfigError(f"{path} is not a collector key file; run `collector configure --key-only`")
-    try:
-        return protector.unprotect(raw[len(KEY_FILE_MAGIC):]).decode("utf-8")
-    except Exception as e:  # wrong machine, corrupted, or not DPAPI at all
-        raise CollectorConfigError(
-            f"{path} could not be decrypted ({type(e).__name__}); it was probably copied from another "
-            "machine. Run `collector configure --key-only` on this machine") from e
-
-
-def resolve_key(cfg: Config, key_file: Path, protector: SecretProtector | None,
-                env: Mapping[str, str] | None = None,
-                credential_lookup: Callable[[str], str | None] | None = None) -> str:
-    """Env var (for lab use) -> DPAPI key file (the installed default) -> Credential Manager."""
-    env = os.environ if env is None else env
-    if env.get(cfg.api_key_env, "").strip():
-        return env[cfg.api_key_env].strip()
-    if protector is not None:
-        key = load_api_key(key_file, protector)
-        if key:
-            return key
-    try:
-        kwargs = {"credential_lookup": credential_lookup} if credential_lookup else {}
-        return resolve_api_key(cfg, env=env, **kwargs)
-    except CollectorConfigError as e:
-        raise CollectorConfigError(
-            f"API key not found (no {cfg.api_key_env} env var, no {key_file}). "
-            "Run `collector configure --key-only` as an administrator", details=e.details) from e
 
 
 # --- first-run config ---------------------------------------------------------------------------
@@ -256,7 +139,7 @@ def first_run(paths: InstallPaths, protector: SecretProtector, *, api_url: str, 
     text = render_config(paths, api_url=api_url, folders=folders, proxy=proxy,
                          allow_insecure_http=allow_insecure_http)
     parse_config(tomllib.loads(text), base_dir=paths.data_dir, check_folders=False)
-    key = _check_key(api_key)
+    key = check_key(api_key)
     blob_check = protector.protect(b"probe")  # fail before writing if DPAPI is unavailable
     del blob_check
     write_config(paths, api_url=api_url, folders=folders, proxy=proxy, allow_insecure_http=allow_insecure_http)
@@ -279,7 +162,7 @@ def configure_interactive(paths: InstallPaths, protector: SecretProtector, *,
             emit("  " + "; ".join(e.details.get("errors", [e.message])))
     while True:
         try:
-            key = _check_key(ask_secret("API key (input hidden; scopes ingest:write and jobs:read): "))
+            key = check_key(ask_secret("API key (input hidden; scopes ingest:write and jobs:read): "))
             break
         except CollectorConfigError as e:
             emit("  " + e.message)
@@ -603,6 +486,19 @@ def build(cfg_file: Path, key_file: Path, protector: SecretProtector | None) -> 
     return Collector(cfg, ApiClient(cfg.api_url, key, proxy=cfg.proxy, transport=_transport()))
 
 
+def run_service(cfg_file: Path, key_file: Path, protector: SecretProtector | None, stop: threading.Event) -> None:
+    """What the Windows service does: read the plant until ``stop``, with the fleet agent beside it (brief 331)."""
+    collector = build(cfg_file, key_file, protector)
+    close_fleet = start_fleet(collector.cfg, resolve_key(collector.cfg, key_file, protector), stop, _transport())
+    try:
+        collector.run_forever(stop)
+    finally:
+        stop.set()
+        close_fleet()
+        collector.client.close()
+        collector.outbox.close()
+
+
 def _key_file_for(cfg_file: Path, paths: InstallPaths) -> Path:
     return paths.key_file if cfg_file == paths.config_file else cfg_file.parent / paths.key_file.name
 
@@ -638,15 +534,10 @@ if win32serviceutil is not None:  # pragma: no cover - Windows only
             cfg_file = config_path(paths=paths)
             servicemanager.LogInfoMsg(f"{SERVICE_NAME} {__version__} starting, config {cfg_file}")
             try:
-                collector = build(cfg_file, _key_file_for(cfg_file, paths), _protector_or_none())
+                run_service(cfg_file, _key_file_for(cfg_file, paths), _protector_or_none(), self.stop_event)
             except CollectorError as e:
                 servicemanager.LogErrorMsg(f"{e.code}: {e.message}. Run `collector doctor` as an administrator.")
                 raise
-            try:
-                collector.run_forever(self.stop_event)
-            finally:
-                collector.client.close()
-                collector.outbox.close()
 
 
 # --- command line -------------------------------------------------------------------------------
