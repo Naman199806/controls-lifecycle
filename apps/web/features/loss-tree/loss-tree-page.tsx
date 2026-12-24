@@ -13,6 +13,7 @@ import { NameBar } from "./bits";
 import { ChangesView } from "./changes-view";
 import { FaultMapView } from "./fault-map-view";
 import { TreeEditor } from "./tree-editor";
+import { Needs } from "@/features/write-access/needs";
 
 type Tab = "tree" | "faults" | "changes";
 const TABS: { key: Tab; label: string }[] = [{ key: "tree", label: "Loss tree" }, { key: "faults", label: "Fault map" }, { key: "changes", label: "Changes" }];
@@ -44,8 +45,12 @@ export function LossTreePage() {
             {t.label}{t.key === "changes" && overview.open_changes > 0 && <span className="ml-1.5 rounded-full bg-accent px-1.5 text-xs text-accent-ink" data-testid="open-changes">{overview.open_changes}</span>}
           </Link>))}
       </nav>
-      {tab === "tree" && <TreeEditor plantId={plant.id} overview={overview} reload={ctx.reload} />}
-      {tab === "faults" && <FaultMapView plantId={plant.id} overview={overview} reload={ctx.reload} />}
+      {(tab === "tree" || tab === "faults") && (
+        <Needs action={overview.tree.live ? null : "plant_settings.edit"} block>
+          {tab === "tree" ? <TreeEditor plantId={plant.id} overview={overview} reload={ctx.reload} />
+            : <FaultMapView plantId={plant.id} overview={overview} reload={ctx.reload} />}
+        </Needs>
+      )}
       {tab === "changes" && <ChangesView plantId={plant.id} overview={overview} reload={ctx.reload} />}
     </div>
   );

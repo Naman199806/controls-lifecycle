@@ -5,44 +5,44 @@
  },
  "write": {
   "DELETE /project-items/{item_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "projects.edit"
   },
   "DELETE /project-views/{view_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "projects.edit"
   },
   "POST /project-items/{item_id}/move": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "projects.edit"
   },
   "POST /projects/{project_id}/items": {
-   "needs": "projects.edit",
-   "status": "pending"
+   "group": "plant",
+   "action": "projects.edit"
   },
   "POST /projects/{project_id}/items/tickets": {
-   "needs": "projects.edit",
-   "status": "pending"
+   "group": "plant",
+   "action": "projects.edit"
   },
   "POST /projects/{project_id}/status-posts": {
-   "needs": "projects.edit",
-   "status": "pending"
+   "group": "floor",
+   "action": "projects.post_status"
   },
   "POST /projects/{project_id}/views": {
-   "needs": "projects.edit",
-   "status": "pending"
+   "group": "plant",
+   "action": "projects.edit"
   },
   "PUT /project-items/{item_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "projects.edit"
   },
   "PUT /project-views/{view_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "projects.edit"
   },
   "PUT /projects/{project_id}/board": {
-   "needs": "projects.edit",
-   "status": "pending"
+   "group": "plant",
+   "action": "projects.edit"
   }
  }
 }

@@ -1,8 +1,8 @@
 /**
- * Invite your team (brief 190): pure rules, unit-tested. An invite carries a role (a persona: it shapes Home and the
- * sidebar, it grants nothing) and the lines to preset. The preset travels in the link, so the accept page can show it
- * and apply it with the existing "my profile" and "my lines" calls: no new API route is needed.
+ * Invite your team (brief 190, 330): pure rules, unit-tested. An invite carries a job and a line. The API stores them
+ * and applies them on accept; the link repeats them only so the accept page can show them before joining.
  */
+import { isJob, landingForJob, type Job } from "../personas/jobs";
 import { landingPath, PERSONAS, type Persona } from "../personas/logic";
 
 export const MAX_INVITES_AT_ONCE = 50;
@@ -29,12 +29,13 @@ export function parseEmails(text: string): { valid: string[]; invalid: string[];
   return { valid: valid.slice(0, MAX_INVITES_AT_ONCE), invalid, tooMany };
 }
 
-export interface InvitePreset { persona: Persona; lineIds: string[]; by: string; company: string; companyId: string }
+export interface InvitePreset { persona: Persona; job?: Job; lineIds: string[]; by: string; company: string; companyId: string }
 
 const clip = (s: string, n = 80) => s.trim().slice(0, n);
 
 export function buildInviteLink(origin: string, token: string, p: InvitePreset): string {
   const q = new URLSearchParams({ r: p.persona, by: clip(p.by), co: clip(p.company), cid: p.companyId });
+  if (p.job) q.set("j", p.job);
   if (p.lineIds.length) q.set("l", p.lineIds.slice(0, 50).join(","));
   return `${origin.replace(/\/$/, "")}/invite/${encodeURIComponent(token)}?${q.toString()}`;
 }
@@ -44,11 +45,13 @@ export function parseInvitePreset(get: (k: string) => string | null): InvitePres
   const r = get("r");
   const persona = (PERSONAS as string[]).includes(r ?? "") ? (r as Persona) : "engineer";
   const lineIds = (get("l") ?? "").split(",").map((s) => s.trim()).filter((s) => /^[\w-]{1,80}$/.test(s)).slice(0, 50);
-  return { persona, lineIds, by: clip(get("by") ?? ""), company: clip(get("co") ?? ""), companyId: clip(get("cid") ?? "", 80) };
+  const j = get("j");
+  return { persona, ...(isJob(j) ? { job: j } : {}), lineIds, by: clip(get("by") ?? ""), company: clip(get("co") ?? ""), companyId: clip(get("cid") ?? "", 80) };
 }
 
 /** Where the first login lands: that role's Home. */
-export function firstLanding(persona: Persona, lineIds: string[]): string {
+export function firstLanding(persona: Persona, lineIds: string[], job?: Job): string {
+  if (job) return landingForJob(job, lineIds[0] ?? null);
   return landingPath(persona, lineIds[0] ?? null);
 }
 
@@ -70,7 +73,7 @@ export function inviteStatus(
 }
 
 export interface InviteRecord {
-  id: string; email: string; persona: Persona; lineIds: string[]; token: string; link: string;
+  id: string; email: string; persona: Persona; job?: Job; lineIds: string[]; token: string; link: string;
   createdAt: string; expiresAt: string; joinedAt?: string | null; lastActiveAt?: string | null;
 }
 

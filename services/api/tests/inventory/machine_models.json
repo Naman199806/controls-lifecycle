@@ -5,20 +5,20 @@
  },
  "write": {
   "DELETE /machines/{machine_id}/model": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
-  },
-  "PUT /machines/{machine_id}/model/tip": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
-  },
-  "PUT /machines/{machine_id}/model/turn": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.lines"
   },
   "POST /machines/{machine_id}/model": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.lines"
+  },
+  "PUT /machines/{machine_id}/model/tip": {
+   "group": "plant",
+   "action": "plant_settings.lines"
+  },
+  "PUT /machines/{machine_id}/model/turn": {
+   "group": "plant",
+   "action": "plant_settings.lines"
   }
  }
 }

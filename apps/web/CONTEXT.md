@@ -9,6 +9,9 @@ One job: the Next.js product: pages, line tabs and the generated API client.
 ## Does
 Renders screens per `app/<route>` with feature code under `features/<name>/`. Product words differ from route names: see [map/CONTEXT.md](../../map/CONTEXT.md).
 
+`features/write-access/` (brief 328): `<Needs action="…">` switches off what the signed-in person may not change and says who can; pages that are all setup are listed in `logic.ts` `PAGE_GATES`, mixed pages wrap their setup forms. Never wrap floor work.
+`features/add-files/` (brief 329) is `/add-data/files`, "Add your files": fixed rules say what a dropped file is (`detect.ts`), an in-memory handoff takes it to the screen that already reads it (`handoff.ts`, `useHandoff`), and `NameQuestions` asks "Is this the same line?" wherever a file's name differs from ours. A new importer needs a kind in `detect.ts` and a `useHandoff` call.
+
 `features/admin-data/` (brief 303) is export, two-person deletion and retention: the cards on Settings > Security and the retention list on `/trust`.
 
 `features/ai-switch/` (brief 321): the AI features card on Settings > Security and the "AI is off" banner in the shell.
@@ -45,3 +48,5 @@ CI job `web` (lint, unit tests with coverage, build) in `ci.yml`; browser specs 
 Next.js here has breaking changes: read [AGENTS.md](AGENTS.md) in this folder first.
 
 See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
+
+Jobs (brief 330): `features/personas/jobs.ts` (operator to manager, mirrors `store.tenants`), the invite and team table in `features/line-members/`, and `features/home/operator-home.tsx` (their line, the current stop, the handover).

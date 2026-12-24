@@ -5,16 +5,14 @@
  },
  "write": {
   "DELETE /me/sidebar": {
-   "status": "scope_only",
-   "why": "own row: your own sidebar pins (brief 221), UI shaping like /me/profile"
+   "group": "own"
   },
   "PUT /me/sidebar": {
-   "status": "scope_only",
-   "why": "own row: your own sidebar pins (brief 221), UI shaping like /me/profile"
+   "group": "own"
   },
   "PUT /plants/{plant_id}/sidebar": {
-   "status": "scope_only",
-   "why": "plant:write; store.sidebar_prefs requires the owner or admin tenant role, RLS in 0221 too"
+   "group": "company",
+   "action": "company.settings"
   }
  }
 }

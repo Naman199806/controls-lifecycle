@@ -14,6 +14,7 @@ import {
 } from "./api";
 import { viewUrl } from "./logic";
 import type { HistoryImport, HmiTokenCreated } from "./types";
+import { useHandoff } from "@/features/add-files/use-handoff";
 
 const FORMAT: Record<string, string> = {
   factorytalk_view: "FactoryTalk View alarms", factorytalk_ae: "FactoryTalk Alarms and Events", wincc: "WinCC alarm list",
@@ -58,6 +59,7 @@ export function AlarmMapReview({ machineId }: { machineId: string }) {
     } catch (e) { setError(e); } finally { setBusy(false); }
   }
 
+  useHandoff("hmi_alarm_map", (f) => void upload(f));
   const rv = review.data;
   return (
     <Card>
@@ -142,6 +144,7 @@ export function AlarmHistoryImport({ machineId }: { machineId: string }) {
     setBusy(true); setError(null);
     try { setRes(await uploadAlarmHistory(machineId, f, tz || undefined)); } catch (e) { setError(e); } finally { setBusy(false); }
   }
+  useHandoff("hmi_alarm_log", (f) => void upload(f));
   return (
     <Card>
       <CardHeader title="Alarm history" subtitle="For lines with no live connection: past HMI alarms become stops."

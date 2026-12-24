@@ -4,9 +4,11 @@
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Button, Card, CardHeader } from "@/components/ui/primitives";
+import { answerName } from "@/features/add-files/names-api";
 import { previewPlan, savePlan } from "./api";
 import { choose, placesFor, proposedChoices } from "./logic";
 import type { PlanPreview, PlantMapLine } from "./types";
+import { useHandoff } from "@/features/add-files/use-handoff";
 
 const field = "min-h-11 rounded-md border border-line bg-surface px-2 text-sm text-ink md:min-h-0 md:py-1";
 
@@ -31,11 +33,17 @@ export function ImportPlan({ plantId, lines, onSaved }: { plantId: string; lines
   });
   const places = preview ? placesFor(preview.outlines, choices) : [];
   const save = () => run(async () => {
+    // A line picked for an outline that calls it something else: that is the person's "yes, the same".
+    for (const o of preview!.outlines) {
+      const l = lines.find((x) => x.line_id === choices[o.key]);
+      if (l && o.name && o.name.toLowerCase() !== l.name.toLowerCase()) await answerName("line", o.name, l.line_id, true);
+    }
     await savePlan(plantId, file!, units, layer, places);
     setPreview(null);
     onSaved();
   });
   const reset = <T,>(set: (v: T) => void) => (v: T) => { set(v); setPreview(null); };
+  useHandoff("plant_plan", reset(setFile));
 
   return (
     <Card>
@@ -54,6 +62,7 @@ export function ImportPlan({ plantId, lines, onSaved }: { plantId: string; lines
               {["mm", "cm", "m", "in", "ft"].map((u) => <option key={u} value={u}>{u}</option>)}
             </select>
           </label>
+          {file && <p className="w-full text-xs text-ink-muted">Chosen: {file.name}</p>}
           <Button disabled={!file || busy} onClick={read}>Read drawing</Button>
         </div>
         {error != null && <ErrorNotice error={error} />}

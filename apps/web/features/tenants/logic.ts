@@ -52,25 +52,24 @@ export function needsOnboarding(tenants: Tenant[] | null, pathname: string): boo
   return !NO_GATE.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
-/**
- * The members API returns only user_id and role today. Email and name are read when present
- * (the mock carries them; the API needs a change for it, see the PR notes). Never show a raw user id.
- */
-export type MemberProfile = Member & { email?: string | null; name?: string | null };
+/** A member as the API returns them: a name for everyone who may list members, an email for owners and admins. */
+export type MemberProfile = Member;
 
-/** Your own name and email, from your session: the one profile the browser has without the API. */
+/** Your own name and email from your session, where the API had none. */
 export function withSelf(members: Member[], me: { id: string; email?: string; user_metadata?: { full_name?: unknown } } | null): MemberProfile[] {
   if (!me) return members;
   const full = me.user_metadata?.full_name;
-  return members.map((m) => (m.user_id === me.id ? { ...m, name: typeof full === "string" ? full : null, email: me.email ?? null } : m));
+  return members.map((m) => (m.user_id === me.id
+    ? { ...m, name: m.name ?? (typeof full === "string" ? full : null), email: m.email ?? me.email ?? null } : m));
 }
 
+/** Never a raw user id, and never "Invited": a member has accepted (only a pending invite says that). */
 export function memberLabel(m: MemberProfile): { primary: string; secondary: string | null } {
   const name = m.name?.trim() || null;
   const email = m.email?.trim() || null;
   if (name) return { primary: name, secondary: email };
   if (email) return { primary: email, secondary: null };
-  return { primary: "Invited user", secondary: null };
+  return { primary: "Name not set", secondary: null };
 }
 
 /** An invite created in this browser session. The token is only returned once, so the link lives here. */

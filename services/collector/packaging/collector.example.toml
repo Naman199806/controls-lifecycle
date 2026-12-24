@@ -16,3 +16,4 @@ stable_seconds = 10        # file must be unchanged this long before upload
 scan_interval_s = 15
 state_dir = 'C:\ProgramData\ControlsLifecycle\Collector\state'   # queue.sqlite3 + audit.jsonl
 poll_jobs = true
+# site = "Plant 1 / Line 3"   # the name on Admin > Collectors; default: the computer's name

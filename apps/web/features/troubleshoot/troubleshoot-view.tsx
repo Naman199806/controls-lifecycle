@@ -28,6 +28,7 @@ import type { AnswerItem, FaultJobResult, SafetyLine, TroubleshootAnswer } from 
 import { PartChip } from "@/components/parts/part-chip";
 import { CitedAnswer } from "@/components/answers/cited-answer";
 import { answerText } from "@/components/answers/logic";
+import { useHandoff } from "@/features/add-files/use-handoff";
 
 const enc = encodeURIComponent;
 
@@ -251,6 +252,7 @@ function Library({ machineId, onPick }: { machineId: string; onPick: (code: stri
       setUp({ result, filename: file.name }); pending.reload(); lib.reload();
     } catch (error) { setUp({ error, filename: file.name }); }
   }
+  useHandoff("manual", (f) => void onFile(f));
 
   return (
     <Card>

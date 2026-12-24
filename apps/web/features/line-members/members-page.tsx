@@ -15,6 +15,7 @@ import { addMember, getMembers, listPeople, removeMember, setEveryoneReads, upda
 import { ROLE_LABEL, accessLabel, addErrors, roleHelp, sortMembers } from "./logic";
 import { mockToday } from "./mock";
 import type { LineMember, LineMemberRole, Person } from "./types";
+import { Needs } from "@/features/write-access/needs";
 
 const enc = encodeURIComponent;
 const ROLES = Object.keys(ROLE_LABEL) as LineMemberRole[];
@@ -119,7 +120,7 @@ function Body({ lineId }: { lineId: string }) {
         <CardHeader title="Everyone in the plant can read every line" subtitle="On by default, so nothing changes until you decide. Off: only owners, admins and the people listed on a line read its line main." />
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
           <p className="text-sm text-ink">{data.everyone_reads_every_line ? "On: every member can read every line." : "Off: only listed people, owners and admins can read a line."}</p>
-          <Button disabled={!data.can_manage} onClick={toggle}>{data.everyone_reads_every_line ? "Turn off" : "Turn on"}</Button>
+          <Needs action="company.settings"><Button disabled={!data.can_manage} onClick={toggle}>{data.everyone_reads_every_line ? "Turn off" : "Turn on"}</Button></Needs>
         </div>
         {!data.can_manage && <p className="px-4 pb-3 text-xs text-ink-faint">Only company owners and admins change this.</p>}
         {err != null && <div className="px-4 pb-3"><ErrorNotice error={err} /></div>}

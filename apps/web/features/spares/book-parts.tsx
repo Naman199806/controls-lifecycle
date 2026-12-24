@@ -6,6 +6,7 @@ import { useLoad } from "@/features/plants/use-load";
 import { bookApi } from "./book-api";
 import { Problem, useAction } from "./book-ui";
 import type { ImportResult, WhereUsed } from "./book-types";
+import { Needs } from "@/features/write-access/needs";
 
 /** The parts each machine uses: add by hand, import a CSV, mark critical, and see where a part is used. */
 export function PartsPanel({ plantId }: { plantId: string }) {
@@ -44,6 +45,7 @@ export function PartsPanel({ plantId }: { plantId: string }) {
           : !machineId ? (machines.data ? <EmptyState title="No machines on this line yet" /> : <Skeleton className="h-24" />)
           : (
             <>
+              <Needs action="plant_settings.spares" block>
               <form className="grid gap-3 sm:grid-cols-[2fr_2fr_5rem_auto_auto] sm:items-end" onSubmit={async (e) => {
                 e.preventDefault();
                 const ok = await act.run(() => bookApi.addPart(machineId, {
@@ -70,6 +72,7 @@ export function PartsPanel({ plantId }: { plantId: string }) {
                 <Button size="sm" onClick={() => file.current?.click()}>Import parts from CSV</Button>
                 <span className="text-xs text-ink-muted">Columns: part number, vendor, qty, critical (yes/no).</span>
               </div>
+              </Needs>
               <Problem text={act.error} />
               {imp && (
                 <p role="status" className="text-sm text-ink-muted">
@@ -89,6 +92,7 @@ export function PartsPanel({ plantId }: { plantId: string }) {
                         <div className="text-xs text-ink-muted">{p.vendor || "Vendor not given"}{p.description ? ` · ${p.description}` : ""}</div>
                       </div>
                       {p.source === "recommendation" && <Badge tone="info">From a recommendation</Badge>}
+                      <Needs action="plant_settings.spares">
                       <label className="flex items-center gap-1.5 text-sm">
                         <input type="checkbox" checked={p.critical} disabled={act.busy} aria-label={`${p.catalog_number} critical`}
                           onChange={(e) => act.run(() => bookApi.updatePart(p.id, { critical: e.target.checked }))} /> Critical
@@ -100,8 +104,11 @@ export function PartsPanel({ plantId }: { plantId: string }) {
                             if (n >= 1 && n !== p.qty_installed) act.run(() => bookApi.updatePart(p.id, { qty_installed: n }));
                           }} />
                       </label>
+                      </Needs>
                       <Button size="sm" variant="ghost" onClick={async () => setUsed({ catalog: p.catalog_number, rows: await bookApi.whereUsed(plantId, p.catalog_number) })}>Where used</Button>
-                      <Button size="sm" variant="ghost" disabled={act.busy} aria-label={`Remove ${p.catalog_number}`} onClick={() => act.run(() => bookApi.removePart(p.id))}>Remove</Button>
+                      <Needs action="plant_settings.spares">
+                        <Button size="sm" variant="ghost" disabled={act.busy} aria-label={`Remove ${p.catalog_number}`} onClick={() => act.run(() => bookApi.removePart(p.id))}>Remove</Button>
+                      </Needs>
                     </li>
                   ))}
                 </ul>

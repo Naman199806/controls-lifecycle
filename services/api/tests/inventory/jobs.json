@@ -4,12 +4,11 @@
  },
  "write": {
   "POST /jobs/ingest": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.import"
   },
   "POST /jobs/nameplate": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   }
  }
 }

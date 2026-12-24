@@ -5,20 +5,19 @@
  },
  "write": {
   "POST /changeovers/sync": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "POST /lines/{line_id}/changeovers/projects": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "projects.edit"
   },
   "PUT /lines/{line_id}/changeovers/settings": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.lines"
   },
   "PUT /lines/{line_id}/changeovers/templates": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.lines"
   }
  }
 }

@@ -6,56 +6,50 @@
  },
  "write": {
   "DELETE /ticket-comments/{comment_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   },
   "DELETE /tickets/{ticket_id}/links/{link_id}": {
-   "needs": "tickets.comment",
-   "status": "pending"
+   "group": "floor",
+   "action": "tickets.comment"
   },
   "PATCH /ticket-comments/{comment_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   },
   "PATCH /tickets/{ticket_id}": {
-   "needs": "tickets.create",
-   "status": "pending"
+   "group": "floor"
   },
   "POST /plants/{plant_id}/tickets": {
-   "needs": "tickets.create",
-   "status": "pending"
+   "group": "floor",
+   "action": "tickets.create"
   },
   "POST /ticket-notices/read": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   },
   "POST /tickets/{ticket_id}/attachments": {
-   "needs": "tickets.comment",
-   "status": "pending"
+   "group": "floor",
+   "action": "tickets.comment"
   },
   "POST /tickets/{ticket_id}/comments": {
-   "needs": "tickets.comment",
-   "status": "pending"
+   "group": "floor",
+   "action": "tickets.comment"
   },
   "POST /tickets/{ticket_id}/links": {
-   "needs": "tickets.comment",
-   "status": "pending"
+   "group": "floor",
+   "action": "tickets.comment"
   },
   "POST /tickets/{ticket_id}/status": {
-   "needs": "tickets.close",
-   "status": "pending"
+   "group": "floor"
   },
   "PUT /tickets/{ticket_id}/assignees": {
-   "needs": "tickets.assign",
-   "status": "pending"
+   "group": "floor",
+   "action": "tickets.assign"
   },
   "PUT /tickets/{ticket_id}/following": {
-   "needs": "tickets.comment",
-   "status": "pending"
+   "group": "own"
   },
   "PUT /tickets/{ticket_id}/owner": {
-   "needs": "tickets.assign",
-   "status": "pending"
+   "group": "floor",
+   "action": "tickets.assign"
   }
  }
 }

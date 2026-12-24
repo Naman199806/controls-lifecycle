@@ -4,8 +4,8 @@
  },
  "write": {
   "PUT /settings/record-retention": {
-   "status": "scope_only",
-   "why": "company retention setting: plant:write scope, and the store requires owner/admin (brief 303)"
+   "group": "company",
+   "action": "company.settings"
   }
  }
 }

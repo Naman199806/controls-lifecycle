@@ -11,6 +11,7 @@ import { ImportMapping } from "./import-mapping";
 import { getChecklist, getDashboard, lockBaseline } from "./api";
 import { STATUS_LABEL, STATUS_TONE, daysLabel, fixHref, summaryLine } from "./logic";
 import type { DashboardLine, PilotReady } from "./types";
+import { Needs } from "@/features/write-access/needs";
 
 function Checklist({ lineId }: { lineId: string }) {
   const { data, error, reload } = useLoad(() => getChecklist(lineId), [lineId]);
@@ -40,7 +41,7 @@ function Checklist({ lineId }: { lineId: string }) {
               {i.fix && <p className="text-sm text-ink"><span className="font-medium">Fix: </span>{i.fix}</p>}
             </div>
             {!i.passed && (i.fix_to === "baseline"
-              ? <Button size="sm" variant="primary" className="min-h-11 shrink-0 self-start md:min-h-0" disabled={busy} onClick={lock}>{busy ? "Locking…" : "Lock baseline"}</Button>
+              ? <Needs action="plant_settings.edit"><Button size="sm" variant="primary" className="min-h-11 shrink-0 self-start md:min-h-0" disabled={busy} onClick={lock}>{busy ? "Locking…" : "Lock baseline"}</Button></Needs>
               : <ButtonLink href={fixHref(i, p.line_id)} size="sm" variant="primary" className="min-h-11 shrink-0 self-start md:min-h-0">Fix this</ButtonLink>)}
           </li>
         ))}

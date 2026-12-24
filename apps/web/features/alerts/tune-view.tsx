@@ -10,6 +10,7 @@ import { createMute, endMute, getLineSettings, listLineChoices, listMutes, muteA
 import { settingsErrors, settingsOrder } from "./settings-errors";
 import { KINDS, KIND_LABEL, KIND_UNIT, MUTE_HOURS, muteHoursLabel, untilLabel, validateMute, windowLabel } from "./quality-logic";
 import type { AlertKind, LineSettingsBody, QuietWindow } from "./quality-types";
+import { Needs } from "@/features/write-access/needs";
 
 function offsetFromBrowser(): number { return -new Date().getTimezoneOffset(); }
 
@@ -121,7 +122,7 @@ export function TuneView({ initialKind, initialLine }: { initialKind: string | n
       {initialKind && <p role="status" className="rounded-md bg-info-soft px-3 py-2 text-sm text-info">Tuning: {KIND_LABEL[initialKind]}. Change its threshold below.</p>}
       {loaded.error != null && <ErrorNotice error={loaded.error} />}
       {body && (
-        <Form label="Line settings" onSubmit={fe.handleSubmit(save)} summary={fe.summary} summaryRef={fe.summaryRef} className="space-y-4">
+        <Needs action="plant_settings.lines" block><Form label="Line settings" onSubmit={fe.handleSubmit(save)} summary={fe.summary} summaryRef={fe.summaryRef} className="space-y-4">
           <UnsavedGuard dirty={edit != null} />
           <Card aria-label="Thresholds" className="space-y-2 px-4 py-3">
             <CardHeader title="Thresholds for this line" subtitle="The owner is alerted at these numbers. A person's own saved rule still wins. Leave blank for the role default." />
@@ -166,7 +167,7 @@ export function TuneView({ initialKind, initialLine }: { initialKind: string | n
           <SavedNotice show={saved} what="Line settings" />
           <SaveBar busy={busy} dirty={edit != null} label="Save line settings" />
           <p className="text-xs text-ink-faint">{loaded.data?.source}</p>
-        </Form>
+        </Form></Needs>
       )}
       {current && <MuteCard lineId={current} onChanged={() => undefined} />}
     </div>

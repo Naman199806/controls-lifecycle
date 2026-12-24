@@ -16,6 +16,7 @@ import {
   severityLabel, severityTone,
 } from "./logic";
 import type { RobotAlarm, RobotController, RobotProgram, RobotSection as Section } from "./types";
+import { useHandoff } from "@/features/add-files/use-handoff";
 
 const PROGRAMS_SHOWN = 6;
 const ALARMS_SHOWN = 5;
@@ -35,6 +36,7 @@ export function RobotSection({ machine, onImported }: { machine: Machine; onImpo
     } catch (error) { setUpload({ error }); }
   }
 
+  useHandoff("robot", (f) => void onFile(f));
   const pick = () => fileInput.current?.click();
   const section = load.data?.section ?? null;
   return (

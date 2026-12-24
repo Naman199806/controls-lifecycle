@@ -7,13 +7,15 @@ import { useEffect, useState, type MouseEvent } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Button, Card, CardHeader, Field, Input, Select } from "@/components/ui/primitives";
 import { saveDraft } from "../layout-editor/api";
-import { listMachines } from "../plants/api";
+import { createMachine, listMachines } from "../plants/api";
+import { answerName } from "@/features/add-files/names-api";
 import { useLoad } from "../plants/use-load";
 import { confirm, jobStatus, preview as readDrawing, saveBackground } from "./api";
 import {
   chooseMachine, confirmBody, draftFrom, explain, fileProblem, initialChoices, loadPending, planHref, savePending, scaleBetween, untickedKeys, UNITS,
 } from "./logic";
 import type { Choices, Pending, Preview } from "./types";
+import { useHandoff } from "@/features/add-files/use-handoff";
 
 const POLL_MS = 3000;
 type Point = [number, number];
@@ -21,6 +23,9 @@ const metres = (mm: number) => (mm / 1000).toFixed(1);
 
 export function ImportScreen({ lineId, onDone }: { lineId: string; onDone: () => void }) {
   const machines = useLoad(() => listMachines(lineId), [lineId]);
+  // Footprints a person ticked "create" on, and the ones whose machine they picked by hand (their yes to the name).
+  const [create, setCreate] = useState<Record<string, boolean>>({});
+  const [named, setNamed] = useState<Record<string, boolean>>({});
   const [file, setFile] = useState<File | null>(null);
   const [units, setUnits] = useState("");
   const [layers, setLayers] = useState("");
@@ -40,6 +45,8 @@ export function ImportScreen({ lineId, onDone }: { lineId: string; onDone: () =>
   const show = (preview: Preview, name: string, jobId?: string) => {
     setResult({ preview, name, jobId });
     setChoices(initialChoices(preview.items));
+    setCreate({});
+    setNamed({});
     setScale(1);
     setPicks(null);
   };
@@ -80,6 +87,8 @@ export function ImportScreen({ lineId, onDone }: { lineId: string; onDone: () =>
     if (chosen) setRefused(fileProblem(chosen.name, chosen.size) ?? "");
   };
 
+  useHandoff("floor_plan", choose);
+
   const read = async (chosenUnits = units) => {
     if (!file || fileProblem(file.name, file.size)) return;
     clear();
@@ -98,9 +107,22 @@ export function ImportScreen({ lineId, onDone }: { lineId: string; onDone: () =>
     clear();
     setBusy(true);
     try {
-      const confirmed = await confirm(lineId, confirmBody({ width_mm: p.width_mm!, height_mm: p.height_mm! }, p.items, choices, scale));
+      const final: Choices = { ...choices };
+      for (const i of p.items) {
+        if (!final[i.key]?.use) continue;
+        if (create[i.key]) {
+          const made = await createMachine(lineId, { name: i.name });
+          final[i.key] = { ...final[i.key], machine: made.id };
+          setChoices((all) => ({ ...all, [i.key]: final[i.key] }));
+          setCreate((all) => ({ ...all, [i.key]: false }));
+        } else if (named[i.key] && final[i.key].machine && i.name) {
+          await answerName("machine", i.name, final[i.key].machine, true);
+        }
+      }
+      const confirmed = await confirm(lineId, confirmBody({ width_mm: p.width_mm!, height_mm: p.height_mm! }, p.items, final, scale));
       const background = p.background_svg ? await saveBackground(lineId, file, units, layers, result.jobId, untickedKeys(p.items, choices)) : null;
       await saveDraft(lineId, draftFrom(confirmed, background, scale, result.name));
+      machines.reload();
       remember(null);
       onDone();
     } catch (e) { fail(e); setBusy(false); }
@@ -141,6 +163,7 @@ export function ImportScreen({ lineId, onDone }: { lineId: string; onDone: () =>
               {UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
             </Select>
           </Field>
+          {file && <p className="w-full text-xs text-ink-muted">Chosen: {file.name}</p>}
           <Button variant="primary" disabled={!file || busy || !!pending || !machines.data || !!fileProblem(file.name, file.size)} onClick={() => read()}>Read drawing</Button>
         </div>
       </Card>
@@ -210,18 +233,29 @@ export function ImportScreen({ lineId, onDone }: { lineId: string; onDone: () =>
                     </label>
                     {i.kind !== "conveyor" && (
                       <div className="w-64">
-                        <Select aria-label={`Machine for ${name}`} value={c?.machine ?? ""} onChange={(e) => setChoices((all) => chooseMachine(all, i.key, e.target.value))}>
+                        <Select aria-label={`Machine for ${name}`} value={c?.machine ?? ""} disabled={create[i.key]}
+                          onChange={(e) => { setChoices((all) => chooseMachine(all, i.key, e.target.value)); setNamed((all) => ({ ...all, [i.key]: true })); }}>
                           <option value="">Not a machine</option>
                           {machines.data?.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
                         </Select>
                       </div>
+                    )}
+                    {i.kind !== "conveyor" && i.name && !c?.machine && !machines.data?.some((m) => m.name.toLowerCase() === i.name.toLowerCase()) && (
+                      <label className="flex min-h-11 w-full items-center gap-2 text-ink-muted md:min-h-0">
+                        <input type="checkbox" checked={create[i.key] ?? false}
+                          onChange={(e) => {
+                            setCreate((all) => ({ ...all, [i.key]: e.target.checked }));
+                            if (e.target.checked) setChoices((all) => ({ ...all, [i.key]: { ...all[i.key], use: true } }));
+                          }} />
+                        Create machine “{i.name}” on this line
+                      </label>
                     )}
                   </li>
                 );
               })}
             </ul>
             <div className="space-y-2 border-t border-line p-4">
-              {(p.machines_unmatched?.length ?? 0) > 0 && <p className="text-xs text-ink-muted">No footprint was matched by name to: {p.machines_unmatched!.join(", ")}.</p>}
+              {(p.machines_unmatched?.length ?? 0) > 0 && <p className="text-xs text-ink-muted">No footprint was matched by name to: {p.machines_unmatched!.join(", ")}. Expected a footprint named like each: choose it above if the drawing calls it something else.</p>}
               <Button variant="primary" disabled={busy || chosen === 0} onClick={use}>Open in the editor with {chosen} {chosen === 1 ? "footprint" : "footprints"}</Button>
             </div>
           </Card>

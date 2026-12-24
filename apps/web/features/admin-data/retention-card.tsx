@@ -7,6 +7,7 @@ import { useLoad } from "@/features/plants/use-load";
 import { Notice } from "@/features/tenants/settings-ui";
 import { getReadingRetention, getRecordRetention, putReadingRetention, putRecordRetention } from "./api";
 import { recordRetentionErrors, retentionErrors } from "./logic";
+import { Needs } from "@/features/write-access/needs";
 
 function ReadingsCard() {
   const { data, error, reload } = useLoad(getReadingRetention, []);
@@ -95,8 +96,8 @@ function RecordsCard() {
 export function RetentionCard() {
   return (
     <>
-      <ReadingsCard />
-      <RecordsCard />
+      <Needs action="company.settings" block><ReadingsCard /></Needs>
+      <Needs action="company.settings" block><RecordsCard /></Needs>
     </>
   );
 }

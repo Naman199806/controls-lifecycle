@@ -8,7 +8,12 @@ Code: `packages/store/src/store/permissions.py` (`ACTIONS`). Screen: Settings > 
 Roles are the five app roles (a persona under another name): plant manager, maintenance, line owner, quality, controls.
 Areas and actions: tickets (create, comment, assign, close, see restricted), projects (edit, post status), line book (edit
 general, propose change, approve per controlled section type: settings, recipe, safety, quality spec, SOP steps, PLC version,
-substitution/BOM), teams and routing (edit), connections (edit), plant settings (edit).
+substitution/BOM), teams and routing (edit), connections (edit), plant settings (edit; and since brief 328 set up lines and
+machines, maintenance plans and machine records, quality limits, spares and buying, import files).
+
+Someone who is on lines only as operator or viewer may not do plant setup (`SETUP_ACTIONS`); their floor work is unchanged.
+A company `viewer` passes no action. A person picks their own persona (their plant role) and an admin can change it, so
+company settings are owners and admins only (`company.settings`) and never depend on it.
 
 - **Defaults are fixed.** An admin can only TIGHTEN: remove a role from an action for the whole plant or for the members of
   one team (`permission_override`, deny rows only). There is no allow row, so nobody can loosen a default.
@@ -19,18 +24,16 @@ substitution/BOM), teams and routing (edit), connections (edit), plant settings 
 - Service principals (API keys, the collector) are decided by their scopes alone: the matrix is about people.
 - `tickets.see_restricted` is an extra gate; the row-level security of restricted tickets (brief 195) always applies too.
 
-## Enforcement
-`api.core.permissions.require_permission(action)` is the one dependency (scope check first, then the matrix):
+## Enforcement (brief 328)
+`api/core/write_rules.py` lists every POST/PUT/PATCH/DELETE route in one group: company setting (owner or admin), plant setup
+(a named action), floor work (any member), own record, or a route that keeps its own rule (public link, collector, OEM
+portal, record owner...). One app-wide guard, `enforce_write_rules`, applies the group's action to signed-in people; API
+keys and service principals are decided by their scopes. `require_permission(action)` stays for routes that need it in the
+handler. A refusal is a 403 naming what the role cannot do, and an audit row.
 
-```python
-@router.post("/tickets/{id}/status")
-def set_status(id: UUID, principal=Depends(require_permission("tickets.close"))): ...
-```
-A refusal is a 403 naming what the role cannot do. `tests/test_write_route_permissions.py` lists every POST/PUT/PATCH/DELETE
-route of the real app against `tests/inventory/<route module>.json` (one small file per route module, brief 298): a new write route with no decision, a route that lost its
-check, or a stale entry fails the test. Statuses: `checked`, `pending` (a matrix area owned by another brief; the action it
-needs is recorded), `scope_only` (outside the matrix, an API scope decides, or public by design).
-Regenerate on purpose with `python services/api/tests/test_write_route_permissions.py --write`.
+`tests/test_write_route_permissions.py` fails on a write route with no group, and generates the per-module inventory and the
+role table in `docs/pilot/security-overview.md` (`--write`). In the web, `features/write-access` `<Needs action>` switches off
+what the person cannot do and says who can.
 
 ## Audit
 Every mutating request writes an `audit_log` row (middleware, brief 101): who, when, route, target, status, request id, and now

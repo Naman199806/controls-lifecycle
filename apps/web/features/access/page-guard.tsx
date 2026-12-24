@@ -15,6 +15,8 @@ import { useTenant } from "@/features/tenants/tenant-provider";
 import { API_CONFIGURED } from "@/lib/api";
 import { getActiveTenantId } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/auth-provider";
+import { gateForPath } from "@/features/write-access/logic";
+import { Needs } from "@/features/write-access/needs";
 import { demoView, getAccess, requestAccess, type AccessRequested } from "./api";
 import { accessForPath, isWriteLabel, openToAll, pageForPath, type AccessView } from "./logic";
 import { setAccessView } from "./store";
@@ -73,7 +75,7 @@ export function PageGuard({ children }: { children: ReactNode }) {
 
   if (waiting) return <PageSkeleton shape={SHAPES[key] ?? "list"} label="Checking your access" heading />;
   if (found?.access === "none") return <NoAccess key={pathname} pageKey={found.key} label={found.label} adminName={view!.adminName} />;
-  return <ReadOnly on={found?.access === "read-only"}>{children}</ReadOnly>;
+  return <ReadOnly on={found?.access === "read-only"}><Needs action={gateForPath(pathname)}>{children}</Needs></ReadOnly>;
 }
 
 /**

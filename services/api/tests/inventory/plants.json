@@ -6,12 +6,12 @@
  },
  "write": {
   "POST /plants": {
-   "needs": "plant_settings.edit",
-   "status": "pending"
+   "group": "plant",
+   "action": "plant_settings.edit"
   },
   "POST /plants/{plant_id}/lines": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.lines"
   }
  }
 }

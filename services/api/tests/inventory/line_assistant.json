@@ -4,8 +4,8 @@
  },
  "write": {
   "POST /lines/{line_id}/ask": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "changes nothing: it computes or previews an answer (the API scope decides)"
   }
  }
 }

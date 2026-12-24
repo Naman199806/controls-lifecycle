@@ -7,16 +7,13 @@
  },
  "write": {
   "POST /machines/{machine_id}/walkdowns": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "POST /walkdowns/{walkdown_id}/finish": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "POST /walkdowns/{walkdown_id}/observations": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   }
  }
 }

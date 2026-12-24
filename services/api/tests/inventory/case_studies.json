@@ -9,32 +9,32 @@
  },
  "write": {
   "PATCH /case-studies/{study_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   },
   "POST /case-studies/{study_id}/publish": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   },
   "POST /case-studies/{study_id}/send": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   },
   "POST /case-studies/{study_id}/withdraw": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   },
   "POST /plans/{plan_id}/case-studies": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   },
   "POST /public/case-study-approvals/{token}/approve": {
-   "status": "scope_only",
-   "why": "public by design: the token is the access"
+   "group": "rule",
+   "why": "public link: the token in the link (or the rate limit) is the access"
   },
   "POST /public/case-study-approvals/{token}/request-changes": {
-   "status": "scope_only",
-   "why": "public by design: the token is the access"
+   "group": "rule",
+   "why": "public link: the token in the link (or the rate limit) is the access"
   }
  }
 }

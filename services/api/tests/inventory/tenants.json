@@ -2,24 +2,33 @@
  "read": {
   "/tenants/active": "own",
   "/tenants/me": "own",
+  "/tenants/{tenant_id}/invites": "shared",
   "/tenants/{tenant_id}/members": "shared"
  },
  "write": {
+  "DELETE /tenants/{tenant_id}/invites/{invite_id}": {
+   "group": "rule",
+   "why": "any signed-in person; the route checks their company role"
+  },
   "DELETE /tenants/{tenant_id}/members/{user_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "any signed-in person; the route checks their company role"
+  },
+  "PATCH /tenants/{tenant_id}/members/{user_id}": {
+   "group": "rule",
+   "why": "any signed-in person; the route checks their company role"
   },
   "POST /invites/{token}/accept": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "any signed-in person; the route checks their company role"
   },
   "POST /tenants": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "any signed-in person; the route checks their company role"
   },
   "POST /tenants/{tenant_id}/invites": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "any signed-in person; the route checks their company role"
   }
  }
 }

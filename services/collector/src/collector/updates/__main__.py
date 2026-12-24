@@ -15,7 +15,7 @@ import threading
 from pathlib import Path
 
 from collector.errors import CollectorError
-from collector.updater import load_policy, read_api_url
+from collector.updater import load_policy, read_api_url, transport_settings
 from collector.updates import manifest
 from collector.updates.installer import run_apply
 
@@ -53,7 +53,8 @@ def _apply(a: argparse.Namespace) -> int:
     if not policy.enabled:
         print("idle: auto-update is switched off in updater.toml")
         return 0
-    res = run_apply(a.program_dir, a.data_dir, WindowsFleetHost(), api_url=read_api_url(a.data_dir),
+    res = run_apply(a.program_dir, a.data_dir, WindowsFleetHost(**transport_settings(a.data_dir)),
+                    api_url=read_api_url(a.data_dir),
                     require_authenticode=policy.require_authenticode)
     print(f"{res.status}: {res.detail}")
     return 1 if res.status in ("failed", "rolled_back") else 0

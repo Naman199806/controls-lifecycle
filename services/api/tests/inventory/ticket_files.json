@@ -5,16 +5,16 @@
  },
  "write": {
   "DELETE /ticket-attachments/{attachment_id}": {
-   "needs": "tickets.comment",
-   "status": "pending"
+   "group": "floor",
+   "action": "tickets.comment"
   },
   "POST /plants/{plant_id}/tickets/samples": {
-   "needs": "plant_settings.edit",
-   "status": "pending"
+   "group": "floor",
+   "action": "tickets.create"
   },
   "POST /tickets/{ticket_id}/files": {
-   "needs": "tickets.comment",
-   "status": "pending"
+   "group": "floor",
+   "action": "tickets.comment"
   }
  }
 }

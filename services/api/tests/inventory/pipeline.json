@@ -8,40 +8,40 @@
  },
  "write": {
   "DELETE /admin/pipeline/prospects/{prospect_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   },
   "DELETE /admin/pipeline/prospects/{prospect_id}/not-now": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   },
   "POST /admin/pipeline/import": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   },
   "POST /admin/pipeline/prospects": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   },
   "POST /admin/pipeline/prospects/{prospect_id}/draft": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   },
   "POST /admin/pipeline/prospects/{prospect_id}/not-now": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   },
   "POST /admin/pipeline/prospects/{prospect_id}/stage": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   },
   "PUT /admin/pipeline/prospects/{prospect_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   },
   "PUT /admin/pipeline/prospects/{prospect_id}/links": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "Racklore staff only (the admin API scope, which no company role gets)"
   }
  }
 }

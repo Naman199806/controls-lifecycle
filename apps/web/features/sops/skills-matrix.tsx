@@ -9,6 +9,7 @@ import { addPerson, confirmLevel, setPersonActive } from "./api";
 import { cellOf, formatUtc, gapFor, peopleByShift, proposalCount, shiftLabel, shortSkillName, skillGroups } from "./logic";
 import type { Cell, Matrix, Person, Skill } from "./types";
 import { NamedTable } from "@/components/ui/named-table";
+import { Needs } from "@/features/write-access/needs";
 
 const LEVEL_BG = ["bg-surface-sunken text-ink-faint", "bg-info-soft text-info", "bg-success-soft text-success",
   "bg-success text-surface", "bg-accent text-ink"];
@@ -57,7 +58,7 @@ function CellPanel({ m, person, skill, onDone, onClose }: { m: Matrix; person: P
         </Field>
         <Field label="Note"><Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="What you observed" /></Field>
         {error && <p role="alert" className="text-danger">{error}</p>}
-        <Button variant="primary" disabled={busy} onClick={save}>Confirm level</Button>
+        <Needs action="plant_settings.lines"><Button variant="primary" disabled={busy} onClick={save}>Confirm level</Button></Needs>
         <p className="text-xs text-ink-muted">Supervisors only (review access). The evidence shown is stored with the level.</p>
       </div>
     </Card>
@@ -176,7 +177,7 @@ export function SkillsMatrix({ m, onChange }: { m: Matrix; onChange: () => void 
           <div className="flex flex-wrap items-end gap-2">
             <Field label="Name"><Input value={name} onChange={(e) => setName(e.target.value)} className="w-56" /></Field>
             <Field label="Shift"><Input value={shift} onChange={(e) => setShift(e.target.value)} placeholder="day, night…" className="w-36" /></Field>
-            <Button disabled={!name.trim()} onClick={add}>Add person</Button>
+            <Needs action="plant_settings.lines"><Button disabled={!name.trim()} onClick={add}>Add person</Button></Needs>
           </div>
           {error && <p role="alert" className="text-sm text-danger">{error}</p>}
           <ul className="flex flex-wrap gap-2">

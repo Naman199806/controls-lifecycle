@@ -7,20 +7,16 @@
  },
  "write": {
   "DELETE /me/push-subscriptions": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   },
   "POST /me/alerts/{alert_id}/ack": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "POST /me/push-subscriptions": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   },
   "PUT /lines/{line_id}/alert-rules": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "own"
   }
  }
 }

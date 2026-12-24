@@ -67,6 +67,7 @@ export type TenantRole = Tenant["role"];
 export type Member = S["MemberOut"];
 export type InviteIn = S["InviteCreate"];
 export type InviteCreated = S["InviteCreated"];
+export type InviteOut = S["InviteOut"];
 export type ApiKey = S["ApiKeyOut"];
 export type ApiKeyIn = S["ApiKeyCreate"];
 export type ApiKeyCreated = S["ApiKeyCreated"];

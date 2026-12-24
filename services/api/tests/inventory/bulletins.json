@@ -7,20 +7,20 @@
  },
  "write": {
   "POST /bulletin-alerts/{match_id}/decision": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.maintenance"
   },
   "POST /bulletins": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.maintenance"
   },
   "POST /bulletins/import": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.maintenance"
   },
   "POST /bulletins/match": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.maintenance"
   }
  }
 }

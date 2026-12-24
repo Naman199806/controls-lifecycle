@@ -5,12 +5,10 @@
  },
  "write": {
   "POST /review/{extraction_id}/confirm": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "POST /review/{extraction_id}/reject": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   }
  }
 }

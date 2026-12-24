@@ -8,6 +8,7 @@ import { Badge, Button, Card, EmptyState, Input, Select } from "@/components/ui/
 import { analyseLine, decide, exportCmmsCsv } from "./api";
 import { ACTION_LABEL, ACTION_TONE, PATTERN_LABEL, intervalChange, sortRecommendations } from "./logic";
 import type { PmRecommendation } from "./types";
+import { Needs } from "@/features/write-access/needs";
 
 function RecCard({ r, onChange }: { r: PmRecommendation; onChange: (r: PmRecommendation) => void }) {
   const [rejecting, setRejecting] = useState(false);
@@ -119,7 +120,7 @@ export function RecommendationsPanel({ lineId, items, note, onChange, onAnalysed
             <option value={365}>Last 12 months</option>
             <option value={730}>Last 24 months</option>
           </Select>
-          <Button size="sm" disabled={busy != null} onClick={analyse}>{busy === "analyse" ? "Analysing…" : "Analyse failures"}</Button>
+          <Needs action="plant_settings.maintenance"><Button size="sm" disabled={busy != null} onClick={analyse}>{busy === "analyse" ? "Analysing…" : "Analyse failures"}</Button></Needs>
           <Button size="sm" variant="primary" disabled={busy != null || acceptedOpen === 0} onClick={exportCsv}>
             Export CSV for CMMS{acceptedOpen > 0 ? ` (${acceptedOpen})` : ""}
           </Button>

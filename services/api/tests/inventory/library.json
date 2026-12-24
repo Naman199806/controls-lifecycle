@@ -23,68 +23,62 @@
  },
  "write": {
   "PATCH /library/items/{item_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "POST /fmeas/{fmea_id}/release": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.maintenance"
   },
   "POST /fmeas/{fmea_id}/revisions": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.maintenance"
   },
   "POST /fmeas/{fmea_id}/suggestions/{pfmea_item_id}/accept": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.maintenance"
   },
   "POST /knowledge/suggestions/{suggestion_id}/decision": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "POST /library/items/{item_id}/revisions": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "POST /library/revisions/{revision_id}/release": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.maintenance"
   },
   "POST /lines/{line_id}/does": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.maintenance"
   },
   "POST /lines/{line_id}/fmeas": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.maintenance"
   },
   "POST /lines/{line_id}/fmeas/import": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.maintenance"
   },
   "POST /lines/{line_id}/library": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "POST /machines/{machine_id}/knowledge/suggest": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "changes nothing: it computes or previews an answer (the API scope decides)"
   },
   "POST /machines/{machine_id}/knowledge/{section}/restore": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "PUT /does/{study_id}/results": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.maintenance"
   },
   "PUT /fmeas/{fmea_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.maintenance"
   },
   "PUT /machines/{machine_id}/knowledge/{section}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   }
  }
 }

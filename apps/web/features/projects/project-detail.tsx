@@ -23,6 +23,7 @@ import type { Layout } from "./board-types";
 import { HowWeGotThis } from "@/features/impact/how-we-got-this";
 import { impactHeadline } from "@/features/impact/logic";
 import type { Impact, Milestone, ProjectDetail, Result, Status } from "./types";
+import { Needs } from "@/features/write-access/needs";
 
 function Window({ impact }: { impact: Impact }) {
   const rows: [string, typeof impact.before][] = [["Before", impact.before], ["After", impact.after]];
@@ -43,7 +44,7 @@ function ResultCard({ r, onRecheck, busy }: { r: Result; onRecheck: () => void; 
   return (
     <Card aria-label="Result check">
       <CardHeader title="Result check" subtitle={r.label}
-        actions={<Button size="sm" disabled={busy} onClick={onRecheck}>Check again</Button>} />
+        actions={<Needs action="projects.edit"><Button size="sm" disabled={busy} onClick={onRecheck}>Check again</Button></Needs>} />
       <div className="space-y-3 px-4 py-3">
         <p className="flex flex-wrap items-center gap-2 text-base font-semibold text-ink">
           <Badge tone={LABEL_TONE[i.label]}>{LABEL_TEXT[i.label]}</Badge>
@@ -90,7 +91,7 @@ function Facts({ p, onSaved }: { p: ProjectDetail; onSaved: (d: ProjectDetail) =
       </dl>
       <div className="flex flex-wrap items-end gap-2 border-t border-line px-4 py-3">
         <Field label="Actual cost (USD)"><Input aria-label="Actual cost" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} /></Field>
-        <Button disabled={n === undefined} onClick={async () => { setErr(null); try { onSaved(await updateProject(p.id, { actual_cost: n ?? null })); } catch (e) { setErr(e); } }}>Save cost</Button>
+        <Needs action="projects.edit"><Button disabled={n === undefined} onClick={async () => { setErr(null); try { onSaved(await updateProject(p.id, { actual_cost: n ?? null })); } catch (e) { setErr(e); } }}>Save cost</Button></Needs>
         {err != null && <ErrorNotice error={err} />}
       </div>
     </Card>
@@ -129,7 +130,7 @@ function Links({ p, onSaved }: { p: ProjectDetail; onSaved: (d: ProjectDetail) =
             <option value="">{free.length === 0 ? "Nothing left to link" : "Choose…"}</option>
             {free.map((o) => <option key={`${o.kind}:${o.id}`} value={`${o.kind}:${o.id}`}>{LINK_LABEL[o.kind]}: {o.title}</option>)}
           </Select></Field>
-          <Button disabled={!pick} onClick={() => { const [kind, ...rest] = pick.split(":"); void run(() => addLink(p.id, kind as never, rest.join(":"))); }}>Link</Button>
+          <Needs action="projects.edit"><Button disabled={!pick} onClick={() => { const [kind, ...rest] = pick.split(":"); void run(() => addLink(p.id, kind as never, rest.join(":"))); }}>Link</Button></Needs>
         </div>
         {err != null && <ErrorNotice error={err} />}
       </div>
@@ -154,7 +155,7 @@ function Timelines({ p, onSaved }: { p: ProjectDetail; onSaved: (d: ProjectDetai
         <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto] sm:items-end">
           <Field label="Milestone"><Input aria-label="Milestone title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Servo installed" /></Field>
           <Field label="Due"><Input aria-label="Milestone due date" type="date" value={due} onChange={(e) => setDue(e.target.value)} /></Field>
-          <Button disabled={busy || !title.trim() || !due} onClick={() => run(async () => { const d = await addMilestone(p.id, title.trim(), due); setTitle(""); setDue(""); return d; })}>Add milestone</Button>
+          <Needs action="projects.edit"><Button disabled={busy || !title.trim() || !due} onClick={() => run(async () => { const d = await addMilestone(p.id, title.trim(), due); setTitle(""); setDue(""); return d; })}>Add milestone</Button></Needs>
         </div>
         {err != null && <ErrorNotice error={err} />}
       </div>

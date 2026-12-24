@@ -170,9 +170,9 @@ def test_scope_missing_means_403(api, sites, tenants):
     assert c.get("/review-meetings", params={"scope_kind": "line", "scope_ref": "x"}).status_code == 403
 
 
-def test_every_role_may_record_a_decision(api, sites, tenants):
+def test_a_company_viewer_records_nothing(api, sites, tenants):
     c, who = api
     mid = _open(c, sites, week="2026-08-05")["id"]
     cov_pg.act(who, tenants[0], role="viewer")
     r = c.post(f"/review-meetings/{mid}/actions", json={"kind": "decision", "text": "Sneaky"})
-    assert r.status_code == 200 and r.json()["kind"] == "decision"     # tickets.create is open to every role
+    assert r.status_code == 403                                        # brief 328: a viewer passes no matrix action

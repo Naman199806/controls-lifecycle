@@ -5,16 +5,12 @@
  },
  "write": {
   "POST /projects/{project_id}/weekly-update/post": {
-   "actions": [
-    "projects.edit"
-   ],
-   "status": "checked"
+   "group": "plant",
+   "action": "projects.edit"
   },
   "PUT /projects/{project_id}/weekly-update": {
-   "actions": [
-    "projects.edit"
-   ],
-   "status": "checked"
+   "group": "plant",
+   "action": "projects.edit"
   }
  }
 }

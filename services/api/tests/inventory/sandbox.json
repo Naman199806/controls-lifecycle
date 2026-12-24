@@ -9,16 +9,16 @@
  },
  "write": {
   "POST /public/sandbox": {
-   "status": "scope_only",
-   "why": "public by design: the token is the access"
+   "group": "rule",
+   "why": "public link: the token in the link (or the rate limit) is the access"
   },
   "POST /public/sandbox/ask": {
-   "status": "scope_only",
-   "why": "public by design: the token is the access"
+   "group": "rule",
+   "why": "public link: the token in the link (or the rate limit) is the access"
   },
   "POST /trial/files-only": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "company",
+   "action": "company.settings"
   }
  }
 }

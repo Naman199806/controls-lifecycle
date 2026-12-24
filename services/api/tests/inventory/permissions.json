@@ -6,28 +6,20 @@
  },
  "write": {
   "DELETE /settings/links/{link_id}": {
-   "actions": [
-    "links.manage"
-   ],
-   "status": "checked"
+   "group": "company",
+   "action": "links.manage"
   },
   "POST /settings/links": {
-   "actions": [
-    "links.manage"
-   ],
-   "status": "checked"
+   "group": "company",
+   "action": "links.manage"
   },
   "PUT /plants/{plant_id}/security": {
-   "actions": [
-    "permissions.edit"
-   ],
-   "status": "checked"
+   "group": "company",
+   "action": "permissions.edit"
   },
   "PUT /settings/permissions": {
-   "actions": [
-    "permissions.edit"
-   ],
-   "status": "checked"
+   "group": "company",
+   "action": "permissions.edit"
   }
  }
 }

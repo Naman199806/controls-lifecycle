@@ -26,7 +26,7 @@ from __future__ import annotations
 import contextlib
 import logging
 from datetime import datetime, timedelta, timezone
-from typing import Any, Literal, Optional, Union
+from typing import Any, Literal, Mapping, Optional, Union
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
@@ -49,6 +49,10 @@ DEFAULT_PREVIEW_MINUTES = 10
 Kind = Literal["opcua", "mqtt", "sql", "pi", "canary", "mes_rest", "mes_sql"]
 Role = Literal["run_state", "good_count", "reject_count", "fault_code", "speed"]
 Scalar = Union[bool, int, float, str, None]
+
+
+SHOW_RESUBSCRIBE = timedelta(hours=24)        # data health says a resubscribe happened for this long
+SAME_RESUBSCRIBE = timedelta(seconds=30)      # heartbeats repeat it; the age they give jitters by the network
 
 
 def _now() -> datetime:   # patched in tests
@@ -214,12 +218,21 @@ class SignalsOut(BaseModel):
     incidents_opened: list[IncidentOpened] = Field(default_factory=list)
 
 
+class ResubscribedIn(_In):
+    """The collector stopped being given values and subscribed again (brief 333)."""
+    ago_s: float = Field(ge=0, le=31_536_000)
+    reason: str = Field(max_length=500)
+    count: int = Field(ge=1)                      # in this run of the collector
+
+
 class HealthIn(_In):
-    status: Literal["up", "down"]
+    status: Literal["up", "quiet", "down"]        # quiet: connected, no new values for a while
+    quiet_for_s: Optional[float] = Field(default=None, ge=0, le=31_536_000)
     buffered: int = Field(default=0, ge=0)
     error: Optional[str] = Field(default=None, max_length=500)
     sent_at: Optional[AwareDatetime] = None
     edge: Optional[EdgeHealthIn] = None
+    resubscribed: Optional[ResubscribedIn] = None
 
 
 class LiveStatusIn(_In):
@@ -652,6 +665,7 @@ def health(connection_id: UUID, principal=Depends(require("plant:read"))) -> Hea
     if collector == "down" and conn.health.get("error"):
         warnings.insert(0, f"the collector reports: {conn.health['error']}")
     alert = f"Connection down: {conn.endpoint_label} ({conn.line_name or 'line'})" if status == "down" else None
+    warnings[:0] = _delivery_words(conn.health, now)
     edge = conn.health.get("edge") if isinstance(conn.health.get("edge"), dict) else None
     if edge:
         warnings += [w for w in edge.get("warnings") or [] if w not in warnings]
@@ -662,6 +676,20 @@ def health(connection_id: UUID, principal=Depends(require("plant:read"))) -> Hea
         signals=[SignalHealth(address=r.address, role=r.role, machine_name=r.machine_name, last_value=r.last_value,
                               last_seen=r.last_seen, stale=r.address in h.stale or r.last_seen is None)
                  for r in rows])
+
+
+def _delivery_words(health: Mapping[str, Any], now: datetime) -> list[str]:
+    """Plain words for data health (brief 333): connected but nothing new, and a recent resubscribe."""
+    def utc(iso: str) -> str:
+        return datetime.fromisoformat(iso).astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M")
+
+    out = []
+    if health.get("collector") == "quiet" and health.get("quiet_since"):
+        out.append(f"connected, no new values since {utc(health['quiet_since'])} UTC")
+    again = health.get("resubscribed")
+    if again and now - datetime.fromisoformat(again["at"]) < SHOW_RESUBSCRIBE:
+        out.append(f"the collector subscribed again at {utc(again['at'])} UTC: {again['reason']}")
+    return out
 
 
 # ---- collector ------------------------------------------------------------------------------------
@@ -733,11 +761,26 @@ def collector_health(connection_id: UUID, body: HealthIn,
             health_["edge"] = {**body.edge.model_dump(), "reported_at": now.isoformat()}
         elif isinstance(conn.health.get("edge"), dict):
             health_["edge"] = conn.health["edge"]
+        if body.status == "quiet" and body.quiet_for_s is not None:
+            health_["quiet_since"] = (now - timedelta(seconds=body.quiet_for_s)).isoformat()
+        last = conn.health.get("resubscribed")
+        new_resubscribe = False
+        if body.resubscribed is not None:
+            at = now - timedelta(seconds=body.resubscribed.ago_s)
+            new_resubscribe = (last is None or last["count"] != body.resubscribed.count
+                               or abs(at - datetime.fromisoformat(last["at"])) > SAME_RESUBSCRIBE)
+            health_["resubscribed"] = {"at": at.isoformat(), "reason": body.resubscribed.reason,
+                                       "count": body.resubscribed.count} if new_resubscribe else last
+        elif last:
+            health_["resubscribed"] = last                                  # a restarted collector does not erase it
         event = None
         if body.status == "down" and before != "down":
             event = "down"
-        elif body.status == "up" and before == "down":
+        elif body.status != "down" and before == "down":
             event = "up"
+        if new_resubscribe and event is None:
+            event = "degraded"
+            health_["warnings"] = _delivery_words(health_, now)
         st.set_health(s, connection_id, health_, event=event)
         return _out(st.get(s, connection_id))
 

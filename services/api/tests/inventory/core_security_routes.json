@@ -5,14 +5,11 @@
  },
  "write": {
   "POST /security/sign-in-events": {
-   "status": "scope_only",
-   "why": "the signed-in person records their own sign-in (method only); API scope decides"
+   "group": "own"
   },
   "PUT /security/audit-log/retention": {
-   "actions": [
-    "permissions.edit"
-   ],
-   "status": "checked"
+   "group": "company",
+   "action": "permissions.edit"
   }
  }
 }

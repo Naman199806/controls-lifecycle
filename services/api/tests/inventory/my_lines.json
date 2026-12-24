@@ -5,8 +5,7 @@
  },
  "write": {
   "PUT /my-lines/weekly-summary": {
-   "status": "scope_only",
-   "why": "own opt-in only: the signed-in person, checked inside the route"
+   "group": "own"
   }
  }
 }

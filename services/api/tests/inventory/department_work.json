@@ -8,40 +8,28 @@
  },
  "write": {
   "POST /department-work/{ticket_id}/decisions": {
-   "actions": [
-    "tickets.comment"
-   ],
-   "status": "checked"
+   "group": "floor",
+   "action": "tickets.comment"
   },
   "POST /department-work/{ticket_id}/ppap-status": {
-   "actions": [
-    "tickets.comment"
-   ],
-   "status": "checked"
+   "group": "floor",
+   "action": "tickets.comment"
   },
   "POST /department-work/{ticket_id}/project": {
-   "actions": [
-    "projects.edit"
-   ],
-   "status": "checked"
+   "group": "plant",
+   "action": "projects.edit"
   },
   "POST /plants/{plant_id}/department-work": {
-   "actions": [
-    "tickets.create"
-   ],
-   "status": "checked"
+   "group": "floor",
+   "action": "tickets.create"
   },
   "POST /plants/{plant_id}/department-work/escalate": {
-   "actions": [
-    "tickets.create"
-   ],
-   "status": "checked"
+   "group": "floor",
+   "action": "tickets.create"
   },
   "PUT /stops/{stop_id}/cause": {
-   "actions": [
-    "tickets.create"
-   ],
-   "status": "checked"
+   "group": "floor",
+   "action": "tickets.create"
   }
  }
 }

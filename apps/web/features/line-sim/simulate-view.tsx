@@ -8,6 +8,7 @@ import { ModelEditor } from "./model-editor";
 import { ResultPanel } from "./result-panel";
 import type { LineModelOut, SimRun, SimulateRequest } from "./types";
 import { WhatIfForm, type ProposalOption } from "./what-if-form";
+import { Needs } from "@/features/write-access/needs";
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : "The simulation did not finish. Try again.");
 
@@ -30,10 +31,12 @@ function CalibrationStrip({ m, busy, onCalibrate, onRebuild }: { m: LineModelOut
               : "No production counts yet: import them on the KPIs tab to check the model against the actual OEE.")}
           </p>
         </div>
+        <Needs action="plant_settings.lines">
         <div className="flex gap-2">
           <Button size="sm" onClick={onRebuild} disabled={busy}>{m.saved ? "Rebuild from data" : "Save from data"}</Button>
           <Button size="sm" variant="primary" onClick={onCalibrate} disabled={busy || !m.saved}>Check calibration</Button>
         </div>
+        </Needs>
       </div>
     </Card>
   );

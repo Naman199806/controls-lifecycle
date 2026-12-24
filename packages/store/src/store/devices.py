@@ -106,3 +106,14 @@ def list_by_machine(s: TenantSession, machine_id: UUID, cursor: str | None = Non
                     limit: int | None = None) -> Page[StoredDevice]:
     return paged_by_id(s, "device", _SELECT, ["machine_id = :m"], {"m": machine_id},
                        cursor, limit, _map)
+
+
+def list_installed(s: TenantSession, cursor: str | None = None,
+                   limit: int | None = None) -> Page[tuple[StoredDevice, str, str]]:
+    """Every stored device of the tenant with the names of its machine and line (brief 329, Installed base)."""
+    select = ("select * from (select d.*, m.name as machine_name, l.name as line_name from device d "
+              "join machine m on m.id = d.machine_id join line l on l.id = m.line_id) dm")
+    return paged_by_id(s, "installed_device", select, [], {}, cursor, limit,
+                       lambda r: (_map(r), r.machine_name, r.line_name))
+
+

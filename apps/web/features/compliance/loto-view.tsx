@@ -11,6 +11,7 @@ import type { Machine } from "@/lib/types";
 import { getTemplate, listLineLoto, lockOut, putTemplate } from "./api";
 import { ENERGY_KINDS, LOTO_STATUS, energyLabel, fmtTime, lockFormError, templateError } from "./logic";
 import type { EnergySource, LotoRecord, LotoStatus } from "./types";
+import { Needs } from "@/features/write-access/needs";
 
 const enc = encodeURIComponent;
 
@@ -121,7 +122,7 @@ function LockDialog({ machines, open, onClose, onLocked, incidentId }: {
         <div>
           <div className="mb-1 flex items-center justify-between">
             <span className="text-xs font-medium text-ink">Energy sources to isolate</span>
-            {machine && tpl.data && <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>{tpl.data.exists ? "Edit list" : "List energy sources"}</Button>}
+            {machine && tpl.data && <Needs action="plant_settings.maintenance"><Button size="sm" variant="ghost" onClick={() => setEditing(true)}>{tpl.data.exists ? "Edit list" : "List energy sources"}</Button></Needs>}
           </div>
           {tpl.error != null ? <ErrorNotice error={tpl.error} /> : !tpl.data ? <ListSkeleton rows={2} /> : tpl.data.exists
             ? <div className="rounded-md border border-line bg-surface-sunken px-3 py-2"><SourcesList sources={tpl.data.energy_sources} /></div>

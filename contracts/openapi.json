@@ -767,7 +767,8 @@
             "enum": [
               "owner",
               "admin",
-              "member"
+              "member",
+              "viewer"
             ],
             "title": "Role",
             "type": "string"
@@ -5106,6 +5107,12 @@
             ],
             "title": "Created At"
           },
+          "devices_added": {
+            "default": 0,
+            "description": "PLC and drive rows added as devices of a machine",
+            "title": "Devices Added",
+            "type": "integer"
+          },
           "filename": {
             "title": "Filename",
             "type": "string"
@@ -5445,6 +5452,14 @@
             "description": "Format detected from headers; null means generic",
             "title": "Detected Format"
           },
+          "device_rows": {
+            "description": "Every PLC and drive row of the file",
+            "items": {
+              "$ref": "#/components/schemas/DeviceRowOut"
+            },
+            "title": "Device Rows",
+            "type": "array"
+          },
           "fields": {
             "description": "Fields a column mapping may set",
             "items": {
@@ -5484,6 +5499,17 @@
               "type": "string"
             },
             "title": "Lines",
+            "type": "array"
+          },
+          "machine_rows": {
+            "description": "[asset id, name, line] of every row that is not a PLC or drive",
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Machine Rows",
             "type": "array"
           },
           "needs_mapping": {
@@ -20157,6 +20183,67 @@
         "title": "DeviceRiskOut",
         "type": "object"
       },
+      "DeviceRowOut": {
+        "description": "A PLC or drive row: a part of a machine, if the person says so.",
+        "properties": {
+          "external_id": {
+            "title": "External Id",
+            "type": "string"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          },
+          "suggested_parent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Asset id of a machine row in this file, when it says which",
+            "title": "Suggested Parent"
+          }
+        },
+        "required": [
+          "row",
+          "external_id",
+          "name",
+          "location",
+          "model",
+          "suggested_parent"
+        ],
+        "title": "DeviceRowOut",
+        "type": "object"
+      },
       "DiffLine": {
         "properties": {
           "op": {
@@ -25743,6 +25830,17 @@
             "title": "Latest Config Version",
             "type": "integer"
           },
+          "offered_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offered Version"
+          },
           "pending_config": {
             "title": "Pending Config",
             "type": "boolean"
@@ -25801,6 +25899,10 @@
             ],
             "title": "Update Version"
           },
+          "updates_paused": {
+            "title": "Updates Paused",
+            "type": "boolean"
+          },
           "version": {
             "title": "Version",
             "type": "string"
@@ -25820,7 +25922,9 @@
           "config_error",
           "update_status",
           "update_version",
-          "update_detail"
+          "update_detail",
+          "updates_paused",
+          "offered_version"
         ],
         "title": "FleetCollectorOut",
         "type": "object"
@@ -26066,6 +26170,18 @@
             "title": "Blockers",
             "type": "array"
           },
+          "file_ready": {
+            "title": "File Ready",
+            "type": "boolean"
+          },
+          "hosted": {
+            "title": "Hosted",
+            "type": "boolean"
+          },
+          "paused": {
+            "title": "Paused",
+            "type": "boolean"
+          },
           "published_at": {
             "format": "date-time",
             "title": "Published At",
@@ -26089,7 +26205,10 @@
           "version",
           "stage",
           "published_at",
-          "blockers"
+          "blockers",
+          "paused",
+          "hosted",
+          "file_ready"
         ],
         "title": "FleetReleaseOut",
         "type": "object"
@@ -26159,6 +26278,20 @@
           "status"
         ],
         "title": "FleetUpdateReport",
+        "type": "object"
+      },
+      "FleetUpdatesIn": {
+        "additionalProperties": false,
+        "properties": {
+          "paused": {
+            "title": "Paused",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "paused"
+        ],
+        "title": "FleetUpdatesIn",
         "type": "object"
       },
       "FloorCardOut": {
@@ -29240,6 +29373,29 @@
             ],
             "title": "Error"
           },
+          "quiet_for_s": {
+            "anyOf": [
+              {
+                "maximum": 31536000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quiet For S"
+          },
+          "resubscribed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResubscribedIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "sent_at": {
             "anyOf": [
               {
@@ -29255,6 +29411,7 @@
           "status": {
             "enum": [
               "up",
+              "quiet",
               "down"
             ],
             "title": "Status",
@@ -32992,6 +33149,91 @@
         "title": "InstallStatusIn",
         "type": "object"
       },
+      "InstalledDeviceOut": {
+        "properties": {
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "firmware": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firmware"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "title": "Machine Name",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "vendor": {
+            "title": "Vendor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "catalog_number",
+          "vendor",
+          "firmware",
+          "machine_id",
+          "machine_name",
+          "line_name"
+        ],
+        "title": "InstalledDeviceOut",
+        "type": "object"
+      },
+      "InstalledDevicePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InstalledDeviceOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "InstalledDevicePage",
+        "type": "object"
+      },
       "InstalledOnOut": {
         "properties": {
           "count": {
@@ -33531,6 +33773,25 @@
         "title": "IntegrationTestResource",
         "type": "object"
       },
+      "InviteAcceptIn": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name colleagues will see",
+            "title": "Name"
+          }
+        },
+        "title": "InviteAcceptIn",
+        "type": "object"
+      },
       "InviteCreate": {
         "properties": {
           "email": {
@@ -33538,6 +33799,36 @@
             "minLength": 3,
             "title": "Email",
             "type": "string"
+          },
+          "job": {
+            "anyOf": [
+              {
+                "enum": [
+                  "operator",
+                  "technician",
+                  "supervisor",
+                  "engineer",
+                  "manager"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-fA-F-]{36}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
           },
           "role": {
             "default": "member",
@@ -33640,6 +33931,35 @@
             "title": "Id",
             "type": "string"
           },
+          "job": {
+            "anyOf": [
+              {
+                "enum": [
+                  "operator",
+                  "technician",
+                  "supervisor",
+                  "engineer",
+                  "manager"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
           "role": {
             "enum": [
               "admin",
@@ -33661,6 +33981,33 @@
           "expires_at"
         ],
         "title": "InviteOut",
+        "type": "object"
+      },
+      "InvitePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InviteOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "InvitePage",
         "type": "object"
       },
       "IsIsNot": {
@@ -35520,6 +35867,201 @@
           "pdf_path"
         ],
         "title": "KnowledgeOut",
+        "type": "object"
+      },
+      "KnownAnswerIn": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "line",
+              "machine"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "same": {
+            "title": "Same",
+            "type": "boolean"
+          },
+          "target_id": {
+            "format": "uuid",
+            "title": "Target Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "target_id",
+          "same"
+        ],
+        "title": "KnownAnswerIn",
+        "type": "object"
+      },
+      "KnownAnswerOut": {
+        "properties": {
+          "saved": {
+            "default": true,
+            "title": "Saved",
+            "type": "boolean"
+          }
+        },
+        "title": "KnownAnswerOut",
+        "type": "object"
+      },
+      "KnownNameOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "exact",
+              "known",
+              "ask",
+              "none"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KnownOptionOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The one it is (exact, known) or might be (ask)"
+          }
+        },
+        "required": [
+          "name",
+          "status",
+          "target"
+        ],
+        "title": "KnownNameOut",
+        "type": "object"
+      },
+      "KnownNamesIn": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "line",
+              "machine"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Look for machines of this line only",
+            "title": "Line Id"
+          },
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Names",
+            "type": "array"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Look in this plant only",
+            "title": "Plant Id"
+          }
+        },
+        "required": [
+          "kind",
+          "names"
+        ],
+        "title": "KnownNamesIn",
+        "type": "object"
+      },
+      "KnownNamesOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/KnownNameOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "options": {
+            "description": "What a person may choose from",
+            "items": {
+              "$ref": "#/components/schemas/KnownOptionOut"
+            },
+            "title": "Options",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "options"
+        ],
+        "title": "KnownNamesOut",
+        "type": "object"
+      },
+      "KnownOptionOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "line_id",
+          "line_name",
+          "plant_id"
+        ],
+        "title": "KnownOptionOut",
         "type": "object"
       },
       "KpiChange": {
@@ -38020,7 +38562,8 @@
                 "enum": [
                   "exact",
                   "normalised",
-                  "fuzzy"
+                  "fuzzy",
+                  "alias"
                 ],
                 "type": "string"
               },
@@ -48612,11 +49155,65 @@
       },
       "MemberOut": {
         "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only for owners and admins, and your own",
+            "title": "Email"
+          },
+          "job": {
+            "anyOf": [
+              {
+                "enum": [
+                  "operator",
+                  "technician",
+                  "supervisor",
+                  "engineer",
+                  "manager"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the person has given no name",
+            "title": "Name"
+          },
           "role": {
             "enum": [
               "owner",
               "admin",
-              "member"
+              "member",
+              "viewer"
             ],
             "title": "Role",
             "type": "string"
@@ -48658,6 +49255,55 @@
           "items"
         ],
         "title": "MemberPage",
+        "type": "object"
+      },
+      "MemberPatch": {
+        "properties": {
+          "job": {
+            "anyOf": [
+              {
+                "enum": [
+                  "operator",
+                  "technician",
+                  "supervisor",
+                  "engineer",
+                  "manager"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-fA-F-]{36}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "title": "MemberPatch",
         "type": "object"
       },
       "MembershipOut": {
@@ -70205,6 +70851,25 @@
             "description": "Chosen home line, else the first line owned, else worked on",
             "title": "Home Line Id"
           },
+          "job": {
+            "anyOf": [
+              {
+                "enum": [
+                  "operator",
+                  "technician",
+                  "supervisor",
+                  "engineer",
+                  "manager"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The job an invite or an admin gave; it decides what Home shows",
+            "title": "Job"
+          },
           "lines": {
             "items": {
               "$ref": "#/components/schemas/LineRef"
@@ -75572,6 +76237,17 @@
           "row": {
             "title": "Row",
             "type": "integer"
+          },
+          "unknown_machine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unknown Machine"
           }
         },
         "required": [
@@ -77417,6 +78093,35 @@
           }
         },
         "title": "ResubmitIn",
+        "type": "object"
+      },
+      "ResubscribedIn": {
+        "additionalProperties": false,
+        "description": "The collector stopped being given values and subscribed again (brief 333).",
+        "properties": {
+          "ago_s": {
+            "maximum": 31536000.0,
+            "minimum": 0.0,
+            "title": "Ago S",
+            "type": "number"
+          },
+          "count": {
+            "minimum": 1.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 500,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ago_s",
+          "reason",
+          "count"
+        ],
+        "title": "ResubscribedIn",
         "type": "object"
       },
       "ResultDay": {
@@ -97039,6 +97744,36 @@
             "title": "Id",
             "type": "string"
           },
+          "job": {
+            "anyOf": [
+              {
+                "enum": [
+                  "operator",
+                  "technician",
+                  "supervisor",
+                  "engineer",
+                  "manager"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when an invite with a job was just accepted",
+            "title": "Job"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -97047,7 +97782,8 @@
             "enum": [
               "owner",
               "admin",
-              "member"
+              "member",
+              "viewer"
             ],
             "title": "Role",
             "type": "string"
@@ -118005,6 +118741,57 @@
         ]
       }
     },
+    "/collector-fleet/releases/{version}/file/{part}": {
+      "put": {
+        "operationId": "put_release_part_collector_fleet_releases__version__file__part__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "part",
+            "required": true,
+            "schema": {
+              "title": "Part",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetReleaseList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Release Part",
+        "tags": [
+          "collector-fleet"
+        ]
+      }
+    },
     "/collector-fleet/releases/{version}/halt": {
       "post": {
         "operationId": "halt_release_collector_fleet_releases__version__halt_post",
@@ -118047,6 +118834,48 @@
         ]
       }
     },
+    "/collector-fleet/releases/{version}/pause": {
+      "post": {
+        "operationId": "pause_release_collector_fleet_releases__version__pause_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetReleaseList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pause Release",
+        "tags": [
+          "collector-fleet"
+        ]
+      }
+    },
     "/collector-fleet/releases/{version}/promote": {
       "post": {
         "operationId": "promote_release_collector_fleet_releases__version__promote_post",
@@ -118084,6 +118913,48 @@
           }
         },
         "summary": "Promote Release",
+        "tags": [
+          "collector-fleet"
+        ]
+      }
+    },
+    "/collector-fleet/releases/{version}/resume": {
+      "post": {
+        "operationId": "resume_release_collector_fleet_releases__version__resume_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetReleaseList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resume Release",
         "tags": [
           "collector-fleet"
         ]
@@ -118386,6 +119257,59 @@
         ]
       }
     },
+    "/collector-fleet/{collector_id}/updates": {
+      "put": {
+        "operationId": "put_updates_collector_fleet__collector_id__updates_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "collector_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Collector Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FleetUpdatesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Updates",
+        "tags": [
+          "collector-fleet"
+        ]
+      }
+    },
     "/collector/alarm-map": {
       "get": {
         "operationId": "collector_alarm_map_collector_alarm_map_get",
@@ -118595,6 +119519,95 @@
         "summary": "Collector Heartbeat",
         "tags": [
           "ops"
+        ]
+      }
+    },
+    "/collector/releases/latest": {
+      "get": {
+        "description": "What this collector is offered, for the updater when the service has left no offer on disk.",
+        "operationId": "latest_release_collector_releases_latest_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "site",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Site",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetSignedRelease"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "204": {
+            "description": "Nothing offered"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Latest Release",
+        "tags": [
+          "collector-fleet"
+        ]
+      }
+    },
+    "/collector/releases/{version}/collector.exe": {
+      "get": {
+        "operationId": "release_file_collector_releases__version__collector_exe_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {}
+            },
+            "description": "Successful Response"
+          },
+          "206": {
+            "description": "Part of the file"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Release File",
+        "tags": [
+          "collector-fleet"
         ]
       }
     },
@@ -125000,6 +126013,74 @@
         ]
       }
     },
+    "/installed-devices": {
+      "get": {
+        "operationId": "installed_devices_installed_devices_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 200,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstalledDevicePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Installed Devices",
+        "tags": [
+          "installed-devices"
+        ]
+      }
+    },
     "/integrations": {
       "get": {
         "operationId": "list_integrations_integrations_get",
@@ -125259,6 +126340,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/InviteAcceptIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {
@@ -125530,6 +126628,88 @@
         "summary": "Decide",
         "tags": [
           "library"
+        ]
+      }
+    },
+    "/known-names": {
+      "post": {
+        "operationId": "answer_known_names_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnownAnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnownAnswerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer",
+        "tags": [
+          "known-names"
+        ]
+      }
+    },
+    "/known-names/check": {
+      "post": {
+        "operationId": "check_names_known_names_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnownNamesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnownNamesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Check Names",
+        "tags": [
+          "known-names"
         ]
       }
     },
@@ -166347,6 +167527,75 @@
       }
     },
     "/tenants/{tenant_id}/invites": {
+      "get": {
+        "operationId": "list_invites_tenants__tenant_id__invites_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Tenant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Invites",
+        "tags": [
+          "tenants"
+        ]
+      },
       "post": {
         "operationId": "create_invite_tenants__tenant_id__invites_post",
         "parameters": [
@@ -166394,6 +167643,52 @@
           }
         },
         "summary": "Create Invite",
+        "tags": [
+          "tenants"
+        ]
+      }
+    },
+    "/tenants/{tenant_id}/invites/{invite_id}": {
+      "delete": {
+        "operationId": "revoke_invite_tenants__tenant_id__invites__invite_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Tenant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "invite_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Invite Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Invite",
         "tags": [
           "tenants"
         ]
@@ -166511,6 +167806,60 @@
           }
         },
         "summary": "Remove Member",
+        "tags": [
+          "tenants"
+        ]
+      },
+      "patch": {
+        "operationId": "update_member_tenants__tenant_id__members__user_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Tenant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Member",
         "tags": [
           "tenants"
         ]

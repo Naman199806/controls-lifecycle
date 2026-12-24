@@ -134,6 +134,8 @@ test.describe("the two new roles", () => {
     await expect(page.getByRole("combobox", { name: "Role" })).toHaveValue("controls");
     await expect(pins(page)).toHaveText(["Home"]);
     await expect(primary(page).locator('[data-nav-section="area"] a')).toHaveText(["Machines", "What changed", "HMI screens", "Connect data", "Data health", "Tickets", "Line book"]);
+    // The company owner never gets the role banner (brief 330): open the page as a plain member.
+    await page.addInitScript(() => window.localStorage.setItem("cl.active-tenant.v1", "0193a000-0000-7000-8000-0000lakeside"));
     await page.goto("/spares");
     await expect(page.locator("[data-role-banner]")).toBeVisible();
     await expect(page.getByRole("main")).toBeVisible();

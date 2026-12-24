@@ -6,6 +6,9 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+Job = Literal["operator", "technician", "supervisor", "engineer", "manager"]
+TenantRole = Literal["owner", "admin", "member", "viewer"]
+
 
 class TenantCreate(BaseModel):
     name: str = Field(min_length=1, max_length=200)
@@ -14,7 +17,9 @@ class TenantCreate(BaseModel):
 class TenantOut(BaseModel):
     id: str
     name: str
-    role: Literal["owner", "admin", "member"]
+    role: TenantRole
+    job: Job | None = Field(default=None, description="Set when an invite with a job was just accepted")
+    line_id: str | None = None
 
 
 class TenantList(BaseModel):
@@ -23,7 +28,21 @@ class TenantList(BaseModel):
 
 class MemberOut(BaseModel):
     user_id: str
-    role: Literal["owner", "admin", "member"]
+    role: TenantRole
+    name: str | None = Field(default=None, description="Null when the person has given no name")
+    email: str | None = Field(default=None, description="Only for owners and admins, and your own")
+    job: Job | None = None
+    line_id: str | None = None
+
+
+class MemberPatch(BaseModel):
+    job: Job | None = None
+    line_id: str | None = Field(default=None, pattern=r"^[0-9a-fA-F-]{36}$")
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+
+
+class InviteAcceptIn(BaseModel):
+    name: str | None = Field(default=None, max_length=120, description="The name colleagues will see")
 
 
 class MemberPage(BaseModel):
@@ -34,6 +53,8 @@ class MemberPage(BaseModel):
 class InviteCreate(BaseModel):
     email: str = Field(min_length=3, max_length=320)
     role: Literal["admin", "member"] = "member"
+    job: Job | None = None
+    line_id: str | None = Field(default=None, pattern=r"^[0-9a-fA-F-]{36}$")
 
 
 class InviteOut(BaseModel):
@@ -42,6 +63,13 @@ class InviteOut(BaseModel):
     email: str
     role: Literal["admin", "member"]
     expires_at: datetime
+    job: Job | None = None
+    line_id: str | None = None
+
+
+class InvitePage(BaseModel):
+    items: list[InviteOut]
+    next_cursor: str | None = None
 
 
 class InviteCreated(BaseModel):
@@ -51,9 +79,9 @@ class InviteCreated(BaseModel):
 
 class ActiveTenant(BaseModel):
     tenant_id: str
-    role: Literal["owner", "admin", "member"]
+    role: TenantRole
     source: Literal["jwt", "header"]
 
 
-__all__ = ["ActiveTenant", "InviteCreate", "InviteCreated", "InviteOut", "MemberOut", "MemberPage",
-           "TenantCreate", "TenantList", "TenantOut"]
+__all__ = ["ActiveTenant", "InviteAcceptIn", "InviteCreate", "InviteCreated", "InviteOut", "InvitePage", "MemberOut",
+           "MemberPage", "MemberPatch", "TenantCreate", "TenantList", "TenantOut"]

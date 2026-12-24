@@ -47,6 +47,13 @@ export function FirstDayChecklist() {
         </div>
       </div>
       <ol className="divide-y divide-line">
+        <li className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+          <div className="min-w-0 flex-1 basis-64">
+            <p className="text-sm font-medium text-ink">Have the files already? Add them in one place</p>
+            <p className="text-sm text-ink-muted">Drop any export: it says what the file is and takes it to the screen that reads it.</p>
+          </div>
+          <ButtonLink href="/add-data/files" size="sm" className="min-h-11 md:min-h-0">Add your files</ButtonLink>
+        </li>
         {p.steps.map((s) => (
           <li key={s.key} data-step={s.key} data-done={s.done}
             className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">

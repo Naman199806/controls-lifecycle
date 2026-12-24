@@ -67,6 +67,12 @@ data-health page, and the plant's own page `/trust/status/<tenant id>` (up, degr
    skew before upload.
 4. Confirm: the alert clears within a couple of minutes.
 
+## Connected, but no new values
+
+1. Data health says **connected, no new values since ...**: the link is up and nothing has changed. Normal when the line is stopped; otherwise check the PLC program.
+2. It says **the collector subscribed again**: values stopped arriving and the collector repaired it. Readings that changed in between and that the server no longer holds are missing; recover them from a historian. Repeats mean the server or network needs looking at.
+3. A clock drill that does not recover: the job log says which readings are not stored (one missing reading fails it as much as a full stop), and `diag.txt` and `stack.log` are saved with the run.
+
 ## Running a drill yourself
 
 Needs Docker and, for the disk drill, a small disk mounted at `tests/chaos/out/state` (see `chaos.yml`; the drill

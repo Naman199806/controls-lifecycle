@@ -12,40 +12,37 @@
  },
  "write": {
   "DELETE /machine-parts/{part_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.spares"
   },
   "PATCH /machine-parts/{part_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.spares"
   },
   "POST /machines/{machine_id}/parts": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.spares"
   },
   "POST /machines/{machine_id}/parts/import": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.spares"
   },
   "POST /plants/{plant_id}/spares/stock/import": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.spares"
   },
   "POST /spares/reservations/{reservation_id}/release": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "POST /spares/stock/{stock_id}/reserve": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "POST /work-orders/{work_order_ref}/spares/close": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "floor"
   },
   "PUT /plants/{plant_id}/spares/stock": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "plant",
+   "action": "plant_settings.spares"
   }
  }
 }

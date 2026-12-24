@@ -39,6 +39,8 @@ export interface Profile {
   /** confirmed false: the member picked the line themselves and no owner/admin confirmed it yet. */
   lines: { line_id: string; role: LineRole; confirmed?: boolean }[];
   updated_at: string | null;
+  /** Brief 330: the job an invite or an admin gave. */
+  job?: "operator" | "technician" | "supervisor" | "engineer" | "manager" | null;
 }
 
 export function isPersona(v: unknown): v is Persona {

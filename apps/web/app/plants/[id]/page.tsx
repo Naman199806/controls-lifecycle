@@ -16,6 +16,7 @@ import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { ExportReportButton } from "@/features/reports/export-report-button";
 import { PlantTabs } from "@/features/lines/plant-tabs";
+import { Needs } from "@/features/write-access/needs";
 
 function PlantPageInner() {
   const { id } = useParams<{ id: string }>();
@@ -84,7 +85,7 @@ function PlantPageInner() {
                   {rooms.data.map((r) => <li key={r.id} className="flex min-h-10 items-center px-3 py-2 text-ink">{r.name}</li>)}
                 </ul>
               )}
-              <NameForm label="Add storeroom" placeholder="Main crib" onSubmit={async (name) => { await createStoreroom(id, { name }); rooms.reload(); }} />
+              <Needs action="plant_settings.spares" block><NameForm label="Add storeroom" placeholder="Main crib" onSubmit={async (name) => { await createStoreroom(id, { name }); rooms.reload(); }} /></Needs>
             </div>
           </Card>
         </div>

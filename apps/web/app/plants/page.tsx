@@ -10,6 +10,7 @@ import { PlantCard } from "@/features/plants/plant-card";
 import { loadPlantSummary } from "@/features/plants/rollup-load";
 import { SkeletonCards } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
+import { Needs } from "@/features/write-access/needs";
 
 export default function PlantsPage() {
   const { data, error, reload } = useLoad(async () => Promise.all((await listPlants()).map(loadPlantSummary)), []);
@@ -30,7 +31,7 @@ export default function PlantsPage() {
         <Card>
           <CardHeader title="Add plant" subtitle="Name the site. Add lines and machines on the plant page." />
           <div className="px-4 py-3">
-            <NameForm label="Add plant" placeholder="Akron Assembly" onSubmit={async (name) => {
+            <Needs action="plant_settings.edit" block><NameForm label="Add plant" placeholder="Akron Assembly" onSubmit={async (name) => {
               await createPlant({ name, site_code: siteCode.trim() || undefined }); setSiteCode(""); reload();
             }}>
               <div className="w-32">
@@ -38,7 +39,7 @@ export default function PlantsPage() {
                   <Input className="h-10 font-mono" value={siteCode} onChange={(e) => setSiteCode(e.target.value)} placeholder="AKR" />
                 </Field>
               </div>
-            </NameForm>
+            </NameForm></Needs>
           </div>
         </Card>
       </div>

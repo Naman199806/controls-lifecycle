@@ -19,6 +19,7 @@ import {
   KINDS, KIND_LABEL, KPIS, KPI_LABEL, STATUSES, STATUS_LABEL, STATUS_TONE, budgetLine, dueLabel, money, parseAmount,
 } from "./logic";
 import type { Kind, Kpi, Project, Status } from "./types";
+import { Needs } from "@/features/write-access/needs";
 
 const enc = encodeURIComponent;
 const href = (p: Project) => `/lines/${enc(p.line_id)}/projects/${enc(p.id)}`;
@@ -152,7 +153,7 @@ export function ProjectsPage({ lineId, plantId, initialScope = "line" }: { lineI
             : <ProjectTable items={d.items} showLine={scope === "plant"} info={info} />}
         </>
       )}
-      <NewProject lineId={lineId} onDone={() => load.reload()} />
+      <Needs action="projects.edit" block><NewProject lineId={lineId} onDone={() => load.reload()} /></Needs>
     </div>
   );
 }

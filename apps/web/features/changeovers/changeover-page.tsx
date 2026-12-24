@@ -12,6 +12,7 @@ import { changeovers } from "./api";
 import { againstPlan, mins, pairKey, pairLabel, parseSteps, projectPrefill, STATUS_TEXT, stepsText, trend } from "./logic";
 import { HBar } from "@/components/charts";
 import type { Entry, Op, Overview, Pair, StepStat, Week } from "./types";
+import { Needs } from "@/features/write-access/needs";
 
 const AREA = "w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink";
 const when = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -42,7 +43,7 @@ function StartProject({ lineId, pair, onDone }: { lineId: string; pair: Pair; on
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   if (made) return <p role="status" className="px-4 py-3 text-sm">Project created. <Link className="font-medium text-accent-strong underline" href={`/lines/${encodeURIComponent(lineId)}/projects/${encodeURIComponent(made)}`}>Open the project</Link></p>;
-  if (!open) return <div className="px-4 py-3"><Button variant="primary" onClick={() => setOpen(true)}>Start an improvement project</Button></div>;
+  if (!open) return <Needs action="projects.edit" block><div className="px-4 py-3"><Button variant="primary" onClick={() => setOpen(true)}>Start an improvement project</Button></div></Needs>;
   return (
     <form className="space-y-3 px-4 py-3" aria-label="New improvement project" onSubmit={async (e) => {
       e.preventDefault();

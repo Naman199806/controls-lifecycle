@@ -61,6 +61,9 @@ class ConnectionConfig:
     buffer_max_rows: int = 2_000_000
     period_ms: int = 1000
     signal_map_file: Optional[Path] = None
+    watch_every_s: Optional[float] = None        # how often delivery is checked (brief 333); None = by source kind
+    watch_grace_s: Optional[float] = None        # how long a newer value may stay undelivered; None = by period
+    quiet_after_s: float = 120.0                 # after this long with nothing new, health says "quiet", not "up"
     extra: dict = field(default_factory=dict)
 
 

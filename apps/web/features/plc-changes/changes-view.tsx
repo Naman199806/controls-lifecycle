@@ -26,6 +26,7 @@ import type { AttachResult, DiffSummary, ImportResult, PlcDiff, PlcVersion, Rung
 import { MachineTabs } from "@/features/machines/machine-tabs";
 import { mayComeFromCopia } from "@/features/partners/logic";
 import { ViewInCopia } from "@/features/partners/view-in-copia";
+import { Needs } from "@/features/write-access/needs";
 
 const enc = encodeURIComponent;
 type Phase<T> = { state: "idle" } | { state: "loading" } | { state: "error"; error: unknown } | { state: "done"; data: T };
@@ -59,6 +60,7 @@ function ImportCard({ machineId, onDone }: { machineId: string; onDone: (r: Impo
     <Card>
       <CardHeader title="Import a program version"
         subtitle="Upload the controller's L5X export after a change. The same file twice is one version." />
+      <Needs action="plant_settings.maintenance" block>
       <form onSubmit={submit} className="grid gap-3 px-4 pb-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
         <Field label="L5X export" hint={touched && problem ? undefined : "Studio 5000: File > Save As > L5X"}>
           <Input type="file" accept=".L5X,.l5x" aria-invalid={touched && !!problem}
@@ -78,6 +80,7 @@ function ImportCard({ machineId, onDone }: { machineId: string; onDone: (r: Impo
           </p>
         )}
       </form>
+      </Needs>
     </Card>
   );
 }

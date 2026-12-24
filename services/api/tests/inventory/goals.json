@@ -7,40 +7,40 @@
  },
  "write": {
   "POST /goal-periods": {
-   "status": "scope_only",
-   "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+   "group": "rule",
+   "why": "the people named on that record (owner, approver, steward); the server checks"
   },
   "POST /goal-periods/{period_id}/close": {
-   "status": "scope_only",
-   "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+   "group": "rule",
+   "why": "the people named on that record (owner, approver, steward); the server checks"
   },
   "POST /goal-periods/{period_id}/copy": {
-   "status": "scope_only",
-   "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+   "group": "rule",
+   "why": "the people named on that record (owner, approver, steward); the server checks"
   },
   "POST /goals": {
-   "status": "scope_only",
-   "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+   "group": "rule",
+   "why": "the people named on that record (owner, approver, steward); the server checks"
   },
   "POST /goals/{goal_id}/checkins": {
-   "status": "scope_only",
-   "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+   "group": "rule",
+   "why": "the people named on that record (owner, approver, steward); the server checks"
   },
   "POST /goals/{goal_id}/respond": {
-   "status": "scope_only",
-   "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+   "group": "rule",
+   "why": "the people named on that record (owner, approver, steward); the server checks"
   },
   "POST /goals/{goal_id}/split": {
-   "status": "scope_only",
-   "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+   "group": "rule",
+   "why": "the people named on that record (owner, approver, steward); the server checks"
   },
   "PUT /goal-settings": {
-   "status": "scope_only",
-   "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+   "group": "rule",
+   "why": "the people named on that record (owner, approver, steward); the server checks"
   },
   "PUT /goals/{goal_id}": {
-   "status": "scope_only",
-   "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+   "group": "rule",
+   "why": "the people named on that record (owner, approver, steward); the server checks"
   }
  }
 }

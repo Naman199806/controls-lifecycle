@@ -9,44 +9,39 @@
  },
  "write": {
   "POST /me/onboarding/action/confirm": {
-   "status": "scope_only",
-   "why": "own onboarding record (brief 228); a person can only write their own row"
+   "group": "own"
   },
   "POST /me/onboarding/change-requests": {
-   "status": "scope_only",
-   "why": "own onboarding record (brief 228); a person can only write their own row; asks an admin, never edits the org"
+   "group": "own"
   },
   "POST /me/onboarding/confirm": {
-   "status": "scope_only",
-   "why": "own onboarding record (brief 228); a person can only write their own row"
+   "group": "own"
   },
   "POST /me/onboarding/launch": {
-   "status": "scope_only",
-   "why": "NPI department only, checked in the route (brief 228)"
+   "group": "plant",
+   "action": "projects.edit"
   },
   "POST /me/onboarding/numbers/seen": {
-   "status": "scope_only",
-   "why": "own onboarding record (brief 228); a person can only write their own row"
+   "group": "own"
   },
   "POST /me/onboarding/skip": {
-   "status": "scope_only",
-   "why": "own onboarding record (brief 228); a person can only write their own row"
+   "group": "own"
   },
   "POST /onboarding/change-requests/{request_id}": {
-   "status": "scope_only",
-   "why": "owners and admins only, checked in the store (brief 228)"
+   "group": "company",
+   "action": "company.settings"
   },
   "POST /onboarding/invites": {
-   "status": "scope_only",
-   "why": "owners and admins only, checked in the store (brief 228)"
+   "group": "company",
+   "action": "company.settings"
   },
   "PUT /onboarding/champions": {
-   "status": "scope_only",
-   "why": "owners and admins only, checked in the store (brief 228)"
+   "group": "company",
+   "action": "company.settings"
   },
   "PUT /plants/{plant_id}/onboarding-templates/{key}": {
-   "status": "scope_only",
-   "why": "owners, admins or the department's champion, checked in the store (brief 228)"
+   "group": "company",
+   "action": "company.settings"
   }
  }
 }

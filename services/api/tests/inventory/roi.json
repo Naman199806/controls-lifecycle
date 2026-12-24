@@ -4,12 +4,12 @@
  },
  "write": {
   "POST /public/roi": {
-   "status": "scope_only",
-   "why": "public by design: the token is the access"
+   "group": "rule",
+   "why": "public link: the token in the link (or the rate limit) is the access"
   },
   "POST /public/roi/pdf": {
-   "status": "scope_only",
-   "why": "public by design: the token is the access"
+   "group": "rule",
+   "why": "public link: the token in the link (or the rate limit) is the access"
   }
  }
 }

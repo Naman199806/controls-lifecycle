@@ -53,3 +53,21 @@ test("no sideways scroll on a phone", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Line 1 collector" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 });
+
+test("pause one collector's updates, or a whole release", async ({ page }) => {
+  await page.goto("/admin/collectors");
+  const row = page.getByRole("table", { name: "Collectors" }).locator("tbody tr").nth(1);
+  await expect(row).toContainText("Waiting to install 1.4.0");
+  await page.getByRole("button", { name: "Manage Line 2" }).click();
+  const panel = page.getByRole("region", { name: "Line 2 collector" });
+  await panel.getByRole("button", { name: "Pause updates" }).click();
+  await expect(row).toContainText("Updates paused");
+  await panel.getByRole("button", { name: "Resume updates" }).click();
+  await expect(row).toContainText("Waiting to install 1.4.0");
+
+  const releases = page.getByRole("list", { name: "Releases" });
+  await releases.getByRole("button", { name: "Pause 1.4.0" }).click();
+  await expect(releases).toContainText("Paused: not offered");
+  await releases.getByRole("button", { name: "Resume 1.4.0" }).click();
+  await expect(releases).not.toContainText("Paused: not offered");
+});

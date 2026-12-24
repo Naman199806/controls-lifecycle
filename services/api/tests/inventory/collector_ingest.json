@@ -4,12 +4,12 @@
  },
  "write": {
   "POST /collector/events": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "the on-site collector's API key and its scope"
   },
   "POST /collector/samples": {
-   "status": "scope_only",
-   "why": "outside the matrix: an API scope decides"
+   "group": "rule",
+   "why": "the on-site collector's API key and its scope"
   }
  }
 }

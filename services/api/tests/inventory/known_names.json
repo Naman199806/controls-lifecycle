@@ -1,0 +1,12 @@
+{
+ "write": {
+  "POST /known-names": {
+   "group": "plant",
+   "action": "plant_settings.import"
+  },
+  "POST /known-names/check": {
+   "group": "rule",
+   "why": "changes nothing: it computes or previews an answer (the API scope decides)"
+  }
+ }
+}

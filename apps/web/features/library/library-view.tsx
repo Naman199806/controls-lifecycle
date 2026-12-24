@@ -14,6 +14,7 @@ import {
 import type { LineCtx } from "./engineering-shell";
 import { ACCEPT, canRelease, fmtDate, formatBytes, KINDS, parseTags, revTone, splitHistory, statusLabel } from "./logic";
 import type { CompareOut, LibraryItem, LibraryKind, Revision } from "./types";
+import { Needs } from "@/features/write-access/needs";
 
 export function LibraryView({ ctx, kinds, title = "Documents" }: { ctx: LineCtx; kinds?: LibraryKind[]; title?: string }) {
   const params = useSearchParams();
@@ -185,9 +186,9 @@ function ItemPanel({ id, onClose, onChanged }: { id: string; onClose: () => void
             <p className="mt-0.5 text-xs text-ink-muted">Releasing it supersedes {h.released ? `rev ${h.released.label}` : "nothing (first release)"}. A named approver is required.</p>
             <div className="mt-2 flex flex-wrap items-end gap-2">
               <Field label="Approver"><Input value={approver} onChange={(e) => setApprover(e.target.value)} placeholder="Name of the approver" className="w-56" maxLength={120} /></Field>
-              <Button variant="primary" disabled={busy || !canRelease(h.draft, approver)} onClick={() => run(() => releaseRevision(h.draft!.id, approver.trim()))}>
+              <Needs action="plant_settings.maintenance"><Button variant="primary" disabled={busy || !canRelease(h.draft, approver)} onClick={() => run(() => releaseRevision(h.draft!.id, approver.trim()))}>
                 Release rev {h.draft.label}
-              </Button>
+              </Button></Needs>
             </div>
           </div>
         )}

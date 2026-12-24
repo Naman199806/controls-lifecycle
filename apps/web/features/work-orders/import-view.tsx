@@ -13,6 +13,7 @@ import { MappingEditor } from "./mapping-editor";
 import { SAMPLE_NAME, SAMPLE_CSV } from "./sample";
 import type { ImportOptions, RejectedRow, WorkOrderFormat, WorkOrderImport, WorkOrderPreview } from "./types";
 import { UnmatchedList } from "./unmatched-list";
+import { useHandoff } from "@/features/add-files/use-handoff";
 
 const SOURCES = [
   { label: "IBM Maximo", line: "Work order list export (WONUM, ASSETNUM, WORKTYPE…)" },
@@ -61,6 +62,8 @@ export function ImportView() {
     setOpts(DEFAULT_OPTIONS);
     load(f, DEFAULT_OPTIONS);
   }
+
+  useHandoff("work_orders", choose);
 
   function change(next: ImportOptions) {
     setOpts(next);

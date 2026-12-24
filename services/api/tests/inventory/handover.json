@@ -7,20 +7,16 @@
  },
  "write": {
   "PATCH /handovers/{handover_id}": {
-   "status": "scope_only",
-   "why": "shift handover on the line's own data; plant:write scope (anyone on the line can draft, sign or acknowledge)"
+   "group": "floor"
   },
   "POST /handovers/{handover_id}/acknowledge": {
-   "status": "scope_only",
-   "why": "shift handover on the line's own data; plant:write scope (anyone on the line can draft, sign or acknowledge)"
+   "group": "floor"
   },
   "POST /handovers/{handover_id}/sign": {
-   "status": "scope_only",
-   "why": "shift handover on the line's own data; plant:write scope (anyone on the line can draft, sign or acknowledge)"
+   "group": "floor"
   },
   "POST /lines/{line_id}/handovers": {
-   "status": "scope_only",
-   "why": "shift handover on the line's own data; plant:write scope (anyone on the line can draft, sign or acknowledge)"
+   "group": "floor"
   }
  }
 }

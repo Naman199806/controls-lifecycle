@@ -11,48 +11,48 @@
  },
  "write": {
   "POST /loss-tree/changes/{change_id}/decisions": {
-   "status": "scope_only",
-   "why": "loss tree edits are gated by plant:write; going live is admin-only in the store and approvals by the Production and Quality teams inside the route's rules"
+   "group": "rule",
+   "why": "the people named on that record (owner, approver, steward); the server checks"
   },
   "POST /loss-tree/changes/{change_id}/submit": {
-   "status": "scope_only",
-   "why": "loss tree edits are gated by plant:write; going live is admin-only in the store and approvals by the Production and Quality teams inside the route's rules"
+   "group": "rule",
+   "why": "the people named on that record (owner, approver, steward); the server checks"
   },
   "POST /loss-tree/changes/{change_id}/withdraw": {
-   "status": "scope_only",
-   "why": "loss tree edits are gated by plant:write; going live is admin-only in the store and approvals by the Production and Quality teams inside the route's rules"
+   "group": "rule",
+   "why": "the people named on that record (owner, approver, steward); the server checks"
   },
   "POST /plants/{plant_id}/loss-tree/changes": {
-   "status": "scope_only",
-   "why": "loss tree edits are gated by plant:write; going live is admin-only in the store and approvals by the Production and Quality teams inside the route's rules"
+   "group": "rule",
+   "why": "the people named on that record (owner, approver, steward); the server checks"
   },
   "POST /plants/{plant_id}/loss-tree/changes/preview": {
-   "status": "scope_only",
-   "why": "loss tree edits are gated by plant:write; going live is admin-only in the store and approvals by the Production and Quality teams inside the route's rules"
+   "group": "rule",
+   "why": "changes nothing: it computes or previews an answer (the API scope decides)"
   },
   "POST /plants/{plant_id}/loss-tree/fault-map/import": {
-   "status": "scope_only",
-   "why": "loss tree edits are gated by plant:write; going live is admin-only in the store and approvals by the Production and Quality teams inside the route's rules"
+   "group": "plant",
+   "action": "plant_settings.edit"
   },
   "POST /plants/{plant_id}/loss-tree/go-live": {
-   "status": "scope_only",
-   "why": "loss tree edits are gated by plant:write; going live is admin-only in the store and approvals by the Production and Quality teams inside the route's rules"
+   "group": "plant",
+   "action": "plant_settings.edit"
   },
   "POST /plants/{plant_id}/loss-tree/import": {
-   "status": "scope_only",
-   "why": "loss tree edits are gated by plant:write; going live is admin-only in the store and approvals by the Production and Quality teams inside the route's rules"
+   "group": "plant",
+   "action": "plant_settings.edit"
   },
   "POST /plants/{plant_id}/loss-tree/start": {
-   "status": "scope_only",
-   "why": "loss tree edits are gated by plant:write; going live is admin-only in the store and approvals by the Production and Quality teams inside the route's rules"
+   "group": "plant",
+   "action": "plant_settings.edit"
   },
   "PUT /plants/{plant_id}/loss-tree": {
-   "status": "scope_only",
-   "why": "loss tree edits are gated by plant:write; going live is admin-only in the store and approvals by the Production and Quality teams inside the route's rules"
+   "group": "plant",
+   "action": "plant_settings.edit"
   },
   "PUT /plants/{plant_id}/loss-tree/fault-map": {
-   "status": "scope_only",
-   "why": "loss tree edits are gated by plant:write; going live is admin-only in the store and approvals by the Production and Quality teams inside the route's rules"
+   "group": "plant",
+   "action": "plant_settings.edit"
   }
  }
 }

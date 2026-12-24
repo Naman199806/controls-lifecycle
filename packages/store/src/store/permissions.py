@@ -89,10 +89,25 @@ ACTIONS: dict[str, Action] = dict([
     _a("routing.edit", "Edit teams, routing rules and owners", (_M,)),
     _a("connections.edit", "Edit live connections", (_M, _C)),
     _a("plant_settings.edit", "Edit plant settings", (_M,)),
+    # Brief 328: plant setup, one action per kind of record. Quality keeps the limits it owns; the rest of the setup is
+    # the plant manager's, maintenance's, the line owner's and controls'.
+    _a("plant_settings.lines", "Set up lines, stations and machines", (_M, _MA, _L, _C)),
+    _a("plant_settings.maintenance", "Edit maintenance plans and machine records", (_M, _MA, _L, _C)),
+    _a("plant_settings.limits", "Set quality limits and baselines", (_M, _L, _Q, _C)),
+    _a("plant_settings.spares", "Manage spares, stock and buying", (_M, _MA, _L, _C)),
+    _a("plant_settings.import", "Import plant data files", _ALL),
 ])
 
+#: Brief 328: what someone who is only an operator or a viewer on their lines may not do. Their floor work (tickets, the
+#: line book, project status posts) is not in this set.
+SETUP_ACTIONS = frozenset(k for k, a in ACTIONS.items() if a.domain in ("plant_settings", "connections", "routing")) | {"projects.edit"}
+#: Line-member roles that are floor work only (line_member, brief 128).
+FLOOR_LINE_ROLES = frozenset({"operator", "viewer"})
+
 #: Things only a tenant owner or admin may do. They are not in the matrix: nobody can be given them.
-ADMIN_ONLY = ("permissions.edit", "links.manage", "audit.read")
+ADMIN_ONLY = ("permissions.edit", "links.manage", "audit.read", "company.settings")
+ADMIN_ONLY_LABEL = {"permissions.edit": "Change who can do what", "links.manage": "Manage links that need no login",
+                    "audit.read": "Read the audit trail", "company.settings": "Change company settings"}
 
 
 # ---- pure rules -----------------------------------------------------------------------------------------------------
@@ -101,13 +116,19 @@ def role_for_persona(persona: Optional[str]) -> Optional[str]:
     return PERSONA_ROLE.get(persona or "")
 
 
+def is_floor_only(line_roles: Iterable[str]) -> bool:
+    """True for a person who is on lines only as operator or viewer. No line role at all says nothing either way."""
+    held = set(line_roles)
+    return bool(held) and held <= FLOOR_LINE_ROLES
+
+
 def is_allowed(action: str, *, role: Optional[str], team_ids: frozenset[UUID] = frozenset(), tenant_admin: bool = False,
-               overrides: Sequence[Override] = ()) -> bool:
+               overrides: Sequence[Override] = (), floor_only: bool = False) -> bool:
     """The one answer. Admins pass; an unknown action or role never does; any matching deny override wins."""
     if tenant_admin:
         return action in ACTIONS or action in ADMIN_ONLY
     spec = ACTIONS.get(action)
-    if spec is None or role not in spec.default:
+    if spec is None or role not in spec.default or (floor_only and action in SETUP_ACTIONS):
         return False
     for o in overrides:
         if o.action == action and o.role == role and (o.team_id is None or o.team_id in team_ids):
@@ -209,6 +230,7 @@ class Context:
     tenant_admin: bool
     role: Optional[str]
     team_ids: frozenset[UUID]
+    floor_only: bool = False
 
 
 def _is_admin(s: TenantSession) -> bool:
@@ -225,11 +247,14 @@ def context(s: TenantSession) -> Context:
     from . import personas
     admin = _is_admin(s)
     try:
-        role = role_for_persona(personas.get_profile(s).persona)
+        profile = personas.get_profile(s)
+        role = None if profile.tenant_role == "viewer" else role_for_persona(profile.persona)   # a viewer only reads
     except StoreNotFound:
         role = None
     teams = frozenset(r.team_id for r in rows(s, "select team_id from team_member where user_id = :u", u=s.user_id))
-    return Context(admin, role, teams)
+    held = rows(s, "select role from line_member where user_id = :u and (until is null or until >= current_date)",
+                u=s.user_id)
+    return Context(admin, role, teams, is_floor_only(r.role for r in held))
 
 
 def overrides(s: TenantSession) -> list[Override]:
@@ -239,7 +264,15 @@ def overrides(s: TenantSession) -> list[Override]:
 
 def check(s: TenantSession, action: str) -> bool:
     c = context(s)
-    return is_allowed(action, role=c.role, team_ids=c.team_ids, tenant_admin=c.tenant_admin, overrides=overrides(s))
+    return is_allowed(action, role=c.role, team_ids=c.team_ids, tenant_admin=c.tenant_admin, overrides=overrides(s),
+                      floor_only=c.floor_only)
+
+
+def allowed_actions(s: TenantSession) -> tuple[Context, list[str]]:
+    """The caller's context and every action they may do (the admin-only ones too), for the web to grey out the rest."""
+    c, ov = context(s), overrides(s)
+    return c, sorted(a for a in (*ACTIONS, *ADMIN_ONLY) if is_allowed(
+        a, role=c.role, team_ids=c.team_ids, tenant_admin=c.tenant_admin, overrides=ov, floor_only=c.floor_only))
 
 
 def replace_overrides(s: TenantSession, new: Sequence[Override]) -> list[Override]:
@@ -325,7 +358,8 @@ def touch_link(s: Any, link_id: UUID) -> None:
     execute(s, "update access_link set last_opened_at = now(), open_count = open_count + 1 where id = :i", i=link_id)
 
 
-__all__ = ["ACTIONS", "ADMIN_ONLY", "Action", "CONTROLLED_SECTIONS", "Context", "DOMAINS", "Override", "ROLES",
+__all__ = ["ACTIONS", "ADMIN_ONLY", "ADMIN_ONLY_LABEL", "Action", "CONTROLLED_SECTIONS", "Context", "DOMAINS",
+           "FLOOR_LINE_ROLES", "Override", "ROLES", "SETUP_ACTIONS", "allowed_actions", "is_floor_only",
            "apply_default_expiry", "check", "check_override", "check_override_set", "check_session_timeout", "context",
            "default_link_days", "device_type", "get_security", "is_allowed", "link_days", "link_status", "list_links",
            "map_idp_groups", "matrix_view", "overrides", "replace_overrides", "require_admin", "revoke_link",

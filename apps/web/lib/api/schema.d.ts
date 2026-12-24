@@ -2146,6 +2146,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/collector-fleet/releases/{version}/file/{part}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Release Part */
+        put: operations["put_release_part_collector_fleet_releases__version__file__part__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/collector-fleet/releases/{version}/halt": {
         parameters: {
             query?: never;
@@ -2163,6 +2180,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/collector-fleet/releases/{version}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause Release */
+        post: operations["pause_release_collector_fleet_releases__version__pause_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/collector-fleet/releases/{version}/promote": {
         parameters: {
             query?: never;
@@ -2174,6 +2208,23 @@ export interface paths {
         put?: never;
         /** Promote Release */
         post: operations["promote_release_collector_fleet_releases__version__promote_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collector-fleet/releases/{version}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume Release */
+        post: operations["resume_release_collector_fleet_releases__version__resume_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2282,6 +2333,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/collector-fleet/{collector_id}/updates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Updates */
+        put: operations["put_updates_collector_fleet__collector_id__updates_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/collector/alarm-map": {
         parameters: {
             query?: never;
@@ -2361,6 +2429,43 @@ export interface paths {
         put?: never;
         /** Collector Heartbeat */
         post: operations["collector_heartbeat_collector_heartbeat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collector/releases/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Latest Release
+         * @description What this collector is offered, for the updater when the service has left no offer on disk.
+         */
+        get: operations["latest_release_collector_releases_latest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collector/releases/{version}/collector.exe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Release File */
+        get: operations["release_file_collector_releases__version__collector_exe_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4337,6 +4442,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/installed-devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Installed Devices */
+        get: operations["installed_devices_installed_devices_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/integrations": {
         parameters: {
             query?: never;
@@ -4507,6 +4629,40 @@ export interface paths {
         put?: never;
         /** Decide */
         post: operations["decide_knowledge_suggestions__suggestion_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/known-names": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer */
+        post: operations["answer_known_names_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/known-names/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check Names */
+        post: operations["check_names_known_names_check_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -16720,11 +16876,29 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List Invites */
+        get: operations["list_invites_tenants__tenant_id__invites_get"];
         put?: never;
         /** Create Invite */
         post: operations["create_invite_tenants__tenant_id__invites_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tenants/{tenant_id}/invites/{invite_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke Invite */
+        delete: operations["revoke_invite_tenants__tenant_id__invites__invite_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -16761,7 +16935,8 @@ export interface paths {
         delete: operations["remove_member_tenants__tenant_id__members__user_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Update Member */
+        patch: operations["update_member_tenants__tenant_id__members__user_id__patch"];
         trace?: never;
     };
     "/ticket-attachments/{attachment_id}": {
@@ -18201,7 +18376,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "owner" | "admin" | "member";
+            role: "owner" | "admin" | "member" | "viewer";
             /**
              * Source
              * @enum {string}
@@ -19847,6 +20022,12 @@ export interface components {
             clean_rows: number;
             /** Created At */
             created_at?: string | null;
+            /**
+             * Devices Added
+             * @description PLC and drive rows added as devices of a machine
+             * @default 0
+             */
+            devices_added: number;
             /** Filename */
             filename: string;
             /**
@@ -19961,6 +20142,11 @@ export interface components {
              */
             detected_format: ("maximo" | "sap_pm" | "fiix" | "maintainx" | "generic") | null;
             /**
+             * Device Rows
+             * @description Every PLC and drive row of the file
+             */
+            device_rows?: components["schemas"]["DeviceRowOut"][];
+            /**
              * Fields
              * @description Fields a column mapping may set
              */
@@ -19979,6 +20165,11 @@ export interface components {
              * @description Line names the import would use
              */
             lines?: string[];
+            /**
+             * Machine Rows
+             * @description [asset id, name, line] of every row that is not a PLC or drive
+             */
+            machine_rows?: string[][];
             /**
              * Needs Mapping
              * @description True when a column mapping must be supplied before importing
@@ -25101,6 +25292,27 @@ export interface components {
             /** Weights Version */
             weights_version: string;
         };
+        /**
+         * DeviceRowOut
+         * @description A PLC or drive row: a part of a machine, if the person says so.
+         */
+        DeviceRowOut: {
+            /** External Id */
+            external_id: string;
+            /** Location */
+            location: string | null;
+            /** Model */
+            model: string | null;
+            /** Name */
+            name: string;
+            /** Row */
+            row: number;
+            /**
+             * Suggested Parent
+             * @description Asset id of a machine row in this file, when it says which
+             */
+            suggested_parent: string | null;
+        };
         /** DiffLine */
         DiffLine: {
             /**
@@ -27106,6 +27318,8 @@ export interface components {
             last_heartbeat: string;
             /** Latest Config Version */
             latest_config_version: number;
+            /** Offered Version */
+            offered_version: string | null;
             /** Pending Config */
             pending_config: boolean;
             /**
@@ -27128,6 +27342,8 @@ export interface components {
             update_status: string | null;
             /** Update Version */
             update_version: string | null;
+            /** Updates Paused */
+            updates_paused: boolean;
             /** Version */
             version: string;
         };
@@ -27225,6 +27441,12 @@ export interface components {
         FleetReleaseOut: {
             /** Blockers */
             blockers: string[];
+            /** File Ready */
+            file_ready: boolean;
+            /** Hosted */
+            hosted: boolean;
+            /** Paused */
+            paused: boolean;
             /**
              * Published At
              * Format: date-time
@@ -27270,6 +27492,11 @@ export interface components {
              * @default
              */
             version: string;
+        };
+        /** FleetUpdatesIn */
+        FleetUpdatesIn: {
+            /** Paused */
+            paused: boolean;
         };
         /** FloorCardOut */
         FloorCardOut: {
@@ -28382,13 +28609,16 @@ export interface components {
             edge?: components["schemas"]["EdgeHealthIn"] | null;
             /** Error */
             error?: string | null;
+            /** Quiet For S */
+            quiet_for_s?: number | null;
+            resubscribed?: components["schemas"]["ResubscribedIn"] | null;
             /** Sent At */
             sent_at?: string | null;
             /**
              * Status
              * @enum {string}
              */
-            status: "up" | "down";
+            status: "up" | "quiet" | "down";
         };
         /** HealthKpiOut */
         HealthKpiOut: {
@@ -29713,6 +29943,38 @@ export interface components {
              */
             status: "active" | "disabled";
         };
+        /** InstalledDeviceOut */
+        InstalledDeviceOut: {
+            /** Catalog Number */
+            catalog_number: string;
+            /** Firmware */
+            firmware: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Line Name */
+            line_name: string;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string;
+            /** Name */
+            name: string;
+            /** Vendor */
+            vendor: string;
+        };
+        /** InstalledDevicePage */
+        InstalledDevicePage: {
+            /** Items */
+            items: components["schemas"]["InstalledDeviceOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         /** InstalledOnOut */
         InstalledOnOut: {
             /** Count */
@@ -29908,10 +30170,22 @@ export interface components {
             /** Resource */
             resource: string;
         };
+        /** InviteAcceptIn */
+        InviteAcceptIn: {
+            /**
+             * Name
+             * @description The name colleagues will see
+             */
+            name?: string | null;
+        };
         /** InviteCreate */
         InviteCreate: {
             /** Email */
             email: string;
+            /** Job */
+            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager") | null;
+            /** Line Id */
+            line_id?: string | null;
             /**
              * Role
              * @default member
@@ -29960,6 +30234,10 @@ export interface components {
             expires_at: string;
             /** Id */
             id: string;
+            /** Job */
+            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager") | null;
+            /** Line Id */
+            line_id?: string | null;
             /**
              * Role
              * @enum {string}
@@ -29967,6 +30245,13 @@ export interface components {
             role: "admin" | "member";
             /** Tenant Id */
             tenant_id: string;
+        };
+        /** InvitePage */
+        InvitePage: {
+            /** Items */
+            items: components["schemas"]["InviteOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
         };
         /** IsIsNot */
         IsIsNot: {
@@ -30630,6 +30915,95 @@ export interface components {
             sections: components["schemas"]["LibSectionOut"][];
             /** Suggestions */
             suggestions: components["schemas"]["LibSuggestionOut"][];
+        };
+        /** KnownAnswerIn */
+        KnownAnswerIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "line" | "machine";
+            /** Name */
+            name: string;
+            /** Same */
+            same: boolean;
+            /**
+             * Target Id
+             * Format: uuid
+             */
+            target_id: string;
+        };
+        /** KnownAnswerOut */
+        KnownAnswerOut: {
+            /**
+             * Saved
+             * @default true
+             */
+            saved: boolean;
+        };
+        /** KnownNameOut */
+        KnownNameOut: {
+            /** Name */
+            name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "exact" | "known" | "ask" | "none";
+            /** @description The one it is (exact, known) or might be (ask) */
+            target: components["schemas"]["KnownOptionOut"] | null;
+        };
+        /** KnownNamesIn */
+        KnownNamesIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "line" | "machine";
+            /**
+             * Line Id
+             * @description Look for machines of this line only
+             */
+            line_id?: string | null;
+            /** Names */
+            names: string[];
+            /**
+             * Plant Id
+             * @description Look in this plant only
+             */
+            plant_id?: string | null;
+        };
+        /** KnownNamesOut */
+        KnownNamesOut: {
+            /** Items */
+            items: components["schemas"]["KnownNameOut"][];
+            /**
+             * Options
+             * @description What a person may choose from
+             */
+            options: components["schemas"]["KnownOptionOut"][];
+        };
+        /** KnownOptionOut */
+        KnownOptionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /** Name */
+            name: string;
+            /**
+             * Plant Id
+             * Format: uuid
+             */
+            plant_id: string;
         };
         /** KpiChange */
         KpiChange: {
@@ -31544,7 +31918,7 @@ export interface components {
             /** Machine Name */
             machine_name: string | null;
             /** Match */
-            match: ("exact" | "normalised" | "fuzzy") | null;
+            match: ("exact" | "normalised" | "fuzzy" | "alias") | null;
             /** Name */
             name: string;
             /** Path Mm */
@@ -35287,10 +35661,24 @@ export interface components {
         /** MemberOut */
         MemberOut: {
             /**
+             * Email
+             * @description Only for owners and admins, and your own
+             */
+            email?: string | null;
+            /** Job */
+            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager") | null;
+            /** Line Id */
+            line_id?: string | null;
+            /**
+             * Name
+             * @description Null when the person has given no name
+             */
+            name?: string | null;
+            /**
              * Role
              * @enum {string}
              */
-            role: "owner" | "admin" | "member";
+            role: "owner" | "admin" | "member" | "viewer";
             /** User Id */
             user_id: string;
         };
@@ -35300,6 +35688,15 @@ export interface components {
             items: components["schemas"]["MemberOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** MemberPatch */
+        MemberPatch: {
+            /** Job */
+            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager") | null;
+            /** Line Id */
+            line_id?: string | null;
+            /** Name */
+            name?: string | null;
         };
         /** MembershipOut */
         MembershipOut: {
@@ -42572,6 +42969,11 @@ export interface components {
              * @description Chosen home line, else the first line owned, else worked on
              */
             home_line_id: string | null;
+            /**
+             * Job
+             * @description The job an invite or an admin gave; it decides what Home shows
+             */
+            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager") | null;
             /** Lines */
             lines: components["schemas"]["LineRef"][];
             /**
@@ -44428,6 +44830,8 @@ export interface components {
             reason: string;
             /** Row */
             row: number;
+            /** Unknown Machine */
+            unknown_machine?: string | null;
         };
         /** RejectedRowOut */
         RejectedRowOut: {
@@ -45065,6 +45469,18 @@ export interface components {
         ResubmitIn: {
             /** Reason */
             reason?: string | null;
+        };
+        /**
+         * ResubscribedIn
+         * @description The collector stopped being given values and subscribed again (brief 333).
+         */
+        ResubscribedIn: {
+            /** Ago S */
+            ago_s: number;
+            /** Count */
+            count: number;
+            /** Reason */
+            reason: string;
         };
         /** ResultDay */
         ResultDay: {
@@ -51925,13 +52341,20 @@ export interface components {
         TenantOut: {
             /** Id */
             id: string;
+            /**
+             * Job
+             * @description Set when an invite with a job was just accepted
+             */
+            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager") | null;
+            /** Line Id */
+            line_id?: string | null;
             /** Name */
             name: string;
             /**
              * Role
              * @enum {string}
              */
-            role: "owner" | "admin" | "member";
+            role: "owner" | "admin" | "member" | "viewer";
         };
         /** TenantRetentionOut */
         TenantRetentionOut: {
@@ -61437,6 +61860,38 @@ export interface operations {
             };
         };
     };
+    put_release_part_collector_fleet_releases__version__file__part__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version: string;
+                part: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetReleaseList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     halt_release_collector_fleet_releases__version__halt_post: {
         parameters: {
             query?: never;
@@ -61468,7 +61923,69 @@ export interface operations {
             };
         };
     };
+    pause_release_collector_fleet_releases__version__pause_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetReleaseList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     promote_release_collector_fleet_releases__version__promote_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetReleaseList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_release_collector_fleet_releases__version__resume_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -61695,6 +62212,41 @@ export interface operations {
             };
         };
     };
+    put_updates_collector_fleet__collector_id__updates_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collector_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FleetUpdatesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     collector_alarm_map_collector_alarm_map_get: {
         parameters: {
             query: {
@@ -61846,6 +62398,82 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["OpsHeartbeatOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    latest_release_collector_releases_latest_get: {
+        parameters: {
+            query: {
+                site: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetSignedRelease"];
+                };
+            };
+            /** @description Nothing offered */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    release_file_collector_releases__version__collector_exe_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
+                };
+            };
+            /** @description Part of the file */
+            206: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -65948,6 +66576,38 @@ export interface operations {
             };
         };
     };
+    installed_devices_installed_devices_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstalledDevicePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_integrations_integrations_get: {
         parameters: {
             query?: never;
@@ -66138,7 +66798,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["InviteAcceptIn"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -66310,6 +66974,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LibDecisionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_known_names_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KnownAnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KnownAnswerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_names_known_names_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KnownNamesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KnownNamesOut"];
                 };
             };
             /** @description Validation Error */
@@ -92313,6 +93043,40 @@ export interface operations {
             };
         };
     };
+    list_invites_tenants__tenant_id__invites_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     create_invite_tenants__tenant_id__invites_post: {
         parameters: {
             query?: never;
@@ -92336,6 +93100,36 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["InviteCreated"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_invite_tenants__tenant_id__invites__invite_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+                invite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -92393,6 +93187,40 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_member_tenants__tenant_id__members__user_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberPatch"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             204: {

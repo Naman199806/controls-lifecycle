@@ -16,13 +16,15 @@ from .routes.v1 import router as v1_router  # brief 296: a package, so the regis
 from .core.security import install_security
 from .core.security_routes import router as security_router
 from .registry import include_route_modules
+from .core.write_rules import enforce_write_rules
 from .routes.access import enforce_access
 from .routes.jobs import register_readiness
 
 
 def create_app() -> FastAPI:
     # Brief 230: one check on every read of a department's, another person's or an admin-only record (routes/access.py).
-    app = FastAPI(title="Controls Lifecycle API", version="0.2.0", dependencies=[Depends(enforce_access)])
+    # Brief 328: and one on every change (core/write_rules.py).
+    app = FastAPI(title="Controls Lifecycle API", version="0.2.0", dependencies=[Depends(enforce_access), Depends(enforce_write_rules)])
     install(app)
     install_security(app)  # brief 295: security headers + per-credential write limits
     # Metrics are not public: scrape with an API key that has metrics:read (or admin).

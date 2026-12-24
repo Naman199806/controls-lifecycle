@@ -30,6 +30,8 @@ Untrusted files are parsed in one place with `defusedxml`; the API rejects the w
 
 A first day runs every file kind through its screen: `tests/browser/specs/stack/z-from-zero.stack.ts`, with what is still awkward in [first-day](../../docs/pilot/first-day.md). Work orders match a machine by exact asset ID first (`parser.workorders`).
 
+One page takes any file: `/add-data/files` says what it is by fixed rules and hands it to the screen that reads it (`apps/web/features/add-files`). Names that differ from ours are asked about once (`/known-names`, `store/known_names.py`); the MES, work-order, asset-register, PM, table and floor-plan imports read the answers. Nothing is merged without a yes.
+
 ## If you change this
 
 - **Hits:** parser formats and their tests, the registry's accepted extensions, job kinds, the collector's upload client.

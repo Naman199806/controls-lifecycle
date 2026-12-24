@@ -9,6 +9,8 @@ import path from "node:path";
  * handover and the pilot report. Then an operator on a phone does the floor part. Screens are compared with the
  * sample plant's truth.json. All data is sample data (scripts/sample_plant/).
  *
+ * Brief 329: every file goes in through "Add your files"; differently spelled names are asked about once.
+ *
  * It also counts clicks and seconds per step (docs/pilot/first-day.md): written to test-results, never to the docs.
  * "Clicks" are presses, list choices and file picks; typing is not counted; a screen opened by address is counted
  * apart, because a person needs at least one more click to get there.
@@ -79,7 +81,6 @@ const region = (page: Page, name: string) => page.getByRole("region", { name });
 const input = (page: Page, label: string) => page.locator(`input[type=file][aria-label="${label}"]`).first();
 
 let lineId = "";
-const machineId: Record<string, string> = {};
 
 test.beforeAll(async ({ browser }) => {
   expect(PEOPLE, "run through tests/stack/stack.py: it seeds the two newcomers").toBeTruthy();
@@ -94,7 +95,36 @@ test.afterAll(async () => {
   await Promise.all(contexts.map((c) => c.close()));
 });
 
-test("sign in, then the company, the plant, the line and its five machines", async () => {
+// ---- "Add your files" (brief 329): every file goes in through one page -------------------------------------------------
+
+const row = (name: string) => main(admin).getByRole("list", { name: "Your files" }).locator(":scope > li").filter({ hasText: name });
+/** Continue to the screen that reads this file. The row has already chosen the line or machine; check it did. */
+async function open(name: string, chosen?: { field: "Machine" | "Line"; shows: string }): Promise<void> {
+  if (chosen) await expect(row(name).getByRole("combobox", { name: chosen.field }).locator("option:checked")).toContainText(chosen.shows);
+  await click(row(name).getByRole("button", { name: "Continue" }));
+  await expect(admin).not.toHaveURL(/add-data\/files/);
+}
+/** The browser's Back button: the list of files is still there. */
+async function back(): Promise<void> {
+  now.clicks++;
+  await admin.goBack();
+  await expect(admin).toHaveURL(/add-data\/files/);
+  await settle(admin);
+}
+/** Answer "Is this the same ...?" until no question is left; returns how many a person answered. */
+async function sayYes(): Promise<number> {
+  const yes = main(admin).getByRole("button", { name: "Yes, the same" });
+  let n = 0;
+  await expect(yes.first()).toBeVisible({ timeout: 30_000 });
+  for (let left = await yes.count(); left > 0; left = await yes.count()) {
+    await click(yes.first());
+    await expect(yes).toHaveCount(left - 1, { timeout: 30_000 });
+    n++;
+  }
+  return n;
+}
+
+test("sign in, then the company, the plant and the line", async () => {
   const t = truth();
   await step("admin", "Sign in", async () => {
     await go(admin, "/login");
@@ -113,163 +143,139 @@ test("sign in, then the company, the plant, the line and its five machines", asy
     await click(admin.getByRole("button", { name: "Skip for now" }));
   });
 
-  await step("admin", "Add the five machines", async () => {
-    await go(admin, "/plants");
-    await click(main(admin).getByRole("link", { name: /Sample Juice plant/ }).first());
-    await click(main(admin).getByRole("link", { name: new RegExp(t.line) }).first());
-    await expect(admin).toHaveURL(/\/lines\/[0-9a-f-]{36}/);
+  await step("admin", "Choose all the files on Add your files", async () => {
+    await go(admin, "/");
+    await click(main(admin).getByRole("link", { name: "Add your files" }).first());   // first on the setup list
+    await expect(admin).toHaveURL(/add-data\/files/);
+    now.clicks++;                                                                      // one pick of every file
+    await input(admin, "Your files").setInputFiles(Object.keys(t.files).map(file));
+    await expect(row("L3_floor_plan.dxf")).toContainText("Floor plan of a line");
+    await expect(main(admin).getByRole("list", { name: "Your files" }).locator(":scope > li")).toHaveCount(Object.keys(t.files).length);
+  });
+});
+
+test("the floor plan makes the five machines, and is the line's layout", async () => {
+  const t = truth();
+  await step("admin", "Make the machines from the floor plan and publish the line", async () => {
+    await open("L3_floor_plan.dxf", { field: "Line", shows: t.line });
+    await expect(admin).toHaveURL(/\/lines\/[0-9a-f-]{36}\/layout-editor/);
     lineId = admin.url().match(/\/lines\/([0-9a-f-]{36})/)![1];
-    await click(admin.getByRole("navigation", { name: "Line sections" }).getByRole("link", { name: "Equipment" }));
-    await click(main(admin).getByRole("link", { name: "Add a machine" }));
-    for (const name of t.machines) {
-      await main(admin).getByPlaceholder("Filler FL-200").fill(name);
-      await click(main(admin).getByRole("button", { name: "Add machine", exact: true }));
-      await expect(main(admin).getByRole("button", { name: new RegExp(`^${name} `) }).first()).toBeVisible();   // the line's machine tree
-    }
-    await go(admin, "/upload");
-    const select = main(admin).getByRole("combobox", { name: "Machine" });
-    for (const name of t.machines) {
-      const option = select.locator("option", { hasText: new RegExp(`(^|/ )${name}$`) });
-      await expect(option).toHaveCount(1);
-      machineId[name] = (await option.getAttribute("value"))!;
-    }
-  });
-});
-
-test("the stop log, production counts, work orders and asset register", async () => {
-  const t = truth();
-  const mes = async (name: string, rows: number) => {
-    await go(admin, `/lines/${lineId}/kpis`);
-    await pick(main(admin).getByLabel("Export file"), name);
-    await click(main(admin).getByRole("button", { name: "Import file" }));
-    await expect(main(admin)).toContainText(new RegExp(`${rows} of ${rows} rows`), { timeout: 45_000 });
-  };
-  await step("admin", "Import the stop log (MES downtime)", () => mes("MES_L3_downtime_Nov2026.csv", t.files["MES_L3_downtime_Nov2026.csv"].rows));
-  await step("admin", "Import production counts (MES)", () => mes("MES_L3_production_Nov2026.csv", t.files["MES_L3_production_Nov2026.csv"].rows));
-
-  await step("admin", "Import work orders and match their assets", async () => {
-    const rows = t.files["maximo_workorders_LINE3.csv"].rows;
-    await go(admin, "/work-orders/import");
-    await pick(input(admin, "Work-order CSV file"), "maximo_workorders_LINE3.csv");
-    await click(main(admin).getByRole("button", { name: `Import ${rows} work orders` }));
-    // Four assets, not 28 rows: one choice covers every order that names the same asset.
-    const assets = { "JL3-FIL-01": "Filler", "JL3-CAP-01": "Capper", "JL3-LBL-01": "Labeler", "JL3-PAL-ROB": "Palletizer robot" };
-    for (const [asset, machine] of Object.entries(assets)) {
-      const row = main(admin).locator("#unmatched li").filter({ hasText: `Asset ${asset}` }).first();
-      await choose(row.getByRole("combobox", { name: "Machine" }), { label: `Sample Juice plant / ${t.line} / ${machine}` });
-      await click(row.getByRole("button", { name: "Confirm match" }));
-      await expect(main(admin).locator("#unmatched li").filter({ hasText: `Asset ${asset}` })).toHaveCount(0, { timeout: 30_000 });
-    }
-    await expect(main(admin).locator("#unmatched")).toContainText(`Matched ${rows} work orders`);
-  });
-
-  await step("admin", "Import the asset register", async () => {
-    await go(admin, "/import/assets");
-    await expect(main(admin).getByRole("combobox", { name: "Import into plant" }).locator("option:checked")).toHaveText("Sample Juice plant");
-    await pick(input(admin, "Asset register file"), "maximo_assets_LINE3.csv");
-    await click(main(admin).getByRole("button", { name: `Import ${t.files["maximo_assets_LINE3.csv"].rows} machines` }));
-    await expect(main(admin)).toContainText("Rotary filler 40 valve", { timeout: 30_000 });
-    await expect(main(admin).getByRole("button", { name: "Import another file" })).toBeVisible();
-  });
-});
-
-test("the PLC projects, robot backups and storeroom list", async () => {
-  const t = truth();
-  const plc = async (name: string, machine: string, part: string) => {
-    await go(admin, "/upload");
-    const line = main(admin).getByRole("combobox", { name: "Line" });
-    if ((await line.inputValue()) !== lineId) await choose(line, lineId);   // the asset register added a second line
-    await choose(main(admin).getByRole("combobox", { name: "Machine" }), machineId[machine]);
-    await pick(input(admin, "PLC project file"), name);
-    await expect(main(admin)).toContainText(part, { timeout: 30_000 });
-  };
-  await step("admin", "Upload the Rockwell project (L5X)", () => plc("L3_Filler.L5X", "Filler", t.files["L3_Filler.L5X"].catalog_numbers[3]));
-  await step("admin", "Upload the Siemens project (AML)", () => plc("L3_Labeler.aml", "Labeler", t.files["L3_Labeler.aml"].order_numbers[0].replace(" ", "")));   // shown as one catalog number
-  await step("admin", "Upload the Mitsubishi module list (CSV)", () => plc("L3_Capper_modules.csv", "Capper", t.files["L3_Capper_modules.csv"].models[0]));
-
-  await step("admin", "Upload the robot backups", async () => {
-    const robot = async (name: string, shown: string | RegExp) => {
-      await pick(input(admin, "Robot program, summary or alarm log"), name);
-      await expect(main(admin)).toContainText(shown, { timeout: 30_000 });
-    };
-    await go(admin, `/machines/${machineId["Palletizer robot"]}/devices`);
-    await robot("PALLET_L3.LS", t.files["PALLET_L3.LS"].program);
-    await robot("PALLET_L3_alarm_history.csv", `${t.files["PALLET_L3_alarm_history.csv"].rows} alarms`);
-    await go(admin, `/machines/${machineId["Case packer robot"]}/devices`);
-    await robot("CasePack_L3.mod", t.files["CasePack_L3.mod"].module);
-  });
-
-  await step("admin", "Import the storeroom list", async () => {
-    await go(admin, `/onboard?line=${lineId}`);
-    // The pilot page's "Spares list" card saves it; the Installed base button only reads it for that screen.
-    await pick(main(admin).locator("input[type=file][accept='.csv,.xlsx']").first(), "storeroom_LINE3.csv");
-    await expect(main(admin)).toContainText(`${t.files["storeroom_LINE3.csv"].rows} storeroom rows`, { timeout: 30_000 });
-  });
-});
-
-test("the manual, alarm lists, PM plan, process data and 3D model", async () => {
-  const t = truth();
-  await step("admin", "Read the manual and confirm its fault codes", async () => {
-    const codes: string[] = t.files["filler_manual.pdf"].fault_codes;
-    await go(admin, `/machines/${machineId.Filler}/troubleshoot`);
-    await pick(input(admin, "Manual PDF with alarm tables"), "filler_manual.pdf");
-    await expect(main(admin)).toContainText(new RegExp(`${codes.length} (codes?|fault codes?)`), { timeout: 45_000 });
-    await go(admin, "/review");
-    for (const code of codes) await expect(main(admin).getByRole("table").getByRole("button", { name: new RegExp(`${code} `) })).toBeVisible();
-    for (let left = codes.length; left > 0; left--) {
-      await click(main(admin).getByRole("button", { name: "Confirm", exact: true }).first());
-      await expect(main(admin)).toContainText(left > 1 ? `${left - 1} waiting` : /Nothing|0 waiting/);
-    }
-  });
-
-  await step("admin", "Import the HMI alarm list and log, confirm the alarms", async () => {
-    const alarms = t.files["labeler_wincc_alarms.csv"].rows;
-    await go(admin, `/hmi/setup/${machineId.Labeler}`);
-    await pick(main(admin).locator("input[type=file]").first(), "labeler_wincc_alarms.csv");
-    await click(main(admin).getByRole("button", { name: `Confirm ${alarms} alarms` }));
-    await expect(main(admin)).toContainText(`${alarms} alarms confirmed`);
-    await pick(main(admin).locator("input[type=file]").last(), "labeler_alarm_log.csv");
-    await expect(main(admin)).toContainText(new RegExp(`\\b${t.files["labeler_alarm_log.csv"].alarms}\\b`), { timeout: 30_000 });
-  });
-
-  await step("admin", "Import the PM task list", async () => {
-    await go(admin, `/machines/${machineId.Filler}/pm?view=tasks`);
-    await pick(input(admin, "PM task CSV"), "pm_tasks_LINE3.csv");
-    await expect(main(admin)).toContainText(new RegExp(`${t.files["pm_tasks_LINE3.csv"].rows} (tasks? )?added`, "i"), { timeout: 30_000 });
-  });
-
-  await step("admin", "Import process data", async () => {
-    await go(admin, `/machines/${machineId.Filler}/process`);
-    await pick(input(admin, "Process data CSV"), "filler_process_L3.csv");
-    await expect(main(admin)).toContainText(t.files["filler_process_L3.csv"].samples.toLocaleString("en-US"), { timeout: 45_000 });
-  });
-
-  await step("admin", "Upload the Filler's 3D model", async () => {
-    await go(admin, `/machines/${machineId.Filler}`);
-    await pick(input(admin, "3D model file for Filler"), "SAMPLE_filler.step");
-    await expect(main(admin)).toContainText("Ready", { timeout: 60_000 });
-  });
-});
-
-test("draw the line from the floor plan, publish it, place it on the plant plan", async () => {
-  const t = truth();
-  await step("admin", "Draw the line from the floor plan and publish", async () => {
-    await go(admin, `/lines/${lineId}/layout-editor`);
-    await click(main(admin).getByRole("button", { name: "Import floor plan" }).first());
-    await pick(main(admin).getByLabel("Floor plan (DXF)"), "L3_floor_plan.dxf");
     await click(main(admin).getByRole("button", { name: "Read drawing" }));
+    for (const name of t.machines) await click(main(admin).getByRole("checkbox", { name: `Create machine “${name}” on this line` }));
     const footprints = t.files["L3_floor_plan.dxf"].machines.length + t.files["L3_floor_plan.dxf"].conveyors;
     await click(main(admin).getByRole("button", { name: `Open in the editor with ${footprints} footprints` }));
     await expect(admin.getByTestId("save-status")).toContainText("Draft saved", { timeout: 30_000 });
     await click(main(admin).getByRole("button", { name: "Publish" }));
     await expect(admin.getByTestId("save-status")).toContainText("Published", { timeout: 30_000 });
+    await back();
+  });
+});
+
+test("the asset register, work orders, stop log and production counts", async () => {
+  const t = truth();
+  await step("admin", "Import the asset register, saying which names are ours", async () => {
+    const assets = "maximo_assets_LINE3.csv";
+    await open(assets);
+    await expect(main(admin).getByRole("combobox", { name: "Import into plant" }).locator("option:checked")).toHaveText("Sample Juice plant");
+    expect(await sayYes(), "one question for the line, one per machine").toBe(1 + t.machines.length);
+    // The infeed drive's asset number names no machine: the person says which.
+    await choose(main(admin).getByRole("combobox", { name: "Machine for JL3-VFD-INF" }), { label: "Part of Rotary filler 40 valve" });
+    await click(main(admin).getByRole("button", { name: "Import 5 machines and 4 devices" }));
+    await expect(main(admin).getByRole("button", { name: "Import another file" })).toBeVisible({ timeout: 30_000 });
+    await back();
+  });
+
+  await step("admin", "Import work orders", async () => {
+    const rows = t.files["maximo_workorders_LINE3.csv"].rows;
+    await open("maximo_workorders_LINE3.csv");
+    await click(main(admin).getByRole("button", { name: `Import ${rows} work orders` }));
+    await expect(main(admin).locator("#unmatched").filter({ visible: true })).toContainText("Nothing to review", { timeout: 30_000 });   // matched by asset ID
+    await back();
+  });
+
+  const mes = async (name: string) => {
+    const rows = t.files[name].rows;
+    await open(name, { field: "Line", shows: t.line });
+    await click(main(admin).getByRole("button", { name: "Import file" }));
+    await expect(main(admin)).toContainText(new RegExp(`${rows} of ${rows} rows · ${rows} matched`), { timeout: 45_000 });
+    await back();
+  };
+  await step("admin", "Import the stop log (MES downtime)", () => mes("MES_L3_downtime_Nov2026.csv"));
+  await step("admin", "Import production counts (MES)", () => mes("MES_L3_production_Nov2026.csv"));
+});
+
+test("the PLC projects, robot backups and storeroom list", async () => {
+  const t = truth();
+  const read = async (name: string, machine: string, shown: string) => {
+    await open(name, { field: "Machine", shows: machine });
+    await expect(main(admin)).toContainText(shown, { timeout: 30_000, useInnerText: true });
+    await back();
+  };
+  await step("admin", "Upload the Rockwell project (L5X)", () => read("L3_Filler.L5X", "Filler", t.files["L3_Filler.L5X"].catalog_numbers[3]));
+  await step("admin", "Upload the Siemens project (AML)", () => read("L3_Labeler.aml", "Labeler", t.files["L3_Labeler.aml"].order_numbers[0].replace(" ", "")));   // shown as one catalog number
+  await step("admin", "Upload the Mitsubishi module list (CSV)", () => read("L3_Capper_modules.csv", "Capper", t.files["L3_Capper_modules.csv"].models[0]));
+  await step("admin", "Upload the robot backups", async () => {
+    await read("PALLET_L3.LS", "Palletizer robot", t.files["PALLET_L3.LS"].program);
+    await read("PALLET_L3_alarm_history.csv", "Palletizer robot", `${t.files["PALLET_L3_alarm_history.csv"].rows} alarms`);
+    await read("CasePack_L3.mod", "Case packer robot", t.files["CasePack_L3.mod"].module);
+  });
+
+  await step("admin", "Import the storeroom list", async () => {
+    await open("storeroom_LINE3.csv");
+    await expect(main(admin)).toContainText("Saved to", { timeout: 30_000 });
+    await expect(main(admin).getByTestId("stored-device").first()).toBeVisible();   // the parts read from PLC files are listed
+    await back();
+  });
+});
+
+test("the manual, alarm lists, PM plan, process data, 3D model and plant plan", async () => {
+  const t = truth();
+  await step("admin", "Read the manual and confirm its fault codes", async () => {
+    const codes: string[] = t.files["filler_manual.pdf"].fault_codes;
+    await open("filler_manual.pdf", { field: "Machine", shows: "Filler" });
+    await expect(main(admin)).toContainText(new RegExp(`${codes.length} (codes?|fault codes?)`), { timeout: 45_000 });
+    await click(main(admin).getByRole("link", { name: "Open Review" }));   // a link, so the list of files is kept
+    for (const code of codes) await expect(main(admin).getByRole("table").getByRole("button", { name: new RegExp(`${code} `) })).toBeVisible();
+    for (let left = codes.length; left > 0; left--) {
+      await click(main(admin).getByRole("button", { name: "Confirm", exact: true }).first());
+      await expect(main(admin)).toContainText(left > 1 ? `${left - 1} waiting` : /Nothing|0 waiting/);
+    }
+    now.clicks++;                       // Back to the manual's screen, then Back to the files
+    await admin.goBack();
+    await back();
+  });
+
+  await step("admin", "Import the HMI alarm list and log, confirm the alarms", async () => {
+    const alarms = t.files["labeler_wincc_alarms.csv"].rows;
+    await open("labeler_wincc_alarms.csv", { field: "Machine", shows: "Labeler" });
+    await click(main(admin).getByRole("button", { name: `Confirm ${alarms} alarms` }));
+    await expect(main(admin)).toContainText(`${alarms} alarms confirmed`);
+    await back();
+    await open("labeler_alarm_log.csv", { field: "Machine", shows: "Labeler" });
+    await expect(main(admin)).toContainText(`${t.files["labeler_alarm_log.csv"].alarms} alarm stops imported`, { timeout: 30_000 });
+    await back();
+  });
+
+  await step("admin", "Import the PM task list", async () => {
+    await open("pm_tasks_LINE3.csv", { field: "Line", shows: t.line });
+    await expect(main(admin)).toContainText(new RegExp(`${t.files["pm_tasks_LINE3.csv"].rows} (tasks? )?added`, "i"), { timeout: 30_000 });
+    await back();
+  });
+
+  await step("admin", "Import process data", async () => {
+    await open("filler_process_L3.csv", { field: "Machine", shows: "Filler" });
+    await expect(main(admin)).toContainText(t.files["filler_process_L3.csv"].samples.toLocaleString("en-US"), { timeout: 45_000 });
+    await back();
+  });
+
+  await step("admin", "Upload the Filler's 3D model", async () => {
+    await open("SAMPLE_filler.step", { field: "Machine", shows: "Filler" });
+    await expect(main(admin)).toContainText("Ready", { timeout: 60_000 });
+    await back();
   });
 
   await step("admin", "Import the plant's floor plan", async () => {
-    await go(admin, "/plants");
-    await click(main(admin).getByRole("link", { name: /Sample Juice plant/ }).first());
-    await click(admin.getByRole("navigation", { name: "Plant sections" }).getByRole("link", { name: "Map", exact: true }));
-    await pick(main(admin).locator("input[type=file]"), "plant_floor_plan.dxf");
+    await open("plant_floor_plan.dxf");
     await click(main(admin).getByRole("button", { name: "Read drawing" }));
     const lines: string[] = t.files["plant_floor_plan.dxf"].lines;
     for (const l of lines) await expect(main(admin).getByRole("combobox", { name: `Line for ${l}` })).toBeVisible();
@@ -339,9 +345,14 @@ test("the admin's floor part, the shift handover and the pilot report", async ()
 
 test("an operator joins from the invite and does the floor part on a phone", async ({ browser }) => {
   let link = "";
-  await step("admin", "Invite the operator and put them on the line", async () => {
+  await step("admin", "Invite the operator with their job and line", async () => {
     await go(admin, "/settings/team");
     await main(admin).getByRole("textbox", { name: /^Email/ }).fill(PEOPLE.operator.email);
+    await choose(main(admin).getByRole("combobox", { name: /^Job(?! for)/ }), { label: "Operator" });
+    const lines = main(admin).getByRole("combobox", { name: /^Line(?! for)/ });
+    const option = lines.locator("option", { hasText: truth().line });
+    await expect(option).toHaveCount(1);
+    await choose(lines, (await option.getAttribute("value"))!);
     await click(main(admin).getByRole("button", { name: "Send invite" }));
     const shown = main(admin).locator("a, input, code").filter({ hasText: "/invite/" }).or(main(admin).locator("input[value*='/invite/']"));
     await expect(shown.first()).toBeVisible();
@@ -358,18 +369,23 @@ test("an operator joins from the invite and does the floor part on a phone", asy
     await signIn(operator, PEOPLE.operator.email);
     await click(operator.getByRole("button", { name: "Accept and join" }));
     await expect(operator).toHaveURL(/\/(\?.*)?$/);
+    // Brief 330: their Home is their line, with the current stop and the handover, and never the file import list.
+    const home = operator.getByTestId("operator-home");
+    await expect(home.getByRole("heading", { level: 1, name: truth().line })).toBeVisible();
+    await expect(home.getByTestId("current-stop")).toBeVisible();
+    await expect(home.getByTestId("handover-summary")).toBeVisible();
+    await expect(operator.getByTestId("first-day")).toHaveCount(0);
+    expect(await operator.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
   watch(operator, "operator");
 
-  await step("admin", "Add the operator to the line", async () => {
+  await step("admin", "See the operator by name, on the line", async () => {
     await go(admin, `/lines/${lineId}/members`);
-    const person = main(admin).getByRole("combobox", { name: "Person" });
-    const option = person.locator("option", { hasText: "(member)" });
-    await expect(option).toHaveCount(1);
-    await choose(person, (await option.getAttribute("value"))!);
-    await choose(main(admin).getByRole("combobox", { name: "Role" }), { label: "Operator" });
-    await click(main(admin).getByRole("button", { name: "Add to line" }));
-    await expect(region(admin, "Who can read this line")).toContainText("1 person");
+    await expect(region(admin, "Who can read this line")).toContainText(PEOPLE.operator.name);
+    await go(admin, "/settings/team");
+    const row = main(admin).locator(`[data-team-row="${PEOPLE.operator.email}"]`);
+    await expect(row).toContainText(PEOPLE.operator.name);
+    await expect(row).not.toContainText("Invited user");
   });
 
   await machineCard(operator, "operator", false);
@@ -382,4 +398,35 @@ test("an operator joins from the invite and does the floor part on a phone", asy
   });
 
   expect(refused, "no signed-in screen asks for data without its token").toEqual([]);
+});
+
+/** Brief 330, item 5: two browsers. What the admin changes in one counts on the other's very next request. */
+test("changing the operator's job, then removing them, takes effect on their next request", async () => {
+  const email = PEOPLE.operator.email;
+  const nextMembers = () => operator.waitForResponse((r) => r.url().startsWith(API) && /\/me\/profile$/.test(r.url()));
+
+  await operator.goto("/");                                 // not counted: this is not part of the first day
+  await expect(operator.getByTestId("operator-home")).toBeVisible();
+
+  await admin.goto("/settings/team");
+  const row = main(admin).locator(`[data-team-row="${email}"]`);
+  const saved = admin.waitForResponse((r) => r.request().method() === "PATCH" && r.url().includes("/members/"));
+  await row.getByRole("combobox", { name: /^Job for/ }).selectOption("manager");
+  expect((await saved).status()).toBe(204);
+
+  let answer = nextMembers();
+  await operator.reload();
+  expect((await (await answer).json()).job).toBe("manager");
+  await expect(operator.getByTestId("operator-home")).toHaveCount(0);
+
+  await admin.goto("/settings/team");
+  await row.getByRole("button", { name: "Remove", exact: true }).click();
+  const gone = admin.waitForResponse((r) => r.request().method() === "DELETE" && r.url().includes("/members/"));
+  await admin.getByRole("button", { name: "Remove member" }).click();
+  expect((await gone).status()).toBe(204);
+  await expect(row).toHaveCount(0);
+
+  answer = nextMembers();
+  await operator.reload();
+  expect((await answer).status()).toBe(401);
 });

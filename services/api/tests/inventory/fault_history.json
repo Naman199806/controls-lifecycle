@@ -7,16 +7,14 @@
  },
  "write": {
   "POST /fault-history/explain": {
-   "status": "scope_only",
-   "why": "read-only explanation of cited fixes; plant:read scope"
+   "group": "rule",
+   "why": "changes nothing: it computes or previews an answer (the API scope decides)"
   },
   "POST /tickets/{ticket_id}/fault-fix/skip": {
-   "needs": "tickets.comment",
-   "status": "pending"
+   "group": "floor"
   },
   "PUT /tickets/{ticket_id}/fault-fix": {
-   "needs": "tickets.comment",
-   "status": "pending"
+   "group": "floor"
   }
  }
 }

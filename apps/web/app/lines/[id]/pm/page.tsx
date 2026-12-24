@@ -6,6 +6,7 @@
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
+import { peek } from "@/features/add-files/handoff";
 import { Badge, PageHeader } from "@/components/ui/primitives";
 import { LinePmRollup } from "@/features/lines/pm-rollup";
 import { LineTabs } from "@/features/lines/line-tabs";
@@ -30,6 +31,12 @@ function LinePmInner() {
     return { line, machines };
   }, [id]);
 
+  // A PM task list from "Add your files": the import sits with a machine's PM tasks and reads rows for the whole line.
+  const first = ctx.data?.machines[0]?.id;
+  useEffect(() => {
+    if (first && peek("pm_tasks")) router.replace(`/machines/${encodeURIComponent(first)}/pm?view=tasks`);
+  }, [first, router]);
+
   if (machineParam) return <SkeletonRows rows={4} label="Opening the machine's PM plan" />;
   if (ctx.error != null) return <ErrorNotice error={ctx.error} />;
   if (!ctx.data) return <SkeletonRows rows={6} label="Loading line" />;
@@ -40,6 +47,7 @@ function LinePmInner() {
         description="What is due across the line's machines. Each machine keeps its own PM plan: open it to tune intervals, review tasks and PFMEA rows."
         actions={!API_CONFIGURED ? <Badge tone="info">Sample data</Badge> : undefined} />
       <LineTabs lineId={line.id} />
+      {machines.length === 0 && peek("pm_tasks") && <p role="status" className="mb-3 text-sm text-ink">Your PM task list is waiting: add a machine to this line first, then drop the file again.</p>}
       <LinePmRollup lineId={line.id} machines={machines.map((m) => ({ id: m.id, name: m.name }))} />
       <section aria-labelledby="pm-audit" className="mt-8">
         <h2 id="pm-audit" className="text-sm font-semibold text-ink">PM audit</h2>
