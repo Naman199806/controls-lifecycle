@@ -120,6 +120,7 @@ def test_the_installed_service_reads_what_the_web_set_up(web, tmp_path, monkeypa
 
     engineer, cloud, conns, lid, mid = web
     monkeypatch.setattr(service, "_transport", lambda: cloud)
+    monkeypatch.delenv("COLLECTOR_API_KEY", raising=False)   # another module's key must not replace the stored one
     monkeypatch.setitem(service.LIVE_TIMING, "list_every_s", 0.3)
     monkeypatch.setitem(service.LIVE_TIMING, "check_every_s", 0.1)
     monkeypatch.setitem(service.LIVE_TIMING, "health_every_s", 0.5)
