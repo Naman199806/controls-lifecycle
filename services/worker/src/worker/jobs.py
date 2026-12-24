@@ -206,7 +206,8 @@ def import_assets(self, document_ref: str, filename: str, user_id: str, request_
         import store
         with store.tenant_session(_store_engine(), tenant_id, user_id) as s:
             imp = store.assets.save_import(s, PurePath(filename).name, result,
-                                           plant_id=UUID(plant_id) if plant_id else None, devices=device_rows)
+                                           plant_id=UUID(plant_id) if plant_id else None,
+                                           **({"devices": device_rows} if device_rows else {}))
         return {"import_id": str(getattr(imp, "id", imp))}
     return run_job(self, "import_assets", job_id, request_id, tenant_id, work)
 

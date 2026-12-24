@@ -16,6 +16,7 @@ from uuid import UUID
 
 from sqlalchemy.exc import IntegrityError
 
+from . import known_names
 from ._sql import execute, one_or_none, paged_by_id, require_visible, rows
 from .errors import StoreInvalidInput, StoreInvalidTransition, StoreNotFound
 from .pagination import Page
@@ -353,6 +354,11 @@ def drift_events(s: TenantSession, machine_id: UUID, *, since: datetime, until: 
 class LineMachine:
     id: UUID
     name: str
+
+
+def known_machine(s: TenantSession, name: str, line_id: UUID) -> str | None:
+    """The machine id a person said ``name`` means on this line (brief 329)."""
+    return known_names.aliases(s).machine(name, str(line_id))
 
 
 def line_machines(s: TenantSession, line_id: UUID) -> list[LineMachine]:

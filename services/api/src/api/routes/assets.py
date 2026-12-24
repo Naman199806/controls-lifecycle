@@ -331,7 +331,7 @@ def _import_sync(principal, data: bytes, filename: str, opts: dict[str, Any], pl
 
     result = parse(data, **opts)  # parse errors -> 422 before a session opens
     with tenant_db(principal) as s:
-        saved = assets.save_import(s, PurePath(filename).name, result, plant_id=plant_id, devices=on)
+        saved = assets.save_import(s, PurePath(filename).name, result, plant_id=plant_id, **({"devices": on} if on else {}))
     if not saved.needs_ai or not normalize:
         out = _import_out(saved.import_)
     else:

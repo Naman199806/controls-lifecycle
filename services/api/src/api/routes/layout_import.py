@@ -11,6 +11,7 @@ registered. Read-only toward plant systems.
 """
 from __future__ import annotations
 
+from types import SimpleNamespace
 from typing import Any, Literal, Optional
 from uuid import UUID
 
@@ -118,18 +119,18 @@ class LayoutImportDraftOut(BaseModel):
 
 
 def _line(principal: Any, line_id: UUID) -> Any:
-    from store import table_mappings
+    from store import known_names, table_mappings
 
     with tenant_db(principal) as s:
-        return table_mappings.line_context(s, line_id)       # 404 for a line of another tenant
+        ctx = table_mappings.line_context(s, line_id)       # 404 for a line of another tenant
+        return SimpleNamespace(**vars(ctx), known=known_names.aliases(s))
 
 
-def _known_machines(principal: Any, ctx: Any, out: dict) -> None:
+def _known_machines(ctx: Any, out: dict) -> None:
     """A drawing name a person already said is one of this line's machines is matched to it (brief 329)."""
-    from store import known_names
-
-    with tenant_db(principal) as s:
-        known = known_names.aliases(s)
+    known = getattr(ctx, "known", None)
+    if known is None:
+        return
     names = dict(ctx.machines)
     for item in out["items"]:
         mid = known.machine(item["name"], str(ctx.line_id)) if not item["machine_id"] else None
@@ -181,7 +182,7 @@ def preview_layout(line_id: UUID, file: UploadFile = File(...), units: Optional[
         raise HTTPException(413, exc.message) from None
     except CadPlanError as exc:
         raise HTTPException(422, exc.message) from None
-    _known_machines(principal, ctx, out)
+    _known_machines(ctx, out)
     return LayoutImportPreviewOut(line_id=ctx.line_id, line=ctx.line, **out)
 
 
