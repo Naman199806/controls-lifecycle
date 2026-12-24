@@ -6,7 +6,7 @@
  * back to the PLC.
  */
 import { useParams } from "next/navigation";
-import { Suspense, useMemo, useRef, useState } from "react";
+import { useEffect, Suspense, useMemo, useRef, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { JobProgress } from "@/components/ui/job-progress";
 import { Button, Card, CardHeader, EmptyState, Stat } from "@/components/ui/primitives";
@@ -31,6 +31,7 @@ import { RobotSection } from "@/features/robots/robot-section";
 import { MachineTabs } from "@/features/machines/machine-tabs";
 import { scoreRisk } from "@/lib/api/services";
 import type { JobState, MachineIngestResult, RiskScore } from "@/lib/types";
+import { peek } from "@/features/add-files/handoff";
 import { useHandoff } from "@/features/add-files/use-handoff";
 
 function fmtTime(iso: string | null): string {
@@ -89,6 +90,10 @@ function ProgramPageInner() {
   const controllerFw = devices.data?.find((d) => d.device.is_controller)?.device.firmware ?? null;
 
   useHandoff("plc", (f) => void onFile(f), ctx.data != null);
+  // A robot file handed over from "Add your files" is read inside the section below: show it.
+  const [robotHanded, setRobotHanded] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- once per showing, from outside React
+  useEffect(() => { if (peek("robot")) setRobotHanded(true); }, []);
   if (ctx.error != null) return <ErrorNotice error={ctx.error} />;
   if (!ctx.data) return <SkeletonRows rows={8} label="Loading machine" />;
   const { machine, line } = ctx.data;
@@ -201,7 +206,7 @@ function ProgramPageInner() {
 
         {/* With no parts yet, the robot upload in here is the other way in: a robot has no PLC project. */}
         <Details summary="Risk, spare coverage and sub-assemblies" hint="device risk scores, spare coverage, robots on this machine"
-          open={devices.data?.length === 0 || undefined}>
+          open={devices.data?.length === 0 || robotHanded || undefined}>
           <div className="grid items-start gap-4 lg:grid-cols-2">
               <Card>
                 <CardHeader title="Risk" />

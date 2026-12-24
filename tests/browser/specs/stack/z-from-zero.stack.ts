@@ -189,7 +189,7 @@ test("the asset register, work orders, stop log and production counts", async ()
     const rows = t.files["maximo_workorders_LINE3.csv"].rows;
     await open("maximo_workorders_LINE3.csv");
     await click(main(admin).getByRole("button", { name: `Import ${rows} work orders` }));
-    await expect(main(admin).locator("#unmatched")).toContainText("Nothing to review", { timeout: 30_000 });   // matched by asset ID
+    await expect(main(admin).locator("#unmatched").filter({ visible: true })).toContainText("Nothing to review", { timeout: 30_000 });   // matched by asset ID
     await back();
   });
 
@@ -208,7 +208,7 @@ test("the PLC projects, robot backups and storeroom list", async () => {
   const t = truth();
   const read = async (name: string, machine: string, shown: string) => {
     await open(name, { field: "Machine", shows: machine });
-    await expect(main(admin)).toContainText(shown, { timeout: 30_000 });
+    await expect(main(admin)).toContainText(shown, { timeout: 30_000, useInnerText: true });
     await back();
   };
   await step("admin", "Upload the Rockwell project (L5X)", () => read("L3_Filler.L5X", "Filler", t.files["L3_Filler.L5X"].catalog_numbers[3]));
