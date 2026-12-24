@@ -111,3 +111,30 @@ def test_without_administrator_rights_it_says_what_to_do(tmp_path, monkeypatch):
     monkeypatch.setattr(ConnectionStore, "save", denied)
     code, out, _ = run(tmp_path, ["set", CID, "--set", "endpoint=opc.tcp://x:4840"], secret="")
     assert code == 2 and "administrator" in out
+
+
+@pytest.mark.parametrize("problem", ["missing", "denied"])
+def test_an_export_folder_the_service_cannot_read_does_not_stop_it(tmp_path, monkeypatch, caplog, problem):
+    """The service account may not reach a folder (or a share is not up at boot): warn, and go on reading."""
+    import threading
+    from pathlib import Path
+
+    folder = tmp_path / "exports"
+    if problem == "denied":
+        folder.mkdir()
+        real = Path.is_dir
+
+        def is_dir(self):
+            if self == folder:
+                raise PermissionError("Access is denied")
+            return real(self)
+
+        monkeypatch.setattr(Path, "is_dir", is_dir)
+    paths = service.InstallPaths(tmp_path / "program", tmp_path / "data")
+    service.first_run(paths, Reversing(), api_url="https://api.example.test", api_key="sample-" + "key",
+                      folders=[str(folder)])
+    monkeypatch.setattr(service, "_transport", lambda: httpx.MockTransport(lambda r: httpx.Response(404)))
+    stop = threading.Event()
+    stop.set()
+    service.run_service(paths.config_file, paths.key_file, Reversing(), stop)
+    assert str(folder) in caplog.text

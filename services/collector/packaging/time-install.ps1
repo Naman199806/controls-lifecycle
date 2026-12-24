@@ -47,6 +47,8 @@ try {
   }
   Step "configure (url, folder, key from stdin)" {
     New-Item -ItemType Directory -Force $watch | Out-Null
+    # As the install guide says (section 3): the service account is granted Read on each export folder.
+    icacls $watch /grant "NT SERVICE\ControlsLifecycleCollector:(OI)(CI)RX" | Out-Null
     "rk_live_" + ("a" * 32) | & $exe configure --api-url "https://api.pilot-timing.invalid" --folder $watch --api-key-stdin | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "configure exit $LASTEXITCODE" }
   }
@@ -58,7 +60,13 @@ try {
     & $exe service start | Out-Null
     $deadline = (Get-Date).AddSeconds(60)
     while ((Get-Service ControlsLifecycleCollector).Status -ne "Running" -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
-    if ((Get-Service ControlsLifecycleCollector).Status -ne "Running") { throw "service not running" }
+    if ((Get-Service ControlsLifecycleCollector).Status -ne "Running") {
+      # Say why in the CI log: what the service and Windows wrote down.
+      sc.exe query ControlsLifecycleCollector | Out-Host
+      Get-WinEvent -FilterHashtable @{ LogName = "Application", "System"; StartTime = (Get-Date).AddMinutes(-3) } -ErrorAction SilentlyContinue |
+        Where-Object { $_.Message -match "Collector|collector|python|PYI" } | Select-Object -First 20 TimeCreated, ProviderName, Id, Message | Format-List | Out-Host
+      throw "service not running"
+    }
   }
   Step "live connection: password typed, the service starts reading" {
     # Sample data: the address does not answer. The service account must decrypt the password and start the reader.

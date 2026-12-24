@@ -485,8 +485,9 @@ def _transport() -> httpx.BaseTransport | None:
     return None  # real network; tests swap this
 
 
-def build(cfg_file: Path, key_file: Path, protector: SecretProtector | None) -> Collector:
-    cfg = load_config(cfg_file)
+def build(cfg_file: Path, key_file: Path, protector: SecretProtector | None, *,
+          folders_must_exist: bool = True) -> Collector:
+    cfg = load_config(cfg_file, check_folders=folders_must_exist)
     key = resolve_key(cfg, key_file, protector)
     return Collector(cfg, ApiClient(cfg.api_url, key, proxy=cfg.proxy, transport=_transport()))
 
@@ -506,7 +507,12 @@ def start_live(cfg: Config, key: str, data_dir: Path, protector: SecretProtector
 
 def run_service(cfg_file: Path, key_file: Path, protector: SecretProtector | None, stop: threading.Event) -> None:
     """What the Windows service does: read the plant until ``stop``, with the fleet agent beside it (brief 331)."""
-    collector = build(cfg_file, key_file, protector)
+    # A folder this account cannot read (no grant yet, a share that is not up at boot) must not stop the service and
+    # its live connections: say so and carry on; each scan looks again.
+    collector = build(cfg_file, key_file, protector, folders_must_exist=False)
+    for check in check_folders(collector.cfg):
+        if not check.ok:
+            log.warning("%s: %s", check.name, check.detail)
     key = resolve_key(collector.cfg, key_file, protector)
     secrets: list[str] = []                                    # connection passwords, to keep out of diagnostics
     close_fleet = start_fleet(collector.cfg, key, stop, _transport(), secrets=secrets)
@@ -705,7 +711,8 @@ def main(argv: list[str] | None = None) -> int:
             return _connection(args, paths)
         cfg_file = config_path(args.config, paths=paths)
         try:
-            collector = build(cfg_file, _key_file_for(cfg_file, paths), _protector_or_none())
+            collector = build(cfg_file, _key_file_for(cfg_file, paths), _protector_or_none(),
+                              folders_must_exist=args.cmd == "once")
         except CollectorError as e:
             print(f"{e.code}: {e.message}", file=sys.stderr)
             print("Run `collector doctor` for fixes.", file=sys.stderr)
