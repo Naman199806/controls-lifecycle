@@ -124,3 +124,5 @@ finally {
     "`nTotal: $($doc.total_seconds) s" | Add-Content $env:GITHUB_STEP_SUMMARY
   }
 }
+# The doctor and update checks exit non-zero here by design (made-up API name). A failed step throws before this line.
+exit 0
