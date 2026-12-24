@@ -115,6 +115,33 @@ def load_api_key(path: Path, protector: SecretProtector) -> str | None:
             "machine. Run `collector configure --key-only` on this machine") from e
 
 
+MAX_SECRET_LEN = 8192                  # a database connection string is long
+SECRET_MAGIC = b"CLS1"
+
+
+def save_secret(path: Path, value: str, protector: SecretProtector) -> None:
+    """A connection's password, token or connection string (brief 334): spaces are part of it. Encrypted, atomic."""
+    value = (value or "").rstrip("\r\n")
+    if not value or len(value) > MAX_SECRET_LEN:
+        raise CollectorConfigError("the password is empty or too long")
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_bytes(SECRET_MAGIC + protector.protect(value.encode("utf-8")))
+    os.replace(tmp, path)
+
+
+def load_secret(path: Path, protector: SecretProtector) -> str:
+    raw = Path(path).read_bytes()
+    try:
+        if not raw.startswith(SECRET_MAGIC):
+            raise ValueError("not a secret file")
+        return protector.unprotect(raw[len(SECRET_MAGIC):]).decode("utf-8")
+    except Exception as e:  # wrong machine, corrupted, or not DPAPI at all
+        raise CollectorConfigError(f"{path} could not be decrypted ({type(e).__name__}); type the password again "
+                                   "with `collector connection password`") from e
+
+
 def resolve_key(cfg: Config, key_file: Path, protector: SecretProtector | None,
                 env: Mapping[str, str] | None = None,
                 credential_lookup: Callable[[str], str | None] | None = None) -> str:

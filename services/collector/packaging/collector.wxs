@@ -23,7 +23,7 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
   <Package Name="Controls Lifecycle Collector" Manufacturer="Controls Lifecycle" Version="$(Version)"
            UpgradeCode="6F1C2C8E-5B7A-4E2B-9B7E-3C1D7A0C5E59" Scope="perMachine" InstallerVersion="500" Compressed="yes">
-    <SummaryInformation Description="Reads controller export files and uploads them to Controls Lifecycle over outbound HTTPS. Never connects to PLCs." />
+    <SummaryInformation Description="Reads controller export files and live sources and uploads them to Controls Lifecycle over outbound HTTPS. Read-only toward plant systems." />
     <MajorUpgrade DowngradeErrorMessage="A newer version of the Controls Lifecycle Collector is already installed." />
     <MediaTemplate EmbedCab="yes" />
 

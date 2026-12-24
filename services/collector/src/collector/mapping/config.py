@@ -41,6 +41,8 @@ KEYS: dict[str, set[str]] = {
     "canary": {"base_url", "token_env", "path", "verify", "poll_seconds"},
     "mes_rest": {"base_url", "path", "profile", "token_env", "username", "password_env", "address_field",
                  "value_field", "ts_field", "records_path", "verify", "poll_seconds"},
+    "plc": {"protocol", "host", "port", "tags", "slot", "rack", "unit_id", "network", "station", "max_requests_per_s",
+            "max_tags_per_packet", "max_connections", "timeout_s", "poll_seconds"},        # native drivers (brief 280)
 }
 KEYS["mes_sql"] = KEYS["sql"]
 SECRET_KEYS = {"password", "token", "api_key", "apikey", "secret", "dsn"}
@@ -176,6 +178,19 @@ def make_source(cfg: ConnectionConfig, env: Optional[Mapping[str, str]] = None) 
         return cls(SqlSource(connect, allow, dialect=dialect), str(s["query"]), shape=s.get("shape", "long"),
                    address_column=s.get("address_column", "address"), ts_column=s.get("ts_column", "ts"),
                    value_column=s.get("value_column", "value"), poll_seconds=float(s.get("poll_seconds", 10)))
+    if cfg.kind == "plc":
+        from collector.sources.plc import make_plc_source
+
+        tags = s.get("tags") or []
+        if not isinstance(tags, list) or not all(isinstance(t, str) for t in tags):
+            raise CollectorConfigError("source.tags must be a list of addresses")
+        try:
+            plc = make_plc_source(str(s.get("protocol", "")),
+                                  {k: v for k, v in s.items() if k not in ("kind", "protocol", "tags")})
+        except (ValueError, TypeError) as e:
+            raise CollectorConfigError(str(e)) from e
+        plc.tags = tuple(tags)
+        return plc
     pw = _secret(env, s.get("password_env"))
     auth = (str(s["username"]), pw or "") if s.get("username") else None
     token = _secret(env, s.get("token_env"))

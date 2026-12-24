@@ -12,8 +12,10 @@ Layout (Windows):
     %ProgramData%\\ControlsLifecycle\\Collector\\api_key.dpapi       API key, DPAPI-encrypted
     %ProgramData%\\ControlsLifecycle\\Collector\\state\\               offline queue + audit log
 
-Read-only toward plant systems: the collector reads exported files and talks HTTPS to the API.
-It never connects to a PLC. Everything Windows-specific sits behind a small interface
+Live connections (brief 334): the service also reads every connection made on the web and set up on this PC
+(`collector connection set`): OPC UA, MQTT, SQL, historians, MES and native PLC drivers. Their passwords stay here.
+
+Read-only toward plant systems: the collector only reads, and talks HTTPS to the API. Everything Windows-specific sits behind a small interface
 (SecretProtector, ServiceManager) so the logic is tested on Linux with fakes.
 """
 from __future__ import annotations
@@ -40,14 +42,18 @@ from collector.client import ApiClient
 from collector.config import Config, load_config, parse_config
 from collector.doctor import Check, check_folders, check_network
 from collector.errors import CollectorConfigError, CollectorError
-from collector.fleet_start import start_fleet
+from collector.fleet_start import api_client, start_fleet
 from collector.keystore import (API_KEY_ENV, KEY_FILE_MAGIC, DpapiProtector, SecretProtector, check_key,
                                 load_api_key, resolve_key, save_api_key)
+from collector.live.cli import add_parser as add_connection_parser, connection_command
+from collector.live.selftest import selftest
+from collector.live.settings import ConnectionStore
+from collector.live.supervisor import STOP_WAIT_S as LIVE_STOP_WAIT_S, Supervisor
 
 SERVICE_NAME = "ControlsLifecycleCollector"
 SERVICE_DISPLAY = "Controls Lifecycle Collector"
-SERVICE_DESCRIPTION = ("Reads controller exports from configured folders and uploads them to the "
-                       "Controls Lifecycle API over outbound HTTPS. Never connects to PLCs.")
+SERVICE_DESCRIPTION = ("Reads controller exports from folders and the live sources set up on this PC, and uploads them to the "
+                       "Controls Lifecycle API over outbound HTTPS. Read-only toward plant systems.")
 SERVICE_ACCOUNT = rf"NT SERVICE\{SERVICE_NAME}"
 REQUIRED_SCOPES = ("ingest:write", "jobs:read")
 
@@ -152,7 +158,7 @@ def configure_interactive(paths: InstallPaths, protector: SecretProtector, *,
                           ask_secret: Callable[[str], str] = getpass.getpass,
                           emit: Callable[[str], None] = print, overwrite: bool = False) -> Path:
     emit("Controls Lifecycle collector: first-run setup")
-    emit("The collector only reads exported files from folders. It never connects to PLCs.")
+    emit("The collector reads exported files from folders and the live connections you set up. It never writes.")
     while True:
         url = ask("API URL (for example https://api.example.com): ").strip()
         try:
@@ -166,15 +172,13 @@ def configure_interactive(paths: InstallPaths, protector: SecretProtector, *,
             break
         except CollectorConfigError as e:
             emit("  " + e.message)
-    emit("Folders to watch, one per line (local or \\\\server\\share). Empty line when done.")
+    emit("Folders to watch, one per line (local or \\\\server\\share). Empty line when done; "
+         "none at all if this PC only reads live sources.")
     folders: list[str] = []
     while True:
         f = ask(f"  folder {len(folders) + 1}: ").strip().strip('"')
         if not f:
-            if folders:
-                break
-            emit("  at least one folder is required")
-            continue
+            break
         if not Path(f).is_dir():
             emit(f"  note: {f} is not reachable from this session; doctor will check it again")
         folders.append(f)
@@ -291,6 +295,7 @@ def doctor(cfg_path: Path, paths: InstallPaths, protector: SecretProtector | Non
         key = None
         findings.append(Finding(Check("API key", False, e.message), "run `collector configure --key-only` "
                                                                      "as an administrator"))
+    findings += connection_findings(_key_file_for(cfg_path, paths).parent, protector)
     if key:
         http = http_factory(cfg, key)
         try:
@@ -486,17 +491,51 @@ def build(cfg_file: Path, key_file: Path, protector: SecretProtector | None) -> 
     return Collector(cfg, ApiClient(cfg.api_url, key, proxy=cfg.proxy, transport=_transport()))
 
 
+LIVE_TIMING: dict[str, float] = {}      # Supervisor timings; empty = its own defaults (tests shorten them)
+
+
+def start_live(cfg: Config, key: str, data_dir: Path, protector: SecretProtector | None, stop: threading.Event,
+               secrets: list[str]) -> Callable[[], None]:
+    """The live connections, beside the folders (brief 334). The returned function waits for them to stop."""
+    supervisor = Supervisor(ConnectionStore(data_dir, protector), api_url=cfg.api_url, state_dir=cfg.state_dir,
+                            http=lambda: api_client(cfg, key, _transport()), secrets_seen=secrets, **LIVE_TIMING)
+    thread = threading.Thread(target=supervisor.run, args=(stop,), name="live-connections", daemon=True)
+    thread.start()
+    return lambda: thread.join(LIVE_STOP_WAIT_S)
+
+
 def run_service(cfg_file: Path, key_file: Path, protector: SecretProtector | None, stop: threading.Event) -> None:
     """What the Windows service does: read the plant until ``stop``, with the fleet agent beside it (brief 331)."""
     collector = build(cfg_file, key_file, protector)
-    close_fleet = start_fleet(collector.cfg, resolve_key(collector.cfg, key_file, protector), stop, _transport())
+    key = resolve_key(collector.cfg, key_file, protector)
+    secrets: list[str] = []                                    # connection passwords, to keep out of diagnostics
+    close_fleet = start_fleet(collector.cfg, key, stop, _transport(), secrets=secrets)
+    close_live = start_live(collector.cfg, key, key_file.parent, protector, stop, secrets)
     try:
         collector.run_forever(stop)
     finally:
         stop.set()
+        close_live()
         close_fleet()
         collector.client.close()
         collector.outbox.close()
+
+
+def connection_findings(data_dir: Path, protector: SecretProtector | None) -> list[Finding]:
+    """What this PC has set up for live reading. Nothing is contacted."""
+    store = ConnectionStore(data_dir, protector)
+    out: list[Finding] = []
+    for cid in store.ids():
+        name = f"connection {cid}"
+        try:
+            local = store.load(cid)
+            missing = local.missing_secret(store)
+        except CollectorError as e:
+            out.append(Finding(Check(name, False, e.message), f"collector connection set {cid}"))
+            continue
+        out.append(Finding(Check(name, not missing, f"waiting for its {missing}" if missing else local.kind),
+                           f"collector connection password {cid}" if missing else ""))
+    return out
 
 
 def _key_file_for(cfg_file: Path, paths: InstallPaths) -> Path:
@@ -543,10 +582,10 @@ if win32serviceutil is not None:  # pragma: no cover - Windows only
 # --- command line -------------------------------------------------------------------------------
 def _parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="collector", description="Controls Lifecycle on-prem collector "
-                                 "(reads exported files, uploads over HTTPS, never connects to PLCs)")
+                                 "(reads exported files and live sources, uploads over HTTPS, never writes)")
     ap.add_argument("--version", action="version", version=__version__)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name, help_ in (("run", "watch folders until stopped"), ("once", "one scan + upload pass, then exit")):
+    for name, help_ in (("run", "watch folders and read live connections until stopped"), ("once", "one scan + upload pass, then exit")):
         sub.add_parser(name, help=help_).add_argument("--config", "-c")
     d = sub.add_parser("doctor", help="check config, folders, network, API key and scopes; print fixes")
     d.add_argument("--config", "-c")
@@ -563,6 +602,8 @@ def _parser() -> argparse.ArgumentParser:
     s = sub.add_parser("service", help="manage the Windows service")
     s.add_argument("action", choices=("install", "remove", "start", "stop", "status", "purge-data"))
     s.add_argument("--if-configured", action="store_true", help="start only when config and key exist")
+    add_connection_parser(sub)
+    sub.add_parser("selftest", help="check that every live source driver is in this program")
     sub.add_parser("service-host", help=argparse.SUPPRESS)
     return ap
 
@@ -630,6 +671,20 @@ def _service_host() -> int:  # pragma: no cover - only the Service Control Manag
     return 0
 
 
+def _connection(args, paths: InstallPaths) -> int:
+    cfg_file = config_path(args.config, paths=paths)
+    cfg = load_config(cfg_file, check_folders=False)
+    key_file = _key_file_for(cfg_file, paths)
+    protector = _protector_or_none()
+
+    def http() -> httpx.Client:
+        return api_client(cfg, resolve_key(cfg, key_file, protector), _transport())
+
+    piped = getattr(args, "secret_stdin", False)
+    read_secret = (lambda _p: sys.stdin.readline()) if piped else getpass.getpass
+    return connection_command(args, ConnectionStore(key_file.parent, protector), http=http, ask_secret=read_secret)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -644,6 +699,10 @@ def main(argv: list[str] | None = None) -> int:
             return _service(args, paths)
         if args.cmd == "service-host":
             return _service_host()
+        if args.cmd == "selftest":
+            return selftest()
+        if args.cmd == "connection":
+            return _connection(args, paths)
         cfg_file = config_path(args.config, paths=paths)
         try:
             collector = build(cfg_file, _key_file_for(cfg_file, paths), _protector_or_none())
@@ -655,11 +714,12 @@ def main(argv: list[str] | None = None) -> int:
             if args.cmd == "once":
                 collector.tick()
                 print(collector.outbox.counts())
-            else:
+            else:                                              # what the service does, in this console
+                stop = threading.Event()
                 try:
-                    collector.run_forever()
+                    run_service(cfg_file, _key_file_for(cfg_file, paths), _protector_or_none(), stop)
                 except KeyboardInterrupt:
-                    pass
+                    stop.set()
         finally:
             collector.client.close()
             collector.outbox.close()

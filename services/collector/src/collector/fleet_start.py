@@ -40,7 +40,8 @@ def keep_running(name: str, run: Callable[[threading.Event], None], stop: thread
 
 
 def start_fleet(cfg: Config, key: str, stop: threading.Event,
-                transport: Optional[httpx.BaseTransport] = None) -> Callable[[], None]:
+                transport: Optional[httpx.BaseTransport] = None,
+                secrets: Optional[list[str]] = None) -> Callable[[], None]:
     """Start both loops; the returned function waits for them and closes their clients, after ``stop`` is set."""
     clients: list[httpx.Client] = []
     threads: list[threading.Thread] = []
@@ -50,7 +51,7 @@ def start_fleet(cfg: Config, key: str, stop: threading.Event,
         logging.getLogger("collector").addHandler(tail)
         clients = [api_client(cfg, key, transport), api_client(cfg, key, transport)]
         agent = RemoteAgent(clients[0], site=site, state_dir=cfg.state_dir,
-                            diagnostics=lambda: collect(cfg, secrets=[key], log_tail=tail))
+                            diagnostics=lambda: collect(cfg, secrets=[key, *(secrets or [])], log_tail=tail))
         heartbeat = Heartbeat.from_config(cfg, clients[1], site=site)
         for name, run in (("agent", agent.run), ("heartbeat", heartbeat.run)):
             threads.append(threading.Thread(target=keep_running, args=(name, run, stop), name=f"fleet-{name}",

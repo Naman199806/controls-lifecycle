@@ -39,7 +39,7 @@ def test_secret_in_file_rejected(tmp_path):
 
 
 def test_all_errors_reported_together(tmp_path):
-    raw = {"api_url": "http://api.example.test", "folders": [], "proxy": "nope", "max_file_mb": -1, "bogus": 1}
+    raw = {"api_url": "http://api.example.test", "folders": "not a list", "proxy": "nope", "max_file_mb": -1, "bogus": 1}
     with pytest.raises(CollectorConfigError) as e:
         parse_config(raw, base_dir=tmp_path)
     errs = " | ".join(e.value.details["errors"])

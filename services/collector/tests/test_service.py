@@ -169,8 +169,6 @@ def test_first_run_handles_windows_paths_and_quotes(paths, tmp_path):
 def test_first_run_rejects_bad_input_and_writes_nothing(paths, export_dir):
     with pytest.raises(CollectorConfigError, match="https"):
         svc.first_run(paths, FakeProtector(), api_url="ftp://x", api_key=KEY, folders=[str(export_dir)])
-    with pytest.raises(CollectorConfigError, match="folders"):
-        svc.first_run(paths, FakeProtector(), api_url=API, api_key=KEY, folders=[])
     assert not paths.config_file.exists() and not paths.key_file.exists()
 
 

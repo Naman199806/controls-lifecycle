@@ -53,6 +53,12 @@ jobs:
           if ($LASTEXITCODE -ne 1) { throw "doctor should fail on a missing config" }
           $global:LASTEXITCODE = 0
 
+      # The exe itself, not the Python code: set up with its own commands, it must read simulated live sources.
+      - name: Built exe reads OPC UA, MQTT, SQL and a PLC (simulated)
+        run: |
+          python packaging/exe_smoke.py dist/collector.exe
+          if ($LASTEXITCODE -ne 0) { throw "the built exe does not read live sources" }
+
       - name: Build the MSI (WiX)
         run: |
           dotnet tool install --global wix --version 5.0.2

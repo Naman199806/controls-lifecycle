@@ -9,6 +9,7 @@ export const KINDS: { kind: ConnectionKind; label: string; hint: string; example
   { kind: "mes_rest", label: "MES over REST", hint: "Ignition, FactoryTalk or another MES export.", example: "Ignition MES export" },
   { kind: "mes_sql", label: "MES SQL view", hint: "A reporting view the MES team publishes.", example: "FT ProductionCentre view" },
   { kind: "sql", label: "Read-only SQL", hint: "Any database with a read-only login.", example: "Line status database" },
+  { kind: "plc", label: "PLC (direct)", hint: "Rockwell, Siemens, Modbus TCP or Mitsubishi, read by its own protocol.", example: "Filler PLC" },
 ];
 
 export const ROLES: { role: SignalRole; label: string; hint: string }[] = [
@@ -43,6 +44,18 @@ export const STATUS_TEXT: Record<ConnectionStatus, { label: string; tone: "neutr
   on: { label: "On", tone: "success" },
   off: { label: "Off", tone: "neutral" },
 };
+
+export const WAITING_LABEL = "Waiting for its password on the plant PC";
+
+/** The badge for a connection: the plant PC not having what it needs comes before the web's own status. */
+export function statusBadge(c: Pick<Connection, "status" | "health">) {
+  return c.health.collector === "waiting" ? { label: WAITING_LABEL, tone: "accent" as const } : STATUS_TEXT[c.status];
+}
+
+/** What to type, in an administrator PowerShell on the plant PC (brief 334). */
+export function setupCommand(id: string): string {
+  return `& "$env:ProgramFiles\\ControlsLifecycle\\Collector\\collector.exe" connection set ${id}`;
+}
 
 /** A secret-looking endpoint label is refused by the API too; say it before the request. */
 export function labelProblem(label: string): string | null {

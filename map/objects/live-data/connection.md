@@ -4,7 +4,7 @@ cluster: live-data
 universe: live
 status: verified
 verified: 2026-12-20 @ 4e71a511
-description: A live, read-only source for one line (OPC UA, MQTT, SQL, PI, MES); a person turns it on after mapping.
+description: A live, read-only source for one line (OPC UA, MQTT, SQL, PI, MES, native PLC); a person turns it on after mapping.
 entity: db/migrations/0045_connections.sql
 ---
 
@@ -14,7 +14,7 @@ A connection is a named read-only source for a line, with a status that moves dr
 
 ## Why this shape
 
-Secrets never reach the cloud: a connection stores only a label, and the endpoint and credentials stay in the collector's local config. A person confirms every mapped signal before it counts.
+Secrets never reach the cloud: a connection stores only a kind and a label. The address and credentials are typed on the plant PC (`collector connection set`, brief 334) and stay there; until then the collector reports `waiting` and the web says it is waiting for its password. A person confirms every mapped signal before it counts.
 
 ## Shape
 
@@ -32,12 +32,12 @@ Citations: `db/migrations/0045_connections.sql:19`; `packages/store/src/store/co
 
 ## If you change this
 
-- **Hits:** the setup wizard, collector map and signals endpoints, health on the data-health page, OEE and downtime for that line (`GET /lines/{id}/kpis`).
+- **Hits:** the setup wizard, the installed service's supervisor (`services/collector/src/collector/live/`, which lists connections with `GET /collector/connections`), a new kind also needs the DB check (`0334_connection_native_plc.sql`), the API `Kind`, the web `KINDS` and `mapping/config.py`; collector map and signals endpoints, health on the data-health page, OEE and downtime for that line (`GET /lines/{id}/kpis`).
 - **Does not hit:** file imports (they never create a connection); alert rules (they read the stops a connection produces, not the connection).
 
 ## Points in from outside
 
-- **The collector installer on plant PCs** (`collector-installer.yml`, `docs/runbooks/collector-install.md`) calls `/connections/{id}/collector/*`; a path or auth change breaks every installed agent until it updates.
+- **The collector installer on plant PCs** (`collector-installer.yml`, `docs/pilot/collector-install.md`) calls `/collector/connections` and `/connections/{id}/collector/*`; a path or auth change breaks every installed agent until it updates.
 - **The plant's own PLC, OPC UA server or broker** is only ever read.
 
 ## Surfaces
@@ -45,7 +45,7 @@ Citations: `db/migrations/0045_connections.sql:19`; `packages/store/src/store/co
 | Surface | Role |
 |---|---|
 | Web add-data and data-health pages | read and write status |
-| Collector | fetches the map, posts signals and health |
+| Installed collector service | lists connections, runs the ones set up on its PC, fetches the map, posts signals and health |
 | Worker | scans health |
 
 ## See

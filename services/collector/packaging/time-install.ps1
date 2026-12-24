@@ -60,6 +60,17 @@ try {
     while ((Get-Service ControlsLifecycleCollector).Status -ne "Running" -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
     if ((Get-Service ControlsLifecycleCollector).Status -ne "Running") { throw "service not running" }
   }
+  Step "live connection: password typed, the service starts reading" {
+    # Sample data: the address does not answer. The service account must decrypt the password and start the reader.
+    $cid = "0192e0aa-0000-7000-8000-000000000334"
+    ("sample-" + "password") | & $exe connection set $cid --kind opcua --set "endpoint=opc.tcp://127.0.0.1:4" --set "username=reader" --secret-stdin | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "connection set exit $LASTEXITCODE" }
+    $buffer = Join-Path $data "state\connection-$cid.sqlite"
+    $deadline = (Get-Date).AddSeconds(60)
+    while (-not (Test-Path $buffer) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 1 }
+    if (-not (Test-Path $buffer)) { throw "the service did not start the connection within 60 s" }
+    if ((Get-Service ControlsLifecycleCollector).Status -ne "Running") { throw "service not running" }
+  }
   Step "outbound only: no listener, no inbound rule" {
     $pid1 = (Get-CimInstance Win32_Service -Filter "Name='ControlsLifecycleCollector'").ProcessId
     $listening = @(Get-NetTCPConnection -State Listen -OwningProcess $pid1 -ErrorAction SilentlyContinue)

@@ -1,5 +1,6 @@
 {
  "read": {
+  "/collector/connections": "matrix",
   "/connections": "matrix",
   "/connections/{connection_id}": "matrix",
   "/connections/{connection_id}/browse": "matrix",

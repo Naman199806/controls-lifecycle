@@ -1,7 +1,9 @@
 # Collector install guide (plant IT)
 
 The collector is a small Windows service. It watches folders where engineers save controller
-exports and uploads new files over HTTPS. It **never connects to PLCs** and **listens on no port**.
+exports, and reads the live connections you set up (OPC UA, MQTT, SQL, historians, MES, PLCs), and uploads over HTTPS.
+It is **read-only toward plant systems** (it never writes to a PLC, broker, database or MES) and **listens on no port**.
+A PC with no live connection set up connects to nothing on the plant network.
 Reference: `docs/collector.md`. Code: `services/collector/`.
 
 Expect about 30 minutes with IT and one controls engineer present. The whole install, from "yes" to the first export seen, is
@@ -9,6 +11,33 @@ timed in `docs/pilot/install-timing.md`.
 
 **Fast path (MSI).** Run the MSI, then `collector configure`, `collector doctor`, `collector service start` (section 6).
 The sections below explain each part for IT review.
+
+## 0. From an empty PC: the exact steps
+
+Written for a plant engineer with local administrator rights on a Windows 10/11 or Server 2016+ PC.
+You need from your tenant admin: the MSI (and its SHA-256), the API URL, and an API key with scopes `ingest:write` and
+`jobs:read`. Nothing else has to be installed first: no Python.
+
+1. Copy the MSI to the PC. In PowerShell, check it: `Get-FileHash .\ControlsLifecycleCollector-<version>.msi`.
+2. Open **PowerShell as administrator** and install:
+   ```powershell
+   msiexec /i .\ControlsLifecycleCollector-<version>.msi /qn /l*v install.log
+   $collector = "$env:ProgramFiles\ControlsLifecycle\Collector\collector.exe"
+   & $collector selftest          # every line must say [ok]
+   ```
+3. Give it the API URL and key. It asks for both (the key is hidden), then for export folders and a proxy. Leave the
+   folders empty if this PC only reads live sources.
+   ```powershell
+   & $collector configure
+   ```
+4. `& $collector doctor`, then `& $collector service start`.
+5. In the web app: **Settings > Integrations > Live connections > Connect a line**. Pick the line and the source, give
+   it a name. Copy the command the page shows. The status reads *Waiting for its password on the plant PC*.
+6. On the PC, run that command and answer the questions (section 6a). Passwords are typed here and stay here.
+7. Within a minute the web shows the connection as tested. Map the signals, save (that is the approval), preview, turn on.
+8. Open the line's **Losses & KPIs** page: values from the plant are there.
+
+Nothing needs restarting after steps 5 to 7. The service starts again by itself when the PC restarts.
 
 ## 1. Prerequisites
 
@@ -171,6 +200,48 @@ Service name in every case: `ControlsLifecycleCollector`.
 (25 s by default) the audit log `state_dir\audit.jsonl` shows `file_queued`, then `uploaded`, then
 `job_succeeded` with a device count. The devices appear in the web app, and the go-live checklist's
 "Connection healthy" item turns green.
+
+## 6a. Live connections
+
+```powershell
+& $collector connection list                  # what was made on the web, and what each waits for
+& $collector connection set <id>              # asks for the address, user and password
+& $collector connection password <id>         # a changed password
+& $collector connection remove <id>           # this PC stops reading it
+```
+
+The service notices every change within a few seconds and starts, restarts or stops that connection by itself. It also
+follows the map approved on the web, and whatever the fleet page pushes. A connection that fails (wrong password,
+missing certificate, PLC off) is shown as down with the reason, is retried, and never stops the others.
+
+Without prompts, give `--set key=value` once per setting (never a password; pipe that in with `--secret-stdin`):
+
+| Source | Settings | Secret asked for | Also needs |
+|---|---|---|---|
+| OPC UA | `endpoint`, `username`, `security`, `certificate`, `private_key` | password (if a username) | A read-only user. Certificates are copied into the data folder. A private key with a passphrase is not supported. |
+| MQTT / Sparkplug B | `host`, `port` (8883), `tls`, `username`, `ca_file`, `topics` | password (if a username) | Subscribe rights only. |
+| SQL, MES SQL view | `dialect` (mssql, postgres, mysql, sqlite), `allow_list`, `query`, `sqlite_path` | connection string | A read-only login and an [allow-list](../connect/collector.md). PostgreSQL is built in. **SQL Server and MySQL need their ODBC driver installed on this PC** (Microsoft ODBC Driver 18, or MySQL Connector/ODBC). |
+| PI Web API | `base_url`, `username`, `data_server` | password | Basic authentication. |
+| Canary | `base_url` | read token | |
+| MES over REST | `base_url`, `path`, `profile`, `username` | password, or a token | |
+| PLC (direct) | `protocol` (rockwell, siemens, modbus, mitsubishi), `host`, `port`, `slot`, `rack`, `unit_id`, `tags` | none | `tags` lists the addresses to read; they are what the web offers to map. |
+
+`flush_interval_s`, `health_interval_s`, `map_refresh_s` and `period_ms` can be set the same way.
+
+**What stays on this PC:** the address, user name, certificates and password, in
+`C:\ProgramData\ControlsLifecycle\Collector\connections` (readable by SYSTEM, Administrators and the service only; the
+password is DPAPI-encrypted). The cloud gets the values of the mapped signals, the names the source offers for mapping,
+and the status.
+
+**Outbound ports:** besides 443 to the API, the PC must reach each source on the plant network (for example 4840 OPC UA,
+8883 MQTT, 1433 SQL Server, 44818 Rockwell, 102 Siemens, 502 Modbus).
+
+**Nothing already read is lost:** values wait on disk (`state\connection-<id>.sqlite`) while the internet or the API is
+down, and the approved map is kept there too, so a restarted PC goes on reading without internet. Values the plant
+changes while the PC or service is off are not read.
+
+A connection turned **off** on the web keeps being read (nothing is calculated from it). To stop the reading itself, use
+`connection remove` on the PC. Set each connection up on one plant PC only; a second one would read it too.
 
 ## 7. Update
 
