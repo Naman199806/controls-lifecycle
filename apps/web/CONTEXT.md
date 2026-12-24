@@ -45,3 +45,5 @@ CI job `web` (lint, unit tests with coverage, build) in `ci.yml`; browser specs 
 Next.js here has breaking changes: read [AGENTS.md](AGENTS.md) in this folder first.
 
 See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
+
+Jobs (brief 330): `features/personas/jobs.ts` (operator to manager, mirrors `store.tenants`), the invite and team table in `features/line-members/`, and `features/home/operator-home.tsx` (their line, the current stop, the handover).

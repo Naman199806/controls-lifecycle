@@ -54,7 +54,8 @@ from `tenant_member`: the only one the person belongs to, or the one named by `X
 member of it. Otherwise 401. An owner, admin or member holds the plant scopes (every route scope except `oem:*`,
 never `admin`); a viewer holds the `:read` ones only. Routes with a permission-matrix check still apply it. Many write
 routes have no such check (`scope_only` in `services/api/tests/inventory/`), so there the scope is the only guard.
-A claim, when present, keeps working as before. A one-company answer is cached for 60 seconds.
+A claim, when present, keeps working as before. Nothing is cached: a removal or a role change counts on the person's
+next request, on every API instance (brief 330).
 
 **Active tenant for a request.**
 1. The JWT claim `app_metadata.tenant_id`, when present, wins.

@@ -342,8 +342,8 @@ test("an operator joins from the invite and does the floor part on a phone", asy
   await step("admin", "Invite the operator with their job and line", async () => {
     await go(admin, "/settings/team");
     await main(admin).getByRole("textbox", { name: /^Email/ }).fill(PEOPLE.operator.email);
-    await choose(main(admin).getByRole("combobox", { name: /^Job/ }), { label: "Operator" });
-    const lines = main(admin).getByRole("combobox", { name: /^Line/ });
+    await choose(main(admin).getByRole("combobox", { name: /^Job(?! for)/ }), { label: "Operator" });
+    const lines = main(admin).getByRole("combobox", { name: /^Line(?! for)/ });
     const option = lines.locator("option", { hasText: truth().line });
     await expect(option).toHaveCount(1);
     await choose(lines, (await option.getAttribute("value"))!);
@@ -399,10 +399,10 @@ test("changing the operator's job, then removing them, takes effect on their nex
   const email = PEOPLE.operator.email;
   const nextMembers = () => operator.waitForResponse((r) => r.url().startsWith(API) && /\/me\/profile$/.test(r.url()));
 
-  await go(operator, "/");
+  await operator.goto("/");                                 // not counted: this is not part of the first day
   await expect(operator.getByTestId("operator-home")).toBeVisible();
 
-  await go(admin, "/settings/team");
+  await admin.goto("/settings/team");
   const row = main(admin).locator(`[data-team-row="${email}"]`);
   const saved = admin.waitForResponse((r) => r.request().method() === "PATCH" && r.url().includes("/members/"));
   await row.getByRole("combobox", { name: /^Job for/ }).selectOption("manager");
@@ -413,7 +413,7 @@ test("changing the operator's job, then removing them, takes effect on their nex
   expect((await (await answer).json()).job).toBe("manager");
   await expect(operator.getByTestId("operator-home")).toHaveCount(0);
 
-  await go(admin, "/settings/team");
+  await admin.goto("/settings/team");
   await row.getByRole("button", { name: "Remove", exact: true }).click();
   const gone = admin.waitForResponse((r) => r.request().method() === "DELETE" && r.url().includes("/members/"));
   await admin.getByRole("button", { name: "Remove member" }).click();

@@ -83,10 +83,9 @@ for security:
 | tries to create a user (POST) | answers 501: people join by invite or first SSO sign-in, so SCIM cannot hand out access |
 
 How the 5 minutes are kept: every request from a person is checked against current membership and revocation
-(`services/api/src/api/core/deprovision.py`, wired in `core/auth.py`). The answer is cached **60 seconds**, not the
-hour an access token lives; the API instance that took the SCIM call applies it immediately, the others within
-60 seconds. If the check cannot be made the request is refused (503), never allowed. The last owner of a company cannot
-be deprovisioned (409). Tests: `services/api/tests/core/test_deprovision.py` (pins cache lifetime below the 5 minute
-promise, a mock IdP signing in over SAML and OIDC), `services/api/tests/test_scim_routes.py`,
+(`services/api/src/api/core/deprovision.py`, wired in `core/auth.py`). The answer is **not cached**, so it applies on
+the person's next request on every API instance, not after the hour an access token lives. If the check cannot be made the request is refused (503), never allowed. The last owner of a company cannot
+be deprovisioned (409). Tests: `services/api/tests/core/test_deprovision.py` (plus
+`core/test_membership_next_request.py`; a mock IdP signing in over SAML and OIDC), `services/api/tests/test_scim_routes.py`,
 `packages/store/tests/test_scim_db.py`. Not yet: SCIM group push and user creation (**planned 2027-04-30**); a
 dedicated `scim:write` scope instead of `plant:write` (**planned 2027-01-31**).
