@@ -107,11 +107,22 @@ def test_matrix_view_marks_overrides_and_admin_only_rows():
     assert any(r["action"] == "line_book.approve.safety" and r["roles"]["quality"]["locked"] for r in view)
 
 
-def test_persona_maps_to_role():
-    assert p.role_for_persona("engineer") == "line_owner"
-    assert p.role_for_persona("manager") == "manager"
-    assert p.role_for_persona("quality") == "quality"
-    assert p.role_for_persona("nonsense") is None
+def test_the_role_comes_from_the_job_and_no_job_is_floor_work():
+    want = {"operator": "operator", "technician": "maintenance", "supervisor": "line_owner", "engineer": "line_owner",
+            "manager": "manager", "quality": "quality", "controls": "controls", None: "operator", "boss": "operator"}
+    assert {job: p.role_for_job(job) for job in want} == want
+
+
+def test_an_operator_has_floor_work_only():
+    mine = {k for k, a in p.ACTIONS.items() if "operator" in a.default}
+    assert mine == {"tickets.create", "tickets.comment", "tickets.assign", "tickets.close", "projects.post_status",
+                    "line_book.edit_general", "line_book.propose_change"}
+    assert not mine & p.SETUP_ACTIONS
+
+
+def test_roles_are_named_after_the_jobs():
+    assert p.ROLE_LABEL == {"manager": "Manager", "maintenance": "Technician", "line_owner": "Supervisor or engineer",
+                            "quality": "Quality", "controls": "Controls", "operator": "Operator"}
 
 
 def test_session_timeout_bounds():
@@ -132,13 +143,15 @@ def test_link_defaults_are_30_days_for_boards_and_7_for_guests():
     assert p.link_days("board", 90) == 90 and p.link_days("board", 9999) == 365
 
 
-def test_idp_group_mapping():
-    m = {"Plant-Quality": "quality", "Plant-Controls": "controls", "Plant-Admins": "admin"}
-    assert p.map_idp_groups(["Plant-Quality", "other"], m) == "quality"
-    assert p.map_idp_groups(["plant-controls"], m) == "controls"            # case-insensitive
-    assert p.map_idp_groups(["Plant-Admins", "Plant-Quality"], m) == "admin"   # the most privileged wins
+def test_identity_provider_groups_set_the_job():
+    m = {"Acme-QA": "quality", "Acme-Controls": "controls", "Acme-Admins": "admin"}
+    assert p.map_idp_groups(["Acme-QA", "other"], m) == "quality"
+    assert p.map_idp_groups(["acme-controls", "Acme-QA"], m) == "controls"       # case-insensitive, most privileged
+    assert p.map_idp_groups(["Acme-Admins"], m) is None                          # owner or admin is never a group
     assert p.map_idp_groups(["unknown"], m) is None
-    assert p.map_idp_groups([], m) is None
+    assert p.map_idp_groups(["Plant-Maintenance"]) == "technician"               # understood without setup
+    assert p.map_idp_groups(["Line-Owners", "Operator"]) == "supervisor"
+    assert p.map_idp_groups([]) is None
 
 
 def test_device_type_from_user_agent():

@@ -2,22 +2,23 @@
 import type { LinkItem, MatrixRow, PermissionsView } from "./types";
 
 const ROLES = [
-  { id: "manager", label: "Plant manager" }, { id: "maintenance", label: "Maintenance" }, { id: "line_owner", label: "Line owner" },
-  { id: "quality", label: "Quality" }, { id: "controls", label: "Controls" },
+  { id: "manager", label: "Manager" }, { id: "maintenance", label: "Technician" }, { id: "line_owner", label: "Supervisor or engineer" },
+  { id: "quality", label: "Quality" }, { id: "controls", label: "Controls" }, { id: "operator", label: "Operator" },
 ];
 const DOMAINS = [
   { id: "tickets", label: "Tickets" }, { id: "projects", label: "Projects" }, { id: "line_book", label: "Line book" },
   { id: "routing", label: "Teams and routing" }, { id: "connections", label: "Connections" }, { id: "plant_settings", label: "Plant settings" },
 ];
-const ALL = ["manager", "maintenance", "line_owner", "quality", "controls"];
+const STAFF = ["manager", "maintenance", "line_owner", "quality", "controls"];
+const ALL = [...STAFF, "operator"];
 
 // [action, label, default roles, safety-floor roles]
 const SPEC: [string, string, string[], string[]][] = [
   ["tickets.create", "Create a ticket", ALL, []],
   ["tickets.comment", "Comment on a ticket", ALL, []],
   ["tickets.create_label", "Create a new ticket label", ["manager", "maintenance", "line_owner", "controls"], []],
-  ["tickets.assign", "Assign or reassign a ticket", ["manager", "maintenance", "line_owner", "controls"], []],
-  ["tickets.close", "Close a ticket", ["manager", "maintenance", "line_owner", "controls"], []],
+  ["tickets.assign", "Assign or reassign a ticket", ["manager", "maintenance", "line_owner", "controls", "operator"], []],
+  ["tickets.close", "Close a ticket", ["manager", "maintenance", "line_owner", "controls", "operator"], []],
   ["tickets.see_restricted", "See restricted tickets", ["manager", "quality"], []],
   ["projects.edit", "Edit projects", ["manager", "line_owner", "controls"], []],
   ["projects.post_status", "Post a project status", ALL, []],
@@ -37,7 +38,7 @@ const SPEC: [string, string, string[], string[]][] = [
   ["plant_settings.maintenance", "Edit maintenance plans and machine records", ["manager", "maintenance", "line_owner", "controls"], []],
   ["plant_settings.limits", "Set quality limits and baselines", ["manager", "line_owner", "quality", "controls"], []],
   ["plant_settings.spares", "Manage spares, stock and buying", ["manager", "maintenance", "line_owner", "controls"], []],
-  ["plant_settings.import", "Import plant data files", ALL, []],
+  ["plant_settings.import", "Import plant data files", STAFF, []],
 ];
 
 const matrix: MatrixRow[] = SPEC.map(([action, label, roles, floor]) => ({

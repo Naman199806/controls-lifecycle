@@ -41,7 +41,8 @@ function HomeByPersona({ dashboard }: { dashboard: ReactNode }) {
   const { role, chosen } = useRole();
   const tour = search?.has("tour") ?? false;
   const byRole = chosen && role != null && !tour;
-  const operator = profile?.job === "operator" && !tour;
+  // Brief 335: the operator's Home while they look at the operator's workspace; another view they pick wins.
+  const operator = (profile?.operator_home ?? (profile?.job === "operator" && persona === "maintenance")) && !tour;
   // Pilot focus (brief 141): Home leads with the one number for everyone; no redirect while focus is on or loading.
   const to = operator || focus.loading || (focus.enabled && !tour) || byRole ? null : homeRedirect(persona, homeLineId, { tour });
   useEffect(() => { if (to) router.replace(to); }, [to, router]);

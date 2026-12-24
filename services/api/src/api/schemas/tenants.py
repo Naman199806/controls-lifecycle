@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-Job = Literal["operator", "technician", "supervisor", "engineer", "manager"]
+Job = Literal["operator", "technician", "supervisor", "engineer", "manager", "quality", "controls"]
 TenantRole = Literal["owner", "admin", "member", "viewer"]
 
 

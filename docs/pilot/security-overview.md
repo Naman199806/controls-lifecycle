@@ -175,16 +175,18 @@ Every route that changes something is in one group, listed in `services/api/src/
 one guard on every request (`services/api/tests/test_write_rules_roles.py`). A route with no group fails the build
 (`services/api/tests/test_write_route_permissions.py`, which also generates the table below).
 
-* A person's plant role (Plant manager, Maintenance, Line owner, Quality, Controls) is their persona. A member starts as
-  Line owner. **People can choose their own persona**, and an admin can change it: company settings therefore do not
-  depend on it.
-* "Operator" is a member who is on lines only as operator or viewer. "Viewer" is a company role that only reads.
+* A person's permissions come from the **job** an owner or admin gave them (or their identity provider): Operator,
+  Technician, Supervisor, Engineer, Manager, Quality or Controls. A member without a job has floor work only.
+* What a person **sees** is their own choice (their view). Changing it never changes what they may do, and no route lets
+  a member give themselves a job (`services/api/tests/test_job_is_given.py`; the database refuses it too).
+* Someone who is on lines only as operator or viewer gets no plant setup, whatever their job. "Viewer" is a company role
+  that only reads.
 * An admin can take a permission away from a role in Settings > Permissions, never add one.
 * API keys and service principals are decided by their scopes.
 
 <!-- write-access:start (generated, do not edit) -->
 
-| What can be changed | Owner, admin | Plant manager | Maintenance | Line owner (member default) | Quality | Controls | Operator | Viewer | Routes: areas |
+| What can be changed | Owner, admin | Manager | Technician | Supervisor, engineer | Quality | Controls | Operator, or no job yet | Viewer | Routes: areas |
 |---|---|---|---|---|---|---|---|---|---|
 | Company setting: change company settings | yes | no | no | no | no | no | no | no | 84: ai switch, ai usage, api keys, audit, case studies, chat, contribution, data lifecycle, data retention, embed, integrations, it review, kpi library, line book, line hub, line members, moc, notifications, oem, papercuts, partners, person onboarding, personas, plans, references, report schedules, sandbox, sidebar, tenant admin, v1 webhooks |
 | Company setting: manage links that need no login | yes | no | no | no | no | no | no | no | 2: permissions |

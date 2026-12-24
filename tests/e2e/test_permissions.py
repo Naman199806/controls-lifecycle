@@ -80,6 +80,8 @@ def test_admin_tightens_and_revokes_member_is_refused_and_everything_is_audited(
     with tenant_session(engine, tid, users["boss"]) as s:
         plant = plants.create(s, "Plant 1")
         personas.set_profile(s, uuid.UUID(users["mo"]), persona="maintenance")
+        s.conn.execute(text("update member_profile set job = 'technician' where tenant_id = :t and user_id = :u"),
+                       {"t": tid, "u": users["mo"]})     # brief 335: the job, not the view, is the role
     monkeypatch.setattr("api.db.get_engine", lambda: engine)
     monkeypatch.setattr(routing, "get_engine", lambda: engine)
     monkeypatch.setenv("DATABASE_URL", _url())          # the audit middleware writes its rows to the database

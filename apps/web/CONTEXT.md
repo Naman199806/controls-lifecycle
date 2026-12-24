@@ -49,4 +49,4 @@ Next.js here has breaking changes: read [AGENTS.md](AGENTS.md) in this folder fi
 
 See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
 
-Jobs (brief 330): `features/personas/jobs.ts` (operator to manager, mirrors `store.tenants`), the invite and team table in `features/line-members/`, and `features/home/operator-home.tsx` (their line, the current stop, the handover).
+Jobs (briefs 330, 335): a member with no job is told who can give one (`features/personas/no-job-notice.tsx`). `features/personas/jobs.ts` (operator to controls, mirrors `store.tenants`), the invite and team table in `features/line-members/`, and `features/home/operator-home.tsx` (their line, the current stop, the handover).

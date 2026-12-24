@@ -48,10 +48,10 @@ def decisions() -> dict[str, dict]:
 # ---- the table in the security overview ------------------------------------------------------------------------------
 
 #: column -> (matrix role, tenant owner or admin, only an operator or viewer on their lines, tenant viewer)
-COLUMNS = (("Owner, admin", None, True, False, False), ("Plant manager", "manager", False, False, False),
-           ("Maintenance", "maintenance", False, False, False), ("Line owner (member default)", "line_owner", False, False, False),
+COLUMNS = (("Owner, admin", None, True, False, False), ("Manager", "manager", False, False, False),
+           ("Technician", "maintenance", False, False, False), ("Supervisor, engineer", "line_owner", False, False, False),
            ("Quality", "quality", False, False, False), ("Controls", "controls", False, False, False),
-           ("Operator", "line_owner", False, True, False), ("Viewer", None, False, False, True))
+           ("Operator, or no job yet", "operator", False, False, False), ("Viewer", None, False, False, True))
 
 
 def _may(action: str | None, role, admin: bool, floor_only: bool, viewer: bool) -> bool:

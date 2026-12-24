@@ -27,7 +27,7 @@ Citations: `db/migrations/0001_core_schema.sql:16`; `db/migrations/0057_line_mem
 
 ## Connected to
 
-- **Job (brief 330):** `member_profile.job` (operator, technician, supervisor, engineer, manager), set by an invite or an admin. One table maps it to persona and line roles (`packages/store/src/store/tenants.py`, mirrored in `apps/web/features/personas/jobs.ts`); it decides Home, never RLS.
+- **Job (briefs 330, 335):** `member_profile.job` (operator, technician, supervisor, engineer, manager, quality, controls), set by an invite, an owner or admin, or the identity provider. One table maps it to persona, line roles and the permission role (`packages/store/src/store/tenants.py`, mirrored in `apps/web/features/personas/jobs.ts`). **The permission role is read from the job, never from the persona** (the view a person picks). No job: floor work only. A trigger (`0335_job_is_given.sql`) stops a member writing their own job. It decides permissions and Home, never RLS tenancy.
 - **Name and email:** `member_contacts()` (`0330_people_jobs.sql`): the name given when joining, else the sign-in's, else the org chart's. Members see names; only owners and admins see emails.
 - **Floor settings (briefs 304, 319):** language (English or Spanish), glove mode and glare mode follow the person (`user_locale`, `0319_floor_settings.sql`; `GET/PUT /me/floor-settings`). The browser copy is a cache; the account wins at sign-in and a signed-out kiosk keeps its own (`apps/web/features/floor-mode/account.ts`). Words in `apps/web/messages/`; review sheet `docs/spanish-review.csv`.
 - **owned-by:** [tenant](../plant-model/tenant.md)

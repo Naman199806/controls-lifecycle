@@ -170,6 +170,8 @@ def world(engine, monkeypatch):
         plant = plants.create(s, "Plant 1")
         for key, persona in (("mo", "maintenance"), ("quin", "quality"), ("cy", "controls"), ("lou", "engineer")):
             personas.set_profile(s, uuid.UUID(users[key]), persona=persona)
+            s.conn.execute(text("update member_profile set job = :j where tenant_id = :t and user_id = :u"),
+                           {"j": "technician" if persona == "maintenance" else persona, "t": tid, "u": users[key]})     # brief 335
         s.conn.execute(text("insert into team (id, tenant_id, plant_id, name) values (:i, :t, :p, 'Controls')"),
                        {"i": (team := uuid.uuid4()), "t": tid, "p": plant.id})
         s.conn.execute(text("insert into team_member (team_id, tenant_id, user_id, user_name) values (:tm, :t, :u, 'Cy')"),
@@ -192,9 +194,10 @@ def test_every_role_is_refused_where_the_matrix_says_on_the_real_database(world)
             got = c.post(f"/probe/{key}", headers=as_(who)).status_code
             assert got == (200 if role in spec.default else 403), (who, key, got)
     assert all(c.post(f"/probe/{k}", headers=as_("boss")).status_code == 200 for k in matrix.ACTIONS)
-    # A member with no persona row gets the default for their tenant role (engineer = line owner).
+    # A member nobody gave a job has floor work only (brief 335).
     assert c.post("/probe/tickets.create", headers=as_("nobody")).status_code == 200
     assert c.post("/probe/routing.edit", headers=as_("nobody")).status_code == 403
+    assert c.post("/probe/plant_settings.lines", headers=as_("nobody")).status_code == 403
 
 
 def test_matrix_page_shows_everyone_the_table_and_what_they_may_do(world):

@@ -25,7 +25,7 @@ ID = str(uuid.uuid4())
 
 #: who -> (matrix role, tenant owner or admin, only an operator on their lines, token scopes)
 WHO = {"owner": ("manager", True, False, PLANT_SCOPES), "admin": ("manager", True, False, PLANT_SCOPES),
-       "member": ("line_owner", False, False, PLANT_SCOPES), "operator": ("line_owner", False, True, PLANT_SCOPES),
+       "member": ("line_owner", False, False, PLANT_SCOPES), "operator": ("operator", False, False, PLANT_SCOPES),
        "viewer": (None, False, False, READ_SCOPES)}
 EVERY, ADMINS, WRITERS = tuple(WHO), ("owner", "admin"), ("owner", "admin", "member", "operator")
 #: one route (or two, where the matrix splits them) of every group -> who gets through
@@ -155,6 +155,8 @@ def test_the_database_tells_member_operator_viewer_and_admin_apart(engine, monke
             conn.execute(text("insert into tenant_member (tenant_id, user_id, role) values (:t, :u, :r)"),
                          {"t": tid, "u": users[who], "r": role})
     with tenant_session(engine, tid, users["owner"]) as s:
+        s.conn.execute(text("insert into member_profile (tenant_id, user_id, persona, job) values (:t, :u, 'engineer', 'engineer')"),
+                       {"t": tid, "u": users["member"]})
         line = lines.create(s, plants.create(s, "Sample plant").id, "Sample line")
         s.conn.execute(text("insert into line_member (tenant_id, line_id, user_id, role, display_name) "
                             "values (:t, :l, :u, 'operator', 'Sample operator')"),

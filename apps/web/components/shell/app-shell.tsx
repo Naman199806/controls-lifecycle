@@ -31,6 +31,7 @@ import { NavSearch, NavSearchResults } from "./nav-search";
 import { NavLink, NavSectionBlock, RailSection, useSectionState } from "./nav-section";
 import { PersonaMenu } from "./persona-menu";
 import { RoleBanner } from "./role-banner";
+import { NoJobNotice } from "@/features/personas/no-job-notice";
 import { useRole } from "@/features/roles";
 import { ShellStateProvider, useShell } from "./shell-state";
 import { TenantMenu } from "./tenant-menu";
@@ -113,6 +114,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
           <StaleDataNote />
           <LazyAiOffBanner />
           <Suspense fallback={null}><RoleBanner /></Suspense>
+          <NoJobNotice />
           <Suspense fallback={null}><MergedPageTabs /></Suspense>
           {children}
         </main>

@@ -1,6 +1,7 @@
 """Who can do what (brief 206): the permission matrix, plant security settings and the links that need no login.
 
-A role is the persona under another name (engineer = line owner). Tenant owners and admins pass every check, so
+The role comes from the JOB an owner or admin gave the person (brief 335), never from the view they chose for
+themselves. A member with no job has floor work only (the operator role). Tenant owners and admins pass every check, so
 tightening can never lock the plant out of its own settings. For everyone else the answer is a fixed table of
 defaults (``ACTIONS``) that an admin can only TIGHTEN: an override removes a role from an action, for the whole plant
 or for the members of one team. It can never add a role, and a safety floor (``floor``) keeps the roles a controlled
@@ -19,11 +20,13 @@ from uuid import UUID
 from ._sql import execute, one_or_none, rows
 from .errors import StoreInvalidInput, StoreNotFound
 from .session import TenantSession
-from .tenants import TenantForbidden
+from .tenants import JOBS, TenantForbidden, job_setup
 
-ROLES = ("manager", "maintenance", "line_owner", "quality", "controls")
-ROLE_LABEL = {"manager": "Plant manager", "maintenance": "Maintenance", "line_owner": "Line owner",
-              "quality": "Quality", "controls": "Controls"}
+ROLES = ("manager", "maintenance", "line_owner", "quality", "controls", "operator")
+#: Named after the jobs that carry them (store.tenants), so the invite, this page and the security overview agree.
+ROLE_LABEL = {"manager": "Manager", "maintenance": "Technician", "line_owner": "Supervisor or engineer",
+              "quality": "Quality", "controls": "Controls", "operator": "Operator"}
+NO_JOB_ROLE = "operator"
 DOMAINS = ("tickets", "projects", "line_book", "routing", "connections", "plant_settings")
 DOMAIN_LABEL = {"tickets": "Tickets", "projects": "Projects", "line_book": "Line book", "routing": "Teams and routing",
                 "connections": "Connections", "plant_settings": "Plant settings"}
@@ -32,14 +35,13 @@ CONTROLLED_SECTIONS = ("settings", "recipe", "safety", "quality_spec", "sop_step
 SECTION_LABEL = {"settings": "Machine settings and setpoints", "recipe": "Recipes and changeover", "safety": "Safety rules and LOTO points",
                  "quality_spec": "Quality specs and inspection limits", "sop_steps": "SOP steps", "plc_version": "PLC and program versions",
                  "substitution_bom": "Spare substitutions and BOM"}
-PERSONA_ROLE = {"engineer": "line_owner", "manager": "manager", "maintenance": "maintenance", "quality": "quality",
-                "controls": "controls"}
 
 MAX_OVERRIDES = 400
 SESSION_MIN, SESSION_MAX, SESSION_DEFAULT = 15, 1440, 480        # minutes
 BOARD_DAYS, GUEST_DAYS, GUEST_MAX_DAYS, BOARD_MAX_DAYS = 30, 7, 14, 365
 LINK_KINDS = ("board", "guest")
-_ALL = frozenset(ROLES)
+_ALL = frozenset(ROLES)                          # floor work: every job, the operator included
+_STAFF = _ALL - {"operator"}
 
 
 @dataclass(frozen=True)
@@ -62,7 +64,7 @@ def _a(key: str, label: str, roles: Iterable[str], floor: Iterable[str] = ()) ->
     return key, Action(key, key.split(".", 1)[0], label, frozenset(roles), frozenset(floor))
 
 
-_M, _MA, _L, _Q, _C = ROLES
+_M, _MA, _L, _Q, _C, _O = ROLES
 _APPROVERS = {
     "settings": ((_C, _L, _M), (_C,)),
     "recipe": ((_L, _Q, _M), (_Q,)),
@@ -77,8 +79,8 @@ ACTIONS: dict[str, Action] = dict([
     _a("tickets.create", "Create a ticket", _ALL),
     _a("tickets.comment", "Comment on a ticket", _ALL),
     _a("tickets.create_label", "Create a new ticket label", (_M, _MA, _L, _C)),
-    _a("tickets.assign", "Assign or reassign a ticket", (_M, _MA, _L, _C)),
-    _a("tickets.close", "Close a ticket", (_M, _MA, _L, _C)),
+    _a("tickets.assign", "Assign or reassign a ticket", (_M, _MA, _L, _C, _O)),
+    _a("tickets.close", "Close a ticket", (_M, _MA, _L, _C, _O)),
     _a("tickets.see_restricted", "See restricted tickets", (_M, _Q)),
     _a("projects.edit", "Edit projects", (_M, _L, _C)),
     _a("projects.post_status", "Post a project status", _ALL),
@@ -95,7 +97,7 @@ ACTIONS: dict[str, Action] = dict([
     _a("plant_settings.maintenance", "Edit maintenance plans and machine records", (_M, _MA, _L, _C)),
     _a("plant_settings.limits", "Set quality limits and baselines", (_M, _L, _Q, _C)),
     _a("plant_settings.spares", "Manage spares, stock and buying", (_M, _MA, _L, _C)),
-    _a("plant_settings.import", "Import plant data files", _ALL),
+    _a("plant_settings.import", "Import plant data files", _STAFF),
 ])
 
 #: Brief 328: what someone who is only an operator or a viewer on their lines may not do. Their floor work (tickets, the
@@ -112,8 +114,9 @@ ADMIN_ONLY_LABEL = {"permissions.edit": "Change who can do what", "links.manage"
 
 # ---- pure rules -----------------------------------------------------------------------------------------------------
 
-def role_for_persona(persona: Optional[str]) -> Optional[str]:
-    return PERSONA_ROLE.get(persona or "")
+def role_for_job(job: Optional[str]) -> str:
+    """The matrix role a job carries. No job, or one this code does not know, is floor work only."""
+    return job_setup(job).permission_role if job in JOBS else NO_JOB_ROLE
 
 
 def is_floor_only(line_roles: Iterable[str]) -> bool:
@@ -198,14 +201,23 @@ def link_days(kind: str, days: Optional[int]) -> int:
     return min(max(1, int(days)), cap)
 
 
-def map_idp_groups(groups: Iterable[str], mapping: Mapping[str, str]) -> Optional[str]:
-    """SSO readiness (documentation, no SSO build): the identity-provider groups a person is in -> their role. Case-insensitive;
-    when several match the most privileged wins (admin, then manager, ...). None when no group is mapped."""
-    order = ("admin", *ROLES)
+#: Most privileged first: a person in several identity-provider groups gets the first of these.
+JOB_PRIVILEGE = ("manager", "controls", "quality", "engineer", "supervisor", "technician", "operator")
+#: Group and SCIM role names understood without any setup: the job itself, and "Plant-Quality", "Line-Owners", ...
+IDP_DEFAULT_GROUPS: dict[str, str] = {
+    **{j: j for j in JOBS}, **{f"plant-{j}s": j for j in ("manager", "operator", "technician", "supervisor", "engineer")},
+    "plant-maintenance": "technician", "line-owners": "supervisor", "plant-quality": "quality",
+    "plant-controls": "controls",
+}
+
+
+def map_idp_groups(groups: Iterable[str], mapping: Mapping[str, str] = IDP_DEFAULT_GROUPS) -> Optional[str]:
+    """The identity provider's groups or roles -> the person's JOB. Case-insensitive; when several match the most
+    privileged wins. None when nothing is mapped. Owner and admin are never given this way."""
     wanted = {k.strip().lower(): v for k, v in mapping.items()}
     hits = {wanted[g.strip().lower()] for g in groups if isinstance(g, str) and g.strip().lower() in wanted}
-    hits = {h for h in hits if h in order}
-    return min(hits, key=order.index) if hits else None
+    hits = {h for h in hits if h in JOB_PRIVILEGE}
+    return min(hits, key=JOB_PRIVILEGE.index) if hits else None
 
 
 def device_type(user_agent: Optional[str]) -> str:
@@ -248,7 +260,7 @@ def context(s: TenantSession) -> Context:
     admin = _is_admin(s)
     try:
         profile = personas.get_profile(s)
-        role = None if profile.tenant_role == "viewer" else role_for_persona(profile.persona)   # a viewer only reads
+        role = None if profile.tenant_role == "viewer" else role_for_job(profile.job)           # a viewer only reads
     except StoreNotFound:
         role = None
     teams = frozenset(r.team_id for r in rows(s, "select team_id from team_member where user_id = :u", u=s.user_id))
@@ -358,9 +370,9 @@ def touch_link(s: Any, link_id: UUID) -> None:
     execute(s, "update access_link set last_opened_at = now(), open_count = open_count + 1 where id = :i", i=link_id)
 
 
-__all__ = ["ACTIONS", "ADMIN_ONLY", "ADMIN_ONLY_LABEL", "Action", "CONTROLLED_SECTIONS", "Context", "DOMAINS",
+__all__ = ["IDP_DEFAULT_GROUPS", "JOB_PRIVILEGE", "NO_JOB_ROLE", "ACTIONS", "ADMIN_ONLY", "ADMIN_ONLY_LABEL", "Action", "CONTROLLED_SECTIONS", "Context", "DOMAINS",
            "FLOOR_LINE_ROLES", "Override", "ROLES", "SETUP_ACTIONS", "allowed_actions", "is_floor_only",
            "apply_default_expiry", "check", "check_override", "check_override_set", "check_session_timeout", "context",
            "default_link_days", "device_type", "get_security", "is_allowed", "link_days", "link_status", "list_links",
            "map_idp_groups", "matrix_view", "overrides", "replace_overrides", "require_admin", "revoke_link",
-           "role_for_persona", "set_security", "touch_link"]
+           "role_for_job", "set_security", "touch_link"]

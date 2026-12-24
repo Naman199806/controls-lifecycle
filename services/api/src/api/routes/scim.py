@@ -5,7 +5,7 @@ SCIM 2.0 subset (RFC 7644) that Microsoft Entra ID and Okta call for the lifecyc
 GET    /scim/v2/ServiceProviderConfig     what we support (no bulk, no password change, PATCH yes)
 GET    /scim/v2/Users?filter=userName eq "a@b.c"   find a person (the IdP checks before it changes anything)
 GET    /scim/v2/Users/{id}                one person and whether they are active
-PATCH  /scim/v2/Users/{id}                ``active: false`` revokes, ``active: true`` restores
+PATCH  /scim/v2/Users/{id}                ``active: false`` revokes, ``active: true`` restores; ``roles`` sets the job
 DELETE /scim/v2/Users/{id}                revokes (the person's work history keeps its author)
 
 Creating people is not offered here: people join through an invite or first SSO sign-in, so a SCIM push cannot
@@ -133,8 +133,41 @@ def _apply(principal: Any, uid: UUID, active: bool) -> dict:
     return _out(u)
 
 
-def _wants_active(body: PatchBody) -> bool:
-    """The new ``active`` value in a PATCH: Entra sends path 'active', Okta sends a value object."""
+_KEEP = object()
+
+
+def _role_names(v: Any) -> list[str]:
+    items = v if isinstance(v, list) else [v]
+    return [x for x in (i.get("value") if isinstance(i, dict) else i for i in items) if isinstance(x, str)]
+
+
+def _wants_job(body: PatchBody) -> Any:
+    """The job a PATCH's ``roles`` asks for (brief 335): a job name, None to take it away, or _KEEP when roles are not
+    part of the request. The names are those of ``store.permissions.map_idp_groups``."""
+    from store.permissions import map_idp_groups
+
+    result: Any = _KEEP
+    for op in body.Operations:
+        path = (op.path or "").lower()
+        if path.startswith("roles"):
+            v = op.value
+        elif not path and isinstance(op.value, dict) and "roles" in op.value:
+            v = op.value["roles"]
+        else:
+            continue
+        if op.op.lower() == "remove":
+            result = None
+            continue
+        names = _role_names(v)
+        result = map_idp_groups(names) if names else None
+        if names and result is None:
+            raise _err(400, "No role in that list names a job: use operator, technician, supervisor, engineer, "
+                            "manager, quality or controls")
+    return result
+
+
+def _wants_active(body: PatchBody) -> Optional[bool]:
+    """The new ``active`` value in a PATCH: Entra sends path 'active', Okta sends a value object. None: not asked."""
     result: Optional[bool] = None
     for op in body.Operations:
         if op.op.lower() not in ("replace", "add"):
@@ -151,15 +184,25 @@ def _wants_active(body: PatchBody) -> bool:
         if not isinstance(val, bool):
             raise _err(400, "active must be true or false")
         result = val
-    if result is None:
-        raise _err(400, "Only changing active is supported")
     return result
 
 
 @router.patch("/Users/{user_id}")
 def patch_user(user_id: str, body: PatchBody, principal=Depends(require("plant:write"))) -> dict:
+    from store import scim, tenants
+
     _service(principal)
-    return _apply(principal, _user_id(user_id), _wants_active(body))
+    uid = _user_id(user_id)
+    active, job = _wants_active(body), _wants_job(body)
+    if active is None and job is _KEEP:
+        raise _err(400, "Only changing active or roles is supported")
+    if job is not _KEEP:
+        with _session() as s:
+            if not tenants.set_job_from_idp(s, principal.tenant_id, uid, job):
+                raise _err(404, "No such user")
+            u = scim.get(s, principal.tenant_id, uid)
+        log.info("scim job changed", extra={"job": job or "none"})
+    return _out(u) if active is None else _apply(principal, uid, active)
 
 
 @router.delete("/Users/{user_id}", status_code=204, response_class=Response)

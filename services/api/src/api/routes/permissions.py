@@ -97,7 +97,8 @@ def get_permissions(principal=Depends(require("plant:read"))) -> dict[str, Any]:
         "admin_only": list(matrix.ADMIN_ONLY),
         "teams": teams,
         "me": {"role": ctx.role, "tenant_admin": ctx.tenant_admin, "allowed": mine},
-        "rules": ["Defaults are fixed. An admin can take a permission away from a role (or from one team's members); nobody can add one.",
+        "rules": ["Your permissions come from the job an owner or admin gave you, not from the view you pick. Without a job: floor work only.",
+                  "Defaults are fixed. An admin can take a permission away from a role (or from one team's members); nobody can add one.",
                   "Safety floor: the roles a controlled line-book change always needs cannot be removed.",
                   "Owners and admins can always do everything, so tightening never locks the plant out."],
     }

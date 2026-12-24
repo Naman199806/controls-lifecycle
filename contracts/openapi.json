@@ -33808,7 +33808,9 @@
                   "technician",
                   "supervisor",
                   "engineer",
-                  "manager"
+                  "manager",
+                  "quality",
+                  "controls"
                 ],
                 "type": "string"
               },
@@ -33939,7 +33941,9 @@
                   "technician",
                   "supervisor",
                   "engineer",
-                  "manager"
+                  "manager",
+                  "quality",
+                  "controls"
                 ],
                 "type": "string"
               },
@@ -49175,7 +49179,9 @@
                   "technician",
                   "supervisor",
                   "engineer",
-                  "manager"
+                  "manager",
+                  "quality",
+                  "controls"
                 ],
                 "type": "string"
               },
@@ -49267,7 +49273,9 @@
                   "technician",
                   "supervisor",
                   "engineer",
-                  "manager"
+                  "manager",
+                  "quality",
+                  "controls"
                 ],
                 "type": "string"
               },
@@ -70859,7 +70867,9 @@
                   "technician",
                   "supervisor",
                   "engineer",
-                  "manager"
+                  "manager",
+                  "quality",
+                  "controls"
                 ],
                 "type": "string"
               },
@@ -70867,7 +70877,7 @@
                 "type": "null"
               }
             ],
-            "description": "The job an invite or an admin gave; it decides what Home shows",
+            "description": "The job an invite or an admin gave; it decides what the person may do. None: floor work only",
             "title": "Job"
           },
           "lines": {
@@ -70876,6 +70886,12 @@
             },
             "title": "Lines",
             "type": "array"
+          },
+          "operator_home": {
+            "default": false,
+            "description": "Home opens on the line, the stop and the handover",
+            "title": "Operator Home",
+            "type": "boolean"
           },
           "persona": {
             "enum": [
@@ -97752,7 +97768,9 @@
                   "technician",
                   "supervisor",
                   "engineer",
-                  "manager"
+                  "manager",
+                  "quality",
+                  "controls"
                 ],
                 "type": "string"
               },

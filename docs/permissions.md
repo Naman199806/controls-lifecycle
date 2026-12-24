@@ -35,6 +35,22 @@ handler. A refusal is a 403 naming what the role cannot do, and an audit row.
 role table in `docs/pilot/security-overview.md` (`--write`). In the web, `features/write-access` `<Needs action>` switches off
 what the person cannot do and says who can.
 
+## Where a person's role comes from (brief 335)
+What a person **sees** and what they **may do** are separate. The view (persona) is their own choice. The permission role
+is read from the job an owner or admin gave them (or their identity provider):
+
+| Job | Permission role |
+|---|---|
+| Operator, or no job | Operator: floor work only (create, comment, assign and close tickets; general line-book pages; propose a change; project status posts) |
+| Technician | Technician |
+| Supervisor, Engineer | Supervisor or engineer |
+| Manager | Manager |
+| Quality | Quality |
+| Controls | Controls |
+
+Owners and admins pass every check whatever their job. A viewer only reads. Migration `0335_job_is_given.sql` wrote every
+existing member's role down as a job, so nobody lost anything.
+
 ## Audit
 Every mutating request writes an `audit_log` row (middleware, brief 101): who, when, route, target, status, request id, and now
 the **IP address and device type** (phone, tablet, computer, script; never the raw user agent). Routes add a **before/after
