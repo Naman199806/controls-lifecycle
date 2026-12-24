@@ -101,7 +101,7 @@ class Stack:
 
     def clock(self, offset: str) -> None:
         log(f"plant PC clock {offset}")
-        (CTL / "faketime").write_text(offset + "\n")
+        core.set_clock(CTL / "faketime", offset)
 
     def fill_disk(self, fraction: float) -> float:
         """Grow a filler file on the collector's own state disk until it is ``fraction`` full. Returns what df says."""
@@ -424,6 +424,7 @@ def clock_skew(s: Stack, r: core.DrillResult) -> None:
     restored = now()
     s.clock("+0")
     settle_recovery(s, r, restored)
+    r.check("collector keeps running", s.running("collector"), "after the clock was moved and moved back")
     cleared = wait_for("clock_drift cleared", lambda: "clock_drift" not in s.alerts(), 200, every=5)
     r.check(core.ALERT, r.detect_s is not None and cleared is not None and words,
             f"clock_drift {'fired' if r.detect_s is not None else 'did not fire'}, "

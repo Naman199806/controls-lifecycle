@@ -7,7 +7,7 @@ One job: bad-day drills. Break one thing under a live SIMULATED line and count e
 
 ## Does
 `drill.py` runs six drills on a Docker stack (`docker-compose.yml`: API, web, Postgres, the real collector, plantsim's OPC UA server): API kill, Postgres restart, power loss, network cut, disk 95% full, clock 10 min off. `core.py` judges and writes the report.
-`clock_stress.py` moves the clock under the real collector many times (real libfaketime) and fails on a stall, any missing reading or any watchdog resubscribe. `dump.py` saves the collector's thread stacks and tasks when a drill does not recover. `.github/workflows/clock-repeat.yml` runs the stress and the clock drill 10 times.
+`clock_stress.py` moves the clock under the real collector many times (real libfaketime) and fails on a stall, any missing reading or any watchdog resubscribe. The clock file is replaced in one step (`core.set_clock`): libfaketime ends the collector if it reads an empty one. `dump.py` saves the collector's thread stacks and tasks when a drill does not recover. `.github/workflows/clock-repeat.yml` runs the stress and the clock drill 10 times.
 
 ## Writes
 `out/` (results, logs; not committed) and the CI job summary. Nothing toward any plant system.

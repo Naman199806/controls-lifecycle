@@ -7,7 +7,9 @@
 !tests/chaos/edge.py
 !tests/chaos/dump.py
 !tests/chaos/clock_stress.py
+!tests/chaos/core.py
 **/tests/**
+!tests/chaos/core.py
 !tests/chaos/plant.py
 !tests/chaos/edge.py
 !tests/chaos/dump.py

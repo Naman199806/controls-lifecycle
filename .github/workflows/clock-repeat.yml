@@ -28,6 +28,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: build the plant-side image, with retries
         run: bash scripts/ci/retry.sh docker build -f tests/chaos/Dockerfile.edge -t chaos-edge .
+      - name: an empty clock file ends the process (why the drills replace it in one step)
+        run: |
+          if out=$(docker run --rm chaos-edge sh -c ': > /tmp/f; LD_PRELOAD=/usr/lib/x86_64-linux-gnu/faketime/libfaketimeMT.so.1 FAKETIME_TIMESTAMP_FILE=/tmp/f FAKETIME_NO_CACHE=1 python -c "import time; print(time.time())"' 2>&1); then
+            echo "$out"; echo "::error::libfaketime accepted an empty clock file"; exit 1
+          fi
+          echo "$out"; echo "$out" | grep -q "failed to parse FAKETIME"
       - name: move the clock many times under the running collector
         timeout-minutes: 18
         run: |

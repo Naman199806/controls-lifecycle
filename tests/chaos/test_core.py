@@ -1,7 +1,9 @@
 """The drills' own logic (brief 305), with no Docker and no network: counting against the plant's truth, verdicts, report."""
 from __future__ import annotations
 
+import os
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import core
 
@@ -98,3 +100,19 @@ def test_caught_up_after_a_power_cut_still_sees_a_gap_once_the_pc_is_back():
 
 def test_not_caught_up_while_nothing_new_arrives():
     assert not core.caught_up(truth(10), truth(3), at(10), at(3.5), booted=True)
+
+
+def test_the_clock_file_is_never_empty_or_half_written(tmp_path, monkeypatch):
+    """libfaketime reads it on every clock call, and ends the process when it reads an empty one."""
+    f = tmp_path / "faketime"
+    f.write_text("+0\n")
+    seen, real = [], os.replace
+
+    def replace(src, dst):
+        seen.append((f.read_text(), Path(src).read_text()))
+        real(src, dst)
+
+    monkeypatch.setattr(core.os, "replace", replace)
+    core.set_clock(f, "+600s")
+    assert seen == [("+0\n", "+600s\n")]          # the old file stood complete until the new one was
+    assert f.read_text() == "+600s\n"

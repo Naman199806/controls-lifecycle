@@ -21,6 +21,8 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import core
+
 HERE = Path(__file__).resolve().parent
 FAKETIME = "/usr/lib/x86_64-linux-gnu/faketime/libfaketimeMT.so.1"
 ADDRESS = "ns=2;s=Filler3.GoodCount"
@@ -103,7 +105,7 @@ def main() -> int:
                         edge.send_signal(sig)
                         time.sleep(3)
             elif time.monotonic() - moved_at >= a.every:
-                (ctl / "faketime").write_text(OFFSETS[n % len(OFFSETS)] + "\n")
+                core.set_clock(ctl / "faketime", OFFSETS[n % len(OFFSETS)])
                 n, moved_at = n + 1, time.monotonic()
         missing = sorted(set(range(min(seen), got["k"] + 1)) - seen)        # all before the newest must be there
         healed = [ln for ln in (ctl / "edge.log").read_text(errors="replace").splitlines() if "delivery stopped" in ln]
