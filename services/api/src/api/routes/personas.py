@@ -65,6 +65,8 @@ class ProfileOut(BaseModel):
     lines: list[LineRef]
     updated_at: Optional[datetime]
     personas: list[Persona] = PERSONA_LIST
+    job: Optional[Literal["operator", "technician", "supervisor", "engineer", "manager"]] = Field(
+        default=None, description="The job an invite or an admin gave; it decides what Home shows")
 
 
 class ProfilePage(BaseModel):
@@ -88,7 +90,7 @@ def profile_out(p) -> ProfileOut:
     return ProfileOut(user_id=p.user_id, tenant_role=p.tenant_role, persona=p.persona,
                       persona_source=p.persona_source, home_line_id=p.home_line_id,
                       chosen_home_line_id=p.chosen_home_line_id,
-                      lines=[LineRef(line_id=a.line_id, role=a.role, confirmed=a.confirmed) for a in p.lines], updated_at=p.updated_at)
+                      lines=[LineRef(line_id=a.line_id, role=a.role, confirmed=a.confirmed) for a in p.lines], updated_at=p.updated_at, job=p.job)
 
 
 def _changes(body: ProfileIn) -> dict:

@@ -3,9 +3,12 @@
   POST   /tenants                          create a tenant; the caller becomes its owner
   GET    /tenants/me                       the caller's tenants, with role
   GET    /tenants/active                   the tenant this request acts in (see resolve_active_tenant)
-  GET    /tenants/{id}/members             members (any member may list)
-  POST   /tenants/{id}/invites             owner/admin invite {email, role} -> token shown once
-  POST   /invites/{token}/accept           the signed-in user joins the invite's tenant
+  GET    /tenants/{id}/members             members with names (any member may list); emails for owner/admin
+  PATCH  /tenants/{id}/members/{user_id}   owner/admin change a job or line; you may change your own name
+  POST   /tenants/{id}/invites             owner/admin invite {email, role, job?, line_id?} -> token shown once
+  GET    /tenants/{id}/invites             owner/admin: invites not yet accepted
+  DELETE /tenants/{id}/invites/{invite_id} owner/admin: the link stops working
+  POST   /invites/{token}/accept           the signed-in user joins the invite's tenant, with its job and line
   DELETE /tenants/{id}/members/{user_id}   owner/admin remove; anyone may leave; never the last owner
 
 These routes need a signed-in *user* but not a tenant: on first sign-in the JWT has no
@@ -27,8 +30,8 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, R
 from ..core.auth import Authenticator, get_authenticator
 from ..core.settings import get_settings
 from ..schemas.tenants import (
-    ActiveTenant, InviteCreate, InviteCreated, InviteOut, MemberOut, MemberPage, TenantCreate,
-    TenantList, TenantOut,
+    ActiveTenant, InviteAcceptIn, InviteCreate, InviteCreated, InviteOut, InvitePage, MemberOut, MemberPage,
+    MemberPatch, TenantCreate, TenantList, TenantOut,
 )
 
 log = logging.getLogger("api.tenants")
@@ -99,8 +102,13 @@ class TenantRepo(Protocol):
     def list_for_user(self, user_id: str) -> list: ...
     def get_role(self, tenant_id: str, user_id: str) -> str | None: ...
     def list_members(self, tenant_id: str, actor: str, cursor: str | None, limit: int) -> Any: ...
-    def create_invite(self, tenant_id: str, actor: str, email: str, role: str) -> tuple[Any, str]: ...
-    def accept_invite(self, token: str, user_id: str) -> Any: ...
+    def create_invite(self, tenant_id: str, actor: str, email: str, role: str, job: str | None,
+                      line_id: str | None) -> tuple[Any, str]: ...
+    def list_invites(self, tenant_id: str, actor: str, cursor: str | None, limit: int) -> Any: ...
+    def revoke_invite(self, tenant_id: str, actor: str, invite_id: str) -> None: ...
+    def accept_invite(self, token: str, user_id: str, name: str | None) -> Any: ...
+    def update_member(self, tenant_id: str, actor: str, user_id: str, job: str | None, line_id: str | None,
+                      name: str | None) -> None: ...
     def remove_member(self, tenant_id: str, actor: str, user_id: str) -> None: ...
 
 
@@ -132,13 +140,26 @@ class StoreTenantRepo:
         from store import tenants
         return self._run(lambda s: tenants.list_members(s, tenant_id, actor, cursor=cursor, limit=limit))
 
-    def create_invite(self, tenant_id, actor, email, role):
+    def create_invite(self, tenant_id, actor, email, role, job, line_id):
         from store import tenants
-        return self._run(lambda s: tenants.create_invite(s, tenant_id, actor, email, role))
+        return self._run(lambda s: tenants.create_invite(s, tenant_id, actor, email, role, job=job, line_id=line_id))
 
-    def accept_invite(self, token, user_id):
+    def list_invites(self, tenant_id, actor, cursor, limit):
         from store import tenants
-        return self._run(lambda s: tenants.accept_invite(s, token, user_id))
+        return self._run(lambda s: tenants.list_invites(s, tenant_id, actor, cursor=cursor, limit=limit))
+
+    def revoke_invite(self, tenant_id, actor, invite_id):
+        from store import tenants
+        return self._run(lambda s: tenants.revoke_invite(s, tenant_id, actor, invite_id))
+
+    def accept_invite(self, token, user_id, name):
+        from store import tenants
+        return self._run(lambda s: tenants.accept_invite(s, token, user_id, name=name))
+
+    def update_member(self, tenant_id, actor, user_id, job, line_id, name):
+        from store import tenants
+        return self._run(lambda s: tenants.update_member(s, tenant_id, actor, user_id, job=job, line_id=line_id,
+                                                         name=name))
 
     def remove_member(self, tenant_id, actor, user_id):
         from store import tenants
@@ -207,11 +228,20 @@ def resolve_active_tenant(caller: Caller, header_tenant: str | None,
 router = APIRouter(tags=["tenants"])
 
 
+def _str(v: Any) -> str | None:
+    return None if v is None else str(v)
+
+
 def _membership_out(m) -> TenantOut:
-    return TenantOut(id=str(m.tenant_id), name=m.tenant_name, role=m.role)
+    return TenantOut(id=str(m.tenant_id), name=m.tenant_name, role=m.role, job=m.job, line_id=_str(m.line_id))
 
 
-@router.post("/tenants", response_model=TenantOut, status_code=201)
+def _invite_out(inv) -> InviteOut:
+    return InviteOut(id=str(inv.id), tenant_id=str(inv.tenant_id), email=inv.email, role=inv.role,
+                     expires_at=inv.expires_at, job=inv.job, line_id=_str(inv.line_id))
+
+
+@router.post("/tenants", response_model=TenantOut, status_code=201, response_model_exclude_none=True)
 def create_tenant(body: TenantCreate, caller: Caller = Depends(signed_in),
                   repo: TenantRepo = Depends(get_tenant_repo)) -> TenantOut:
     t = _store_call(lambda: repo.create(body.name, caller.user_id))
@@ -219,7 +249,7 @@ def create_tenant(body: TenantCreate, caller: Caller = Depends(signed_in),
     return TenantOut(id=str(t.id), name=t.name, role="owner")
 
 
-@router.get("/tenants/me", response_model=TenantList)
+@router.get("/tenants/me", response_model=TenantList, response_model_exclude_none=True)
 def my_tenants(caller: Caller = Depends(signed_in), repo: TenantRepo = Depends(get_tenant_repo)) -> TenantList:
     return TenantList(items=[_membership_out(m) for m in _store_call(lambda: repo.list_for_user(caller.user_id))])
 
@@ -235,23 +265,48 @@ def active_tenant(caller: Caller = Depends(signed_in), repo: TenantRepo = Depend
 def list_members(tenant_id: UUID, cursor: str | None = None, limit: int = Query(50, ge=1, le=MAX_PAGE),
                  caller: Caller = Depends(signed_in), repo: TenantRepo = Depends(get_tenant_repo)) -> MemberPage:
     page = _store_call(lambda: repo.list_members(str(tenant_id), caller.user_id, cursor, limit))
-    return MemberPage(items=[MemberOut(user_id=str(m.user_id), role=m.role) for m in page.items],
+    return MemberPage(items=[MemberOut(user_id=str(m.user_id), role=m.role, name=m.name, email=m.email, job=m.job,
+                                       line_id=_str(m.line_id)) for m in page.items],
                       next_cursor=page.next_cursor)
+
+
+@router.patch("/tenants/{tenant_id}/members/{user_id}", status_code=204)
+def update_member(tenant_id: UUID, user_id: UUID, body: MemberPatch, caller: Caller = Depends(signed_in),
+                  repo: TenantRepo = Depends(get_tenant_repo)) -> Response:
+    _store_call(lambda: repo.update_member(str(tenant_id), caller.user_id, str(user_id), body.job, body.line_id,
+                                           body.name))
+    log.info("member changed", extra={"tenant_id": str(tenant_id), "member_id": str(user_id), "job": body.job})
+    return Response(status_code=204)
 
 
 @router.post("/tenants/{tenant_id}/invites", response_model=InviteCreated, status_code=201)
 def create_invite(tenant_id: UUID, body: InviteCreate, caller: Caller = Depends(signed_in),
                   repo: TenantRepo = Depends(get_tenant_repo)) -> InviteCreated:
-    inv, token = _store_call(lambda: repo.create_invite(str(tenant_id), caller.user_id, body.email, body.role))
+    inv, token = _store_call(lambda: repo.create_invite(str(tenant_id), caller.user_id, body.email, body.role,
+                                                        body.job, body.line_id))
     log.info("invite created", extra={"tenant_id": str(tenant_id), "invite_id": str(inv.id)})
-    return InviteCreated(token=token, invite=InviteOut(
-        id=str(inv.id), tenant_id=str(inv.tenant_id), email=inv.email, role=inv.role, expires_at=inv.expires_at))
+    return InviteCreated(token=token, invite=_invite_out(inv))
 
 
-@router.post("/invites/{token}/accept", response_model=TenantOut)
-def accept_invite(token: str, caller: Caller = Depends(signed_in),
+@router.get("/tenants/{tenant_id}/invites", response_model=InvitePage)
+def list_invites(tenant_id: UUID, cursor: str | None = None, limit: int = Query(50, ge=1, le=MAX_PAGE),
+                 caller: Caller = Depends(signed_in), repo: TenantRepo = Depends(get_tenant_repo)) -> InvitePage:
+    page = _store_call(lambda: repo.list_invites(str(tenant_id), caller.user_id, cursor, limit))
+    return InvitePage(items=[_invite_out(i) for i in page.items], next_cursor=page.next_cursor)
+
+
+@router.delete("/tenants/{tenant_id}/invites/{invite_id}", status_code=204)
+def revoke_invite(tenant_id: UUID, invite_id: UUID, caller: Caller = Depends(signed_in),
+                  repo: TenantRepo = Depends(get_tenant_repo)) -> Response:
+    _store_call(lambda: repo.revoke_invite(str(tenant_id), caller.user_id, str(invite_id)))
+    log.info("invite cancelled", extra={"tenant_id": str(tenant_id), "invite_id": str(invite_id)})
+    return Response(status_code=204)
+
+
+@router.post("/invites/{token}/accept", response_model=TenantOut, response_model_exclude_none=True)
+def accept_invite(token: str, body: InviteAcceptIn | None = None, caller: Caller = Depends(signed_in),
                   repo: TenantRepo = Depends(get_tenant_repo)) -> TenantOut:
-    m = _store_call(lambda: repo.accept_invite(token, caller.user_id))
+    m = _store_call(lambda: repo.accept_invite(token, caller.user_id, body.name if body else None))
     log.info("invite accepted", extra={"tenant_id": str(m.tenant_id)})
     return _membership_out(m)
 

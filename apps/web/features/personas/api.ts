@@ -6,6 +6,7 @@
  * Shapes are local until main.py registers the router and contracts/openapi.json is regenerated (PR notes).
  */
 import { api, API_CONFIGURED } from "@/lib/api";
+import { JOB_PERSONA, type Job } from "./jobs";
 import { defaultPersona, resolveHomeLine, type LineRole, type Persona, type Profile } from "./logic";
 
 const enc = encodeURIComponent;
@@ -18,7 +19,7 @@ export interface LineAssignment { line_id: string; user_id: string; role: LineRo
 
 /** `lines`: the lines the demo user picked themselves (Settings › My lines), kept across reloads. */
 /** `auto`: the persona is the demo's starting one, not picked by the person (brief 183: the first-visit role card shows). */
-interface Stored { persona?: Persona; home_line_id?: string | null; lines?: string[]; auto?: boolean }
+interface Stored { persona?: Persona; home_line_id?: string | null; lines?: string[]; auto?: boolean; job?: Job | null }
 interface MockDb {
   roles: Record<string, string>;
   profiles: Record<string, Stored>;
@@ -90,12 +91,15 @@ function mockProfile(d: MockDb, userId: string, roleHint?: string | null): Profi
     user_id: userId, tenant_role: role,
     persona: stored?.persona ?? defaultPersona(role),
     persona_source: stored?.persona && !stored.auto ? "chosen" : "default",
-    chosen_home_line_id: chosen, home_line_id: resolveHomeLine(chosen, lines), lines, updated_at: null,
+    chosen_home_line_id: chosen, home_line_id: resolveHomeLine(chosen, lines), lines, updated_at: null, job: stored?.job ?? null,
   };
 }
 
 function mockSet(userId: string, patch: Stored): Profile {
   const d = mock();
+  const job = d.profiles[userId]?.job;
+  // Same rule as the API: an admin giving someone another workspace ends the job; your own view switch does not.
+  if (job && userId !== MOCK_ME && patch.persona && JOB_PERSONA[job] !== patch.persona) patch = { ...patch, job: null };
   d.profiles[userId] = { ...d.profiles[userId], ...patch, ...(patch.persona ? { auto: false } : {}) };
   if (userId === MOCK_ME) writeMine({ ...d.profiles[userId], lines: myPicked(d) });
   return mockProfile(d, userId);
@@ -115,6 +119,11 @@ export async function getMyProfile(): Promise<Profile> {
 export async function setMyProfile(patch: { persona?: Persona; home_line_id?: string | null }): Promise<Profile> {
   if (!API_CONFIGURED) return mockSet(MOCK_ME, patch);
   return api.put<Profile>("/me/profile", { body: patch });
+}
+
+/** Offline only: what the API does when a job is given (accepting an invite, or an admin changing it). */
+export function setMockJob(userId: string, job: Job, lineId: string | null): void {
+  mockSet(userId, { job, persona: JOB_PERSONA[job], ...(lineId ? { home_line_id: lineId } : {}) });
 }
 
 export async function resetMyProfile(): Promise<Profile> {
@@ -179,7 +188,7 @@ export function fallbackProfile(userId: string | null, tenantRole: string | null
   return {
     user_id: userId ?? "", tenant_role: tenantRole ?? "member",
     persona: mine?.persona ?? defaultPersona(tenantRole), persona_source: mine?.persona ? "chosen" : "default",
-    chosen_home_line_id: mine?.home_line_id ?? null,
+    chosen_home_line_id: mine?.home_line_id ?? null, job: mine?.job ?? null,
     home_line_id: mine?.home_line_id ?? (Array.isArray(mine?.lines) ? mine.lines[0] ?? null : null),
     lines: (Array.isArray(mine?.lines) ? mine.lines : []).map((id) => ({ line_id: id, role: "owner" as const, confirmed: false })),
     updated_at: null,

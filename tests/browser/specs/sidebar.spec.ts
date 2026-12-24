@@ -111,8 +111,18 @@ test.describe("sections @ 1440", () => {
     await expect(box).toHaveValue("");
   });
 
+  test("the company owner never sees the 'usually used by' banner (brief 330)", async ({ page }) => {
+    await as(page, "engineer");                                 // the sample user owns Acme
+    await page.goto("/spares");
+    await ready(page);
+    await expect(page.getByRole("main").locator("[data-page-purpose], header p").first()).toBeVisible();
+    await expect(page.locator("[data-role-banner]")).toHaveCount(0);
+  });
+
   test("a page outside the role still says who usually uses it (brief 183)", async ({ page }) => {
     await as(page, "engineer");
+    // In a company where the sample user is a plain member: the owner never gets the banner.
+    await page.addInitScript(() => window.localStorage.setItem("cl.active-tenant.v1", "0193a000-0000-7000-8000-0000lakeside"));
     await page.goto("/spares");
     await ready(page);
     await expect(page.locator("[data-role-banner]")).toContainText("usually used by");

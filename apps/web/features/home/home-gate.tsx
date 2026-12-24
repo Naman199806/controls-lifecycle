@@ -10,6 +10,7 @@ import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { ButtonLink } from "@/components/ui/primitives";
+import { hidesFirstDay } from "@/features/personas/jobs";
 import { homeRedirect, needsLinePick } from "@/features/personas/logic";
 import { useFocus } from "@/features/focus";
 import { usePersona } from "@/features/personas/persona-provider";
@@ -22,11 +23,14 @@ const homeLoading = () => <PageSkeleton shape="cards" label="Opening your worksp
 const FocusHome = dynamic(() => import("@/features/focus/focus-home").then((m) => m.FocusHome), { loading: homeLoading });
 const EngineerHome = dynamic(() => import("./engineer-home").then((m) => m.EngineerHome), { loading: homeLoading });
 const PlantScorecard = dynamic(() => import("./plant-scorecard").then((m) => m.PlantScorecard), { loading: homeLoading });
+const OperatorHome = dynamic(() => import("./operator-home").then((m) => m.OperatorHome), { loading: homeLoading });
 const RoleHome = dynamic(() => import("./role-home-view").then((m) => m.RoleHome), { loading: homeLoading });
 
 /** Brief 176: a new tenant sees "Your first day" above whatever Home its person gets. */
 export function HomeGate({ dashboard }: { dashboard: ReactNode }) {
-  return <><FirstDayChecklist /><HomeByPersona dashboard={dashboard} /></>;
+  const { profile } = usePersona();
+  // Brief 330: only once we know the job; operators, technicians and supervisors never see the file import list.
+  return <>{profile && !hidesFirstDay(profile.job) && <FirstDayChecklist />}<HomeByPersona dashboard={dashboard} /></>;
 }
 
 function HomeByPersona({ dashboard }: { dashboard: ReactNode }) {
@@ -37,9 +41,11 @@ function HomeByPersona({ dashboard }: { dashboard: ReactNode }) {
   const { role, chosen } = useRole();
   const tour = search?.has("tour") ?? false;
   const byRole = chosen && role != null && !tour;
+  const operator = profile?.job === "operator" && !tour;
   // Pilot focus (brief 141): Home leads with the one number for everyone; no redirect while focus is on or loading.
-  const to = focus.loading || (focus.enabled && !tour) || byRole ? null : homeRedirect(persona, homeLineId, { tour });
+  const to = operator || focus.loading || (focus.enabled && !tour) || byRole ? null : homeRedirect(persona, homeLineId, { tour });
   useEffect(() => { if (to) router.replace(to); }, [to, router]);
+  if (operator) return <OperatorHome lineId={homeLineId} />;
   if (!persona || focus.loading || to) return <PageSkeleton shape="cards" label="Opening your workspace" heading />;
   if (focus.enabled && !tour) return <FocusHome lineId={focus.lineId} />;
   if (byRole) return <RoleHome key={role} role={role} />;

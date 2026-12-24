@@ -16720,11 +16720,29 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List Invites */
+        get: operations["list_invites_tenants__tenant_id__invites_get"];
         put?: never;
         /** Create Invite */
         post: operations["create_invite_tenants__tenant_id__invites_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tenants/{tenant_id}/invites/{invite_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke Invite */
+        delete: operations["revoke_invite_tenants__tenant_id__invites__invite_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -16761,7 +16779,8 @@ export interface paths {
         delete: operations["remove_member_tenants__tenant_id__members__user_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Update Member */
+        patch: operations["update_member_tenants__tenant_id__members__user_id__patch"];
         trace?: never;
     };
     "/ticket-attachments/{attachment_id}": {
@@ -18201,7 +18220,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "owner" | "admin" | "member";
+            role: "owner" | "admin" | "member" | "viewer";
             /**
              * Source
              * @enum {string}
@@ -29908,10 +29927,22 @@ export interface components {
             /** Resource */
             resource: string;
         };
+        /** InviteAcceptIn */
+        InviteAcceptIn: {
+            /**
+             * Name
+             * @description The name colleagues will see
+             */
+            name?: string | null;
+        };
         /** InviteCreate */
         InviteCreate: {
             /** Email */
             email: string;
+            /** Job */
+            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager") | null;
+            /** Line Id */
+            line_id?: string | null;
             /**
              * Role
              * @default member
@@ -29960,6 +29991,10 @@ export interface components {
             expires_at: string;
             /** Id */
             id: string;
+            /** Job */
+            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager") | null;
+            /** Line Id */
+            line_id?: string | null;
             /**
              * Role
              * @enum {string}
@@ -29967,6 +30002,13 @@ export interface components {
             role: "admin" | "member";
             /** Tenant Id */
             tenant_id: string;
+        };
+        /** InvitePage */
+        InvitePage: {
+            /** Items */
+            items: components["schemas"]["InviteOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
         };
         /** IsIsNot */
         IsIsNot: {
@@ -35287,10 +35329,24 @@ export interface components {
         /** MemberOut */
         MemberOut: {
             /**
+             * Email
+             * @description Only for owners and admins, and your own
+             */
+            email?: string | null;
+            /** Job */
+            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager") | null;
+            /** Line Id */
+            line_id?: string | null;
+            /**
+             * Name
+             * @description Null when the person has given no name
+             */
+            name?: string | null;
+            /**
              * Role
              * @enum {string}
              */
-            role: "owner" | "admin" | "member";
+            role: "owner" | "admin" | "member" | "viewer";
             /** User Id */
             user_id: string;
         };
@@ -35300,6 +35356,15 @@ export interface components {
             items: components["schemas"]["MemberOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** MemberPatch */
+        MemberPatch: {
+            /** Job */
+            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager") | null;
+            /** Line Id */
+            line_id?: string | null;
+            /** Name */
+            name?: string | null;
         };
         /** MembershipOut */
         MembershipOut: {
@@ -42572,6 +42637,11 @@ export interface components {
              * @description Chosen home line, else the first line owned, else worked on
              */
             home_line_id: string | null;
+            /**
+             * Job
+             * @description The job an invite or an admin gave; it decides what Home shows
+             */
+            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager") | null;
             /** Lines */
             lines: components["schemas"]["LineRef"][];
             /**
@@ -51925,13 +51995,20 @@ export interface components {
         TenantOut: {
             /** Id */
             id: string;
+            /**
+             * Job
+             * @description Set when an invite with a job was just accepted
+             */
+            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager") | null;
+            /** Line Id */
+            line_id?: string | null;
             /** Name */
             name: string;
             /**
              * Role
              * @enum {string}
              */
-            role: "owner" | "admin" | "member";
+            role: "owner" | "admin" | "member" | "viewer";
         };
         /** TenantRetentionOut */
         TenantRetentionOut: {
@@ -66138,7 +66215,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["InviteAcceptIn"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -92313,6 +92394,40 @@ export interface operations {
             };
         };
     };
+    list_invites_tenants__tenant_id__invites_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     create_invite_tenants__tenant_id__invites_post: {
         parameters: {
             query?: never;
@@ -92336,6 +92451,36 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["InviteCreated"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_invite_tenants__tenant_id__invites__invite_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+                invite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -92393,6 +92538,40 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_member_tenants__tenant_id__members__user_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberPatch"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             204: {

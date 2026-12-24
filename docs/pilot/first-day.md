@@ -42,15 +42,16 @@ Run it: `python tests/stack/stack.py run --database-url <empty database> z-from-
 | 21 | Admin, desktop | Log a stop and its fix | 6 | 1 | 11 |
 | 22 | Admin, desktop | Open the shift handover | 2 | 1 | 9 |
 | 23 | Admin, desktop | Open the pilot report and start the pilot | 1 | 1 | 6 |
-| 24 | Admin, desktop | Invite the operator and put them on the line | 2 | 1 | 7 |
-| 25 | Operator, phone | Sign in from the invite and join | 3 | 1 | 8 |
-| 26 | Admin, desktop | Add the operator to the line | 3 | 1 | 9 |
+| 24 | Admin, desktop | Invite the operator with their job and line | 4 | 1 | 2 |
+| 25 | Operator, phone | Sign in from the invite and join | 3 | 1 | 4 |
+| 26 | Admin, desktop | See the operator by name, on the line | 0 | 2 | 4 |
 | 27 | Operator, phone | Open a machine card | 1 | 1 | 6 |
 | 28 | Operator, phone | Log a stop and its fix | 6 | 1 | 11 |
 | 29 | Operator, phone | Open the shift handover | 0 | 1 | 6 |
 
-Admin: 79 clicks, 27 screens by address, 216 s.
-Operator: 10 clicks, 4 screens by address, 30 s.
+Admin: 78 clicks, 28 screens by address, 206 s.
+Operator: 10 clicks, 4 screens by address, 26 s.
+Rows 24 to 26 were measured again for brief 330, the others are from brief 325.
 
 ## Where the next step was not obvious, and fixed here
 
@@ -66,6 +67,10 @@ Operator: 10 clicks, 4 screens by address, 30 s.
 | "Match machine" and "Import work orders" led to the ticket list. | They lead to the work-order import and its review list. |
 | Each page load sent about 25 requests without the sign-in token. | The token is registered before the first request. |
 | The person who made the company was "Invited user", also on the invite they sent. | Your own name and email show. |
+| The invite had no "Operator": invite first, then add the person to the line. | The invite says the job and line in one step (brief 330). |
+| A newly joined operator's home page showed the six-file import checklist. | Their line, the current stop and the handover. |
+| The company owner saw "This page is usually used by Maintenance" on floor screens. | The owner never sees it. |
+| Other members showed as "Invited user". | Members show by name; only a pending invite says "Invited user". |
 | The asset register defaulted to a new plant called "Asset register". | With one plant, it imports into that plant. |
 
 ## Still not obvious (listed, not fixed)
@@ -82,7 +87,3 @@ Operator: 10 clicks, 4 screens by address, 30 s.
 6. Fault codes from a manual are uploaded on Troubleshoot (not on Manuals), then confirmed in Review.
 7. Robot files are uploaded on each machine's page, PM tasks on a machine's PM tasks tab, alarm files under HMI
    setup. Nothing on the first screen leads to the last two.
-8. The invite's role list has no "Operator": invite first, then add the person to the line as Operator.
-9. A newly joined operator's home page shows the six-file import checklist, which is not their work.
-10. The company owner sees "This page is usually used by Maintenance ..." on floor screens.
-11. Other members still show as "Invited user": the members API returns no names or emails.

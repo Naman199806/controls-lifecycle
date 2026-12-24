@@ -35,6 +35,15 @@ test("each role lands on its own Home", () => {
   assert.equal(firstLanding("engineer", ["l1"]), "/lines/l1");
 });
 
+test("a job travels in the link, sets the workspace, and an operator lands on Home", () => {
+  const link = buildInviteLink("https://app.example", "t", { persona: "maintenance", job: "operator", lineIds: ["l1"], by: "", company: "", companyId: "c1" });
+  const p = parseInvitePreset((k) => new URL(link).searchParams.get(k));
+  assert.equal(p.job, "operator");
+  assert.equal(p.persona, "maintenance");
+  assert.equal(firstLanding(p.persona, p.lineIds, p.job), "/");
+  assert.equal(parseInvitePreset((k) => (k === "j" ? "boss" : null)).job, undefined);
+});
+
 test("status: invited, expired, joined, active in the last 7 days", () => {
   const now = Date.parse("2026-12-13T00:00:00Z");
   assert.equal(inviteStatus({ expiresAt: "2026-12-20T00:00:00Z", joined: false }, now), "invited");

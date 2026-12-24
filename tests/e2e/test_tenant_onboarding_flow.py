@@ -39,4 +39,17 @@ def test_tenant_onboarding_end_to_end():
     assert env.call("DELETE", f"/tenants/{t['id']}/members/{founder}", founder).status_code == 409
     assert env.call("DELETE", f"/tenants/{t['id']}/members/{engineer}", founder).status_code == 204
     members = env.call("GET", f"/tenants/{t['id']}/members", founder).json()["items"]
-    assert members == [{"user_id": founder, "role": "owner"}]
+    assert [(m["user_id"], m["role"]) for m in members] == [(founder, "owner")]
+
+    # Brief 330: an invite says the job and line, the person lands with both, and removal counts on the next request.
+    line = str(uuid4())
+    env.repo.lines.add(line)
+    operator = str(uuid4())
+    inv = env.call("POST", f"/tenants/{t['id']}/invites", founder,
+                   json={"email": "operator@bottling.test", "job": "operator", "line_id": line}).json()
+    joined = env.call("POST", f"/invites/{inv['token']}/accept", operator, json={"name": "Sample Operator"}).json()
+    assert (joined["job"], joined["line_id"]) == ("operator", line)
+    named = env.call("GET", f"/tenants/{t['id']}/members", operator).json()["items"]
+    assert "Sample Operator" in [m["name"] for m in named]
+    assert env.call("DELETE", f"/tenants/{t['id']}/members/{operator}", founder).status_code == 204
+    assert env.call("GET", f"/tenants/{t['id']}/members", operator).status_code == 403
