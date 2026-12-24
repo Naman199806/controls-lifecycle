@@ -5,6 +5,9 @@ the caller's role itself before changing anything. Roles: owner, admin, member. 
 admin manage members; the last owner of a tenant can never be removed.
 
 Invite tokens are shown once; only their sha256 hash is stored. Invites expire after 7 days.
+
+Brief 330: an invite may carry a job and a line, applied when it is accepted. Members see names; only owners and
+admins see other people's email addresses.
 """
 from __future__ import annotations
 
@@ -26,6 +29,43 @@ INVITE_ROLES = ("admin", "member")
 INVITE_TTL = timedelta(days=7)
 TOKEN_PREFIX = "inv_"
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+JOBS = ("operator", "technician", "supervisor", "engineer", "manager")
+
+
+@dataclass(frozen=True)
+class JobSetup:
+    label: str
+    persona: str                 # store.personas: what Home and the sidebar open on
+    line_owner_role: str         # line_owner: "owner" runs the line, "member" works on it
+    line_member_role: str        # line_member: what they are on the line's list
+
+
+_JOB_SETUP = {
+    "operator": JobSetup("Operator", "maintenance", "member", "operator"),
+    "technician": JobSetup("Technician", "maintenance", "member", "maintenance"),
+    "supervisor": JobSetup("Supervisor", "engineer", "owner", "engineer"),
+    "engineer": JobSetup("Engineer", "engineer", "owner", "engineer"),
+    "manager": JobSetup("Manager", "manager", "member", "engineer"),
+}
+
+
+def job_setup(job: str) -> JobSetup:
+    if job not in _JOB_SETUP:
+        raise StoreInvalidInput(f"Job must be one of {', '.join(JOBS)}", details={"field": "job", "allowed": list(JOBS)})
+    return _JOB_SETUP[job]
+
+
+def clean_name(name: str | None) -> str | None:
+    return " ".join((name or "").split())[:120] or None
+
+
+def visible_contact(name: str | None, email: str | None, *, manager: bool) -> tuple[str | None, str | None]:
+    """What the caller may see of someone else. A "name" that is really an address is an address."""
+    if manager:
+        return name, email
+    return (None if name and "@" in name else name), None
 
 
 class TenantForbidden(StoreError, PermissionError):
@@ -57,12 +97,18 @@ class Membership:
     tenant_id: UUID
     tenant_name: str
     role: str
+    job: str | None = None
+    line_id: UUID | None = None
 
 
 @dataclass(frozen=True)
 class Member:
     user_id: UUID
     role: str
+    name: str | None = None
+    email: str | None = None
+    job: str | None = None
+    line_id: UUID | None = None
 
 
 @dataclass(frozen=True)
@@ -72,6 +118,8 @@ class Invite:
     email: str
     role: str
     expires_at: datetime
+    job: str | None = None
+    line_id: UUID | None = None
 
 
 # ---- pure rules (unit tested without a database) ----
@@ -167,44 +215,161 @@ def _require_member(s: ServiceSession, tenant_id: UUID | str, user_id: UUID | st
 
 def list_members(s: ServiceSession, tenant_id: UUID | str, actor: UUID | str,
                  cursor: str | None = None, limit: int | None = None) -> Page[Member]:
-    _require_member(s, tenant_id, actor)
+    mine = can_manage(_require_member(s, tenant_id, actor))
+    me = UUID(str(actor))
+
+    def member(r) -> Member:
+        name, email = visible_contact(r.name, r.email, manager=mine or r.id == me)
+        return Member(user_id=r.id, role=r.role, name=name, email=email, job=r.job, line_id=r.home_line_id)
+
     return paged_by_id(
         s, "tenant_member",
-        "select * from (select user_id as id, role from tenant_member where tenant_id = :t) m",
-        [], {"t": UUID(str(tenant_id))}, cursor, limit,
-        lambda r: Member(user_id=r.id, role=r.role))
+        "select * from (select c.user_id as id, c.role, c.name, c.email, p.job, p.home_line_id "
+        "from member_contacts(:t) c left join member_profile p on p.tenant_id = :t and p.user_id = c.user_id) m",
+        [], {"t": UUID(str(tenant_id))}, cursor, limit, member)
+
+
+def _require_line(s: ServiceSession, tenant_id: UUID, line_id: UUID | str) -> UUID:
+    # service_role bypasses RLS, so the company is checked here.
+    lid = UUID(str(line_id))
+    if one_or_none(s, "select 1 as ok from line where id = :l and tenant_id = :t", l=lid, t=tenant_id) is None:
+        raise StoreNotFound("Line not found")
+    return lid
+
+
+def _require_manager(s: ServiceSession, tenant_id: UUID | str, actor: UUID | str, what: str) -> None:
+    if not can_manage(_require_member(s, tenant_id, actor)):
+        raise TenantForbidden(f"Only owners and admins {what}")
+
+
+def _invite(r) -> Invite:
+    return Invite(id=r.id, tenant_id=r.tenant_id, email=r.email, role=r.role, expires_at=r.expires_at,
+                  job=r.job, line_id=r.line_id)
+
+
+_INVITE_COLS = "id, tenant_id, email, role, expires_at, job, line_id"
 
 
 def create_invite(s: ServiceSession, tenant_id: UUID | str, actor: UUID | str, email: str, role: str,
-                  *, now: datetime | None = None) -> tuple[Invite, str]:
-    """Owner/admin invites ``email`` with ``role``. Returns (invite, plaintext token shown once)."""
-    if not can_manage(_require_member(s, tenant_id, actor)):
-        raise TenantForbidden("Only owners and admins invite members")
+                  *, job: str | None = None, line_id: UUID | str | None = None,
+                  now: datetime | None = None) -> tuple[Invite, str]:
+    """Owner/admin invites ``email`` with ``role``, and optionally a job and a line. Returns (invite, plaintext
+    token shown once). An older pending invite for the same address stops working."""
+    _require_manager(s, tenant_id, actor, "invite members")
     e, rl = validate_invite(email, role)
+    t = UUID(str(tenant_id))
+    if job is not None:
+        job_setup(job)
+    elif line_id is not None:
+        raise StoreInvalidInput("Choose a job to go with the line", details={"field": "job"})
+    line = _require_line(s, t, line_id) if line_id is not None else None
+    at = _now(now)
+    execute(s, "update tenant_invite set revoked_at = :n, expires_at = least(expires_at, :n) "
+               "where tenant_id = :t and email = :e and accepted_at is null and revoked_at is null", t=t, e=e, n=at)
     token = new_token()
     r = one_or_none(
-        s, "insert into tenant_invite (tenant_id, email, role, token_hash, invited_by, created_at, expires_at) "
-           "values (:t, :e, :r, :h, :a, :c, :x) returning id, tenant_id, email, role, expires_at",
-        t=UUID(str(tenant_id)), e=e, r=rl, h=hash_token(token), a=UUID(str(actor)),
-        c=_now(now), x=invite_expiry(_now(now)))
-    return Invite(id=r.id, tenant_id=r.tenant_id, email=r.email, role=r.role, expires_at=r.expires_at), token
+        s, "insert into tenant_invite (tenant_id, email, role, token_hash, invited_by, created_at, expires_at, job, "
+           f"line_id) values (:t, :e, :r, :h, :a, :c, :x, :j, :l) returning {_INVITE_COLS}",
+        t=t, e=e, r=rl, h=hash_token(token), a=UUID(str(actor)), c=at, x=invite_expiry(at), j=job, l=line)
+    return _invite(r), token
 
 
-def accept_invite(s: ServiceSession, token: str, user_id: UUID | str, *,
+def list_invites(s: ServiceSession, tenant_id: UUID | str, actor: UUID | str,
+                 cursor: str | None = None, limit: int | None = None) -> Page[Invite]:
+    """Invites not yet accepted, including expired ones (they can be resent). Owner/admin only: they hold emails."""
+    _require_manager(s, tenant_id, actor, "see invites")
+    return paged_by_id(
+        s, "tenant_invite",
+        f"select * from (select {_INVITE_COLS} from tenant_invite where tenant_id = :t and accepted_at is null "
+        "and revoked_at is null) i", [], {"t": UUID(str(tenant_id))}, cursor, limit, _invite)
+
+
+def revoke_invite(s: ServiceSession, tenant_id: UUID | str, actor: UUID | str, invite_id: UUID | str,
+                  *, now: datetime | None = None) -> None:
+    _require_manager(s, tenant_id, actor, "cancel invites")
+    n = execute(s, "update tenant_invite set revoked_at = :n, expires_at = least(expires_at, :n) "
+                   "where id = :i and tenant_id = :t and accepted_at is null and revoked_at is null",
+                i=UUID(str(invite_id)), t=UUID(str(tenant_id)), n=_now(now))
+    if n != 1:
+        raise StoreNotFound("Invite not found")
+
+
+def _apply_job(s: ServiceSession, tenant_id: UUID, user_id: UUID, by: UUID, job: str,
+               line_id: UUID | None) -> UUID | None:
+    """Set the person's job and put them on the line (the one given, else the one they already have)."""
+    setup = job_setup(job)
+    if line_id is None:
+        r = one_or_none(s, "select coalesce((select home_line_id from member_profile where tenant_id = :t and "
+                           "user_id = :u), (select line_id from line_owner where tenant_id = :t and user_id = :u "
+                           "order by created_at, line_id limit 1)) as id", t=tenant_id, u=user_id)
+        line_id = r.id
+    execute(s, "insert into member_profile (tenant_id, user_id, persona, job, home_line_id, updated_by) "
+               "values (:t, :u, :p, :j, :l, :by) on conflict (tenant_id, user_id) do update set "
+               "persona = excluded.persona, job = excluded.job, home_line_id = excluded.home_line_id, "
+               "updated_by = excluded.updated_by, updated_at = now()",
+            t=tenant_id, u=user_id, p=setup.persona, j=job, l=line_id, by=by)
+    if line_id is not None:
+        execute(s, "insert into line_owner (tenant_id, line_id, user_id, role, confirmed, created_by) "
+                   "values (:t, :l, :u, :r, true, :by) on conflict (tenant_id, line_id, user_id) "
+                   "do update set role = excluded.role, confirmed = true",
+                t=tenant_id, l=line_id, u=user_id, r=setup.line_owner_role, by=by)
+        execute(s, "insert into line_member (tenant_id, line_id, user_id, role, display_name, added_by) "
+                   "values (:t, :l, :u, :r, coalesce((select display_name from tenant_member where tenant_id = :t "
+                   "and user_id = :u), :n), :by) on conflict (line_id, user_id) "
+                   "do update set role = excluded.role, until = null, updated_at = now()",
+                t=tenant_id, l=line_id, u=user_id, r=setup.line_member_role, n=setup.label, by=by)
+    return line_id
+
+
+def accept_invite(s: ServiceSession, token: str, user_id: UUID | str, *, name: str | None = None,
                   now: datetime | None = None) -> Membership:
-    """Join the invite's tenant. Unknown, expired or used tokens are all StoreNotFound (no oracle)."""
+    """Join the invite's tenant. Unknown, expired, revoked or used tokens are all StoreNotFound (no oracle). The
+    invite's job and line apply to a person who joins with it, never to someone who already belongs."""
+    u = UUID(str(user_id))
     r = one_or_none(
         s, "update tenant_invite set accepted_at = :n, accepted_by = :u "
-           "where token_hash = :h and accepted_at is null and expires_at > :n "
-           "returning tenant_id, role",
-        h=hash_token(token or ""), u=UUID(str(user_id)), n=_now(now))
+           "where token_hash = :h and accepted_at is null and revoked_at is null and expires_at > :n "
+           "returning tenant_id, role, job, line_id, invited_by",
+        h=hash_token(token or ""), u=u, n=_now(now))
     if r is None:
         raise StoreNotFound("Invite not found or expired")
-    execute(s, "insert into tenant_member (tenant_id, user_id, role) values (:t, :u, :r) "
-               "on conflict (tenant_id, user_id) do nothing", t=r.tenant_id, u=UUID(str(user_id)), r=r.role)
+    joined = execute(s, "insert into tenant_member (tenant_id, user_id, role) values (:t, :u, :r) "
+                        "on conflict (tenant_id, user_id) do nothing", t=r.tenant_id, u=u, r=r.role)
+    if clean_name(name):
+        execute(s, "update tenant_member set display_name = :n where tenant_id = :t and user_id = :u",
+                t=r.tenant_id, u=u, n=clean_name(name))
+    line = None
+    if joined == 1 and r.job is not None:
+        line = _apply_job(s, r.tenant_id, u, r.invited_by or u, r.job, r.line_id)
     m = one_or_none(s, "select m.tenant_id, t.name, m.role from tenant_member m join tenant t on t.id = m.tenant_id "
-                       "where m.tenant_id = :t and m.user_id = :u", t=r.tenant_id, u=UUID(str(user_id)))
-    return Membership(tenant_id=m.tenant_id, tenant_name=m.name, role=m.role)
+                       "where m.tenant_id = :t and m.user_id = :u", t=r.tenant_id, u=u)
+    return Membership(tenant_id=m.tenant_id, tenant_name=m.name, role=m.role,
+                      job=r.job if joined == 1 else None, line_id=line)
+
+
+def update_member(s: ServiceSession, tenant_id: UUID | str, actor: UUID | str, user_id: UUID | str, *,
+                  job: str | None = None, line_id: UUID | str | None = None, name: str | None = None) -> None:
+    """Owner/admin change someone's job or line; a name may also be set by the person themselves."""
+    t, a, u = UUID(str(tenant_id)), UUID(str(actor)), UUID(str(user_id))
+    actor_role = _require_member(s, t, a)
+    if not can_manage(actor_role) and (a != u or job is not None or line_id is not None):
+        raise TenantForbidden("Only owners and admins change jobs")
+    target = get_role(s, t, u)
+    if target is None:
+        raise StoreNotFound("Member not found")
+    if target == "owner" and actor_role != "owner":
+        raise TenantForbidden("Only an owner can change an owner")
+    if clean_name(name):
+        execute(s, "update tenant_member set display_name = :n where tenant_id = :t and user_id = :u",
+                t=t, u=u, n=clean_name(name))
+    if job is None and line_id is None:
+        return
+    if job is None:
+        r = one_or_none(s, "select job from member_profile where tenant_id = :t and user_id = :u", t=t, u=u)
+        if r is None or r.job is None:
+            raise StoreInvalidInput("Choose a job to go with the line", details={"field": "job"})
+        job = r.job
+    _apply_job(s, t, u, a, job, _require_line(s, t, line_id) if line_id is not None else None)
 
 
 def remove_member(s: ServiceSession, tenant_id: UUID | str, actor: UUID | str, user_id: UUID | str) -> None:
@@ -219,3 +384,6 @@ def remove_member(s: ServiceSession, tenant_id: UUID | str, actor: UUID | str, u
             raise HandoverRequiredError(
                 "LINE_HUB_HANDOVER_REQUIRED: hand over this person's line work at /workspace/handover first") from e
         raise
+    # A person invited again starts from the new invite, not from their old job and lines.
+    for table in ("member_profile", "line_owner", "line_member"):
+        execute(s, f"delete from {table} where tenant_id = :t and user_id = :u", t=t, u=u)

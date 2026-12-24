@@ -1,10 +1,10 @@
 """Access ends when the identity provider says so (brief 276).
 
 A Supabase access token stays valid for up to an hour. For a person who was deprovisioned (SCIM) or removed from
-the company, the API must stop honouring it much sooner: the check below runs on every user request, answered
-from a per-process cache that is at most ``CACHE_SECONDS`` old. The worst case is therefore
-``CACHE_SECONDS`` (60 s) on an instance that did not take the SCIM call, and instant on the one that did.
-The promise we make plant IT is ``MAX_LAG_SECONDS`` (5 minutes); a test pins CACHE_SECONDS well below it.
+the company, the API stops honouring it on their next request (brief 330): the production lookup asks the database
+every time (``lookup_for_url`` uses a lifetime of 0), so no instance can be behind. It is one indexed ``exists``.
+``CACHE_SECONDS`` remains the most any other caller of ``CachedActive`` may remember, well inside the promise to
+plant IT of ``MAX_LAG_SECONDS`` (5 minutes).
 
 Fails closed: if membership cannot be read the request is refused (503), like the SSO policy check.
 Service principals (API keys) and the dev principal are not checked here: keys have their own revocation.
@@ -74,7 +74,7 @@ def lookup_for_url(url: str) -> CachedActive:
         if url not in _lookups:
             from store import make_engine
 
-            _lookups[url] = CachedActive(store_loader(make_engine(url)))
+            _lookups[url] = CachedActive(store_loader(make_engine(url)), ttl=0)
         return _lookups[url]
 
 

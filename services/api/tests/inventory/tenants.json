@@ -2,10 +2,19 @@
  "read": {
   "/tenants/active": "own",
   "/tenants/me": "own",
+  "/tenants/{tenant_id}/invites": "shared",
   "/tenants/{tenant_id}/members": "shared"
  },
  "write": {
+  "DELETE /tenants/{tenant_id}/invites/{invite_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
   "DELETE /tenants/{tenant_id}/members/{user_id}": {
+   "status": "scope_only",
+   "why": "outside the matrix: an API scope decides"
+  },
+  "PATCH /tenants/{tenant_id}/members/{user_id}": {
    "status": "scope_only",
    "why": "outside the matrix: an API scope decides"
   },

@@ -5,7 +5,8 @@ Someone who signs up themselves (the onboarding wizard, or an invite link) has a
 only chooses among the caller's own companies; with exactly one it is not needed. Anything else is refused.
 Removal and SCIM deprovisioning are still checked on every request (core/deprovision.py).
 
-A found company is remembered for ``CACHE_SECONDS``; "none" is not, so a company made a second ago works.
+The production lookup remembers nothing (brief 330): a person removed or given another role must be seen on their
+next request, on every instance. ``StoreMemberships`` can remember for ``ttl`` seconds; "none" is never remembered.
 """
 from __future__ import annotations
 
@@ -70,5 +71,5 @@ def lookup_for_url(url: str) -> StoreMemberships:
         if url not in _lookups:
             from store import make_engine
 
-            _lookups[url] = StoreMemberships(make_engine(url))
+            _lookups[url] = StoreMemberships(make_engine(url), ttl=0)
         return _lookups[url]
