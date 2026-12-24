@@ -767,7 +767,8 @@
             "enum": [
               "owner",
               "admin",
-              "member"
+              "member",
+              "viewer"
             ],
             "title": "Role",
             "type": "string"
@@ -33531,6 +33532,25 @@
         "title": "IntegrationTestResource",
         "type": "object"
       },
+      "InviteAcceptIn": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name colleagues will see",
+            "title": "Name"
+          }
+        },
+        "title": "InviteAcceptIn",
+        "type": "object"
+      },
       "InviteCreate": {
         "properties": {
           "email": {
@@ -33538,6 +33558,36 @@
             "minLength": 3,
             "title": "Email",
             "type": "string"
+          },
+          "job": {
+            "anyOf": [
+              {
+                "enum": [
+                  "operator",
+                  "technician",
+                  "supervisor",
+                  "engineer",
+                  "manager"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-fA-F-]{36}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
           },
           "role": {
             "default": "member",
@@ -33640,6 +33690,35 @@
             "title": "Id",
             "type": "string"
           },
+          "job": {
+            "anyOf": [
+              {
+                "enum": [
+                  "operator",
+                  "technician",
+                  "supervisor",
+                  "engineer",
+                  "manager"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
           "role": {
             "enum": [
               "admin",
@@ -33661,6 +33740,33 @@
           "expires_at"
         ],
         "title": "InviteOut",
+        "type": "object"
+      },
+      "InvitePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InviteOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "InvitePage",
         "type": "object"
       },
       "IsIsNot": {
@@ -48612,11 +48718,65 @@
       },
       "MemberOut": {
         "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only for owners and admins, and your own",
+            "title": "Email"
+          },
+          "job": {
+            "anyOf": [
+              {
+                "enum": [
+                  "operator",
+                  "technician",
+                  "supervisor",
+                  "engineer",
+                  "manager"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the person has given no name",
+            "title": "Name"
+          },
           "role": {
             "enum": [
               "owner",
               "admin",
-              "member"
+              "member",
+              "viewer"
             ],
             "title": "Role",
             "type": "string"
@@ -48658,6 +48818,55 @@
           "items"
         ],
         "title": "MemberPage",
+        "type": "object"
+      },
+      "MemberPatch": {
+        "properties": {
+          "job": {
+            "anyOf": [
+              {
+                "enum": [
+                  "operator",
+                  "technician",
+                  "supervisor",
+                  "engineer",
+                  "manager"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-fA-F-]{36}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "title": "MemberPatch",
         "type": "object"
       },
       "MembershipOut": {
@@ -70204,6 +70413,25 @@
             ],
             "description": "Chosen home line, else the first line owned, else worked on",
             "title": "Home Line Id"
+          },
+          "job": {
+            "anyOf": [
+              {
+                "enum": [
+                  "operator",
+                  "technician",
+                  "supervisor",
+                  "engineer",
+                  "manager"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The job an invite or an admin gave; it decides what Home shows",
+            "title": "Job"
           },
           "lines": {
             "items": {
@@ -97039,6 +97267,36 @@
             "title": "Id",
             "type": "string"
           },
+          "job": {
+            "anyOf": [
+              {
+                "enum": [
+                  "operator",
+                  "technician",
+                  "supervisor",
+                  "engineer",
+                  "manager"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when an invite with a job was just accepted",
+            "title": "Job"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -97047,7 +97305,8 @@
             "enum": [
               "owner",
               "admin",
-              "member"
+              "member",
+              "viewer"
             ],
             "title": "Role",
             "type": "string"
@@ -125259,6 +125518,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/InviteAcceptIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {
@@ -166347,6 +166623,75 @@
       }
     },
     "/tenants/{tenant_id}/invites": {
+      "get": {
+        "operationId": "list_invites_tenants__tenant_id__invites_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Tenant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Invites",
+        "tags": [
+          "tenants"
+        ]
+      },
       "post": {
         "operationId": "create_invite_tenants__tenant_id__invites_post",
         "parameters": [
@@ -166394,6 +166739,52 @@
           }
         },
         "summary": "Create Invite",
+        "tags": [
+          "tenants"
+        ]
+      }
+    },
+    "/tenants/{tenant_id}/invites/{invite_id}": {
+      "delete": {
+        "operationId": "revoke_invite_tenants__tenant_id__invites__invite_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Tenant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "invite_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Invite Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Invite",
         "tags": [
           "tenants"
         ]
@@ -166511,6 +166902,60 @@
           }
         },
         "summary": "Remove Member",
+        "tags": [
+          "tenants"
+        ]
+      },
+      "patch": {
+        "operationId": "update_member_tenants__tenant_id__members__user_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Tenant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Member",
         "tags": [
           "tenants"
         ]

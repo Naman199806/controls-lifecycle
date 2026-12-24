@@ -56,8 +56,8 @@ test("mock: create, invite, accept, remove with the last-owner guard", () => {
 test("memberLabel prefers name and email, never a raw user id", () => {
   assert.deepEqual(memberLabel({ user_id: "u1", role: "member", email: "a@x.com", name: "Ana Ruiz" }), { primary: "Ana Ruiz", secondary: "a@x.com" });
   assert.deepEqual(memberLabel({ user_id: "u1", role: "member", email: "a@x.com" }), { primary: "a@x.com", secondary: null });
-  assert.deepEqual(memberLabel({ user_id: "u1", role: "member", name: "  " }), { primary: "Invited user", secondary: null });
-  assert.deepEqual(memberLabel({ user_id: "u1", role: "member" }), { primary: "Invited user", secondary: null });
+  assert.deepEqual(memberLabel({ user_id: "u1", role: "member", name: "  " }), { primary: "Name not set", secondary: null });
+  assert.deepEqual(memberLabel({ user_id: "u1", role: "member" }), { primary: "Name not set", secondary: null });
 });
 
 test("mock members carry email and name for the Team screen", () => {
@@ -90,6 +90,8 @@ test("your own row carries your name and email, which the members API does not r
   const members = [{ user_id: "me", role: "owner" as const }, { user_id: "u2", role: "member" as const }];
   const out = withSelf(members, { id: "me", email: "sample.admin@sample-juice.example", user_metadata: { full_name: "Sample Admin" } });
   assert.deepEqual(memberLabel(out[0]), { primary: "Sample Admin", secondary: "sample.admin@sample-juice.example" });
-  assert.equal(memberLabel(out[1]).primary, "Invited user");
+  assert.equal(memberLabel(out[1]).primary, "Name not set");
+  // Brief 330: what the API returned wins over the session.
+  assert.equal(memberLabel(withSelf([{ user_id: "me", role: "owner" as const, name: "Given Name", email: "g@sample.test" }], { id: "me", email: "x@sample.test" })[0]).primary, "Given Name");
   assert.deepEqual(withSelf(members, null), members);
 });

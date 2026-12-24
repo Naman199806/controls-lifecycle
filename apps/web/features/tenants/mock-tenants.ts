@@ -62,6 +62,13 @@ export const mockTenants = {
     db.invites[token] = tenantId;
     return { token, invite: { id: `inv-${db.seq}`, tenant_id: tenantId, email: body.email, role: body.role ?? "member", expires_at: new Date(Date.now() + 7 * 864e5).toISOString() } };
   },
+  update(db: MockTenantDb, tenantId: string, userId: string, patch: { job?: MemberProfile["job"]; line_id?: string; name?: string }): void {
+    const m = mockTenants.members(db, tenantId).find((x) => x.user_id === userId);
+    if (!m) throw new ApiError("NOT_FOUND", "Member not found", 404, null);
+    if (patch.job) m.job = patch.job;
+    if (patch.line_id) m.line_id = patch.line_id;
+    if (patch.name?.trim()) m.name = patch.name.trim();
+  },
   remove(db: MockTenantDb, tenantId: string, userId: string, actor = MOCK_USER_ID): void {
     const list = mockTenants.members(db, tenantId);
     const target = list.find((m) => m.user_id === userId);
