@@ -15,9 +15,9 @@ import { useLoad } from "@/features/plants/use-load";
 import type { JobState } from "@/lib/types";
 import { confirmManualPart, listManualParts, listManuals, rejectManualPart, uploadManual } from "./api";
 import { readScanAgain } from "./scan-api";
+import { isReading, scanLines, scanSummary } from "./scan-logic";
 import {
   citedPage, confidencePct, confirmProblem, counts, displayPartNumber, fileProblem, fmtBytes, jobSummary, splitRows, trustLabel,
-  isReading, scanSummary,
 } from "./logic";
 import { HandEntry } from "./hand-entry";
 import { PageViewer } from "./page-viewer";
@@ -319,7 +319,7 @@ export function ManualsView({ machineId }: { machineId: string }) {
             <JobProgress state={job} />
             {upload.result && (
               <ul className="space-y-0.5 text-sm text-ink">
-                {jobSummary(upload.result).map((s) => <li key={s}>{s}</li>)}
+                {[...jobSummary(upload.result), ...scanLines(upload.result)].map((s) => <li key={s}>{s}</li>)}
               </ul>
             )}
             {upload.error != null && <ErrorNotice error={upload.error} />}

@@ -4,7 +4,7 @@ import {
   AI_LABEL, RULE_LABEL, confidencePct, confirmProblem, counts, displayPartNumber, fileProblem, fmtBytes, jobSummary,
   quoteLineIndex, splitRows, trustLabel,
 } from "./logic";
-import { isReading, scanSummary } from "./logic";
+import { isReading, scanLines, scanSummary } from "./scan-logic";
 import { MOCK_PAGES, mockManuals, seedManualDb, seedParts } from "./mock";
 import { mockScans } from "./scan-mock";
 import type { ManualJobResult, ManualPart } from "./types";
@@ -142,6 +142,7 @@ test("offline, a scan upload gives rows marked as read from a scan, and typing b
   const db = seedManualDb();
   const r = mockScans.upload(db, "mach-new", "sample-scan.pdf", 1000);
   assert.deepEqual([r.text_pages, r.scan_pages], [0, 4]);
+  assert.match(scanLines(r).join(" "), /0 of 4 pages have text\. 4 pages are pictures/);
   const rows = mockManuals.parts(db, "mach-new");
   assert.deepEqual(rows.map((x) => [trustLabel(x), x.low_confidence]), [["Read from a scan · needs review", false], ["Read from a scan · needs review", true]]);
   assert.match(mockScans.placePicture(db, "mach-new", rows[0].id), /^data:image\//);
