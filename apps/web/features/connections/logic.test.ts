@@ -20,7 +20,7 @@ const browse: BrowseResult = {
 };
 
 test("every source kind and role has a label; five wizard steps", () => {
-  assert.equal(KINDS.length, 7);
+  assert.equal(KINDS.length, 8);
   assert.ok(KINDS.every((k) => k.label && k.hint));
   assert.deepEqual(ROLES.map((r) => r.role), ["run_state", "good_count", "reject_count", "fault_code", "speed"]);
   assert.equal(STEPS.length, 5);
