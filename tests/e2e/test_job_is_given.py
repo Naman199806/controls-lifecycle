@@ -73,7 +73,7 @@ WHO = {"no job yet": (None, None), "operator": ("operator", "operator"), "techni
 
 
 @pytest.mark.parametrize("who", WHO)
-def test_no_own_or_floor_write_raises_what_a_member_may_do(engine, monkeypatch, who):  # noqa: F811
+def test_no_own_or_floor_write_raises_what_a_member_may_do(engine, monkeypatch, request, who):  # noqa: F811
     job, on_line = WHO[who]
     owner, me = str(uuid.uuid4()), str(uuid.uuid4())
     with engine.begin() as conn:
@@ -93,10 +93,16 @@ def test_no_own_or_floor_write_raises_what_a_member_may_do(engine, monkeypatch, 
                                 "values (:t, :l, :u, :r, 'Sample person')"), {"t": tid, "l": line.id, "u": me, "r": on_line})
     monkeypatch.setenv("DATABASE_URL", _url())
     monkeypatch.setenv("RATE_LIMIT_PER_MIN", "0")     # hundreds of calls in seconds, on purpose
-    monkeypatch.setattr("api.db.get_engine", lambda: engine)
-    get_settings.cache_clear()
+    monkeypatch.setattr("api.db._engine_for", lambda url: engine)     # every route, however it imported get_engine
+    from worker.jobs import _store_engine
+
+    def forget() -> None:       # read once per process: a later module must not get these settings or this database
+        get_settings.cache_clear()
+        _store_engine.cache_clear()
+
+    forget()
+    request.addfinalizer(forget)
     app = create_app()
-    get_settings.cache_clear()                                 # no later test inherits these settings
     app.dependency_overrides[get_authenticator] = lambda: Authenticator(AuthConfig(app_env="test", jwt_secret=SECRET), None)
     client = TestClient(app, raise_server_exceptions=False)
     monkeypatch.setattr("test_permissions.SCOPES", sorted(PLANT_SCOPES))     # every scope a company member can hold
