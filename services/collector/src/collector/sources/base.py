@@ -76,6 +76,8 @@ class Source(ABC):
 
     kind: ClassVar[str] = ""
     poll_seconds: float = 5.0
+    #: ``read`` asks the source itself. False when it only repeats what was delivered (the quiet rule is used instead).
+    _direct_read: ClassVar[bool] = True
 
     def __init__(self) -> None:
         self._tasks: list[asyncio.Task] = []
@@ -134,6 +136,10 @@ class Source(ABC):
                 await asyncio.sleep(period)
 
         self._tasks.append(asyncio.create_task(loop()))
+
+    def _rewind(self, to: dict[str, datetime]) -> None:
+        """Move the poll cursor to these times, so a cursor left ahead (a source clock that jumped) cannot block."""
+        self._since.update(to)
 
     async def unsubscribe(self) -> None:
         tasks, self._tasks = self._tasks, []

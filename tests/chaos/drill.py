@@ -101,7 +101,7 @@ class Stack:
 
     def clock(self, offset: str) -> None:
         log(f"plant PC clock {offset}")
-        (CTL / "faketime").write_text(offset + "\n")
+        core.set_clock(CTL / "faketime", offset)
 
     def fill_disk(self, fraction: float) -> float:
         """Grow a filler file on the collector's own state disk until it is ``fraction`` full. Returns what df says."""
@@ -246,9 +246,21 @@ class Stack:
 
     def logs(self) -> None:
         try:
-            (OUT / "stack.log").write_text(self.compose("logs", "--no-color", "--tail", "400", check=False), encoding="utf-8")
+            (OUT / "stack.log").write_text(self.compose("logs", "--no-color", "--tail", "3000", check=False), encoding="utf-8")
         except Exception as e:  # noqa: BLE001
             log(f"no logs: {e}")
+
+    def diagnose(self) -> None:
+        """Save the evidence now, the run may be cut off before it ends: the collector's thread stacks, tasks and
+        counters (dump.py), then every service's log."""
+        for sig in ("SIGUSR2", "SIGUSR1"):
+            self.compose("kill", "-s", sig, "collector", check=False)
+            time.sleep(3)
+        try:
+            print((CTL / "diag.txt").read_text(encoding="utf-8", errors="replace")[-12000:], flush=True)
+        except OSError as e:
+            log(f"no collector dump: {e}")
+        self.logs()
 
     def down(self) -> None:
         self.compose("down", "-v", "--remove-orphans", check=False)
@@ -309,6 +321,7 @@ def settle_recovery(s: Stack, r: core.DrillResult, since: Optional[datetime] = N
         gone = [(k, ts) for k, ts in truth if (since is None or ts > since) and k not in have]
         log(f"stored up to {max(have.values(), default=None)}; {len(gone)} readings since {since} not stored, "
             f"first {gone[:3]}, last {gone[-1:]}")
+        s.diagnose()
     r.check(core.RECOVER, r.recover_s is not None and r.recover_s <= core.RECOVER_LIMIT_S,
             "never" if r.recover_s is None else core.duration(r.recover_s))
 
@@ -411,6 +424,7 @@ def clock_skew(s: Stack, r: core.DrillResult) -> None:
     restored = now()
     s.clock("+0")
     settle_recovery(s, r, restored)
+    r.check("collector keeps running", s.running("collector"), "after the clock was moved and moved back")
     cleared = wait_for("clock_drift cleared", lambda: "clock_drift" not in s.alerts(), 200, every=5)
     r.check(core.ALERT, r.detect_s is not None and cleared is not None and words,
             f"clock_drift {'fired' if r.detect_s is not None else 'did not fire'}, "
@@ -447,7 +461,7 @@ def run(name: str, s: Stack) -> core.DrillResult:
             have = {k for k, _ in s.stored()}
             return all(k in have or (off and off[0] <= ts <= off[1]) for k, ts in s.truth())
 
-        wait_for("buffer drained", drained, 960, every=5)
+        wait_for("buffer drained", drained, 960 if r.recover_s is not None else 120, every=5)
         c = core.compare(s.truth(), s.stored(), unobserved=off)
         r.published, r.lost, r.duplicated = c.published, c.data_lost, len(c.duplicated)
         r.check(core.NO_LOSS, c.exactly_once,

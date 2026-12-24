@@ -253,6 +253,38 @@ def test_health_reports_drift_stale_tags_and_down(env):
     assert c.get(f"/connections/{cid}/events").json()["items"][0]["kind"] == "up"
 
 
+def test_quiet_and_a_resubscribe_show_in_data_health(env):
+    c, _who, _conns, _kpis, _inc, ids = env
+    cid = wizard_to_mapped(c, ids)
+    post = f"/connections/{cid}/collector/health"
+    upload(c, cid, [("ns=2;s=Filler3.State", t(7, 59), 1), ("ns=2;s=Filler3.Good", t(7, 59), 5)])
+    assert c.post(post, json={"status": "down", "buffered": 0}).status_code == 200
+    assert c.post(post, json={"status": "quiet", "buffered": 0, "quiet_for_s": 600}).status_code == 200
+    assert c.get(f"/connections/{cid}/events").json()["items"][0]["kind"] == "up"          # connected again
+    h = c.get(f"/connections/{cid}/health").json()
+    assert h["collector"] == "quiet" and h["status"] != "down" and h["alert"] is None
+    since = (NOW - timedelta(seconds=600)).strftime("%Y-%m-%d %H:%M")
+    assert f"connected, no new values since {since} UTC" in h["warnings"]
+
+    again = {"ago_s": 60, "reason": "the server holds newer values than were delivered", "count": 1}
+    assert c.post(post, json={"status": "up", "buffered": 0, "resubscribed": again}).status_code == 200
+    at = (NOW - timedelta(seconds=60)).strftime("%Y-%m-%d %H:%M")
+    said = f"the collector subscribed again at {at} UTC: {again['reason']}"
+    h = c.get(f"/connections/{cid}/health").json()
+    assert said in h["warnings"] and not any("no new values" in w for w in h["warnings"])
+
+    def logged():
+        return [e for e in c.get(f"/connections/{cid}/events").json()["items"] if e["kind"] == "degraded"]
+
+    assert len(logged()) == 1 and said in logged()[0]["detail"]["warnings"]
+    c.post(post, json={"status": "up", "buffered": 0, "resubscribed": {**again, "ago_s": 62}})   # the same one
+    assert len(logged()) == 1
+    c.post(post, json={"status": "up", "buffered": 0})                  # a restarted collector does not erase it
+    assert said in c.get(f"/connections/{cid}/health").json()["warnings"]
+    c.post(post, json={"status": "up", "buffered": 0, "resubscribed": {**again, "ago_s": 1, "count": 2}})
+    assert len(logged()) == 2
+
+
 # ---- isolation and scopes ----------------------------------------------------------------------------
 
 def test_another_tenant_sees_nothing(env):

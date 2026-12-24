@@ -29373,6 +29373,29 @@
             ],
             "title": "Error"
           },
+          "quiet_for_s": {
+            "anyOf": [
+              {
+                "maximum": 31536000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quiet For S"
+          },
+          "resubscribed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResubscribedIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "sent_at": {
             "anyOf": [
               {
@@ -29388,6 +29411,7 @@
           "status": {
             "enum": [
               "up",
+              "quiet",
               "down"
             ],
             "title": "Status",
@@ -78069,6 +78093,35 @@
           }
         },
         "title": "ResubmitIn",
+        "type": "object"
+      },
+      "ResubscribedIn": {
+        "additionalProperties": false,
+        "description": "The collector stopped being given values and subscribed again (brief 333).",
+        "properties": {
+          "ago_s": {
+            "maximum": 31536000.0,
+            "minimum": 0.0,
+            "title": "Ago S",
+            "type": "number"
+          },
+          "count": {
+            "minimum": 1.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 500,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ago_s",
+          "reason",
+          "count"
+        ],
+        "title": "ResubscribedIn",
         "type": "object"
       },
       "ResultDay": {

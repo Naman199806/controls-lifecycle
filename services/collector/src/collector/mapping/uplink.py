@@ -179,10 +179,17 @@ class Uplink:
         return h
 
     def send_health(self, status: str, *, buffered: int, error: Optional[str] = None,
-                    buffer: Optional[SignalBuffer] = None) -> None:
+                    buffer: Optional[SignalBuffer] = None, quiet_for_s: Optional[float] = None,
+                    resubscribed: Optional[dict[str, Any]] = None) -> None:
+        """``quiet_for_s`` goes with status "quiet". ``resubscribed`` = {ago_s, reason, count}: durations, not times,
+        so a wrong clock on this PC cannot misdate them."""
         t0 = self._wall()
         body = {"status": status, "buffered": buffered, "error": error, "sent_at": _now_iso(),
                 "edge": self.edge_health(buffer)}
+        if quiet_for_s is not None:
+            body["quiet_for_s"] = round(quiet_for_s, 1)
+        if resubscribed is not None:
+            body["resubscribed"] = resubscribed
         try:
             r = self._http.post(self._path("health"), json=body)
             self._note_server_time(r, t0, self._wall())

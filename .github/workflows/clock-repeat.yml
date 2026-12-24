@@ -1,0 +1,82 @@
+name: clock-repeat
+
+# The clock drill ten times over, and the fast clock stress (brief 333). The stall it looks for showed in about 1 run
+# of 8, so one green drill proves little. Synthetic data only; nothing reaches a plant system. Logs are always saved.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "services/collector/src/collector/sources/**"
+      - "services/collector/src/collector/mapping/**"
+      - "services/collector/src/collector/opcua/**"
+      - "tests/chaos/**"
+      - ".github/workflows/clock-repeat.yml"
+
+concurrency:
+  group: clock-repeat-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  stress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - name: build the plant-side image, with retries
+        run: bash scripts/ci/retry.sh docker build -f tests/chaos/Dockerfile.edge -t chaos-edge .
+      - name: a clock file written in place ends the reader, a replaced one does not
+        run: docker run --rm chaos-edge python /chaos/clock_race.py
+      - name: move the clock many times under the running collector
+        timeout-minutes: 18
+        run: |
+          mkdir -p tests/chaos/out/stress
+          docker run --rm -v "$PWD/tests/chaos/out/stress:/ctl" chaos-edge python /chaos/clock_stress.py --minutes 15
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clock-stress-${{ matrix.run }}
+          path: |
+            tests/chaos/out/stress/*.log
+            tests/chaos/out/stress/*.txt
+            tests/chaos/out/stress/truth.jsonl
+
+  drill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 29
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: what the runner needs
+        run: |
+          pip install -e packages/parser -e packages/rules -e packages/store pyyaml "psycopg[binary]" httpx playwright
+          python -m playwright install --with-deps chromium
+      - name: pull and build the drill images, with retries
+        env:
+          CHAOS_JWT_SECRET: only-for-reading-the-compose-file
+        run: |
+          python3 scripts/ci/docker_images.py pull --compose tests/chaos/docker-compose.yml --dockerfile tests/chaos/Dockerfile.edge --dockerfile services/api/Dockerfile --dockerfile apps/web/Dockerfile
+          bash scripts/ci/retry.sh docker compose -f tests/chaos/docker-compose.yml build
+      - name: drill
+        timeout-minutes: 20
+        run: python tests/chaos/drill.py run clock_skew
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clock-drill-${{ matrix.run }}
+          path: |
+            tests/chaos/out/result-*.json
+            tests/chaos/out/stack.log
+            tests/chaos/out/ctl/diag.txt
+            tests/chaos/out/ctl/truth.jsonl

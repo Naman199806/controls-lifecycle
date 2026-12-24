@@ -22,6 +22,7 @@ log = logging.getLogger("collector.opcua")
 
 # UserAccessLevel bits that mean "this user can change something on the node".
 _WRITE_BITS = (1, 3, 5, 6)      # CurrentWrite, HistoryWrite, StatusWrite, TimestampWrite
+READ_CHUNK = 500
 
 
 class OpcuaUnavailable(CollectorError):
@@ -73,7 +74,7 @@ class _Handler:
             log.exception("opcua value handler failed", extra={"node_id": nid})
 
     def status_change_notification(self, status: Any) -> None:
-        log.warning("opcua subscription status changed", extra={"status": str(status)})
+        log.warning("opcua subscription status changed: %s", status, extra={"status": str(status)})
 
 
 class ReadOnlySession:
@@ -113,7 +114,9 @@ class ReadOnlySession:
     async def connect(self) -> None:
         from asyncua import Client
 
-        c = Client(self._endpoint, timeout=self._timeout)
+        # asyncua probes the server itself and, by default, gives up after 1 s: the session is torn down and what the
+        # plant publishes until we are back is lost. One slow answer gets the same patience as any other request.
+        c = Client(self._endpoint, timeout=self._timeout, watchdog_intervall=self._timeout)
         if self._username:
             c.set_user(self._username)
             c.set_password(self._password or "")
@@ -154,7 +157,26 @@ class ReadOnlySession:
         return _reading(node_id, dv)
 
     async def read(self, node_ids: Sequence[str]) -> list[Reading]:
-        """Current value of each node, in order. A node that cannot be read comes back `good=False`."""
+        """Current value of each node, in order, READ_CHUNK per request. A node that cannot be read comes back
+        `good=False`."""
+        out: list[Reading] = []
+        for i in range(0, len(node_ids), READ_CHUNK):
+            out += await self._read_chunk(list(node_ids[i:i + READ_CHUNK]))
+        return out
+
+    async def _read_chunk(self, node_ids: list[str]) -> list[Reading]:
+        from asyncua import ua
+
+        c = self._need()
+        try:
+            got = await c.read_attributes([c.get_node(n) for n in node_ids], ua.AttributeIds.Value)
+            if len(got) == len(node_ids):
+                return [_reading(n, dv) for n, dv in zip(node_ids, got)]
+        except (ConnectionError, asyncio.TimeoutError, OSError) as e:
+            raise OpcuaUnavailable(f"OPC UA read failed: {type(e).__name__}",
+                                   details={"endpoint": self._endpoint}) from e
+        except Exception:                                     # one bad node id, or a server limit: one at a time
+            log.debug("opcua batch read refused", exc_info=True)
         return list(await asyncio.gather(*(self._read_one(n) for n in node_ids)))
 
     async def browse(self, node_id: str) -> list[tuple[str, str]]:

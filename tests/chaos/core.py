@@ -3,9 +3,11 @@ judge each check, write the report. No Docker, no network (``test_core.py``)."""
 from __future__ import annotations
 
 import json
+import os
 from collections import Counter
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
+from pathlib import Path
 from typing import Iterable, Optional
 
 RECOVER_LIMIT_S = 120.0
@@ -115,6 +117,14 @@ def caught_up(truth: Iterable[tuple[int, datetime]], stored: Iterable[tuple[int,
     start = min(after) if booted else since
     have = {k for k, _ in rows}
     return all(k in have for k, ts in truth if start < ts <= cut)
+
+
+def set_clock(path: Path, offset: str) -> None:
+    """Move the plant PC's faked clock, in one step. libfaketime reads this file on every clock call; a read while it
+    is being written in place makes libfaketime end the collector ("failed to parse FAKETIME"): clock_race.py."""
+    new = path.with_name(path.name + ".new")
+    new.write_text(offset + "\n")
+    os.replace(new, path)
 
 
 def duration(seconds: Optional[float]) -> str:
