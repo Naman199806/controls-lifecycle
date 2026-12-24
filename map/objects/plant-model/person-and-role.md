@@ -14,14 +14,14 @@ There is no single user table: a person is a Supabase `auth.users` row plus a te
 
 ## Why this shape
 
-Three axes answer three questions: what may you do in this company (`tenant_member.role`), on this line (`line_member.role`), and where do you sit (`org_person`, `org_position`). Actions are checked by name with `require_permission`, so a route states the permission it needs.
+Three axes answer three questions: what may you do in this company (`tenant_member.role`), on this line (`line_member.role`), and where do you sit (`org_person`, `org_position`). Every write route is in one group of `core/write_rules.py` and one app-wide guard checks the group's action for people; `require_permission` stays for checks inside a route.
 
 ## Shape
 
 - Tenant role: owner, admin, member, viewer (`0001_core_schema.sql:19`).
 - Line role: owner, engineer, maintenance, operator, viewer, contractor (`0057_line_members.sql:20`).
 - Org seat: `org_person` and `org_position` (`0223_org.sql:27`, `:37`).
-- Route guard: `require_permission(action, scope)` and `DbPermissionResolver` (`core/permissions.py:62`, `:37`).
+- Route guard: `enforce_write_rules` (`core/write_rules.py`), `require_permission(action, scope)` and `DbPermissionResolver` (`core/permissions.py:62`, `:37`).
 
 Citations: `db/migrations/0001_core_schema.sql:16`; `db/migrations/0057_line_members.sql:15`; `db/migrations/0223_org.sql:27`; `services/api/src/api/core/permissions.py:62`; `packages/store/src/store/access.py`
 
@@ -34,7 +34,7 @@ Citations: `db/migrations/0001_core_schema.sql:16`; `db/migrations/0057_line_mem
 
 ## If you change this
 
-- **Hits:** every route's permission list, the permissions page, SSO role mapping and SCIM, onboarding.
+- **Hits:** every route's permission list (`core/write_rules.py`), the web's `features/write-access` gates, the role table in `docs/pilot/security-overview.md`, the permissions page, SSO role mapping and SCIM, onboarding.
 - **Does not hit:** what a role may see inside the database (RLS only knows tenants; role checks live in the API).
 
 ## Points in from outside

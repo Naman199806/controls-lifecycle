@@ -9,6 +9,8 @@ One job: the Next.js product: pages, line tabs and the generated API client.
 ## Does
 Renders screens per `app/<route>` with feature code under `features/<name>/`. Product words differ from route names: see [map/CONTEXT.md](../../map/CONTEXT.md).
 
+`features/write-access/` (brief 328): `<Needs action="…">` switches off what the signed-in person may not change and says who can; pages that are all setup are listed in `logic.ts` `PAGE_GATES`, mixed pages wrap their setup forms. Never wrap floor work.
+
 `features/admin-data/` (brief 303) is export, two-person deletion and retention: the cards on Settings > Security and the retention list on `/trust`.
 
 `features/ai-switch/` (brief 321): the AI features card on Settings > Security and the "AI is off" banner in the shell.

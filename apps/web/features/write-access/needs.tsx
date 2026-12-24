@@ -4,12 +4,15 @@
  * with who can, so no button ends in a refusal. In the sample (no API) everything is on unless `sample-allowed` in
  * localStorage lists what is.
  */
-import { useCallback, useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { getPermissions } from "@/features/permissions/api";
 import type { PermissionsView } from "@/features/permissions/types";
 import { useTenant } from "@/features/tenants/tenant-provider";
 import { API_CONFIGURED } from "@/lib/api";
 import { mayDo, whoCan } from "./logic";
+
+/** The action an outer `<Needs>` has already said no to, so a card inside it does not repeat the note. */
+const Said = createContext<string | null>(null);
 
 const views = new Map<string, PermissionsView>();
 const asked = new Set<string>();
@@ -49,11 +52,16 @@ export function useMayChange(action: string | null): { allowed: boolean; who: st
 export function Needs({ action, hide = false, block = false, children }:
   { action: string | null; hide?: boolean; block?: boolean; children: ReactNode }) {
   const { allowed, who } = useMayChange(action);
+  const said = useContext(Said);
   // The fieldset is always there so that learning the answer does not remount (and empty) a form being typed in.
   return (
     <>
-      {!allowed && <p data-needs={action} className="mb-2 rounded-md border border-line bg-surface px-3 py-2 text-sm">{who}</p>}
-      {!allowed && hide ? null : <fieldset disabled={!allowed} className={block ? "block min-w-0" : "contents"}>{children}</fieldset>}
+      {!allowed && said !== action && <p data-needs={action} className="mb-2 rounded-md border border-line bg-surface px-3 py-2 text-sm">{who}</p>}
+      {!allowed && hide ? null : (
+        <Said.Provider value={allowed ? said : action}>
+          <fieldset disabled={!allowed} className={block ? "block min-w-0" : "contents"}>{children}</fieldset>
+        </Said.Provider>
+      )}
     </>
   );
 }

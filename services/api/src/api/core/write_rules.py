@@ -28,6 +28,7 @@ from .audit_context import note_change
 from .auth import get_authenticator
 from .permissions import (DbPermissionResolver, PermissionResolver, forbidden, get_permission_resolver,
                           permission_actions)
+from .request_id import tenant_id_var
 from .settings import get_settings
 
 log = logging.getLogger("api.permissions")
@@ -803,6 +804,8 @@ def enforce_write_rules(request: Request, resolver: PermissionResolver = Depends
     if principal.kind == "service" or resolver.allowed(principal, action):
         return
     log.info("permission refused", extra={"permission": action, "tenant_id_checked": principal.tenant_id})
+    request.state.principal = principal                    # the audit row of a refusal says who
+    tenant_id_var.set(principal.tenant_id)
     note_change(request, permission=action, refused=True)
     raise forbidden(action)
 
