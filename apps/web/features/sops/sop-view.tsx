@@ -16,6 +16,7 @@ import {
 import { Signoffs } from "./signoffs";
 import type { Hazard, HazardKind, Sop, SopDoc, Step } from "./types";
 import { PartChip } from "@/components/parts/part-chip";
+import { Needs } from "@/features/write-access/needs";
 
 const HAZARD_KINDS: HazardKind[] = ["electrical", "mechanical", "pinch", "crush", "cut", "pneumatic", "hydraulic",
   "stored_energy", "thermal", "chemical", "fall", "noise", "other"];
@@ -185,10 +186,10 @@ export function SopView({ sop, onChange, plantId }: { sop: Sop; onChange: (s: So
           </div>
           <div className="flex flex-wrap gap-2">
             {editable && <Button disabled={!dirty || busy} onClick={() => run(() => saveSop(sop.id, title.trim() || sop.title, doc), "Saved. The safety check ran again.")}>Save</Button>}
-            {statusActions(sop).map((a) => (
+            <Needs action="plant_settings.maintenance">{statusActions(sop).map((a) => (
               <Button key={a.to} variant={a.variant} disabled={busy || (a.to !== "draft" && blocking.length > 0 && !dirty)}
                 title={a.to !== "draft" && blocking.length > 0 ? "Fix the safety check first" : undefined} onClick={() => act(a)}>{a.label}</Button>
-            ))}
+            ))}</Needs>
             <ButtonLink variant="ghost" href={sop.phone_href}>Phone view</ButtonLink>
             <Button variant="ghost" onClick={pdf}>Print (PDF)</Button>
           </div>

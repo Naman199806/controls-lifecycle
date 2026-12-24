@@ -10,6 +10,7 @@ import { API_CONFIGURED } from "@/lib/api";
 import { clearAiBudget, getAiUsage, saveAiBudget } from "./api";
 import { BUDGET_LABEL, BUDGET_TONE, barWidth, featureLabel, monthLabel, ms, parseCap, pct, usd } from "./logic";
 import type { AiBudget, AiUsage, UsageGroup } from "./types";
+import { Needs } from "@/features/write-access/needs";
 
 function BudgetCard({ budget, onChanged }: { budget: AiBudget; onChanged: () => void }) {
   const [cap, setCap] = useState(budget.monthly_cap_usd == null ? "" : String(budget.monthly_cap_usd));
@@ -41,7 +42,7 @@ function BudgetCard({ budget, onChanged }: { budget: AiBudget; onChanged: () => 
           </div>
           <p className="mt-2 text-sm text-ink-muted">{budget.message}</p>
         </div>
-        <form className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_auto_auto]"
+        <Needs action="company.settings" block><form className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_auto_auto]"
           onSubmit={(e) => { e.preventDefault(); if (capValue != null && alertOk) void run(() => saveAiBudget(capValue, alertValue)); }}>
           <Field label="Monthly cap (USD)" hint={cap && capValue == null ? "Enter dollars, for example 250 or 250.50" : undefined}>
             <Input inputMode="decimal" value={cap} onChange={(e) => setCap(e.target.value)} placeholder="No cap" />
@@ -51,7 +52,7 @@ function BudgetCard({ budget, onChanged }: { budget: AiBudget; onChanged: () => 
           </Field>
           <Button type="submit" variant="primary" disabled={busy || capValue == null || !alertOk}>Save budget</Button>
           <Button type="button" disabled={busy || budget.monthly_cap_usd == null} onClick={() => void run(clearAiBudget)}>Remove cap</Button>
-        </form>
+        </form></Needs>
         {error != null && <ErrorNotice error={error} />}
         <p className="text-xs text-ink-faint">When the cap is reached, AI features show matching search results with citations and no AI-written text. Answers already in the cache are still served. The rest of the app keeps working.</p>
       </div>

@@ -12,6 +12,7 @@ import { API_CONFIGURED } from "@/lib/api";
 import { addReading, createSuggestedTicket, createUsagePlan, getMeters, getWarnPct, listUsagePlans, retireUsagePlan, setWarnPct } from "./api";
 import { byUrgency, criterionText, KIND_LABEL, planBody, STATE_LABEL, STATE_TONE, type PlanForm } from "./logic";
 import type { Meter, UsagePlan } from "./types";
+import { Needs } from "@/features/write-access/needs";
 
 type Machine = { id: string; name: string; line_id: string };
 
@@ -39,9 +40,9 @@ export function UsagePanel({ machine, plantId }: { machine: Machine; plantId: st
               onTicket={() => run(() => createSuggestedTicket(p.id, myName() || "Someone"))} />)}
           </ul>
         )}
-        <NewPlan onCreate={(body) => run(() => createUsagePlan(machine, body))} />
+        <Needs action="plant_settings.maintenance" block><NewPlan onCreate={(body) => run(() => createUsagePlan(machine, body))} /></Needs>
         <Meters meters={meters} onReading={(kind, body) => run(() => addReading(machine.id, kind, body))} />
-        <WarnSetting pct={warnPct} onSave={(n) => run(() => setWarnPct(plantId, n))} />
+        <Needs action="plant_settings.maintenance" block><WarnSetting pct={warnPct} onSave={(n) => run(() => setWarnPct(plantId, n))} /></Needs>
       </div>
     </Card>
   );
@@ -72,7 +73,7 @@ function Plan({ p, onRetire, onTicket }: { p: UsagePlan; onRetire: () => void; o
           <span className="text-xs text-ink-muted">Not created by itself while the meter is flagged.</span>
           <Button size="sm" onClick={onTicket}>Create PM ticket</Button>
         </>}
-        <Button size="sm" variant="ghost" className="ml-auto" onClick={onRetire} aria-label={`Retire ${p.title}`}>Retire</Button>
+        <Needs action="plant_settings.maintenance" hide><Button size="sm" variant="ghost" className="ml-auto" onClick={onRetire} aria-label={`Retire ${p.title}`}>Retire</Button></Needs>
       </div>
     </li>
   );

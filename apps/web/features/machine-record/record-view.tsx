@@ -19,6 +19,7 @@ import { LineRecordProgress } from "./line-progress";
 import { completeness, fillBlanks, parseFaultCodesCsv, scoreLabel } from "./logic";
 import type { Contact, ContactRole, DocKind, FaultCodeIn, MachineRecordData, RecordChange } from "./types";
 import { goToSection, useYourName } from "./use-your-name";
+import { Needs } from "@/features/write-access/needs";
 
 const DOC_LABEL: Record<DocKind, string> = { manual: "Manual", drawing: "Drawing", wiring: "Wiring diagram", plc_backup: "PLC program backup", photo: "Photo", other: "Other" };
 const ROLE_LABEL: Record<ContactRole, string> = { oem: "OEM", integrator: "Integrator", internal_owner: "Internal owner", other: "Other" };
@@ -94,11 +95,11 @@ export function MachineRecord({ machine, line }: { machine: Machine; line: Line 
         </div>
       </Card>
 
-      <NameplateSection key={`np-${rec.updated_at ?? ""}-${rec.vendor}-${rec.firmware}`} rec={rec} onSave={(patch) => run(() => saveRecord(machine.id, patch, yourName), "Nameplate saved.")} />
-      <DocumentsSection rec={rec} onAdd={(b) => run(() => addDocument(machine.id, b, yourName), "Document added.")} onRemove={(id) => run(async () => { await removeDocument(machine.id, id, yourName); }, "Document removed.")} machineId={machine.id} />
-      <FaultCodesSection rec={rec}
+      <Needs action="plant_settings.maintenance" block><NameplateSection key={`np-${rec.updated_at ?? ""}-${rec.vendor}-${rec.firmware}`} rec={rec} onSave={(patch) => run(() => saveRecord(machine.id, patch, yourName), "Nameplate saved.")} /></Needs>
+      <Needs action="plant_settings.maintenance" block><DocumentsSection rec={rec} onAdd={(b) => run(() => addDocument(machine.id, b, yourName), "Document added.")} onRemove={(id) => run(async () => { await removeDocument(machine.id, id, yourName); }, "Document removed.")} machineId={machine.id} /></Needs>
+      <Needs action="plant_settings.maintenance" block><FaultCodesSection rec={rec}
         onImport={async (items) => { try { const r = await importFaultCodes(machine.id, items, yourName); apply(r.record, `${r.added} added, ${r.updated} updated.`); } catch (e) { setNote({ tone: "bad", text: err(e) }); } }}
-        onRemove={(id) => run(async () => { await removeFaultCode(machine.id, id, yourName); }, "Fault code removed.")} />
+        onRemove={(id) => run(async () => { await removeFaultCode(machine.id, id, yourName); }, "Fault code removed.")} /></Needs>
 
       <Section id="pm-spares" title="PM plan and spares" subtitle="These live on their own pages; the record links to them.">
         <ul className="grid gap-2 sm:grid-cols-3">
@@ -108,9 +109,9 @@ export function MachineRecord({ machine, line }: { machine: Machine; line: Line 
         </ul>
       </Section>
 
-      <ContactsSection key={`ct-${rec.contacts.length}-${rec.updated_at ?? ""}`} rec={rec} onSave={(contacts) => run(() => saveRecord(machine.id, { contacts }, yourName), "Contacts saved.")} />
-      <NotesSection key={`nt-${rec.updated_at ?? ""}`} rec={rec} onSave={(notes) => run(() => saveRecord(machine.id, { notes }, yourName), "Notes saved.")} />
-      <TwinSection machine={machine} line={line} onCopy={(src) => run(() => copyRecordFrom(machine.id, src, yourName), "Copied. Check the serial number and year: they are not copied.")} />
+      <Needs action="plant_settings.maintenance" block><ContactsSection key={`ct-${rec.contacts.length}-${rec.updated_at ?? ""}`} rec={rec} onSave={(contacts) => run(() => saveRecord(machine.id, { contacts }, yourName), "Contacts saved.")} /></Needs>
+      <Needs action="plant_settings.maintenance" block><NotesSection key={`nt-${rec.updated_at ?? ""}`} rec={rec} onSave={(notes) => run(() => saveRecord(machine.id, { notes }, yourName), "Notes saved.")} /></Needs>
+      <Needs action="plant_settings.maintenance" block><TwinSection machine={machine} line={line} onCopy={(src) => run(() => copyRecordFrom(machine.id, src, yourName), "Copied. Check the serial number and year: they are not copied.")} /></Needs>
       <ChangesSection machineId={machine.id} version={version} />
       <LineRecordProgress lineId={line.id} lineName={line.name} currentMachineId={machine.id} version={version} />
     </div>

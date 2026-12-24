@@ -220,7 +220,6 @@ PUT /process/parameters/{parameter_id}/spec
 """,
     "plant_settings.lines": """
 PUT /alerts/line-settings/{line_id}
-PUT /lines/{line_id}/alert-rules
 POST /bulk/copy-line
 POST /bulk/paste
 POST /bulk/{batch_id}/undo
@@ -570,6 +569,7 @@ POST /review-meetings/{meeting_id}/actions
 #: own
 OWN: dict[str | None, str] = {
     None: """
+PUT /lines/{line_id}/alert-rules
 POST /access/requests
 POST /telemetry/web
 POST /alerts/read

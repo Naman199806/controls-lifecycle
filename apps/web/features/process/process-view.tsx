@@ -16,6 +16,7 @@ import {
   statusOf, withUnit,
 } from "./logic";
 import type { ExplainResult, ProcessEvent, ProcessParameter } from "./types";
+import { Needs } from "@/features/write-access/needs";
 
 const enc = encodeURIComponent;
 
@@ -159,7 +160,7 @@ function ParameterDetail({ id, onChanged }: { id: string; onChanged: (p: Process
         <div className="grid gap-4 lg:grid-cols-2">
           <section aria-labelledby={`spec-${id}`} className="space-y-2">
             <h3 id={`spec-${id}`} className="text-sm font-semibold text-ink">Spec limits</h3>
-            <SpecEditor key={`${p.id}-${p.lsl}-${p.usl}-${p.target}`} p={p} onSaved={(np) => { onChanged(np); chart.reload(); }} />
+            <Needs action="plant_settings.limits" block><SpecEditor key={`${p.id}-${p.lsl}-${p.usl}-${p.target}`} p={p} onSaved={(np) => { onChanged(np); chart.reload(); }} /></Needs>
           </section>
           <section aria-labelledby={`cap-${id}`} className="space-y-1">
             <h3 id={`cap-${id}`} className="text-sm font-semibold text-ink">Capability</h3>
@@ -273,9 +274,9 @@ export function ProcessView({ machineId }: { machineId: string }) {
   const { machine, line, plant } = ctx.data;
   const hasAny = (all?.length ?? 0) > 0;
   const dataButton = (
-    <Button variant="primary" className="h-10" disabled={upload.busy} onClick={() => dataInput.current?.click()}>
+    <Needs action="plant_settings.import"><Button variant="primary" className="h-10" disabled={upload.busy} onClick={() => dataInput.current?.click()}>
       {upload.busy ? "Importing…" : "Import process data"}
-    </Button>
+    </Button></Needs>
   );
 
   return (
@@ -296,7 +297,7 @@ export function ProcessView({ machineId }: { machineId: string }) {
             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void onFile(f, "data"); }} />
           <input ref={specInput} type="file" className="sr-only" aria-label="Spec limits CSV" accept=".csv,.txt,text/csv" disabled={upload.busy}
             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void onFile(f, "spec"); }} />
-          <Button className="h-10" disabled={upload.busy || !hasAny} onClick={() => specInput.current?.click()}>Import spec limits</Button>
+          <Needs action="plant_settings.limits"><Button className="h-10" disabled={upload.busy || !hasAny} onClick={() => specInput.current?.click()}>Import spec limits</Button></Needs>
           {dataButton}
         </>}
       />

@@ -15,6 +15,7 @@ import { API_CONFIGURED } from "@/lib/api";
 import { jobState, listModels, previewGlb, removeModel, tipModel, turnModel, uploadModel } from "./api";
 import { cardState, fileProblem, MODEL_ACCEPT, nextTurn, sizeText, type CardState, type MachineModel } from "./card";
 import { ModelPreview } from "./model-preview";
+import { Needs } from "@/features/write-access/needs";
 
 const POLL_MS = API_CONFIGURED ? 3000 : 1000;
 const BADGE: Record<CardState["state"], { tone: "neutral" | "info" | "success" | "danger"; word: string }> = {
@@ -120,11 +121,11 @@ function Panel({ machineId, machineName }: { machineId: string; machineName: str
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             <input ref={input} type="file" accept={MODEL_ACCEPT} className="sr-only" tabIndex={-1} aria-label={`3D model file for ${machineName}`} onChange={chosen} />
-            <Button size="sm" data-write disabled={busy != null} onClick={() => input.current?.click()}>
+            <Needs action="plant_settings.lines" hide><Button size="sm" data-write disabled={busy != null} onClick={() => input.current?.click()}>
               {busy === "upload" ? "Uploading…" : model ? "Replace file" : "Upload STEP or IGES"}
-            </Button>
+            </Button></Needs>
             {card.preview && !shown && <Button size="sm" disabled={busy != null} onClick={() => void open()}>{busy === "preview" ? "Loading…" : "Preview and turn"}</Button>}
-            {model && <Button size="sm" variant="ghost" data-write disabled={busy != null} onClick={() => setAsking(true)}>Remove model</Button>}
+            {model && <Needs action="plant_settings.lines" hide><Button size="sm" variant="ghost" data-write disabled={busy != null} onClick={() => setAsking(true)}>Remove model</Button></Needs>}
           </div>
         </>
       )}
@@ -134,10 +135,10 @@ function Panel({ machineId, machineName }: { machineId: string; machineName: str
         <div className="mt-3">
           <ModelPreview data={shown} turnDeg={model.turn_deg} tipX={model.tip_x_deg ?? 0} tipZ={model.tip_z_deg ?? 0} label={`3D model of ${machineName}`} />
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <Button size="sm" data-write disabled={busy != null} onClick={() => void turn(-1)}>Turn left</Button>
+            <Needs action="plant_settings.lines"><Button size="sm" data-write disabled={busy != null} onClick={() => void turn(-1)}>Turn left</Button>
             <Button size="sm" data-write disabled={busy != null} onClick={() => void turn(1)}>Turn right</Button>
             <Button size="sm" data-write disabled={busy != null} onClick={() => void tip("x")}>Tip forward</Button>
-            <Button size="sm" data-write disabled={busy != null} onClick={() => void tip("z")}>Tip sideways</Button>
+            <Button size="sm" data-write disabled={busy != null} onClick={() => void tip("z")}>Tip sideways</Button></Needs>
             <p className="text-xs text-ink-muted">The arrow points to the front: the bottom edge of the floor plan. Lying on its side? Tip it until it stands. Turns and tips are saved.</p>
           </div>
         </div>

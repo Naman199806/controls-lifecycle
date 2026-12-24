@@ -12,6 +12,7 @@ import { API_CONFIGURED } from "@/lib/api";
 import * as api from "./api";
 import { fullLink, itemsFromText, mailtoHref, smsHref } from "./logic";
 import type { ChangeRequest, Champion, InviteBatch, TeamStatus, Template } from "./types";
+import { Needs } from "@/features/write-access/needs";
 
 type Fail = (e: unknown) => void;
 
@@ -28,7 +29,7 @@ function Invites({ plants, fail }: { plants: { id: string; name: string }[]; fai
   }
   const origin = typeof window === "undefined" ? "" : window.location.origin;
   return (
-    <Card aria-label="Invite from the org chart">
+    <Needs action="company.settings" block><Card aria-label="Invite from the org chart">
       <CardHeader title="Invite from the org chart" subtitle="Everyone in the department or plant who has not signed in. The invite says who added them and why." />
       <div className="space-y-3 px-4 py-3">
         <div className="grid gap-3 sm:grid-cols-2">
@@ -60,7 +61,7 @@ function Invites({ plants, fail }: { plants: { id: string; name: string }[]; fai
           </div>
         )}
       </div>
-    </Card>
+    </Card></Needs>
   );
 }
 
@@ -73,7 +74,7 @@ function Requests({ fail }: { fail: Fail }) {
   return (
     <Card>
       <CardHeader title="Change requests" subtitle="Fix the chart under Settings, then mark the request done." />
-      <ul className="divide-y divide-line px-4 text-sm">
+      <Needs action="company.settings" block><ul className="divide-y divide-line px-4 text-sm">
         {items.length === 0 && <li className="py-3 text-ink-muted">Nobody has asked for a change.</li>}
         {items.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center gap-2 py-3">
@@ -82,7 +83,7 @@ function Requests({ fail }: { fail: Fail }) {
             <Button size="sm" variant="ghost" onClick={() => resolve(r.id, "dismissed")}>Dismiss</Button>
           </li>
         ))}
-      </ul>
+      </ul></Needs>
     </Card>
   );
 }
@@ -93,7 +94,7 @@ function Champions({ plant, people, fail }: { plant: string; people: TeamStatus[
   return (
     <Card>
       <CardHeader title="Champions" subtitle="One per department per plant. They get the setup checklist first and see their department's progress." />
-      <div className="grid gap-3 px-4 py-3 sm:grid-cols-2">
+      <Needs action="company.settings" block><div className="grid gap-3 px-4 py-3 sm:grid-cols-2">
         {DEPARTMENTS.map(([key, name]) => (
           <Field key={key} label={name}>
             <Select value={items.find((c) => c.plant_id === plant && c.department_key === key)?.person_id ?? ""} disabled={!plant}
@@ -103,7 +104,7 @@ function Champions({ plant, people, fail }: { plant: string; people: TeamStatus[
             </Select>
           </Field>
         ))}
-      </div>
+      </div></Needs>
     </Card>
   );
 }

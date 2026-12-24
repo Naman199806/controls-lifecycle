@@ -15,6 +15,7 @@ import { contentToRows, limitsLabel } from "./logic";
 import { TemplateEditor, type Editing } from "./template-editor";
 import { MiniBars } from "@/components/charts";
 import type { Compliance as ComplianceData, Frequency, Round, Status, Team, Totals, Trend } from "./types";
+import { Needs } from "@/features/write-access/needs";
 
 const SELECT = "min-h-11 rounded-md border border-ink/40 bg-surface px-2 text-sm text-ink";
 const BLOCK: Record<Status, string> = { done: "bg-success", late: "bg-accent", skipped: "bg-danger", due: "bg-ink/20", overdue: "bg-ink/20" };
@@ -152,7 +153,7 @@ function ScheduleForm({ round, teams, onSaved }: { round: Round; teams: Team[]; 
         <option value="">No team</option>
         {teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
       </select>
-      <Button onClick={() => void save()}>Save schedule</Button>
+      <Needs action="plant_settings.maintenance"><Button onClick={() => void save()}>Save schedule</Button></Needs>
       {saved && <span role="status" className="text-sm text-success">Saved</span>}
       {error != null && <ErrorNotice error={error} />}
     </div>

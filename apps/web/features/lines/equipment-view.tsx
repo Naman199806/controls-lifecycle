@@ -29,6 +29,7 @@ import { liveSummary } from "./answer";
 import { orderTree, type TreeMachine } from "./equipment";
 import type { LineCtx } from "./line-frame";
 import { LineTabs } from "./line-tabs";
+import { Needs } from "@/features/write-access/needs";
 
 const enc = encodeURIComponent;
 
@@ -93,7 +94,7 @@ export function EquipmentPage({ line, plant, machines, machinesError, reloadMach
       )}
 
       <div className="space-y-3">
-        <AddMachine lineId={line.id} open={adding} onAdded={reloadMachines} />
+        <Needs action="plant_settings.lines" block><AddMachine lineId={line.id} open={adding} onAdded={reloadMachines} /></Needs>
         <Details summary="Lifecycle and spares by machine" hint="devices, end of life and spare coverage per machine">
           <LifecycleTable lineId={line.id} lineName={line.name} />
         </Details>

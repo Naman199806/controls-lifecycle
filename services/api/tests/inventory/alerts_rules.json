@@ -16,8 +16,7 @@
    "group": "own"
   },
   "PUT /lines/{line_id}/alert-rules": {
-   "group": "plant",
-   "action": "plant_settings.lines"
+   "group": "own"
   }
  }
 }

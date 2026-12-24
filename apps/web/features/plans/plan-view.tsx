@@ -23,6 +23,7 @@ import {
 import type {
   CriterionInfo, CriterionPick, ItReviewAdmin, PaidKind, PilotClock, PlanCriterion, PlanDetail, PlantPlan, Quote,
 } from "./types";
+import { Needs } from "@/features/write-access/needs";
 
 const READ_ONLY = "Read-only: Racklore reads your files and systems and never writes to a PLC, MES or CMMS.";
 const link = "font-medium text-accent-strong underline-offset-2 hover:underline";
@@ -71,7 +72,7 @@ function StartPilot({ plantId, criteria, onDone }: { plantId: string; criteria: 
   return (
     <Card>
       <CardHeader title="Start your free pilot" subtitle="One line, 30 days, counted from the day your IT approves. Agree 2 or 3 success criteria now; a person at the plant confirms each one." />
-      <form className="space-y-4 px-4 py-3" onSubmit={async (e) => {
+      <Needs action="plant_settings.edit" block><form className="space-y-4 px-4 py-3" onSubmit={async (e) => {
         e.preventDefault();
         if (invalid) { act.setError(new Error(invalid)); return; }
         const ok = await act.run(async () => {
@@ -138,7 +139,7 @@ function StartPilot({ plantId, criteria, onDone }: { plantId: string; criteria: 
         <div className="flex justify-end border-t border-line pt-3">
           <Button className="min-h-11 md:min-h-0" type="submit" variant="primary" disabled={act.busy || !!invalid} title={invalid ?? ""}>{act.busy ? "Starting…" : "Start free pilot"}</Button>
         </div>
-      </form>
+      </form></Needs>
     </Card>
   );
 }

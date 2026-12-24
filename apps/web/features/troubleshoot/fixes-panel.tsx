@@ -14,6 +14,7 @@ import { StartSop } from "@/features/sops/embeds/start-sop";
 import { decideBulletin, getFixes } from "./api";
 import { ORIGIN_LABEL, TIER_LABEL, TIER_TONE, countsLine, groupByTier, orderedBulletins } from "./fixes-logic";
 import type { BulletinAlert, RankedFix } from "./fixes-types";
+import { Needs } from "@/features/write-access/needs";
 
 const enc = encodeURIComponent;
 
@@ -40,8 +41,8 @@ function BulletinBanner({ b }: { b: BulletinAlert }) {
       <p className="mt-0.5 text-xs text-ink-muted">Matched by {b.matched_on === "model" ? "machine model" : `installed part ${b.catalog_number ?? ""}`}. A firmware change goes through your site&apos;s change process.</p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         {state.done ? <span className="text-sm text-ink-muted" role="status">{state.done}</span> : <>
-          <Button size="sm" className="h-10 md:h-8" disabled={state.busy} onClick={() => decide("acknowledged")}>Acknowledge</Button>
-          <Button size="sm" variant="ghost" className="h-10 md:h-8" disabled={state.busy} onClick={() => decide("dismissed")}>Does not apply</Button>
+          <Needs action="plant_settings.maintenance"><Button size="sm" className="h-10 md:h-8" disabled={state.busy} onClick={() => decide("acknowledged")}>Acknowledge</Button>
+          <Button size="sm" variant="ghost" className="h-10 md:h-8" disabled={state.busy} onClick={() => decide("dismissed")}>Does not apply</Button></Needs>
         </>}
         {state.error != null && <ErrorNotice error={state.error} className="text-xs" />}
       </div>

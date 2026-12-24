@@ -8,6 +8,7 @@ import { listShares, revokeShare, setShare } from "./api";
 import { K_MIN_PLANTS, NEVER_SHARED, SHARE_OPTIONS, shareSummary } from "./logic";
 import type { Share, ShareChoice } from "./types";
 import { useLoad } from "./use-load";
+import { Needs } from "@/features/write-access/needs";
 
 function ShareRow({ share, onSaved }: { share: Share; onSaved: (s: Share) => void }) {
   const [choice, setChoice] = useState<ShareChoice>({ fault_counts: share.fault_counts, part_failures: share.part_failures, mtbf: share.mtbf, fixes: share.fixes });
@@ -52,10 +53,10 @@ function ShareRow({ share, onSaved }: { share: Share; onSaved: (s: Share) => voi
         ))}
       </fieldset>
       <div className="mt-2 flex flex-wrap gap-2">
-        <Button size="sm" variant="primary" disabled={busy || !dirty} onClick={() => run(() => setShare(share.oem_org_id, choice))}>
+        <Needs action="company.settings"><Button size="sm" variant="primary" disabled={busy || !dirty} onClick={() => run(() => setShare(share.oem_org_id, choice))}>
           {share.opted_in ? "Save choices" : "Start sharing"}
-        </Button>
-        {share.opted_in && <Button size="sm" variant="danger" disabled={busy} onClick={() => run(() => revokeShare(share.oem_org_id))}>Stop sharing</Button>}
+        </Button></Needs>
+        {share.opted_in && <Needs action="company.settings" hide><Button size="sm" variant="danger" disabled={busy} onClick={() => run(() => revokeShare(share.oem_org_id))}>Stop sharing</Button></Needs>}
       </div>
       {error != null && <ErrorNotice error={error} className="mt-2" />}
     </li>

@@ -193,7 +193,7 @@ one guard on every request (`services/api/tests/test_write_rules_roles.py`). A r
 | Plant setup: edit plant settings | yes | yes | no | no | no | no | no | no | 20: go live, loss tree, pilot, pilot ready, plans, plants |
 | Plant setup: import plant data files | yes | yes | yes | yes | yes | yes | no | no | 16: assets, day one, hmi, ingest, jobs, kpis, machine ingest, migration, process, table import, work orders |
 | Plant setup: set quality limits and baselines | yes | yes | no | yes | yes | yes | no | no | 3: process |
-| Plant setup: set up lines, stations and machines | yes | yes | yes | yes | no | yes | no | no | 52: alerts quality, alerts rules, bulk, changeovers, day one, floor, hmi, layout, layout import, line setup, line sim, machine models, machines, plant map, plants, shifts, sops, v1 assets |
+| Plant setup: set up lines, stations and machines | yes | yes | yes | yes | no | yes | no | no | 51: alerts quality, bulk, changeovers, day one, floor, hmi, layout, layout import, line setup, line sim, machine models, machines, plant map, plants, shifts, sops, v1 assets |
 | Plant setup: edit maintenance plans and machine records | yes | yes | yes | yes | no | yes | no | no | 49: bulk, bulletins, cad, day one, library, loto, machine record, manuals, plc versions, pm, rounds, sops, troubleshoot, usage meters |
 | Plant setup: manage spares, stock and buying | yes | yes | yes | yes | no | yes | no | no | 20: sourcing, spares book, storeroom, storerooms v3 |
 | Plant setup: edit projects | yes | yes | no | yes | no | yes | no | no | 39: changeovers, department work, line sim, migration, person onboarding, project board, project health, projects, proposals, roadmaps |
@@ -205,7 +205,7 @@ one guard on every request (`services/api/tests/test_write_rules_roles.py`). A r
 | Floor work: assign or reassign a ticket | yes | yes | yes | yes | no | yes | yes | no | 5: routing, tickets |
 | Floor work: comment on a ticket | yes | yes | yes | yes | yes | yes | yes | no | 8: department work, ticket files, tickets |
 | Floor work: create a ticket | yes | yes | yes | yes | yes | yes | yes | no | 6: department work, ticket files, tickets, weekly review meeting |
-| Own record | yes | yes | yes | yes | yes | yes | yes | preferences only | 54: access, admin health, alerts, alerts rules, answer feedback, contribution, floor settings, focus, line hub, my lines, my team, notifications, papercuts, person onboarding, personas, report schedules, security routes, sidebar, ticket views, tickets |
+| Own record | yes | yes | yes | yes | yes | yes | yes | preferences only | 55: access, admin health, alerts, alerts rules, answer feedback, contribution, floor settings, focus, line hub, my lines, my team, notifications, papercuts, person onboarding, personas, report schedules, security routes, sidebar, ticket views, tickets |
 
 | Keeps its own rule | Routes: areas |
 |---|---|
