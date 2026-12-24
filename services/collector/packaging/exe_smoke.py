@@ -158,7 +158,9 @@ def main(exe: str) -> int:
                 break
             time.sleep(0.5)
     finally:
-        run.terminate()
+        # A one-file exe is a launcher and a child: stopping only the launcher leaves the collector running.
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(run.pid)], capture_output=True)
+        run.wait(30)
         stop.set()
         log.close()
     got = {k: len(values[v]) for k, v in IDS.items()}
