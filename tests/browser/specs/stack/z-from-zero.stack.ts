@@ -234,13 +234,14 @@ test("the manual, alarm lists, PM plan, process data, 3D model and plant plan", 
     const codes: string[] = t.files["filler_manual.pdf"].fault_codes;
     await open("filler_manual.pdf", { field: "Machine", shows: "Filler" });
     await expect(main(admin)).toContainText(new RegExp(`${codes.length} (codes?|fault codes?)`), { timeout: 45_000 });
-    await back();
-    await go(admin, "/review");
+    await click(main(admin).getByRole("link", { name: "Open Review" }));   // a link, so the list of files is kept
     for (const code of codes) await expect(main(admin).getByRole("table").getByRole("button", { name: new RegExp(`${code} `) })).toBeVisible();
     for (let left = codes.length; left > 0; left--) {
       await click(main(admin).getByRole("button", { name: "Confirm", exact: true }).first());
       await expect(main(admin)).toContainText(left > 1 ? `${left - 1} waiting` : /Nothing|0 waiting/);
     }
+    now.clicks++;                       // Back to the manual's screen, then Back to the files
+    await admin.goBack();
     await back();
   });
 

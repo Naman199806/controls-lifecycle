@@ -51,7 +51,7 @@ export function AddFilesView() {
       <PageHeader title="Add your files"
         description="Drop any export from your plant. Fixed rules say what it is and which screen reads it. Nothing is written back to the plant." />
       <Card className="px-4 py-4">
-        <div role="button" tabIndex={0} aria-label="Drop files here or browse your computer"
+        <div role="button" tabIndex={0}
           onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
           onDrop={(e) => { e.preventDefault(); setOver(false); void add(e.dataTransfer.files); }}
           onClick={() => input.current?.click()}
