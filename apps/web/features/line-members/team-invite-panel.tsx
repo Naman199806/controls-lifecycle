@@ -39,12 +39,15 @@ function InviteForm({ tenantId, company, by, lines, onDone }: {
       onDone(r);
       setText(r.failed.map((f) => f.email).join("\n"));
     }}>
-      <div className="grid gap-3 md:grid-cols-[1fr_14rem_14rem]">
+      {/* min-w-0: a line's long name must not widen the page. */}
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_14rem_14rem] [&>*]:min-w-0">
+        <div className="sm:col-span-2 xl:col-span-1">
         <Field label="Email" hint="One or several: paste a list separated by commas or new lines.">
           <textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" spellCheck={false}
             placeholder={"maria@example.com\nsam@example.com"}
             className="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus-visible:outline-2 focus-visible:outline-accent" />
         </Field>
+        </div>
         <Field label="Job" hint={JOB_HINT[job]}>
           <Select value={job} onChange={(e) => setJob(e.target.value as Job)}>
             {JOBS.map((j) => <option key={j} value={j}>{JOB_LABEL[j]}</option>)}
