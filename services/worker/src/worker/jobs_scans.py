@@ -95,22 +95,26 @@ def _save_page(store, s, row, scanned, user_id: str) -> Optional[dict[str, Any]]
     import store.manual_scans as manual_scans
     from parser.documents import extract_parts
     from parser.documents.fault_codes import extract_fault_codes
+    from parser.documents.scan import why_no_rows
 
     from worker.jobs_manuals import RULE_CONFIDENCE, _payload
     from worker.jobs_troubleshoot import _payload as fault_payload
 
     machine_id, doc_id = str(row.machine_id), str(row.document_id)
-    parts, codes, carry_parts, carry_faults = [], [], None, None
+    parts, codes, carry_parts, carry_faults, unread = [], [], None, None, None
     if scanned is not None:
         follows = row.scan_done and row.scan_pages[row.scan_done - 1] == scanned.page.number - 1
         parts, carry_parts = _tables(extract_parts, scanned, row.carry_parts if follows else None)
         codes, carry_faults = _tables(extract_fault_codes, scanned, row.carry_faults if follows else None)
+        if not (parts or codes):      # asked before rows already on file are dropped: those are not unread
+            unread = why_no_rows(scanned, header_seen=bool(carry_parts or carry_faults))
         have = manual_parts.existing_keys(s, row.machine_id, row.document_id)
         parts = [p for p in parts if (p.catalog_number, p.series, p.page) not in have]
         known = fault_codes.existing_keys(s, row.machine_id, row.document_id)
         codes = [c for c in codes if c.key() not in known]
     if not manual_scans.advance(s, row.id, expected_done=row.scan_done, failed=scanned is None, parts=len(parts),
-                                codes=len(codes), carry_parts=carry_parts, carry_faults=carry_faults):
+                                codes=len(codes), carry_parts=carry_parts, carry_faults=carry_faults,
+                                unread=unread):
         return None
     for target, found, payload in (("machine_spare_part", parts, _payload), ("fault_code", codes, fault_payload)):
         for item in found:

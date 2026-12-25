@@ -5,6 +5,9 @@ leaves the machine and no AI model is asked. Its words are laid back into lines 
 fixed table rules read them as read a text PDF. Nothing is corrected or completed: a word the engine is unsure of
 keeps its low confidence, and every line keeps the box it was read from, so a person can compare the two.
 OCR text is a proposal for a person; it never decides whether a part is safe to install.
+
+A page that looks like a table (aligned columns or ruled lines in the picture, or a header the table rules knew) but
+gave no rows is reported with why (brief 348): scanned too coarsely, tilted, handwriting or faint print.
 """
 from __future__ import annotations
 
@@ -27,6 +30,9 @@ MAX_RENDER_SIDE = 3600        # pixels; caps the memory of one page (about 13 MB
 MAX_PICTURE_SIDE = 1400
 MAX_CROP_BYTES = 40_000
 OCR_TIMEOUT_S = 50
+MIN_SCAN_DPI = 190            # a scan made at fewer dots per inch than this is "too coarse" (we ask for 200)
+TILT_DEGREES = 1.5
+HANDWRITING_CONFIDENCE = 0.65 # half the words read with less than this: handwriting or faint print
 
 _PDFIUM = threading.Lock()    # pdfium is not thread safe
 _BORDER = set("|[]_—–=¦")
@@ -67,6 +73,7 @@ class ScanPage:
     page: PdfPage                         # the lines, numbered as in ``lines``: what the table rules read
     lines: tuple[ScanLine, ...]
     image: Any                            # the rendered page (PIL), for the pictures of the places
+    dpi: Optional[float] = None           # resolution of the scanned picture in the file; None when there is none
 
 
 def page_has_text(page: PdfPage) -> bool:
@@ -114,6 +121,133 @@ def page_picture_png(data: bytes, number: int) -> bytes:
     out = io.BytesIO()
     render_page(data, number, dpi=110, max_side=MAX_PICTURE_SIDE).save(out, "PNG", optimize=True)
     return out.getvalue()
+
+
+def scan_dpi(data: bytes, number: int) -> Optional[float]:
+    """Dots per inch of the largest picture on page ``number``, as placed on the page. None: no picture there."""
+    import pypdfium2 as pdfium
+    import pypdfium2.raw as raw
+
+    with _PDFIUM:
+        try:
+            doc = pdfium.PdfDocument(data)
+        except pdfium.PdfiumError:
+            return None
+        try:
+            page = doc[number - 1]
+            best = (0.0, None)
+            for obj in page.get_objects(filter=[raw.FPDF_PAGEOBJ_IMAGE], max_depth=3):
+                left, bottom, right, top = obj.get_bounds()
+                width, height = obj.get_px_size()
+                area = (right - left) * (top - bottom)
+                if area > best[0]:
+                    # pixels per inch from the areas, so a picture placed turned is measured the same
+                    best = (area, (width * height / (area / (72 * 72))) ** 0.5)
+            page.close()
+            return best[1]
+        except (pdfium.PdfiumError, IndexError):
+            return None
+        finally:
+            doc.close()
+
+
+def _ink(image, width: int = 1000):
+    """The page small and inverted: ink is white (255) on black."""
+    small = image.convert("L")
+    if small.width > width:
+        small = small.resize((width, max(1, round(small.height * width / small.width))))
+    return small.point(lambda v: 255 if v < 170 else 0)
+
+
+def _means(mask, *, rows: bool) -> list[int]:
+    """Mean of every row (or column) of an ink picture, 0..255."""
+    from PIL import Image
+
+    size = (1, mask.height) if rows else (mask.width, 1)
+    return list(mask.resize(size, Image.Resampling.BOX).tobytes())
+
+
+def skew_degrees(image) -> float:
+    """How far the page is turned, within 8 degrees: the angle at which its text rows are sharpest."""
+    mask = _ink(image, 700)
+
+    def sharpness(angle: float) -> int:
+        got = _means(mask.rotate(angle, fillcolor=0), rows=True)
+        return sum((a - b) ** 2 for a, b in zip(got, got[1:]))
+
+    turns = sorted((k / 2 for k in range(-16, 17)), key=abs)       # ties go to the straighter answer
+    return -max(turns, key=sharpness)
+
+
+def _runs(values: list[int], above: int) -> list[tuple[int, int]]:
+    out, start = [], None
+    for i, v in enumerate([*values, 0]):
+        if v > above and start is None:
+            start = i
+        elif v <= above and start is not None:
+            out.append((start, i))
+            start = None
+    return out
+
+
+def looks_like_table(image) -> bool:
+    """Judged from the picture, so it holds when OCR reads nothing useful: at least four long ruled lines, or
+    at least three rows whose cells (apart by a wide gap) start in three shared columns."""
+    from PIL import ImageDraw
+
+    turned = skew_degrees(image)
+    mask = _ink(image)
+    if turned:
+        mask = mask.rotate(-turned, fillcolor=0)
+    w, h = mask.size
+    # ink across almost half the page and thin: a ruled line, not a line of dense text
+    rules = [(a, b) for a, b in _runs(_means(mask, rows=True), 115) if b - a <= 8]
+    if len(rules) >= 4:
+        return True
+    pen = ImageDraw.Draw(mask)
+    for top, bottom in rules:
+        pen.rectangle((0, top, w, bottom - 1), fill=0)
+    for left, right in _runs(_means(mask, rows=False), 90):  # upright table borders would join every row
+        if right - left <= 8:
+            pen.rectangle((left, 0, right - 1, h), fill=0)
+    starts: list[list[int]] = []
+    for top, bottom in _runs(_means(mask, rows=True), 0):
+        tall = bottom - top
+        if not 4 <= tall <= 60:
+            continue
+        cells: list[list[int]] = []
+        for left, right in _runs(_means(mask.crop((0, top, w, bottom)), rows=False), 0):
+            if cells and left - cells[-1][1] < 1.5 * tall:
+                cells[-1][1] = right
+            else:
+                cells.append([left, right])
+        if len(cells) >= 3:
+            starts.append([c[0] for c in cells])
+    if len(starts) < 3:
+        return False
+    near = 0.015 * w
+    shared = [x for x in starts[0] + starts[1] + starts[2]
+              if sum(any(abs(x - y) <= near for y in row) for row in starts) >= 3]
+    columns: list[int] = []
+    for x in sorted(shared):
+        if not columns or x - columns[-1] > near:
+            columns.append(x)
+    return len(columns) >= 3
+
+
+def why_no_rows(scanned: ScanPage, *, header_seen: bool = False) -> Optional[str]:
+    """For a scanned page that gave no rows: None when it does not look like a table, else why it could not be
+    read: "coarse", "tilted", "handwriting", or "unclear" when none of those shows."""
+    if not (header_seen or looks_like_table(scanned.image)):
+        return None
+    if scanned.dpi is not None and scanned.dpi < MIN_SCAN_DPI:
+        return "coarse"
+    if abs(skew_degrees(scanned.image)) >= TILT_DEGREES:
+        return "tilted"
+    sure = [w.conf for ln in scanned.lines for w in ln.words]
+    if not sure or statistics.median(sure) < HANDWRITING_CONFIDENCE:
+        return "handwriting"
+    return "unclear"
 
 
 def tesseract_words(image, *, cmd: str = "tesseract", lang: str = "eng",
@@ -194,7 +328,8 @@ def read_scanned_page(data: bytes, number: int, *, cmd: str = "tesseract", lang:
     image = render_page(data, number)
     words = engine(image) if engine else tesseract_words(image, cmd=cmd, lang=lang)
     lines = tuple(layout(words))
-    return ScanPage(page=PdfPage(number, tuple(ln.text for ln in lines)), lines=lines, image=image)
+    return ScanPage(page=PdfPage(number, tuple(ln.text for ln in lines)), lines=lines, image=image,
+                    dpi=scan_dpi(data, number))
 
 
 def crop_png(image, box: tuple[int, int, int, int], *, max_bytes: int = MAX_CROP_BYTES) -> bytes:
@@ -213,6 +348,7 @@ def crop_png(image, box: tuple[int, int, int, int], *, max_bytes: int = MAX_CROP
         width = int(width * 0.75)
 
 
-__all__ = ["LOW_CONFIDENCE", "MIN_TEXT_CHARS", "OCR_DPI", "OcrError", "OcrUnavailable", "ScanLine", "ScanPage",
+__all__ = ["HANDWRITING_CONFIDENCE", "LOW_CONFIDENCE", "MIN_SCAN_DPI", "TILT_DEGREES", "looks_like_table",
+           "scan_dpi", "skew_degrees", "why_no_rows", "MIN_TEXT_CHARS", "OCR_DPI", "OcrError", "OcrUnavailable", "ScanLine", "ScanPage",
            "ScanWord", "crop_png", "layout", "ocr_available", "page_has_text", "page_picture_png",
            "read_scanned_page", "render_page", "scan_pages", "tesseract_words", "token_confidence"]

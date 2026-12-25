@@ -67,3 +67,15 @@ def test_other_tenant_sees_nothing(a, b):
         with pytest.raises(StoreNotFound):
             manual_scans.list_for_machine(s, m.id)
         assert manual_scans.get(s, m.id, d.id) is None
+
+
+def test_pages_that_gave_no_rows_are_listed_once_with_their_reason(a):
+    """Brief 348."""
+    with a() as s:
+        m, d = setup(s)
+        row, _ = register(s, m, d)
+        assert row.unread_tables == ()
+        assert manual_scans.advance(s, row.id, expected_done=0, unread="coarse")
+        assert not manual_scans.advance(s, row.id, expected_done=0, unread="coarse")     # the same page again
+        assert manual_scans.advance(s, row.id, expected_done=1)
+        assert manual_scans.get(s, m.id, d.id).unread_tables == ({"page": 2, "reason": "coarse"},)

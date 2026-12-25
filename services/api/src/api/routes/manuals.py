@@ -53,6 +53,11 @@ Status = Literal["proposed", "confirmed", "rejected"]
 
 # ---- schemas ------------------------------------------------------------------------------
 
+class UnreadTable(BaseModel):
+    page: int
+    reason: str = Field(description="coarse | tilted | handwriting | unclear")
+
+
 class ManualOut(BaseModel):
     document_id: UUID
     filename: Optional[str]
@@ -69,6 +74,8 @@ class ManualOut(BaseModel):
     scan_state: str = Field(default="none", description="none | reading | done | unavailable")
     scan_stalled: bool = Field(default=False, description="Reading, but no page saved for a while")
     codes_found: int = Field(default=0, description="Fault codes read from the scanned pages")
+    unread_tables: list[UnreadTable] = Field(default_factory=list,
+                                             description="Scanned pages that look like a table but gave no rows")
 
 
 class ManualListOut(BaseModel):
@@ -257,7 +264,8 @@ def _manual_out(m: Any, scan: Any, now: datetime) -> ManualOut:
     return out.model_copy(update=dict(
         page_count=scan.page_count, text_pages=scan.text_pages, scan_pages=len(scan.scan_pages),
         scan_done=scan.scan_done, scan_failed=scan.scan_failed, scan_state=scan.scan_state, scan_stalled=stalled,
-        codes_found=scan.codes_found))
+        codes_found=scan.codes_found,
+        unread_tables=[UnreadTable(**u) for u in scan.unread_tables]))
 
 
 @router.get("/machines/{machine_id}/manuals", response_model=ManualListOut)

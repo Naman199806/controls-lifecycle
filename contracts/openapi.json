@@ -48389,6 +48389,14 @@
             ],
             "description": "Pages with text",
             "title": "Text Pages"
+          },
+          "unread_tables": {
+            "description": "Scanned pages that look like a table but gave no rows",
+            "items": {
+              "$ref": "#/components/schemas/UnreadTable"
+            },
+            "title": "Unread Tables",
+            "type": "array"
           }
         },
         "required": [
@@ -101561,6 +101569,25 @@
           "unread"
         ],
         "title": "UnreadOut",
+        "type": "object"
+      },
+      "UnreadTable": {
+        "properties": {
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "reason": {
+            "description": "coarse | tilted | handwriting | unclear",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "reason"
+        ],
+        "title": "UnreadTable",
         "type": "object"
       },
       "Unscheduled": {

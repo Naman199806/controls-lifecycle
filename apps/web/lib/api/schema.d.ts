@@ -35733,6 +35733,11 @@ export interface components {
              * @description Pages with text
              */
             text_pages?: number | null;
+            /**
+             * Unread Tables
+             * @description Scanned pages that look like a table but gave no rows
+             */
+            unread_tables?: components["schemas"]["UnreadTable"][];
         };
         /** ManualPageOut */
         ManualPageOut: {
@@ -54010,6 +54015,16 @@ export interface components {
         UnreadOut: {
             /** Unread */
             unread: number;
+        };
+        /** UnreadTable */
+        UnreadTable: {
+            /** Page */
+            page: number;
+            /**
+             * Reason
+             * @description coarse | tilted | handwriting | unclear
+             */
+            reason: string;
         };
         /** Unscheduled */
         Unscheduled: {

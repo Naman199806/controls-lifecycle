@@ -23,6 +23,8 @@ export interface Manual {
   scan_state?: "none" | "reading" | "done" | "unavailable" | string;
   scan_stalled?: boolean;
   codes_found?: number;
+  /** Scanned pages that look like a table but gave no rows, and why. */
+  unread_tables?: { page: number; reason: "coarse" | "tilted" | "handwriting" | "unclear" | string }[];
 }
 
 export interface ManualPart {

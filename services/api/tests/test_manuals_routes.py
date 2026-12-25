@@ -334,3 +334,13 @@ def test_a_stopped_scan_can_be_continued(env, docs_dir):
         fake.scans[key] = replace(row, updated_at=row.updated_at - timedelta(minutes=10))
     assert client.post(url).status_code == 202
     assert sent[-1][0] == "read_manual_scans" and sent[-1][1]["document_id"] == str(doc.id)
+
+
+def test_the_list_names_the_scanned_pages_that_look_like_tables_but_gave_no_rows(env, docs_dir):
+    client, _, fake, machine, _ = env
+    doc = manual_on_file(fake, machine, docs_dir)
+    session = FakeSession(TENANT_A, USER_A)
+    row = fake.scan_get(session, machine.id, doc.id)
+    assert fake.scan_advance(session, row.id, expected_done=0, unread="tilted")
+    (m,) = client.get(f"/machines/{machine.id}/manuals").json()["items"]
+    assert m["unread_tables"] == [{"page": row.scan_pages[0], "reason": "tilted"}]

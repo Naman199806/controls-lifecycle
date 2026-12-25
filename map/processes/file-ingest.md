@@ -32,7 +32,7 @@ A first day runs every file kind through its screen: `tests/browser/specs/stack/
 
 One page takes any file: `/add-data/files` says what it is by fixed rules and hands it to the screen that reads it (`apps/web/features/add-files`). Names that differ from ours are asked about once (`/known-names`, `store/known_names.py`); the MES, work-order, asset-register, PM, table and floor-plan imports read the answers. Nothing is merged without a yes.
 
-A manual (PDF) is its own path: `routes/manuals.py` and the `extract_manual_parts` job read the text; pages that are only pictures are read by OCR in `worker/jobs_scans.py` (job `read_manual_scans`), a few pages per run, with progress in `machine_manual`. Every value waits for a person with its page and a picture of the place (`GET /machines/{id}/manual-values/{extraction_id}/picture`); a person can also type one from a page. Uploaded files lose the hidden data of their pictures first (`parser.core.clean_upload`).
+A manual (PDF) is its own path: `routes/manuals.py` and the `extract_manual_parts` job read the text; pages that are only pictures are read by OCR in `worker/jobs_scans.py` (job `read_manual_scans`), a few pages per run, with progress in `machine_manual`. A scanned page that looks like a table (`parser/documents/scan.py` `looks_like_table`, from the picture) but gives no rows is kept on `machine_manual.unread_tables` with why (coarse, tilted, handwriting, unclear) and said on the manual. Every value waits for a person with its page and a picture of the place (`GET /machines/{id}/manual-values/{extraction_id}/picture`); a person can also type one from a page. Uploaded files lose the hidden data of their pictures first (`parser.core.clean_upload`).
 
 ## If you change this
 

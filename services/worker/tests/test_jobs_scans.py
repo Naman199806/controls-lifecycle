@@ -140,3 +140,20 @@ def test_without_the_ocr_program_it_says_so(env):
     fake, doc, session, queued, run = env
     assert run(Engine(unavailable=True))["scan_state"] == "unavailable"
     assert row_of(fake, doc, session).scan_done == 0 and not queued and not proposals(fake)
+
+
+def test_a_table_that_gives_no_rows_is_kept_with_its_page_and_reason(env):
+    """Brief 348. Page 1 has a row, page 2 only a table header, pages 3 to 5 prose: one page is reported, once."""
+    fake, doc, session, queued, run = env
+
+    class HeaderOnly(Engine):
+        def __call__(self, image):
+            self.calls += 1
+            if self.calls == 1:
+                return words(HEAD, part_row(1, "AB-101"))
+            return words(HEAD) if self.calls == 2 else words([(100, "Lubricate", .99), (320, "weekly", .99)])
+
+    run(HeaderOnly())
+    got = row_of(fake, doc, session)
+    assert got.scan_state == "done"
+    assert list(got.unread_tables) == [{"page": 2, "reason": "coarse"}]     # the sample is drawn at 40 dpi

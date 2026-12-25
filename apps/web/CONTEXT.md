@@ -14,6 +14,8 @@ Renders screens per `app/<route>` with feature code under `features/<name>/`. Pr
 
 Languages (brief 348): English is bundled and is the fallback. Spanish is one file, `/i18n/es.json` (`app/(files)/`, built from the three catalogs by `lib/i18n/words-es.ts`), loaded only when chosen: the script in `lib/i18n/early.ts` asks for it from the head of the page, `es-words.ts` holds it, and `public/sw.js` keeps it so the floor app switches and reopens in Spanish with no signal. `useLocale().locale` is what is on screen (English until the words arrive), `chosen` is the person's pick. Never import `words-es` or `all` from a page or the shell; tests and scripts that need Spanish import `lib/i18n/all`.
 
+`features/manuals/`: a scanned page that looks like a table but gave no rows is named on its manual with why (`scan-logic.ts` `unreadNotice`, brief 348).
+
 `features/admin-data/` (brief 303) is export, two-person deletion and retention: the cards on Settings > Security and the retention list on `/trust`.
 
 `features/ai-switch/` (brief 321): the AI features card on Settings > Security and the "AI is off" banner in the shell.
