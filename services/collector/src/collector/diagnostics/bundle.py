@@ -16,6 +16,7 @@ import httpx
 
 from collector import __version__
 from collector.diagnostics.redact import redact
+from collector import tls
 from collector.doctor import Check, check_folders, check_network
 from collector.heartbeat import read_buffers
 
@@ -50,7 +51,7 @@ def _tail(path: Path) -> list[str]:
 def clock_offset_s(api_url: str, proxy: Optional[str] = None) -> Optional[float]:
     """Our API's clock minus this PC's, from the Date header of one GET /health."""
     try:
-        with httpx.Client(timeout=10.0, proxy=proxy) as http:
+        with httpx.Client(timeout=10.0, proxy=proxy, verify=tls.context()) as http:
             t0 = datetime.now(timezone.utc).timestamp()
             r = http.get(api_url.rstrip("/") + "/health")
             t1 = datetime.now(timezone.utc).timestamp()

@@ -10,8 +10,8 @@ listens or has an inbound rule, configures against a name that does not resolve 
 starts the service, drops a synthetic export and waits for the collector's audit log to record it, runs the update check, then uninstalls and
 checks that config is kept. It writes `install-timing.json`.
 
-CI runs it on a `windows-latest` runner in the **Collector installer** workflow (`.github/workflows/collector-installer.yml`, started by
-hand from the Actions tab, as the unit tests require). The seconds per step are in the run's summary and in the
+CI runs it on a `windows-latest` runner in the **Collector installer** workflow (`.github/workflows/collector-installer.yml`: every
+week, on any change to the collector's packaging, or started by hand). The seconds per step are in the run's summary and in the
 `collector-installer-<version>` artifact (`install-timing.json`).
 
 | Step | Seconds on the CI runner |

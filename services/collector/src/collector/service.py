@@ -36,7 +36,7 @@ from typing import Protocol
 
 import httpx
 
-from collector import __version__
+from collector import __version__, tls
 from collector.agent import Collector
 from collector.client import ApiClient
 from collector.config import Config, load_config, parse_config
@@ -204,7 +204,7 @@ class Finding:
 
 def api_http(cfg: Config, key: str, *, transport: httpx.BaseTransport | None = None,
              timeout: float = 15.0) -> httpx.Client:
-    return httpx.Client(base_url=cfg.api_url, proxy=cfg.proxy, timeout=timeout, transport=transport,
+    return httpx.Client(base_url=cfg.api_url, proxy=cfg.proxy, timeout=timeout, transport=transport, verify=tls.context(),
                         headers={"X-API-Key": key, "User-Agent": f"controls-lifecycle-collector/{__version__}"})
 
 
@@ -224,9 +224,10 @@ def check_scopes(http: httpx.Client) -> list[Finding]:
         try:
             r = http.request(method, path)
         except httpx.HTTPError as e:
+            fix = tls.CERTIFICATE_FIX if "CERTIFICATE_VERIFY_FAILED" in str(e) else (
+                "check this PC's internet connection; allow outbound TCP 443 to the API host (or set `proxy`)")
             out.append(Finding(Check(name, False, f"API unreachable: {type(e).__name__}"),
-                               "allow outbound TCP 443 from this machine to the API host (or set `proxy`); "
-                               "then rerun `collector doctor`"))
+                               fix + "; then rerun `collector doctor`"))
             continue
         if r.status_code == 401:
             out.append(Finding(Check(name, False, "key rejected (HTTP 401): wrong, revoked or for another "

@@ -13,7 +13,7 @@ from typing import Optional
 
 import httpx
 
-from collector import __version__
+from collector import __version__, tls
 from collector.config import Config, site_name
 from collector.diagnostics import LogTail, collect
 from collector.heartbeat import Heartbeat
@@ -26,7 +26,7 @@ JOIN_S = 5.0
 
 
 def api_client(cfg: Config, key: str, transport: Optional[httpx.BaseTransport] = None) -> httpx.Client:
-    return httpx.Client(base_url=cfg.api_url, proxy=cfg.proxy, timeout=15.0, transport=transport,
+    return httpx.Client(base_url=cfg.api_url, proxy=cfg.proxy, timeout=15.0, transport=transport, verify=tls.context(),
                         headers={"X-API-Key": key, "User-Agent": f"controls-lifecycle-collector/{__version__}"})
 
 

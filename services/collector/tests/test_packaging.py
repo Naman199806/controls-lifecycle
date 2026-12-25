@@ -117,3 +117,30 @@ def test_the_purge_runs_while_its_working_folder_still_exists(wxs):
     assert custom_actions(wxs)["PurgeData"].get("Directory") == "INSTALLFOLDER"
     assert custom["PurgeData"].get("After") == "ServiceRemove"          # after the service stopped writing there
     assert custom["ServiceRemove"].get("Before") == "RemoveFiles"
+
+
+# ---- brief 337: installed on a real Windows PC, every week ---------------------------------------
+def test_uninstall_removes_what_an_update_added_to_the_program_folder(wxs):
+    """The updater keeps downloads and its state there; none of it is a package file, so the MSI would leave it."""
+    action = custom_actions(wxs)["RemoveUpdaterFiles"].get("ExeCommand")
+    for folder in ("updates", "update-state", "versions"):
+        assert f'rmdir /s /q "[INSTALLFOLDER]{folder}"' in action
+    seq = {c.get("Action"): c for c in wxs.iter("{%s}Custom" % NS["w"])}
+    cond = seq["RemoveUpdaterFiles"].get("Condition")
+    assert 'REMOVE~="ALL"' in cond and "NOT UPGRADINGPRODUCTCODE" in cond     # an upgrade keeps them
+    assert seq["RemoveUpdaterFiles"].get("After") == "ServiceRemove"
+
+
+def test_purge_also_removes_the_empty_company_folder(wxs):
+    assert 'rmdir "[DataCompanyDir]."' in custom_actions(wxs)["PurgeData"].get("ExeCommand")
+
+
+def test_the_installer_workflow_runs_weekly_and_on_packaging_changes_and_reports_failures():
+    wf = (ROOT / ".github" / "workflows" / "collector-installer.yml").read_text(encoding="utf-8")
+    assert re.search(r"schedule:\s*\n\s*- cron: \"[\d ]+\* \* [0-6]\"", wf)
+    for path in ("services/collector/packaging/**", "services/collector/pyproject.toml",
+                 ".github/workflows/collector-installer.yml"):
+        assert wf.count(f'"{path}"') == 2, path                       # pull requests and main
+    assert "tests/perf/nightly_issue.py" in wf
+    assert "rig.py lifecycle" in wf and "rig.py soak" in wf
+    assert not re.search(r"-----BEGIN|secrets\.", wf)                 # keys are made at run time

@@ -3,6 +3,10 @@
 For the plant's IT or controls admin. You can do this alone in about 15 minutes. Background and
 security posture for IT approval: [`docs/collector.md`](../collector.md).
 
+**New install: use the MSI** and the steps in [pilot/collector-install.md](../pilot/collector-install.md), which are
+tested every week on a real Windows machine. The `Setup.exe` described below is kept for sites that already use it:
+it has no automatic updates.
+
 The collector **only reads exported files** (`.L5X`, `.aml`, `.csv`) from folders you choose and
 uploads them over outbound HTTPS. It **never connects to a PLC**, HMI, MES or CMMS, and it never
 modifies, moves or deletes the files it reads.

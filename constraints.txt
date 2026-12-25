@@ -44,6 +44,7 @@ et-xmlfile==2.0.0
 executing==2.3.0
 ezdxf==1.4.5
 fastapi==0.168.4
+fasteners==0.20
 filelock==4.7.0
 fonttools==4.69.1
 googleapis-common-protos==1.76.0
@@ -109,6 +110,7 @@ parso==0.8.8
 pefile==2024.8.26 ; sys_platform == 'win32'
 pexpect==4.9.0 ; sys_platform != 'emscripten' and sys_platform != 'win32'
 pglast==8.9
+pgserver==0.1.4
 pillow==13.0.0
 pip==26.3.1
 pip-api==0.0.35
