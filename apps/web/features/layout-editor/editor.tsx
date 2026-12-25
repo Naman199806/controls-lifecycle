@@ -1,168 +1,147 @@
 "use client";
 /**
- * Brief 311: fix what the CAD import got wrong. Edits autosave as drafts (brief 307 versions); publishing makes the draft
- * the line's layout. Editing needs a computer: on a phone, or with read-only access, the drawing is only shown.
+ * Briefs 311 and 349: draw the line's floor. The floor fills the screen, a bar at what is picked holds what can be done to
+ * it, and checks run while drawing. Edits autosave as drafts (brief 307 versions); publishing makes the draft the line's
+ * layout. Editing needs a tablet (768 px) or wider: on a phone, or with read-only access, the drawing is only shown.
+ *
+ * Saving is in ./use-saving, the checks' rules in ./logic, gestures in ./canvas, the lists and bars in their own files.
  */
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Button, Card, Select } from "@/components/ui/primitives";
-import { useAccessView } from "@/features/access/store";
+import { Button } from "@/components/ui/primitives";
 import { accessForPath } from "@/features/access/logic";
+import { useAccessView } from "@/features/access/store";
 import { FloorPlanSwitch } from "@/features/layout-import/switch";
 import { useFloorPlan } from "@/features/layout-import/use-floor-plan";
-import { getVersion, publish, restore, saveDraft, updateDraft, listVersions, type openEditor } from "./api";
-import { Canvas, fitView, type Tool, type View } from "./canvas";
+import type { openEditor } from "./api";
+import { Canvas, type CanvasHandle } from "./canvas";
+import { Checks } from "./checks";
 import {
-  addLink, canRedo, canUndo, clashText, commit, drawingFrom, emptyDrawing, GRIDS, history, moveItem, placeMachine, redo, removeItem, rotateItem,
-  undo, type History, type MachineRef,
+  addLink, bounds, canRedo, canUndo, centre, clashText, commit, drawingFrom, emptyDrawing, freeSpot, history, liveChecks, moveItem,
+  placeMachine, redo, removeItem, rotateItem, snap, undo, type Check, type History, type MachineRef, type ShapeKind,
 } from "./logic";
-import { DrawingPanel, ItemPanel, VersionPanel } from "./panel";
-import { createDraftWriter, createSaver, isClash, type SaveState } from "./saver";
-import type { Drawing, Issue, Saved, Version } from "./types";
+import { Library } from "./library";
+import { FloorSettings, NumbersPanel, SidePanel, itemName, TAP, VersionList } from "./panel";
+import { PickedBar } from "./picked";
+import { isClash } from "./saver";
+import { EmptyFloor } from "./start";
+import { ThreeDLink, TopBar, ZoomBar } from "./tools";
+import type { Drawing } from "./types";
+import { formatLength, grids } from "./units";
+import { useSaving } from "./use-saving";
+import { useUnit } from "./use-unit";
+import { fitView, zoomAt, type View } from "./view";
 
-export const AUTOSAVE_MS = 5000;
+export { AUTOSAVE_MS } from "./use-saving";
 
-const TOOLS: [Tool, string][] = [["select", "Select"], ["conveyor", "Draw conveyor"], ["zone", "Draw zone"], ["wall", "Draw wall"], ["label", "Add label"], ["link", "Link"]];
-const HINT: Record<Tool, string> = {
-  select: "Drag to move. The square handle sizes, the round one turns. Arrow keys nudge; Delete removes.",
+const HINT: Record<ShapeKind, string> = {
   conveyor: "Drag from where the belt starts to where it ends.", zone: "Drag a rectangle.", wall: "Drag a rectangle.", label: "Drag a box for the words.",
-  link: "Pick the item the product leaves, then the one it goes to.",
 };
 
-const PHONE = "(max-width: 1023px)";
+const PHONE = "(max-width: 767px)";
 const watchSize = (l: () => void) => { const m = window.matchMedia(PHONE); m.addEventListener("change", l); return () => m.removeEventListener("change", l); };
 
 const newId = () => crypto.randomUUID();
 
-export function LayoutEditor({ lineId, initial }: { lineId: string; initial: Awaited<ReturnType<typeof openEditor>> }) {
+export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; initial: Awaited<ReturnType<typeof openEditor>>; onImport: () => void }) {
   const small = useSyncExternalStore(watchSize, () => window.matchMedia(PHONE).matches, () => false);
   const access = useAccessView();
   const pathname = usePathname() ?? "";
   const readOnly = !!access && accessForPath(pathname, access)?.access === "read-only";
   const editable = !small && !readOnly;
 
-  const first = initial.saved;
   const machines: MachineRef[] = initial.machines;
-  const [h, setH] = useState<History>(() => history(first ? drawingFrom(first.layout) : emptyDrawing()));
+  const [h, setH] = useState<History>(() => history(initial.saved ? drawingFrom(initial.saved.layout) : emptyDrawing()));
   const historyRef = useRef(h);
-  const [opened, setOpened] = useState<Version | null>(first?.layout ?? null);
-  const [issues, setIssues] = useState<Issue[]>(first?.issues ?? []);
-  const [versions, setVersions] = useState(initial.versions);
-  const [save, setSave] = useState<SaveState>({ kind: "idle" });
-  const [tool, setTool] = useState<Tool>("select");
-  const [grid, setGrid] = useState(100);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [linkFrom, setLinkFrom] = useState<string | null>(null);
-  const [view, setView] = useState<View>(() => fitView(h.present));
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-  const [notice, setNotice] = useState("");
-  // Brief 324: the newer draft someone saved over ours, until the person chooses what to do.
-  const [theirs, setTheirs] = useState<Version | null>(null);
+  const [opening] = useState(() => h.present);
+  const drawing = h.present;
 
-  const refresh = useCallback(() => { listVersions(lineId).then(setVersions).catch(() => {}); }, [lineId]);
-  // The draft being worked on: autosave writes over it. None after publishing, so the next change starts a new one.
-  const [draft] = useState(() => {
-    const newest = first && first.layout.version === initial.versions[0]?.version ? first.layout : initial.versions[0];
-    return createDraftWriter(first?.layout.status === "draft" ? first.layout.version : null, newest ?? { version: 0, revision: 0 }, {
-      create: (v: Drawing, seen) => saveDraft(lineId, v, seen), update: (n, v, revision) => updateDraft(lineId, n, v, revision),
-    });
-  });
-  const saver = useMemo(() => createSaver<Drawing, Saved>({
-    save: draft.write, delay: AUTOSAVE_MS,
-    onState: (s) => {
-      setSave(s);
-      if (s.kind === "failed" && isClash(s.error)) listVersions(lineId).then((v) => { setVersions(v); setTheirs(v[0] ?? null); }).catch(() => {});
-    },
-    onSaved: (s) => { setOpened(s.layout); setIssues(s.issues); refresh(); },
-  }), [draft, refresh, lineId]);
+  const [picked, setSelected] = useState<string | null>(null);
+  const [draw, setDraw] = useState<ShapeKind | null>(null);
+  const [connecting, setConnecting] = useState<string | null>(null);
+  const [panel, setPanel] = useState<"numbers" | "more" | null>(null);
+  const [view, setView] = useState<View>(() => fitView(opening));
+  const [snapStep, setSnapStep] = useState(2);
+  const [wanted, setWanted] = useState<{ id: string } | null>(null);
+  const [started, setStarted] = useState(false);
+  const canvas = useRef<CanvasHandle>(null);
+  const unit = useUnit();
+  const grid = grids(unit)[snapStep] ?? 0;
 
-  // Leaving the page: save what is waiting; closing the tab before that asks first.
-  useEffect(() => {
-    const ask = (e: BeforeUnloadEvent) => { if (saver.dirty()) e.preventDefault(); };
-    window.addEventListener("beforeunload", ask);
-    return () => { window.removeEventListener("beforeunload", ask); if (saver.dirty()) void saver.flush().catch(() => {}); };
-  }, [saver]);
+  const onLoad = (next: Drawing) => {
+    historyRef.current = history(next);
+    setH(historyRef.current);
+    setSelected(null);
+    setConnecting(null);
+    setView(fitView(next));
+  };
+  const saving = useSaving({ lineId, initial, shown: opening, current: () => historyRef.current.present, onLoad });
+  const { change } = saving;
 
   const move = useCallback((next: History) => {
     if (next === historyRef.current) return;
     historyRef.current = next;
     setH(next);
-    setNotice("");
-    setError(null);
-    saver.change(next.present);
-  }, [saver]);
+    change(next.present);
+  }, [change]);
   const apply = useCallback((fn: (d: Drawing) => Drawing) => move(commit(historyRef.current, fn(historyRef.current.present))), [move]);
 
-  const load = (s: Saved) => {
-    saver.reset();
-    draft.use(s.layout.status === "draft" ? s.layout.version : null, s.layout);
-    const next = history(drawingFrom(s.layout));
-    historyRef.current = next;
-    setH(next);
-    setOpened(s.layout);
-    setIssues(s.issues);
-    setSelected(null);
-    setView(fitView(next.present));
-  };
+  const item = drawing.items.find((i) => i.id === picked);
+  const link = item ? undefined : drawing.links.find((l) => l.id === picked);
+  const selected = item || link ? picked : null;
+  const plan = useFloorPlan(lineId, drawing.background);
 
-  const run = async (job: () => Promise<void>) => {
-    setBusy(true);
-    setError(null);
-    setNotice("");
-    try { await job(); } catch (e) { if (!isClash(e)) setError(e); } finally { setBusy(false); refresh(); }
-  };
+  // Checks run on the drawing as it is, not on what was last saved. The server has the last word once it has seen it.
+  const live = useMemo(() => liveChecks(drawing, machines), [drawing, machines]);
+  const checks: Check[] = useMemo(() => {
+    if (live.some((c) => c.blocks) || saving.checked.of !== drawing) return live;
+    return [...saving.checked.issues.map((i) => ({ code: i.code as Check["code"], message: i.message, blocks: true, item_ids: i.item_ids })), ...live];
+  }, [live, saving.checked, drawing]);
+  const blocked = checks.some((c) => c.blocks);
+  const flagged = useMemo(() => new Set(checks.filter((c) => c.blocks).flatMap((c) => c.item_ids)), [checks]);
+  const missing = machines.filter((m) => !drawing.items.some((i) => i.machine_id === m.id));
 
-  const doPublish = () => run(async () => {
-    const saved = await saver.flush();
-    const version = saved?.layout.version ?? opened?.version;
-    if (!version || saved?.issues.length) return;
-    setOpened(await publish(lineId, version));
-    draft.use(null);
-    setNotice(`Version ${version} is published.`);
-  });
-
-  const doRestore = (version: number) => run(async () => {
-    await saver.flush();
-    load(await restore(lineId, version));
-    setNotice(`Version ${version} restored as a new draft. Publish it to use it.`);
-  });
-
-  const keepMine = () => run(async () => {
-    draft.use(null, theirs!);
-    setTheirs(null);
-    saver.change(historyRef.current.present);
-    const saved = await saver.flush();
-    if (saved) setNotice(`Your changes are saved as a new draft, version ${saved.layout.version}. Theirs stays in the history.`);
-  });
-
-  // A newest version that was already published has no draft to write over: the next change starts one.
-  const loadTheirs = () => run(async () => {
-    load(await getVersion(lineId, theirs!.version));
-    setTheirs(null);
-  });
-
-  const linkPick = (id: string) => {
-    if (!linkFrom) return setLinkFrom(id);
-    if (linkFrom !== id) apply((d) => addLink(d, newId(), linkFrom, id));
-    setLinkFrom(null);
-  };
-
-  const place = (m: MachineRef) => {
-    const id = newId();
-    apply((d) => placeMachine(d, id, m, [view.x + view.w / 2, view.y + view.h / 2]));
+  const select = (id: string | null) => {
     setSelected(id);
-    setTool("select");
+    if (!id) setPanel((p) => (p === "numbers" ? null : p));
+  };
+  const connect = (to: string) => {
+    if (connecting && connecting !== to) apply((d) => addLink(d, newId(), connecting, to));
+    setConnecting(null);
+    setSelected(to);
+  };
+
+  const place = (m: MachineRef, drop?: { x: number; y: number }) => {
+    const at = drop ? canvas.current?.floorAt(drop.x, drop.y) : null;
+    if (drop && !at) return;
+    const id = newId();
+    apply((d) => placeMachine(d, id, m, at ? [snap(at[0] - 1000, grid), snap(at[1] - 1000, grid)] : freeSpot(d, [view.x + view.w / 2 - 1000, view.y + view.h / 2 - 1000])));
+    setDraw(null);
+    setConnecting(null);
+    setSelected(id);
+  };
+
+  const pickCheck = (c: Check) => {
+    setDraw(null);
+    setConnecting(null);
+    if (c.machine_id) return setWanted({ id: c.machine_id });
+    const it = drawing.items.find((i) => i.id === c.item_ids[0]);
+    setSelected(it?.id ?? null);
+    if (!it) return;
+    const [x, y] = centre(it.footprint);
+    if (x < view.x || x > view.x + view.w || y < view.y || y > view.y + view.h) setView({ ...view, x: x - view.w / 2, y: y - view.h / 2 });
   };
 
   const itemKey = (e: KeyboardEvent, id: string) => {
     if (!editable) return;
     const step = (grid || 10) * (e.shiftKey ? 10 : 1);
     const by: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
-    if (tool === "link" && (e.key === "Enter" || e.key === " ")) linkPick(id);
-    else if (by[e.key]) apply((d) => moveItem(d, id, ...by[e.key], grid));
-    else if (e.key === "Delete" || e.key === "Backspace") { apply((d) => removeItem(d, id)); setSelected(null); }
+    if (e.key === "Enter" || e.key === " ") {
+      if (connecting) connect(id);
+      else { setSelected(id); if (e.key === "Enter") document.querySelector<HTMLButtonElement>("[data-picked] button")?.focus(); }
+    } else if (by[e.key]) apply((d) => moveItem(d, id, ...by[e.key], grid));
+    else if (e.key === "Delete" || e.key === "Backspace") { apply((d) => removeItem(d, id)); select(null); }
     else if (e.key.toLowerCase() === "r" && !e.ctrlKey && !e.metaKey) apply((d) => rotateItem(d, id, e.shiftKey ? -90 : 90));
     else return;
     e.preventDefault();
@@ -174,7 +153,7 @@ export function LayoutEditor({ lineId, initial }: { lineId: string; initial: Awa
     const onKey = (e: globalThis.KeyboardEvent) => {
       if ((e.target as Element | null)?.closest?.("input, textarea, select, [role=dialog]")) return;
       const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
-      if (e.key === "Escape") { setTool("select"); setLinkFrom(null); setSelected(null); return; }
+      if (e.key === "Escape") { setDraw(null); setConnecting(null); setSelected(null); setPanel(null); return; }
       if (!mod || (k !== "z" && k !== "y")) return;
       e.preventDefault();
       move(k === "y" || e.shiftKey ? redo(historyRef.current) : undo(historyRef.current));
@@ -183,94 +162,81 @@ export function LayoutEditor({ lineId, initial }: { lineId: string; initial: Awa
     return () => window.removeEventListener("keydown", onKey);
   }, [editable, move]);
 
-  const drawing = h.present;
-  const plan = useFloorPlan(lineId, drawing.background);
-  const item = drawing.items.find((i) => i.id === selected);
-  const flagged = useMemo(() => new Set(issues.flatMap((i) => i.item_ids)), [issues]);
-  const unpublished = save.kind === "unsaved" || save.kind === "failed" || save.kind === "saving" || opened?.status === "draft";
-  const status = save.kind === "saving" ? "Saving draft…" : save.kind === "unsaved" ? "Unsaved changes" : save.kind === "failed" ? "Not saved"
-    : !opened ? "Nothing saved yet" : opened.status === "draft" ? `Draft saved as version ${opened.version}` : `Published version ${opened.version}`;
-
-  const zoom = (k: number) => setView((v) => ({ x: v.x + (v.w * (1 - k)) / 2, y: v.y + (v.h * (1 - k)) / 2, w: v.w * k, h: v.h * k }));
+  const tip = connecting ? "Now press where the product goes next. Escape cancels."
+    : draw ? HINT[draw]
+      : selected ? "Drag to move. The square sizes, the round dot turns. Arrow keys nudge; Delete removes."
+        : "Press something to change it. Drag the empty floor to look around; Ctrl and the wheel, or two fingers, zoom.";
+  const busy = saving.busy || !!saving.theirs;
+  const threeD = <ThreeDLink lineId={lineId} unpublished={saving.unpublished} />;
+  const moreButton = <Button className={TAP} aria-expanded={panel === "more"} onClick={() => setPanel((p) => (p === "more" ? null : "more"))}>More</Button>;
+  const empty = editable && !drawing.items.length && !started && !draw;
 
   return (
     <div className="space-y-3">
       {!editable && (
         <p className="rounded-md border border-line bg-surface px-3 py-2 text-sm">
-          {readOnly ? "You can look at this layout but not change it." : "Editing needs a computer. You can view the layout here."}
+          {readOnly ? "You can look at this layout but not change it." : "Editing needs a tablet or a computer. You can view the layout here."}
         </p>
       )}
       {editable && (
-        <div role="toolbar" aria-label="Layout tools" className="flex flex-wrap items-center gap-2">
-          {TOOLS.map(([t, label]) => (
-            <Button key={t} data-read-ok size="sm" variant={tool === t ? "primary" : "secondary"} aria-pressed={tool === t}
-              onClick={() => { setTool(t); setLinkFrom(null); if (t !== "select") setSelected(null); }}>{label}</Button>
-          ))}
-          <Button size="sm" onClick={() => move(undo(historyRef.current))} disabled={!canUndo(h)}>Undo</Button>
-          <Button size="sm" onClick={() => move(redo(historyRef.current))} disabled={!canRedo(h)}>Redo</Button>
-          <div className="w-40">
-            <Select aria-label="Snap to grid" value={grid} onChange={(e) => setGrid(Number(e.target.value))}>
-              {GRIDS.map((g) => <option key={g} value={g}>{g ? `Snap ${g} mm` : "Snap off"}</option>)}
-            </Select>
-          </div>
-        </div>
+        <TopBar canUndo={canUndo(h)} canRedo={canRedo(h)} onUndo={() => move(undo(historyRef.current))} onRedo={() => move(redo(historyRef.current))}
+          status={saving.status} dirty={saving.save.kind === "unsaved" || saving.save.kind === "failed" || saving.save.kind === "saving"}
+          saveDisabled={busy || saving.save.kind === "saving" || !saving.dirty()} onSave={saving.saveNow}
+          more={panel === "more"} onMore={() => setPanel((p) => (p === "more" ? null : "more"))}
+          publishDisabled={busy || !saving.unpublished || blocked} onPublish={saving.publish} threeD={threeD} />
       )}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Button size="sm" onClick={() => zoom(1 / 1.25)}>Zoom in</Button>
-          <Button size="sm" onClick={() => zoom(1.25)}>Zoom out</Button>
-          <Button size="sm" onClick={() => setView(fitView(drawing))}>Fit</Button>
-          <span className="text-xs text-ink-muted">Floor {drawing.width_mm / 1000} m by {drawing.depth_mm / 1000} m</span>
-          <FloorPlanSwitch plan={plan} />
-        </div>
-        {editable && (
-          <div className="flex items-center gap-2">
-            <span role="status" data-testid="save-status" className="text-sm text-ink-muted">{status}</span>
-            <Button size="sm" disabled={busy || !!theirs || save.kind === "saving" || !saver.dirty()} onClick={() => run(async () => { await saver.flush(); })}>Save draft</Button>
-            <Button size="sm" variant="primary" disabled={busy || !!theirs || !unpublished || issues.length > 0} onClick={doPublish}>Publish</Button>
-          </div>
-        )}
-      </div>
-      {save.kind === "failed" && !isClash(save.error) && <ErrorNotice error={save.error} />}
-      {theirs && editable && (
+      {saving.save.kind === "failed" && !isClash(saving.save.error) && <ErrorNotice error={saving.save.error} />}
+      {saving.theirs && editable && (
         <div role="alert" data-testid="draft-clash" className="space-y-2 rounded-md border border-danger bg-danger-soft px-3 py-2 text-sm text-ink">
-          <p>{clashText(theirs)}</p>
+          <p>{clashText(saving.theirs)}</p>
           <p>Keep yours as a new draft (theirs stays in the history), or load theirs and lose your unsaved changes.</p>
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="primary" disabled={busy} onClick={keepMine}>Keep mine as a new draft</Button>
-            <Button size="sm" disabled={busy} onClick={loadTheirs}>Load theirs</Button>
+            <Button className={TAP} variant="primary" disabled={saving.busy} onClick={saving.keepMine}>Keep mine as a new draft</Button>
+            <Button className={TAP} disabled={saving.busy} onClick={saving.loadTheirs}>Load theirs</Button>
           </div>
         </div>
       )}
-      {error != null && <ErrorNotice error={error} />}
-      {notice && <p role="status" className="rounded-md border border-line bg-success-soft px-3 py-2 text-sm text-ink">{notice}</p>}
-      {issues.length > 0 && (
-        <Card aria-label="Fix before publishing" className="border-danger p-3">
-          <p className="text-sm font-semibold text-danger">Fix before publishing</p>
-          <ul className="mt-1 list-disc pl-5 text-sm text-ink">
-            {issues.map((i, n) => (
-              <li key={`${i.code}-${n}`}>
-                <button type="button" className="text-left underline" onClick={() => { setTool("select"); setSelected(i.item_ids[0] ?? null); }}>{i.message}</button>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
-      <div className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <Canvas drawing={drawing} view={view} onView={setView} tool={editable ? tool : "select"} grid={editable ? grid : 0} selected={selected}
-            linkFrom={linkFrom} flagged={flagged} editable={editable} newId={newId} onSelect={setSelected} onLinkPick={linkPick}
-            onCommit={(next) => apply(() => next)} onKey={itemKey} underlay={plan.underlay} />
-          {editable && <p className="mt-1 text-xs text-ink-muted">{HINT[tool]}{linkFrom ? " Now pick the second item." : ""}</p>}
-          {!drawing.items.length && <p className="mt-2 text-sm text-ink-muted">No layout yet. Import the plant&apos;s CAD floor plan, or place machines and draw here.</p>}
+      {saving.error != null && <ErrorNotice error={saving.error} />}
+      {saving.notice && <p role="status" className="rounded-md border border-line bg-success-soft px-3 py-2 text-sm text-ink">{saving.notice}</p>}
+      <div className="flex flex-col gap-3 lg:flex-row">
+        {editable && <Library missing={missing} total={machines.length} draw={draw} wanted={wanted} onPlace={place}
+          onDraw={(k) => { setDraw(k); setConnecting(null); select(null); }} />}
+        <div className="min-w-0 flex-1 space-y-2">
+          <Canvas ref={canvas} drawing={drawing} view={view} onView={setView} draw={editable ? draw : null} connecting={connecting}
+            grid={editable ? grid : 0} cell={unit === "m" ? 1000 : 914.4} selected={selected} flagged={flagged} editable={editable} newId={newId}
+            onSelect={select} onConnect={connect} onCommit={(next) => { apply(() => next); setDraw(null); }} onKey={itemKey} underlay={plan.underlay}
+            bar={editable && selected && !draw && !connecting && (
+              <PickedBar key={selected} drawing={drawing} apply={apply} item={item} link={link} machines={machines} unit={unit}
+                onConnect={setConnecting} onNumbers={() => setPanel("numbers")} onRemoved={() => select(null)} />
+            )}>
+            {empty && <EmptyFloor lineId={lineId} onImport={onImport}
+              onDrag={() => { setStarted(true); if (missing[0]) setWanted({ id: missing[0].id }); }} />}
+          </Canvas>
+          {editable && <p className="text-xs text-ink-muted">{tip}</p>}
+          <ZoomBar onZoom={(k) => setView((v) => zoomAt(v, [v.x + v.w / 2, v.y + v.h / 2], k))} onFit={() => setView(fitView(drawing))}>
+            <span className="text-xs text-ink-muted">
+              Floor {formatLength(drawing.width_mm, unit)} by {formatLength(drawing.depth_mm, unit)}
+              {item ? ` · ${itemName(item)} is ${formatLength(bounds(item.footprint).w, unit)} by ${formatLength(bounds(item.footprint).d, unit)}` : ""}
+            </span>
+            <FloorPlanSwitch plan={plan} />
+            {!editable && !small && <>{threeD}{moreButton}</>}
+          </ZoomBar>
+          {editable && <Checks checks={checks} ready={drawing.items.some((i) => i.kind === "machine")} onPick={pickCheck} />}
         </div>
-        {!small && (
-          <div className="w-72 shrink-0 space-y-3">
-            {editable && (item
-              ? <ItemPanel key={item.id} drawing={drawing} item={item} machines={machines} apply={apply} />
-              : <DrawingPanel drawing={drawing} machines={machines} apply={apply} onPlace={place} />)}
-            <VersionPanel versions={versions} open={opened?.version ?? null} onRestore={doRestore} busy={busy || !!theirs} editable={editable} />
-          </div>
+        {panel === "numbers" && editable && item && (
+          <SidePanel title={`Numbers: ${itemName(item)}`} onClose={() => setPanel(null)}>
+            <p className="text-xs text-ink-muted">In millimetres.</p>
+            <NumbersPanel key={item.id} item={item} machines={machines} apply={apply} />
+          </SidePanel>
+        )}
+        {panel === "more" && !small && (
+          <SidePanel title="More" onClose={() => setPanel(null)}>
+            {editable && <FloorSettings drawing={drawing} apply={apply} unit={unit} snapStep={snapStep} onSnapStep={setSnapStep} />}
+            {editable && <Button className={`w-full ${TAP}`} disabled={!item} onClick={() => setPanel("numbers")}>
+              {item ? `All numbers of ${itemName(item)}` : "All numbers: pick something first"}
+            </Button>}
+            <VersionList versions={saving.versions} open={saving.opened?.version ?? null} onRestore={saving.restore} busy={busy} editable={editable} />
+          </SidePanel>
         )}
       </div>
     </div>

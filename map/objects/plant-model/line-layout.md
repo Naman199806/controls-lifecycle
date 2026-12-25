@@ -53,7 +53,7 @@ A line of more than 12 machines is split into named areas in flow order. `apps/w
 |---|---|
 | API `layout` | read, save a new draft, update your own newest draft (409 otherwise, and on a clash), publish, restore; keep and read the drawing behind it |
 | Web `/lines/[id]/layout-editor` > Import floor plan | upload a DXF, check what was read, match, set scale, open as a draft (brief 317); never publishes |
-| Web `/lines/[id]/layout-editor` (More > Check the setup) | move, size, turn, draw, link; autosaves drafts and publishes |
+| Web `/lines/[id]/layout-editor` (More > Check the setup) | place, move, size, turn, draw, connect, with checks while drawing (brief 349); autosaves drafts and publishes |
 | Web `/lines/[id]/map` | read only: the live 2D map, its overlays, shift replay and floor TV view |
 | Web `/lines/[id]/3d` | read only: the live 3D view; the 2D map where 3D cannot run |
 | API `GET`/`PUT /lines/{id}/areas` | the approved areas; an empty list goes back to the suggestion |
@@ -68,5 +68,6 @@ Two editors at once (brief 324): `tests/browser/specs/stack/z-layout-clash.stack
 ## See
 
 - Editor: [apps/web/features/layout-editor/editor.tsx](../../../apps/web/features/layout-editor/editor.tsx)
+- Its live checks copy the two publish rules (bounds, 5% overlap) so they show before a save; change `layout_checks.py` and [logic.ts](../../../apps/web/features/layout-editor/logic.ts) together.
 - Source: [db/migrations/0307_line_layout.sql](../../../db/migrations/0307_line_layout.sql)
 - Sample drawing: [scripts/sample_plant/layout.py](../../../scripts/sample_plant/layout.py)
