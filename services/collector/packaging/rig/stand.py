@@ -49,7 +49,11 @@ def _database(work: Path) -> tuple[Any, str]:
     if not (extensions / "pgcrypto.control").exists():
         (extensions / "pgcrypto.control").write_text("default_version = '1.3'\nrelocatable = true\n", encoding="ascii")
         (extensions / "pgcrypto--1.3.sql").write_text("", encoding="ascii")
-    server = pgserver.get_server(work / "pg")
+    try:
+        server = pgserver.get_server(work / "pg")
+    except subprocess.CalledProcessError as e:
+        logs = "".join(f.read_text(encoding="utf-8", errors="replace")[-3000:] for f in work.rglob("*.log"))
+        raise AssertionError(f"the test database did not start:\n{e.output}\n{e.stderr}\n{logs}") from e
     uri = server.get_uri()
     with psycopg.connect(uri, autocommit=True) as conn:
         conn.execute("create database rig")
@@ -105,7 +109,8 @@ class Plant:
 
     def stop(self) -> None:
         self._stop.set()
-        self._thread.join(30)
+        if self._thread.is_alive():
+            self._thread.join(30)
 
 
 class Stand:

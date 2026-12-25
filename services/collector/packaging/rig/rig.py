@@ -561,7 +561,9 @@ def main(argv: Optional[list[str]] = None) -> int:
               file=sys.stderr)
         return 2
     run = Run(a.out)
-    work = Path(tempfile.mkdtemp(prefix="install-rig-"))
+    # Not mkdtemp: on the admin runner its folder is closed to the reduced-rights process initdb starts itself as.
+    work = Path(tempfile.gettempdir()) / f"install-rig-{os.getpid()}-{int(time.time())}"
+    work.mkdir()
     try:
         (lifecycle if a.cmd == "lifecycle" else soak)(a, run, work)
         return 0
