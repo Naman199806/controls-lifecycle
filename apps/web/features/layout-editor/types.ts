@@ -11,8 +11,10 @@ export type Drawing = Required<Omit<S["LineLayoutDrawingBody"], "background" | "
 type Body = S["LineLayoutItemBody"];
 export type Part = NonNullable<Body["part"]>;
 export type SizeSource = NonNullable<Body["size_source"]>;
-export type Item = Required<Omit<Body, "machine_id" | "part" | "size_source" | "size_note" | "clear_mm">> & {
+export type Item = Required<Omit<Body, "machine_id" | "locked" | "part" | "size_source" | "size_note" | "clear_mm">> & {
   machine_id: string | null;
+  /** Brief 350: left out of a new item: not locked. */
+  locked?: boolean;
   /** Brief 352: what a wall or area is, and where a machine's size came from. Absent on drawings from before. */
   part?: Part | null;
   size_source?: SizeSource | null;

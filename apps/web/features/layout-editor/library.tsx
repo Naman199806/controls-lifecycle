@@ -8,7 +8,7 @@ import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEv
 import { Button, Input } from "@/components/ui/primitives";
 import type { Shape } from "@/features/machine-models/shape";
 import type { MachineRef, ShapeKind } from "./logic";
-import { ShapeIcon } from "./overlay";
+import { ShapeIcon } from "./look";
 import { TAP } from "./panel";
 import { PARTS, sizeLine, type MachineSize } from "./sizes";
 import type { Part } from "./types";

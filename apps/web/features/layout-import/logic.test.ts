@@ -107,3 +107,9 @@ test("a picture is put under the drawing at its known scale, and the floor grows
   assert.deepEqual([d.width_mm, d.depth_mm], [40_000, 32_000]);
   assert.deepEqual([underPicture(d, "doc", [10, 10], 1).width_mm, underPicture(d, "doc", [1_000_000, 10], 1000).width_mm], [40_000, 10_000_000]);
 });
+
+test("walls and columns from a floor plan come locked; the rest do not", () => {
+  const read = (kind: string, label: string) => ({ id: label, kind, machine_id: null, label, footprint: [[0, 0], [1, 0], [1, 1]], height_mm: 0, rotation_deg: 0, z: 0 });
+  const d = draftFrom({ units: "mm", width_mm: 1, depth_mm: 1, items: [read("wall", "w"), read("zone", "Column C3"), read("zone", "Area"), { ...read("machine", "Column press"), machine_id: "m" }] } as never, null, 1, "p.dxf");
+  assert.deepEqual(d.items.map((i) => i.locked), [true, true, false, false]);
+});

@@ -83,7 +83,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 }
 
 /** On plant, line and machine pages the context bar replaces page-level breadcrumbs (it marks itself). */
-const HIDE_PAGE_CRUMBS = 'body:has([data-context-trail]) #main nav[aria-label="Breadcrumb"]{display:none}';
+/* A sibling selector, not `body:has(...)`: that one made Chrome restyle every element of a large page while anything on
+ * it changed (brief 350: 40 ms of each step of a drag). The context bar is rendered before `#main`. */
+const HIDE_PAGE_CRUMBS = '[data-context-trail] ~ #main nav[aria-label="Breadcrumb"]{display:none}';
 
 function ShellFrame({ children }: { children: ReactNode }) {
   const { collapsed, drawerOpen, setDrawerOpen } = useShell();

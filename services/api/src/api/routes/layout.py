@@ -65,6 +65,7 @@ class LineLayoutItemBody(_Strict):
     size_source: Optional[SizeSource] = Field(None, description="Where a machine's size came from; guess until a person says.")
     size_note: str = Field("", max_length=200)
     clear_mm: float = Field(0, ge=0, le=20000, description="Clear space round a machine for service; 0 is off.")
+    locked: bool = Field(False, description="Stays put in the editor until a person unlocks it.")
 
 
 class LineLayoutLinkBody(_Strict):
@@ -111,6 +112,7 @@ class LineLayoutItemOut(BaseModel):
     size_source: Optional[str] = None
     size_note: Optional[str] = None
     clear_mm: Optional[float] = None
+    locked: bool
 
 
 class LineLayoutLinkOut(BaseModel):

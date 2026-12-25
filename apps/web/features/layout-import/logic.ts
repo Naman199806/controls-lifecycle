@@ -62,6 +62,8 @@ export function draftFrom(c: Confirmed, documentId: string | null, k: number, fi
     background: documentId ? { document_id: documentId, x_mm: 0, y_mm: 0, rotation_deg: 0, mm_per_unit: k } : null,
     items: c.items.map((i) => ({
       ...i, footprint: i.footprint as [number, number][], kind: i.kind as Drawing["items"][number]["kind"], machine_id: i.machine_id ?? null,
+      // Walls and columns are part of the building: they come locked (brief 350).
+      locked: i.kind === "wall" || (i.kind !== "machine" && /\bcolumn/i.test(i.label ?? "")),
     })),
   };
 }

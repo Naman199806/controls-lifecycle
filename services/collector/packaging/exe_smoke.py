@@ -13,7 +13,9 @@ import asyncio
 import json
 import os
 import sqlite3
+import shutil
 import subprocess
+import traceback
 import sys
 import tempfile
 import threading
@@ -172,13 +174,23 @@ def main(exe: str) -> int:
     if postgres.get("status") != "down" or "OperationalError" not in str(postgres.get("error")):
         failed.append(f"postgres ({postgres.get('error')})")
     assert PASSWORD not in json.dumps(health), "the password left the PC"
+    api.shutdown()
     if failed:
         print((tmp / "run.log").read_text(encoding="utf-8", errors="replace")[-20000:])
         print(f"FAILED: {failed}")
         return 1
     print("the built exe reads OPC UA, MQTT, SQL and a native PLC, and has the PostgreSQL driver")
+    shutil.rmtree(tmp, ignore_errors=True)
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main(str(Path(sys.argv[1]).resolve())))
+    code = 1
+    try:
+        code = main(str(Path(sys.argv[1]).resolve()))
+    except BaseException:
+        traceback.print_exc()
+    # Not sys.exit: a passed run once failed here, when a server thread still held stderr as Python shut down.
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(code)

@@ -1,108 +1,107 @@
 "use client";
 /**
- * Brief 352: what is drawn over the floor's boxes: each machine's shape from above, the mark of a size that is a guess,
- * its service space, and the look of each floor part. It is added into the drawing and follows the boxes as the canvas
- * draws them (a drag moves them before anything is saved), so it needs nothing from the canvas. Decoration only.
+ * What is drawn over the floor while picking and dragging (brief 350): the handles of one item, the box around several,
+ * the box being dragged, the guides with their distances, and the size while sizing.
  */
-import { useLayoutEffect, useState } from "react";
-import { createPortal } from "react-dom";
-import type { Shape } from "@/features/machine-models/shape";
-import { topView } from "./art";
-import { bounds } from "./logic";
-import { grown } from "./sizes";
-import type { Drawing, Item, Part, Point } from "./types";
+import type { PointerEvent as ReactPointerEvent } from "react";
+import { handlePoints, type Side } from "./arrange";
+import type { Gap, GuideLine } from "./guides";
+import { bounds, frame, itemSize } from "./logic";
+import type { Item, Point } from "./types";
+import { formatLength, type Unit } from "./units";
 
-const points = (p: readonly Point[]) => p.map((q) => q.join(",")).join(" ");
-const line = { vectorEffect: "non-scaling-stroke" } as const;
+/* Screen pixels. A finger needs 44 px, and the handles stand off the item so the finger does not hide its corner. */
+const HIT_R = 22, DOT_R = 8, ROTATE_OFF = 64, RESIZE_OFF = 20;
+/** A side shorter than this on screen has no handle of its own between its corners: they would sit on each other. */
+const SIDE_MIN = 48;
 
-/** In a unit square laid over the item's footprint. */
-function PartLook({ part }: { part: Part }) {
-  const stroke = "fill-none stroke-ink-muted";
-  if (part === "column") return <path d="M0 0L1 1M1 0L0 1" className="stroke-surface" {...line} />;
-  if (part === "door") return <><path d="M0 0.5V-4" className={stroke} {...line} /><path d="M0 -4Q1 -3 1 0.5" className={stroke} strokeDasharray="3 3" {...line} /></>;
-  if (part === "aisle") return <path d="M0 0.05H1M0 0.95H1" fill="none" className="stroke-accent-strong" strokeWidth={3} {...line} />;
-  if (part === "guard") return <rect width={1} height={1} className={stroke} strokeWidth={3} strokeDasharray="2 4" {...line} />;
-  if (part === "workplace") return <><circle cx={0.5} cy={0.36} r={0.16} className={stroke} {...line} /><path d="M0.2 0.85Q0.5 0.4 0.8 0.85" className={stroke} {...line} /></>;
-  if (part === "cabinet") return <path d="M0 0.75H1M0.5 0.75V1" className="stroke-surface" {...line} />;
-  return <path d="M0.25 0V1M0.5 0V1M0.75 0V1" className={stroke} {...line} />;
+/** The places the handles stand, for the bar to keep clear of. */
+export function handlePlaces(it: Item, px: number): Point[] {
+  return [...handlePoints(it, RESIZE_OFF * px).map((h) => h.at), turnHandle(it, px)];
 }
 
-function Look({ item, ring, shape, px }: { item: Item; ring: Point[]; shape: Shape | null; px: number }) {
-  // The footprint's first, second and last corner span it: a unit square mapped onto them turns with the item.
-  const [o, x, y] = [ring[0], ring[1], ring[ring.length - 1]];
-  const matrix = `matrix(${x[0] - o[0]} ${x[1] - o[1]} ${y[0] - o[0]} ${y[1] - o[1]} ${o[0]} ${o[1]})`;
-  const b = bounds(ring);
-  const guess = item.kind === "machine" && item.size_source === "guess";
+function turnHandle(it: Item, px: number): Point {
+  const { top } = frame(it), a = (it.rotation_deg * Math.PI) / 180;
+  return [top[0] + Math.sin(a) * ROTATE_OFF * px, top[1] - Math.cos(a) * ROTATE_OFF * px];
+}
+
+const cursor = ([x, y]: Side) => (x * y === 1 ? "cursor-nwse-resize" : x * y === -1 ? "cursor-nesw-resize" : x ? "cursor-ew-resize" : "cursor-ns-resize");
+
+export function Handles({ item, px, onTurn, onSize }: {
+  item: Item; px: number;
+  onTurn: (e: ReactPointerEvent) => void;
+  /** `edge` is the point of the item's side or corner that the handle sizes. */
+  onSize: (e: ReactPointerEvent, side: Side, edge: Point) => void;
+}) {
+  const { w, d } = itemSize(item);
+  const edges = handlePoints(item, 0), off = handlePoints(item, RESIZE_OFF * px);
+  const { top } = frame(item), turn = turnHandle(item, px);
+  const shown = off.map((h, n) => ({ ...h, edge: edges[n].at }))
+    .filter(({ side: [sx, sy] }) => (sx && sy) || (sx ? d / px >= SIDE_MIN : w / px >= SIDE_MIN))
+    .sort((a, b) => Math.abs(a.side[0] * a.side[1]) - Math.abs(b.side[0] * b.side[1]));   // corners on top
   return (
-    <g data-look={item.part ?? (item.kind === "machine" ? shape ?? "block" : undefined)} data-guess={guess || undefined}>
-      {item.part && <g transform={matrix}><PartLook part={item.part} /></g>}
-      {item.kind === "machine" && (
-        <g transform={matrix} className="fill-none stroke-ink-muted">
-          {topView(shape).map((f, n) => (f.round
-            ? <ellipse key={n} cx={f.x + f.w / 2} cy={f.y + f.h / 2} rx={f.w / 2} ry={f.h / 2} {...line} />
-            : <rect key={n} x={f.x} y={f.y} width={f.w} height={f.h} {...line} />))}
+    <g>
+      <line x1={top[0]} y1={top[1]} x2={turn[0]} y2={turn[1]} className="stroke-focus" vectorEffect="non-scaling-stroke" />
+      <g data-handle="rotate" className="cursor-grab" onPointerDown={(e) => { if (e.button === 0) onTurn(e); }}>
+        <circle cx={turn[0]} cy={turn[1]} r={HIT_R * px} fill="transparent" />
+        <circle cx={turn[0]} cy={turn[1]} r={DOT_R * px} className="fill-surface stroke-focus" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+      </g>
+      {shown.map((h) => (
+        <g key={h.side.join()} data-handle="resize" data-side={h.side.join()} className={cursor(h.side)}
+          onPointerDown={(e) => { if (e.button === 0) onSize(e, h.side, h.edge); }}>
+          <circle cx={h.at[0]} cy={h.at[1]} r={HIT_R * px} fill="transparent" />
+          <rect x={h.at[0] - DOT_R * px} y={h.at[1] - DOT_R * px} width={DOT_R * 2 * px} height={DOT_R * 2 * px}
+            className="fill-surface stroke-focus" strokeWidth={2} vectorEffect="non-scaling-stroke" />
         </g>
-      )}
-      {guess && <polygon points={points(ring)} className="fill-none stroke-surface" strokeWidth={2} strokeDasharray="4 4" {...line} />}
-      {guess && b.w / px > 48 && b.d / px > 24 && (
-        <text x={b.x + 4 * px} y={b.y + 13 * px} fontSize={11 * px} strokeWidth={3 * px} paintOrder="stroke" className="fill-ink stroke-surface">guess</text>
-      )}
-      {item.kind === "machine" && (item.clear_mm ?? 0) > 0 && (
-        <polygon data-clear points={points(grown({ ...item, footprint: ring }, item.clear_mm!))} className="fill-none stroke-accent-strong" strokeDasharray="8 6" {...line} />
-      )}
+      ))}
     </g>
   );
 }
 
-export function Overlay({ anchor, drawing, shapes }: { anchor: HTMLElement | null; drawing: Drawing; shapes: ReadonlyMap<string, Shape | null> }) {
-  const [seen, setSeen] = useState<{ svg: SVGSVGElement; rings: Point[][]; px: number } | null>(null);
-  const [, again] = useState(0);
-
-  useLayoutEffect(() => {
-    const svg = anchor?.querySelector<SVGSVGElement>('[data-testid="layout-canvas"]');
-    if (!svg) return;
-    const read = () => {
-      const rings = [...svg.querySelectorAll<SVGGElement>(":scope > g[data-item]")].map((g) => {
-        const own = g.querySelectorAll("polygon");
-        return (own[own.length - 1]?.getAttribute("points") ?? "").split(" ").map((p) => p.split(",").map(Number) as Point);
-      });
-      const [, , w] = (svg.getAttribute("viewBox") ?? "0 0 1 1").split(" ").map(Number);
-      setSeen({ svg, rings, px: w / (svg.clientWidth || w) });
-      again((n) => n + 1);
-    };
-    read();
-    // Only what the canvas draws: our own marks sit in a group of their own and are not watched.
-    const watch = new MutationObserver((all) => {
-      if (all.some((m) => !(m.target as Element).closest?.("[data-overlay]"))) read();
-    });
-    watch.observe(svg, { subtree: true, childList: true, attributes: true, attributeFilter: ["points", "viewBox"] });
-    return () => watch.disconnect();
-  }, [anchor]);
-
-  if (!seen) return null;
-  // The canvas draws its items lowest first, as sorted here.
-  const items = drawing.items.slice().sort((a, b) => a.z - b.z);
-  return createPortal(
-    <g data-overlay aria-hidden="true" className="pointer-events-none">
-      {items.map((item, n) => {
-        const ring = seen.rings[n];
-        if (!ring || ring.length < 3) return null;
-        return <Look key={item.id} item={item} ring={ring} px={seen.px} shape={(item.machine_id && shapes.get(item.machine_id)) || null} />;
-      })}
-    </g>, seen.svg);
+export function GroupOutline({ items }: { items: Item[] }) {
+  const b = bounds(items.flatMap((i) => i.footprint));
+  return <rect data-group x={b.x} y={b.y} width={b.w} height={b.d} fill="none" pointerEvents="none" className="stroke-focus" strokeDasharray="6 4" vectorEffect="non-scaling-stroke" />;
 }
 
-/** The shape alone, for the list of machines. */
-export function ShapeIcon({ shape, w, d }: { shape: Shape | null; w: number; d: number }) {
-  const k = Math.max(w, d) || 1;
+export function PickBox({ from, to }: { from: Point; to: Point }) {
   return (
-    <svg aria-hidden viewBox={`${-(k - w) / 2 / k} ${-(k - d) / 2 / k} 1 1`} className="size-8 shrink-0">
-      <g transform={`scale(${w / k} ${d / k})`} className="fill-none stroke-ink-muted">
-        <rect width={1} height={1} className="fill-accent-soft stroke-accent-strong" {...line} />
-        {topView(shape).map((f, n) => (f.round
-          ? <ellipse key={n} cx={f.x + f.w / 2} cy={f.y + f.h / 2} rx={f.w / 2} ry={f.h / 2} {...line} />
-          : <rect key={n} x={f.x} y={f.y} width={f.w} height={f.h} {...line} />))}
-      </g>
-    </svg>
+    <rect data-pickbox x={Math.min(from[0], to[0])} y={Math.min(from[1], to[1])} width={Math.abs(to[0] - from[0])} height={Math.abs(to[1] - from[1])}
+      pointerEvents="none" className="fill-accent-soft stroke-focus" fillOpacity={0.4} vectorEffect="non-scaling-stroke" />
   );
+}
+
+function Words({ at, px, text }: { at: Point; px: number; text: string }) {
+  return (
+    <text x={at[0]} y={at[1]} fontSize={13 * px} textAnchor="middle" dominantBaseline="middle" strokeWidth={4 * px} paintOrder="stroke"
+      className="fill-ink stroke-surface font-semibold">{text}</text>
+  );
+}
+
+export function Guides({ lines, gaps, px, unit }: { lines: GuideLine[]; gaps: Gap[]; px: number; unit: Unit }) {
+  return (
+    <g pointerEvents="none" aria-hidden="true">
+      {lines.map((l) => {
+        const reach = 12 * px;
+        const [a, b]: Point[] = l.axis === "x" ? [[l.at, l.from - reach], [l.at, l.to + reach]] : [[l.from - reach, l.at], [l.to + reach, l.at]];
+        return <line key={`${l.axis}${l.at}`} data-guide={l.axis} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} className="stroke-focus" strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />;
+      })}
+      {gaps.map((g) => {
+        const across = g.side === "left" || g.side === "right", tick = 6 * px;
+        const end = (p: Point, key: string) => <line key={key} x1={p[0] - (across ? 0 : tick)} y1={p[1] - (across ? tick : 0)} x2={p[0] + (across ? 0 : tick)} y2={p[1] + (across ? tick : 0)} className="stroke-focus" vectorEffect="non-scaling-stroke" />;
+        return (
+          <g key={g.side} data-gap={g.side}>
+            <line x1={g.from[0]} y1={g.from[1]} x2={g.to[0]} y2={g.to[1]} className="stroke-focus" vectorEffect="non-scaling-stroke" />
+            {end(g.from, "a")}
+            {end(g.to, "b")}
+            <Words px={px} text={formatLength(g.mm, unit)} at={[(g.from[0] + g.to[0]) / 2 + (across ? 0 : 28 * px), (g.from[1] + g.to[1]) / 2 - (across ? 11 * px : 0)]} />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+export function SizeWords({ item, px, unit }: { item: Item; px: number; unit: Unit }) {
+  const { w, d } = itemSize(item), b = bounds(item.footprint);
+  return <g data-size pointerEvents="none"><Words px={px} at={[b.x + b.w / 2, b.y - 14 * px]} text={`${formatLength(w, unit)} × ${formatLength(d, unit)}`} /></g>;
 }

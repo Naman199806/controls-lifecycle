@@ -383,7 +383,7 @@ test("a machine lands at its best known size with the source on it; a guess is c
 
 test("every machine shows its shape; floor parts are added from the list; Place all sets a row", async ({ page }) => {
   await open(page);
-  await expect(canvas(page).locator("[data-overlay] [data-look]").first()).toBeVisible();
+  await expect(canvas(page).locator("[data-look]").first()).toBeVisible();
   await page.getByRole("button", { name: "Add column" }).click();
   await expect(item(page, "Column 1")).toBeVisible();
   await expect(canvas(page).locator('[data-look="column"]')).toHaveCount(1);

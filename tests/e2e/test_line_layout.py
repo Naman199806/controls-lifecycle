@@ -137,3 +137,22 @@ def test_an_edited_drawing_is_saved_as_drafts_and_published(client):
     got = client.get(url).json()["layout"]
     assert next(i for i in got["items"] if i["id"] == capper["id"])["rotation_deg"] == 90
     assert len(got["links"]) == 5 and any(i["id"] == extra for i in got["items"])
+
+
+def test_a_lock_on_an_item_is_kept_with_the_version(client):
+    """Brief 350: a locked item is still locked when the drawing is read, published or restored."""
+    plant = _post(client, "/plants", name="Sample plant")
+    line = _post(client, f"/plants/{plant['id']}/lines", name="Juice line 3")
+    ids = {name: _post(client, f"/lines/{line['id']}/machines", name=name)["id"] for _, name, *_ in sample.MACHINES}
+    url = f"/lines/{line['id']}/layout"
+    body = sample.drawing(ids)
+    locked_id = body["items"][0]["id"]
+    body["items"][0]["locked"] = True
+
+    assert client.put(f"{url}/draft", json=body).status_code == 200
+    _post(client, f"{url}/versions/1/publish")
+    assert client.put(f"{url}/draft", json=sample.drawing(ids)).status_code == 200    # an unlocked second version
+    restored = _post(client, f"{url}/versions/1/restore")["layout"]
+
+    for items in (client.get(url).json()["layout"]["items"], restored["items"]):
+        assert [i["id"] for i in items if i["locked"]] == [locked_id]

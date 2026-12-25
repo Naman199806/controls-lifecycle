@@ -1,31 +1,42 @@
 "use client";
 /**
- * The drawing as SVG, in millimetres. Dragging an item moves it, its two handles size and turn it, an empty drag pans (or
- * draws, with a shape tool), two fingers pinch and pan. A drag is previewed here and becomes one undo step when the
- * pointer is let go. The bar for what is picked (`bar`) is placed over the drawing, beside it.
+ * The drawing as SVG, in millimetres. Brief 350: a press picks one item (Shift or Ctrl adds), a drag over empty floor
+ * draws a box that picks what it touches, and dragging a picked item moves everything picked, snapping to the neighbours'
+ * edges and middles (Alt turns that off). One picked item has handles to turn it and to size it from any side or corner.
+ * Two fingers, Space or the middle button pan and zoom; one finger on the empty floor pans, unless "pick several" is on.
+ * A drag is previewed here and becomes one undo step when the pointer is let go. The bar for what is picked (`bar`) is
+ * placed over the drawing, beside it, or in one row under it on a narrow screen (`docked`).
  */
 import {
-  useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref,
+  useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref,
 } from "react";
 import { UnderlayImage } from "@/features/layout-import/switch";
 import type { Underlay } from "@/features/layout-import/types";
-import { addShape, beltLinks, bounds, centre, frame, linkPoints, moveItem, resizeTo, rotateTo, type ShapeKind } from "./logic";
+import { groupBox, movable, pickBox, resizeSide, shiftItems, turnItems, type Side } from "./arrange";
+import { dragTo, type Box, type Dragged } from "./guides";
+import { ItemName, ItemShape, type ItemHandlers } from "./items";
+import { Ghosts, Layer, type Named, type Shapes } from "./layers";
+import { addShape, beltLinks, bounds, centre, linkPoints, rotateTo, type ShapeKind } from "./logic";
+import { GroupOutline, Guides, handlePlaces, Handles, PickBox, SizeWords } from "./overlay";
 import type { Drawing, Item, Point } from "./types";
-import { mmPerPx, nameRooms, pinchView, placeBar, shortName, toMm, toPx, wheelAction, zoomAt, type Size, type View } from "./view";
+import type { Unit } from "./units";
+import { machineNames, mmPerPx, pinchView, placeBar, toMm, toPx, wheelAction, zoomAt, type Size, type View } from "./view";
 
-const FILL: Record<Item["kind"], string> = {
-  machine: "fill-accent-soft stroke-accent-strong", conveyor: "fill-status-mature-soft stroke-status-mature",
-  zone: "fill-surface-sunken stroke-line-strong", wall: "fill-ink-muted stroke-ink", label: "fill-surface stroke-line",
-};
-
-/* Screen pixels. A finger needs 44 px, and the handles stand off the item so the finger does not hide its corner. */
-const HIT_R = 22, DOT_R = 9, ROTATE_OFF = 36, RESIZE_OFF = 20, LABEL = 13;
+/* Screen pixels. */
+const HIT = 44, DOT_R = 8, LABEL = 13, SNAP = 8;
 
 type Drag =
-  | { kind: "move" | "rotate"; id: string; from: Point }
-  | { kind: "resize"; id: string; from: Point; grab: Point }
+  | { kind: "move"; ids: string[]; set: ReadonlySet<string>; from: Point; start: Box; others: Box[]; only: string | null }
+  | { kind: "rotate"; id: string; from: Point }
+  | { kind: "resize"; id: string; side: Side; grab: Point }
   | { kind: "draw"; shape: ShapeKind; from: Point }
-  | { kind: "pan"; from: Point; view: View; deselect: boolean };
+  | { kind: "box"; from: Point; base: string[]; tap: string[] | null }
+  | { kind: "pan"; from: Point; view: View; tap: string[] | null };
+
+type Preview =
+  | ({ kind: "move"; ids: ReadonlySet<string> } & Dragged)
+  | { kind: "shape"; drawing: Drawing; size: string | null }
+  | { kind: "box"; from: Point; to: Point };
 
 export interface CanvasHandle {
   /** The floor position under a point of the screen, or null when it is not over the drawing. */
@@ -43,22 +54,29 @@ interface Props {
   connecting: string | null;
   grid: number;
   cell: number;
-  selected: string | null;
+  unit: Unit;
+  /** The picked items, or one picked link. */
+  selected: readonly string[];
+  /** A press adds and takes away instead of picking one (for fingers and the keyboard). */
+  several: boolean;
   flagged: ReadonlySet<string>;
+  /** Each machine's shape from above, by machine. */
+  shapes: Shapes;
   editable: boolean;
   newId: () => string;
-  onSelect: (id: string | null) => void;
+  onSelect: (ids: string[]) => void;
   onConnect: (id: string) => void;
   onCommit: (next: Drawing) => void;
   onKey: (e: KeyboardEvent, id: string) => void;
   underlay?: Underlay | null;
-  /** Controls for what is picked, shown beside it. */
+  /** Controls for what is picked. */
   bar?: ReactNode;
+  docked?: boolean;
   /** Laid over the drawing (the ways to start an empty floor). */
   children?: ReactNode;
 }
 
-export function Canvas({ ref: handle, ...p }: Props) {
+export function Canvas({ ref: handle, drawing, selected, ...p }: Props) {
   const svg = useRef<SVGSVGElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const barBox = useRef<HTMLDivElement>(null);
@@ -68,12 +86,22 @@ export function Canvas({ ref: handle, ...p }: Props) {
   const pinch = useRef<{ view: View; from: [Point, Point] } | null>(null);
   const space = useRef(false);
   const over = useRef(false);
-  const [preview, setPreview] = useState<Drawing | null>(null);
-  const [moving, setMoving] = useState(false);
+  const pointing = useRef(false);   // focus that comes from a press is not a pick of its own
+  const [preview, setPreview] = useState<Preview | null>(null);
   const [size, setSize] = useState<Size>({ w: 900, h: 500 });
-  const shown = preview ?? p.drawing;
+  const [shiftHeld, setShiftHeld] = useState(false);
   const { view, onView } = p;
   const px = mmPerPx(view, size);   // millimetres in one screen pixel
+  const moving = preview?.kind === "move" && (preview.dx || preview.dy) ? preview : null;   // a plain press moves nothing
+  /** The floor as painted: sizing, turning and drawing change it; a move leaves it be and is drawn above it. */
+  const base = preview?.kind === "shape" ? preview.drawing : drawing;
+  /** The drawing as it would be let go now. */
+  const shown = useMemo(
+    () => (preview?.kind === "move" ? shiftItems(drawing, [...preview.ids], preview.dx, preview.dy) : preview?.kind === "shape" ? preview.drawing : drawing),
+    [preview, drawing]);
+  const items = base.items;
+  const movedIds = moving?.ids;
+  const picked = useMemo(() => new Set(selected), [selected]);
 
   const local = (e: { clientX: number; clientY: number }): Point => {
     const r = svg.current!.getBoundingClientRect();
@@ -118,16 +146,31 @@ export function Canvas({ ref: handle, ...p }: Props) {
     return () => el.removeEventListener("wheel", wheel);
   }, [view, size, onView]);
 
+  // While Shift is held the floating bar steps aside, so it never takes the press meant for the item under it.
+  useEffect(() => {
+    const set = (e: globalThis.KeyboardEvent) => { if (e.key === "Shift") setShiftHeld(e.type === "keydown"); };
+    const gone = () => setShiftHeld(false);
+    window.addEventListener("keydown", set);
+    window.addEventListener("keyup", set);
+    window.addEventListener("blur", gone);
+    return () => { window.removeEventListener("keydown", set); window.removeEventListener("keyup", set); window.removeEventListener("blur", gone); };
+  }, []);
+
   // Space held pans with any drag, as in drawing programs. It must not scroll the page meanwhile.
+  // Alt turns guides off during a drag, and must not also open the browser's menu.
   useEffect(() => {
     const down = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Alt" && drag.current) return e.preventDefault();
       const t = e.target as Element;
       if (e.code !== "Space" || t.closest?.("input, textarea, select, button, a, [role=dialog]")) return;
       if (!wrap.current?.contains(t) && !(over.current && t === document.body)) return;
       space.current = true;
       e.preventDefault();
     };
-    const up = (e: globalThis.KeyboardEvent) => { if (e.code === "Space") space.current = false; };
+    const up = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Alt" && drag.current) e.preventDefault();
+      if (e.code === "Space") space.current = false;
+    };
     const gone = () => { space.current = false; };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
@@ -141,15 +184,15 @@ export function Canvas({ ref: handle, ...p }: Props) {
     drag.current = d;
     svg.current!.setPointerCapture(e.pointerId);
   };
-  const pan = (e: ReactPointerEvent, deselect: boolean) => start(e, { kind: "pan", from: [e.clientX, e.clientY], view, deselect });
-  const drop = () => { drag.current = null; press.current = null; setPreview(null); setMoving(false); };
+  const pan = (e: ReactPointerEvent, tap: string[] | null) => start(e, { kind: "pan", from: [e.clientX, e.clientY], view, tap });
+  const drop = () => { drag.current = null; press.current = null; setPreview(null); };
+  const released = () => setTimeout(() => { pointing.current = false; });
 
-  const next = (d: Drag, at: Point): Drawing | null => {
-    if (d.kind === "pan") return null;
-    if (d.kind === "draw") return addShape(p.drawing, "preview", d.shape, d.from, at, p.grid);
-    if (d.kind === "move") return moveItem(p.drawing, d.id, at[0] - d.from[0], at[1] - d.from[1], p.grid);
-    if (d.kind === "resize") return resizeTo(p.drawing, d.id, [at[0] - d.grab[0], at[1] - d.grab[1]], p.grid);
-    return rotateTo(p.drawing, d.id, d.from, at, p.grid);
+  /** A drag on empty floor: a box with a mouse or a pen; a finger looks around unless "pick several" is on. */
+  const onFloorDrag = (e: ReactPointerEvent, tap: string[] | null) => {
+    if (!p.editable || (e.pointerType === "touch" && !p.several)) return pan(e, tap);
+    const base = e.shiftKey || e.ctrlKey || e.metaKey || p.several ? [...selected] : [];
+    start(e, { kind: "box", from: floor(e), base, tap });
   };
 
   /** A value still being typed in a panel is committed before the selection changes under it. */
@@ -160,6 +203,7 @@ export function Canvas({ ref: handle, ...p }: Props) {
 
   /** Before any item sees the press: a second finger starts a pinch, Space or the middle button pans. */
   const onDownFirst = (e: ReactPointerEvent) => {
+    pointing.current = true;
     if (e.pointerType === "touch") {
       // A first finger starts afresh: one lifted where no event reached us must not count towards a pinch.
       if (e.isPrimary) { fingers.current.clear(); pinch.current = null; }
@@ -172,25 +216,55 @@ export function Canvas({ ref: handle, ...p }: Props) {
         return;
       }
     }
-    if (e.button === 1 || (e.button === 0 && space.current)) { e.preventDefault(); pan(e, false); }
+    if (e.button === 1 || (e.button === 0 && space.current)) { e.preventDefault(); pan(e, null); }
   };
 
   const onDown = (e: ReactPointerEvent) => {
     if (e.button !== 0) return;
     settle();
     if (p.editable && p.draw) return start(e, { kind: "draw", shape: p.draw, from: floor(e) });
-    pan(e, true);
+    onFloorDrag(e, p.several || e.shiftKey ? null : []);
   };
 
   const onItemDown = (e: ReactPointerEvent, it: Item) => {
     if (!p.editable || e.button !== 0 || p.draw) return;
     settle();
     if (p.connecting) { e.stopPropagation(); return p.onConnect(it.id); }
-    const picked = p.selected === it.id;
-    p.onSelect(it.id);
-    // A zone covers much of the floor: until it is picked, dragging on it looks around instead of moving it.
-    if (it.kind === "zone" && !picked) return pan(e, false);
-    start(e, { kind: "move", id: it.id, from: floor(e) });
+    const adding = e.shiftKey || e.ctrlKey || e.metaKey || p.several;
+    const has = picked.has(it.id);
+    const ids = selected.filter((id) => drawing.items.some((i) => i.id === id));
+    let next = ids;
+    if (adding) {
+      next = has ? ids.filter((id) => id !== it.id) : [...ids, it.id];
+      p.onSelect(next);
+      if (has) return e.stopPropagation();
+    } else if (!has) {
+      // A zone covers much of the floor, and a locked item stays put: until picked, a drag on a zone is a drag on the floor.
+      if (it.kind === "zone" || it.locked) return onFloorDrag(e, [it.id]);
+      next = [it.id];
+      p.onSelect(next);
+    }
+    if (it.locked) return onFloorDrag(e, adding ? null : [it.id]);
+    const who = movable(drawing, next), box = groupBox(drawing, who)!;
+    const moved = new Set(who);
+    const others = drawing.items.filter((i) => !moved.has(i.id) && i.kind !== "zone" && i.kind !== "label").map((i) => bounds(i.footprint));
+    start(e, { kind: "move", ids: who, set: moved, from: floor(e), start: box, others, only: !adding && has && ids.length > 1 ? it.id : null });
+  };
+
+  const look = (d: Drag, at: Point, guides: boolean): Preview | null => {
+    if (d.kind === "pan") return null;
+    if (d.kind === "box") return { kind: "box", from: d.from, to: at };
+    if (d.kind === "move") {
+      const to = dragTo(d.start, d.others, at[0] - d.from[0], at[1] - d.from[1],
+        { grid: p.grid, within: SNAP * px, guides, floor: { w: drawing.width_mm, d: drawing.depth_mm } });
+      return { kind: "move", ids: d.set, ...to };
+    }
+    if (d.kind === "draw") return { kind: "shape", drawing: addShape(drawing, "preview", d.shape, d.from, at, p.grid), size: "preview" };
+    if (d.kind === "resize") return { kind: "shape", drawing: resizeSide(drawing, d.id, d.side, [at[0] - d.grab[0], at[1] - d.grab[1]], p.grid), size: d.id };
+    // The handle's own arithmetic gives the angle; turning through the group's way keeps it on the floor.
+    const turned = rotateTo(drawing, d.id, d.from, at, p.grid).items.find((i) => i.id === d.id)!;
+    const was = drawing.items.find((i) => i.id === d.id)!;
+    return { kind: "shape", drawing: turnItems(drawing, [d.id], turned.rotation_deg - was.rotation_deg), size: null };
   };
 
   const onMove = (e: ReactPointerEvent) => {
@@ -207,51 +281,69 @@ export function Canvas({ ref: handle, ...p }: Props) {
       const k = mmPerPx(d.view, size);
       return onView({ ...d.view, x: d.view.x - (e.clientX - d.from[0]) * k, y: d.view.y - (e.clientY - d.from[1]) * k });
     }
-    setMoving(true);
-    setPreview(next(d, floor(e)));
+    setPreview(look(d, floor(e), !e.altKey));
   };
 
   const onUp = (e: ReactPointerEvent) => {
+    released();
     fingers.current.delete(e.pointerId);
     if (pinch.current) { if (fingers.current.size < 2) pinch.current = null; return; }
     const d = drag.current, tap = still(e);
     drop();
     if (!d) return;
-    if (d.kind === "pan") { if (tap && d.deselect) p.onSelect(null); return; }
-    if (tap) return;
-    const done = next(d, floor(e));
-    if (!done || done === p.drawing) return;
-    if (d.kind !== "draw") return p.onCommit(done);
+    if (d.kind === "pan") { if (tap && d.tap) p.onSelect(d.tap); return; }
+    if (tap) {
+      if (d.kind === "box" && d.tap) p.onSelect(d.tap);
+      if (d.kind === "move" && d.only) p.onSelect([d.only]);
+      return;
+    }
+    if (d.kind === "box") return p.onSelect([...new Set([...d.base, ...pickBox(drawing, d.from, floor(e))])]);
+    const done = look(d, floor(e), !e.altKey);
+    if (done?.kind === "move") {
+      const next = shiftItems(drawing, [...done.ids], done.dx, done.dy);
+      if (next !== drawing) p.onCommit(next);
+      return;
+    }
+    if (done?.kind !== "shape" || done.drawing === drawing) return;
+    if (d.kind !== "draw") return p.onCommit(done.drawing);
     const id = p.newId();
-    p.onCommit({ ...done, items: done.items.map((i) => (i.id === "preview" ? { ...i, id } : i)) });
-    p.onSelect(id);
+    p.onCommit({ ...done.drawing, items: done.drawing.items.map((i) => (i.id === "preview" ? { ...i, id } : i)) });
+    p.onSelect([id]);
   };
 
   const onCancel = (e: ReactPointerEvent) => {
+    released();
     fingers.current.delete(e.pointerId);
     if (fingers.current.size < 2) pinch.current = null;
     drop();
   };
 
-  const byId = new Map(shown.items.map((i) => [i.id, i]));
-  const chosen = p.editable && !p.draw && p.selected ? byId.get(p.selected) : undefined;
-  const handles = chosen ? (() => {
-    const f = frame(chosen), a = (chosen.rotation_deg * Math.PI) / 180;
-    const off = (at: Point, dx: number, dy: number): Point => [at[0] + (dx * Math.cos(a) - dy * Math.sin(a)) * px, at[1] + (dx * Math.sin(a) + dy * Math.cos(a)) * px];
-    return { top: f.top, far: f.far, turn: off(f.top, 0, -ROTATE_OFF), size: off(f.far, RESIZE_OFF, RESIZE_OFF) };
-  })() : null;
-  // Belts that no conveyor draws are picked by their own line.
-  const covered = new Set(shown.items.flatMap((i) => (i.kind === "conveyor" ? beltLinks(shown, i.id).map((l) => l.id) : [])));
-  const chosenLink = p.editable && p.selected ? shown.links.find((l) => l.id === p.selected) : undefined;
+  // The items are memoised: they reach the latest handlers through this.
+  const handlers = useRef<ItemHandlers>({ down: () => {}, focus: () => {}, key: () => {} });
+  useLayoutEffect(() => {
+    handlers.current = {
+      down: onItemDown,
+      // Tabbing to an item picks it, except while several are being picked.
+      focus: (it) => { if (p.editable && !p.draw && !p.connecting && !p.several && !pointing.current && !picked.has(it.id)) p.onSelect([it.id]); },
+      key: p.onKey,
+    };
+  });
 
-  const around: Point[] = chosen && handles ? [...chosen.footprint, handles.turn, handles.size]
+  const byId = new Map(shown.items.map((i) => [i.id, i]));
+  const chosen = p.editable && !p.draw ? shown.items.filter((i) => picked.has(i.id)) : [];
+  const single = chosen.length === 1 && !p.connecting && !p.several && !chosen[0].locked ? chosen[0] : undefined;
+  // Belts that no conveyor draws are picked by their own line.
+  const covered = useMemo(() => new Set(drawing.items.flatMap((i) => (i.kind === "conveyor" ? beltLinks(drawing, i.id).map((l) => l.id) : []))), [drawing]);
+  const chosenLink = p.editable ? shown.links.find((l) => picked.has(l.id)) : undefined;
+
+  const around: Point[] = chosen.length ? [...chosen.flatMap((i) => i.footprint), ...(single ? handlePlaces(single, px) : [])]
     : chosenLink && byId.has(chosenLink.from_item) && byId.has(chosenLink.to_item) ? linkPoints(chosenLink, byId.get(chosenLink.from_item)!, byId.get(chosenLink.to_item)!) : [];
 
   // Placed by hand after each render, from the bar's real size: it changes as its parts open and close.
   useLayoutEffect(() => {
     const el = barBox.current;
-    if (!el) return;
-    if (!around.length || moving) { el.style.visibility = "hidden"; return; }
+    if (!el || p.docked) return;
+    if (!around.length || preview) { el.style.visibility = "hidden"; return; }
     const on = around.map((q) => toPx(view, size, q)), xs = on.map((q) => q[0]), ys = on.map((q) => q[1]);
     const at = placeBar({ left: Math.min(...xs), top: Math.min(...ys) - DOT_R, right: Math.max(...xs), bottom: Math.max(...ys) + DOT_R },
       { w: el.offsetWidth, h: el.offsetHeight }, size);
@@ -262,110 +354,125 @@ export function Canvas({ ref: handle, ...p }: Props) {
 
   const cell = Math.max(p.cell, p.grid);
   const text = LABEL * px;
-  const rooms = nameRooms(shown.items.filter((i) => i.kind === "machine").map((i) => { const b = bounds(i.footprint); return { id: i.id, x: b.x, y: b.y, w: b.w, h: b.d }; }), text * 1.4);
-  const label = (it: Item) => {
-    if (p.selected === it.id || it.kind === "zone") return it.label;
-    return shortName(it.label, Math.floor((rooms.get(it.id) ?? bounds(it.footprint).w * 1.5) / px / (LABEL * 0.6)) - 1);
-  };
+  const names = useMemo(() => machineNames(
+    drawing.items.filter((i) => i.kind === "machine").map((i) => { const b = bounds(i.footprint); return { id: i.id, name: i.label, x: b.x, y: b.y, w: b.w, h: b.d }; }),
+    text * 0.6, text * 1.4), [drawing, text]);
 
+  // The items and names are built only when they change, not on each step of a drag: what moves is shifted below.
+  const byDepth = useMemo(() => items.slice().sort((a, b) => a.z - b.z), [items]);
+  const flagged = p.flagged, connecting = p.connecting, editable = p.editable, shapes = p.shapes;
+  const [underBelts, overBelts] = useMemo(() => {
+    const shape = (it: Item) => {
+      const b = bounds(it.footprint);
+      return (
+        <ItemShape key={it.id} item={it} on={picked.has(it.id) || connecting === it.id} flagged={flagged.has(it.id)} editable={editable}
+          small={editable && Math.min(b.w, b.d) / px < HIT} moved={!!movedIds?.has(it.id)} handlers={handlers}
+          shape={(it.machine_id && shapes.get(it.machine_id)) || null} px={px} />
+      );
+    };
+    return [byDepth.filter((i) => i.z < 0).map(shape), byDepth.filter((i) => i.z >= 0).map(shape)];
+  }, [byDepth, picked, connecting, flagged, editable, px, movedIds, shapes]);
+  const named: Named[] = useMemo(() => byDepth.flatMap((it) => {
+    if (!it.label || it.kind === "wall" || it.kind === "conveyor") return [];
+    const name = names.get(it.id);
+    const say = picked.has(it.id) || it.kind !== "machine" ? it.label : name?.text;
+    if (!say) return [];
+    const c = centre(it.footprint), b = bounds(it.footprint);
+    // A zone's name sits at its top and a machine's under its box, clear of the belts that run between them.
+    const y = it.kind === "zone" ? b.y + text * 1.2 : it.kind !== "machine" ? c[1] : name?.over && !picked.has(it.id) ? b.y - text : b.y + b.d + text;
+    return [{ id: it.id, x: c[0], y, text: say }];
+  }), [byDepth, names, picked, text]);
+  const words = useMemo(() => named.map((n) => <ItemName key={n.id} x={n.x} y={n.y} size={text} text={n.text} moved={!!movedIds?.has(n.id)} />), [named, text, movedIds]);
+  const ghosts = useMemo(() => movedIds && { items: byDepth.filter((i) => movedIds.has(i.id)), names: named.filter((n) => movedIds.has(n.id)) }, [byDepth, named, movedIds]);
+  // Hidden on the floor while their picture moves above it.
+  useLayoutEffect(() => {
+    const moved = svg.current?.querySelectorAll("[data-moved]");
+    moved?.forEach((el) => el.setAttribute("visibility", "hidden"));
+    return () => moved?.forEach((el) => el.removeAttribute("visibility"));
+  }, [movedIds]);
+  const line = (l: Drawing["links"][number], of: Map<string, Item>, moved: boolean) => {
+    const a = of.get(l.from_item), b = of.get(l.to_item);
+    if (!a || !b) return null;
+    const on = picked.has(l.id);
+    return (
+      <polyline key={l.id} data-link={moved ? undefined : true} data-moved={(!moved && (movedIds?.has(l.from_item) || movedIds?.has(l.to_item))) || undefined}
+        points={linkPoints(l, a, b).map((q) => q.join(",")).join(" ")} fill="none" markerEnd="url(#layout-arrow)"
+        className={`pointer-events-none ${on ? "stroke-focus" : "stroke-ink"}`} strokeWidth={on ? 3 : 1.5} vectorEffect="non-scaling-stroke"
+        strokeDasharray={l.kind === "product" ? undefined : "4 4"} />
+    );
+  };
+  const onFloor = preview?.kind === "move" ? new Map(drawing.items.map((i) => [i.id, i])) : byId;
+  const floorLinks = preview?.kind === "move" ? drawing.links : shown.links;
   // A belt's own wide target sits under the machines and conveyors, so a belt crossing a machine never takes its press.
   const beltTargets = (
     <g key="belts">
-      {shown.links.map((l) => {
-        const a = byId.get(l.from_item), b = byId.get(l.to_item);
+      {floorLinks.map((l) => {
+        const a = onFloor.get(l.from_item), b = onFloor.get(l.to_item);
         if (!a || !b || !p.editable || covered.has(l.id)) return null;
         return (
           <polyline key={l.id} points={linkPoints(l, a, b).map((q) => q.join(",")).join(" ")} fill="none" stroke="transparent" strokeWidth={24}
             vectorEffect="non-scaling-stroke" pointerEvents="stroke" data-belt={`${a.label} to ${b.label}`} role="button" tabIndex={0}
-            aria-pressed={p.selected === l.id} aria-label={`Belt from ${a.label} to ${b.label}`} className="cursor-pointer focus-visible:outline-none"
-            onFocus={() => p.onSelect(l.id)}
-            onPointerDown={(e) => { if (e.button !== 0 || p.draw || p.connecting) return; e.stopPropagation(); settle(); p.onSelect(l.id); }} />
+            aria-pressed={picked.has(l.id)} aria-label={`Belt from ${a.label} to ${b.label}`} className="cursor-pointer focus-visible:outline-none"
+            onFocus={() => p.onSelect([l.id])}
+            onPointerDown={(e) => { if (e.button !== 0 || p.draw || p.connecting) return; e.stopPropagation(); settle(); p.onSelect([l.id]); }} />
         );
       })}
     </g>
   );
-  const byDepth = shown.items.slice().sort((a, b) => a.z - b.z);
-  const floorFirst = byDepth.filter((i) => i.z < 0).length;
-  const ordered = [...byDepth.slice(0, floorFirst), undefined, ...byDepth.slice(floorFirst)];
+  const sized = preview?.kind === "shape" && preview.size ? preview.drawing.items.find((i) => i.id === preview.size) : undefined;
 
   return (
-    <div ref={wrap} className="relative" onPointerEnter={() => { over.current = true; }} onPointerLeave={() => { over.current = false; }}>
-      <svg ref={svg} viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} role="group" aria-label="Line layout drawing" data-testid="layout-canvas"
-        tabIndex={-1} style={{ height: "calc(100dvh - 24rem)", minHeight: "24rem" }}
-        className={`block w-full touch-none select-none rounded-lg border border-line bg-surface focus-visible:outline-2 focus-visible:outline-focus ${p.draw || p.connecting ? "cursor-crosshair" : "cursor-default"}`}
-        onPointerDownCapture={onDownFirst} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel}>
-        <defs>
-          <pattern id="layout-grid" width={cell} height={cell} patternUnits="userSpaceOnUse">
-            <path d={`M ${cell} 0 H 0 V ${cell}`} fill="none" className="stroke-line" vectorEffect="non-scaling-stroke" />
-          </pattern>
-          <marker id="layout-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M0 0 L10 5 L0 10 z" className="fill-ink" />
-          </marker>
-        </defs>
-        {p.underlay && <UnderlayImage underlay={p.underlay} />}
-        <rect x={0} y={0} width={shown.width_mm} height={shown.depth_mm} fill="url(#layout-grid)" className="stroke-line-strong" vectorEffect="non-scaling-stroke" />
-        {ordered.map((it) => {
-          if (it === undefined) return beltTargets;
-          const b = bounds(it.footprint), on = p.selected === it.id || p.connecting === it.id;
-          const points = it.footprint.map((q) => q.join(",")).join(" ");
-          return (
-            <g key={it.id} data-item={it.label || it.kind} data-kind={it.kind} data-x={Math.round(b.x)}
-              tabIndex={p.editable ? 0 : undefined} role={p.editable ? "button" : "img"} aria-pressed={p.editable ? on : undefined}
-              aria-label={`${it.kind} ${it.label}`.trim()} onFocus={() => p.editable && !p.draw && !p.connecting && p.onSelect(it.id)}
-              onKeyDown={(e) => p.onKey(e, it.id)} onPointerDown={(e) => onItemDown(e, it)}
-              className={`focus-visible:outline-none ${p.editable ? "cursor-move" : ""}`}>
-              {p.editable && Math.min(b.w, b.d) / px < HIT_R * 2 && (
-                <polygon points={points} fill="none" stroke="transparent" strokeWidth={24} vectorEffect="non-scaling-stroke" pointerEvents="stroke" />
-              )}
-              <polygon points={points} vectorEffect="non-scaling-stroke"
-                className={`${FILL[it.kind]} ${p.flagged.has(it.id) ? "stroke-danger" : ""}`} strokeWidth={on ? 3 : p.flagged.has(it.id) ? 2.5 : 1}
-                strokeDasharray={it.kind === "zone" ? "6 4" : undefined} />
-            </g>
-          );
-        })}
-        {shown.links.map((l) => {
-          const a = byId.get(l.from_item), b = byId.get(l.to_item);
-          if (!a || !b) return null;
-          const on = p.selected === l.id;
-          return (
-            <polyline key={l.id} data-link points={linkPoints(l, a, b).map((q) => q.join(",")).join(" ")} fill="none" markerEnd="url(#layout-arrow)"
-              className={`pointer-events-none ${on ? "stroke-focus" : "stroke-ink"}`} strokeWidth={on ? 3 : 1.5} vectorEffect="non-scaling-stroke"
-              strokeDasharray={l.kind === "product" ? undefined : "4 4"} />
-          );
-        })}
-        {/* Names are their own layer: a shortened one inside a button would not match what the button is called. */}
-        <g aria-hidden="true" className="pointer-events-none">
-          {byDepth.filter((it) => it.label && it.kind !== "wall" && it.kind !== "conveyor").map((it) => {
-            const c = centre(it.footprint), b = bounds(it.footprint);
-            // A zone's name sits at its top and a machine's under its box, clear of the belts that run between them.
-            return (
-              <text key={it.id} x={c[0]} y={it.kind === "zone" ? b.y + text * 1.2 : it.kind === "machine" ? b.y + b.d + text : c[1]}
-                fontSize={text} textAnchor="middle" dominantBaseline="middle" strokeWidth={text / 4} paintOrder="stroke" className="fill-ink stroke-surface">{label(it)}</text>
-            );
-          })}
-        </g>
-        {chosen && handles && !p.connecting && (
-          <g>
-            <line x1={handles.top[0]} y1={handles.top[1]} x2={handles.turn[0]} y2={handles.turn[1]} className="stroke-focus" vectorEffect="non-scaling-stroke" />
-            <line x1={handles.far[0]} y1={handles.far[1]} x2={handles.size[0]} y2={handles.size[1]} className="stroke-focus" vectorEffect="non-scaling-stroke" />
-            <g data-handle="rotate" className="cursor-grab" onPointerDown={(e) => { if (e.button === 0) start(e, { kind: "rotate", id: chosen.id, from: floor(e) }); }}>
-              <circle cx={handles.turn[0]} cy={handles.turn[1]} r={HIT_R * px} fill="transparent" />
-              <circle cx={handles.turn[0]} cy={handles.turn[1]} r={DOT_R * px} className="fill-surface stroke-focus" strokeWidth={2} vectorEffect="non-scaling-stroke" />
-            </g>
-            <g data-handle="resize" className="cursor-nwse-resize" onPointerDown={(e) => {
-              if (e.button !== 0) return;
-              const at = floor(e);
-              start(e, { kind: "resize", id: chosen.id, from: at, grab: [at[0] - handles.far[0], at[1] - handles.far[1]] });
-            }}>
-              <circle cx={handles.size[0]} cy={handles.size[1]} r={HIT_R * px} fill="transparent" />
-              <rect x={handles.size[0] - DOT_R * px} y={handles.size[1] - DOT_R * px} width={DOT_R * 2 * px} height={DOT_R * 2 * px}
-                className="fill-surface stroke-focus" strokeWidth={2} vectorEffect="non-scaling-stroke" />
-            </g>
+    <div ref={wrap} className="space-y-2" onPointerEnter={() => { over.current = true; }} onPointerLeave={() => { over.current = false; }}>
+      <div className={`relative ${moving ? "overflow-hidden" : ""}`}>
+        <svg ref={svg} viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} role="group" aria-label="Line layout drawing" data-testid="layout-canvas" data-drawing
+          tabIndex={-1} style={{ height: "calc(100dvh - 24rem)", minHeight: "24rem" }}
+          className={`block w-full touch-none select-none rounded-lg border border-line bg-surface focus-visible:outline-2 focus-visible:outline-focus ${p.draw || p.connecting ? "cursor-crosshair" : "cursor-default"}`}
+          onPointerDownCapture={onDownFirst} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel}>
+          <defs>
+            <pattern id="layout-grid" width={cell} height={cell} patternUnits="userSpaceOnUse">
+              <path d={`M ${cell} 0 H 0 V ${cell}`} fill="none" className="stroke-line" vectorEffect="non-scaling-stroke" />
+            </pattern>
+            <marker id="layout-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" className="fill-ink" />
+            </marker>
+          </defs>
+          {p.underlay && <UnderlayImage underlay={p.underlay} />}
+          <rect x={0} y={0} width={base.width_mm} height={base.depth_mm} fill="url(#layout-grid)" className="stroke-line-strong" vectorEffect="non-scaling-stroke" />
+          {underBelts}
+          {beltTargets}
+          {overBelts}
+          {floorLinks.map((l) => line(l, onFloor, false))}
+          {/* Names are their own layer: a shortened one inside a button would not match what the button is called. */}
+          <g aria-hidden="true" className="pointer-events-none">
+            {words}
           </g>
+          {chosen.length > 1 && !moving && <GroupOutline items={chosen} />}
+          {single && !moving && (
+            <Handles item={single} px={px}
+              onTurn={(e) => start(e, { kind: "rotate", id: single.id, from: floor(e) })}
+              onSize={(e, side, edge) => { const at = floor(e); start(e, { kind: "resize", id: single.id, side, grab: [at[0] - edge[0], at[1] - edge[1]] }); }} />
+          )}
+          {sized && <SizeWords item={sized} px={px} unit={p.unit} />}
+          {preview?.kind === "box" && <PickBox from={preview.from} to={preview.to} />}
+        </svg>
+        {moving && ghosts && (
+          <>
+            <Layer name="moved" view={view} shift={[moving.dx / px, moving.dy / px]}>
+              <Ghosts items={ghosts.items} names={ghosts.names} size={text} px={px} shapes={shapes} />
+            </Layer>
+            <Layer name="guides" view={view}>
+              {shown.links.filter((l) => moving.ids.has(l.from_item) || moving.ids.has(l.to_item)).map((l) => line(l, byId, true))}
+              {chosen.length > 1 && <GroupOutline items={chosen} />}
+              <Guides lines={moving.lines} gaps={moving.gaps} px={px} unit={p.unit} />
+            </Layer>
+          </>
         )}
-      </svg>
-      {p.bar && <div ref={barBox} style={{ maxWidth: Math.min(size.w - 8, 560) }} className="invisible absolute left-0 top-0 z-10 w-max">{p.bar}</div>}
-      {p.children}
+        {p.bar && !p.docked && (
+          <div ref={barBox} style={{ maxWidth: Math.min(size.w - 8, 640) }} className={`invisible absolute left-0 top-0 z-10 w-max select-none ${shiftHeld ? "pointer-events-none opacity-25" : ""}`}>{p.bar}</div>
+        )}
+        {p.children}
+      </div>
+      {p.docked && <div className="min-h-12" data-dock>{p.bar}</div>}
     </div>
   );
 }
