@@ -6,12 +6,16 @@ from __future__ import annotations
 
 import asyncio
 import json
+import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
 import httpx
 import pytest
 
 pytest.importorskip("asyncua")
+# test-only, from source: not every job that runs these tests installs the simulator
+sys.path.append(str(Path(__file__).resolve().parents[3] / "plantsim" / "src"))
 
 from collector.mapping.config import ConnectionConfig  # noqa: E402
 from collector.mapping.runner import run_connection  # noqa: E402
