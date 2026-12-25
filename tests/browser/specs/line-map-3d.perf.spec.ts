@@ -17,8 +17,8 @@ test("3D: 60 machines hold 30 fps on a throttled tablet profile", async ({ page 
   await open3d(page, "/lines/line-a1/3d?sample=60");
   const view = page.locator("[data-line-3d]");
   await expect(view.locator("[data-machine]")).toHaveCount(60);
-  // Brief 318: shapes of one colour are merged and repeated ones instanced, so the count does not grow with the line.
-  await expect.poll(async () => Number(await view.getAttribute("data-draw-calls"))).toBeLessThanOrEqual(16);
+  // Brief 318: the count does not grow with the line. Brief 338 adds at most one call per kind of shape (15).
+  await expect.poll(async () => Number(await view.getAttribute("data-draw-calls"))).toBeLessThanOrEqual(32);
 
   await session.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   const spin = () => view.evaluate(async (el, frames) => {

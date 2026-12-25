@@ -1,13 +1,21 @@
-/** The three.js side of the 3D line view (brief 312): the published footprints raised to their height, coloured by the
- *  same states as the 2D map. three is imported when this is first called, so it stays out of every other page. It draws
- *  only when something changed (a shop-floor tablet should not warm up for a still picture), and in a handful of draw
- *  calls however long the line is (brief 318): shapes of one colour are merged, repeated ones are instanced. Read-only. */
+/** The three.js side of the 3D line view (brief 312): the published footprints raised to their height. A machine is its
+ *  own model, else a simple shape of its kind, else a plain block, all in neutral colours; its state (the 2D map's) is
+ *  on a stack light and an outline on the floor, with the word on its label (brief 338). three is imported when this is
+ *  first called, so it stays out of every other page. It draws only when something changed (a shop-floor tablet should
+ *  not warm up for a still picture), and in a number of draw calls that does not grow with the line (brief 318): shapes
+ *  of one material are merged, repeated ones are instanced. Read-only. */
 import { along, bufferFill, linkPath, type Point } from "../line-map/geometry";
 import { MAP_STATES, type MapState } from "../line-map/state";
 import type { LiveMachine } from "../live/types";
 import type { Layout } from "../line-map/types";
 import type { LineModel } from "../machine-models/api";
+import type { Shape } from "../machine-models/shape";
+import { getLineShapes } from "../machine-models/shape-api";
 import { blocks, cameraFor, EYE_M, fitModel, floorOf, FOV_DEG, modelYaw, quarter, pixelRatio, walkStep, type Block, type Pose, type ViewName } from "./scene";
+import { frameOf, PARTS, placeShape, type Frame, type Tone } from "./shapes";
+
+/** Machine colours say nothing about state (brief 338). */
+const NEUTRAL: Record<Tone, number> = { body: 0xd3d9de, steel: 0x98a4ae, dark: 0x46525e };
 
 /** Where a machine is on the screen, in px inside the view: above it (its label) and its middle (hover and tap). */
 export interface Spot { x: number; y: number; bodyX: number; bodyY: number; inView: boolean }
@@ -26,7 +34,7 @@ export interface Stage {
 
 export async function createStage(host: HTMLElement, { layout, models, light, onFrame, onLost }: {
   layout: Layout;
-  /** A weak device: no smoothing of edges, and fewer pixels from the start. */
+  /** A weak device: no smoothing of edges, fewer pixels from the start, and plain blocks for the shapes. */
   light: boolean;
   models: ReadonlyMap<string, LineModel>;
   /** After every drawing; `calls` is how many draw calls it took. */
@@ -155,8 +163,55 @@ export async function createStage(host: HTMLElement, { layout, models, light, on
   // No normals in these files, so faces are shaded flat; thin shells are seen from both sides.
   if (whole) scene.add(new THREE.Mesh(whole, new THREE.MeshLambertMaterial({ color: 0x8c949e, flatShading: true, side: THREE.DoubleSide })));
 
-  // The boxes of the other machines: one mesh, each machine's run of vertices coloured by its state.
-  const boxed = machines.filter((m) => !modelled.has(m.block.machineId!));
+  // Without a model: a shape of its kind (brief 338), one instanced mesh per kind; a weak device keeps plain blocks.
+  const names = new Map(layout.items.flatMap((i) => (i.machine_id ? [[i.machine_id, i.machine_name ?? i.label] as const] : [])));
+  const chosen = light ? new Map<string, Shape | null>()
+    : await getLineShapes(machines.map(({ block }) => ({ id: block.machineId!, name: names.get(block.machineId!)! })));
+  const frames = new Map<string, Frame>(machines.map(({ block }) => [block.machineId!, frameOf(block.ring, block.rotationDeg)]));
+  const unit = new THREE.BoxGeometry(1, 1, 1);
+  const place3 = new THREE.Object3D();
+  const set = (mesh: import("three").InstancedMesh, i: number, x: number, y: number, z: number, w: number, h: number, d: number, turn = 0) => {
+    place3.position.set(x, y, z);
+    place3.scale.set(w, h, d);
+    place3.rotation.set(0, turn, 0);
+    place3.updateMatrix();
+    mesh.setMatrixAt(i, place3.matrix);
+  };
+  /** One colour on every corner of a part, so parts of many colours merge into one geometry. */
+  const tinted = (geometry: import("three").BufferGeometry, hex: number) => {
+    const tone = new THREE.Color(hex), count = geometry.attributes.position.count;
+    const values = new Float32Array(count * 3);
+    for (let v = 0; v < count; v++) tone.toArray(values, v * 3);
+    geometry.deleteAttribute("uv");
+    return geometry.setAttribute("color", new THREE.BufferAttribute(values, 3));
+  };
+  const shapeGeometry = (shape: Shape) => merged(PARTS[shape].map(({ solid, tone, at, size, tilt = 0 }) => {
+    const geometry = solid === "box" ? new THREE.BoxGeometry(1, 1, 1) : new THREE.CylinderGeometry(0.5, 0.5, 1, 12);
+    if (solid === "roll") geometry.rotateX(Math.PI / 2);
+    geometry.scale(...size).rotateZ(tilt).translate(...at);
+    return tinted(geometry, NEUTRAL[tone]);
+  }))!;
+
+  const unmodelled = machines.filter((m) => !modelled.has(m.block.machineId!));
+  const kinds = new Map<Shape, typeof machines>();
+  for (const m of unmodelled) {
+    const shape = chosen.get(m.block.machineId!);
+    if (shape) kinds.set(shape, [...(kinds.get(shape) ?? []), m]);
+  }
+  const shaped = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const instances = [...kinds].map(([shape, members]) => {
+    const mesh = new THREE.InstancedMesh(shapeGeometry(shape), shaped, members.length);
+    members.forEach(({ block }, i) => {
+      const frame = frames.get(block.machineId!)!;
+      const lies = placeShape(shape, frame);
+      set(mesh, i, frame.centre[0], 0, frame.centre[1], lies.width, block.height, lies.depth, lies.yaw);
+    });
+    scene.add(mesh);
+    return { mesh, members };
+  });
+
+  // The rest are plain blocks: one mesh, each machine's run of vertices coloured.
+  const boxed = unmodelled.filter((m) => !chosen.get(m.block.machineId!));
   boxed.forEach((m) => outline(m.box.geometry));
   const bodies = merged(boxed.map((m) => m.box.geometry.clone()));
   const runs = new Map<string, [number, number]>();
@@ -173,36 +228,53 @@ export async function createStage(host: HTMLElement, { layout, models, light, on
   }
   const lines = merged(outlines);
   if (lines) scene.add(new THREE.LineSegments(lines, edges));
+  // What was drawn, for the browser checks.
+  host.dataset.shapes = [...kinds].map(([shape, members]) => `${shape}:${members.length}`).sort().join(",");
+  host.dataset.blocks = String(boxed.length);
 
-  // A pad in the state's colour under each machine: it still shows the state when a model replaces the box.
-  const unit = new THREE.BoxGeometry(1, 1, 1);
-  const place3 = new THREE.Object3D();
-  const set = (mesh: import("three").InstancedMesh, i: number, x: number, y: number, z: number, w: number, h: number, d: number, turn = 0) => {
-    place3.position.set(x, y, z);
-    place3.scale.set(w, h, d);
-    place3.rotation.set(0, turn, 0);
-    place3.updateMatrix();
-    mesh.setMatrixAt(i, place3.matrix);
+  // The state: a stack light on a post at the front corner and an outline on the floor, also around a machine's own model.
+  const posts = new THREE.InstancedMesh(unit, new THREE.MeshBasicMaterial({ color: NEUTRAL.steel }), machines.length);
+  const lamps = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.2, 0.4, 10), new THREE.MeshBasicMaterial(), machines.length);
+  /** The four strips of a frame around a footprint, `margin` wider than it, as instances from `from`. */
+  const ring = (mesh: import("three").InstancedMesh, from: number, { centre, width, depth, yaw }: Frame, margin: number, thick: number, y: number) => {
+    const w = width + margin, d = depth + margin, cos = Math.cos(yaw), sin = Math.sin(yaw);
+    ([[0, d / 2, w + thick, thick], [0, -d / 2, w + thick, thick], [w / 2, 0, thick, d - thick], [-w / 2, 0, thick, d - thick]] as const)
+      .forEach(([x, z, sw, sd], k) => set(mesh, from + k, centre[0] + x * cos + z * sin, y, centre[1] + z * cos - x * sin, sw, 0.03, sd, yaw));
   };
-  const pads = new THREE.InstancedMesh(unit, new THREE.MeshLambertMaterial(), machines.length);
+  const outlineStrips = new THREE.InstancedMesh(unit, new THREE.MeshBasicMaterial(), machines.length * 4);
   machines.forEach(({ block }, i) => {
-    set(pads, i, block.centre[0], 0.015, block.centre[1], block.size[0] + 0.3, 0.03, block.size[1] + 0.3);
-    pads.setColorAt(i, tones.nodata);
+    const frame = frames.get(block.machineId!)!;
+    const { centre: [cx, cz], width, depth, yaw } = frame;
+    const x = width / 2 - 0.1, z = depth / 2 - 0.1, cos = Math.cos(yaw), sin = Math.sin(yaw);
+    const px = cx + x * cos + z * sin, pz = cz + z * cos - x * sin;
+    set(posts, i, px, block.height / 2, pz, 0.07, block.height, 0.07);
+    set(lamps, i, px, block.height + 0.2, pz, 1, 1, 1);
+    ring(outlineStrips, i * 4, frame, 0.35, 0.16, 0.02);
   });
-  const halo = new THREE.Mesh(unit, surfaces.accent);
+  const halo = new THREE.InstancedMesh(unit, surfaces.accent, 4);
   halo.visible = false;
-  if (machines.length) scene.add(pads);
+  halo.frustumCulled = false; // it moves with the constraint
+  if (machines.length) scene.add(outlineStrips, posts, lamps);
   scene.add(halo);
 
+  const neutral = new THREE.Color(NEUTRAL.body), faded = neutral.clone().lerp(new THREE.Color(0xffffff), 0.6);
+  const plain = new THREE.Color(1, 1, 1), washed = new THREE.Color(1.35, 1.35, 1.35);
   const paintMachines = (states: ReadonlyMap<string, MapState>) => {
-    machines.forEach(({ block }, i) => {
-      const tone = tones[states.get(block.machineId!) ?? "nodata"];
-      pads.setColorAt(i, tone);
-      const [from, count] = runs.get(block.machineId!) ?? [0, 0];
-      for (let v = from; v < from + count; v++) bodyColours.setXYZ(v, tone.r, tone.g, tone.b);
+    const stateOf = (m: (typeof machines)[number]) => states.get(m.block.machineId!) ?? "nodata";
+    machines.forEach((m, i) => {
+      const tone = tones[stateOf(m)];
+      lamps.setColorAt(i, tone);
+      for (let k = 0; k < 4; k++) outlineStrips.setColorAt(i * 4 + k, tone);
+      const [from, count] = runs.get(m.block.machineId!) ?? [0, 0];
+      const body = stateOf(m) === "nodata" ? faded : neutral; // no data is pale, never lit like running
+      for (let v = from; v < from + count; v++) bodyColours.setXYZ(v, body.r, body.g, body.b);
     });
+    for (const { mesh, members } of instances) {
+      members.forEach((m, i) => mesh.setColorAt(i, stateOf(m) === "nodata" ? washed : plain));
+      mesh.instanceColor!.needsUpdate = true;
+    }
     bodyColours.needsUpdate = true;
-    if (pads.instanceColor) pads.instanceColor.needsUpdate = true;
+    for (const mesh of [lamps, outlineStrips]) if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   };
   paintMachines(new Map());
 
@@ -385,11 +457,11 @@ export async function createStage(host: HTMLElement, { layout, models, light, on
       if (next === shown) return;
       shown = next;
       paintMachines(states);
-      const held = machines.find((m) => m.block.machineId === constraintId)?.block;
+      const held = constraintId ? frames.get(constraintId) : undefined;
       halo.visible = !!held;
       if (held) {
-        halo.position.set(held.centre[0], 0.01, held.centre[1]);
-        halo.scale.set(held.size[0] + 0.9, 0.02, held.size[1] + 0.9);
+        ring(halo, 0, held, 0.95, 0.22, 0.015);
+        halo.instanceMatrix.needsUpdate = true;
       }
       let n = 0;
       links.forEach(({ metres }, i) => {

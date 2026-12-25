@@ -47167,6 +47167,93 @@
         "title": "MachineRiskOut",
         "type": "object"
       },
+      "MachineShapeList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MachineShapeOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "MachineShapeList",
+        "type": "object"
+      },
+      "MachineShapeOut": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "set_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set At"
+          },
+          "set_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set By Name"
+          },
+          "shape": {
+            "anyOf": [
+              {
+                "enum": [
+                  "filler",
+                  "press",
+                  "labeller",
+                  "robot",
+                  "cnc",
+                  "oven",
+                  "tank",
+                  "conveyor",
+                  "table",
+                  "gate",
+                  "case_packer",
+                  "palletizer",
+                  "wrapper",
+                  "cabinet",
+                  "generic",
+                  "block"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shape"
+          }
+        },
+        "required": [
+          "machine_id",
+          "category"
+        ],
+        "title": "MachineShapeOut",
+        "type": "object"
+      },
       "MachineSummaryOut": {
         "properties": {
           "as_of": {
@@ -86549,6 +86636,44 @@
           "machine"
         ],
         "title": "SetupTag",
+        "type": "object"
+      },
+      "ShapeIn": {
+        "properties": {
+          "shape": {
+            "anyOf": [
+              {
+                "enum": [
+                  "filler",
+                  "press",
+                  "labeller",
+                  "robot",
+                  "cnc",
+                  "oven",
+                  "tank",
+                  "conveyor",
+                  "table",
+                  "gate",
+                  "case_packer",
+                  "palletizer",
+                  "wrapper",
+                  "cabinet",
+                  "generic",
+                  "block"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shape"
+          }
+        },
+        "required": [
+          "shape"
+        ],
+        "title": "ShapeIn",
         "type": "object"
       },
       "ShareIn": {
@@ -141179,6 +141304,49 @@
         ]
       }
     },
+    "/machines/{machine_id}/line-shapes": {
+      "get": {
+        "operationId": "line_shapes_machines__machine_id__line_shapes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineShapeList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Shapes",
+        "tags": [
+          "machine-models"
+        ]
+      }
+    },
     "/machines/{machine_id}/live-watch": {
       "get": {
         "operationId": "get_live_watch_machines__machine_id__live_watch_get",
@@ -144097,6 +144265,59 @@
         "summary": "Patch Machine",
         "tags": [
           "line-setup"
+        ]
+      }
+    },
+    "/machines/{machine_id}/shape": {
+      "put": {
+        "operationId": "set_shape_machines__machine_id__shape_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShapeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineShapeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Shape",
+        "tags": [
+          "machine-models"
         ]
       }
     },
