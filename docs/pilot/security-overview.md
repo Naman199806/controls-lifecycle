@@ -23,7 +23,19 @@ The product covers **all plant equipment**, not only PLCs. It starts from files 
 Every picture uploaded (nameplate, capture, ticket, handover, rounds, documents) is written again
 from its pixels before it is stored: location (GPS), camera data, comments and embedded thumbnails are
 gone, and it is turned the right way up first. HEIC, AVIF, TIFF and camera raw are refused because
-they cannot be cleaned here. Pictures inside a PDF or Office file are not changed. Pictures stored
+they cannot be cleaned here.
+
+Pictures **inside** a PDF, Word, Excel or PowerPoint upload also lose their location, author, camera and comment
+records, without being drawn again, so the file opens the same (`packages/parser/src/parser/core/documents.py`,
+`packages/parser/tests/test_clean_documents.py`). In Office files this covers JPEG and PNG pictures; in a PDF, JPEG
+pictures stored as they are (the usual case for scans and inserted photos). We do **not** clean: signed or
+password-protected files; pictures a PDF has compressed a second time or keeps in another format; GIF, TIFF, EMF and
+WMF pictures; files embedded inside files; the old .doc, .xls and .ppt formats; a document's own properties (its
+author and title) or separate metadata records; and documents stored before this change.
+
+A manual that is only pictures (a scan) is read by an OCR program (Tesseract) inside our own worker: the page is not
+sent to any outside service or AI model. Every value read this way waits for a person's yes, with a picture of the
+place it came from. Pictures stored
 before this are cleaned once by `scripts/clean_stored_images.py`, which reports how many it changed
 (`packages/parser/src/parser/core/images.py`, `tests/e2e/test_clean_photos.py`).
 | Storeroom list and work-order history | CSV | Browser upload, or an optional read-only CMMS connection (section 2) | `packages/parser/src/parser/workorders` |
@@ -196,11 +208,11 @@ one guard on every request (`services/api/tests/test_write_rules_roles.py`). A r
 | Plant setup: import plant data files | yes | yes | yes | yes | yes | yes | no | no | 17: assets, day one, hmi, ingest, jobs, known names, kpis, machine ingest, migration, process, table import, work orders |
 | Plant setup: set quality limits and baselines | yes | yes | no | yes | yes | yes | no | no | 3: process |
 | Plant setup: set up lines, stations and machines | yes | yes | yes | yes | no | yes | no | no | 51: alerts quality, bulk, changeovers, day one, floor, hmi, layout, layout import, line setup, line sim, machine models, machines, plant map, plants, shifts, sops, v1 assets |
-| Plant setup: edit maintenance plans and machine records | yes | yes | yes | yes | no | yes | no | no | 49: bulk, bulletins, cad, day one, library, loto, machine record, manuals, plc versions, pm, rounds, sops, troubleshoot, usage meters |
+| Plant setup: edit maintenance plans and machine records | yes | yes | yes | yes | no | yes | no | no | 50: bulk, bulletins, cad, day one, library, loto, machine record, manuals, plc versions, pm, rounds, sops, troubleshoot, usage meters |
 | Plant setup: manage spares, stock and buying | yes | yes | yes | yes | no | yes | no | no | 20: sourcing, spares book, storeroom, storerooms v3 |
 | Plant setup: edit projects | yes | yes | no | yes | no | yes | no | no | 39: changeovers, department work, line sim, migration, person onboarding, project board, project health, projects, proposals, roadmaps |
 | Plant setup: edit teams, routing rules and owners | yes | yes | no | no | no | no | no | no | 8: routing |
-| Floor work | yes | yes | yes | yes | yes | yes | yes | no | 119: alerts, alerts quality, alerts rules, changeovers, day one, derived stops, fault history, floor, handover, hmi, incidents, input checks, job notes, jobs, kpi library, library, line book, line hub, line sim, loto, manuals, moc, partners, pilot, plans, plc versions, problem reports, review, risk, rounds, routing, shifts, sop from fix, sops, spares book, stop reasons, suggestions, ticket views, tickets, troubleshoot, usage meters, voice, walkdowns, weekly review meeting, work orders |
+| Floor work | yes | yes | yes | yes | yes | yes | yes | no | 121: alerts, alerts quality, alerts rules, changeovers, day one, derived stops, fault history, floor, handover, hmi, incidents, input checks, job notes, jobs, kpi library, library, line book, line hub, line sim, loto, manuals, moc, partners, pilot, plans, plc versions, problem reports, review, risk, rounds, routing, shifts, sop from fix, sops, spares book, stop reasons, suggestions, ticket views, tickets, troubleshoot, usage meters, voice, walkdowns, weekly review meeting, work orders |
 | Floor work: edit general line-book sections | yes | yes | yes | yes | yes | yes | yes | no | 6: line book |
 | Floor work: propose a change to a controlled section | yes | yes | yes | yes | yes | yes | yes | no | 5: line book |
 | Floor work: post a project status | yes | yes | yes | yes | yes | yes | yes | no | 2: project board, projects |

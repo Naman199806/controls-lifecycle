@@ -26,6 +26,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: OCR engine for scanned manuals (brief 332; the OCR tests must not skip here)
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng
+          echo "REQUIRE_OCR=1" >> "$GITHUB_ENV"
       - run: pip install -e ".[dev]"
       - run: pytest -q
 
@@ -269,6 +273,10 @@ jobs:
         run: |
           python -c "import psycopg; psycopg.connect('${{ env.STORE_TEST_DATABASE_URL }}', autocommit=True).execute('create database migrations_check')"
           python tests/stack/stack.py db --database-url postgresql://postgres:postgres@localhost:5432/migrations_check
+      - name: OCR engine for scanned manuals (brief 332; the OCR tests must not skip here)
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng
+          echo "REQUIRE_OCR=1" >> "$GITHUB_ENV"
       - run: pytest -q -rs tests/e2e tests/stack
       # API route tests that need Postgres (they skip in the api job, which has no database).
       - run: pytest -q -rs -p no:cacheprovider services/api/tests/test_pilot_week_db.py services/api/tests/test_day_one_routes_db.py services/api/tests/test_cov_back_up_time_routes.py services/api/tests/test_cov_bulk_routes.py services/api/tests/test_cov_go_live_routes.py services/api/tests/test_cov_goals_routes.py services/api/tests/test_cov_hmi_routes.py services/api/tests/test_cov_line_members_routes.py services/api/tests/test_cov_line_setup_routes.py services/api/tests/test_cov_partners_routes.py services/api/tests/test_cov_permissions_routes.py services/api/tests/test_cov_report_schedules_routes.py services/api/tests/test_cov_sandbox_routes.py services/api/tests/test_cov_weekly_review_meeting_routes.py services/api/tests/test_cov_what_changed_routes.py services/api/tests/test_hmi_routes.py services/api/tests/test_line_members_routes.py services/api/tests/test_line_setup_routes.py services/api/tests/test_partners_routes.py

@@ -3,7 +3,7 @@
  *  (see PR integration notes); then these become aliases of the generated schema types. */
 
 export type ManualPartStatus = "proposed" | "confirmed" | "rejected";
-export type ManualPartOrigin = "rule" | "ai";
+export type ManualPartOrigin = "rule" | "ai" | "hand";
 
 export interface Manual {
   document_id: string;
@@ -13,6 +13,16 @@ export interface Manual {
   proposed: number;
   confirmed: number;
   rejected: number;
+  /** Pages in the file, and how many of them have text; null for uploads from before brief 332. */
+  page_count?: number | null;
+  text_pages?: number | null;
+  /** Pages that are only pictures, and how far OCR has read them. */
+  scan_pages?: number;
+  scan_done?: number;
+  scan_failed?: number;
+  scan_state?: "none" | "reading" | "done" | "unavailable" | string;
+  scan_stalled?: boolean;
+  codes_found?: number;
 }
 
 export interface ManualPart {
@@ -36,15 +46,24 @@ export interface ManualPart {
   reviewed_at?: string | null;
   review_reason?: string | null;
   created_at?: string | null;
+  from_scan?: boolean;
+  ocr_confidence?: number | null;
+  low_confidence?: boolean;
 }
 
 export interface ManualPartPage { items: ManualPart[]; next_cursor: string | null }
 export interface ManualList { items: Manual[] }
 
-export interface ManualPageText { document_id: string; page: number; page_count: number; lines: string[] }
+export interface ManualPageText { document_id: string; page: number; page_count: number; lines: string[]; scanned?: boolean }
+
+export interface HandPart { page: number; part_number: string; manufacturer: string; description?: string; quantity?: number }
+export interface HandFault { page: number; code: string; meaning?: string; cause?: string; remedy?: string }
 
 /** The extract_manual_parts job result (worker/jobs_manuals.py). */
 export interface ManualJobResult {
+  text_pages?: number;
+  scan_pages?: number;
+  scan_state?: string;
   document_id: string;
   machine_id: string;
   filename: string;

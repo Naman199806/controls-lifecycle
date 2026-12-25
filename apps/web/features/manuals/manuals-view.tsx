@@ -1,6 +1,6 @@
 "use client";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { JobProgress } from "@/components/ui/job-progress";
@@ -14,10 +14,14 @@ import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import type { JobState } from "@/lib/types";
 import { confirmManualPart, listManualParts, listManuals, rejectManualPart, uploadManual } from "./api";
+import { readScanAgain } from "./scan-api";
+import { isReading, scanLines, scanSummary } from "./scan-logic";
 import {
   citedPage, confidencePct, confirmProblem, counts, displayPartNumber, fileProblem, fmtBytes, jobSummary, splitRows, trustLabel,
 } from "./logic";
+import { HandEntry } from "./hand-entry";
 import { PageViewer } from "./page-viewer";
+import { PlacePicture } from "./pictures";
 import type { Manual, ManualJobResult, ManualPart } from "./types";
 import { PartChip } from "@/components/parts/part-chip";
 
@@ -30,6 +34,12 @@ function fmtDate(iso: string): string {
 
 function SourceBadge({ r }: { r: ManualPart }) {
   if (r.status === "confirmed") return <Badge tone="success">Confirmed by a person</Badge>;
+  if (r.from_scan) return (
+    <span className="flex flex-wrap items-center gap-1">
+      <Badge tone={r.low_confidence ? "danger" : "info"}>{trustLabel(r)} · {confidencePct(r.ocr_confidence ?? r.confidence)}</Badge>
+      {r.low_confidence && <span className="text-xs text-danger">Hard to read: compare with the picture</span>}
+    </span>
+  );
   if (r.origin === "ai") return <Badge tone="accent">{trustLabel(r)} · {confidencePct(r.confidence)}</Badge>;
   return <Badge>{trustLabel(r)}</Badge>;
 }
@@ -44,8 +54,14 @@ function PageLink({ r, onOpen }: { r: ManualPart; onOpen: (r: ManualPart) => voi
   );
 }
 
-function Quote({ r }: { r: ManualPart }) {
+function Quote({ r, machineId }: { r: ManualPart; machineId: string }) {
   if (!r.quote) return <span className="text-xs text-ink-faint">No quoted line</span>;
+  if (r.from_scan) return (
+    <div className="space-y-1">
+      <PlacePicture machineId={machineId} id={r.id} what={r.part_number} />
+      <q className="block max-w-full truncate font-mono text-xs text-ink-muted" title={r.quote}>{r.quote.replace(/\s{2,}/g, "  ")}</q>
+    </div>
+  );
   return <q className="block max-w-full truncate font-mono text-xs text-ink-muted" title={r.quote}>{r.quote.replace(/\s{2,}/g, "  ")}</q>;
 }
 
@@ -94,7 +110,7 @@ function Decision({ r, decide }: { r: ManualPart; decide: Decide }) {
   );
 }
 
-function ReviewTable({ rows, decide, onOpen }: { rows: ManualPart[]; decide: Decide; onOpen: (r: ManualPart) => void }) {
+function ReviewTable({ rows, decide, onOpen, machineId }: { rows: ManualPart[]; decide: Decide; onOpen: (r: ManualPart) => void; machineId: string }) {
   return (
     <>
       <div className="hidden md:block">
@@ -109,7 +125,7 @@ function ReviewTable({ rows, decide, onOpen }: { rows: ManualPart[]; decide: Dec
                 <Td className="text-right align-top tabular-nums">{r.quantity ?? "—"}</Td>
                 <Td className="align-top">{r.manufacturer ?? <span className="text-ink-faint">Not named</span>}</Td>
                 <Td className="align-top"><SourceBadge r={r} /></Td>
-                <Td className="w-[22rem] max-w-[22rem] align-top"><PageLink r={r} onOpen={onOpen} /><Quote r={r} /></Td>
+                <Td className="w-[22rem] max-w-[22rem] align-top"><PageLink r={r} onOpen={onOpen} /><Quote r={r} machineId={machineId} /></Td>
                 <Td className="min-w-[12rem] align-top"><Decision r={r} decide={decide} /></Td>
               </tr>
             ))}
@@ -126,7 +142,7 @@ function ReviewTable({ rows, decide, onOpen }: { rows: ManualPart[]; decide: Dec
               </div>
               <div className="text-sm">{r.manufacturer ?? <span className="text-ink-faint">Manufacturer not named</span>}</div>
               <SourceBadge r={r} />
-              <div><PageLink r={r} onOpen={onOpen} /><Quote r={r} /></div>
+              <div><PageLink r={r} onOpen={onOpen} /><Quote r={r} machineId={machineId} /></div>
               <Decision r={r} decide={decide} />
             </Card>
           </li>
@@ -151,7 +167,7 @@ function SparesTable({ rows, onOpen, plantId }: { rows: ManualPart[]; onOpen: (r
                 </Td>
                 <Td className="text-right tabular-nums">{r.quantity ?? "—"}</Td>
                 <Td>{r.manufacturer}</Td>
-                <Td><span className="flex items-center gap-2 whitespace-nowrap"><Badge tone="success">Confirmed by a person</Badge><PageLink r={r} onOpen={onOpen} /></span></Td>
+                <Td><span className="flex items-center gap-2 whitespace-nowrap"><Badge tone="success">{r.origin === "hand" ? "Added by hand" : "Confirmed by a person"}</Badge><PageLink r={r} onOpen={onOpen} /></span></Td>
               </tr>
             ))}
           </tbody>
@@ -177,7 +193,7 @@ function SparesTable({ rows, onOpen, plantId }: { rows: ManualPart[]; onOpen: (r
   );
 }
 
-function ManualsList({ manuals }: { manuals: Manual[] }) {
+function ManualsList({ manuals, onAdd, onContinue }: { manuals: Manual[]; onAdd: (m: Manual) => void; onContinue: (m: Manual) => void }) {
   return (
     <ul className="divide-y divide-line">
       {manuals.map((m) => (
@@ -185,6 +201,15 @@ function ManualsList({ manuals }: { manuals: Manual[] }) {
           <div className="truncate font-medium text-ink" title={m.filename ?? undefined}>{m.filename ?? "Manual"}</div>
           <div className="text-xs text-ink-muted tabular-nums">
             {fmtBytes(m.size_bytes)} · {fmtDate(m.created_at)} · {m.confirmed} confirmed · {m.proposed} to review{m.rejected ? ` · ${m.rejected} rejected` : ""}
+          </div>
+          {scanSummary(m) && <p className="mt-1 text-xs text-ink" aria-live="polite">{scanSummary(m)}</p>}
+          {!!m.scan_pages && m.scan_state === "reading" && (
+            <progress className="mt-1 h-2 w-full" max={m.scan_pages} value={m.scan_done ?? 0} aria-label={`Reading scanned pages of ${m.filename ?? "the manual"}`} />
+          )}
+          {!!m.codes_found && <p className="text-xs text-ink-muted">{m.codes_found} fault codes read from the scans wait in <a className="text-info underline" href="/review">Review</a>.</p>}
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Button size="sm" className="h-10 md:h-7" onClick={() => onAdd(m)}>Add by hand</Button>
+            {(m.scan_stalled || m.scan_state === "unavailable") && <Button size="sm" className="h-10 md:h-7" onClick={() => onContinue(m)}>Continue reading</Button>}
           </div>
         </li>
       ))}
@@ -207,12 +232,24 @@ export function ManualsView({ machineId }: { machineId: string }) {
   const [open, setOpen] = useState<ManualPart | null>(() => citedPage(search?.get("document") ?? search?.get("doc"), search?.get("page")));
   const [rows, setRows] = useState<ManualPart[] | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const [adding, setAdding] = useState<Manual | null>(null);
+  const [scanError, setScanError] = useState<unknown>(null);
+  const closeHand = useCallback(() => setAdding(null), []);
 
   const all = rows ?? parts.data ?? null;
   const split = useMemo(() => splitRows(all ?? []), [all]);
   const n = useMemo(() => counts(all ?? []), [all]);
   const busy = job === "queued" || job === "running";
   const closeViewer = useCallback(() => setOpen(null), []);
+  // A scan is read by the server a few pages at a time: look again while it is, also after coming back to the page.
+  const reading = manuals.data?.some(isReading) ?? false;
+  const reloadRef = useRef(() => {});
+  useEffect(() => { reloadRef.current = () => { setRows(null); manuals.reload(); parts.reload(); }; });
+  useEffect(() => {
+    if (!reading) return;
+    const t = window.setInterval(() => reloadRef.current(), 3000);
+    return () => window.clearInterval(t);
+  }, [reading]);
   const filenameOf = (docId: string | null) => manuals.data?.find((m) => m.document_id === docId)?.filename ?? null;
 
   function replace(updated: ManualPart) {
@@ -236,10 +273,16 @@ export function ManualsView({ machineId }: { machineId: string }) {
     } catch (error) { setUpload({ error, filename: file.name }); }
   }
 
+  async function continueReading(m: Manual) {
+    setScanError(null);
+    try { await readScanAgain(machineId, m.document_id); manuals.reload(); } catch (e) { setScanError(e); }
+  }
+
   if (ctx.error != null) return <ErrorNotice error={ctx.error} />;
   if (!ctx.data) return <SkeletonRows rows={8} label="Loading machine" />;
   const { machine, line, plant } = ctx.data;
   const hasAny = (all?.length ?? 0) > 0;
+  const hasManual = (manuals.data?.length ?? 0) > 0;
   const uploadButton = (
     <Button variant="primary" className="h-10" disabled={busy} onClick={() => fileInput.current?.click()}>
       {busy ? "Reading manual…" : "Upload manual"}
@@ -258,7 +301,7 @@ export function ManualsView({ machineId }: { machineId: string }) {
       <PageHeader
         title={machine.name}
         eyebrow={<>{line.name} · {plant.name}</>}
-        description="OEM manuals and spare-parts lists. Parts tables are read by fixed rules; other lines are suggested by AI. A person confirms every row before it joins the spare-parts list."
+        description="OEM manuals and spare-parts lists. Parts tables are read by fixed rules, scanned pages by OCR; other lines of text are suggested by AI. A person confirms every row."
         actions={<>
           <input ref={fileInput} type="file" className="sr-only" aria-label="Manual PDF" accept=".pdf,application/pdf" disabled={busy}
             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void onFile(f); }} />
@@ -271,12 +314,12 @@ export function ManualsView({ machineId }: { machineId: string }) {
         {(job || upload.result || upload.error != null) && (
           <Card className="space-y-2 px-4 py-3" aria-live="polite">
             <p className="text-xs text-ink-muted">
-              {upload.filename ? <span className="font-medium text-ink">{upload.filename}</span> : null} · PDF up to 25 MB. Only the text is read; scripts in the file are never run.
+              {upload.filename ? <span className="font-medium text-ink">{upload.filename}</span> : null} · PDF up to 25 MB. Scripts in the file are never run.
             </p>
             <JobProgress state={job} />
             {upload.result && (
               <ul className="space-y-0.5 text-sm text-ink">
-                {jobSummary(upload.result).map((s) => <li key={s}>{s}</li>)}
+                {[...jobSummary(upload.result), ...scanLines(upload.result)].map((s) => <li key={s}>{s}</li>)}
               </ul>
             )}
             {upload.error != null && <ErrorNotice error={upload.error} />}
@@ -293,7 +336,7 @@ export function ManualsView({ machineId }: { machineId: string }) {
         )}
 
         <div className="min-w-0 space-y-6">
-            {parts.error != null && !all ? <ErrorNotice error={parts.error} /> : !all ? <SkeletonRows rows={6} label="Loading parts" /> : !hasAny ? (
+            {parts.error != null && !all ? <ErrorNotice error={parts.error} /> : !all ? <SkeletonRows rows={6} label="Loading parts" /> : !hasAny && !hasManual ? (
               <EmptyState title="No manuals yet"
                 body="Upload the OEM manual or spare-parts list (PDF) for this machine. Its parts tables become a reviewable list of spares, each row citing its page."
                 action={uploadButton} />
@@ -303,7 +346,7 @@ export function ManualsView({ machineId }: { machineId: string }) {
                   <h2 id="review-h" className="text-sm font-semibold text-ink">To review <span className="font-normal text-ink-muted">· AI suggestions first</span></h2>
                   {split.pending.length === 0
                     ? <p className="text-sm text-ink-muted">Nothing left to review. New uploads add rows here.</p>
-                    : <ReviewTable rows={split.pending} decide={decide} onOpen={setOpen} />}
+                    : <ReviewTable rows={split.pending} decide={decide} onOpen={setOpen} machineId={machine.id} />}
                 </section>
                 <section aria-labelledby="spares-h" className="space-y-3">
                   <h2 id="spares-h" className="text-sm font-semibold text-ink">Spare-parts list <span className="font-normal text-ink-muted">· {split.spares.length} catalog parts</span></h2>
@@ -321,10 +364,13 @@ export function ManualsView({ machineId }: { machineId: string }) {
               {manuals.error != null ? <div className="px-4 py-3"><ErrorNotice error={manuals.error} /></div>
                 : !manuals.data ? <div className="px-4 py-3"><SkeletonRows rows={2} /></div>
                 : manuals.data.length === 0 ? <p className="px-4 py-3 text-sm text-ink-muted">No manuals uploaded yet.</p>
-                : <ManualsList manuals={manuals.data} />}
+                : <ManualsList manuals={manuals.data} onAdd={(m) => { setOpen(null); setAdding(m); }} onContinue={(m) => void continueReading(m)} />}
+              {scanError != null && <div className="px-4 py-3"><ErrorNotice error={scanError} /></div>}
           </Card>
         </div>
       </div>
+      {adding && <HandEntry key={adding.document_id} machineId={machine.id} manual={adding} onClose={closeHand}
+        onSaved={() => { setRows(null); parts.reload(); manuals.reload(); }} />}
       {open && <PageViewer key={open.id} machineId={machine.id} part={open} filename={filenameOf(open.document_id)} onClose={closeViewer} />}
     </div>
   );

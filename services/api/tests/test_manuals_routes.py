@@ -210,6 +210,11 @@ M, X, D = uuid4(), uuid4(), uuid4()
     ("get", f"/machines/{M}/manual-parts", "plant:read"),
     ("post", f"/machines/{M}/manual-parts/{X}/confirm", "review:write"),
     ("post", f"/machines/{M}/manual-parts/{X}/reject", "review:write"),
+    ("post", f"/machines/{M}/manuals/{D}/parts", "review:write"),
+    ("post", f"/machines/{M}/manuals/{D}/fault-codes", "review:write"),
+    ("post", f"/machines/{M}/manuals/{D}/read-scan", "ingest:write"),
+    ("get", f"/machines/{M}/manuals/{D}/pages/1/picture", "plant:read"),
+    ("get", f"/machines/{M}/manual-values/{X}/picture", "plant:read"),
 ])
 def test_scopes(method, path, scope):
     from fastapi import FastAPI, HTTPException
@@ -252,3 +257,80 @@ def test_part_out_never_reports_a_catalog_part_for_unconfirmed_rows(env):
     from store.manual_parts import ManualPart
     out = manuals.part_out(ManualPart(seed(fake, machine), None, None, None))
     assert out.catalog_part_id is None and out.status == "proposed"
+
+
+# ---- brief 332: scans, pictures and typing by hand ------------------------------------------
+
+def manual_on_file(fake, machine, docs_dir, *, scans=(2, 3), data=None):
+    s = FakeSession(TENANT_A, USER_A)
+    doc = fake.doc_create(s, "manual", "scan.pdf", uuid4().hex * 2, 10, "scan.pdf")
+    (docs_dir / TENANT_A / "scan.pdf").write_bytes(data or servo_press_manual())
+    fake.scan_register(s, machine.id, doc.id, page_count=4, pages_read=4, text_pages=4 - len(scans),
+                       scan_pages=list(scans))
+    return doc
+
+
+def test_the_list_says_how_many_pages_are_pictures_and_how_far_they_are_read(env, docs_dir):
+    client, _, fake, machine, _ = env
+    doc = manual_on_file(fake, machine, docs_dir)
+    (m,) = client.get(f"/machines/{machine.id}/manuals").json()["items"]
+    assert (m["document_id"], m["text_pages"], m["scan_pages"], m["scan_done"], m["scan_state"], m["scan_stalled"]) == (
+        str(doc.id), 2, 2, 0, "reading", False)
+
+
+def test_a_part_typed_by_hand_is_saved_with_its_page(env, docs_dir):
+    client, _, fake, machine, _ = env
+    doc = manual_on_file(fake, machine, docs_dir)
+    url = f"/machines/{machine.id}/manuals/{doc.id}/parts"
+    body = {"page": 2, "part_number": "1756-L61/B", "manufacturer": "Allen-Bradley", "quantity": 1}
+    r = client.post(url, json=body)
+    assert r.status_code == 201, r.text
+    got = r.json()
+    assert (got["status"], got["origin"], got["page"], got["manufacturer"], got["label"]) == (
+        "confirmed", "hand", 2, "Rockwell Automation", "Added by hand")
+    assert client.post(url, json=body).status_code == 409
+    assert client.post(url, json={**body, "page": 9}).status_code == 422
+    assert client.post(url, json={**body, "part_number": "belt"}).status_code == 422
+
+
+def test_hand_entry_needs_a_manual_of_this_machine(env, docs_dir):
+    client, _, fake, machine, _ = env
+    manual_on_file(fake, machine, docs_dir)
+    body = {"page": 1, "part_number": "LS-4471", "manufacturer": "Sick"}
+    assert client.post(f"/machines/{machine.id}/manuals/{uuid4()}/parts", json=body).status_code == 404
+
+
+def test_page_and_place_pictures(env, docs_dir):
+    from store import EvidenceIn
+
+    client, _, fake, machine, _ = env
+    doc = manual_on_file(fake, machine, docs_dir)
+    r = client.get(f"/machines/{machine.id}/manuals/{doc.id}/pages/2/picture")
+    assert r.status_code == 200 and r.json()["image"].startswith("data:image/png;base64,iVBOR")
+    assert client.get(f"/machines/{machine.id}/manuals/{doc.id}/pages/99/picture").status_code == 404
+    x = fake.propose(FakeSession(TENANT_A, USER_A), source_kind="manual_pdf", target_table="machine_spare_part",
+                     source_document_id=doc.id, confidence=0.5,
+                     payload={"machine_id": str(machine.id), "part_number": "1756-IB16", "page": 2, "line": 3,
+                              "from_scan": True, "ocr_confidence": 0.41},
+                     evidence=[EvidenceIn("text_span", {"page": 2, "line": 3}, QUOTE),
+                               EvidenceIn("image_region", {"page": 2, "png": "aGk="}, None)])
+    (row,) = client.get(f"/machines/{machine.id}/manual-parts").json()["items"]
+    assert row["from_scan"] and row["low_confidence"] and row["label"] == "Read from a scan · needs review"
+    assert row["status"] == "proposed"
+    place = client.get(f"/machines/{machine.id}/manual-values/{x.id}/picture")
+    assert place.json() == {"image": "data:image/png;base64,aGk="}
+    assert client.get(f"/machines/{uuid4()}/manual-values/{x.id}/picture").status_code == 404
+
+
+def test_a_stopped_scan_can_be_continued(env, docs_dir):
+    from dataclasses import replace
+    from datetime import timedelta
+
+    client, _, fake, machine, sent = env
+    doc = manual_on_file(fake, machine, docs_dir)
+    url = f"/machines/{machine.id}/manuals/{doc.id}/read-scan"
+    assert client.post(url).status_code == 409                       # it is being read now
+    for key, row in fake.scans.items():
+        fake.scans[key] = replace(row, updated_at=row.updated_at - timedelta(minutes=10))
+    assert client.post(url).status_code == 202
+    assert sent[-1][0] == "read_manual_scans" and sent[-1][1]["document_id"] == str(doc.id)

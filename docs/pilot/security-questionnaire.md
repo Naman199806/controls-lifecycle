@@ -37,6 +37,7 @@ Status key: **Yes** / **Partial** / **Not yet**.
 | B13 | Can we export our data? | Yes | Yes, self-service: an owner or admin downloads all tables and files. | `packages/store/src/store/tenant_export.py`, `tests/e2e/test_tenant_lifecycle.py` |
 | B14 | Do you use our data to train AI models? | Yes | No. We do not train or fine-tune models. The AI provider's API terms apply to what it receives. | `packages/ai/src/ai/core/config.py`, overview §6 |
 | B15 | Do you sell or share data? | Yes | No sale. It goes only to the services that run the product and to those you connect. | `docs/security/sub-processors.md`, overview §10 |
+| B16 | Is hidden data (location, author) removed from pictures inside documents we upload? | Partial | From JPEG and PNG pictures in .docx, .xlsx and .pptx, and from JPEG pictures stored directly in a PDF. Not from signed or encrypted files, re-compressed or other-format pictures, old .doc/.xls/.ppt, embedded files, the document's own properties, or files stored before the change. | `packages/parser/src/parser/core/documents.py`, overview §1 |
 
 ## C. Access control and authentication
 

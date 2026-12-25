@@ -4,6 +4,7 @@ import type { ManualJobResult, ManualPart } from "./types";
 export const MAX_MANUAL_BYTES = 25 * 1024 * 1024;
 export const AI_LABEL = "AI suggestion · needs review";
 export const RULE_LABEL = "Read from parts table · needs review";
+export const SCAN_LABEL = "Read from a scan · needs review";
 
 /** Why a picked file cannot be uploaded, or null. The server checks again (PDF magic bytes). */
 export function fileProblem(f: { name: string; size: number; type?: string }): string | null {
@@ -43,6 +44,7 @@ export function counts(rows: ManualPart[]) {
 export function trustLabel(r: ManualPart): string {
   if (r.status === "confirmed") return "Confirmed by a person";
   if (r.status === "rejected") return "Rejected";
+  if (r.from_scan) return SCAN_LABEL;
   return r.origin === "ai" ? AI_LABEL : RULE_LABEL;
 }
 
@@ -85,7 +87,7 @@ export function jobSummary(r: ManualJobResult): string[] {
   if (r.ai_status === "failed") out.push("The AI service did not answer. Rows from parts tables were still added; upload again later for the rest.");
   if (r.truncated) out.push(`Only the first ${r.pages_read} of ${r.page_count} pages were read.`);
   if (r.active_content.length) out.push(`This PDF contains ${r.active_content.join(", ")}. It was not run; only the text was read.`);
-  if (r.rule_rows + r.ai_rows + r.duplicates === 0) out.push("No parts were found. If the manual is a scan, it has no text to read.");
+  if (r.rule_rows + r.ai_rows + r.duplicates === 0 && !r.scan_pages) out.push("No parts were found in the text of this manual. You can add them by hand below.");
   return out;
 }
 

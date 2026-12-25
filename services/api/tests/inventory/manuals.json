@@ -2,7 +2,9 @@
  "read": {
   "/machines/{machine_id}/manual-parts": "shared",
   "/machines/{machine_id}/manuals": "shared",
-  "/machines/{machine_id}/manuals/{document_id}/pages/{page}": "shared"
+  "/machines/{machine_id}/manuals/{document_id}/pages/{page}": "shared",
+  "/machines/{machine_id}/manuals/{document_id}/pages/{page}/picture": "shared",
+  "/machines/{machine_id}/manual-values/{extraction_id}/picture": "shared"
  },
  "write": {
   "POST /machines/{machine_id}/manual-parts/{extraction_id}/confirm": {
@@ -12,6 +14,16 @@
    "group": "floor"
   },
   "POST /machines/{machine_id}/manuals": {
+   "group": "plant",
+   "action": "plant_settings.maintenance"
+  },
+  "POST /machines/{machine_id}/manuals/{document_id}/fault-codes": {
+   "group": "floor"
+  },
+  "POST /machines/{machine_id}/manuals/{document_id}/parts": {
+   "group": "floor"
+  },
+  "POST /machines/{machine_id}/manuals/{document_id}/read-scan": {
    "group": "plant",
    "action": "plant_settings.maintenance"
   }

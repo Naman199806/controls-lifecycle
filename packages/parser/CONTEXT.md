@@ -22,3 +22,5 @@ CI job `parser` in `.github/workflows/ci.yml` (`pytest -q`).
 See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
 
 `parser.core.clean_image` (`core/images.py`) is the one place uploaded pictures lose their hidden data (brief 323); Pillow is the `images` extra, used by api and worker.
+
+`parser.core.clean_upload` also strips the hidden records of JPEG and PNG pictures inside PDF and Office files, without re-encoding them (`core/documents.py`, brief 332). `parser.documents.scan` finds pages that are only pictures and reads them with Tesseract (a system program; the `scan` extra is pypdfium2, which draws the page). OCR never corrects a value: low confidence stays visible.

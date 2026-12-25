@@ -15,6 +15,7 @@ from uuid import UUID, uuid4
 import store
 import store.manual_parts as real_manual_parts
 from parser import normalize_catalog_number
+from store.manual_scans import MachineManualScan
 from store.models import Evidence, Extraction
 
 
@@ -28,6 +29,7 @@ class FakeManualStore:
         self.documents: dict[tuple[str, str], SimpleNamespace] = {}
         self.parts: dict[tuple[str, str, str | None], UUID] = {}     # shared catalog
         self.usage: list[dict] = []
+        self.scans: dict[tuple[str, str, str], object] = {}
         self.machine_ok = machine_ok
 
     # -- documents --
@@ -44,6 +46,47 @@ class FakeManualStore:
             if tenant == str(s.tenant_id) and d.id == document_id:
                 return d
         raise store.StoreNotFound(f"document {document_id} not found")
+
+    # -- manual_scans (the real one is covered by packages/store/tests/test_manual_scans_db.py) --
+    def scan_register(self, s, machine_id, document_id, *, page_count, pages_read, text_pages, scan_pages):
+        key = (str(s.tenant_id), str(machine_id), str(document_id))
+        if key in self.scans and self.scans[key].scan_state != "unavailable":
+            return self.scans[key], False
+        self.scans[key] = MachineManualScan(
+            id=uuid4(), machine_id=machine_id, document_id=document_id, page_count=page_count, pages_read=pages_read,
+            text_pages=text_pages, scan_pages=tuple(scan_pages), scan_done=0, scan_failed=0,
+            scan_state="reading" if scan_pages else "none", parts_found=0, codes_found=0, carry_parts=None,
+            carry_faults=None, updated_at=_now())
+        return self.scans[key], bool(scan_pages)
+
+    def scan_get(self, s, machine_id, document_id):
+        return self.scans.get((str(s.tenant_id), str(machine_id), str(document_id)))
+
+    def scan_list(self, s, machine_id, limit=500):
+        return [r for (t, m, _), r in self.scans.items() if t == str(s.tenant_id) and m == str(machine_id)]
+
+    def _scan(self, id_):
+        return next((k, r) for k, r in self.scans.items() if r.id == id_)
+
+    def scan_advance(self, s, id_, *, expected_done, failed=False, parts=0, codes=0, carry_parts=None,
+                     carry_faults=None):
+        key, r = self._scan(id_)
+        if r.scan_done != expected_done or r.scan_state != "reading":
+            return False
+        self.scans[key] = replace(
+            r, scan_done=r.scan_done + 1, scan_failed=r.scan_failed + int(failed), parts_found=r.parts_found + parts,
+            codes_found=r.codes_found + codes, carry_parts=carry_parts, carry_faults=carry_faults,
+            scan_state="done" if r.scan_done + 1 >= len(r.scan_pages) else "reading", updated_at=_now())
+        return True
+
+    def scan_set_state(self, s, id_, state):
+        key, r = self._scan(id_)
+        self.scans[key] = replace(r, scan_state=state, updated_at=_now())
+
+    def scans_module(self):
+        return SimpleNamespace(register=self.scan_register, get=self.scan_get, list_for_machine=self.scan_list,
+                               advance=self.scan_advance, set_state=self.scan_set_state,
+                               MachineManualScan=MachineManualScan)
 
     # -- extractions --
     def propose(self, s, *, source_kind, target_table, payload, confidence, model=None,
@@ -112,7 +155,7 @@ class FakeManualStore:
         return store.Page(items=out[: limit or 100], next_cursor=None)
 
     def list_manuals(self, s, machine_id, limit=100):
-        by_doc: dict[UUID, list[Extraction]] = {}
+        by_doc: dict[UUID, list[Extraction]] = {r.document_id: [] for r in self.scan_list(s, machine_id)}
         for x in self._mine(s, machine_id):
             by_doc.setdefault(x.source_document_id, []).append(x)
         docs = {d.id: d for d in self.documents.values()}
@@ -130,6 +173,8 @@ class FakeManualStore:
 def install_fake_manuals(monkeypatch, machine_ok=None) -> FakeManualStore:
     """Patch store.* with the fake. ``machine_ok(s, machine_id)`` may raise StoreNotFound (tenant check)."""
     f = FakeManualStore(machine_ok)
+    monkeypatch.setattr(store, "manual_scans", f.scans_module(), raising=False)
+    monkeypatch.setitem(sys.modules, "store.manual_scans", f.scans_module())
     mp_mod = SimpleNamespace(
         ManualPart=real_manual_parts.ManualPart, ManualSummary=real_manual_parts.ManualSummary,
         list_for_machine=f.list_for_machine, list_manuals=f.list_manuals, existing_keys=f.existing_keys)

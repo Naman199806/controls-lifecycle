@@ -42,6 +42,7 @@ SOURCE_KIND = "manual_pdf"
 TARGET_TABLE = "fault_code"
 AI_LABEL = "AI suggestion · needs review"
 RULE_LABEL = "Read from fault table · needs review"
+SCAN_LABEL = "Read from a scan · needs review"
 MAX_MANUALS = 5
 MAX_DEVICES = 200
 MAX_STOCK_ROWS = 2000
@@ -66,7 +67,7 @@ class FaultCodeOut(BaseModel):
     page: int
     line: Optional[int]
     quote: str = Field(description="The exact line(s) of the manual this row came from")
-    origin: Literal["rule", "ai"]
+    origin: Literal["rule", "ai", "hand"]
     shared_by_model: bool = Field(description="True when the row came from another machine of the same model")
 
 
@@ -77,7 +78,7 @@ class FaultCodeList(BaseModel):
 class FaultProposalOut(BaseModel):
     id: UUID
     status: str
-    origin: Literal["rule", "ai"]
+    origin: Literal["rule", "ai", "hand"]
     label: str
     code: str
     meaning: Optional[str]
@@ -201,10 +202,11 @@ def _quote(x: Any) -> tuple[Optional[int], Optional[str]]:
 
 def proposal_out(x: Any) -> FaultProposalOut:
     pl = dict(x.payload or {})
-    origin = "ai" if pl.get("origin") == "ai" else "rule"
+    origin = pl.get("origin") if pl.get("origin") in ("ai", "hand") else "rule"
     line, quote = _quote(x)
+    label = {"ai": AI_LABEL, "hand": "Added by hand"}.get(origin, SCAN_LABEL if pl.get("from_scan") else RULE_LABEL)
     return FaultProposalOut(
-        id=x.id, status=x.status, origin=origin, label=AI_LABEL if origin == "ai" else RULE_LABEL,
+        id=x.id, status=x.status, origin=origin, label=label,
         code=str(pl.get("code") or ""), meaning=pl.get("meaning"), causes=[str(c) for c in pl.get("causes") or []],
         remedy=pl.get("remedy"), document_id=x.source_document_id, page=int(pl.get("page") or 0),
         line=line or pl.get("line"), quote=quote, confidence=float(x.confidence), model=x.model,

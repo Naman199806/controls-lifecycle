@@ -10,7 +10,7 @@ dependencies = [
     "pydantic>=2",
     "uvicorn>=0.29",
     "pydantic-settings>=2.2",
-    "parser[cad,images]",  # [cad]: DXF floor plans (brief 308). local packages: pip install -e ../../packages/parser ../../packages/rules ../../packages/ai
+    "parser[cad,images,scan]",  # [cad]: DXF floor plans (brief 308). local packages: pip install -e ../../packages/parser ../../packages/rules ../../packages/ai
     "ai",
     "cad",  # local: pip install -e ../../packages/cad (pure Python templates and checks)
     "reports",  # local: pip install -e ../../packages/reports (LOI PDF, pure Python)
