@@ -16,7 +16,7 @@ Maps HTTP to package calls in `src/api/routes/` (about 140 files; a module that 
 
 Company export and two-person deletion (`routes/tenant_admin.py`) and photo and audit retention (`routes/data_lifecycle.py`) are brief 303; the work itself runs in the worker.
 
-`routes/machine_models.py` (brief 314) takes a STEP / IGES upload for a machine, queues the conversion, serves the GLB levels and records which way the model faces (brief 318) and how it is tipped to stand up (324).
+`routes/machine_models.py` (brief 314) takes a STEP / IGES upload for a machine, queues the conversion, serves the GLB levels and records which way the model faces (brief 318) and how it is tipped to stand up (324). The same router reads a line's shapes and saves the one chosen for a machine (brief 338).
 
 `routes/ai_switch.py` (brief 321) is `GET/PUT /settings/ai`. `core/ai_switch.py` tells the guard around every model client how to read it, so an off company gets 403 `AI_OFF` or the rules-only answer.
 

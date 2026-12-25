@@ -66,10 +66,55 @@ class MachineModelList(BaseModel):
     items: list[MachineModelOut]
 
 
+Shape = Literal["filler", "press", "labeller", "robot", "cnc", "oven", "tank", "conveyor", "table", "gate",
+                "case_packer", "palletizer", "wrapper", "cabinet", "generic", "block"]
+
+
+class ShapeIn(BaseModel):
+    shape: Optional[Shape]
+    """Required; null gives the choice back to the rule."""
+
+
+class MachineShapeOut(BaseModel):
+    machine_id: UUID
+    category: str
+    shape: Optional[Shape] = None
+    set_by_name: Optional[str] = None
+    set_at: Optional[datetime] = None
+
+
+class MachineShapeList(BaseModel):
+    items: list[MachineShapeOut]
+
+
 def _repo():
     from store import machine_models
 
     return machine_models
+
+
+def _shapes():
+    from store import machine_shapes
+
+    return machine_shapes
+
+
+def _shape(m) -> MachineShapeOut:
+    return MachineShapeOut(machine_id=m.machine_id, category=m.category, shape=m.shape, set_by_name=m.set_by_name,
+                           set_at=m.set_at)
+
+
+@router.get("/machines/{machine_id}/line-shapes", response_model=MachineShapeList)
+def line_shapes(machine_id: UUID, principal=Depends(require("plant:read"))) -> MachineShapeList:
+    with tenant_db(principal) as s:
+        return MachineShapeList(items=[_shape(m) for m in _shapes().list_line(s, machine_id)])
+
+
+@router.put("/machines/{machine_id}/shape", response_model=MachineShapeOut)
+def set_shape(machine_id: UUID, body: ShapeIn, principal=Depends(require("plant:write"))) -> MachineShapeOut:
+    with tenant_db(principal) as s:
+        return _shape(_shapes().set_shape(s, machine_id, body.shape,
+                                          fallback_name=principal.email or principal.user_id))
 
 
 def _out(m) -> MachineModelOut:

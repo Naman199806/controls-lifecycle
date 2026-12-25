@@ -262,6 +262,7 @@ DELETE /machines/{machine_id}/model
 POST /machines/{machine_id}/model
 PUT /machines/{machine_id}/model/tip
 PUT /machines/{machine_id}/model/turn
+PUT /machines/{machine_id}/shape
 PATCH /machines/{machine_id}
 POST /lines/{line_id}/machines
 POST /plants/{plant_id}/map/plan

@@ -15,12 +15,13 @@ import { API_CONFIGURED } from "@/lib/api";
 import { jobState, listModels, previewGlb, removeModel, tipModel, turnModel, uploadModel } from "./api";
 import { cardState, fileProblem, MODEL_ACCEPT, nextTurn, sizeText, type CardState, type MachineModel } from "./card";
 import { ModelPreview } from "./model-preview";
+import { ShapeField } from "./shape-field";
 import { Needs } from "@/features/write-access/needs";
 import { useHandoff } from "@/features/add-files/use-handoff";
 
 const POLL_MS = API_CONFIGURED ? 3000 : 1000;
 const BADGE: Record<CardState["state"], { tone: "neutral" | "info" | "success" | "danger"; word: string }> = {
-  none: { tone: "neutral", word: "Drawn as a box" }, converting: { tone: "info", word: "Converting" },
+  none: { tone: "neutral", word: "No model" }, converting: { tone: "info", word: "Converting" },
   ready: { tone: "success", word: "Ready" }, failed: { tone: "danger", word: "Failed" },
 };
 
@@ -118,7 +119,7 @@ function Panel({ machineId, machineName }: { machineId: string; machineName: str
       {!loaded ? (error == null && <Skeleton className="mt-2 h-10" />) : (
         <>
           <p role="status" className={cx("mt-1 text-sm", card.state === "failed" ? "text-danger" : "text-ink-muted")}>
-            {card.state === "none" && "No model yet: the line's 3D view draws this machine as a box. Upload a STEP or IGES file, up to 25 MB."}
+            {card.state === "none" && "No model yet: the line's 3D view draws this machine as the shape below. Upload a STEP or IGES file, up to 25 MB."}
             {card.state === "converting" && `Converting ${model!.file_name}. This can take a few minutes; you can leave the page.${card.preview ? " The earlier model is shown until the new one is ready." : ""}`}
             {card.state === "failed" && `${model!.file_name} was not converted. ${card.reason}${card.preview ? " The earlier model is still shown." : ""}`}
             {card.state === "ready" && [model!.file_name, sizeText(model!.size_mm, model!.tip_x_deg, model!.tip_z_deg)].filter(Boolean).join(" · ")}
@@ -133,6 +134,7 @@ function Panel({ machineId, machineName }: { machineId: string; machineName: str
           </div>
         </>
       )}
+      {loaded && <ShapeField machineId={machineId} name={machineName} modelled={card.preview} />}
       {problem && <p role="alert" className="mt-2 text-sm text-danger">{problem}</p>}
       {error != null && <ErrorNotice error={error} className="mt-2" />}
       {shown && model && (
@@ -148,7 +150,7 @@ function Panel({ machineId, machineName }: { machineId: string; machineName: str
         </div>
       )}
       <ConfirmDialog open={asking} onOpenChange={setAsking} danger title="Remove this 3D model?"
-        description={`${machineName} goes back to a box in the line's 3D view. You can upload a file again.`}
+        description={`${machineName} goes back to its shape in the line's 3D view. You can upload a file again.`}
         confirmLabel="Remove model" onConfirm={() => void act("remove", async () => { await removeModel(machineId); setPreview(null); })} />
     </Card>
   );

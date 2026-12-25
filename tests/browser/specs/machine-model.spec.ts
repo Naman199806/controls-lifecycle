@@ -53,7 +53,7 @@ test("upload converts to ready; preview and turn; a bad replacement fails with t
   await model.getByRole("button", { name: "Remove model" }).click();
   await ask.getByRole("button", { name: "Remove model" }).click();
   await expect(model).toHaveAttribute("data-state", "none");
-  await expect(model).toContainText("draws this machine as a box");
+  await expect(model).toContainText("draws this machine as the shape below");
   expect(errors).toEqual([]);
 });
 
