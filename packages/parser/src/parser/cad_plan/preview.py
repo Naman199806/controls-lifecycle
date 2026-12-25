@@ -77,6 +77,16 @@ def _result(d: Drawing, items: list[Item], used: set[int], machines, layers: lis
     }
 
 
+#: What a line of the drawing behind is, by words in its layer's name (brief 339: the 3D view raises them). Guard
+#: comes first: a "machine guard" layer is a guard.
+LINE_KINDS = (("guard", ("GUARD", "FENCE")), ("column", ("COLUMN",)), ("door", ("DOOR",)), ("wall", ("WALL",)),
+              ("aisle", ("AISLE", "WALKWAY", "GANGWAY")))
+
+
+def _kind_of_line(layer: str) -> Optional[str]:
+    return next((kind for kind, words in LINE_KINDS if on_layer(layer, words)), None)
+
+
 def _fmt(v: float) -> str:
     return str(int(v)) if v == int(v) else f"{v:.1f}"
 
@@ -102,8 +112,9 @@ def _svg(d: Drawing, skip_shapes: set, skip_inserts: set, used: set[int], at, si
     lines.sort(key=lambda s: not on_layer(s.layer, ("WALL",)))       # walls first: they survive the cap
     for s in lines:
         path = " ".join(f"{_fmt(x)} {_fmt(y)}" for x, y in map(at, s.points))
-        wall = ' class="wall"' if on_layer(s.layer, ("WALL",)) else ""
-        add(f'<path{wall} d="M{path}{"Z" if s.closed else ""}"/>')
+        kind = _kind_of_line(s.layer)
+        mark = f' class="{kind}"' if kind else ""
+        add(f'<path{mark} d="M{path}{"Z" if s.closed else ""}"/>')
     for t in d.texts:
         if id(t) not in used:
             x, y = at(t.at)

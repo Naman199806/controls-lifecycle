@@ -17,6 +17,7 @@ function block(selector: string): Record<string, string> {
 }
 const light = block("@theme");
 const dark = { ...light, ...block('[data-theme="dark"]') };
+const high = { ...light, ...block('[data-theme="contrast"]') };
 
 function resolve(theme: Record<string, string>, name: string): string {
   let v = theme[name];
@@ -69,6 +70,13 @@ for (const [name, theme] of [["light", light], ["dark", dark]] as const) {
     assert.deepEqual(bad, []);
   });
 }
+
+test("high contrast (floor TV): text roles reach 7:1", () => {
+  const bad = TEXT.filter(([fg]) => !fg.startsWith("status-") || /unknown|eol|active|mature|discontinued/.test(fg))
+    .map(([fg, bg]) => [fg, bg, contrast(resolve(high, fg), resolve(high, bg))] as const)
+    .filter(([, , r]) => r < 7).map(([fg, bg, r]) => `${fg} on ${bg} = ${r.toFixed(2)}`);
+  assert.deepEqual(bad, []);
+});
 
 test("every status colour role has a soft partner in both themes", () => {
   for (const role of ["running", "stopped", "idle", "warning", "unknown"]) {

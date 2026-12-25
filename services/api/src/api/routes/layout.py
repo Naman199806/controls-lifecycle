@@ -237,6 +237,7 @@ _STYLE = ("path{vector-effect:non-scaling-stroke}.wall{stroke-width:2px}"
           "text{fill:currentColor;stroke:none;font-family:sans-serif}")
 _NUMBER = re.compile(r"-?\d+(\.\d+)?")
 _PATH = re.compile(r"[MLZ0-9. -]*")
+_LINE_KINDS = ("wall", "column", "door", "aisle", "guard")     # what the import marks (parser.cad_plan.preview)
 MAX_SVG_BYTES = 8 * 1024 * 1024
 
 
@@ -257,8 +258,8 @@ def safe_svg(data: bytes) -> str:
     ET.SubElement(out, "style").text = _STYLE
     for el in root.iter():
         if el.tag == f"{{{_SVG_NS}}}path" and _PATH.fullmatch(el.get("d") or ""):
-            wall = {"class": "wall"} if el.get("class") == "wall" else {}
-            ET.SubElement(out, "path", {**wall, "d": el.get("d")})
+            mark = {"class": el.get("class")} if el.get("class") in _LINE_KINDS else {}
+            ET.SubElement(out, "path", {**mark, "d": el.get("d")})
         elif el.tag == f"{{{_SVG_NS}}}text":
             at = {k: el.get(k) for k in ("x", "y", "font-size") if _NUMBER.fullmatch(el.get(k) or "")}
             ET.SubElement(out, "text", at).text = el.text

@@ -1,21 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { open3d } from "../fixtures/line-3d";
+import { capable, open3d } from "../fixtures/line-3d";
 
 /**
  * Brief 338: a machine without its own model is a shape of its kind, not a coloured box. Mock project (sample data).
  * A weak device keeps plain blocks; the machine's card changes the shape and says who did.
  */
 const host = "[data-line-3d] [data-shapes]";
-
-/** CI draws WebGL in software, which the page rightly calls weak: answer as a capable device, to see the shapes. */
-const capable = (page: Page) => page.addInitScript(() => {
-  Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 });
-  Object.defineProperty(navigator, "deviceMemory", { get: () => 8 });
-  const real = HTMLCanvasElement.prototype.getContext as (this: HTMLCanvasElement, ...a: unknown[]) => unknown;
-  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, attributes?: Record<string, unknown>) {
-    return real.call(this, kind, attributes && { ...attributes, failIfMajorPerformanceCaveat: false });
-  } as typeof HTMLCanvasElement.prototype.getContext;
-});
 
 test("shapes @ 1440: each kind is drawn once per kind, unknown stays a block, and draw calls do not grow with the line", async ({ page }) => {
   await capable(page);

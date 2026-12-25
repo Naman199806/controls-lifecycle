@@ -1,9 +1,11 @@
 "use client";
 /** The line in 3D (brief 312). The scene is a canvas; the labels are HTML on top, so they are read, reached by keyboard
  *  and tapped. Only the machines and areas that matter are labelled, no label covers another, and the camera flies to the
- *  area or machine chosen (at once with reduced motion) (brief 340). */
+ *  area or machine chosen (at once with reduced motion) (brief 340). The look is light, dark or high contrast (a floor
+ *  TV), and the walls of the floor plan behind the layout stand in the picture (brief 339). */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Button, cx } from "@/components/ui/primitives";
+import { Button, cx, Select } from "@/components/ui/primitives";
+import { getBackground } from "../layout-import/api";
 import { arrange } from "../line-map/arrange";
 import { PRIORITY } from "../line-map/focus";
 import { ease, machineItems } from "../line-map/geometry";
@@ -18,6 +20,15 @@ import type { Marks } from "../map-overlays/types";
 import { getMachineModels } from "./models";
 import { blocks, cameraFor, floorOf, focusPose, projectPoint, tween, type Pose, type ViewName } from "./scene";
 import { createStage, type Spot, type Stage } from "./stage";
+import { isLook, lookOf, planSurrounds, type LookName, type Surround } from "./surroundings";
+
+const LOOK_KEY = "racklore.line3d.look";
+/** Read in the browser only: this component is never rendered on the server. */
+function firstLook(): LookName {
+  let saved: string | null = null;
+  try { saved = window.localStorage.getItem(LOOK_KEY); } catch { /* storage is off */ }
+  return lookOf(new URLSearchParams(window.location.search).get("look"), saved, window.matchMedia("(prefers-color-scheme: dark)").matches);
+}
 
 const VIEWS: [ViewName, string][] = [["orbit", "Orbit view"], ["top", "Top view"], ["walk", "Walk height"]];
 const WALK: [string, string][] = [["ArrowLeft", "Turn left"], ["ArrowUp", "Step forward"], ["ArrowDown", "Step back"], ["ArrowRight", "Turn right"]];
@@ -29,8 +40,8 @@ const SLOW_MS = 25;
 const REST_MS = 150;
 const LABEL = "invisible absolute left-0 top-0 w-max will-change-transform";
 
-export function Line3D({ layout, machines, constraintId, marks, light, startedAt, onFail, labels, areaLabels, focus, selected, minutes, onSelect, onArea }: PictureProps & {
-  layout: Layout; marks?: Marks; machines: ReadonlyArray<LiveMachine>; constraintId: string | null;
+export function Line3D({ lineId, layout, machines, constraintId, marks, light, startedAt, onFail, labels, areaLabels, focus, selected, minutes, onSelect, onArea }: PictureProps & {
+  lineId: string; layout: Layout; marks?: Marks; machines: ReadonlyArray<LiveMachine>; constraintId: string | null;
   /** A weak device that asked for 3D anyway. */
   light: boolean;
   /** performance.now() when the layout arrived: the first drawing reports how long it took (data-draw-ms). */
@@ -53,6 +64,12 @@ export function Line3D({ layout, machines, constraintId, marks, light, startedAt
   const seen = useRef<{ spots: ReadonlyMap<string, Spot>; camera: Pose } | null>(null);
   const [ready, setReady] = useState(0);
   const [view, setView] = useState<ViewName>("orbit");
+  const [look, setLook] = useState<LookName>(firstLook);
+  const [planMissing, setPlanMissing] = useState(false);
+  const choose = (next: LookName) => {
+    setLook(next);
+    try { window.localStorage.setItem(LOOK_KEY, next); } catch { /* storage is off */ }
+  };
   const press = useRef<{ x: number; y: number } | null>(null);
   const flight = useRef(0);
   const fail = useRef(onFail);
@@ -61,9 +78,9 @@ export function Line3D({ layout, machines, constraintId, marks, light, startedAt
   const drawn = machineItems(layout);
   const ids = drawn.map((i) => i.machine_id!);
   // Polls return a new object each time; the scene is rebuilt only when the drawing itself changes.
-  const drawing = `${layout.version}:${layout.published_at}:${ids.join()}`;
-  const latest = useRef({ layout, ids, startedAt, light });
-  useEffect(() => { latest.current = { layout, ids, startedAt, light }; });
+  const drawing = `${layout.version}:${layout.published_at}:${ids.join()}:${look}`;
+  const latest = useRef({ layout, ids, startedAt, light, look, lineId });
+  useEffect(() => { latest.current = { layout, ids, startedAt, light, look, lineId }; });
 
   // Where each area's name hangs: at the left edge of its machines, so it covers none of them. Worked out once a render, not every frame.
   const hooks = useRef(new Map<string, [number, number, number]>());
@@ -130,9 +147,18 @@ export function Line3D({ layout, machines, constraintId, marks, light, startedAt
     let gone = false;
     let made: Stage | null = null;
     (async () => {
-      const models = await getMachineModels(latest.current.ids);
+      const { layout: drawnLayout, lineId: line, light: weak, look: chosen } = latest.current;
+      const behind = weak ? null : drawnLayout.background;
+      // Without the plan drawing the line is still shown; the page says its walls are missing.
+      let lost = false;
+      const [models, svg] = await Promise.all([
+        getMachineModels(latest.current.ids),
+        behind ? getBackground(line, behind.document_id).catch(() => { lost = true; return null; }) : null,
+      ]);
       if (gone) return;
-      made = await createStage(host.current!, { layout: latest.current.layout, models, light: latest.current.light, onFrame, onLost: () => fail.current() });
+      setPlanMissing(lost);
+      const plan: Surround[] = behind && svg ? planSurrounds(svg, behind) : [];
+      made = await createStage(host.current!, { layout: drawnLayout, models, light: weak, look: chosen, plan, onFrame, onLost: () => fail.current() });
       if (gone) return made.dispose();
       stage.current = made;
       region.current!.dataset.models = String(models.size);
@@ -149,6 +175,7 @@ export function Line3D({ layout, machines, constraintId, marks, light, startedAt
   // Fly to what is chosen, or back to the whole line in the chosen view.
   const stop = () => cancelAnimationFrame(flight.current);
   const focusKey = focus?.join() ?? "";
+  useEffect(() => { stage.current?.lookAt(focusKey ? focusKey.split(",") : []); }, [ready, focusKey]);
   const was = useRef({ ready: 0, view: "orbit" as ViewName, focusKey: "" });
   useEffect(() => {
     const at = stage.current, el = host.current;
@@ -185,8 +212,14 @@ export function Line3D({ layout, machines, constraintId, marks, light, startedAt
         <Button size="sm" aria-label="Zoom in" disabled={view === "walk"} onClick={() => stage.current?.key("+")}>+</Button>
         <Button size="sm" aria-label="Zoom out" disabled={view === "walk"} onClick={() => stage.current?.key("-")}>−</Button>
         <Button size="sm" onClick={() => stage.current?.key("0")}>Reset view</Button>
+        <Select aria-label="Look of the 3D view" value={look} onChange={(e) => { if (isLook(e.target.value)) choose(e.target.value); }} className="w-auto">
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="contrast">High contrast (floor TV)</option>
+        </Select>
       </div>
-      <div ref={region} tabIndex={0} role="region" data-line-3d data-view={view}
+      {planMissing && <p className="mb-2 text-sm text-ink-muted">The floor plan drawing could not be loaded, so its walls are not shown.</p>}
+      <div ref={region} tabIndex={0} role="region" data-line-3d data-view={view} data-look={look} data-theme={look}
         aria-label="Line in 3D. Arrow keys move, plus and minus zoom, 0 resets the view. The list beside it has every machine."
         onKeyDown={(e) => {
           if (e.target === e.currentTarget && stage.current?.key(e.key)) { stop(); e.preventDefault(); }

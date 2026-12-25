@@ -9,6 +9,16 @@ import path from "node:path";
 export const HAS_3D = existsSync(path.resolve(__dirname, "../../../apps/web/app/lines/[id]/3d/page.tsx"));
 export const NO_3D = "the 3D line view (brief 312, PR 371) is not merged yet";
 
+/** CI draws WebGL in software, which the page rightly calls weak: answer as a capable device. */
+export const capable = (page: Page) => page.addInitScript(() => {
+  Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 });
+  Object.defineProperty(navigator, "deviceMemory", { get: () => 8 });
+  const real = HTMLCanvasElement.prototype.getContext as (this: HTMLCanvasElement, ...a: unknown[]) => unknown;
+  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, attributes?: Record<string, unknown>) {
+    return real.call(this, kind, attributes && { ...attributes, failIfMajorPerformanceCaveat: false });
+  } as typeof HTMLCanvasElement.prototype.getContext;
+});
+
 /** CI draws WebGL in software, which the page rightly calls slow: ask for 3D anyway, as a person could. */
 export async function open3d(page: Page, url: string): Promise<void> {
   await page.goto(url);

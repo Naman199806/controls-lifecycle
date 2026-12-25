@@ -14,6 +14,7 @@ import { LineModels } from "../machine-models/line-list";
 import { OverlayControls } from "../map-overlays/controls";
 import { useMapOverlays } from "../map-overlays/use-overlays";
 import { SkeletonRows } from "../plants/skeleton-list";
+import { withSampleSurroundings } from "./sample-surroundings";
 import { detectSupport, type Support } from "./support";
 import { Line3D } from "./view3d";
 
@@ -37,7 +38,8 @@ function Inner() {
   const in3d = !failed && (support === "ok" || (support === "weak" && anyway));
   const shown = overlays.frame && live.data ? { ...live.data.data, machines: overlays.frame.machines } : live.data?.data;
   const constraintId = overlays.frame ? overlays.frame.constraintId : live.data?.constraintId ?? null;
-  const published = layout.data?.layout ?? null;
+  const stored = layout.data?.layout ?? null;
+  const published = stored && !API_CONFIGURED && query.get("surround") === "1" ? withSampleSurroundings(stored, !query.get("sample")) : stored;
   return (
     <div className="mx-auto max-w-7xl">
       <Breadcrumbs items={[
@@ -74,7 +76,7 @@ function Inner() {
             live={shown}
             constraintId={constraintId}
             drawing={in3d && published
-              ? (props) => <Line3D {...props} layout={published} machines={shown.machines} constraintId={constraintId} marks={overlays.marks} light={support === "weak"} startedAt={layout.data!.at} onFail={() => setFailed(true)} />
+              ? (props) => <Line3D {...props} lineId={line.id} layout={published} machines={shown.machines} constraintId={constraintId} marks={overlays.marks} light={support === "weak"} startedAt={layout.data!.at} onFail={() => setFailed(true)} />
               : undefined} />
         : error == null ? <SkeletonRows rows={6} label="Loading line in 3D" /> : null}
       {live.data && <LineModels machines={live.data.data.machines} />}

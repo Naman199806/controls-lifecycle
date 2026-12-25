@@ -111,7 +111,7 @@ function Inner() {
     const level = kioskLevel({ online: live.error == null, fetchedAt: live.updatedAt, now });
     const savedAt = live.updatedAt ? new Date(live.updatedAt).toISOString() : kept.savedAt;
     return (
-      <main data-bare-page data-kiosk data-level={level} className="fixed inset-0 z-40 overflow-auto bg-canvas p-4"><BarePage />
+      <main data-bare-page data-kiosk data-level={level} data-theme={query.get("look") === "contrast" ? "contrast" : undefined} className="fixed inset-0 z-40 overflow-auto bg-canvas p-4"><BarePage />
         <h1 className="mb-2 text-2xl font-semibold text-ink">{d?.lineName ?? lineName}{!API_CONFIGURED && " · sample data"}</h1>
         <p role="status" className="mb-2 text-sm font-semibold text-danger">{d && level !== "live" ? staleWords("stale", savedAt) : ""}</p>
         {d ? <LineBody layout={d.layout} live={d.data} constraintId={d.constraintId} kiosk />
