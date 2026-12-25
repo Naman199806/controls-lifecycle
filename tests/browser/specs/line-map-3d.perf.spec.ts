@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { medianOf, settle } from "../fixtures/perf-gate";
+import { frameLimit, medianOf, runnerSpeed, settle } from "../fixtures/perf-gate";
 import { HAS_3D, NO_3D, open3d } from "../fixtures/line-3d";
 
 /**
@@ -11,8 +11,9 @@ const BUDGET_MS = 1000 / 30;
 
 test.use({ viewport: { width: 1180, height: 820 }, hasTouch: true });
 
-test("3D: 60 machines hold 30 fps on a throttled tablet profile", async ({ page }, info) => {
+test("3D: 60 machines hold 30 fps on a throttled tablet profile", async ({ page, browser }, info) => {
   test.skip(!HAS_3D, NO_3D);
+  const limit = frameLimit(BUDGET_MS, (await runnerSpeed(browser)).scale);
   const session = await page.context().newCDPSession(page);
   await open3d(page, "/lines/line-a1/3d?sample=60");
   const view = page.locator("[data-line-3d]");
@@ -41,12 +42,12 @@ test("3D: 60 machines hold 30 fps on a throttled tablet profile", async ({ page 
   let drawn = 0;
   const run = async () => { const one = await spin(); drawn = one.drawn; return one.median; };
   const first = await medianOf(run);
-  const judged = await settle("3D frame time", first, BUDGET_MS + 1, () => medianOf(run));
+  const judged = await settle("3D frame time", first, limit, () => medianOf(run));
   const result = { median: first, drawn };
   await session.send("Emulation.setCPUThrottlingRate", { rate: 1 });
 
   info.annotations.push({ type: "frame-time", description: `${result.median.toFixed(1)} ms median, ${result.drawn} frames drawn` });
   console.log(`3D frame time, throttled tablet: ${result.median.toFixed(1)} ms median, ${result.drawn} frames drawn`);
   expect(result.drawn).toBeGreaterThanOrEqual(FRAMES / 2);
-  expect(judged).toBeLessThanOrEqual(BUDGET_MS + 1); // +1 ms: a 60 Hz screen rounds 30 fps to 33.3 ms
+  expect(judged).toBeLessThanOrEqual(limit); // +1 ms: a 60 Hz screen rounds 30 fps to 33.3 ms
 });

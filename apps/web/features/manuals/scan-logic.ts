@@ -29,4 +29,15 @@ export function scanSummary(m: Manual): string | null {
   return `${head}. Reading ${m.scan_done ?? 0} of ${scans}.${failed}`;
 }
 
+const WHY: Record<string, string> = { coarse: "scanned too coarsely", tilted: "tilted", handwriting: "handwriting or faint print" };
+
+/** Pages that look like a table but gave no rows (brief 348): how many, which, why, and what to do. Null when none. */
+export function unreadNotice(m: Manual): string | null {
+  const pages = m.unread_tables ?? [];
+  if (!pages.length) return null;
+  const head = pages.length === 1 ? "1 page looks like a table" : `${pages.length} pages look like tables`;
+  const each = pages.map((p) => `page ${p.page} (${WHY[p.reason] ?? "rows could not be made out"})`).join(", ");
+  return `${head} but gave no rows: ${each}. Scan at 200 dpi or more, or add by hand.`;
+}
+
 export const isReading = (m: Manual) => m.scan_state === "reading" && !m.scan_stalled;

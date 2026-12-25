@@ -15,3 +15,7 @@ Look: open `docs/design/layout-editor-concept/index.html` and try it (sample dat
 Owns: the 3D panel, publish and compare, print, the versions panel, the review request (reuse the existing approval way), tests.
 
 Done means: tests first, tsc, lint (the design ratchet in `eslint/allowlist.json` may only go down), your own specs with `--workers=1`. New pages need a route, access decision and a link. New API routes need `services/api/tests/inventory/<module>.json`. Synthetic data only, labelled as sample. No key-shaped literals, even in tests. Update the matching `map/` card and `CONTEXT.md`. Normal PR; then read CI with gh, fix and push until green. Report under 200 words.
+
+## Added after 350 and 352 merged (Dec 25)
+- On a tablet (768 px) the 11 floor buttons push the drawing down to half the screen. Show the floor first: "Draw" and "Add to floor" as two buttons that open a small list; the machine list folds when every machine is placed.
+- Four corner handles and the turn handle sit over neighbours when machines are close (60 machines). Show corners only when the item is 48 px or more on screen; below that, sizing is in the bar.

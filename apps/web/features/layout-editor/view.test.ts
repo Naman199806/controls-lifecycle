@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fitView, mmPerPx, nameRooms, pinchView, placeBar, shortName, toMm, toPx, wheelAction, zoomAt } from "./view";
+import { fitView, mmPerPx, nameRooms, pinchView, placeBar, shortName, machineNames, toMm, toPx, wheelAction, zoomAt } from "./view";
 import { emptyDrawing } from "./logic";
 
 const size = { w: 1000, h: 500 };
@@ -47,11 +47,12 @@ test("the bar sits above what is picked, else below, and stays inside the drawin
   assert.deepEqual(placeBar({ left: 780, top: 10, right: 800, bottom: 590 }, bar, area), { left: 596, top: 4 });
 });
 
-test("a name too long for its box keeps both ends, so numbered machines stay apart; too little room shows none", () => {
+test("a name too long for its box becomes its number, else keeps both ends; too little room shows none", () => {
   assert.equal(shortName("Cap press", 12), "Cap press");
-  assert.equal(shortName("Sample machine 25", 11), "Sampl…ne 25");
-  assert.notEqual(shortName("Sample machine 25", 8), shortName("Sample machine 26", 8));
-  assert.equal(shortName("Sample machine 25", 5), "");
+  assert.equal(shortName("Sample machine 25", 11), "25");
+  assert.equal(shortName("Sample machine line", 11), "Sampl…line");
+  assert.equal(shortName("Sample machine 25", 11, false), "Sampl…ne 25", "another machine is 25 too");
+  assert.equal(shortName("Sample machine line", 5), "");
 });
 
 test("a name gets the room up to the next name on its height, and all it wants when alone", () => {
@@ -61,4 +62,19 @@ test("a name gets the room up to the next name on its height, and all it wants w
   assert.equal(rooms.get("b"), 30);
   assert.equal(rooms.get("c"), 70);
   assert.equal(rooms.get("d"), Infinity);
+});
+
+test("when a full name does not fit but its last number does, the number is shown", () => {
+  assert.equal(shortName("Sample machine 25", 5), "25");
+  assert.equal(shortName("Sample machine 25", 2), "25");
+  assert.equal(shortName("Sample machine 25", 1), "");
+  assert.equal(shortName("Cap press", 4), "");
+});
+
+test("where numbers do not fit side by side they go in turn under and over", () => {
+  const row = [1, 2, 3, 4].map((n) => ({ id: `m${n}`, name: `Sample machine ${n + 20}`, x: (n - 1) * 10, y: 0, w: 4, h: 4 }));
+  const got = machineNames(row, 8, 5);
+  assert.deepEqual([...got.values()].map((n) => n.text), ["21", "22", "23", "24"]);
+  assert.deepEqual([...got.values()].map((n) => n.over), [false, true, false, true]);
+  assert.equal(machineNames([row[0]], 8, 5).get("m1")!.text, "Sample machine 21", "alone, it has all the room");
 });

@@ -12,11 +12,12 @@
 const VERSION = "floor-v4";
 const RSC = `${VERSION}-rsc`;      // page data requests live apart from pages: a page lookup ignoring the query must never find one
 const SHELL = "/floor";
+const SPANISH = "/i18n/es.json";   // brief 348: kept for everyone, so switching to Spanish with no signal works
 const ROUNDS = "/floor/rounds";   // brief 218: a round must open with no signal, even on the first visit
 // Brief 294: the floor pages that open offline: floor app, my work, capture, a machine, the shift handover, rounds and the line screen (TV).
 const FLOOR_PAGE = /^\/(floor(\/.*)?|my-work\/?|capture\/?|machines\/[^/]+\/?|lines\/[^/]+\/shift\/?|screen\/[^/]+\/?)$/;
 const PAGES = [SHELL, ROUNDS, "/my-work", "/capture"];
-const PRECACHE = [...PAGES, "/manifest.webmanifest", "/floor/icon.svg", "/icon-192.png", "/icon-512.png"];
+const PRECACHE = [...PAGES, "/manifest.webmanifest", "/floor/icon.svg", "/icon-192.png", "/icon-512.png", SPANISH];
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
@@ -124,7 +125,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(cacheFirst(req));
     return;
   }
-  if (url.pathname === "/manifest.webmanifest" || url.pathname === "/floor/icon.svg" || url.pathname.startsWith("/icon-") || url.pathname.startsWith("/_next/image")) {
+  if (url.pathname === SPANISH || url.pathname === "/manifest.webmanifest" || url.pathname === "/floor/icon.svg" || url.pathname.startsWith("/icon-") || url.pathname.startsWith("/_next/image")) {
     event.respondWith(networkFirst(req, undefined, event));
   }
 });

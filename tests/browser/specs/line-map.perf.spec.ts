@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { medianOf, settle } from "../fixtures/perf-gate";
+import { medianOf, runnerSpeed, settle } from "../fixtures/perf-gate";
 
 /**
  * Brief 315: a 60-machine line draws in under 500 ms in 2D, from the layout arriving to the first painted frame
@@ -7,7 +7,8 @@ import { medianOf, settle } from "../fixtures/perf-gate";
  */
 const BUDGET_MS = 500;
 
-test("2D: a 60-machine line draws in under 500 ms", async ({ page }, info) => {
+test("2D: a 60-machine line draws in under 500 ms", async ({ page, browser }, info) => {
+  const limit = BUDGET_MS * (await runnerSpeed(browser)).scale;
   const times: number[] = [];
   const map = page.locator("[data-line-map]");
   const load = async () => {
@@ -20,5 +21,5 @@ test("2D: a 60-machine line draws in under 500 ms", async ({ page }, info) => {
   const median = await medianOf(load);
   info.annotations.push({ type: "draw-time", description: `${times.join(", ")} ms` });
   console.log(`2D draw, 60 machines: median ${median} ms of ${times.join(", ")}`);
-  expect(await settle("2D draw", median, BUDGET_MS, () => medianOf(load))).toBeLessThan(BUDGET_MS);
+  expect(await settle("2D draw", median, limit, () => medianOf(load))).toBeLessThan(limit);
 });

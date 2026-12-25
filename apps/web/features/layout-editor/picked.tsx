@@ -1,52 +1,98 @@
 "use client";
 /**
- * The bar at whatever is picked, with only what can be done to it (brief 349): Turn, Size, Which machine, Connect,
- * Numbers, Remove. A picked belt also shows its flow settings.
+ * The bar at whatever is picked, with only what can be done to it (briefs 349 and 350). One item: turn, size, which
+ * machine, connect, numbers, copy, lock, remove. Several: turn, line up, space evenly, copy, lock, remove. A picked belt
+ * also shows its flow settings. `docked` puts the buttons in one row that scrolls sideways, for a narrow screen.
  */
 import { useState } from "react";
 import { Button, Card } from "@/components/ui/primitives";
-import { beltLinks, itemSize, removeItem, removeLink, resizeItem, rotateItem, type MachineRef } from "./logic";
+import { alignItems, setLocked, spaceEvenly, type Align } from "./arrange";
+import { beltLinks, itemSize, resizeItem, updateItem, type MachineRef } from "./logic";
 import { itemName, LengthField, LinkSettings, MachineSelect, TAP, type EditProps } from "./panel";
+import { confirmSize, SOURCE_LABEL, type MachineSize } from "./sizes";
 import type { Item, Link } from "./types";
-import type { Unit } from "./units";
+import { formatLength, type Unit } from "./units";
 
 interface Props extends EditProps {
-  item?: Item;
+  /** Everything picked; none when a link is. */
+  items: Item[];
   link?: Link;
   machines: MachineRef[];
   unit: Unit;
+  docked: boolean;
+  onTurn: () => void;
+  onCopy: () => void;
+  onDuplicate: () => void;
+  onRemove: () => void;
   onConnect: (id: string) => void;
   onNumbers: () => void;
-  onRemoved: () => void;
+  /** What is known about the picked machine's size; its data sheet's service clearance is offered. */
+  known?: MachineSize;
 }
 
-export function PickedBar({ drawing, apply, item, link, machines, unit, onConnect, onNumbers, onRemoved }: Props) {
-  const [open, setOpen] = useState<"size" | "which" | null>(null);
-  const toggle = (k: "size" | "which") => setOpen((o) => (o === k ? null : k));
+const LINE_UP: [Align, string][] = [["left", "Left"], ["centre", "Centre"], ["right", "Right"], ["top", "Top"], ["middle", "Middle"], ["bottom", "Bottom"]];
+
+export function PickedBar({ drawing, apply, items, link, machines, unit, docked, onTurn, onCopy, onDuplicate, onRemove, onConnect, onNumbers, known }: Props) {
+  const [open, setOpen] = useState<"size" | "which" | "line" | null>(null);
+  const toggle = (k: "size" | "which" | "line") => setOpen((o) => (o === k ? null : k));
+  const item = items.length === 1 ? items[0] : undefined;
+  const many = items.length > 1;
+  const ids = items.map((i) => i.id);
+  const free = items.filter((i) => !i.locked);
   const belts = item ? beltLinks(drawing, item.id) : link ? [link] : [];
-  const name = item ? itemName(item) : "belt";
+  const name = item ? itemName(item) : many ? `${items.length} items` : "belt";
   const size = item ? itemSize(item) : null;
+  const copyable = items.some((i) => i.kind !== "machine");
+  const row = docked ? "flex-nowrap overflow-x-auto [&>*]:shrink-0" : "flex-wrap";
+  const act = (label: string, onClick: () => void, expanded?: boolean) => (
+    <Button variant="ghost" className={TAP} aria-expanded={expanded} onClick={onClick}>{label}</Button>
+  );
   return (
     <Card className="shadow-pop">
-      <div role="toolbar" aria-label={`Picked: ${name}`} data-picked className="flex flex-wrap items-center gap-1 p-1">
-        {item && <Button variant="ghost" className={TAP} onClick={() => apply((d) => rotateItem(d, item.id, 90))}>Turn</Button>}
-        {item && <Button variant="ghost" className={TAP} aria-expanded={open === "size"} onClick={() => toggle("size")}>Size</Button>}
-        {item && (item.kind === "machine" || item.kind === "zone") && (
-          <Button variant="ghost" className={TAP} aria-expanded={open === "which"} onClick={() => toggle("which")}>Which machine</Button>
+      <div role="toolbar" aria-label={`Picked: ${name}`} data-picked className={`flex items-center gap-1 p-1 ${row}`}>
+        {free.length > 0 && act("Turn", onTurn)}
+        {item && !item.locked && act("Size", () => toggle("size"), open === "size")}
+        {item?.size_source === "guess" && item.kind === "machine" && !item.locked && (
+          <Button variant="ghost" className={TAP} title={item.size_note} onClick={() => apply((d) => confirmSize(d, item.id))}>Size is right</Button>
         )}
-        {item && (item.kind === "machine" || item.kind === "conveyor") && (
-          <Button variant="ghost" className={TAP} onClick={() => onConnect(item.id)}>Connect</Button>
-        )}
-        {item && <Button variant="ghost" className={TAP} onClick={onNumbers}>Numbers</Button>}
-        <Button variant="ghost" className={TAP} onClick={() => {
-          apply((d) => (item ? removeItem(d, item.id) : removeLink(d, link!.id)));
-          onRemoved();
-        }}>Remove</Button>
+        {item && !item.part && (item.kind === "machine" || item.kind === "zone") && act("Which machine", () => toggle("which"), open === "which")}
+        {item && (item.kind === "machine" || item.kind === "conveyor") && act("Connect", () => onConnect(item.id))}
+        {item && !item.locked && act("Numbers", onNumbers)}
+        {many && free.length > 1 && act("Line up", () => toggle("line"), open === "line")}
+        {many && free.length > 2 && act("Space evenly", () => apply((d) => spaceEvenly(d, ids)))}
+        {copyable && act("Duplicate", onDuplicate)}
+        {copyable && act("Copy", onCopy)}
+        {free.length > 0 && items.length > 0 && act("Lock", () => apply((d) => setLocked(d, ids, true)))}
+        {items.length > free.length && act("Unlock", () => apply((d) => setLocked(d, ids, false)))}
+        {(free.length > 0 || link) && act("Remove", onRemove)}
       </div>
-      {item && open === "size" && size && (
+      {many && open === "line" && (
+        <div role="group" aria-label="Line up" data-picked className={`flex gap-1 border-t border-line p-1 ${row}`}>
+          {LINE_UP.map(([how, label]) => (
+            <Button key={how} variant="ghost" className={TAP} onClick={() => apply((d) => alignItems(d, ids, how))}>{label}</Button>
+          ))}
+        </div>
+      )}
+      {item && !item.locked && open === "size" && size && (
         <div className="grid grid-cols-2 gap-2 border-t border-line p-2">
           <LengthField label="Width" unit={unit} mm={size.w} onCommit={(v) => apply((d) => resizeItem(d, item.id, v, itemSize(item).d))} />
           <LengthField label="Depth" unit={unit} mm={size.d} onCommit={(v) => apply((d) => resizeItem(d, item.id, itemSize(item).w, v))} />
+          {item.kind === "machine" && (
+            <>
+              <p className="col-span-2 text-xs text-ink-muted">
+                Size: {item.size_source ? SOURCE_LABEL[item.size_source] : "source not recorded"}{item.size_note ? `. ${item.size_note}` : ""}
+              </p>
+              <LengthField label="Clear space for service" unit={unit} mm={item.clear_mm ?? 0} min={0}
+                onCommit={(v) => apply((d) => updateItem(d, item.id, { clear_mm: Math.min(Math.round(v), 20_000) }))} />
+              <div className="self-end">
+                {known?.clear_mm && known.clear_mm !== item.clear_mm ? (
+                  <Button className={TAP} onClick={() => apply((d) => updateItem(d, item.id, { clear_mm: known.clear_mm! }))}>
+                    Data sheet: {formatLength(known.clear_mm, unit)}
+                  </Button>
+                ) : <p className="pb-3 text-xs text-ink-muted">{item.clear_mm ? "0 turns it off." : "Off."}</p>}
+              </div>
+            </>
+          )}
         </div>
       )}
       {item && open === "which" && (

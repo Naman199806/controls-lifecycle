@@ -361,3 +361,47 @@ test("import a floor plan: read, set the scale, match, and it opens as a draft w
   await expect(status(page)).toHaveText("Draft saved as version 2");
   await expect(publish(page)).toBeEnabled();
 });
+
+test("a machine lands at its best known size with the source on it; a guess is counted until a person confirms it", async ({ page }) => {
+  await open(page);
+  const count = page.getByTestId("guess-count");
+  await expect(count).toHaveCount(0);
+  await item(page, "Palletizing robot").focus();
+  await page.keyboard.press("Delete");
+  const list = page.getByRole("region", { name: "Machines to place" });
+  await expect(list.getByText("2 m × 1.5 m · guess")).toBeVisible();
+  await list.getByRole("button", { name: "Place Palletizing robot" }).click();
+  await expect(count).toHaveText("1 size is a guess");
+  await expect(canvas(page).locator("[data-guess]")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await count.click();
+  await act(page, "Size is right").click();
+  await expect(count).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(count).toHaveText("1 size is a guess");
+});
+
+test("every machine shows its shape; floor parts are added from the list; Place all sets a row", async ({ page }) => {
+  await open(page);
+  await expect(canvas(page).locator("[data-look]").first()).toBeVisible();
+  await page.getByRole("button", { name: "Add column" }).click();
+  await expect(item(page, "Column 1")).toBeVisible();
+  await expect(canvas(page).locator('[data-look="column"]')).toHaveCount(1);
+  for (const name of ["Filler PLC cell", "Cap press"]) {
+    await item(page, name).focus();
+    await page.keyboard.press("Delete");
+  }
+  await page.getByRole("button", { name: "Place all" }).click();
+  await expect(page.getByText("All machines are on the floor.")).toBeVisible();
+  await expect(item(page, "Cap press")).toBeVisible();
+});
+
+test("copy from another line: machines are matched by name for a person to check", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Copy from another line" }).click();
+  const panel = page.getByRole("button", { name: "Close Copy from another line" });
+  await expect(panel).toBeVisible();
+  const pickLine = page.getByLabel("Line to copy");
+  await pickLine.selectOption({ index: 1 });
+  await expect(page.getByText(/\d+ of \d+ machines matched by name|no layout to copy/)).toBeVisible();
+});

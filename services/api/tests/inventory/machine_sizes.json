@@ -1,0 +1,11 @@
+{
+ "read": {
+  "/lines/{line_id}/machine-sizes": "shared"
+ },
+ "write": {
+  "POST /lines/{line_id}/machine-sizes/read-data-sheets": {
+   "group": "plant",
+   "action": "plant_settings.lines"
+  }
+ }
+}

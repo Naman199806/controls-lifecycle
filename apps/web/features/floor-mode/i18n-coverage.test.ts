@@ -3,7 +3,7 @@
  * English written into them (JSX text, visible attributes, labels, messages), and on any catalog key that lacks a
  * Spanish (or English) message. A new English-only string fails here: put it in apps/web/messages/{en,es}.json.
  */
-import { translator } from "../../lib/i18n/index";
+import { translator } from "../../lib/i18n/all";
 import { PRIORITIES, STATUSES } from "../tickets/types";
 import { NAV_SECTIONS, HOME_ITEM, phoneBar } from "../../components/shell/nav-items";
 import { navLabel, navMessageKey } from "../../lib/i18n/nav-label";
@@ -13,7 +13,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import ts from "typescript";
-import { catalogs } from "../../lib/i18n/index";
+import { catalogs } from "../../lib/i18n/all";
 
 const WEB = join(import.meta.dirname, "..", "..");
 

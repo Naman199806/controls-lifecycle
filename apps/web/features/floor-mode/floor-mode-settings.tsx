@@ -10,7 +10,7 @@ const CHOICE = "flex min-h-14 cursor-pointer items-center gap-3 rounded-md borde
 
 export function FloorModeSettings() {
   const { t } = useT();
-  const { locale, set } = useLocale();
+  const { chosen, set } = useLocale();
   const mode = useDeviceMode();
   return (
     <Card aria-label={t("mode.title")} data-testid="floor-mode-settings">
@@ -21,7 +21,7 @@ export function FloorModeSettings() {
           <div className="mt-2 flex flex-wrap gap-3">
             {LOCALES.map((l) => (
               <label key={l} lang={l} className={CHOICE}>
-                <input type="radio" name="floor-language" value={l} checked={locale === l} onChange={() => set(l)} />
+                <input type="radio" name="floor-language" value={l} checked={chosen === l} onChange={() => set(l)} />
                 {t(`mode.lang_${l}`)}
               </label>
             ))}

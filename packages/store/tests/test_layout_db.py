@@ -30,7 +30,7 @@ def drawing(ms, **kw):
     return layout.Drawing(
         width_mm=10000, depth_mm=5000, note=kw.pop("note", "first"),
         items=[layout.Item(one, "machine", box(0, 0), machine_id=ms[0], height_mm=2000, z=1),
-               layout.Item(two, "machine", box(3000, 0), machine_id=ms[1], rotation_deg=90, z=2)],
+               layout.Item(two, "machine", box(3000, 0), machine_id=ms[1], rotation_deg=90, z=2, locked=True)],
         links=[layout.Link(uuid.uuid4(), one, two, "product", 40, [[1000, 500], [3000, 500]])], **kw)
 
 
@@ -43,6 +43,7 @@ def test_save_publish_restore(a, line, tenants):
         assert v1.info.created_by == tenants[0].user_id and v1.info.created_at
         assert [i.machine_name for i in v1.drawing.items] == ["Filler", "Capper"]
         assert v1.drawing.items[1].rotation_deg == 90 and v1.drawing.links[0].buffer_units == 40
+        assert [i.locked for i in v1.drawing.items] == [False, True]                # kept as saved (brief 350)
         assert layout.current(s, line_id) is None                                   # a draft is not current
         p1 = layout.publish(s, line_id, 1)
         assert p1.info.current and p1.info.published_by == tenants[0].user_id

@@ -56,7 +56,7 @@ function info(all: Stored[], v: Stored): Version {
 
 function saved(all: Stored[], v: Stored): Saved {
   const d = v.drawing;
-  const layout: Layout = { ...info(all, v), ...d, items: d.items.map((i) => ({ ...i, machine_name: null })) };
+  const layout: Layout = { ...info(all, v), ...d, items: d.items.map((i) => ({ ...i, locked: !!i.locked, machine_name: null })) };
   return { layout, issues: sampleIssues(d) };
 }
 

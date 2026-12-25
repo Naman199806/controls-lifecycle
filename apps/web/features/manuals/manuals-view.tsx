@@ -15,7 +15,7 @@ import { useLoad } from "@/features/plants/use-load";
 import type { JobState } from "@/lib/types";
 import { confirmManualPart, listManualParts, listManuals, rejectManualPart, uploadManual } from "./api";
 import { readScanAgain } from "./scan-api";
-import { isReading, scanLines, scanSummary } from "./scan-logic";
+import { isReading, scanLines, scanSummary, unreadNotice } from "./scan-logic";
 import {
   citedPage, confidencePct, confirmProblem, counts, displayPartNumber, fileProblem, fmtBytes, jobSummary, splitRows, trustLabel,
 } from "./logic";
@@ -206,6 +206,7 @@ function ManualsList({ manuals, onAdd, onContinue }: { manuals: Manual[]; onAdd:
           {!!m.scan_pages && m.scan_state === "reading" && (
             <progress className="mt-1 h-2 w-full" max={m.scan_pages} value={m.scan_done ?? 0} aria-label={`Reading scanned pages of ${m.filename ?? "the manual"}`} />
           )}
+          {unreadNotice(m) && <p className="mt-1 text-xs font-medium text-danger">{unreadNotice(m)}</p>}
           {!!m.codes_found && <p className="text-xs text-ink-muted">{m.codes_found} fault codes read from the scans wait in <a className="text-info underline" href="/review">Review</a>.</p>}
           <div className="mt-2 flex flex-wrap gap-2">
             <Button size="sm" className="h-10 md:h-7" onClick={() => onAdd(m)}>Add by hand</Button>
@@ -345,7 +346,7 @@ export function ManualsView({ machineId }: { machineId: string }) {
                 <section aria-labelledby="review-h" className="space-y-3">
                   <h2 id="review-h" className="text-sm font-semibold text-ink">To review <span className="font-normal text-ink-muted">· AI suggestions first</span></h2>
                   {split.pending.length === 0
-                    ? <p className="text-sm text-ink-muted">Nothing left to review. New uploads add rows here.</p>
+                    ? <p className="text-sm text-ink-muted">{manuals.data?.some(unreadNotice) ? "Nothing to review. Some scanned pages gave no rows: see Manuals below." : "Nothing left to review. New uploads add rows here."}</p>
                     : <ReviewTable rows={split.pending} decide={decide} onOpen={setOpen} machineId={machine.id} />}
                 </section>
                 <section aria-labelledby="spares-h" className="space-y-3">

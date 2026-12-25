@@ -5,7 +5,7 @@ import { beltPieces, belts, blocksSight, contrastOf, layoutSurrounds, lookOf, LO
 
 const rect = (x: number, y: number, w: number, d: number): [number, number][] => [[x, y], [x + w, y], [x + w, y + d], [x, y + d]];
 const item = (kind: LayoutItem["kind"], label: string, footprint: [number, number][], height = 0): LayoutItem =>
-  ({ id: label, kind, label, footprint, height_mm: height, rotation_deg: 0, z: 0, machine_id: null, machine_name: null });
+  ({ id: label, kind, label, footprint, height_mm: height, rotation_deg: 0, z: 0, machine_id: null, machine_name: null, locked: false });
 const layout = (items: LayoutItem[]) => ({ items }) as unknown as Layout;
 const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-6, `${a} is not ${b}`);
 
@@ -121,4 +121,14 @@ test("look: the address wins, then the person's choice, then the device", () => 
 test("high contrast: machines, belts and walls stand out from the floor", () => {
   const c = LOOKS.contrast;
   for (const part of [c.body, c.wall, c.rail, c.line]) assert.ok(contrastOf(part, c.floor) >= 7, part.toString(16));
+});
+
+test("surroundings: a floor part says what it is without its name, and each is drawn", () => {
+  const part = (p: LayoutItem["part"], kind: LayoutItem["kind"] = "zone") => ({ ...item(kind, "Sample", rect(0, 0, 2000, 1000)), part: p });
+  for (const [p, drawn] of [["column", "column"], ["door", "door"], ["aisle", "aisle"], ["guard", "guard"], ["workplace", "workplace"], ["cabinet", "cabinet"], ["storage", "storage"]] as const) {
+    const [s] = layoutSurrounds(layout([part(p, p === "column" || p === "door" || p === "cabinet" ? "wall" : "zone")]));
+    assert.equal(s.kind, drawn);
+    const pieces = surroundPieces(s);
+    assert.ok(pieces.length > 0 && pieces.every((q) => q.w > 0 && q.h > 0 && q.d > 0), p!);
+  }
 });

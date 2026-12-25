@@ -20,6 +20,7 @@ Stored once so every view draws the same floor. A published version is never edi
 
 - `line_layout` (one row per version: draft or published, bounds, origin, background), `layout_item`, `layout_link`.
 - Current = the published version with the latest `published_at`.
+- `layout_item.locked` (`db/migrations/0350_layout_lock.sql`, brief 350): the editor will not move, size, turn or remove a locked item. The floor-plan import locks walls and columns. It is a guard against slips, not a permission: the API saves whatever drawing it is sent.
 - Footprint points are as drawn, in mm; `rotation_deg` is already applied to them.
 - Rules: a broken drawing is not saved; bounds and machine overlap above 5% stop a publish only.
 
@@ -57,13 +58,20 @@ A fixed rule drafts the drawing from the machine order: rows that turn back, con
 - The shape words and types repeat `apps/web/features/machine-models/shape.ts`; change both.
 - Proof: `tests/e2e/test_zz_draft_layout.py:1`, `tests/browser/specs/stack/z-draft-map.stack.ts:1`.
 
+## Real sizes and floor parts (brief 352)
+
+A machine starts at the best size known, chosen by `packages/rules/src/rules/machine_sizes.py:1`: its uploaded 3D model, what its data sheet states (`packages/parser/src/parser/documents/dimensions.py:1`, kept in `machine_datasheet`), the same maker and model drawn on another line with a size that is not a guess, else the usual size for its kind (the table of brief 343), marked **guess**. `layout_item` keeps `size_source`, `size_note` and `clear_mm` (service space, 0 is off); a person who sizes or confirms it takes the guess off. A wall or zone may name a `part` (column, door, aisle, guard, workplace, cabinet, storage) that the map and the 3D view draw. The editor's "Copy from another line" matches machines by name for a person to check.
+
+- **If you change this:** the editor's list, overlay and checks; the draft rule (its sizes start as guesses, confirming the draft ends them); the 3D surroundings; the floor plan import's parts.
+
 ## Surfaces
 
 | Surface | Role |
 |---|---|
+| API `machine-sizes` | each machine's starting size with its source; read the unread data sheets |
 | API `layout` | read, save a new draft, update your own newest draft (409 otherwise, and on a clash), publish, restore; keep and read the drawing behind it |
 | Web `/lines/[id]/layout-editor` > Import floor plan | upload a DXF, check what was read, match, set scale, open as a draft (brief 317); never publishes |
-| Web `/lines/[id]/layout-editor` (More > Check the setup) | place, move, size, turn, draw, connect, with checks while drawing (brief 349); autosaves drafts and publishes |
+| Web `/lines/[id]/layout-editor` (More > Check the setup) | place, move, size, turn, draw, connect, with checks while drawing (brief 349); pick several, guides and distances, line up and space evenly, copy, lock, all by keyboard too (brief 350); autosaves drafts and publishes |
 | Web `/lines/[id]/map` | read only: the live 2D map, its overlays, shift replay and floor TV view |
 | Web `/lines/[id]/3d` | read only: the live 3D view; the 2D map where 3D cannot run |
 | API `GET`/`PUT /lines/{id}/areas` | the approved areas; an empty list goes back to the suggestion |

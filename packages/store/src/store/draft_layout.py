@@ -136,6 +136,10 @@ def confirm(s: TenantSession, line_id: UUID, *, fallback_name: Optional[str]) ->
                     (select display_name from tenant_member where tenant_id = :t and user_id = :u), :name)
                   where line_id = :line and confirmed_at is null""",
             line=line_id, t=s.tenant_id, u=s.user_id, name=(fallback_name or None) and fallback_name[:200])
+    # the person said the sizes are right: the rule's guesses on this line are guesses no longer (brief 352)
+    execute(s, "update layout_item i set size_source = 'confirmed' from line_layout v where v.id = i.layout_id "
+               "and v.line_id = :line and v.version >= :v and i.size_source = 'guess'",
+            line=line_id, v=now.state.from_version)
 
 
 def replaced(s: TenantSession, line_id: UUID, version: int) -> None:

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { catalogs, normalizeLocale, resolveLocale, translate, translator } from "./index";
+import { catalogs, normalizeLocale, resolveLocale, translate, translator } from "./all";
 
 const en = catalogs.en;
 const es = catalogs.es;

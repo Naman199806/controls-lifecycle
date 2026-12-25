@@ -104,6 +104,7 @@ class LayoutImportDraftItemOut(BaseModel):
     height_mm: float
     rotation_deg: float
     z: int
+    part: Optional[Literal["column", "door", "aisle", "guard"]] = None
 
 
 class LayoutImportDrawingOut(BaseModel):

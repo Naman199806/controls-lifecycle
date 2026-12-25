@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { median, settle } from "../fixtures/perf-gate";
+import { median, runnerSpeed, settle } from "../fixtures/perf-gate";
 
 /**
  * Brief 304, cheap hardware: the floor pages on a mid/low Android profile (4x slower CPU, slow 4G). The first tap, made
@@ -26,6 +26,7 @@ for (const [label, path, ready] of PAGES) {
   test(`${label}: first tap answered within ${FIRST_INPUT_MS} ms (4x CPU, slow 4G)`, async ({ page, browser }) => {
     test.setTimeout(150_000);
     test.skip(!!process.env.SKIP_PERF, "SKIP_PERF set");
+    const limit = FIRST_INPUT_MS * (await runnerSpeed(browser)).scale;
     await page.goto(path); // warm the server
     const runs: number[] = [];
     const load = async () => {
@@ -50,6 +51,6 @@ for (const [label, path, ready] of PAGES) {
     };
     const first = await load();
     console.log(`${label}: first input ${first} ms (runs ${runs.join(", ")})`);
-    if (process.env.PERF_STRICT) expect(await settle(label, first, FIRST_INPUT_MS, load)).toBeLessThan(FIRST_INPUT_MS);
+    if (process.env.PERF_STRICT) expect(await settle(label, first, limit, load)).toBeLessThan(limit);
   });
 }

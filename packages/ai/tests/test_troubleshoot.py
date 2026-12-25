@@ -271,3 +271,12 @@ def test_proposals_are_bounded(manual):
     assert out.calls == 0 and out.skipped_lines == len(table.candidates)
     with pytest.raises(ValueError):
         propose_fault_codes(FakeLLM([]), doc.pages, table.candidates, max_lines_per_call=0)
+
+
+def test_a_word_at_the_end_of_a_sentence_is_found():
+    from ai.features.troubleshoot.tools import MachineContext, ManualPage, search_manuals, terms
+
+    page = ManualPage("doc-sample", "Sample manual", 7, ("Replace the O-ring when product drips from the nozzle.",))
+    ctx = MachineContext("m1", "Sample filler", manual_pages=[page])
+    assert [p["page"] for p in search_manuals(ctx, "nozzle is leaking")["passages"]] == [7]
+    assert {"1756-l61", "24.5"} <= terms("Fit a 1756-L61. Supply is 24.5.")

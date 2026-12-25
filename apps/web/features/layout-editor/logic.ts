@@ -8,6 +8,7 @@ import type { Drawing, Item, Kind, Layout, Link, Point, Version } from "./types"
 export const GRIDS = [0, 50, 100, 250, 500, 1000];
 export const MIN_SIZE_MM = 100;
 export const CONVEYOR_WIDTH_MM = 500;
+export const WALL_WIDTH_MM = 200;
 const HISTORY_LIMIT = 200;
 
 export const snap = (v: number, grid: number): number => (grid > 0 ? Math.round(Math.round(v / grid) * grid * 1000) / 1000 : Math.round(v));
@@ -25,7 +26,7 @@ export function centre(points: readonly Point[]): Point {
   return [b.x + b.w / 2, b.y + b.d / 2];
 }
 
-function turn(p: Point, about: Point, deg: number): Point {
+export function turn(p: Point, about: Point, deg: number): Point {
   const a = (deg * Math.PI) / 180, cos = Math.cos(a), sin = Math.sin(a);
   const dx = p[0] - about[0], dy = p[1] - about[1];
   return [tidy(about[0] + dx * cos - dy * sin), tidy(about[1] + dx * sin + dy * cos)];
@@ -49,7 +50,7 @@ export function drawingFrom(v: Layout): Drawing {
     units: v.units, width_mm: v.width_mm, depth_mm: v.depth_mm, origin_x_mm: v.origin_x_mm, origin_y_mm: v.origin_y_mm,
     rotation_deg: v.rotation_deg, note: v.note, background: v.background ?? null,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    items: v.items.map(({ machine_name: _name, ...i }) => ({ ...i, kind: i.kind as Kind, machine_id: i.machine_id ?? null })),
+    items: v.items.map(({ machine_name: _name, ...i }) => ({ ...i, kind: i.kind as Kind, machine_id: i.machine_id ?? null }) as Item),
     links: v.links.map((l) => ({ ...l, kind: l.kind as Link["kind"], buffer_units: l.buffer_units ?? null })),
   };
 }
@@ -69,7 +70,7 @@ export function updateItem(d: Drawing, id: string, patch: Partial<Item>): Drawin
 }
 
 /** Replace an item's footprint; the end of each link path at this item moves with its centre. */
-function reshape(d: Drawing, id: string, footprint: Point[], patch: Partial<Item> = {}): Drawing {
+export function reshape(d: Drawing, id: string, footprint: Point[], patch: Partial<Item> = {}): Drawing {
   const it = d.items.find((i) => i.id === id);
   if (!it || (JSON.stringify(it.footprint) === JSON.stringify(footprint) && !Object.keys(patch).length)) return d;
   const before = centre(it.footprint as Point[]), after = centre(footprint);
@@ -88,7 +89,7 @@ function reshape(d: Drawing, id: string, footprint: Point[], patch: Partial<Item
 /** Put the footprint's top-left corner at (x, y), kept inside the drawing. */
 export function placeRect(d: Drawing, id: string, x: number, y: number): Drawing {
   const it = d.items.find((i) => i.id === id);
-  if (!it) return d;
+  if (!it || it.locked) return d;
   const b = bounds(it.footprint as Point[]);
   const dx = clamp(x, 0, d.width_mm - b.w) - b.x, dy = clamp(y, 0, d.depth_mm - b.d) - b.y;
   return reshape(d, id, it.footprint.map((p) => [tidy(p[0] + dx), tidy(p[1] + dy)] as Point));
@@ -104,7 +105,7 @@ export function moveItem(d: Drawing, id: string, dx: number, dy: number, grid: n
 
 export function rotateItem(d: Drawing, id: string, delta: number): Drawing {
   const it = d.items.find((i) => i.id === id);
-  if (!it || delta % 360 === 0) return d;
+  if (!it || it.locked || delta % 360 === 0) return d;
   const about = centre(it.footprint as Point[]);
   return reshape(d, id, it.footprint.map((p) => turn(p as Point, about, delta)),
     { rotation_deg: tidy((((it.rotation_deg + delta) % 360) + 360) % 360) });
@@ -121,7 +122,7 @@ export function frame(it: Item): { origin: Point; far: Point; top: Point; w: num
 /** Size along the item's own sides, holding the corner where they start. */
 export function resizeItem(d: Drawing, id: string, w: number, depth: number): Drawing {
   const it = d.items.find((i) => i.id === id);
-  if (!it) return d;
+  if (!it || it.locked) return d;
   const points = local(it), b = bounds(points), { origin } = frame(it);
   const sx = Math.max(MIN_SIZE_MM, w) / (b.w || 1), sy = Math.max(MIN_SIZE_MM, depth) / (b.d || 1);
   // Scale in the item's own frame, then turn about that frame's corner and put the corner back where it was.
@@ -168,9 +169,12 @@ export function addShape(d: Drawing, id: string, kind: ShapeKind, from: Point, t
   const a = at(from), b = at(to);
   const { name, z, height } = SHAPE[kind];
   let shape: { footprint: Point[]; rotation_deg: number };
-  if (kind === "conveyor") {
+  if (kind === "conveyor" || kind === "wall") {
+    // Both are drawn as a line with a thickness; a wall along the floor's edge is kept inside it.
     if (Math.hypot(b[0] - a[0], b[1] - a[1]) < MIN_SIZE_MM * 2) return d;
-    shape = conveyorFootprint(a, b, CONVEYOR_WIDTH_MM);
+    const half = kind === "wall" ? WALL_WIDTH_MM / 2 : 0;
+    const in_ = (p: Point): Point => [clamp(p[0], half, d.width_mm - half), clamp(p[1], half, d.depth_mm - half)];
+    shape = conveyorFootprint(in_(a), in_(b), kind === "wall" ? WALL_WIDTH_MM : CONVEYOR_WIDTH_MM);
   } else {
     const w = Math.abs(b[0] - a[0]), depth = Math.abs(b[1] - a[1]);
     if (w < MIN_SIZE_MM || depth < MIN_SIZE_MM) return d;
@@ -202,7 +206,7 @@ export function setMachine(d: Drawing, id: string, machine: MachineRef | null): 
 }
 
 export function removeItem(d: Drawing, id: string): Drawing {
-  if (!d.items.some((i) => i.id === id)) return d;
+  if (!d.items.some((i) => i.id === id && !i.locked)) return d;
   return { ...d, items: d.items.filter((i) => i.id !== id), links: d.links.filter((l) => l.from_item !== id && l.to_item !== id) };
 }
 
@@ -320,7 +324,7 @@ export function overlapArea(a: readonly Point[], b: readonly Point[]): number {
 
 const MAX_OVERLAP = 0.05;
 
-export type CheckCode = "overlap" | "out_of_bounds" | "not_connected" | "two_parts" | "not_placed";
+export type CheckCode = "overlap" | "out_of_bounds" | "not_connected" | "two_parts" | "not_placed" | "clearance";
 /** One line of the checks list. Pressing it picks `item_ids[0]`, or `machine_id` in the list of machines to place. */
 export interface Check { code: CheckCode; message: string; blocks: boolean; item_ids: string[]; machine_id?: string }
 

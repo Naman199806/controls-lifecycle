@@ -69,12 +69,13 @@ class FakeManualStore:
         return next((k, r) for k, r in self.scans.items() if r.id == id_)
 
     def scan_advance(self, s, id_, *, expected_done, failed=False, parts=0, codes=0, carry_parts=None,
-                     carry_faults=None):
+                     carry_faults=None, unread=None):
         key, r = self._scan(id_)
         if r.scan_done != expected_done or r.scan_state != "reading":
             return False
+        found = ({"page": r.scan_pages[r.scan_done], "reason": unread},) if unread else ()
         self.scans[key] = replace(
-            r, scan_done=r.scan_done + 1, scan_failed=r.scan_failed + int(failed), parts_found=r.parts_found + parts,
+            r, unread_tables=r.unread_tables + found, scan_done=r.scan_done + 1, scan_failed=r.scan_failed + int(failed), parts_found=r.parts_found + parts,
             codes_found=r.codes_found + codes, carry_parts=carry_parts, carry_faults=carry_faults,
             scan_state="done" if r.scan_done + 1 >= len(r.scan_pages) else "reading", updated_at=_now())
         return True

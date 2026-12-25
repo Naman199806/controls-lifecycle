@@ -3,7 +3,7 @@
  *  `npm run export:spanish`. Nothing here is shown on screen. */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { catalogs } from "../../lib/i18n/index";
+import { catalogs } from "../../lib/i18n/all";
 
 export const NOT_REVIEWED = "not yet reviewed by a person";
 const DIRS = ["app", "components", "features", "lib"];

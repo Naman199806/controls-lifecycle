@@ -16,6 +16,7 @@ Maps HTTP to package calls in `src/api/routes/` (about 140 files; a module that 
 
 Company export and two-person deletion (`routes/tenant_admin.py`) and photo and audit retention (`routes/data_lifecycle.py`) are brief 303; the work itself runs in the worker.
 
+`routes/machine_sizes.py` (brief 352) gives each machine its starting size and source and reads data sheets for sizes.
 `routes/draft_layout.py` (brief 343) drafts a layout from the machine order, records confirm and replaced, and keeps a photo to trace (PNG/JPEG only, hidden data removed).
 `routes/machine_models.py` (brief 314) takes a STEP / IGES upload for a machine, queues the conversion, serves the GLB levels and records which way the model faces (brief 318) and how it is tipped to stand up (324). The same router reads a line's shapes and saves the one chosen for a machine (brief 338).
 

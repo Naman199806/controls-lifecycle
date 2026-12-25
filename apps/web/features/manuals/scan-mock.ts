@@ -22,7 +22,8 @@ function upload(db: MockManualDb, machineId: string, filename: string, size: num
     scanned("scan-2", 4, 0.42, { part_number: "BLT-5521-A", quantity: 1, description: "Drive belt", quote: "2   BLT-5521-A   Drive belt   1" })];
   db.manuals[machineId] = [...(db.manuals[machineId] ?? []).filter((m) => m.document_id !== SCAN_DOC),
     { document_id: SCAN_DOC, filename, size_bytes: size, created_at: new Date().toISOString(), proposed: 2, confirmed: 0,
-      rejected: 0, page_count: 4, text_pages: 0, scan_pages: 4, scan_done: 4, scan_failed: 0, scan_state: "done" }];
+      rejected: 0, page_count: 4, text_pages: 0, scan_pages: 4, scan_done: 4, scan_failed: 0, scan_state: "done",
+      unread_tables: [{ page: 3, reason: "coarse" }] }];
   return {
     document_id: SCAN_DOC, machine_id: machineId, filename, pages_read: 4, page_count: 4, truncated: false, active_content: [],
     tables: 0, rule_rows: 0, ai_rows: 0, duplicates: 0, candidates: 0, candidates_truncated: false, ai_status: "not_needed",

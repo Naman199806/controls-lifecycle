@@ -202,6 +202,7 @@ jobs:
           name: rig-builds
           path: built
       - name: Install, run, update, roll back, restart, kill, uninstall
+        timeout-minutes: 45                       # below the job's own limit, so the report is still uploaded
         run: |
           $msi = (Get-ChildItem ../../built/dist/*.msi | Select-Object -First 1).FullName
           New-Item -ItemType Directory -Force report | Out-Null

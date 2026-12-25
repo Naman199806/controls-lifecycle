@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { cacheAgeLabel } from "../../features/floor/logic";
-import { translator } from "./index";
+import { translator } from "./all";
 
 const now = new Date("2026-01-01T12:00:00Z");
 const ago = (s: number) => new Date(now.getTime() - s * 1000).toISOString();
