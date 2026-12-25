@@ -101,7 +101,7 @@ test.describe("navigation", () => {
     // Everything else on the line is in one grouped More menu, one click away.
     await page.getByRole("button", { name: "More", exact: true }).click();
     const lineMore = page.getByRole("menu", { name: "More line sections" });
-    await expect(lineMore.getByRole("menuitem")).toHaveCount(23);
+    await expect(lineMore.getByRole("menuitem")).toHaveCount(24);
     await lineMore.getByRole("menuitem", { name: "Live" }).click();
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}/live`));
     await expect(page.getByRole("button", { name: "More · Live" })).toBeVisible();
