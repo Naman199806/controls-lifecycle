@@ -2,7 +2,7 @@
 import type { ConfirmBody, Confirmed, Preview } from "./types";
 
 const WIDTH = 30_000, DEPTH = 12_000;
-const BACKGROUND = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${DEPTH}" fill="none" stroke="currentColor"><path d="M200 200 ${WIDTH - 200} 200 ${WIDTH - 200} ${DEPTH - 200} 200 ${DEPTH - 200}Z"/><path d="M200 9000 ${WIDTH - 200} 9000"/></svg>`;
+const BACKGROUND = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${DEPTH}" fill="none" stroke="currentColor"><path class="wall" d="M200 200 ${WIDTH - 200} 200 ${WIDTH - 200} ${DEPTH - 200} 200 ${DEPTH - 200}Z"/><path d="M200 9000 ${WIDTH - 200} 9000"/></svg>`;
 
 export const mockImport = {
   backgroundId: "0b000000-0000-4000-8000-000000000317",
