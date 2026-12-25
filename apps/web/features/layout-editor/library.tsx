@@ -126,7 +126,7 @@ export function Library({ missing, total, sizes, shapes, areas, unit, draw, onDr
         <ul className="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-2">
           {DRAWN.map(([k, label]) => (
             <li key={k} className="lg:col-span-2">
-              <Button className={`h-full w-full justify-start md:px-2 ${TAP}`} variant={draw === k ? "primary" : "secondary"} aria-pressed={draw === k}
+              <Button className={`h-full w-full justify-start md:px-1 lg:px-2 ${TAP}`} variant={draw === k ? "primary" : "secondary"} aria-pressed={draw === k}
                 onClick={() => onDraw(draw === k ? null : k)}>{label}</Button>
             </li>
           ))}
