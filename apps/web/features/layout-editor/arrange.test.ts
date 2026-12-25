@@ -9,7 +9,11 @@ import type { Drawing, Item, Point } from "./types";
 
 let n = 0;
 const id = () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`;
-const wall = (d: Drawing, x: number, y: number, w = 1000, dp = 500) => addShape(d, id(), "wall", [x, y], [x + w, y + dp], 0);
+// A plain rectangle that is not a machine. Not drawn with addShape: a wall drawn there is a line with a thickness (352).
+const wall = (d: Drawing, x: number, y: number, w = 1000, dp = 500): Drawing => ({
+  ...d, items: [...d.items, { id: id(), kind: "wall", machine_id: null, label: `Wall ${d.items.filter((i) => i.kind === "wall").length + 1}`, height_mm: 3000, rotation_deg: 0, z: 0,
+    footprint: [[x, y], [x + w, y], [x + w, y + dp], [x, y + dp]] }],
+});
 const box = (d: Drawing, i: number) => bounds(d.items[i].footprint);
 const three = () => wall(wall(wall(emptyDrawing(), 1000, 1000), 4000, 2000, 2000, 1000), 10_000, 4000);
 const ids = (d: Drawing) => d.items.map((i) => i.id);

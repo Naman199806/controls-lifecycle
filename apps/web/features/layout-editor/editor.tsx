@@ -283,7 +283,7 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
         )}
         {panel === "copy" && editable && (
           <SidePanel title="Copy from another line" onClose={() => setPanel(null)}>
-            <CopyLine lineId={lineId} current={drawing} onUse={(next) => { apply(() => next); setView(fitView(next)); select([null]); setPanel(null); }} />
+            <CopyLine lineId={lineId} current={drawing} onUse={(next) => { apply(() => next); setView(fitView(next)); select([]); setPanel(null); }} />
           </SidePanel>
         )}
         {panel === "more" && !small && (
