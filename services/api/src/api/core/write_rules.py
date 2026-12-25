@@ -241,6 +241,10 @@ POST /machines/{machine_id}/hmi/sticker.pdf
 POST /machines/{machine_id}/hmi/tokens
 POST /machines/{machine_id}/hmi/tokens/{token_id}/revoke
 PUT /machines/{machine_id}/hmi/settings
+POST /lines/{line_id}/draft-layout
+POST /lines/{line_id}/draft-layout/confirm
+POST /lines/{line_id}/draft-layout/replaced
+POST /lines/{line_id}/layout-picture
 POST /lines/{line_id}/layout/background
 POST /lines/{line_id}/layout/versions/{version}/publish
 POST /lines/{line_id}/layout/versions/{version}/restore

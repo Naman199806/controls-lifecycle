@@ -39,6 +39,27 @@ export async function saveBackground(lineId: string, file: File | null, units: s
 }
 
 export async function getBackground(lineId: string, documentId: string): Promise<string | null> {
-  if (!API_CONFIGURED) return documentId === mockImport.backgroundId ? mockImport.backgroundSvg : null;
-  return (await api.get<{ svg: string }>(`${line(lineId)}/layout/background/${encodeURIComponent(documentId)}`)).svg;
+  if (!API_CONFIGURED) return documentId === mockImport.backgroundId ? mockImport.backgroundSvg : mockPicture(documentId);
+  const id = encodeURIComponent(documentId);
+  const svg = (await api.get<{ svg: string }>(`${line(lineId)}/layout/background/${id}`)).svg;
+  // A plan is lines and text. Nothing left of either means it is a photo or sketch (brief 343), which has its own route.
+  if (svg.includes("<path") || svg.includes("<text")) return svg;
+  return api.get<{ svg: string }>(`${line(lineId)}/layout-picture/${id}`).then((r) => r.svg, () => svg);
+}
+
+const pictureKey = (id: string) => `cl.mock-picture.${id}`;
+function mockPicture(documentId: string): string | null {
+  try { return window.sessionStorage.getItem(pictureKey(documentId)); } catch { return null; }
+}
+
+/** Keep a photo or sketch to trace (brief 343). `href` and `size` are only used by the offline sample. */
+export async function savePicture(lineId: string, picture: Blob, href: string, [w, h]: [number, number]): Promise<string> {
+  if (API_CONFIGURED) {
+    const body = new FormData();
+    body.set("file", picture, "picture.jpg");
+    return (await api.post<{ document_id: string }>(`${line(lineId)}/layout-picture`, { form: body, timeoutMs: 60_000 })).document_id;
+  }
+  const id = crypto.randomUUID();
+  try { window.sessionStorage.setItem(pictureKey(id), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><image href="${href}" width="${w}" height="${h}"/></svg>`); } catch {}
+  return id;
 }

@@ -6,13 +6,16 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Button, Card, CardHeader, Field, Input, Select } from "@/components/ui/primitives";
-import { saveDraft } from "../layout-editor/api";
+import { openEditor, saveDraft } from "../layout-editor/api";
+import { drawingFrom } from "../layout-editor/logic";
+import { getDraft, markReplaced } from "../draft-layout/api";
+import { PictureUnderlay } from "./picture";
 import { createMachine, listMachines } from "../plants/api";
 import { answerName } from "@/features/add-files/names-api";
 import { useLoad } from "../plants/use-load";
 import { confirm, jobStatus, preview as readDrawing, saveBackground } from "./api";
 import {
-  chooseMachine, confirmBody, draftFrom, explain, fileProblem, initialChoices, loadPending, planHref, savePending, scaleBetween, untickedKeys, UNITS,
+  chooseMachine, confirmBody, draftFrom, explain, fileProblem, initialChoices, keepLinks, loadPending, planHref, savePending, scaleBetween, untickedKeys, UNITS,
 } from "./logic";
 import type { Choices, Pending, Preview } from "./types";
 import { useHandoff } from "@/features/add-files/use-handoff";
@@ -121,7 +124,12 @@ export function ImportScreen({ lineId, onDone }: { lineId: string; onDone: () =>
       }
       const confirmed = await confirm(lineId, confirmBody({ width_mm: p.width_mm!, height_mm: p.height_mm! }, p.items, final, scale));
       const background = p.background_svg ? await saveBackground(lineId, file, units, layers, result.jobId, untickedKeys(p.items, choices)) : null;
-      await saveDraft(lineId, draftFrom(confirmed, background, scale, result.name));
+      const plan = draftFrom(confirmed, background, scale, result.name);
+      // Over a draft (brief 343) the plan keeps which machine feeds which, and ends the "not to scale" marking.
+      const made = (await getDraft(lineId, false).catch(() => null))?.made;
+      const before = made ? (await openEditor(lineId)).saved : null;
+      const saved = await saveDraft(lineId, before ? keepLinks(plan, drawingFrom(before.layout)) : plan);
+      if (made) await markReplaced(lineId, saved.layout.version);
       machines.reload();
       remember(null);
       onDone();
@@ -167,6 +175,8 @@ export function ImportScreen({ lineId, onDone }: { lineId: string; onDone: () =>
           <Button variant="primary" disabled={!file || busy || !!pending || !machines.data || !!fileProblem(file.name, file.size)} onClick={() => read()}>Read drawing</Button>
         </div>
       </Card>
+
+      {!result && !pending && <PictureUnderlay lineId={lineId} onDone={onDone} />}
 
       {refused && <p role="alert" className="rounded-md border border-danger/40 bg-danger-soft px-3 py-2 text-sm text-danger">{refused}</p>}
       {machines.error != null && <ErrorNotice error={machines.error} />}
