@@ -24,7 +24,8 @@ from typing import Any, Callable, ClassVar, Optional, Sequence
 
 log = logging.getLogger("collector.sources")
 
-READ_ONLY_API = frozenset({"connect", "check", "close", "browse", "read", "subscribe", "unsubscribe", "kind", "connected"})
+READ_ONLY_API = frozenset({"connect", "check", "close", "browse", "read", "subscribe", "unsubscribe", "kind", "connected",
+                           "suspend", "resume", "catch_up", "take_gaps"})
 MAX_BROWSE = 5_000
 
 
@@ -44,6 +45,15 @@ class Value:
 
 
 Callback = Callable[[Value], None]
+
+
+@dataclass(frozen=True, slots=True)
+class SourceGap:
+    """A stretch nothing could be read for, so nothing is claimed about it (brief 336)."""
+    start: datetime
+    end: datetime
+    reason: str
+    addresses: tuple[str, ...] = ()
 
 
 def utc(ts: Any) -> Optional[datetime]:
@@ -90,9 +100,33 @@ class Source(ABC):
     @abstractmethod
     async def connect(self) -> None: ...
 
-    async def check(self) -> None:
+    async def check(self) -> Optional[datetime]:
         """Raise if the source is no longer answering (a cable pulled, a server restarted), so the caller reconnects.
-        Sources that fail loudly on their own (polling sources raise from `read`) need not override this."""
+        Sources that fail loudly on their own (polling sources raise from `read`) need not override this.
+        May return the source's time as of which everything was well: the earliest a later gap can start."""
+        return None
+
+    # ---- getting back what was missed (brief 336) ---------------------------------------------
+
+    async def suspend(self) -> bool:
+        """The link is lost. True when a subscription was kept that `resume` may pick up again."""
+        return False
+
+    async def resume(self) -> bool:
+        """Reconnect and carry on with the kept subscription: what the source queued arrives at the callback.
+        False when it was forgotten (connect and subscribe afresh). Raises while still unreachable."""
+        return False
+
+    async def catch_up(self, addresses: Sequence[str], anchors: dict[str, datetime], heard: Optional[datetime], *,
+                       resumed: bool) -> tuple[list[Value], list[SourceGap]]:
+        """After a reconnect: the values missed since `anchors` (the newest time delivered per address) that the
+        source still holds, and the stretches it cannot give back. `heard` is the last time `check` passed.
+        Polled sources keep their own cursor, so they have nothing to add here."""
+        return [], []
+
+    def take_gaps(self) -> list[SourceGap]:
+        """Gaps the source noticed by itself since the last call."""
+        return []
 
     @abstractmethod
     async def close(self) -> None: ...
@@ -152,4 +186,4 @@ class Source(ABC):
                 pass
 
 
-__all__ = ["Callback", "MAX_BROWSE", "Node", "READ_ONLY_API", "Source", "Value", "now", "utc"]
+__all__ = ["Callback", "MAX_BROWSE", "Node", "READ_ONLY_API", "Source", "SourceGap", "Value", "now", "utc"]

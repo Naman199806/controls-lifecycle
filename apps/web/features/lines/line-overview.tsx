@@ -39,6 +39,7 @@ const cardLoading = () => <SkeletonRows rows={2} />;
 // only a line with nothing on it yet shows this, and it brings the pilot steps and the manual upload with it
 const FirstDayEmpty = dynamic(() => import("@/features/onboarding/first-day-empty").then((m) => m.FirstDayEmpty), { loading: cardLoading });
 const FixesThisMonth = dynamic(() => import("@/features/fix-check/fixes-list").then((m) => m.FixesThisMonth), { loading: cardLoading });
+const LineGapsCard = dynamic(() => import("@/features/kpis/line-gaps-card").then((m) => m.LineGapsCard));
 const LineMapCard = dynamic(() => import("@/features/line-setup/line-map-card").then((m) => m.LineMapCard), { loading: cardLoading });
 const StopReasonCoverageCard = dynamic(() => import("@/features/stop-reasons/coverage-card").then((m) => m.StopReasonCoverageCard), { loading: cardLoading });
 const LineProblemSolvingCard = dynamic(() => import("@/features/problem-reports/line-problem-solving-card").then((m) => m.LineProblemSolvingCard), { loading: cardLoading });
@@ -105,6 +106,7 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
         </KeyNumbers>
       )}
 
+      <LineGapsCard lineId={line.id} lineName={line.name} />
       <LineMapCard lineId={line.id} />
       <StopReasonCoverageCard lineId={line.id} />
 

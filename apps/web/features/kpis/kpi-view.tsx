@@ -10,6 +10,8 @@ import { OeeTrendChart, ParetoChart } from "./charts";
 import { MetricCard } from "@/components/metric/metric-card";
 import { MetricValue } from "@/components/metric/metric-value";
 import { fromRatio, minutesText, ratioText } from "@/features/metric-source/format";
+import { GapNotice } from "./gap-notice";
+import { trustWithGaps } from "./gaps";
 import { changeText, emptyKpiText, formatCount, windowText } from "./logic";
 import type { KpiLoss, KpiOee, LineKpis } from "./types";
 
@@ -20,8 +22,9 @@ import type { KpiLoss, KpiOee, LineKpis } from "./types";
 export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: DataQuality | null; lineId?: string }) {
   const c = data.current;
   const empty = data.data.runs === 0 && data.data.events === 0;
+  const gaps = data.gaps ?? [];
   if (empty) {
-    return <EmptyState {...emptyKpiText(data.window)} />;
+    return <div className="space-y-4"><GapNotice gaps={gaps} /><EmptyState {...emptyKpiText(data.window)} /></div>;
   }
   const i = c.inputs;
   const owner = { id: data.line.id, name: data.line.name };
@@ -40,13 +43,13 @@ export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: D
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <MetricCard {...read("oee")} previous={null} change={{ text: changeText(data.change), tone: data.change.direction === "down" ? "danger" : "neutral" }}
           tone={data.change.direction === "down" ? "danger" : undefined} context={Boolean(lineId)}
-          label={<><Explain term="oee" /> · {period} <TrustBadge trust={trust?.kpis.oee} kpi="OEE" /></>}>
+          label={<><Explain term="oee" /> · {period} <TrustBadge trust={trustWithGaps(trust?.kpis.oee, gaps)} kpi="OEE" /></>}>
           {oeeAction && <span data-what-to-do className="block text-ink">What to do: {oeeAction}</span>}
         </MetricCard>
-        <MetricCard {...read("availability")} label={<><Explain term="availability" /> · {period} <TrustBadge trust={trust?.kpis.availability} kpi="Availability" /></>}>
+        <MetricCard {...read("availability")} label={<><Explain term="availability" /> · {period} <TrustBadge trust={trustWithGaps(trust?.kpis.availability, gaps)} kpi="Availability" /></>}>
           <MetricValue kpi="downtime_minutes" value={i.unplanned_downtime_minutes} owner={owner} period={period} /> unplanned down of {minutesText(i.planned_production_minutes)}
         </MetricCard>
-        <MetricCard {...read("performance")} label={<><Explain term="performance" /> · {period} <TrustBadge trust={trust?.kpis.performance} kpi="Performance" /></>}>
+        <MetricCard {...read("performance")} label={<><Explain term="performance" /> · {period} <TrustBadge trust={trustWithGaps(trust?.kpis.performance, gaps)} kpi="Performance" /></>}>
           {minutesText(i.ideal_output_minutes)} ideal output in {minutesText(i.run_minutes)} run
         </MetricCard>
       </div>
@@ -56,6 +59,7 @@ export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: D
           <TrustNote trust={trust.kpis.oee.status === "check" ? trust.kpis.oee : (["availability", "performance", "quality"] as const).map((k) => trust.kpis[k]).find((x) => x.status === "check")} lineId={lineId} kpi="OEE" />
         </div>
       )}
+      <GapNotice gaps={gaps} />
       {c.warnings.length > 0 && (
         <ul className="rounded-lg border border-line bg-accent-soft px-4 py-2 text-sm text-ink">
           {c.warnings.map((w, n) => <li key={w}>{n === 0 && <><Explain term="coverage_warning" />: </>}{w}</li>)}
@@ -77,7 +81,7 @@ export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: D
         <Card>
           <CardHeader title="OEE per day" subtitle={`${windowText(data.window)} · previous period ${ratioText(data.previous.oee)}`} />
           <div className="px-2 py-3 sm:px-4">
-            {data.trend.length ? <OeeTrendChart days={data.trend} lineId={lineId} /> : <p className="text-sm text-ink-muted">No production counts in this period.</p>}
+            {data.trend.length ? <OeeTrendChart days={data.trend} gaps={gaps} lineId={lineId} /> : <p className="text-sm text-ink-muted">No production counts in this period.</p>}
           </div>
         </Card>
         <Card>

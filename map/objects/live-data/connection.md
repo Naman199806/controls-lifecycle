@@ -20,6 +20,7 @@ Secrets never reach the cloud: a connection stores only a kind and a label. The 
 
 - `connection(kind, endpoint label, status, last_seen, health, browse result, automation rules)` (`0045_connections.sql:19`).
 - `connection_event` health log (`:74`); `connection_signal` raw values, deduped on (connection, address, ts) (`:94`).
+- `connection_gap` (`0336_connection_gap.sql`, brief 336): a stretch that could not be read after a dropped link; left out of the derived stops and runs.
 - `downtime_event` and `production_run` gain `connection_id` and a trace, source `connection`.
 
 Citations: `db/migrations/0045_connections.sql:19`; `packages/store/src/store/connections.py:51`; `services/api/src/api/routes/connections.py:490`, `:669`, `:688`

@@ -19,6 +19,7 @@ from parser.mes import LineRef, MachineRef, MesMatch, MesMatcher, MesResult, imp
 
 from . import known_names
 from ._sql import execute, one_or_none, require_visible, rows
+from .connections import line_gaps                 # noqa: F401  the KPI routes read gaps with the rest (336)
 from .errors import StoreNotFound
 from .session import TenantSession
 from .walkdowns import uuid7

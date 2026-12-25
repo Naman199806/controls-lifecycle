@@ -42,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        drill: [api_restart, postgres_restart, power_loss, network_drop, disk_full, clock_skew]
+        drill: [api_restart, postgres_restart, power_loss, network_drop, disk_full, clock_skew, plc_drop_history, plc_drop_no_history]
     steps:
       - uses: actions/checkout@v4
       - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)

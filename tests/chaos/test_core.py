@@ -116,3 +116,11 @@ def test_the_clock_file_is_replaced_not_written_in_place(tmp_path, monkeypatch):
     core.set_clock(f, "+600s")
     assert seen == [("+0\n", "+600s\n")]          # the old file stood complete until the new one was
     assert f.read_text() == "+600s\n"
+
+
+def test_readings_inside_a_recorded_gap_are_named_not_lost_and_outside_it_still_lost():
+    stored = [r for r in truth(10) if r[0] not in (2, 5, 6)]
+    c = core.compare(truth(10), stored, gaps=[(at(4.5), at(6.5))])
+    assert c.gapped == [5, 6] and c.lost == [2] and not c.exactly_once
+    assert core.compare(truth(10), [r for r in truth(10) if r[0] not in (5, 6)], gaps=[(at(4.5), at(6.5))]).exactly_once
+

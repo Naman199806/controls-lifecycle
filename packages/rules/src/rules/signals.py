@@ -23,6 +23,8 @@ Rules, in plain words:
 * Periods. The window is split on the hour and on shift edges; with a shift calendar only shift time is in a
   period, so time between shifts is planned (not scheduled) and never a loss. Planned breaks are line-wide
   planned stops.
+* Gaps (brief 336). A stretch the collector could not read is neither running nor stopped: it is cut out of
+  every event and period, and the parts counted across it are not counted.
 * KPIs. Periods and stops go to `rules.kpi` unchanged, so OEE, availability, performance, quality, the loss
   Pareto and MTBF / MTTR follow the same definitions (and source) as file imports. Every event lists the raw
   signals it came from (`refs`), and every period the counter readings that gave its counts.
@@ -312,6 +314,31 @@ def split_periods(start: datetime, end: datetime, *, shifts: Optional[Sequence[S
     return out
 
 
+def _merged(gaps: Sequence[tuple[datetime, datetime]]) -> list[tuple[datetime, datetime]]:
+    out: list[tuple[datetime, datetime]] = []
+    for a, b in sorted(g for g in gaps if g[1] > g[0]):
+        if out and a <= out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], b))
+        else:
+            out.append((a, b))
+    return out
+
+
+def without_gaps(start: datetime, end: datetime,
+                 gaps: Sequence[tuple[datetime, datetime]]) -> list[tuple[datetime, datetime]]:
+    """The parts of [start, end) that lie outside every gap."""
+    out = []
+    for a, b in _merged(gaps):
+        if b <= start or a >= end:
+            continue
+        if a > start:
+            out.append((start, a))
+        start = max(start, b)
+    if end > start:
+        out.append((start, end))
+    return out
+
+
 def _number(v: Any) -> Optional[float]:
     if isinstance(v, bool) or v is None:
         return None
@@ -346,7 +373,8 @@ def _deltas(readings: list[Signal]) -> tuple[list[tuple[datetime, float, Signal,
 
 
 def count_periods(signals: Sequence[Signal], machines: Sequence[MachineConfig],
-                  periods: Sequence[tuple[datetime, datetime, Optional[str]]]) -> list[CountPeriod]:
+                  periods: Sequence[tuple[datetime, datetime, Optional[str]]],
+                  gaps: Sequence[tuple[datetime, datetime]] = ()) -> list[CountPeriod]:
     """Good and reject parts per machine and period, from counter differences (see the module rules).
     Only machines with a counter signal get rows."""
     goods = _by_machine(signals, "good_count")
@@ -357,6 +385,9 @@ def count_periods(signals: Sequence[Signal], machines: Sequence[MachineConfig],
             continue
         g, g_resets, g_skip = _deltas(goods.get(m.machine_id, []))
         r, r_resets, r_skip = _deltas(rejects.get(m.machine_id, []))
+        # parts made across a stretch that was not read are not put in any period
+        g = [x for x in g if not any(x[2].ts < ge and x[0] > gs for gs, ge in gaps)]
+        r = [x for x in r if not any(x[2].ts < ge and x[0] > gs for gs, ge in gaps)]
         first = True
         for a, b, label in periods:
             gi = [x for x in g if a < x[0] <= b]
@@ -386,14 +417,17 @@ def _unknown_perf(o: kpi.Oee) -> kpi.Oee:
 
 def report(signals: Sequence[Signal], machines: Sequence[MachineConfig], *, start: datetime, end: datetime,
            shifts: Optional[Sequence[ShiftWindow]] = None,
-           planned: Sequence[tuple[datetime, datetime, str]] = ()) -> SignalReport:
+           planned: Sequence[tuple[datetime, datetime, str]] = (),
+           gaps: Sequence[tuple[datetime, datetime]] = ()) -> SignalReport:
     """Events, counts and KPIs per machine and for the line in [start, end)."""
     if end <= start:
         raise ValueError("the window end must be after its start")
     sigs = sorted(signals, key=Signal._key)
     events, unknown = _events(sigs, machines, start, end)
-    windows = split_periods(start, end, shifts=shifts)
-    counts = count_periods(sigs, machines, windows)
+    events = [e.model_copy(update={"start": a, "end": b}) for e in events for a, b in without_gaps(e.start, e.end, gaps)]
+    windows = [(x, y, label) for a, b, label in split_periods(start, end, shifts=shifts)
+               for x, y in without_gaps(a, b, gaps)]
+    counts = count_periods(sigs, machines, windows, gaps)
     counted = {c.machine_id for c in counts}
     stops = to_stops(events, machines)
     line_id = next((m.line_id for m in machines if m.line_id), None)
@@ -550,4 +584,5 @@ __all__ = [
     "DEFAULT_STATE_RULE", "Gap", "Health", "IDLE_TEXT", "MachineConfig", "MachineKpi", "REASON_GRACE", "ROLES",
     "RunEvent", "CountPeriod", "Signal", "SignalReport", "StateRule", "Suggestion", "assess_health",
     "build_events", "count_periods", "report", "split_periods", "suggest_roles", "to_periods", "to_stops",
+    "without_gaps",
 ]

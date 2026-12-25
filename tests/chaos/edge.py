@@ -46,7 +46,7 @@ async def main() -> None:
     try:
         stats: dict = {}
         dump.install(ctl / "diag.txt", stats)
-        await run_connection(cfg, source=OpcuaSource(c["opcua"]), http=http, stop=stop, stats_out=stats)
+        await run_connection(cfg, source=OpcuaSource(c["opcua"], **c.get("source", {})), http=http, stop=stop, stats_out=stats)
     finally:
         beat_stop.set()
 

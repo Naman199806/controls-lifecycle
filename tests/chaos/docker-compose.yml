@@ -1,6 +1,6 @@
 # Bad-day drills stack (brief 305): our API, web and database, a plant PC running the real collector, a simulated PLC.
 # Test-only, synthetic data, never deployed. Run through drill.py, which sets CHAOS_JWT_SECRET for each run.
-# Networks: `plant` (PLC <-> plant PC) stays up while a drill cuts `uplink` (plant PC -> our API).
+# Networks: a drill cuts either `uplink` (plant PC -> our API) or `plant` (PLC <-> plant PC), never both.
 name: chaos
 
 services:
@@ -48,6 +48,8 @@ services:
     build: &edge { context: ../.., dockerfile: tests/chaos/Dockerfile.edge }
     image: chaos-edge
     command: ["python", "/chaos/plant.py"]
+    environment:
+      PLANT_HISTORY: ${CHAOS_PLC_HISTORY:-0}
     volumes: ["./out/ctl:/ctl"]
     networks: [plant]
 

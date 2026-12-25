@@ -16,6 +16,7 @@ NO_LOSS = "every reading stored exactly once"
 RECOVER = "live numbers back within 2 min"
 ALERT = "ops alert fires and clears"
 WORDS = "plant sees plain words, no error page"
+GAPS = "what could not be read is recorded as a gap, and only that"
 
 # Gaps the drills found in the product. Each is reported as KNOWN GAP instead of failing the run, so the nightly run stays
 # useful; the fix is outside brief 305's files (see its PR). Remove the line with the fix. Lost data is never excused.
@@ -35,6 +36,7 @@ class Comparison:
     wrong_time: list[int]
     unobserved: list[int]      # published while the plant PC was off: nothing was there to read them
     unknown: list[int]         # stored but never published
+    gapped: list[int] = field(default_factory=list)   # not stored, and inside a gap the product recorded
 
     @property
     def data_lost(self) -> int:
@@ -47,6 +49,7 @@ class Comparison:
 
 def compare(truth: Iterable[tuple[int, datetime]], stored: Iterable[tuple[int, datetime]],
             *, unobserved: Optional[tuple[datetime, datetime]] = None,
+            gaps: Iterable[tuple[datetime, datetime]] = (),
             tolerance: timedelta = timedelta(milliseconds=2)) -> Comparison:
     """``truth`` and ``stored`` are (counter value, source time). The counter is unique, so it names a reading."""
     published = dict(truth)
@@ -54,9 +57,11 @@ def compare(truth: Iterable[tuple[int, datetime]], stored: Iterable[tuple[int, d
     times = Counter(k for k, _ in rows)
     missing = sorted(k for k in published if k not in times)
     off = [k for k in missing if unobserved and unobserved[0] <= published[k] <= unobserved[1]]
+    spans = list(gaps)
+    named = [k for k in missing if k not in set(off) and any(a <= published[k] <= b for a, b in spans)]
     return Comparison(
         published=len(published), stored=len(rows),
-        lost=[k for k in missing if k not in set(off)],
+        lost=[k for k in missing if k not in set(off) | set(named)], gapped=named,
         duplicated=sorted(k for k, n in times.items() if n > 1),
         wrong_time=sorted({k for k, ts in rows if k in published and times[k] == 1 and abs(ts - published[k]) > tolerance}),
         unobserved=off,

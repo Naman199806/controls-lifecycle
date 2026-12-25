@@ -231,7 +231,11 @@ def test_the_installed_service_reads_what_the_web_set_up(web, tmp_path, monkeypa
         end = (datetime.now(timezone.utc) + timedelta(minutes=1)).isoformat()
         k = engineer.get(f"/lines/{lid}/kpis", params={"days": 1, "end": end}).json()
         (m,) = [x for x in k["by_machine"] if x["key"] == mid]
-        assert m["inputs"]["good_count"] >= count - 1
+        # Every reading is stored (above). The parts counted across a stretch nobody could read (the PLC restart, the PC
+        # restart) are not put in any period, and each such stretch is shown with the numbers (brief 336).
+        gaps = k["gaps"]
+        assert len(gaps) <= 2, gaps
+        assert count - 1 - len(gaps) <= m["inputs"]["good_count"] <= count, gaps
         assert plc.plc.write_attempts == []
     finally:
         pc.off()
