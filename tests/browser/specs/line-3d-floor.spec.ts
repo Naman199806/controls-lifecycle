@@ -20,7 +20,12 @@ test("floor @ 1440: 60 machines on a painted floor with belts, drawn only when s
   await expect(view(page)).toHaveAttribute("data-look", "light");
   expect(Number(await view(page).getAttribute("data-draw-calls"))).toBeLessThanOrEqual(32);
   const frames = await view(page).getAttribute("data-frames");
-  await page.waitForTimeout(1500);
+  // Ninety screen refreshes later nothing has been drawn again.
+  await page.evaluate(() => new Promise<void>((done) => {
+    let left = 90;
+    const tick = () => (--left ? requestAnimationFrame(tick) : done());
+    requestAnimationFrame(tick);
+  }));
   await expect(view(page)).toHaveAttribute("data-frames", frames!);
   expect(errors).toEqual([]);
 });
