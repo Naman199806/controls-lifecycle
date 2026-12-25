@@ -9,9 +9,11 @@ import type { Marks } from "../map-overlays/types";
 import { MAP_STATES, statusOf } from "./state";
 import type { LiveMachine } from "../live/types";
 
-export function MapList({ machines, constraintId, label, links = true, marks }: {
+export function MapList({ machines, constraintId, label, links = true, marks, onSelect }: {
   machines: ReadonlyArray<{ id: string; name: string; live: LiveMachine | undefined; buffer?: string | null }>;
   constraintId: string | null; label: string; links?: boolean; marks?: Marks;
+  /** With this, "Machine card" shows the card on the page (brief 340) instead of a popover. */
+  onSelect?: (machineId: string) => void;
 }) {
   return (
     <ol aria-label={label} className="space-y-2">
@@ -32,7 +34,13 @@ export function MapList({ machines, constraintId, label, links = true, marks }: 
               {m.id === constraintId && <p className="mt-1 text-sm font-semibold text-accent-strong">Holding the line back</p>}
               {m.buffer && <p className="mt-1 text-xs text-ink-muted">After it: {m.buffer}</p>}
               {!!marks?.get(m.id)?.length && <MarkChips marks={marks.get(m.id)!} className="mt-1 !items-start" />}
-              {links && (
+              {links && onSelect && (
+                <button type="button" aria-label={`Machine card: ${m.name}`} onClick={() => onSelect(m.id)}
+                  className="mt-1 block min-h-11 text-sm font-medium text-ink underline underline-offset-2">
+                  Machine card
+                </button>
+              )}
+              {links && !onSelect && (
                 <MachineCard machineId={m.id} name={m.name} side="bottom" className="mt-1 min-h-11 text-sm font-medium text-ink underline underline-offset-2">
                   Machine card
                 </MachineCard>

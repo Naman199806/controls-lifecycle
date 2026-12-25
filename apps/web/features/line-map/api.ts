@@ -4,6 +4,7 @@ import { api, API_CONFIGURED } from "@/lib/api";
 import { getLineLive } from "../live/api";
 import type { LineLive } from "../live/types";
 import { sampleLayout, withSampleBuffers } from "./mock";
+import { sampleStates } from "./sample-line";
 import type { CurrentLayout, Layout } from "./types";
 
 type Machines = ReadonlyArray<{ id: string; name: string }>;
@@ -17,5 +18,5 @@ export async function getLayout(lineId: string, mockMachines: Machines): Promise
 /** Eight watched parameters per machine (the endpoint's most), so a buffer level is among them when one is mapped. */
 export async function getMapLive(lineId: string, lineName: string, mockMachines: Machines): Promise<LineLive> {
   const live = await getLineLive(lineId, lineName, 8, [...mockMachines]);
-  return API_CONFIGURED ? live : withSampleBuffers(live);
+  return API_CONFIGURED ? live : sampleStates(withSampleBuffers(live));
 }

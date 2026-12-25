@@ -5277,6 +5277,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Areas */
+        get: operations["line_areas_lines__line_id__areas_get"];
+        /** Approve Areas */
+        put: operations["approve_areas_lines__line_id__areas_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/ask": {
         parameters: {
             query?: never;
@@ -32529,6 +32547,37 @@ export interface components {
             report_title: string;
             /** Title */
             title: string;
+        };
+        /** LineAreaBody */
+        LineAreaBody: {
+            /** Id */
+            id: string;
+            /** Machine Ids */
+            machine_ids: string[];
+            /** Name */
+            name: string;
+        };
+        /** LineAreasBody */
+        LineAreasBody: {
+            /** Areas */
+            areas: components["schemas"]["LineAreaBody"][];
+        };
+        /** LineAreasOut */
+        LineAreasOut: {
+            /** Approved At */
+            approved_at: string | null;
+            /** Approved By Name */
+            approved_by_name: string | null;
+            /**
+             * Areas
+             * @description Empty until a person approves some.
+             */
+            areas: components["schemas"]["LineAreaBody"][];
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
         };
         /** LineAssignmentOut */
         LineAssignmentOut: {
@@ -68631,6 +68680,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnswerSourcesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_areas_lines__line_id__areas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineAreasOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_areas_lines__line_id__areas_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LineAreasBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineAreasOut"];
                 };
             };
             /** @description Validation Error */

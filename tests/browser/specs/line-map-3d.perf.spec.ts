@@ -16,7 +16,9 @@ test("3D: 60 machines hold 30 fps on a throttled tablet profile", async ({ page 
   const session = await page.context().newCDPSession(page);
   await open3d(page, "/lines/line-a1/3d?sample=60");
   const view = page.locator("[data-line-3d]");
-  await expect(view.locator("[data-machine]")).toHaveCount(60);
+  await expect(page.locator("[data-strip] [data-tick]")).toHaveCount(60);
+  // Only what needs someone is labelled on the whole line (brief 340): two stops and the machine holding it back.
+  await expect(view.locator("[data-machine]")).toHaveCount(3);
   // Brief 318: the count does not grow with the line. Brief 338 adds at most one call per kind of shape (15).
   await expect.poll(async () => Number(await view.getAttribute("data-draw-calls"))).toBeLessThanOrEqual(32);
 

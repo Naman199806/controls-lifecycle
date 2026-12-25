@@ -18,7 +18,8 @@ async function clean(page: Page, theme: Theme, width: number): Promise<void> {
 }
 
 async function openCard(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Machine card: Filler PLC cell" }).focus();
+  // The label on the picture and, on a phone, the list below both offer it.
+  await page.getByRole("button", { name: "Machine card: Filler PLC cell" }).first().focus();
   await page.keyboard.press("Enter");
   await expect(page.locator(card).getByRole("region", { name: "Current stop" })).toBeVisible();
 }
@@ -48,7 +49,8 @@ for (const width of WIDTHS) {
 
       test("axe: a 60-machine line", async ({ page }) => {
         await page.goto(`${MAP}?sample=60`);
-        await expect(page.locator("[data-machine]")).toHaveCount(60);
+        // Every machine is in the strip at any width; a phone gets no drawing (brief 340).
+        await expect(page.locator("[data-strip] [data-tick]")).toHaveCount(60);
         await clean(page, theme, width);
       });
 
