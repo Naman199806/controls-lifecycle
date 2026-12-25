@@ -53,7 +53,7 @@ Nothing needs restarting after steps 5 to 7. The service starts again by itself 
 | Item | Requirement |
 |---|---|
 | Host | Windows 10/11 or Windows Server 2016+, on a network segment that can reach the internet (or a proxy). An existing engineering file server or a small VM in the plant DMZ is typical. It does **not** need to be on the control network. |
-| Disk | Measured below (section 9), plus room for values that wait while the internet is down. |
+| Disk | Measured below (section 11), plus room for values that wait while the internet is down. |
 | Export folder | A folder or share where engineers save `.L5X`, `.aml` or `.csv` exports. |
 | Service account | A dedicated low-privilege account (e.g. `.\svc-collector`) or `NT SERVICE\ControlsLifecycleCollector`. |
 | API key | Created by your tenant admin in the web app (`POST /api-keys`), scopes **`ingest:write` and `jobs:read`**. Shown once. |
@@ -292,14 +292,29 @@ To update by hand instead: `collector-updater.exe --check-only` says whether a r
 one (the service is stopped first; config and queue stay). The queue survives either way, so nothing is lost or uploaded twice (uploads are
 deduplicated by SHA-256 and sent with an `Idempotency-Key`).
 
-## 8. Uninstall
+## 8. Uninstall, and what stays
 
 ```
-msiexec /x ControlsLifecycleCollector-0.1.0.msi /qn          (or: Settings, Apps, Controls Lifecycle Collector)
+msiexec /x ControlsLifecycleCollector-<version>.msi /qn          (or: Settings, Apps, Controls Lifecycle Collector)
 ```
-This stops and removes the service, the update task and the program files, including `collector.exe.bak`. Config, the encrypted key and the
-queue stay unless you add `PURGE=1`. Then ask your tenant admin to revoke the key (`DELETE /api-keys/{id}`), remove the Credential Manager
-entry if you used one, and remove any firewall rule you added for outbound 443. Your export folders are untouched.
+This stops and removes the service, the update tasks and the program files, including `collector.exe.bak`.
+
+| | What stays on the PC |
+|---|---|
+| Default | `C:\ProgramData\ControlsLifecycle\Collector`: config, encrypted key, connections, queue and the logs in `state\` (`audit.jsonl`, `update.jsonl`). A reinstall carries on from it. |
+| With `PURGE=1` | Nothing of the collector's. |
+| Either way | What Windows keeps itself: the Windows Event Log entries, and the `install.log` you asked msiexec to write. |
+
+Windows also keeps the profile it made for the service account, `C:\Windows\ServiceProfiles\ControlsLifecycleCollector`:
+empty Windows folders and that account's registry file, nothing of the collector's. It is in use until the PC restarts.
+To remove it, restart, then in PowerShell as administrator:
+
+```powershell
+Get-CimInstance Win32_UserProfile | Where-Object LocalPath -like '*\ServiceProfiles\ControlsLifecycleCollector' | Remove-CimInstance
+```
+
+Then ask your tenant admin to revoke the key (`DELETE /api-keys/{id}`), remove the Credential Manager entry if you used
+one, and remove any firewall rule you added for outbound 443. Your export folders are untouched.
 
 For a manual install: `collector service remove` (or `nssm remove ControlsLifecycleCollector confirm`), then delete the program folder and
 the state folder (keep `audit.jsonl` first if you want the record).
@@ -312,8 +327,7 @@ the state folder (keep `audit.jsonl` first if you want the record).
 | `[FAIL] folder ...: no read access for this account` | ACL or share permission | Grant Read to the service account; re-run doctor as that account |
 | `[FAIL] state dir ...: not writable` | ACL | Grant Modify on `state_dir` |
 | `[FAIL] DNS <host>` | No DNS from the host, or a typo in `api_url` | Fix DNS or set `proxy` |
-| `[FAIL] TLS <host>:443: ...CERTIFICATE_VERIFY_FAILED` | TLS inspection with a CA the host does not trust | Exclude the API host from inspection |
-| `[PASS] TLS` but `[FAIL] API key: API unreachable: ConnectError` | TLS inspection: the Windows store trusts your CA, the collector's bundle does not | Exclude the API host from inspection (section 2) |
+| `[FAIL] TLS <host>:443: ...CERTIFICATE_VERIFY_FAILED` | TLS inspection with a CA the host does not trust | Install the inspecting proxy's root certificate under Local Computer > Trusted Root Certification Authorities, then restart the service (section 2) |
 | `[FAIL] TLS ...: ConnectionRefusedError / timeout` | Outbound 443 blocked | Add the firewall rule in section 2 |
 | `[FAIL] proxy ...` | Wrong proxy host/port, or proxy unreachable | Check `proxy`; test from the host with the same account |
 | `[FAIL] API key: key rejected (HTTP 401)` | Wrong, revoked or mistyped key | Create a new key; update the env var or credential |
@@ -326,19 +340,7 @@ the state folder (keep `audit.jsonl` first if you want the record).
 | `upload_abandoned` | File changed or was deleted between queueing and upload | Normal; the new version is picked up as a new file |
 | Same file in two folders uploaded once | Dedupe by SHA-256 | Expected |
 
-## 8. Uninstall, and what stays
-
-`msiexec /x ControlsLifecycleCollector-<version>.msi /qn`, or **Settings > Apps**.
-
-| | What stays on the PC |
-|---|---|
-| Default | `C:\ProgramData\ControlsLifecycle\Collector`: config, encrypted key, connections, queue and the logs in `state\` (`audit.jsonl`, `update.jsonl`). A reinstall carries on from it. |
-| With `PURGE=1` | Nothing of the collector's. |
-| Either way | What Windows keeps itself: the Windows Event Log entries, and the `install.log` you asked msiexec to write. |
-
-Revoke the API key on the web when a PC is retired.
-
-## 9. With no internet
+## 10. With no internet
 
 The service keeps running and keeps reading; values and exports wait on disk and are sent when the connection is back.
 What you see, and what to do:
@@ -350,3 +352,20 @@ What you see, and what to do:
 | `collector connection list` | `Cannot reach the API ... collector doctor says what to fix` | Run `collector doctor`. |
 | `collector-updater --check-only` | `could not read the release manifest ... collector doctor says what to fix` | Nothing: it tries again the next night. |
 
+## 11. What it costs a PC
+
+Measured on a GitHub Windows runner (4 cores) with sample data, on 24 December 2026: one collector reading 1,000 sample OPC UA
+tags for 60 minutes, 600 of them changing every 10 seconds, with the virus scanner on. A plant PC will differ.
+
+| | Measured |
+|---|---|
+| Silent install (`msiexec`) | 13 seconds |
+| The written steps of section 0, install to running service | about 1 minute |
+| Memory after an hour | 116 MB (also the peak) |
+| CPU | 2.8 % of one core (0.7 % of the PC) |
+| Disk: program folder | 56 MB |
+| Disk: unpacked while it runs, under the Windows temp folders | 60 MB |
+| Disk: data folder after an hour online | 4.5 MB |
+| Values that reached the server | 215,460 of 216,060 made (the rest were still on their way at the last count) |
+
+The data folder grows while the internet is down, because values wait there.

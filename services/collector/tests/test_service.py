@@ -468,32 +468,3 @@ def test_workflow_is_weekly_by_hand_or_for_packaging_changes_only():
         assert trigger in on
     assert on.count("paths:") == 2                          # both change triggers are limited to the packaging
     assert "windows-latest" in text and "upload-artifact" in text
-
-
-def test_removing_the_service_removes_the_profile_windows_made_for_its_account(tmp_path):
-    """Brief 337: an uninstall left C:\\Windows\\ServiceProfiles\\ControlsLifecycleCollector behind."""
-    from collector import service
-
-    folder = tmp_path / "profile"
-    (folder / "AppData").mkdir(parents=True)
-    waits: list[float] = []
-    calls: list[str] = []
-
-    def in_use_twice(sid):
-        calls.append(sid)
-        if len(calls) < 3:
-            raise OSError("the profile is still loaded")
-
-    service.remove_profile("S-1-5-80-1", folder, delete=in_use_twice, sleep=waits.append)
-    assert calls == ["S-1-5-80-1"] * 3 and len(waits) == 2 and not folder.exists()
-
-    # Windows does not know it as a profile: the folder still goes, and nothing is raised.
-    folder.mkdir()
-
-    def unknown(sid):
-        raise OSError("no such profile")
-
-    service.remove_profile("S-1-5-80-1", folder, delete=unknown, sleep=lambda _s: None)
-    assert not folder.exists()
-    service.remove_profile("S-1-5-80-1", folder, delete=unknown, sleep=waits.append)      # nothing left: no retries
-    assert len(waits) == 2

@@ -74,3 +74,9 @@ def test_the_numbers_for_the_guide():
 def test_unpacked_files_are_added_up_from_the_listing():
     listing = "\t    1500000\tC:\\Windows\\Temp\\_MEI1\\a.dll\r\n  600000  C:\\Windows\\Temp\\_MEI1\\b c.pyd\nnoise\n"
     assert rig.listed_mb(listing) == 2.1
+
+
+def test_the_profile_windows_keeps_for_the_service_account_is_not_a_leftover():
+    profile = "C:\\Windows\\ServiceProfiles\\ControlsLifecycleCollector"
+    assert rig.left_behind(set(), {profile}) == []
+    assert rig.left_behind(set(), {profile + "\\AppData\\Local\\Temp\\_MEI12"}) != []

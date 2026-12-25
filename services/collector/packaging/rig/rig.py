@@ -55,7 +55,10 @@ def fill(steps: str, values: dict[str, str]) -> str:
 def left_behind(before: set[str], after: set[str]) -> list[str]:
     """What an uninstall left that was not there before and is ours."""
     ours = re.compile(r"controlslifecycle|controls lifecycle|collector|[\\/]_MEI\d+", re.I)
-    return sorted(p for p in after - before if ours.search(p))
+    # Windows' own profile for the service account: its registry hive stays loaded until a restart, so no uninstall
+    # can remove it. The guide says so (section 8).
+    windows_own = re.compile(r"[\\/]ServiceProfiles[\\/]ControlsLifecycleCollector$", re.I)
+    return sorted(p for p in after - before if ours.search(p) and not windows_own.search(p))
 
 
 def listed_mb(listing: str) -> float:
