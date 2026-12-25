@@ -18,19 +18,28 @@ Written for a plant engineer with local administrator rights on a Windows 10/11 
 You need from your tenant admin: the MSI (and its SHA-256), the API URL, and an API key with scopes `ingest:write` and
 `jobs:read`. Nothing else has to be installed first: no Python.
 
-1. Copy the MSI to the PC. In PowerShell, check it: `Get-FileHash .\ControlsLifecycleCollector-<version>.msi`.
-2. Open **PowerShell as administrator** and install:
-   ```powershell
-   msiexec /i .\ControlsLifecycleCollector-<version>.msi /qn /l*v install.log
-   $collector = "$env:ProgramFiles\ControlsLifecycle\Collector\collector.exe"
-   & $collector selftest          # every line must say [ok]
-   ```
-3. Give it the API URL and key. It asks for both (the key is hidden), then for export folders and a proxy. Leave the
-   folders empty if this PC only reads live sources.
-   ```powershell
-   & $collector configure
-   ```
-4. `& $collector doctor`, then `& $collector service start`.
+1. Copy the MSI to the PC and check it: `Get-FileHash .\ControlsLifecycleCollector-<version>.msi`.
+2. If your network inspects TLS (a proxy or firewall that signs HTTPS with its own certificate), ask IT to put that root
+   certificate in **Local Computer > Trusted Root Certification Authorities** first.
+3. Save the API key, and nothing else, in `key.txt` next to the MSI. It is shown once on the web and the steps delete the file.
+4. Double-click the MSI, or run all of these in **PowerShell as administrator** from that folder. Replace the folder, the
+   API URL and the proxy with yours; leave `--proxy ...` out if you have none, and the `--folder` and `icacls` parts out
+   if this PC only reads live sources. (The weekly install test runs exactly this block.)
+
+<!-- install-test:steps -->
+```powershell
+Start-Process msiexec.exe -Wait -ArgumentList '/i','ControlsLifecycleCollector-<version>.msi','/qn','/l*v','install.log'
+$collector = "$env:ProgramFiles\ControlsLifecycle\Collector\collector.exe"
+& $collector selftest
+icacls 'D:\Exports\Line1' /grant 'NT SERVICE\ControlsLifecycleCollector:(OI)(CI)RX'
+Get-Content .\key.txt | & $collector configure --api-url https://api.example.com --folder 'D:\Exports\Line1' --proxy http://proxy.plant.local:8080 --api-key-stdin
+Remove-Item .\key.txt
+& $collector doctor
+& $collector service start
+```
+
+   Double-clicking only installs (a progress bar, one Windows permission prompt); then run the lines from `$collector`
+   down. To be asked for each value instead, run `& $collector configure` with nothing after it.
 5. In the web app: **Settings > Integrations > Live connections > Connect a line**. Pick the line and the source, give
    it a name. Copy the command the page shows. The status reads *Waiting for its password on the plant PC*.
 6. On the PC, run that command and answer the questions (section 6a). Passwords are typed here and stay here.
@@ -44,7 +53,7 @@ Nothing needs restarting after steps 5 to 7. The service starts again by itself 
 | Item | Requirement |
 |---|---|
 | Host | Windows 10/11 or Windows Server 2016+, on a network segment that can reach the internet (or a proxy). An existing engineering file server or a small VM in the plant DMZ is typical. It does **not** need to be on the control network. |
-| Disk | About 100 MB for the program, plus room for the state folder (queue and audit log; paths and hashes only, a few MB). |
+| Disk | Measured below (section 9), plus room for values that wait while the internet is down. |
 | Export folder | A folder or share where engineers save `.L5X`, `.aml` or `.csv` exports. |
 | Service account | A dedicated low-privilege account (e.g. `.\svc-collector`) or `NT SERVICE\ControlsLifecycleCollector`. |
 | API key | Created by your tenant admin in the web app (`POST /api-keys`), scopes **`ingest:write` and `jobs:read`**. Shown once. |
@@ -68,11 +77,10 @@ asked for and downloaded from the same host (section 7). The network code is the
 `fleet_start.py` and `updater.py` and the doctor's DNS/TLS/proxy probes (`doctor.py`), all under
 `services/collector/src/collector/`.
 
-**TLS inspection: exclude the API host.** Uploads use the CA bundle shipped inside the exe
-(httpx's default, `certifi`), not the Windows certificate store, so a corporate inspection CA is not
-trusted. The doctor's `TLS` check uses the Windows store (`ssl.create_default_context()` in
-`services/collector/src/collector/doctor.py`), so under inspection it can pass while the `API key`
-check fails with `API unreachable: ConnectError`. Trust the `API key` line.
+**TLS inspection.** The collector trusts the computer's certificate store as well as the public list it ships with, so a
+proxy or firewall that signs HTTPS with its own root works once that root is in **Local Computer > Trusted Root
+Certification Authorities** (restart the service after adding it). Without it every request is refused and
+`collector doctor` says so (`services/collector/src/collector/tls.py`, `services/collector/tests/test_tls.py`).
 
 ## 3. Folder permissions
 
@@ -317,3 +325,28 @@ the state folder (keep `audit.jsonl` first if you want the record).
 | A file never appears | Still being written, or not matching `include` | It must be unchanged for `stable_seconds`; check the extension pattern |
 | `upload_abandoned` | File changed or was deleted between queueing and upload | Normal; the new version is picked up as a new file |
 | Same file in two folders uploaded once | Dedupe by SHA-256 | Expected |
+
+## 8. Uninstall, and what stays
+
+`msiexec /x ControlsLifecycleCollector-<version>.msi /qn`, or **Settings > Apps**.
+
+| | What stays on the PC |
+|---|---|
+| Default | `C:\ProgramData\ControlsLifecycle\Collector`: config, encrypted key, connections, queue and the logs in `state\` (`audit.jsonl`, `update.jsonl`). A reinstall carries on from it. |
+| With `PURGE=1` | Nothing of the collector's. |
+| Either way | What Windows keeps itself: the Windows Event Log entries, and the `install.log` you asked msiexec to write. |
+
+Revoke the API key on the web when a PC is retired.
+
+## 9. With no internet
+
+The service keeps running and keeps reading; values and exports wait on disk and are sent when the connection is back.
+What you see, and what to do:
+
+| Where | Message | Do |
+|---|---|---|
+| `collector doctor` | `[FAIL] proxy ...` or `[FAIL] DNS ...`, each with a `fix:` line | Follow the `fix:` line. |
+| `state\audit.jsonl` | `upload_retry` ... `API unreachable ... Nothing is lost: it is sent later` | Check the connection; nothing else. |
+| `collector connection list` | `Cannot reach the API ... collector doctor says what to fix` | Run `collector doctor`. |
+| `collector-updater --check-only` | `could not read the release manifest ... collector doctor says what to fix` | Nothing: it tries again the next night. |
+

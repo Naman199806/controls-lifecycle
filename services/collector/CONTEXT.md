@@ -35,3 +35,5 @@ Before this brief the installed service read export folders only; live reading r
 
 `signing.py` is the one check that a release is ours (current and next public key). Both `updater.py` (the MSI's nightly exe) and `updates/installer.py` use it, and both refuse older versions unless an administrator allows that one. Trust decisions are read only from the program folder, never from the data folder the service account can write. `packaging/release.py` builds, signs, verifies and publishes; keys: `docs/runbooks/collector-release-keys.md`.
 
+## Installed on a real Windows PC, weekly (brief 337)
+`packaging/rig/` installs the MSI on a throwaway GitHub runner (it refuses to run anywhere else) against a real API and Postgres behind an inspecting proxy: the guide's own steps (the block marked in `docs/pilot/collector-install.md`), folder and OPC UA reading, fleet page, no internet, restart, kill, signed update, rollback, uninstall, virus scanner on, and memory / CPU / disk after reading 1,000 tags. A failure on main goes into the nightly issue. Every client to our API takes its roots from `tls.py` (the Windows store and the shipped list).

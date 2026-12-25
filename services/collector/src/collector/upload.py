@@ -24,7 +24,7 @@ from uuid import UUID
 
 import httpx
 
-from collector import __version__
+from collector import __version__, tls
 from collector.outbox import backoff_seconds
 
 log = logging.getLogger("collector.upload")
@@ -172,7 +172,7 @@ class _Rejected(Exception):
 def http_client(api_url: str, api_key: str, *, proxy: Optional[str] = None, timeout: float = 30.0,
                 transport: httpx.BaseTransport | None = None) -> httpx.Client:
     """The HTTP client the uploader posts with (outbound only)."""
-    return httpx.Client(base_url=api_url, proxy=proxy, timeout=timeout, transport=transport,
+    return httpx.Client(base_url=api_url, proxy=proxy, timeout=timeout, transport=transport, verify=tls.context(),
                         headers={"X-API-Key": api_key,
                                  "User-Agent": f"controls-lifecycle-collector/{__version__}"})
 

@@ -38,7 +38,7 @@ Each hop can fail on its own, so each keeps its own copy: the plant PC buffers (
 
 ## Points in from outside
 
-- **Collector installer** on plant PCs (`.github/workflows/collector-installer.yml`): a new endpoint or auth rule needs a collector release.
+- **Collector installer** on plant PCs (`.github/workflows/collector-installer.yml`; its weekly rig in `services/collector/packaging/rig/` also drives `/api-keys`, `/connections`, `/collector-fleet` and the releases): a new endpoint or auth rule needs a collector release.
 - **Plant servers** (PLC, OPC UA, broker) are read-only peers; their address changes are config on the plant PC, not in this repo.
 - **plantsim** and `plant-rig.yml` rehearse this flow in CI.
 - **Bad-day drills** (`tests/chaos/`, `chaos.yml`) break it (API, database, power, network, disk, clock) and count every reading; runbook [bad-days](../../docs/runbooks/bad-days.md).

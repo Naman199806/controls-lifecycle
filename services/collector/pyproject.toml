@@ -5,6 +5,7 @@ description = "On-prem collector: watches export folders and uploads controller 
 requires-python = ">=3.11"
 dependencies = [
     "httpx>=0.27",
+    "certifi",             # public roots, trusted next to the Windows store (brief 337)
     "defusedxml>=0.7",
     "cryptography>=42",     # Ed25519 check of signed release manifests (brief 302)
     "paho-mqtt>=2.0,<3",   # MQTT / Sparkplug B live data (subscribe-only)

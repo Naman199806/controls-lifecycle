@@ -459,11 +459,12 @@ def test_inno_script_installs_service_and_keeps_config_on_uninstall():
     assert "commonappdata" not in files
 
 
-def test_workflow_is_manual_only():
+def test_workflow_is_weekly_by_hand_or_for_packaging_changes_only():
+    """A Windows runner is slow: not on every push (brief 337 replaced "manual only")."""
     wf = (Path(__file__).resolve().parents[3] / ".github" / "workflows" / "collector-installer.yml")
     text = wf.read_text(encoding="utf-8")
     on = text.split("on:", 1)[1].split("\njobs:", 1)[0]
-    assert "workflow_dispatch" in on
-    for trigger in ("push", "pull_request", "schedule"):
-        assert trigger not in on
+    for trigger in ("workflow_dispatch", "schedule", "pull_request", "push"):
+        assert trigger in on
+    assert on.count("paths:") == 2                          # both change triggers are limited to the packaging
     assert "windows-latest" in text and "upload-artifact" in text

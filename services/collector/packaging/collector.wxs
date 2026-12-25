@@ -90,8 +90,13 @@
                   ExeCommand="&quot;[System64Folder]schtasks.exe&quot; /Delete /F /TN &quot;Controls Lifecycle Collector Update Recovery&quot;"
                   Execute="deferred" Impersonate="no" Return="ignore" />
 
+    <!-- Downloads, side folders and state the updater made in the program folder: not package files, so removed here. -->
+    <CustomAction Id="RemoveUpdaterFiles" Directory="INSTALLFOLDER"
+                  ExeCommand="&quot;[System64Folder]cmd.exe&quot; /c rmdir /s /q &quot;[INSTALLFOLDER]updates&quot; &amp; rmdir /s /q &quot;[INSTALLFOLDER]update-state&quot; &amp; rmdir /s /q &quot;[INSTALLFOLDER]versions&quot;"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
+
     <!-- PURGE=1 on uninstall: delete config, the encrypted key and the queue as well. -->
-    <CustomAction Id="PurgeData" Directory="INSTALLFOLDER" ExeCommand="&quot;[System64Folder]cmd.exe&quot; /c rmdir /s /q &quot;[DATADIR]&quot;"
+    <CustomAction Id="PurgeData" Directory="INSTALLFOLDER" ExeCommand="&quot;[System64Folder]cmd.exe&quot; /c rmdir /s /q &quot;[DATADIR]&quot; &amp; rmdir &quot;[DataCompanyDir].&quot;"
                   Execute="deferred" Impersonate="no" Return="ignore" />
 
     <InstallExecuteSequence>
@@ -103,6 +108,7 @@
       <Custom Action="UpdateTaskDelete" Before="RemoveFiles" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="RecoveryTaskDelete" Before="RemoveFiles" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="ServiceRemove" Before="RemoveFiles" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="RemoveUpdaterFiles" After="ServiceRemove" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="PurgeData" After="ServiceRemove" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE AND PURGE=&quot;1&quot;" />
     </InstallExecuteSequence>
   </Package>

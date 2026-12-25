@@ -1,20 +1,46 @@
 name: Collector installer
 
-# MSI (WiX) and the older Inno Setup exe. Manual only (a Windows runner is slow): Actions tab -> "Collector installer" -> Run workflow. The artifacts are UNSIGNED: see docs/pilot/collector-signing.md.
+# Brief 337: the installer and built programs, installed on a real Windows runner every week and on any change to the
+# collector's packaging (services/collector/packaging/rig/). MSI (WiX) and the older Inno Setup exe. The artifacts are
+# UNSIGNED: see docs/pilot/collector-signing.md. Release and certificate keys used by the test are made at run time.
 on:
+  schedule:
+    - cron: "23 4 * * 1"
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "services/collector/packaging/**"
+      - "services/collector/pyproject.toml"
+      - ".github/workflows/collector-installer.yml"
+  push:
+    branches: [main]
+    paths:
+      - "services/collector/packaging/**"
+      - "services/collector/pyproject.toml"
+      - ".github/workflows/collector-installer.yml"
   workflow_dispatch:
     inputs:
       version:
         description: "Installer version (default: services/collector/pyproject.toml)"
         required: false
         default: ""
+      soak_minutes:
+        description: "Minutes of reading 1,000 tags before measuring"
+        required: false
+        default: "60"
+
+concurrency:
+  group: collector-installer-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
   build:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: windows-latest
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: services/collector
@@ -73,6 +99,24 @@ jobs:
           }
           iscc /DAppVersion=${{ steps.ver.outputs.version }} packaging/installer.iss
 
+      # Two more builds for the update test: 0.1.1 is good, 0.1.2 cannot run as a service. The edits are thrown away.
+      - name: Build a second release and a broken one
+        run: |
+          $init = "src/collector/__init__.py"
+          $svc = "src/collector/service.py"
+          function Build($version, $out) {
+            (Get-Content $init -Raw) -replace '__version__ = ".*"', "__version__ = `"$version`"" | Set-Content $init -NoNewline
+            pyinstaller --noconfirm --distpath $out --workpath build/$out packaging/collector.spec
+            if ((& "./$out/collector.exe" --version) -ne $version) { throw "$out is not $version" }
+          }
+          Build "0.1.1" "dist-v2"
+          $text = Get-Content $svc -Raw
+          $broken = $text -replace '(def _service_host\(\) -> int:[^\n]*\n)', "`$1    return 3  # broken on purpose: the rig rolls this back`n"
+          if ($broken -eq $text) { throw "could not break the service entry" }
+          Set-Content $svc $broken -NoNewline
+          Build "0.1.2" "dist-v3"
+          git checkout -- src
+
       - name: Timed install on this runner (install, configure, doctor, start, first export, uninstall)
         run: ./packaging/time-install.ps1 -Msi (Resolve-Path dist/ControlsLifecycleCollector-${{ steps.ver.outputs.version }}.msi) -Out dist/install-timing.json
 
@@ -125,3 +169,104 @@ jobs:
             services/collector/dist/collector-updater.exe
             services/collector/dist/install-timing.json
           if-no-files-found: warn
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rig-builds
+          retention-days: 3
+          path: |
+            services/collector/dist/*.msi
+            services/collector/dist-v2/collector.exe
+            services/collector/dist-v3/collector.exe
+
+  lifecycle:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: services/collector
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"
+        shell: bash
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: The test cloud (API and its packages, Postgres, a simulated line)
+        run: |
+          pip install -e ../../packages/parser -e ../../packages/rules -e ../../packages/ai -e ../../packages/jobqueue -e ../../packages/store -e ../../packages/cad -e ../../packages/reports -e ../../packages/integrations/copia -e ../../packages/integrations/sparetech -e ../../packages/integrations/plantkit -e "../api[dev]" -e ../worker -e ".[dev,windows]" pgserver psutil
+      - uses: actions/download-artifact@v4
+        with:
+          name: rig-builds
+          path: built
+      - name: Install, run, update, roll back, restart, kill, uninstall
+        run: |
+          $msi = (Get-ChildItem ../../built/dist/*.msi | Select-Object -First 1).FullName
+          New-Item -ItemType Directory -Force report | Out-Null
+          python packaging/rig/rig.py lifecycle --msi $msi --v2 ../../built/dist-v2/collector.exe --v3 ../../built/dist-v3/collector.exe --out report/lifecycle.json
+          if ($LASTEXITCODE -ne 0) { throw "the lifecycle test failed" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: install-lifecycle
+          path: services/collector/report/
+          if-no-files-found: warn
+
+  soak:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: services/collector
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"
+        shell: bash
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: The test cloud (API and its packages, Postgres, a simulated line)
+        run: |
+          pip install -e ../../packages/parser -e ../../packages/rules -e ../../packages/ai -e ../../packages/jobqueue -e ../../packages/store -e ../../packages/cad -e ../../packages/reports -e ../../packages/integrations/copia -e ../../packages/integrations/sparetech -e ../../packages/integrations/plantkit -e "../api[dev]" -e ../worker -e ".[dev,windows]" pgserver psutil
+      - uses: actions/download-artifact@v4
+        with:
+          name: rig-builds
+          path: built
+      - name: Read 1,000 tags, then measure memory, CPU and disk
+        run: |
+          $msi = (Get-ChildItem ../../built/dist/*.msi | Select-Object -First 1).FullName
+          New-Item -ItemType Directory -Force report | Out-Null
+          $minutes = "${{ inputs.soak_minutes }}"
+          if (-not $minutes) { $minutes = if ("${{ github.event_name }}" -eq "schedule") { 60 } else { 10 } }
+          python packaging/rig/rig.py soak --msi $msi --minutes $minutes --out report/soak.json
+          if ($LASTEXITCODE -ne 0) { throw "the soak test failed" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: install-soak
+          path: services/collector/report/
+          if-no-files-found: warn
+
+  nightly-issue:   # brief 327: a failure on main goes into the one GitHub issue the other nightly jobs use
+    needs: [build, lifecycle, soak]
+    if: always() && contains(needs.*.result, 'failure') && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: install-*
+          path: reports
+      - name: Open or update the nightly issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tests/perf/nightly_issue.py "Collector installer" reports/install-lifecycle/lifecycle.md reports/install-soak/soak.md

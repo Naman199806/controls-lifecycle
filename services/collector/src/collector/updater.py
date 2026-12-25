@@ -44,7 +44,7 @@ from urllib.parse import urlencode, urlsplit
 
 import httpx
 
-from collector import __version__
+from collector import __version__, tls
 from collector.errors import CollectorError
 
 SERVICE_NAME = "ControlsLifecycleCollector"
@@ -323,7 +323,8 @@ def run_update(program_dir: Path, data_dir: Path, host: Host, *, current: str | 
         else:
             offer = host.get_json(policy.manifest_url or latest_url(api_url, str(cfg.get("site") or "")))
     except (UpdateError, httpx.HTTPError, OSError, ValueError) as e:
-        return done("failed", f"could not read the release manifest: {e}")
+        return done("failed", f"could not read the release manifest: {e}. Check this PC's internet connection or "
+                              "proxy; `collector doctor` says what to fix. It is tried again tomorrow")
     if offer == {}:
         return done("skipped", "no release offered")
     try:
@@ -505,9 +506,9 @@ def transport_settings(data_dir: Path) -> dict[str, Any]:
 
 class WindowsHost:
     def __init__(self, timeout: float = 30.0, *, api_url: str = "", api_key: str = "", proxy: str | None = None,
-                 transport: httpx.BaseTransport | None = None, verify: Any = True) -> None:
+                 transport: httpx.BaseTransport | None = None, verify: Any = None) -> None:
         self.client = httpx.Client(timeout=timeout, follow_redirects=False, proxy=proxy, transport=transport,
-                                   verify=verify, auth=_ApiKey(api_url, api_key) if api_url and api_key else None)
+                                   verify=tls.context() if verify is None else verify, auth=_ApiKey(api_url, api_key) if api_url and api_key else None)
 
     def get_json(self, url: str) -> dict[str, Any]:
         r = self.client.get(url, headers={"Accept": "application/json", "User-Agent": f"ControlsLifecycleCollectorUpdater/{__version__}"})

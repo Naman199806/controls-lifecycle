@@ -5,18 +5,23 @@ from pathlib import Path
 
 import httpx
 
-from collector import __version__
+from collector import __version__, tls
 from collector.errors import CollectorUploadError
 
 # 4xx that will never succeed on retry (bad file, too large, unsupported). Everything else is retried.
 PERMANENT_STATUSES = {400, 413, 415, 422}
 
 
+def _unreachable(e: Exception) -> str:
+    return (f"API unreachable: {type(e).__name__}. Nothing is lost: it is sent later. Check this PC's internet "
+            "connection or proxy; `collector doctor` says what to fix")
+
+
 class ApiClient:
     def __init__(self, api_url: str, api_key: str, *, proxy: str | None = None, timeout: float = 30.0,
                  transport: httpx.BaseTransport | None = None) -> None:
         self.http = httpx.Client(
-            base_url=api_url, proxy=proxy, timeout=timeout, transport=transport,
+            base_url=api_url, proxy=proxy, timeout=timeout, transport=transport, verify=tls.context(),
             headers={"X-API-Key": api_key, "User-Agent": f"controls-lifecycle-collector/{__version__}"})
 
     def close(self) -> None:
@@ -29,7 +34,7 @@ class ApiClient:
                 r = self.http.post("/jobs/ingest", files={"file": (Path(path).name, f)},
                                    headers={"Idempotency-Key": sha256})
         except httpx.HTTPError as e:
-            raise CollectorUploadError(f"API unreachable: {type(e).__name__}", retryable=True) from e
+            raise CollectorUploadError(_unreachable(e), retryable=True) from e
         if r.status_code == 202:
             return r.json()["job_id"]
         raise _error_from(r)
@@ -38,7 +43,7 @@ class ApiClient:
         try:
             r = self.http.get(f"/jobs/{job_id}")
         except httpx.HTTPError as e:
-            raise CollectorUploadError(f"API unreachable: {type(e).__name__}", retryable=True) from e
+            raise CollectorUploadError(_unreachable(e), retryable=True) from e
         if r.status_code == 200:
             return r.json()
         raise _error_from(r)

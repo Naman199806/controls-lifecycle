@@ -93,7 +93,7 @@ def connection_command(args: argparse.Namespace, store: ConnectionStore, *, http
         if args.action == "list":
             known = cloud()
             if known is None:
-                emit("Cannot reach the API: showing what is set up on this PC only.")
+                emit("Cannot reach the API: showing what is set up on this PC only. `collector doctor` says what to fix.")
             for cid in sorted(set(known or {}) | set(store.ids())):
                 item = (known or {}).get(cid)
                 local = store.load(cid)
