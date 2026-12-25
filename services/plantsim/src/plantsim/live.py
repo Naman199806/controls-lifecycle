@@ -48,7 +48,7 @@ class LiveChannel:
         self.machine_id = api.machine(machine_name)
         self.cid = api.connection(kind, f"Line 1 {'OPC UA' if kind == 'opcua' else 'MQTT'} (simulated)")
         self.buffer_max_rows, self.period_ms = buffer_max_rows, period_ms
-        self.plc: Optional[OpcuaPlc] = OpcuaPlc() if kind == "opcua" else None
+        self.plc: Optional[OpcuaPlc] = OpcuaPlc(clock=lambda: api.sim_now() + self.skew) if kind == "opcua" else None
         self.edge: Optional[SparkplugEdge] = SparkplugEdge() if kind == "mqtt" else None
         self.stats: dict[str, Any] = {}
         self.task: Optional[asyncio.Task] = None

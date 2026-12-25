@@ -20,6 +20,7 @@ from __future__ import annotations
 import asyncio
 import json
 import threading
+import time
 from collections import deque
 from datetime import datetime, timedelta
 from typing import Any, Callable, Optional, Sequence
@@ -32,6 +33,10 @@ SPARKPLUG_DATA = {"NBIRTH", "DBIRTH", "NDATA", "DDATA"}
 BACKLOG_MAX = 100_000
 NO_SESSION = "the broker did not keep our session, so what was published meanwhile is not held for us"
 SEQ_MISSING = "a Sparkplug message is missing (its sequence number was skipped)"
+# A skipped sequence number may only be late (brokers reorder). It is missing once this many more messages of the node,
+# or this many seconds, have passed without it.
+REORDER_MESSAGES = 16
+REORDER_SECONDS = 10.0
 
 
 def _dig(obj: Any, path: Optional[str]) -> Any:
@@ -68,9 +73,13 @@ class MqttSource(Source):
         self._subs: list[tuple[frozenset[str], Callback, asyncio.AbstractEventLoop]] = []
         self._backlog: deque[Value] = deque(maxlen=BACKLOG_MAX)
         self._gaps: list[SourceGap] = []
+        self._open: Optional[tuple[datetime, str, tuple[str, ...]]] = None   # a gap waiting for its end
         self._down_at: Optional[datetime] = None
         self._session_present = False
         self._seq: dict[tuple[str, str], tuple[int, datetime]] = {}       # next expected, time of the last message
+        # node -> skipped sequence number -> (gap start, gap end, message count when skipped, give up at)
+        self._missing: dict[tuple[str, str], dict[int, tuple[datetime, datetime, int, float]]] = {}
+        self._count: dict[tuple[str, str], int] = {}
 
     @property
     def connected(self) -> bool:
@@ -90,6 +99,7 @@ class MqttSource(Source):
                 cur = self._latest.get(v.address)
                 if cur is None or v.ts >= cur.ts:
                     self._latest[v.address] = v
+            self._close_gap(values)
             values = old + values
             subs = list(self._subs)
             if not subs and self._session_present:       # queued for us by the broker: hand over on subscribe
@@ -136,13 +146,33 @@ class MqttSource(Source):
         if p.seq is None or not any(s.endswith("#") for s in self.topics):
             return
         ts = p.timestamp or now()
-        last = self._seq.get(t.node_key)
-        self._seq[t.node_key] = ((p.seq + 1) % 256, ts)
-        if t.message_type == "NBIRTH" or last is None:
-            return
-        if 0 < (p.seq - last[0]) % 256 < 128:           # forward only: a redelivery steps back
-            with self._lock:
-                self._gaps.append(SourceGap(last[1], max(ts, last[1] + timedelta(milliseconds=1)), SEQ_MISSING))
+        node = t.node_key
+        with self._lock:
+            last = self._seq.get(node)
+            missing = self._missing.setdefault(node, {})
+            count = self._count[node] = self._count.get(node, 0) + 1
+            if t.message_type == "NBIRTH" or last is None:
+                self._give_up(node, everything=True)     # a new session: what was skipped will not come now
+                self._seq[node] = ((p.seq + 1) % 256, ts)
+                return
+            ahead = (p.seq - last[0]) % 256
+            if ahead >= 128:                             # late or repeated: never step the expected number back
+                missing.pop(p.seq, None)
+            else:
+                end = max(ts, last[1] + timedelta(milliseconds=1))
+                for k in range(ahead):
+                    missing[(last[0] + k) % 256] = (last[1], end, count, time.monotonic() + REORDER_SECONDS)
+                self._seq[node] = ((p.seq + 1) % 256, ts)
+            self._give_up(node)
+
+    def _give_up(self, node: tuple[str, str], *, everything: bool = False) -> None:
+        """(Under the lock.) Record as a gap what has been skipped for longer than the reorder window."""
+        missing = self._missing.get(node, {})
+        count, at = self._count.get(node, 0), time.monotonic()
+        lost = [k for k, (_a, _b, seen, until) in missing.items()
+                if everything or count - seen >= REORDER_MESSAGES or at >= until]
+        for a, b in sorted({missing.pop(k)[:2] for k in lost}):
+            self._gaps.append(SourceGap(a, b, SEQ_MISSING))
 
     def _connection_changed(self, connected: bool, session_present: bool, at: Optional[datetime] = None) -> None:
         at = at or now()
@@ -153,14 +183,31 @@ class MqttSource(Source):
             self._session_present = session_present
             down, self._down_at = self._down_at, None
             if down is not None and not session_present:
-                self._gaps.append(SourceGap(down, at, NO_SESSION))
+                for node in self._missing:
+                    self._give_up(node, everything=True)
                 self._seq.clear()
+                if self._latest:                     # placed by the publisher's clock, ended by its next message
+                    self._open = self._open or (max(v.ts for v in self._latest.values()), NO_SESSION, ())
+                else:
+                    self._gaps.append(SourceGap(down, at, NO_SESSION))
+
+    def _close_gap(self, values: Sequence[Value]) -> None:
+        """(Under the lock.) The first value newer than an open gap's start ends it, by the publisher's own clock."""
+        if self._open is None:
+            return
+        start, reason, addresses = self._open
+        newer = [v.ts for v in values if v.ts > start]
+        if newer:
+            self._open = None
+            self._gaps.append(SourceGap(start, min(newer), reason, addresses))
 
     async def check(self) -> Optional[datetime]:
         return now() if self.connected else None
 
     def take_gaps(self) -> list[SourceGap]:
         with self._lock:
+            for node in self._missing:
+                self._give_up(node)
             out, self._gaps = self._gaps, []
         return out
 
@@ -169,7 +216,10 @@ class MqttSource(Source):
         """After the collector itself was away: the broker's queue arrives by itself if the session was kept."""
         if self._session_present or heard is None or not anchors:
             return [], []
-        return [], [SourceGap(heard, max(now(), heard), NO_SESSION, tuple(sorted(anchors)))]
+        with self._lock:
+            self._open = (max(anchors.values()), NO_SESSION, tuple(sorted(anchors)))
+            self._close_gap(list(self._latest.values()))
+        return [], []
 
     def _plain(self, topic: str, data: bytes) -> list[Value]:
         try:

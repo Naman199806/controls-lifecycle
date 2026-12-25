@@ -10,7 +10,7 @@ import asyncio
 import logging
 import socket
 from datetime import datetime, timedelta
-from typing import Any, Optional
+from typing import Callable, Any, Optional
 
 from asyncua import Server, ua
 
@@ -31,7 +31,9 @@ def free_port() -> int:
 
 
 class OpcuaPlc:
-    def __init__(self, port: Optional[int] = None, *, history: bool = False) -> None:
+    def __init__(self, port: Optional[int] = None, *, history: bool = False,
+                 clock: Optional[Callable[[], datetime]] = None) -> None:
+        self.clock = clock                     # the server's own time, where values carry simulated time: one clock
         self.history = history                 # keep history and answer HistoryRead, as some servers do
         self.port = port or free_port()
         self.endpoint = f"opc.tcp://127.0.0.1:{self.port}/plantsim/"
@@ -64,6 +66,8 @@ class OpcuaPlc:
         self._watch_writes(srv)
         await srv.start()
         self._move_publishing_on_transfer(srv)
+        if self.clock is not None:
+            self._serve_clock(srv, self.clock)
         self._server, self.up = srv, True
         if self.history:
             for node in self._nodes.values():
@@ -71,6 +75,18 @@ class OpcuaPlc:
         for name, (value, ts, good) in list(self.values.items()):
             if name in self._nodes:
                 await self._write(name, value, ts, good)
+
+    def _serve_clock(self, srv: Server, clock: Callable[[], datetime]) -> None:
+        """Server.ServerStatus.CurrentTime reads `clock`: a real server's time and its source times agree."""
+        aspace = srv.iserver.aspace
+        read, node = aspace.read_attribute_value, ua.NodeId(ua.ObjectIds.Server_ServerStatus_CurrentTime)
+
+        def current(nodeid, attr):
+            if nodeid == node and attr == ua.AttributeIds.Value:
+                return ua.DataValue(ua.Variant(clock(), ua.VariantType.DateTime))
+            return read(nodeid, attr)
+
+        aspace.read_attribute_value = current
 
     def _move_publishing_on_transfer(self, srv: Server) -> None:
         """TransferSubscriptions moves a subscription's publishing to the calling session (OPC UA Part 4 5.14.7).

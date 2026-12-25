@@ -22,6 +22,8 @@ OBJECTS = "i=85"
 SERVER_STATE_NODE = "i=2259"            # Server.ServerStatus.State
 SERVER_TIME_NODE = "i=2258"             # Server.ServerStatus.CurrentTime
 CHECK_SLACK = timedelta(seconds=5)      # delivery was fine at the last check, give or take what was still on its way
+KNOWN = timedelta(milliseconds=1)
+CLOCKS_AGREE = timedelta(minutes=5)     # source and server clocks closer than this can be compared
 NO_HISTORY = "the link dropped and the server no longer holds what was published meanwhile"
 
 
@@ -93,10 +95,14 @@ class OpcuaSource(Source):
             return [], []
         current = {r.node_id: r for r in await self._session.read(list(anchors))}
         server_now = await self._session.server_time() or datetime.now(timezone.utc)
-        # How long we were not hearing, by the server's clock; the gap itself is placed by the values' own clock, which
-        # may be the PLC's and need not agree with the server's.
-        away = max(server_now - heard, timedelta(0)) + CHECK_SLACK if heard is not None else None
-        latest = max([r.ts for r in current.values() if r.good] + list(anchors.values()))
+        # The gap is placed by the values' own clock, which may be the PLC's and need not agree with the server's: it
+        # starts at the newest thing we heard. Where the two clocks do agree, how long the server says we were away
+        # narrows it (every tag may have been quiet for a while before the drop).
+        since = max(anchors.values())
+        latest = max([r.ts for r in current.values() if r.good] + [since])
+        away = None
+        if heard is not None and abs(server_now - latest) <= CLOCKS_AGREE:
+            away = max(server_now - heard, timedelta(0)) + CHECK_SLACK
         values: list[Value] = []
         unfilled: list[tuple[str, datetime, datetime]] = []
         for address, anchor in anchors.items():
@@ -115,7 +121,8 @@ class OpcuaSource(Source):
                     anchor = readings[-1].ts
                 elif newer:
                     end = newer[0].ts
-            start = max(anchor, end - away) if away is not None else anchor
+            # the newest thing heard is itself known: the gap begins just after it, so the state it reported is kept
+            start = max(anchor, since + KNOWN) if away is None else max(anchor, since + KNOWN, end - away)
             unfilled.append((address, start, max(end, start + timedelta(milliseconds=1))))
         if not unfilled:
             return values, []

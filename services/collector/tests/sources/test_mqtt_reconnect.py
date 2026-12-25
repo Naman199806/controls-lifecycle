@@ -14,6 +14,7 @@ from mqtt_fixtures import filler_dbirth, metric, payload, topic  # noqa: E402
 from collector.mqtt.client import ReadOnlyMqttClient  # noqa: E402
 from collector.mqtt.config import BrokerConfig  # noqa: E402
 from collector.sources import MqttSource  # noqa: E402
+from collector.sources.mqtt import REORDER_MESSAGES  # noqa: E402
 
 STATE = "SynthPlant/Line1Edge/Filler/Status/State"
 T0 = datetime(2026, 12, 1, 6, 0, tzinfo=timezone.utc)
@@ -72,12 +73,24 @@ def test_a_new_session_is_a_gap_and_a_kept_one_is_not():
     assert (g.start, g.end) == (T0, T0 + timedelta(minutes=2)) and "session" in g.reason
 
 
-def test_a_missing_sparkplug_sequence_number_is_a_gap():
-    src = MqttSource(broker())
+def numbered(src, *seqs):
     src.on_message(topic("DBIRTH", "Filler"), filler_dbirth(seq=1))
-    src.on_message(topic("DDATA", "Filler"), payload([metric(None, "A", alias=11)], seq=2))
-    src.on_message(topic("DDATA", "Filler"), payload([metric(None, "B", alias=11)], seq=9))
+    for seq in seqs:
+        src.on_message(topic("DDATA", "Filler"), payload([metric(None, "A", alias=11)], seq=seq))
+    return src.take_gaps()
+
+
+def test_a_missing_sparkplug_sequence_number_is_a_gap_once_the_reorder_window_has_passed():
+    src = MqttSource(broker())
+    assert numbered(src, 2, 4) == []                          # 3 may only be late
+    for seq in range(5, 5 + REORDER_MESSAGES):
+        src.on_message(topic("DDATA", "Filler"), payload([metric(None, "A", alias=11)], seq=seq))
     assert len(src.take_gaps()) == 1
+
+
+def test_a_late_or_repeated_sparkplug_message_is_not_a_gap():
+    src = MqttSource(broker())
+    assert numbered(src, 2, 4, 3, 3, 5, *range(6, 8 + REORDER_MESSAGES)) == []
 
 
 def test_a_first_connect_replays_nothing_seen_before_the_map_was_chosen():
@@ -91,3 +104,17 @@ def test_a_first_connect_replays_nothing_seen_before_the_map_was_chosen():
         return got
 
     assert asyncio.run(scenario()) == []
+
+
+def test_a_gap_is_placed_by_the_publishers_clock_and_ends_at_its_next_message():
+    async def scenario():
+        src = MqttSource(broker())
+        src._connection_changed(True, False, T0)
+        _v, gaps = await src.catch_up(["synthetic/line1/count"], {"synthetic/line1/count": T0}, T0, resumed=False)
+        assert gaps == [] and src.take_gaps() == []          # nothing newer yet: its end is not known
+        src.on_message("synthetic/line1/count", b'{"value": 9, "ts": "%s"}' % (T0 + timedelta(minutes=4)).isoformat().encode())
+        return src.take_gaps()
+
+    (g,) = asyncio.run(scenario())
+    assert (g.start, g.end) == (T0, T0 + timedelta(minutes=4)) and g.addresses == ("synthetic/line1/count",)
+
