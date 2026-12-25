@@ -20,6 +20,8 @@ import { beltPieces, belts, blocksSight, layoutSurrounds, LOOKS, surroundPieces,
 
 /** A machine this tall or taller fades when it is in the way (brief 339). */
 const TALL_M = 2;
+/** With nothing chosen, what is this near the middle of the picture is part of what is looked at, not in its way. */
+const MIDDLE_M = 3;
 /** Floor around the drawing, so nothing stands on the edge. */
 const MARGIN_M = 4;
 
@@ -450,7 +452,8 @@ export async function createStage(host: HTMLElement, { layout, models, light, lo
       .map(({ block }): [number, number, number] => [block.centre[0], block.height / 2, block.centre[1]]);
     const [tx, ty, tz] = controls.target.toArray();
     const points = seen.length ? seen : [[tx, Math.max(1, ty), tz] as [number, number, number]];
-    const next = new Set(fadeable.filter((f) => !(f.machineId && watched.includes(f.machineId)) && points.some((p) => blocksSight(at, p, f.box))));
+    const inMiddle = ({ x, z, w, d }: Box) => !seen.length && Math.hypot(x - tx, z - tz) < MIDDLE_M + Math.max(w, d) / 2;
+    const next = new Set(fadeable.filter((f) => !(f.machineId && watched.includes(f.machineId)) && !inMiddle(f.box) && points.some((p) => blocksSight(at, p, f.box))));
     if (next.size === gone.size && [...next].every((f) => gone.has(f))) return;
     for (const f of gone) if (!next.has(f)) f.show(true);
     for (const f of next) if (!gone.has(f)) f.show(false);
