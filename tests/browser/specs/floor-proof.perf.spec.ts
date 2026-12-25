@@ -26,6 +26,7 @@ for (const [label, path, ready] of PAGES) {
   test(`${label}: first tap answered within ${FIRST_INPUT_MS} ms (4x CPU, slow 4G)`, async ({ page, browser }) => {
     test.setTimeout(150_000);
     test.skip(!!process.env.SKIP_PERF, "SKIP_PERF set");
+    const limit = FIRST_INPUT_MS * (await runnerSpeed(browser)).scale;
     await page.goto(path); // warm the server
     const runs: number[] = [];
     const load = async () => {
@@ -48,7 +49,6 @@ for (const [label, path, ready] of PAGES) {
       }
       return median(runs.slice(-RUNS));
     };
-    const limit = FIRST_INPUT_MS * (await runnerSpeed(browser)).scale;
     const first = await load();
     console.log(`${label}: first input ${first} ms (runs ${runs.join(", ")})`);
     if (process.env.PERF_STRICT) expect(await settle(label, first, limit, load)).toBeLessThan(limit);
