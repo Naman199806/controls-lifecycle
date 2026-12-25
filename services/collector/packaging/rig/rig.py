@@ -58,6 +58,12 @@ def left_behind(before: set[str], after: set[str]) -> list[str]:
     return sorted(p for p in after - before if ours.search(p))
 
 
+def listed_mb(listing: str) -> float:
+    """The size of what a ``robocopy /L /BYTES /FP`` listing names: lines of size and full path."""
+    sizes = (re.match(r"\s*(\d+)\s+\S", line) for line in listing.splitlines())
+    return round(sum(int(m.group(1)) for m in sizes if m) / 1e6, 1)
+
+
 def summarise(samples: list[dict[str, float]], cores: int) -> dict[str, float]:
     """Memory and CPU from readings of {at_s, memory_mb, cpu_s}; CPU is averaged over the second half."""
     half = samples[len(samples) // 2:]
@@ -158,11 +164,15 @@ Get-NetFirewallApplicationFilter -ErrorAction SilentlyContinue | ForEach-Object 
         def size(root: Path) -> float:
             return round(sum(f.stat().st_size for f in root.rglob("*") if f.is_file()) / 1e6, 1)
 
-        unpacked = [d for base in (os.environ["windir"] + r"\Temp", os.environ["windir"] + r"\SystemTemp",
-                                   os.environ["windir"] + r"\ServiceProfiles", os.environ["SystemDrive"] + r"\Users")
-                    for d in Path(base).glob("**/_MEI*") if d.is_dir()]
-        return {"program": size(self.program), "data": size(self.data),
-                "unpacked_at_run_time": round(sum(size(d) for d in unpacked), 1)}
+        # The one-file programs unpack themselves into folders only their own account may open: an administrator has to
+        # list them in backup mode (robocopy /L /B lists, copies nothing).
+        listed = ps(r"""
+$roots = @("$env:windir\Temp", "$env:windir\SystemTemp") +
+  @(Get-ChildItem "$env:windir\ServiceProfiles\*\AppData\Local\Temp", "$env:SystemDrive\Users\*\AppData\Local\Temp" -Directory -Force -ErrorAction SilentlyContinue | ForEach-Object FullName)
+foreach ($r in $roots) { if (Test-Path $r) { robocopy $r "$env:TEMP\no-such-folder" /L /S /B /BYTES /FP /NDL /NJH /NJS /NC /R:0 /W:0 | Where-Object { $_ -like '*\_MEI*' } } }
+$global:LASTEXITCODE = 0
+""", timeout=900).stdout
+        return {"program": size(self.program), "data": size(self.data), "unpacked_at_run_time": listed_mb(listed)}
 
 
 # ---- the run --------------------------------------------------------------------------------------

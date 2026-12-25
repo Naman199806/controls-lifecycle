@@ -69,3 +69,8 @@ def test_the_numbers_for_the_guide():
     out = rig.summarise(samples, cores=4)
     assert out == {"memory_mb_end": 150, "memory_mb_peak": 150, "cpu_percent_of_one_core": 5.0,
                    "cpu_percent_of_machine": 1.2}
+
+
+def test_unpacked_files_are_added_up_from_the_listing():
+    listing = "\t    1500000\tC:\\Windows\\Temp\\_MEI1\\a.dll\r\n  600000  C:\\Windows\\Temp\\_MEI1\\b c.pyd\nnoise\n"
+    assert rig.listed_mb(listing) == 2.1

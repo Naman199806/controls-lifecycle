@@ -159,6 +159,7 @@ class Stand:
                   "iat": now, "exp": now + ADMIN_TOKEN_S,
                   "app_metadata": {"tenant_id": ids["tenant_id"], "scopes": [*stack._owner_scopes(), "admin"]}}
         self.admin = httpx.Client(base_url=f"http://127.0.0.1:{self.api_port}", timeout=60.0,
+                                  limits=httpx.Limits(max_keepalive_connections=0),    # quiet for minutes at a time
                                   headers={"Authorization": f"Bearer {sign_hs256(claims, self.secret)}"})
         return self
 
