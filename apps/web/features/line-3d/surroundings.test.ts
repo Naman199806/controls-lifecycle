@@ -122,3 +122,13 @@ test("high contrast: machines, belts and walls stand out from the floor", () => 
   const c = LOOKS.contrast;
   for (const part of [c.body, c.wall, c.rail, c.line]) assert.ok(contrastOf(part, c.floor) >= 7, part.toString(16));
 });
+
+test("surroundings: a floor part says what it is without its name, and each is drawn", () => {
+  const part = (p: LayoutItem["part"], kind: LayoutItem["kind"] = "zone") => ({ ...item(kind, "Sample", rect(0, 0, 2000, 1000)), part: p });
+  for (const [p, drawn] of [["column", "column"], ["door", "door"], ["aisle", "aisle"], ["guard", "guard"], ["workplace", "workplace"], ["cabinet", "cabinet"], ["storage", "storage"]] as const) {
+    const [s] = layoutSurrounds(layout([part(p, p === "column" || p === "door" || p === "cabinet" ? "wall" : "zone")]));
+    assert.equal(s.kind, drawn);
+    const pieces = surroundPieces(s);
+    assert.ok(pieces.length > 0 && pieces.every((q) => q.w > 0 && q.h > 0 && q.d > 0), p!);
+  }
+});

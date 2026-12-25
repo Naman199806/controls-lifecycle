@@ -38946,6 +38946,23 @@
             ],
             "title": "Machine Id"
           },
+          "part": {
+            "anyOf": [
+              {
+                "enum": [
+                  "column",
+                  "door",
+                  "aisle",
+                  "guard"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part"
+          },
           "rotation_deg": {
             "title": "Rotation Deg",
             "type": "number"
@@ -41016,6 +41033,14 @@
       "LineLayoutItemBody": {
         "additionalProperties": false,
         "properties": {
+          "clear_mm": {
+            "default": 0,
+            "description": "Clear space round a machine for service; 0 is off.",
+            "maximum": 20000.0,
+            "minimum": 0.0,
+            "title": "Clear Mm",
+            "type": "number"
+          },
           "footprint": {
             "items": {
               "maxItems": 2,
@@ -41077,12 +41102,59 @@
             ],
             "title": "Machine Id"
           },
+          "part": {
+            "anyOf": [
+              {
+                "enum": [
+                  "column",
+                  "door",
+                  "aisle",
+                  "guard",
+                  "workplace",
+                  "cabinet",
+                  "storage"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a wall or zone item is on the floor.",
+            "title": "Part"
+          },
           "rotation_deg": {
             "default": 0,
             "exclusiveMaximum": 360.0,
             "minimum": 0.0,
             "title": "Rotation Deg",
             "type": "number"
+          },
+          "size_note": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Size Note",
+            "type": "string"
+          },
+          "size_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "model",
+                  "data_sheet",
+                  "same_model",
+                  "guess",
+                  "set",
+                  "confirmed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where a machine's size came from; guess until a person says.",
+            "title": "Size Source"
           },
           "z": {
             "default": 0,
@@ -41102,6 +41174,17 @@
       },
       "LineLayoutItemOut": {
         "properties": {
+          "clear_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clear Mm"
+          },
           "footprint": {
             "items": {
               "maxItems": 2,
@@ -41159,9 +41242,42 @@
             ],
             "title": "Machine Name"
           },
+          "part": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part"
+          },
           "rotation_deg": {
             "title": "Rotation Deg",
             "type": "number"
+          },
+          "size_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Note"
+          },
+          "size_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Source"
           },
           "z": {
             "title": "Z",
@@ -47770,6 +47886,102 @@
           "category"
         ],
         "title": "MachineShapeOut",
+        "type": "object"
+      },
+      "MachineSizeOut": {
+        "properties": {
+          "clear_mm": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Service clearance its data sheet states; off until a person uses it.",
+            "title": "Clear Mm"
+          },
+          "depth_mm": {
+            "title": "Depth Mm",
+            "type": "integer"
+          },
+          "height_mm": {
+            "title": "Height Mm",
+            "type": "integer"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "model": {
+            "description": "Maker and model as recorded; empty when unknown.",
+            "title": "Model",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "shape": {
+            "title": "Shape",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "model",
+              "data_sheet",
+              "same_model",
+              "guess"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "width_mm": {
+            "title": "Width Mm",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "machine_id",
+          "name",
+          "model",
+          "shape",
+          "width_mm",
+          "depth_mm",
+          "height_mm",
+          "source",
+          "note"
+        ],
+        "title": "MachineSizeOut",
+        "type": "object"
+      },
+      "MachineSizesOut": {
+        "properties": {
+          "machines": {
+            "description": "Every machine of the line, in flow order.",
+            "items": {
+              "$ref": "#/components/schemas/MachineSizeOut"
+            },
+            "title": "Machines",
+            "type": "array"
+          },
+          "unread_data_sheets": {
+            "description": "Manuals not read for a size yet (at most 10 are counted).",
+            "title": "Unread Data Sheets",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "machines",
+          "unread_data_sheets"
+        ],
+        "title": "MachineSizesOut",
         "type": "object"
       },
       "MachineSummaryOut": {
@@ -133530,6 +133742,92 @@
         "summary": "Line Records",
         "tags": [
           "machine-record"
+        ]
+      }
+    },
+    "/lines/{line_id}/machine-sizes": {
+      "get": {
+        "operationId": "machine_sizes_lines__line_id__machine_sizes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineSizesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Machine Sizes",
+        "tags": [
+          "machine-sizes"
+        ]
+      }
+    },
+    "/lines/{line_id}/machine-sizes/read-data-sheets": {
+      "post": {
+        "operationId": "read_data_sheets_lines__line_id__machine_sizes_read_data_sheets_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineSizesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Data Sheets",
+        "tags": [
+          "machine-sizes"
         ]
       }
     },

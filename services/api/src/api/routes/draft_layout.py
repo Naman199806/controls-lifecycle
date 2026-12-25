@@ -162,7 +162,9 @@ def make_draft(line_id: UUID, body: DraftOrderBody, principal=Depends(require("p
             raise HTTPException(422, str(exc)) from None
         drawing = layouts.Drawing(
             width_mm=drawn.width_mm, depth_mm=drawn.depth_mm, note=drawn.note,
-            items=[layouts.Item(**vars(i)) for i in drawn.items],
+            # every size the rule drew is a guess until a person sets or confirms it (brief 352)
+            items=[layouts.Item(**vars(i), **({"size_source": "guess", "size_note": drawn.sizes[i.machine_id].source[:200]}
+                                              if i.kind == "machine" else {})) for i in drawn.items],
             links=[layouts.Link(**{**vars(x), "path": []}) for x in drawn.links])
         sizes = [{**vars(size), "machine_id": str(m)} for m, size in drawn.sizes.items()]
         version = repo.create(s, line_id, drawing, order=[e.model_dump(mode="json") for e in body.order], sizes=sizes,
