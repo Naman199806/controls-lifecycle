@@ -16,7 +16,7 @@ from typing import Iterable, Protocol, Sequence
 
 import httpx
 
-from collector import __version__
+from collector import __version__, tls
 from collector.client import PERMANENT_STATUSES
 from collector.errors import CollectorUploadError
 from collector.mqtt.config import MAX_UPLOAD_SAMPLES
@@ -36,7 +36,7 @@ class HttpLiveUploader:
     def __init__(self, api_url: str, api_key: str, *, proxy: str | None = None, timeout: float = 30.0,
                  transport: httpx.BaseTransport | None = None) -> None:
         self.http = httpx.Client(
-            base_url=api_url, proxy=proxy, timeout=timeout, transport=transport,
+            base_url=api_url, proxy=proxy, timeout=timeout, transport=transport, verify=tls.context(),
             headers={"X-API-Key": api_key, "User-Agent": f"controls-lifecycle-collector/{__version__}"})
 
     def close(self) -> None:
