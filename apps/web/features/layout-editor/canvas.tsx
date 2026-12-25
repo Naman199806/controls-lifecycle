@@ -11,7 +11,7 @@ import { UnderlayImage } from "@/features/layout-import/switch";
 import type { Underlay } from "@/features/layout-import/types";
 import { addShape, beltLinks, bounds, centre, frame, linkPoints, moveItem, resizeTo, rotateTo, type ShapeKind } from "./logic";
 import type { Drawing, Item, Point } from "./types";
-import { mmPerPx, pinchView, placeBar, shortName, toMm, toPx, wheelAction, zoomAt, type Size, type View } from "./view";
+import { mmPerPx, nameRooms, pinchView, placeBar, shortName, toMm, toPx, wheelAction, zoomAt, type Size, type View } from "./view";
 
 const FILL: Record<Item["kind"], string> = {
   machine: "fill-accent-soft stroke-accent-strong", conveyor: "fill-status-mature-soft stroke-status-mature",
@@ -262,9 +262,10 @@ export function Canvas({ ref: handle, ...p }: Props) {
 
   const cell = Math.max(p.cell, p.grid);
   const text = LABEL * px;
+  const rooms = nameRooms(shown.items.filter((i) => i.kind === "machine").map((i) => { const b = bounds(i.footprint); return { id: i.id, x: b.x, y: b.y, w: b.w, h: b.d }; }), text * 1.4);
   const label = (it: Item) => {
     if (p.selected === it.id || it.kind === "zone") return it.label;
-    return shortName(it.label, Math.floor((bounds(it.footprint).w * 1.5) / px / (LABEL * 0.55)));
+    return shortName(it.label, Math.floor((rooms.get(it.id) ?? bounds(it.footprint).w * 1.5) / px / (LABEL * 0.6)) - 1);
   };
 
   // A belt's own wide target sits under the machines and conveyors, so a belt crossing a machine never takes its press.

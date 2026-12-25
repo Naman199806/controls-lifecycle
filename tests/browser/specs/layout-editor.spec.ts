@@ -256,7 +256,7 @@ test("an empty floor offers three ways to start", async ({ page }) => {
   await open(page);
   const start = page.getByRole("region", { name: "Start your floor" });
   await expect(start.getByRole("button", { name: "Upload a floor plan" })).toBeVisible();
-  await expect(start.getByRole("button", { name: "Let Racklore draft it" })).toBeDisabled();
+  await expect(start.getByRole("link", { name: "Let Racklore draft it" })).toHaveAttribute("href", /\/draft-layout/);
   await start.getByRole("button", { name: "Drag machines onto it" }).click();
   await expect(start).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Place Filler PLC cell" })).toBeFocused();

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fitView, mmPerPx, pinchView, placeBar, shortName, toMm, toPx, wheelAction, zoomAt } from "./view";
+import { fitView, mmPerPx, nameRooms, pinchView, placeBar, shortName, toMm, toPx, wheelAction, zoomAt } from "./view";
 import { emptyDrawing } from "./logic";
 
 const size = { w: 1000, h: 500 };
@@ -52,4 +52,13 @@ test("a name too long for its box keeps both ends, so numbered machines stay apa
   assert.equal(shortName("Sample machine 25", 11), "Sampl…ne 25");
   assert.notEqual(shortName("Sample machine 25", 8), shortName("Sample machine 26", 8));
   assert.equal(shortName("Sample machine 25", 5), "");
+});
+
+test("a name gets the room up to the next name on its height, and all it wants when alone", () => {
+  const box = (id: string, x: number, y: number, w = 10) => ({ id, x, y, w, h: 10 });
+  const rooms = nameRooms([box("a", 0, 0), box("b", 30, 0), box("c", 100, 2), box("d", 0, 50)], 5);
+  assert.equal(rooms.get("a"), 30);
+  assert.equal(rooms.get("b"), 30);
+  assert.equal(rooms.get("c"), 70);
+  assert.equal(rooms.get("d"), Infinity);
 });

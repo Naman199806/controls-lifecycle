@@ -65,3 +65,11 @@ export function shortName(name: string, chars: number): string {
   const head = Math.ceil((chars - 1) / 2);
   return `${name.slice(0, head).trimEnd()}…${name.slice(head + 1 - chars).trimStart()}`;
 }
+
+/** How wide each name may be, in the same unit as the boxes: up to the middle of the nearest name on the same height, so two names never meet. */
+export function nameRooms(boxes: { id: string; x: number; y: number; w: number; h: number }[], line: number): Map<string, number> {
+  const mid = (b: { x: number; w: number }) => b.x + b.w / 2;
+  return new Map(boxes.map((a) => [a.id, Math.min(Infinity, ...boxes
+    .filter((b) => b.id !== a.id && Math.abs(b.y + b.h - a.y - a.h) < line)
+    .map((b) => Math.abs(mid(b) - mid(a))))]));
+}

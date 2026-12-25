@@ -27,7 +27,7 @@ MAX_BRANCH = 12
 
 MARGIN_MM = 2000.0                   # around the drawing; the row turns run in it
 GAP_MM = 1500.0                      # between columns: room for a conveyor
-BESIDE_GAP_MM = 800.0
+BESIDE_GAP_MM = 2500.0                 # room to walk between them, and for the name drawn under the upper one
 BRANCH_GAP_MM = 1500.0
 ROW_GAP_MM = 3000.0
 BELT_MM = 500.0
