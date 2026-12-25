@@ -92,11 +92,13 @@ def test_with_no_internet_the_upload_and_update_messages_say_what_to_do(tmp_path
 
 def test_the_commands_that_make_their_own_client_trust_it_too(firewall, monkeypatch, tmp_path):
     from collector.mapping import __main__ as mapping_cli
+    from collector.mqtt.upload import HttpLiveUploader
     from collector.sources.historian import __main__ as historian_cli
 
     monkeypatch.setenv("COLLECTOR_API_KEY", "sample")
     cfg = Config(api_url=firewall, api_key_env="COLLECTOR_API_KEY", folders=[])
     for name, client in (("mapping", mapping_cli._http(cfg)),
-                         ("historian", historian_cli._http({"api_url": firewall}))):
+                         ("historian", historian_cli._http({"api_url": firewall})),
+                         ("mqtt", HttpLiveUploader(firewall, "sample").http)):
         with client:
             assert client.get("/health").status_code == 200, name
