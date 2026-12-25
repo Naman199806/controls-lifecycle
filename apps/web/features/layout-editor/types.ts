@@ -8,7 +8,8 @@ export type Drawing = Required<Omit<S["LineLayoutDrawingBody"], "background" | "
   items: Item[];
   links: Link[];
 };
-export type Item = Required<Omit<S["LineLayoutItemBody"], "machine_id">> & { machine_id: string | null };
+/** `locked` (brief 350) is left out of a new item: not locked. */
+export type Item = Required<Omit<S["LineLayoutItemBody"], "machine_id" | "locked">> & { machine_id: string | null; locked?: boolean };
 export type Link = Required<Omit<S["LineLayoutLinkBody"], "buffer_units">> & { buffer_units: number | null };
 export type Kind = Item["kind"];
 export type LinkKind = Link["kind"];

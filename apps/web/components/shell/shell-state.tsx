@@ -18,13 +18,15 @@ interface ShellState {
   searchSeed: string;
   collapsed: boolean;
   toggleCollapsed: () => void;
+  /** A page that needs the width starts the sidebar folded, unless the person opened it themselves (brief 350). */
+  setCompact: (on: boolean) => void;
   drawerOpen: boolean;
   setDrawerOpen: (open: boolean) => void;
 }
 
 const Ctx = createContext<ShellState>({
   lastLine: null, rememberLine: () => {}, searchOpen: false, setSearchOpen: () => {}, openSearch: () => {}, searchSeed: "",
-  collapsed: false, toggleCollapsed: () => {}, drawerOpen: false, setDrawerOpen: () => {},
+  collapsed: false, toggleCollapsed: () => {}, setCompact: () => {}, drawerOpen: false, setDrawerOpen: () => {},
 });
 
 const COLLAPSE_KEY = "cl.sidebar-collapsed.v1";
@@ -37,14 +39,16 @@ export function ShellStateProvider({ children }: { children: ReactNode }) {
   const [searchSeed, setSearchSeed] = useState("");
   const setSearchOpen = useCallback((open: boolean) => { setSearchOpenRaw(open); if (!open) setSearchSeed(""); }, []);
   const openSearch = useCallback((seed = "") => { setSearchSeed(seed); setSearchOpenRaw(true); }, []);
-  const [collapsed, setCollapsed] = useState(false);
+  const [stored, setStored] = useState<string | null>(null);   // "1" folded, "0" opened by the person, null never said
+  const [compact, setCompact] = useState(false);
+  const collapsed = stored === "1" || (compact && stored !== "0");
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   // Stored values are read after mount so the server render and the first client render agree.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reading browser storage after hydration
     setLastLine(readLastLine(userId));
-    try { setCollapsed(window.localStorage.getItem(COLLAPSE_KEY) === "1"); } catch { /* blocked storage */ }
+    try { setStored(window.localStorage.getItem(COLLAPSE_KEY)); } catch { /* blocked storage */ }
   }, [userId]);
 
   const rememberLine = useCallback((lineId: string) => {
@@ -53,11 +57,10 @@ export function ShellStateProvider({ children }: { children: ReactNode }) {
   }, [userId]);
 
   const toggleCollapsed = useCallback(() => {
-    setCollapsed((c) => {
-      try { window.localStorage.setItem(COLLAPSE_KEY, c ? "0" : "1"); } catch { /* blocked storage */ }
-      return !c;
-    });
-  }, []);
+    const next = collapsed ? "0" : "1";
+    try { window.localStorage.setItem(COLLAPSE_KEY, next); } catch { /* blocked storage */ }
+    setStored(next);
+  }, [collapsed]);
 
   // Ctrl+K / Cmd+K opens search from anywhere.
   useEffect(() => {
@@ -72,7 +75,7 @@ export function ShellStateProvider({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  const value = useMemo(() => ({ lastLine, rememberLine, searchOpen, setSearchOpen, openSearch, searchSeed, collapsed, toggleCollapsed, drawerOpen, setDrawerOpen }),
+  const value = useMemo(() => ({ lastLine, rememberLine, searchOpen, setSearchOpen, openSearch, searchSeed, collapsed, toggleCollapsed, setCompact, drawerOpen, setDrawerOpen }),
     [lastLine, rememberLine, searchOpen, setSearchOpen, openSearch, searchSeed, collapsed, toggleCollapsed, drawerOpen]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

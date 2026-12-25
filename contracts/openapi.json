@@ -41065,6 +41065,12 @@
             "title": "Label",
             "type": "string"
           },
+          "locked": {
+            "default": false,
+            "description": "Stays put in the editor until a person unlocks it.",
+            "title": "Locked",
+            "type": "boolean"
+          },
           "machine_id": {
             "anyOf": [
               {
@@ -41136,6 +41142,10 @@
             "title": "Label",
             "type": "string"
           },
+          "locked": {
+            "title": "Locked",
+            "type": "boolean"
+          },
           "machine_id": {
             "anyOf": [
               {
@@ -41177,7 +41187,8 @@
           "footprint",
           "height_mm",
           "rotation_deg",
-          "z"
+          "z",
+          "locked"
         ],
         "title": "LineLayoutItemOut",
         "type": "object"

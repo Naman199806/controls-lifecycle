@@ -67,7 +67,8 @@ export function MachineSelect({ label, item, machines, apply }: { label: string;
 export function NumbersPanel({ item, machines, apply }: { item: Item; machines: MachineRef[]; apply: EditProps["apply"] }) {
   const b = bounds(item.footprint), size = itemSize(item), id = item.id;
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <fieldset className="grid grid-cols-2 gap-2" disabled={item.locked}>
+      {item.locked && <p className="col-span-2 text-xs text-ink-muted">Locked. Unlock it to change it.</p>}
       <div className="col-span-2"><MachineSelect label="Machine" item={item} machines={machines} apply={apply} /></div>
       <div className="col-span-2">
         <Field label="Name">
@@ -82,7 +83,7 @@ export function NumbersPanel({ item, machines, apply }: { item: Item; machines: 
       <NumberField label="Depth" value={size.d} min={100} onCommit={(v) => apply((d) => resizeItem(d, id, itemSize(item).w, v))} />
       <NumberField label="Rotation (degrees)" value={item.rotation_deg} onCommit={(v) => apply((d) => rotateItem(d, id, v - item.rotation_deg))} />
       <NumberField label="Height (for 3D)" value={item.height_mm} onCommit={(v) => apply((d) => updateItem(d, id, { height_mm: Math.min(v, 100_000) }))} />
-    </div>
+    </fieldset>
   );
 }
 

@@ -59,6 +59,7 @@ class LineLayoutItemBody(_Strict):
     height_mm: float = Field(0, ge=0, le=100000)
     rotation_deg: float = Field(0, ge=0, lt=360)
     z: int = Field(0, ge=-1000, le=1000)
+    locked: bool = Field(False, description="Stays put in the editor until a person unlocks it.")
 
 
 class LineLayoutLinkBody(_Strict):
@@ -101,6 +102,7 @@ class LineLayoutItemOut(BaseModel):
     height_mm: float
     rotation_deg: float
     z: int
+    locked: bool
 
 
 class LineLayoutLinkOut(BaseModel):

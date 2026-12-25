@@ -75,6 +75,7 @@ def test_draft_publish_list_restore(api, world, tenants):
     assert c.get(url).json()["layout"] is None
 
     b["footprint"] = box(3000, 0)
+    b["locked"] = True
     link = {"id": str(uuid.uuid4()), "from_item": a["id"], "to_item": b["id"], "buffer_units": 12,
             "path": [[1000, 500], [3000, 500]]}
     r = c.put(f"{url}/draft", json=body(a, b, links=[link], note="moved"))
@@ -83,6 +84,7 @@ def test_draft_publish_list_restore(api, world, tenants):
     got = c.get(url).json()["layout"]
     assert got["version"] == 2 and got["current"] and got["units"] == "mm"
     assert {i["machine_name"] for i in got["items"]} == {"Filler", "Capper"}
+    assert {i["id"]: i["locked"] for i in got["items"]} == {a["id"]: False, b["id"]: True}
     assert got["links"][0]["buffer_units"] == 12
     assert c.post(f"{url}/versions/2/publish").status_code == 409
 

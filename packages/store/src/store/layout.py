@@ -35,6 +35,7 @@ class Item:
     height_mm: float = 0.0
     rotation_deg: float = 0.0
     z: int = 0
+    locked: bool = False                         # stays put in the editor until unlocked (brief 350)
     machine_name: Optional[str] = None          # read only: the machine's name today
 
 
@@ -123,7 +124,7 @@ def _row(s: TenantSession, line_id: UUID, version: int) -> Any:
 
 def _load(s: TenantSession, r: Any, current: Optional[int]) -> Layout:
     items = [Item(id=i.id, kind=i.kind, footprint=i.footprint, machine_id=i.machine_id, label=i.label,
-                  height_mm=i.height_mm, rotation_deg=i.rotation_deg, z=i.z, machine_name=i.machine_name)
+                  height_mm=i.height_mm, rotation_deg=i.rotation_deg, z=i.z, locked=i.locked, machine_name=i.machine_name)
              for i in rows(s, "select i.*, m.name as machine_name from layout_item i left join machine m "
                               "on m.id = i.machine_id where i.layout_id = :l order by i.z, i.id", l=r.id)]
     links = [Link(id=x.id, from_item=x.from_item, to_item=x.to_item, kind=x.kind, buffer_units=x.buffer_units,
@@ -207,9 +208,9 @@ def _insert(s: TenantSession, line_id: UUID, d: Drawing, restored_from: Optional
 def _write_contents(s: TenantSession, lid: UUID, d: Drawing) -> None:
     for i in d.items:
         execute(s, "insert into layout_item (layout_id, id, tenant_id, kind, machine_id, label, footprint, height_mm, "
-                   "rotation_deg, z) values (:l, :id, :t, :kind, :m, :label, cast(:fp as jsonb), :h, :rot, :z)",
+                   "rotation_deg, z, locked) values (:l, :id, :t, :kind, :m, :label, cast(:fp as jsonb), :h, :rot, :z, :locked)",
                 l=lid, id=i.id, t=s.tenant_id, kind=i.kind, m=i.machine_id, label=i.label,
-                fp=json.dumps(i.footprint), h=i.height_mm, rot=i.rotation_deg, z=i.z)
+                fp=json.dumps(i.footprint), h=i.height_mm, rot=i.rotation_deg, z=i.z, locked=i.locked)
     for x in d.links:
         execute(s, "insert into layout_link (layout_id, id, tenant_id, from_item, to_item, kind, buffer_units, path) "
                    "values (:l, :id, :t, :f, :to, :kind, :b, cast(:path as jsonb))",

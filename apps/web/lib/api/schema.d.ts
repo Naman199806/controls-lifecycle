@@ -33128,6 +33128,12 @@ export interface components {
              * @default
              */
             label: string;
+            /**
+             * Locked
+             * @description Stays put in the editor until a person unlocks it.
+             * @default false
+             */
+            locked: boolean;
             /** Machine Id */
             machine_id?: string | null;
             /**
@@ -33159,6 +33165,8 @@ export interface components {
             kind: string;
             /** Label */
             label: string;
+            /** Locked */
+            locked: boolean;
             /** Machine Id */
             machine_id: string | null;
             /** Machine Name */

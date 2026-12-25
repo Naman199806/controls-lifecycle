@@ -25,7 +25,7 @@ export function centre(points: readonly Point[]): Point {
   return [b.x + b.w / 2, b.y + b.d / 2];
 }
 
-function turn(p: Point, about: Point, deg: number): Point {
+export function turn(p: Point, about: Point, deg: number): Point {
   const a = (deg * Math.PI) / 180, cos = Math.cos(a), sin = Math.sin(a);
   const dx = p[0] - about[0], dy = p[1] - about[1];
   return [tidy(about[0] + dx * cos - dy * sin), tidy(about[1] + dx * sin + dy * cos)];
@@ -69,7 +69,7 @@ export function updateItem(d: Drawing, id: string, patch: Partial<Item>): Drawin
 }
 
 /** Replace an item's footprint; the end of each link path at this item moves with its centre. */
-function reshape(d: Drawing, id: string, footprint: Point[], patch: Partial<Item> = {}): Drawing {
+export function reshape(d: Drawing, id: string, footprint: Point[], patch: Partial<Item> = {}): Drawing {
   const it = d.items.find((i) => i.id === id);
   if (!it || (JSON.stringify(it.footprint) === JSON.stringify(footprint) && !Object.keys(patch).length)) return d;
   const before = centre(it.footprint as Point[]), after = centre(footprint);
@@ -88,7 +88,7 @@ function reshape(d: Drawing, id: string, footprint: Point[], patch: Partial<Item
 /** Put the footprint's top-left corner at (x, y), kept inside the drawing. */
 export function placeRect(d: Drawing, id: string, x: number, y: number): Drawing {
   const it = d.items.find((i) => i.id === id);
-  if (!it) return d;
+  if (!it || it.locked) return d;
   const b = bounds(it.footprint as Point[]);
   const dx = clamp(x, 0, d.width_mm - b.w) - b.x, dy = clamp(y, 0, d.depth_mm - b.d) - b.y;
   return reshape(d, id, it.footprint.map((p) => [tidy(p[0] + dx), tidy(p[1] + dy)] as Point));
@@ -104,7 +104,7 @@ export function moveItem(d: Drawing, id: string, dx: number, dy: number, grid: n
 
 export function rotateItem(d: Drawing, id: string, delta: number): Drawing {
   const it = d.items.find((i) => i.id === id);
-  if (!it || delta % 360 === 0) return d;
+  if (!it || it.locked || delta % 360 === 0) return d;
   const about = centre(it.footprint as Point[]);
   return reshape(d, id, it.footprint.map((p) => turn(p as Point, about, delta)),
     { rotation_deg: tidy((((it.rotation_deg + delta) % 360) + 360) % 360) });
@@ -121,7 +121,7 @@ export function frame(it: Item): { origin: Point; far: Point; top: Point; w: num
 /** Size along the item's own sides, holding the corner where they start. */
 export function resizeItem(d: Drawing, id: string, w: number, depth: number): Drawing {
   const it = d.items.find((i) => i.id === id);
-  if (!it) return d;
+  if (!it || it.locked) return d;
   const points = local(it), b = bounds(points), { origin } = frame(it);
   const sx = Math.max(MIN_SIZE_MM, w) / (b.w || 1), sy = Math.max(MIN_SIZE_MM, depth) / (b.d || 1);
   // Scale in the item's own frame, then turn about that frame's corner and put the corner back where it was.
@@ -202,7 +202,7 @@ export function setMachine(d: Drawing, id: string, machine: MachineRef | null): 
 }
 
 export function removeItem(d: Drawing, id: string): Drawing {
-  if (!d.items.some((i) => i.id === id)) return d;
+  if (!d.items.some((i) => i.id === id && !i.locked)) return d;
   return { ...d, items: d.items.filter((i) => i.id !== id), links: d.links.filter((l) => l.from_item !== id && l.to_item !== id) };
 }
 

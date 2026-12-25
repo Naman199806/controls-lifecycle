@@ -5,7 +5,7 @@ import type { Layout, LayoutItem } from "../line-map/types";
 
 const box = (x: number, y: number, w: number, d: number): [number, number][] => [[x, y], [x + w, y], [x + w, y + d], [x, y + d]];
 const item = (id: string, kind: "zone" | "wall", label: string, footprint: [number, number][], height_mm = 0): LayoutItem =>
-  ({ id: `sample-surround-${id}`, kind, label, footprint, z: -5, machine_id: null, machine_name: null, height_mm, rotation_deg: 0 });
+  ({ id: `sample-surround-${id}`, kind, label, footprint, z: -5, machine_id: null, machine_name: null, height_mm, rotation_deg: 0, locked: false });
 
 export function withSampleSurroundings(layout: Layout, drawing: boolean): Layout {
   const { width_mm: width, depth_mm: depth } = layout;

@@ -20,6 +20,7 @@ Stored once so every view draws the same floor. A published version is never edi
 
 - `line_layout` (one row per version: draft or published, bounds, origin, background), `layout_item`, `layout_link`.
 - Current = the published version with the latest `published_at`.
+- `layout_item.locked` (`db/migrations/0350_layout_lock.sql`, brief 350): the editor will not move, size, turn or remove a locked item. The floor-plan import locks walls and columns. It is a guard against slips, not a permission: the API saves whatever drawing it is sent.
 - Footprint points are as drawn, in mm; `rotation_deg` is already applied to them.
 - Rules: a broken drawing is not saved; bounds and machine overlap above 5% stop a publish only.
 
@@ -63,7 +64,7 @@ A fixed rule drafts the drawing from the machine order: rows that turn back, con
 |---|---|
 | API `layout` | read, save a new draft, update your own newest draft (409 otherwise, and on a clash), publish, restore; keep and read the drawing behind it |
 | Web `/lines/[id]/layout-editor` > Import floor plan | upload a DXF, check what was read, match, set scale, open as a draft (brief 317); never publishes |
-| Web `/lines/[id]/layout-editor` (More > Check the setup) | place, move, size, turn, draw, connect, with checks while drawing (brief 349); autosaves drafts and publishes |
+| Web `/lines/[id]/layout-editor` (More > Check the setup) | place, move, size, turn, draw, connect, with checks while drawing (brief 349); pick several, guides and distances, line up and space evenly, copy, lock, all by keyboard too (brief 350); autosaves drafts and publishes |
 | Web `/lines/[id]/map` | read only: the live 2D map, its overlays, shift replay and floor TV view |
 | Web `/lines/[id]/3d` | read only: the live 3D view; the 2D map where 3D cannot run |
 | API `GET`/`PUT /lines/{id}/areas` | the approved areas; an empty list goes back to the suggestion |

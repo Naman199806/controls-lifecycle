@@ -10,7 +10,7 @@ const box = (x: number, y: number, w: number, h: number): [number, number][] => 
 
 function item(id: string, kind: LayoutItem["kind"], label: string, footprint: [number, number][], z: number,
   machine?: { id: string; name: string }): LayoutItem {
-  return { id, kind, label, footprint, z, machine_id: machine?.id ?? null, machine_name: machine?.name ?? null, height_mm: kind === "machine" ? 2400 : 0, rotation_deg: 0 };
+  return { id, kind, label, footprint, z, machine_id: machine?.id ?? null, machine_name: machine?.name ?? null, height_mm: kind === "machine" ? 2400 : 0, rotation_deg: 0, locked: false };
 }
 
 /** Machines in flow order, a conveyor between neighbours, rows of ten that snake back and forth. */

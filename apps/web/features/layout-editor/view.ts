@@ -58,9 +58,16 @@ export function placeBar(picked: ScreenBox, bar: Size, area: Size): { left: numb
   return { left: Math.round(left), top: Math.round(top) };
 }
 
-/** A name in `chars` characters: the middle goes, so "Filler 1" and "Filler 2" never read the same. */
-export function shortName(name: string, chars: number): string {
+const lastNumber = (name: string) => /(\d+)\D*$/.exec(name)?.[1] ?? "";
+
+/**
+ * A name in `chars` characters. One that does not fit becomes its last number, when `byNumber` (no other machine has
+ * that number); else its middle goes, so "Filler A" and "Filler B" never read the same.
+ */
+export function shortName(name: string, chars: number, byNumber = true): string {
   if (name.length <= chars) return name;
+  const number = byNumber ? lastNumber(name) : "";
+  if (number && number.length <= chars) return number;
   if (chars < 6) return "";
   const head = Math.ceil((chars - 1) / 2);
   return `${name.slice(0, head).trimEnd()}…${name.slice(head + 1 - chars).trimStart()}`;
@@ -72,4 +79,29 @@ export function nameRooms(boxes: { id: string; x: number; y: number; w: number; 
   return new Map(boxes.map((a) => [a.id, Math.min(Infinity, ...boxes
     .filter((b) => b.id !== a.id && Math.abs(b.y + b.h - a.y - a.h) < line)
     .map((b) => Math.abs(mid(b) - mid(a))))]));
+}
+
+/**
+ * Each machine's name as far as it fits. Where not even a number fits side by side, the numbers go in turn under and
+ * over their boxes, which gives each twice the room.
+ */
+export function machineNames(
+  machines: { id: string; name: string; x: number; y: number; w: number; h: number }[], char: number, line: number,
+): Map<string, { text: string; over: boolean }> {
+  const rooms = nameRooms(machines, line);
+  const numbers = machines.map((m) => lastNumber(m.name));
+  const alone = (name: string) => numbers.filter((n) => n === lastNumber(name)).length === 1;
+  const out = new Map(machines.map((m) => [m.id, { text: shortName(m.name, Math.floor((rooms.get(m.id) ?? m.w) / char) - 1, alone(m.name)), over: false }]));
+  if ([...out.values()].every((n) => n.text)) return out;
+  const across = machines.slice().sort((a, b) => a.x - b.x);
+  for (const [half, over] of [[0, false], [1, true]] as const) {
+    const turn = across.filter((_, n) => n % 2 === half);
+    const room = nameRooms(turn, line);
+    for (const m of turn) {
+      if (out.get(m.id)!.text) continue;
+      const number = alone(m.name) ? lastNumber(m.name) : "";
+      if (number && number.length * char <= (room.get(m.id) ?? m.w)) out.set(m.id, { text: number, over });
+    }
+  }
+  return out;
 }

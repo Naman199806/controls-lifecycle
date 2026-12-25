@@ -5,7 +5,7 @@ import { beltPieces, belts, blocksSight, contrastOf, layoutSurrounds, lookOf, LO
 
 const rect = (x: number, y: number, w: number, d: number): [number, number][] => [[x, y], [x + w, y], [x + w, y + d], [x, y + d]];
 const item = (kind: LayoutItem["kind"], label: string, footprint: [number, number][], height = 0): LayoutItem =>
-  ({ id: label, kind, label, footprint, height_mm: height, rotation_deg: 0, z: 0, machine_id: null, machine_name: null });
+  ({ id: label, kind, label, footprint, height_mm: height, rotation_deg: 0, z: 0, machine_id: null, machine_name: null, locked: false });
 const layout = (items: LayoutItem[]) => ({ items }) as unknown as Layout;
 const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-6, `${a} is not ${b}`);
 
