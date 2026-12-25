@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { medianOf, runnerSpeed, settle } from "../fixtures/perf-gate";
+import { frameLimit, medianOf, runnerSpeed, settle } from "../fixtures/perf-gate";
 import { HAS_3D, NO_3D, open3d } from "../fixtures/line-3d";
 
 /**
@@ -13,7 +13,7 @@ test.use({ viewport: { width: 1180, height: 820 }, hasTouch: true });
 
 test("3D: 60 machines hold 30 fps on a throttled tablet profile", async ({ page, browser }, info) => {
   test.skip(!HAS_3D, NO_3D);
-  const limit = (BUDGET_MS + 1) * (await runnerSpeed(browser)).scale;
+  const limit = frameLimit(BUDGET_MS, (await runnerSpeed(browser)).scale);
   const session = await page.context().newCDPSession(page);
   await open3d(page, "/lines/line-a1/3d?sample=60");
   const view = page.locator("[data-line-3d]");

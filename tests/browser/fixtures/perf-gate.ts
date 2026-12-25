@@ -14,6 +14,11 @@ export const MAX_SCALE = 1.6;
 
 export const speedScale = (workMs: number) => Math.min(MAX_SCALE, Math.max(1, workMs / REFERENCE_MS));
 
+/** A frame-time budget on this runner. A 60 Hz screen only shows whole frames (33 ms or 50, nothing between), so the
+ *  scaled budget is rounded to the nearest frame; the 1 ms covers the screen's own rounding. */
+const SCREEN_FRAME_MS = 1000 / 60;
+export const frameLimit = (budgetMs: number, scale: number) => Math.round((budgetMs * scale) / SCREEN_FRAME_MS) * SCREEN_FRAME_MS + 1;
+
 /** In the page: what a busy screen costs (compiling script, building rows, style and layout, JSON). Returns ms. */
 function fixedWork() {
   const start = performance.now();
@@ -37,7 +42,8 @@ function fixedWork() {
 
 const measured = new Map<number, Promise<{ workMs: number; scale: number }>>();
 
-/** This runner's speed, timed once per worker (median of 5) and printed in the log. */
+/** This runner's speed, timed once per worker and printed in the log. The fastest of 7 runs: anything else going on
+ *  only makes a run slower, and would make the budgets too lenient. Call it before the test opens a page. */
 export function runnerSpeed(browser: Browser, rate = 4) {
   let speed = measured.get(rate);
   if (!speed) {
@@ -46,11 +52,11 @@ export function runnerSpeed(browser: Browser, rate = 4) {
       const page = await context.newPage();
       await (await context.newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate });
       const times: number[] = [];
-      for (let i = 0; i < 5; i++) times.push(await page.evaluate(fixedWork));
+      for (let i = 0; i < 7; i++) times.push(await page.evaluate(fixedWork));
       await context.close();
-      const workMs = median(times);
+      const workMs = Math.min(...times);
       const scale = speedScale(workMs);
-      console.log(`PERF runner speed (${rate}x CPU): fixed work ${Math.round(workMs)} ms (reference ${REFERENCE_MS} ms), budgets x${scale.toFixed(2)}`);
+      console.log(`PERF runner speed (${rate}x CPU): fixed work ${Math.round(workMs)} ms (median ${Math.round(median(times))} ms, reference ${REFERENCE_MS} ms), budgets x${scale.toFixed(2)}`);
       return { workMs, scale };
     })();
     measured.set(rate, speed);
