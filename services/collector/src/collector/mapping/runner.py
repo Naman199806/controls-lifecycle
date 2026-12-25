@@ -5,6 +5,8 @@ Three tasks share one stop event:
             map -> subscribe its addresses. Every map_refresh_s the map is fetched again; when its addresses
             change the reader resubscribes. A lost source is reported (health "down") and retried.
             A link that is up but has stopped delivering (watchdog.py, brief 333) is subscribed again.
+            After a lost link or a restart (brief 336) the reader takes up the kept subscription where the source
+            can, asks it for what was missed, and records as a gap what cannot be got back.
   uploader  every flush_interval_s, send buffered values (oldest first) to the API in a worker thread.
   health    every health_interval_s, report up / quiet / down, the buffered count and this host's clock.
 
@@ -31,7 +33,7 @@ from collector.mapping.config import ConnectionConfig
 from collector.mapping.signal_map import load_signal_map
 from collector.mapping.uplink import SignalMap, Uplink
 from collector.mapping.watchdog import DeliveryWatch
-from collector.sources.base import Source, Value
+from collector.sources.base import Source, SourceGap, Value
 
 log = logging.getLogger("collector.connection")
 
@@ -84,6 +86,13 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
         buffer.add([v])
         stats["values"] += 1
 
+    def keep_gaps(gaps: list[SourceGap]) -> None:
+        for g in gaps:
+            buffer.add_gap(g.start, g.end, g.reason, g.addresses)
+            stats["gaps"] = stats.get("gaps", 0) + 1
+            log.warning("a stretch could not be read: %s to %s, %s", g.start.isoformat(), g.end.isoformat(), g.reason,
+                        extra={"kind": cfg.kind})
+
     async def report() -> None:
         quiet = watch.quiet_for() if stats["connected"] else None
         status = "down" if not stats["connected"] else "quiet" if quiet is not None else "up"
@@ -126,9 +135,19 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
 
     async def reader() -> None:
         attempt = 0
+        kept = False                                    # a subscription survives on the server through this drop
+        current: list[str] = []
+        lost = (buffer.anchors(), buffer.heard())       # what a restart of this collector may have missed
         while not stop.is_set():
+            resumed = False
             try:
-                await source.connect()
+                if kept:
+                    resumed = await source.resume()
+                    if not resumed:
+                        await source.close()
+                        kept = False
+                if not resumed:
+                    await source.connect()
             except CollectorConfigError as e:
                 fatal.append(e)
                 stop.set()
@@ -141,14 +160,22 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
                 continue
             attempt = 0
             stats["connected"] = True
-            current: list[str] = []
+            kept = False
             try:
-                nodes = await source.browse()
-                await asyncio.to_thread(_quiet, uplink.send_browse, nodes, ok=True)
-                next_map = 0.0
+                if resumed:
+                    stats["resumed"] = stats.get("resumed", 0) + 1
+                    watch.subscribed(current)
+                else:
+                    current = []
+                    nodes = await source.browse()
+                    await asyncio.to_thread(_quiet, uplink.send_browse, nodes, ok=True)
+                next_map = clock() + cfg.map_refresh_s if resumed else 0.0
                 next_watch = clock() + watch_every
                 while not stop.is_set():
-                    await source.check()                         # a dead link raises here, and we reconnect below
+                    heard = await source.check()                 # a dead link raises here, and we reconnect below
+                    if heard is not None and lost is None:
+                        buffer.set_heard(heard)
+                    keep_gaps(source.take_gaps())
                     if clock() >= next_map:
                         next_map = clock() + cfg.map_refresh_s
                         m = await asyncio.to_thread(_map_or_none, uplink, cfg)
@@ -159,6 +186,15 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
                                 await source.subscribe(m.addresses, on_value, period_ms=cfg.period_ms)
                             current = m.addresses
                             stats["subscribed"] = len(current)
+                    if current and lost is not None:
+                        anchors = {a: t for a, t in lost[0].items() if a in current}
+                        values, gaps = await source.catch_up(current, anchors, lost[1], resumed=resumed)
+                        for v in values:                          # their own times; the API keeps each once
+                            if v.good and not (isinstance(v.value, float) and not math.isfinite(v.value)):
+                                buffer.add([v])
+                                stats["values"] += 1
+                        keep_gaps(gaps)
+                        lost = None
                     if current and clock() >= next_watch:
                         next_watch = clock() + watch_every
                         await check_delivery(current)
@@ -170,13 +206,23 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
                 stats["last_error"] = scrub(f"{type(e).__name__}: {e}")
                 stats["reconnects"] = stats.get("reconnects", 0) + 1
                 log.warning("connection source lost; reconnecting", extra={"kind": cfg.kind})
+                if lost is None:
+                    lost = (buffer.anchors(), buffer.heard())
+                if not stop.is_set():
+                    try:
+                        kept = await source.suspend()
+                    except Exception:
+                        log.debug("could not keep the subscription", exc_info=True)
                 await asyncio.to_thread(uplink.send_health, "down", buffered=buffer.count(), error=stats["last_error"])
             finally:
                 stats["connected"] = False
-                try:
-                    await source.close()
-                except Exception:
-                    pass
+                if not kept:
+                    try:
+                        await source.close()
+                    except Exception:
+                        pass
+        if kept:                                        # stopped while the link was down
+            await source.close()
 
     async def uploader() -> None:
         while True:

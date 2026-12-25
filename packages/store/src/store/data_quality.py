@@ -17,7 +17,7 @@ from typing import Any, Optional
 from uuid import UUID
 
 from ._sql import one_or_none, rows
-from .connections import _json
+from .connections import ConnectionGap, _json, line_gaps
 from .errors import StoreNotFound
 from .notification_events import EventIn, emit
 from .session import ServiceSession, TenantSession
@@ -67,6 +67,7 @@ class LineInputs:
     drift_seconds: Optional[float]
     truncated: bool = False
     connection_labels: dict[str, str] = field(default_factory=dict)
+    link_gaps: tuple[ConnectionGap, ...] = ()
 
 
 def line_inputs(s: TenantSession, line_id: UUID, start: datetime, end: datetime) -> LineInputs:
@@ -107,7 +108,8 @@ def line_inputs(s: TenantSession, line_id: UUID, start: datetime, end: datetime)
         line_id=ln.id, line_name=ln.name, plant_id=ln.plant_id, connection_ids=tuple(ids), signals=tuple(signals),
         samples=tuple(samples), drift_seconds=drift, truncated=truncated,
         stops=tuple(StopRow(r.id, r.machine_id, r.started_at, r.ended_at, r.reason_code) for r in stops if r.machine_id),
-        connection_labels={str(c.id): c.endpoint_label for c in conns})
+        connection_labels={str(c.id): c.endpoint_label for c in conns},
+        link_gaps=tuple(line_gaps(s, line_id, start, end)) if ids else ())
 
 
 # ---- the worker ---------------------------------------------------------------------------------------

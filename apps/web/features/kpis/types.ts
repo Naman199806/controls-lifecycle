@@ -88,6 +88,8 @@ export interface LineKpis {
   planned_downtime_minutes: number;
   data: { runs: number; events: number };
   source: string;
+  /** Stretches nothing could be read for after a dropped link (brief 336); left out of every number. */
+  gaps?: { start: string; end: string; reason: string }[];
 }
 
 export interface KpiTopLoss extends KpiLoss { line_id: string | null; line_name: string | null }

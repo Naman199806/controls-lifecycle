@@ -19,3 +19,5 @@ Not a root package in `.importlinter`, so no import contract applies. Keep it to
 `.github/workflows/plant-rig.yml` (`pytest -q services/plantsim`, plant-in-a-box e2e) and `perf.yml` (year-of-data budgets).
 
 See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
+
+`OpcuaPlc(history=True)` keeps an hour of history and answers HistoryRead (brief 336). It also moves publishing to the new session on TransferSubscriptions, which asyncua's server does not do by itself.

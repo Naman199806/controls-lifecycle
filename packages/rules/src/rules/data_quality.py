@@ -8,6 +8,7 @@ Per mapped signal (the roles of ``rules.signals``):
   frozen            a counter or speed that sent nothing for FROZEN_FACTOR x its usual rate (at least FROZEN_MIN_S),
                     or a good-count that kept reporting the same number for UNCHANGED_FACTOR x its rate while the
                     machine was running
+  link_gap          a stretch the collector could not read after a dropped connection (brief 336)
   gap               two values further apart than the larger of GAP_MIN_S and GAP_FACTOR x the usual rate
   counter_reset     a counter went down to (nearly) zero: a PLC restart or a reset. Handled, never negative production
   counter_rollover  a counter wrapped past its maximum (16 or 32 bit, or a declared maximum). Handled
@@ -56,12 +57,12 @@ COUNTER_ROLES = ("good_count", "reject_count")
 NON_NEGATIVE_ROLES = ("good_count", "reject_count", "speed")
 
 CODES = ("frozen", "gap", "counter_reset", "counter_rollover", "counter_backwards", "out_of_range", "bad_quality",
-         "future_timestamp", "clock_drift", "duplicate_stop")
+         "future_timestamp", "clock_drift", "duplicate_stop", "link_gap")
 TITLES = {
     "frozen": "Frozen", "gap": "Gap in the data", "counter_reset": "Counter reset", "counter_rollover": "Counter rollover",
     "counter_backwards": "Counter went backwards", "out_of_range": "Value outside physical limits",
     "bad_quality": "Bad or uncertain quality", "future_timestamp": "Timestamp from the future",
-    "clock_drift": "Collector clock off", "duplicate_stop": "Duplicate stop",
+    "clock_drift": "Collector clock off", "duplicate_stop": "Duplicate stop", "link_gap": "Not read",
 }
 ROLE_LABELS = {"run_state": "machine state", "good_count": "good count", "reject_count": "reject count",
                "fault_code": "stop reason", "speed": "speed"}
@@ -286,6 +287,7 @@ def counter_deltas(samples: Sequence[Sample], *, counter_max: Optional[float] = 
 
 def _fix(code: str) -> Optional[str]:
     return {"frozen": "connection", "gap": "connection", "bad_quality": "connection", "future_timestamp": "connection",
+            "link_gap": "connection",
             "clock_drift": "connection", "out_of_range": "mapping", "counter_backwards": "mapping"}.get(code)
 
 
@@ -528,14 +530,15 @@ def trust_for(kpi: str, *, specs: Sequence[SignalSpec], quality: Mapping[str, Si
         text = f"{who}{f.title.lower()}, {f.detail}"
         if text not in reasons:
             reasons.append(text)
-    gaps = tuple(merge(c for f, c in clipped if f.code == "gap"))
+    gaps = tuple(merge(c for f, c in clipped if f.code in ("gap", "link_gap")))
     mins = round(sum((b - a).total_seconds() for a, b in merge(c for _f, c in clipped)) / 60.0, 1)
     return Trust("check", tuple(reasons[:5]), gaps, mins)
 
 
 def assess(specs: Sequence[SignalSpec], samples: Mapping[str, Sequence[Sample]], *, start: datetime, end: datetime,
            now: datetime, clock_drift_seconds: Optional[float] = None, stops: Sequence[StopRef] = (),
-           state_rule: StateRule = DEFAULT_STATE_RULE) -> Assessment:
+           state_rule: StateRule = DEFAULT_STATE_RULE,
+           link_gaps: Sequence[tuple[datetime, datetime, Sequence[str]]] = ()) -> Assessment:
     """All checks for a line's mapped signals, and a trust label for each KPI (line level and per machine)."""
     by_machine: dict[str, list[SignalSpec]] = {}
     for sp in specs:
@@ -549,6 +552,10 @@ def assess(specs: Sequence[SignalSpec], samples: Mapping[str, Sequence[Sample]],
     for sp in specs:
         ss = _clean(samples.get(sp.address, ()))
         fs = check_signal(sp, ss, now=now, producing=windows.get(sp.machine_id))
+        fs += [_mk(sp, "link_gap", "problem", a, b,
+                   f"the connection dropped and nothing could be read from {_fmt(a)} to {_fmt(b)} "
+                   f"({_span((b - a).total_seconds() / 60)}); it is not counted as running or stopped")
+               for a, b, addresses in link_gaps if not addresses or sp.address in addresses]
         last = next((s for s in reversed(ss) if s.value is not None), None)
         quality[sp.address] = SignalQuality(sp, len(ss), last.ts if last else None, last.value if last else None,
                                             tuple(fs))
@@ -587,7 +594,8 @@ def assess_inputs(inputs: Any, *, start: datetime, end: datetime, now: datetime)
         data.setdefault(r.address, []).append(Sample(r.ts, r.value if not isinstance(r.value, str) else _text(r.value),
                                                      r.received_at))
     stops = [StopRef(str(x.machine_id), x.started_at, x.ended_at, x.reason_code, str(x.id)) for x in inputs.stops]
-    return assess(specs, data, start=start, end=end, now=now, clock_drift_seconds=inputs.drift_seconds, stops=stops)
+    return assess(specs, data, start=start, end=end, now=now, clock_drift_seconds=inputs.drift_seconds, stops=stops,
+                  link_gaps=[(g.start, g.end, ()) for g in getattr(inputs, "link_gaps", ())])
 
 
 def _text(v: str) -> Any:
