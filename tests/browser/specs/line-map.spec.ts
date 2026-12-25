@@ -22,7 +22,7 @@ test.describe("line map @ 1440", () => {
     await expect(page.locator(`${map} [data-direction]`)).toHaveCount(count - 1);
     await expect(page.locator(`${map} [data-scale-bar]`)).toContainText(" m");
     await expect(page.locator(`${map} [data-constraint]`)).toHaveCount(1);
-    await expect(page.locator(`${map} [data-constraint]`)).toContainText("Holding the line back");
+    await expect(page.locator(`${map} [data-constraint]`)).toContainText("holding the line back");
     await expect(page.getByText("Active-period method, Roser")).toBeVisible();
     await expect(page.getByText("Sample data").first()).toBeVisible();
     await expect(page.getByRole("link", { name: "Line map", exact: true })).toBeVisible();
@@ -48,20 +48,19 @@ test.describe("line map @ 1440", () => {
     expect((await floor.boundingBox())!.x).toBeGreaterThan(fitted.x + 80);
   });
 
-  test("hover and keyboard open the card; a click opens the machine page", async ({ page }) => {
+  test("click and keyboard show the machine's card beside the map; Back closes it", async ({ page }) => {
     await page.goto(URL);
-    const trigger = page.getByRole("button", { name: "Machine card: Filler PLC cell" });
-    await trigger.hover();
+    const trigger = page.locator(map).getByRole("button", { name: "Machine card: Filler PLC cell" });
     const card = page.locator('[data-machine-card="mach-filler"]');
-    await expect(card).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(card).toBeHidden();
-    await page.mouse.move(0, 0);
+    await trigger.click();
+    await expect(card.getByRole("region", { name: "Current stop" })).toBeVisible();
+    await expect(page).toHaveURL(/machine=mach-filler/);
+    await page.goBack();
+    await expect(card).toHaveCount(0);
     await trigger.focus();
     await page.keyboard.press("Enter");
     await expect(card).toBeVisible();
-    await page.keyboard.press("Escape");
-    await trigger.click();
+    await card.getByRole("link", { name: "Open the machine page" }).click();
     await expect(page).toHaveURL(/\/machines\/mach-filler$/);
   });
 
@@ -74,8 +73,8 @@ test.describe("line map @ 1440", () => {
     await page.locator(map).focus();
     for (const name of names) {
       await page.keyboard.press("Tab");
-      await expect(page.getByRole("button", { name: name!, exact: true })).toBeFocused();
-      await expect(page.getByRole("button", { name: name!, exact: true })).toBeInViewport();
+      await expect(page.locator(map).getByRole("button", { name: name!, exact: true })).toBeFocused();
+      await expect(page.locator(map).getByRole("button", { name: name!, exact: true })).toBeInViewport();
     }
   });
 

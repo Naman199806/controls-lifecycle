@@ -1,54 +1,35 @@
 "use client";
-/** The line in 3D (brief 312). The scene is a canvas; each machine's name, state (word and glyph, never colour alone),
- *  stop reason and card (brief 309) are HTML on top, so they are read, reached by keyboard and tapped like on the 2D
- *  map. Hover or tap the machine or its label for the card; a mouse click opens the machine page. */
+/** The line in 3D (brief 312). The scene is a canvas; the labels are HTML on top, so they are read, reached by keyboard
+ *  and tapped. Only the machines and areas that matter are labelled, no label covers another, and the camera flies to the
+ *  area or machine chosen (at once with reduced motion) (brief 340). */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button, cx } from "@/components/ui/primitives";
-import { machineItems } from "../line-map/geometry";
-import { machineSentence, openMachine, useClickThrough } from "../line-map/machine-box";
-import { MAP_STATES, statusOf, type MachineStatus } from "../line-map/state";
+import { arrange } from "../line-map/arrange";
+import { PRIORITY } from "../line-map/focus";
+import { ease, machineItems } from "../line-map/geometry";
+import { AreaWords, MachineWords } from "../line-map/label-body";
+import type { PictureProps } from "../line-map/line-view";
+import { machineSentence } from "../line-map/machine-box";
+import { statusOf } from "../line-map/state";
 import type { Layout } from "../line-map/types";
 import type { LiveMachine } from "../live/types";
-import { MachineCard } from "../machine-card";
 import { MarkChips } from "../map-overlays/controls";
-import type { Mark, Marks } from "../map-overlays/types";
+import type { Marks } from "../map-overlays/types";
 import { getMachineModels } from "./models";
-import { unstack, type ViewName } from "./scene";
+import { blocks, cameraFor, floorOf, focusPose, projectPoint, tween, type Pose, type ViewName } from "./scene";
 import { createStage, type Spot, type Stage } from "./stage";
 
 const VIEWS: [ViewName, string][] = [["orbit", "Orbit view"], ["top", "Top view"], ["walk", "Walk height"]];
-/** More labels than this are placed on every other drawing while the view moves: moving them costs the browser more
- *  than the 3D picture does (brief 318). They settle where they belong as soon as the view rests. */
-const CROWDED = 30;
 const WALK: [string, string][] = [["ArrowLeft", "Turn left"], ["ArrowUp", "Step forward"], ["ArrowDown", "Step back"], ["ArrowRight", "Turn right"]];
+const FLIGHT_MS = 900;
+/** Frames further apart than this while the view keeps moving mean a slow device, where moving the labels costs more
+ *  than the picture (brief 318). They are then put away, never left pointing at the wrong machine, and come back placed
+ *  as soon as the view rests. */
+const SLOW_MS = 25;
+const REST_MS = 150;
+const LABEL = "invisible absolute left-0 top-0 w-max will-change-transform";
 
-function Label({ machineId, name, status, constraint, marks, open, onOpenChange, onFocus, attach }: {
-  machineId: string; marks?: ReadonlyArray<Mark>; name: string; status: MachineStatus; constraint: boolean; open: boolean;
-  onOpenChange: (open: boolean) => void; onFocus: () => void; attach: (el: HTMLDivElement | null) => void;
-}) {
-  const clickThrough = useClickThrough(machineId);
-  const s = MAP_STATES[status.state];
-  return (
-    <div ref={attach} role="group" aria-label={[machineSentence(name, status, constraint), ...(marks ?? []).map((m) => m.text)].join(", ")} data-machine={machineId}
-      data-state={status.state} data-constraint={constraint || undefined} onFocus={onFocus}
-      className="absolute left-0 top-0 w-max max-w-44 opacity-0 max-md:max-w-32 will-change-transform" {...clickThrough}>
-      {/* The words are a picture under the card's button (as on the 2D map), so the button keeps one plain name. */}
-      <div aria-hidden className={cx("flex flex-col items-center rounded-md border-2 px-1.5 py-0.5 text-center text-xs leading-tight", s.box)}>
-        <span className="max-w-full truncate font-semibold text-ink">{name}</span>
-        <span className={cx("font-semibold", s.pill)}>{s.glyph} {s.label}</span>
-        {status.reason && <span data-reason className="line-clamp-2 break-words text-ink">{status.reason}</span>}
-        {constraint && <span className="rounded bg-accent px-1 font-semibold text-accent-ink">Holding the line back</span>}
-        {!!marks?.length && <MarkChips marks={marks} className="pointer-events-none" />}
-      </div>
-      <MachineCard machineId={machineId} name={name} side="right" open={open} onOpenChange={onOpenChange}
-        className="absolute inset-0 cursor-pointer rounded-md">
-        <span className="sr-only">{machineSentence(name, status, constraint)}</span>
-      </MachineCard>
-    </div>
-  );
-}
-
-export function Line3D({ layout, machines, constraintId, marks, light, startedAt, onFail }: {
+export function Line3D({ layout, machines, constraintId, marks, light, startedAt, onFail, labels, areaLabels, focus, selected, minutes, onSelect, onArea }: PictureProps & {
   layout: Layout; marks?: Marks; machines: ReadonlyArray<LiveMachine>; constraintId: string | null;
   /** A weak device that asked for 3D anyway. */
   light: boolean;
@@ -58,19 +39,24 @@ export function Line3D({ layout, machines, constraintId, marks, light, startedAt
 }) {
   const region = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
+  const words = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
-  const labels = useRef(new Map<string, HTMLDivElement>());
-  // Label sizes, measured once: reading them on every frame makes the browser lay the page out again.
-  const sizes = useRef({ width: 0, of: new Map<string, { w: number; h: number }>() });
+  // Label sizes, measured once a render: reading them on every frame makes the browser lay the page out again.
+  const sizes = useRef(new Map<string, { w: number; h: number }>());
+  const room = useRef<{ width: number; height: number } | null>(null);
+  useEffect(() => {
+    // A new size of the picture (the window turned or resized): measure everything again at the next drawing.
+    const watch = new ResizeObserver(() => { room.current = null; sizes.current.clear(); });
+    watch.observe(host.current!);
+    return () => watch.disconnect();
+  }, []);
+  const seen = useRef<{ spots: ReadonlyMap<string, Spot>; camera: Pose } | null>(null);
   const [ready, setReady] = useState(0);
   const [view, setView] = useState<ViewName>("orbit");
-  const [open, setOpen] = useState<string | null>(null);
-  const press = useRef<{ x: number; y: number; type: string } | null>(null);
-  const hover = useRef<{ id: string | null; timer?: ReturnType<typeof setTimeout> }>({ id: null });
+  const press = useRef<{ x: number; y: number } | null>(null);
+  const flight = useRef(0);
   const fail = useRef(onFail);
   useEffect(() => { fail.current = onFail; });
-  // A render can change a label's words (state, stop reason, overlay marks): measure again.
-  useLayoutEffect(() => { sizes.current.of.clear(); });
 
   const drawn = machineItems(layout);
   const ids = drawn.map((i) => i.machine_id!);
@@ -79,43 +65,59 @@ export function Line3D({ layout, machines, constraintId, marks, light, startedAt
   const latest = useRef({ layout, ids, startedAt, light });
   useEffect(() => { latest.current = { layout, ids, startedAt, light }; });
 
-  const trailing = useRef<{ skipped: boolean; timer?: ReturnType<typeof setTimeout> }>({ skipped: false });
-  useEffect(() => () => clearTimeout(trailing.current.timer), []);
+  // Where each area's name hangs: over the middle of its machines. Worked out once a render, not every frame.
+  const hooks = useRef(new Map<string, [number, number, number]>());
+  const hang = () => {
+    const all = blocks(layout);
+    hooks.current = new Map(areaLabels.flatMap((a) => {
+      const own = all.filter((b) => b.machineId && a.machineIds.includes(b.machineId));
+      if (!own.length) return [];
+      const middle = (k: 0 | 1) => own.reduce((sum, b) => sum + b.centre[k], 0) / own.length;
+      return [[a.id, [middle(0), Math.max(...own.map((b) => b.height)), middle(1)] as [number, number, number]] as const];
+    }));
+  };
 
-  const place = useCallback((spots: ReadonlyMap<string, Spot>) => {
-    const box = host.current, el = region.current;
-    if (!box || !el) return;
-    const width = box.clientWidth, height = box.clientHeight;
-    // Labels are narrower on a narrow screen.
-    if (width !== sizes.current.width) { sizes.current.width = width; sizes.current.of.clear(); }
-    const sized = [...spots].flatMap(([id, spot]) => {
-      const label = labels.current.get(id);
-      if (!label) return [];
-      let measured = sizes.current.of.get(id);
-      if (!measured?.w) sizes.current.of.set(id, (measured = { w: label.offsetWidth, h: label.offsetHeight }));
-      const { w, h } = measured;
-      // An off-screen label stays at the edge, unseen: still in the tab order, and focus turns the camera to it.
-      return [{ label, spot, w, h, x: Math.min(width - w / 2, Math.max(w / 2, spot.x)), y: Math.min(height, Math.max(h, spot.y)) }];
-    });
-    for (const { label, spot, w, h, x, y } of [...unstack(sized.filter((s) => s.spot.inView)), ...sized.filter((s) => !s.spot.inView)]) {
-      label.style.transform = `translate(${Math.round(x - w / 2)}px, ${Math.round(y - h)}px)`;
-      // Written only when it changes: each write makes the browser restyle the label.
-      const opacity = spot.inView ? "1" : "0";
-      if (label.style.opacity !== opacity) {
-        label.style.opacity = opacity;
-        label.style.pointerEvents = spot.inView ? "" : "none";
+  const place = useCallback(() => {
+    const el = words.current, frame = seen.current;
+    if (!el || !frame) return;
+    const size = room.current ?? (room.current = { width: el.clientWidth, height: el.clientHeight });
+    arrange(el, (key) => {
+      const id = key.slice(2);
+      if (key.startsWith("m:")) {
+        const spot = frame.spots.get(id);
+        return spot?.inView ? { x: spot.x, y: spot.y } : null;
       }
-      label.dataset.at = `${Math.round(spot.bodyX)},${Math.round(spot.bodyY)}`;
-    }
+      const hook = hooks.current.get(id);
+      const at = hook && projectPoint(frame.camera, size, hook);
+      return at?.inView ? { x: at.x, y: at.y, centred: true } : null;
+    }, sizes.current, size);
   }, []);
+  // A render can change a label's words or which labels there are: measure and place again.
+  useLayoutEffect(() => { sizes.current.clear(); room.current = null; hang(); place(); });
 
-  const onFrame = useCallback((spots: ReadonlyMap<string, Spot>, camera: { position: number[] }, calls: number) => {
+  const pace = useRef<{ last: number; slow: number; rest?: ReturnType<typeof setTimeout> }>({ last: 0, slow: 0 });
+  useEffect(() => () => clearTimeout(pace.current.rest), []);
+
+  const onFrame = useCallback((spots: ReadonlyMap<string, Spot>, camera: Pose, calls: number) => {
     const el = region.current!;
-    const turn = trailing.current;
-    clearTimeout(turn.timer);
-    turn.skipped = spots.size > CROWDED && !turn.skipped && el.dataset.frames != null;
-    if (turn.skipped) turn.timer = setTimeout(() => place(spots), 80);
-    else place(spots);
+    seen.current = { spots, camera };
+    const own = pace.current;
+    const now = performance.now(), gap = now - own.last;
+    own.last = now;
+    own.slow = gap > SLOW_MS && gap < 200 ? own.slow + 1 : 0;
+    clearTimeout(own.rest);
+    // Written only when it changes: one style on the layer, not one on every label.
+    const show = (opacity: "" | "0") => { if (words.current && words.current.style.opacity !== opacity) words.current.style.opacity = opacity; };
+    const settle = () => { place(); show(""); };
+    if (own.slow < 2) settle();
+    else {
+      show("0");
+      own.rest = setTimeout(settle, REST_MS);
+    }
+    for (const label of words.current?.querySelectorAll<HTMLElement>("[data-machine]") ?? []) {
+      const spot = spots.get(label.dataset.machine!);
+      if (spot) label.dataset.at = `${Math.round(spot.bodyX)},${Math.round(spot.bodyY)}`;
+    }
     el.dataset.camera = camera.position.map((v) => v.toFixed(1)).join(",");
     el.dataset.frames = String(Number(el.dataset.frames ?? 0) + 1);
     el.dataset.drawCalls = String(calls);
@@ -142,15 +144,35 @@ export function Line3D({ layout, machines, constraintId, marks, light, startedAt
   useEffect(() => {
     stage.current?.update(machines, new Map(machines.map((m) => [m.id, statusOf(m).state])), constraintId);
   }, [ready, machines, constraintId]);
-  useEffect(() => { stage.current?.setView(view); }, [ready, view]);
 
-  const hoverAt = (id: string | null) => {
-    if (hover.current.id === id) return;
-    hover.current.id = id;
-    clearTimeout(hover.current.timer);
-    if (id) hover.current.timer = setTimeout(() => setOpen(id), 200);
-  };
-  useEffect(() => () => clearTimeout(hover.current.timer), []);
+  // Fly to what is chosen, or back to the whole line in the chosen view.
+  const stop = () => cancelAnimationFrame(flight.current);
+  const focusKey = focus?.join() ?? "";
+  const was = useRef({ ready: 0, view: "orbit" as ViewName, focusKey: "" });
+  useEffect(() => {
+    const at = stage.current, el = host.current;
+    if (!at || !el) return;
+    const before = was.current;
+    was.current = { ready, view, focusKey };
+    const flying = before.ready === ready && before.focusKey !== focusKey && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const aspect = el.clientWidth / Math.max(1, el.clientHeight);
+    const part = blocks(latest.current.layout).filter((b) => b.machineId && focusKey.split(",").includes(b.machineId));
+    const to = part.length ? focusPose(part, aspect) : cameraFor(view, floorOf(latest.current.layout), aspect);
+    stop();
+    const land = () => (part.length ? at.goTo(to) : at.setView(view));
+    if (!flying) return land();
+    const from = at.pose();
+    let start = 0;
+    const step = (now: number) => {
+      start ||= now;
+      const t = (now - start) / FLIGHT_MS;
+      if (t >= 1) return land();
+      at.goTo(tween(from, to, ease(t)));
+      flight.current = requestAnimationFrame(step);
+    };
+    flight.current = requestAnimationFrame(step);
+  }, [ready, view, focusKey]);
+  useEffect(() => stop, []);
 
   return (
     <div>
@@ -164,36 +186,51 @@ export function Line3D({ layout, machines, constraintId, marks, light, startedAt
         <Button size="sm" onClick={() => stage.current?.key("0")}>Reset view</Button>
       </div>
       <div ref={region} tabIndex={0} role="region" data-line-3d data-view={view}
-        aria-label="Line in 3D. Arrow keys move, plus and minus zoom, 0 resets the view; Tab goes from machine to machine."
+        aria-label="Line in 3D. Arrow keys move, plus and minus zoom, 0 resets the view. The list beside it has every machine."
         onKeyDown={(e) => {
-          if (e.target === e.currentTarget && stage.current?.key(e.key)) e.preventDefault();
+          if (e.target === e.currentTarget && stage.current?.key(e.key)) { stop(); e.preventDefault(); }
         }}
         // The browser scrolls a clipped box to show a focused child; the camera turns instead.
         onScroll={(e) => { e.currentTarget.scrollTop = 0; e.currentTarget.scrollLeft = 0; }}
         className="relative touch-none select-none overflow-hidden rounded-lg border border-line bg-surface-sunken"
         style={{ height: "min(70vh, 44rem)" }}>
         <div ref={host} className="absolute inset-0 cursor-grab"
-          onPointerDown={(e) => { press.current = { x: e.clientX, y: e.clientY, type: e.pointerType }; hoverAt(null); }}
-          onPointerMove={(e) => { if (e.pointerType === "mouse" && !e.buttons) hoverAt(stage.current?.pick(e.clientX, e.clientY) ?? null); }}
-          onPointerLeave={() => hoverAt(null)}
+          onPointerDown={(e) => { stop(); press.current = { x: e.clientX, y: e.clientY }; }}
           onClick={(e) => {
             const from = press.current;
             if (!from || Math.hypot(e.clientX - from.x, e.clientY - from.y) > 6) return; // a drag, not a tap
             const id = stage.current?.pick(e.clientX, e.clientY);
-            if (!id) return;
-            if (from.type === "mouse") openMachine(id);
-            else setTimeout(() => setOpen(id)); // after the popover has handled this tap as an outside press
+            if (id) onSelect(id);
           }} />
-        {drawn.map((i) => {
-          const id = i.machine_id!;
-          return (
-            <Label key={id} machineId={id} name={i.machine_name ?? i.label} status={statusOf(byMachine.get(id))}
-              constraint={id === constraintId} marks={marks?.get(id)} open={open === id}
-              onOpenChange={(next) => setOpen((now) => (next ? id : now === id ? null : now))}
-              onFocus={() => stage.current?.reveal(id)}
-              attach={(el) => { if (el) labels.current.set(id, el); else labels.current.delete(id); }} />
-          );
-        })}
+        <div ref={words} className="pointer-events-none absolute inset-0">
+          {drawn.map((i) => {
+            const id = i.machine_id!, priority = labels.get(id), chips = marks?.get(id);
+            if (priority === undefined && !chips?.length) return null;
+            const name = i.machine_name ?? i.label, status = statusOf(byMachine.get(id)), constraint = id === constraintId;
+            return (
+              <div key={id} data-map-label={`m:${id}`} data-priority={priority ?? PRIORITY.other} role="group"
+                aria-label={[machineSentence(name, status, constraint), ...(chips ?? []).map((m) => m.text)].join(", ")}
+                data-machine={id} data-state={status.state} data-constraint={constraint || undefined}
+                onFocus={() => stage.current?.reveal(id)}
+                className={cx(LABEL, "pointer-events-auto max-w-44 max-md:max-w-40", id === selected && "rounded-md outline-3 outline-accent")}>
+                {/* The words are a picture under the button (as on the 2D map), so the button keeps one plain name. */}
+                <div aria-hidden>
+                  {priority !== undefined
+                    ? <MachineWords name={name} status={status} constraint={constraint} marks={chips} minutes={minutes.get(id) ?? null} />
+                    : <MarkChips marks={chips!} />}
+                </div>
+                <button type="button" aria-label={`Machine card: ${name}`} onClick={() => onSelect(id)}
+                  className="absolute inset-0 cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-focus" />
+              </div>
+            );
+          })}
+          {areaLabels.map((a) => (
+            <button key={a.id} type="button" data-map-label={`a:${a.id}`} data-priority={PRIORITY.area} onClick={() => onArea(a.id)}
+              className={cx(LABEL, "pointer-events-auto max-w-48 cursor-pointer max-md:max-w-40")}>
+              <AreaWords name={a.name} summary={a.summary} />
+            </button>
+          ))}
+        </div>
         {!ready && <p role="status" className="pointer-events-none absolute inset-x-0 top-1/2 text-center text-sm text-ink-muted">Loading the 3D view</p>}
       </div>
       {view === "walk" && (

@@ -246,6 +246,7 @@ POST /lines/{line_id}/layout/versions/{version}/publish
 POST /lines/{line_id}/layout/versions/{version}/restore
 PUT /lines/{line_id}/layout/draft
 PUT /lines/{line_id}/layout/versions/{version}
+PUT /lines/{line_id}/areas
 POST /lines/{line_id}/layout-import/confirm
 PATCH /machines/{machine_id}/setup
 POST /lines/{line_id}/setup/finish

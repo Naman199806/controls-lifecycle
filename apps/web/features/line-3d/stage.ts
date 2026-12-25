@@ -15,6 +15,9 @@ export interface Spot { x: number; y: number; bodyX: number; bodyY: number; inVi
 export interface Stage {
   update(machines: ReadonlyArray<LiveMachine>, states: ReadonlyMap<string, MapState>, constraintId: string | null): void;
   setView(view: ViewName): void;
+  /** Put the camera here (a step of a flight to an area or a machine, brief 340), and where it is now. */
+  goTo(pose: Pose): void;
+  pose(): Pose;
   /** Arrow keys, + and -, 0. False when the key is not one of them. */
   key(key: string): boolean;
   /** The machine under a screen point, or null. */
@@ -331,6 +334,8 @@ export async function createStage(host: HTMLElement, { layout, models, light, on
   let shown = "";
   return {
     setView(next) { touched = false; setView(next); },
+    goTo(next) { touched = true; place(next); },
+    pose,
     key(key) {
       if (key === "0") { touched = false; setView(view); return true; }
       if (view === "walk") {

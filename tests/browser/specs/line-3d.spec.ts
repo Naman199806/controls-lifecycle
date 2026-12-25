@@ -75,34 +75,31 @@ test.describe("line 3D @ 1440", () => {
     await expect.poll(camera).toEqual(start);
   });
 
-  test("hovering the box or its label opens the card; a click on either opens the machine", async ({ page }) => {
+  test("clicking the box or its label shows the machine's card; Back returns to the whole line", async ({ page }) => {
     await open3d(page);
     await page.locator(view).evaluate((el) => el.scrollIntoView({ block: "center" }));
     const card = page.locator('[data-machine-card="mach-filler"]');
     const at = await bodyOf(page, "mach-filler");
-    await page.mouse.move(at.x, at.y);
+    await page.mouse.click(at.x, at.y);
+    await expect(card.getByRole("region", { name: "What to do" })).toBeVisible();
+    await expect(page).toHaveURL(/machine=mach-filler/);
+    await page.goBack();
+    await expect(card).toHaveCount(0);
+    await page.locator(view).getByRole("button", { name: "Machine card: Filler PLC cell" }).click();
     await expect(card).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(card).toBeHidden();
-    await page.getByRole("button", { name: "Machine card: Filler PLC cell" }).hover();
-    await expect(card).toBeVisible();
-    await page.keyboard.press("Escape");
-    const again = await bodyOf(page, "mach-filler");
-    await page.mouse.click(again.x, again.y);
+    await card.getByRole("link", { name: "Open the machine page" }).click();
     await expect(page).toHaveURL(/\/machines\/mach-filler$/);
   });
 
-  test("every machine is reached with Tab, the camera turns to it, and Enter opens its card", async ({ page }) => {
+  test("every label is reached with Tab, the camera turns to it, and Enter shows its card", async ({ page }) => {
     await open3d(page);
     const triggers = page.locator(`${view} [data-machine] button`);
     const names = await triggers.evaluateAll((all) => all.map((b) => b.getAttribute("aria-label")));
-    for (let i = 0; i < 6; i++) await page.getByRole("button", { name: "Zoom in" }).click();
+    expect(names.length).toBeGreaterThanOrEqual(3);
     await page.locator(view).focus();
     for (const name of names) {
       await page.keyboard.press("Tab");
-      const trigger = page.getByRole("button", { name: name!, exact: true });
-      await expect(trigger).toBeFocused();
-      await expect(trigger.locator("xpath=..")).toHaveCSS("opacity", "1");
+      await expect(page.locator(view).getByRole("button", { name: name!, exact: true })).toBeFocused();
     }
     await page.keyboard.press("Enter");
     await expect(page.locator("[data-machine-card]")).toBeVisible();
@@ -158,11 +155,15 @@ test.describe("line 3D @ 1440", () => {
 test.describe("line 3D @ 390", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test("tapping a machine's label opens its card and nothing scrolls sideways", async ({ page }) => {
+  test("a phone labels only what is stopped, shows a card from the list, and nothing scrolls sideways", async ({ page }) => {
     await open3d(page);
-    await page.getByRole("button", { name: "Machine card: Filler PLC cell" }).tap();
+    const labels = page.locator(`${view} [data-machine]`);
+    for (const state of await labels.evaluateAll((all) => all.map((el) => el.getAttribute("data-state")))) {
+      expect(["stopped", "faulted"]).toContain(state);
+    }
+    await page.getByRole("list", { name: "Machines in flow order" }).getByRole("button", { name: "Machine card: Filler PLC cell" }).tap();
     await expect(page.locator('[data-machine-card="mach-filler"]')).toBeVisible();
-    await expect(page).toHaveURL(new RegExp(`${URL}$`));
+    await expect(page).toHaveURL(/machine=mach-filler/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   });
 });

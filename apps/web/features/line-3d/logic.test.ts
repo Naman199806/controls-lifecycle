@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { sampleLayout, sampleMachines } from "../line-map/mock";
 import { sampleModelGlb } from "./sample-model";
-import { blocks, cameraFor, EYE_M, fitModel, floorOf, modelYaw, pixelRatio, unstack, walkStep } from "./scene";
+import { blocks, cameraFor, EYE_M, fitModel, floorOf, modelYaw, focusPose, pixelRatio, projectPoint, tween, walkStep } from "./scene";
 import { supportOf } from "./support";
 
 test("blocks: footprints in metres, raised to their height; flat or missing heights get the kind's default", () => {
@@ -78,12 +78,22 @@ test("sample model: a small, self-contained GLB with one mesh", () => {
   assert.ok(json.buffers[0].uri === undefined && glb.byteLength < 5000);
 });
 
-test("labels: one that would cover another moves above it; apart ones and the top of the view are left alone", () => {
-  const box = (x: number, y: number) => ({ x, y, w: 100, h: 40 });
-  assert.deepEqual(unstack([box(0, 200), box(200, 200)]).map((l) => l.y), [200, 200]);
-  const three = unstack([box(0, 200), box(50, 195), box(90, 190)]);
-  assert.deepEqual(three.map((l) => l.y), [200, 158, 116]);
-  assert.deepEqual(unstack([box(0, 50), box(0, 45)]).map((l) => l.y), [50, 45]);
+test("flights: the camera over an area, the way there, and where a point lands on the picture", () => {
+  const all = blocks(sampleLayout(sampleMachines(20)));
+  const part = all.filter((b) => b.machineId === "sample-1" || b.machineId === "sample-2");
+  const pose = focusPose(part, 2);
+  assert.deepEqual(pose.target.map((v) => Math.round(v * 10) / 10), [6.1, 0.8, 3.4]);
+  assert.ok(pose.position[1] > 3 && pose.position[1] < cameraFor("orbit", floorOf(sampleLayout(sampleMachines(20))), 2).position[1]);
+  const size = { width: 800, height: 400 };
+  const middle = projectPoint(pose, size, pose.target);
+  assert.ok(Math.abs(middle.x - 400) < 1e-6 && Math.abs(middle.y - 200) < 1e-6 && middle.inView);
+  const right = projectPoint(pose, size, [pose.target[0] + 1, 0.8, pose.target[2]]);
+  assert.ok(right.x > 400 && Math.abs(right.y - 200) < 1e-6);
+  assert.ok(projectPoint(pose, size, [pose.target[0], 3, pose.target[2]]).y < 200);
+  assert.equal(projectPoint(pose, size, [pose.position[0], pose.position[1], pose.position[2] + 5]).inView, false);
+  const home = cameraFor("orbit", floorOf(sampleLayout(sampleMachines(20))), 2);
+  assert.deepEqual(tween(home, pose, 0), home);
+  assert.deepEqual(tween(home, pose, 1), pose);
 });
 
 test("pixel ratio: fewest pixels on a weak device, one each on a tablet or modest laptop, at most 1.5 otherwise", () => {

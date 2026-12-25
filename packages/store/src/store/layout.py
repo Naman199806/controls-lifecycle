@@ -297,3 +297,47 @@ def restore(s: TenantSession, line_id: UUID, version: int) -> Layout:
 
 __all__ = ["Background", "Drawing", "Item", "Layout", "Link", "Version", "background_ref", "current", "get",
            "list_versions", "publish", "restore", "save_draft", "update_draft"]
+
+
+# ---- areas of a line (brief 340) ------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Areas:
+    """What a person approved: the line's areas in flow order. Empty when nothing is approved yet."""
+
+    areas: list[dict] = field(default_factory=list)         # {"id", "name", "machine_ids": [str]}
+    approved_at: Optional[datetime] = None
+    approved_by_name: Optional[str] = None
+
+
+def areas(s: TenantSession, line_id: UUID) -> Areas:
+    require_visible(s, "line", line_id)
+    r = one_or_none(s, "select a.areas, a.approved_at, coalesce(p.name, (select m.user_name from team_member m "
+                       "where m.tenant_id = a.tenant_id and m.user_id = a.approved_by limit 1), p.email) as name "
+                       "from line_area a left join org_person p on p.tenant_id = a.tenant_id and p.id = a.approved_by "
+                       "where a.line_id = :line", line=line_id)
+    return Areas() if r is None else Areas(r.areas, r.approved_at, r.name)
+
+
+def save_areas(s: TenantSession, line_id: UUID, wanted: list[dict]) -> Areas:
+    """Keep these as the line's approved areas; an empty list goes back to the suggestion. Every machine must be on the
+    line and in one area only."""
+    require_visible(s, "line", line_id)
+    ids = [str(m) for a in wanted for m in a["machine_ids"]]
+    if len(ids) != len(set(ids)):
+        raise StoreInvalidInput("a machine is in two areas")
+    if len({a["id"] for a in wanted}) != len(wanted):
+        raise StoreInvalidInput("two areas have the same id")
+    if ids:
+        found = rows(s, "select id from machine where line_id = :line and id = any(cast(:ids as uuid[]))",
+                     line=line_id, ids=ids)
+        if len(found) != len(ids):
+            raise StoreInvalidInput("a machine in these areas is not on this line")
+    if not wanted:
+        execute(s, "delete from line_area where line_id = :line", line=line_id)
+    else:
+        execute(s, "insert into line_area (line_id, tenant_id, areas, approved_by) "
+                   "values (:line, :tenant, cast(:areas as jsonb), :by) on conflict (line_id) do update "
+                   "set areas = excluded.areas, approved_by = excluded.approved_by, approved_at = now()",
+                line=line_id, tenant=s.tenant_id, areas=json.dumps(wanted), by=s.user_id)
+    return areas(s, line_id)

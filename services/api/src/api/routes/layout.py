@@ -9,6 +9,8 @@ GET  /lines/{id}/layout/versions                      who saved and published wh
 GET  /lines/{id}/layout/versions/{v}                  one version with its items and links
 POST /lines/{id}/layout/versions/{v}/publish          make a draft the current layout
 POST /lines/{id}/layout/versions/{v}/restore          copy an old version into a new draft
+GET  /lines/{id}/areas                                the named areas the line owner approved (brief 340)
+PUT  /lines/{id}/areas                                approve areas; an empty list goes back to the suggestion
 
 Everything is in millimetres; footprint points are as drawn (rotation_deg is already applied). The checks are the fixed
 rules in ``rules.layout_checks``: a broken drawing is never saved; bounds and machine overlap are returned as ``issues``
@@ -366,3 +368,41 @@ def publish(line_id: UUID, version: int, principal=Depends(require("plant:write"
 def restore(line_id: UUID, version: int, principal=Depends(require("plant:write"))):
     with tenant_db(principal) as s:
         return _saved(repo.restore(s, line_id, version))
+
+
+# ---- areas of a line (brief 340) ------------------------------------------------------------------------------
+
+class LineAreaBody(_Strict):
+    id: str = Field(min_length=1, max_length=40)
+    name: str = Field(min_length=1, max_length=60)
+    machine_ids: list[UUID] = Field(min_length=1, max_length=MAX_ITEMS)
+
+
+class LineAreasBody(_Strict):
+    areas: list[LineAreaBody] = Field(max_length=50)
+
+
+class LineAreasOut(BaseModel):
+    line_id: UUID
+    areas: list[LineAreaBody] = Field(description="Empty until a person approves some.")
+    approved_by_name: Optional[str]
+    approved_at: Optional[datetime]
+
+
+def _areas_out(line_id: UUID, a: repo.Areas) -> LineAreasOut:
+    return LineAreasOut(line_id=line_id, areas=a.areas, approved_by_name=a.approved_by_name, approved_at=a.approved_at)
+
+
+@router.get("/lines/{line_id}/areas", response_model=LineAreasOut)
+def line_areas(line_id: UUID, principal=Depends(require("plant:read"))):
+    with tenant_db(principal) as s:
+        return _areas_out(line_id, repo.areas(s, line_id))
+
+
+@router.put("/lines/{line_id}/areas", response_model=LineAreasOut)
+def approve_areas(line_id: UUID, body: LineAreasBody, principal=Depends(require("plant:write"))):
+    if any(not a.name.strip() for a in body.areas):
+        raise HTTPException(422, "every area needs a name")
+    wanted = [{"id": a.id, "name": a.name.strip(), "machine_ids": [str(m) for m in a.machine_ids]} for a in body.areas]
+    with tenant_db(principal) as s:
+        return _areas_out(line_id, repo.save_areas(s, line_id, wanted))

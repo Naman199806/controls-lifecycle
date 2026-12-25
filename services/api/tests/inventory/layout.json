@@ -1,5 +1,6 @@
 {
  "read": {
+  "/lines/{line_id}/areas": "shared",
   "/lines/{line_id}/layout": "shared",
   "/lines/{line_id}/layout/versions": "shared",
   "/lines/{line_id}/layout/versions/{version}": "shared",
@@ -15,6 +16,10 @@
    "action": "plant_settings.lines"
   },
   "POST /lines/{line_id}/layout/versions/{version}/restore": {
+   "group": "plant",
+   "action": "plant_settings.lines"
+  },
+  "PUT /lines/{line_id}/areas": {
    "group": "plant",
    "action": "plant_settings.lines"
   },

@@ -16,7 +16,9 @@ test("3D: 60 machines stay above 10 frames a second with the processor slowed 4x
   await expect(anyway.or(region)).toBeVisible();
   if (await anyway.isVisible()) await anyway.click();
   await expect(region).toHaveAttribute("data-draw-ms", /\d+/, { timeout: 20_000 });
-  await expect(region.locator("[data-machine]")).toHaveCount(60);
+  await expect(page.locator("[data-strip] [data-tick]")).toHaveCount(60);
+  // Only what needs someone is labelled on the whole line (brief 340): two stops and the machine holding it back.
+  await expect(region.locator("[data-machine]")).toHaveCount(3);
 
   await session.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   const spin = () => region.evaluate(async (el, frames) => {
