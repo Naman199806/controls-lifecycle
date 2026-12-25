@@ -10,7 +10,7 @@ export const MIN_SIZE_MM = 100;
 export const CONVEYOR_WIDTH_MM = 500;
 const HISTORY_LIMIT = 200;
 
-export const snap = (v: number, grid: number): number => (grid > 0 ? Math.round(v / grid) * grid : Math.round(v));
+export const snap = (v: number, grid: number): number => (grid > 0 ? Math.round(Math.round(v / grid) * grid * 1000) / 1000 : Math.round(v));
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), Math.max(lo, hi));
 const tidy = (v: number) => Math.round(v * 1000) / 1000 + 0;   // + 0 turns -0 into 0
 
@@ -253,4 +253,188 @@ export function redo(h: History): History {
 export function clashText(theirs: Pick<Version, "version" | "created_at" | "created_by_name">, when = (iso: string) => new Date(iso).toLocaleString()): string {
   const who = theirs.created_by_name ?? "Someone else (or you in another tab)";
   return `${who} saved version ${theirs.version} of this layout on ${when(theirs.created_at)}, after you opened it. Your latest changes are not saved.`;
+}
+
+/* ---------- Brief 349: checks while drawing ----------
+ * The two that stop publishing (overlap, outside the floor) mirror `rules.layout_checks` (brief 307), which still decides
+ * when the draft is saved and published. The rest is advice about the flow. */
+
+const cross = (o: Point, a: Point, b: Point) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+const signedArea = (poly: readonly Point[]) =>
+  poly.reduce((sum, p, i) => { const q = poly[(i + poly.length - 1) % poly.length]; return sum + q[0] * p[1] - p[0] * q[1]; }, 0) / 2;
+const inTriangle = (p: Point, a: Point, b: Point, c: Point) => cross(a, b, p) >= 0 && cross(b, c, p) >= 0 && cross(c, a, p) >= 0;
+
+/** Ear clipping for a simple polygon; triangles are counter-clockwise. */
+function triangulate(poly: readonly Point[]): Point[][] {
+  const pts = signedArea(poly) > 0 ? [...poly] : [...poly].reverse();
+  const out: Point[][] = [];
+  let cut = true;
+  while (pts.length > 3 && cut) {
+    cut = false;
+    for (let i = 0; i < pts.length && !cut; i++) {
+      const a = pts[(i + pts.length - 1) % pts.length], b = pts[i], c = pts[(i + 1) % pts.length];
+      const bend = cross(a, b, c);
+      if (bend < 0 || (bend > 0 && pts.some((p) => p !== a && p !== b && p !== c && inTriangle(p, a, b, c)))) continue;
+      if (bend > 0) out.push([a, b, c]);
+      pts.splice(i, 1);
+      cut = true;
+    }
+  }
+  if (pts.length === 3 && cross(pts[0], pts[1], pts[2]) > 0) out.push(pts);
+  return out;
+}
+
+/** Sutherland-Hodgman: `subject` cut to the convex, counter-clockwise `clip`. */
+function clipTo(subject: Point[], clip: Point[]): Point[] {
+  let out = subject;
+  for (let k = 0; k < clip.length && out.length; k++) {
+    const a = clip[(k + clip.length - 1) % clip.length], b = clip[k], input = out;
+    out = [];
+    input.forEach((q, i) => {
+      const p = input[(i + input.length - 1) % input.length], sp = cross(a, b, p), sq = cross(a, b, q);
+      if (sp >= 0 !== sq >= 0) { const t = sp / (sp - sq); out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]); }
+      if (sq >= 0) out.push(q);
+    });
+  }
+  return out;
+}
+
+const apart = (a: readonly Point[], b: readonly Point[]) => {
+  const p = bounds(a), q = bounds(b);
+  return p.x + p.w <= q.x || q.x + q.w <= p.x || p.y + p.d <= q.y || q.y + q.d <= p.y;
+};
+
+/** Area shared by two simple polygons, mm2. */
+export function overlapArea(a: readonly Point[], b: readonly Point[]): number {
+  if (apart(a, b)) return 0;
+  let total = 0;
+  const others = triangulate(b);
+  for (const ta of triangulate(a)) {
+    for (const tb of others) {
+      const cut = clipTo(ta, tb);
+      if (cut.length >= 3) total += Math.abs(signedArea(cut));
+    }
+  }
+  return total;
+}
+
+const MAX_OVERLAP = 0.05;
+
+export type CheckCode = "overlap" | "out_of_bounds" | "not_connected" | "two_parts" | "not_placed";
+/** One line of the checks list. Pressing it picks `item_ids[0]`, or `machine_id` in the list of machines to place. */
+export interface Check { code: CheckCode; message: string; blocks: boolean; item_ids: string[]; machine_id?: string }
+
+const checkName = (i: Item) => i.label || `${i.kind} ${i.id.slice(0, 4)}`;
+
+function blockingChecks(d: Drawing): Check[] {
+  const out: Check[] = [];
+  const outside = (pts: readonly Point[]) => pts.some(([x, y]) => x < -1e-9 || y < -1e-9 || x > d.width_mm + 1e-9 || y > d.depth_mm + 1e-9);
+  for (const it of d.items) {
+    if (outside(it.footprint)) out.push({ code: "out_of_bounds", message: `${checkName(it)} reaches outside the floor`, blocks: true, item_ids: [it.id] });
+  }
+  for (const l of d.links) {
+    if (outside(l.path as Point[])) out.push({ code: "out_of_bounds", message: "A belt reaches outside the floor", blocks: true, item_ids: [l.from_item] });
+  }
+  const boxes = d.items.filter((i) => i.kind === "machine").map((i) => ({ i, area: Math.abs(signedArea(i.footprint)) })).filter((m) => m.area > 0);
+  boxes.forEach((a, n) => {
+    for (const b of boxes.slice(n + 1)) {
+      if (overlapArea(a.i.footprint, b.i.footprint) / Math.min(a.area, b.area) <= MAX_OVERLAP + 1e-9) continue;
+      out.push({ code: "overlap", message: `${checkName(a.i)} and ${checkName(b.i)} overlap`, blocks: true, item_ids: [a.i.id, b.i.id] });
+    }
+  });
+  return out;
+}
+
+/** Product and scrap links are the flow; a machine joined only by a utility link is a service machine, not a break. */
+function flowChecks(d: Drawing): Check[] {
+  const boxes = d.items.filter((i) => i.kind === "machine");
+  if (boxes.length < 2) return [];
+  const linked = new Set(d.links.flatMap((l) => [l.from_item, l.to_item]));
+  const out: Check[] = boxes.filter((m) => !linked.has(m.id))
+    .map((m) => ({ code: "not_connected", message: `${checkName(m)} is not connected`, blocks: false, item_ids: [m.id] }));
+
+  const next = new Map<string, string[]>(), near = new Map<string, string[]>();
+  const add = (map: Map<string, string[]>, a: string, b: string) => map.set(a, [...(map.get(a) ?? []), b]);
+  for (const l of d.links) {
+    if (l.kind === "utility") continue;
+    add(next, l.from_item, l.to_item);
+    add(near, l.from_item, l.to_item);
+    add(near, l.to_item, l.from_item);
+  }
+  const reach = (from: string, map: Map<string, string[]>) => {
+    const seen = new Set([from]), todo = [from];
+    while (todo.length) for (const id of map.get(todo.pop()!) ?? []) if (!seen.has(id)) { seen.add(id); todo.push(id); }
+    return seen;
+  };
+  const left = (m: Item) => bounds(m.footprint).x;
+  const done = new Set<string>(), parts: Item[][] = [];
+  for (const m of boxes.filter((b) => near.has(b.id)).sort((a, b) => left(a) - left(b))) {
+    if (done.has(m.id)) continue;
+    const ids = reach(m.id, near);
+    ids.forEach((id) => done.add(id));
+    parts.push(boxes.filter((b) => ids.has(b.id)));
+  }
+  for (const part of parts.slice(0, -1)) {
+    // Where it breaks: the furthest machine of this part that feeds no other machine.
+    const ends = part.filter((m) => { const down = reach(m.id, next); return !part.some((o) => o.id !== m.id && down.has(o.id)); });
+    const end = (ends.length ? ends : part).reduce((a, b) => (left(b) > left(a) ? b : a));
+    const count = parts.length === 2 ? "two" : String(parts.length);
+    out.push({ code: "two_parts", message: `The line is in ${count} parts. It breaks after ${checkName(end)}.`, blocks: false, item_ids: [end.id] });
+  }
+  return out;
+}
+
+function missingChecks(d: Drawing, machines: readonly MachineRef[]): Check[] {
+  const drawn = new Set(d.items.map((i) => i.machine_id));
+  const missing = machines.filter((m) => !drawn.has(m.id));
+  const one = (m: MachineRef, message: string): Check => ({ code: "not_placed", message, blocks: false, item_ids: [], machine_id: m.id });
+  if (missing.length > 3) return [one(missing[0], `${missing.length} machines are not on the floor yet, starting with ${missing[0].name}`)];
+  return missing.map((m) => one(m, `${m.name} is not on the floor yet`));
+}
+
+export const liveChecks = (d: Drawing, machines: readonly MachineRef[]): Check[] =>
+  [...blockingChecks(d), ...flowChecks(d), ...missingChecks(d, machines)];
+
+/** A top-left corner for a new machine near `at` (also a top-left corner), clear of the machines already there. */
+export function freeSpot(d: Drawing, at: Point, size = 2000): Point {
+  const taken = d.items.filter((i) => i.kind === "machine").map((i) => bounds(i.footprint));
+  const fit = (p: Point): Point => [clamp(snap(p[0], 100), 0, d.width_mm - size), clamp(snap(p[1], 100), 0, d.depth_mm - size)];
+  const clear = ([x, y]: Point) => !taken.some((b) => x < b.x + b.w + 200 && b.x < x + size + 200 && y < b.y + b.d + 200 && b.y < y + size + 200);
+  const step = size + 500;
+  for (let ring = 0; ring <= 12; ring++) {
+    for (let j = -ring; j <= ring; j++) {
+      for (let i = -ring; i <= ring; i++) {
+        if (Math.max(Math.abs(i), Math.abs(j)) !== ring) continue;
+        const p = fit([at[0] + i * step, at[1] + j * step]);
+        if (clear(p)) return p;
+      }
+    }
+  }
+  return fit(at);
+}
+
+/** The point halfway along a link as it is drawn. */
+export function linkMiddle(points: readonly Point[]): Point {
+  const lengths = points.slice(1).map((p, i) => Math.hypot(p[0] - points[i][0], p[1] - points[i][1]));
+  let left = lengths.reduce((a, b) => a + b, 0) / 2;
+  for (const [i, len] of lengths.entries()) {
+    if (left <= len && len > 0) return [points[i][0] + ((points[i + 1][0] - points[i][0]) * left) / len, points[i][1] + ((points[i + 1][1] - points[i][1]) * left) / len];
+    left -= len;
+  }
+  return points[0];
+}
+
+/** The links a conveyor carries: those that join it, and those drawn over it. Picking the belt opens their settings. */
+export function beltLinks(d: Drawing, id: string): Link[] {
+  const it = d.items.find((i) => i.id === id);
+  if (!it || it.kind !== "conveyor") return [];
+  const byId = new Map(d.items.map((i) => [i.id, i]));
+  const own = local(it), about = it.footprint[0] as Point, box = bounds(own), slack = 300;
+  return d.links.filter((l) => {
+    if (l.from_item === id || l.to_item === id) return true;
+    const a = byId.get(l.from_item), b = byId.get(l.to_item);
+    if (!a || !b) return false;
+    const [x, y] = turn(linkMiddle(linkPoints(l, a, b)), about, -it.rotation_deg);
+    return x >= box.x - slack && x <= box.x + box.w + slack && y >= box.y - slack && y <= box.y + box.d + slack;
+  });
 }

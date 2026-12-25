@@ -37,7 +37,7 @@ def test_no_write_or_call_method_is_reachable():
         "connect", "disconnect", "read", "browse", "subscribe", "unsubscribe_all", "check_read_only",
         "endpoint", "user", "connected",
         # brief 336, reads only: keeping and taking back our own subscription after a dropped link, and HistoryRead
-        "suspend", "resume", "queue_was_complete", "delivered_up_to", "server_time", "history"}
+        "suspend", "resume", "queue_was_complete", "caught_up", "delivered_up_to", "server_time", "history"}
 
 
 def test_session_hides_the_asyncua_client():

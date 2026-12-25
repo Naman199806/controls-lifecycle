@@ -11,6 +11,7 @@ throwaway GitHub runner (GITHUB_ACTIONS=true) and refuses anywhere else. Everyth
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import re
@@ -350,7 +351,7 @@ def lifecycle(a: argparse.Namespace, run: Run, work: Path) -> None:
         run.step("the installer and programs pass a scan", lambda: nothing_detected([a.msi.parent]))
         run.step("cloud: API, Postgres, TLS, inspecting proxy, simulated line", lambda: (stand.start(), plant.start()))
         prepare_network(stand)
-        before = pc.snapshot()
+        before = run.step("what the PC holds before the install", pc.snapshot)
 
         def written_steps() -> None:
             (work / "key.txt").write_text(stand.new_collector_key() + "\n", encoding="ascii")
@@ -588,5 +589,28 @@ def main(argv: Optional[list[str]] = None) -> int:
         run.write(f"Collector install: {a.cmd}")
 
 
+def leave(code: int) -> None:
+    """End this process now, whatever is still running in it.
+
+    A run on the GitHub runner passed every step and wrote its report, then sat for 57 minutes until the job's time limit:
+    a normal exit waits for threads and exit handlers, and the runner waits for any program that still holds our output.
+    So stop what we started, say what it was, and go."""
+    try:
+        import psutil
+
+        mine = psutil.Process().children(recursive=True)
+        # pg_ctl starts the database and ends, so the database is nobody's child: ours is the one pip installed.
+        mine += [p for p in psutil.process_iter(["exe"]) if "pginstall" in (p.info["exe"] or "") and p not in mine]
+        for p in mine:
+            with contextlib.suppress(psutil.Error):
+                print(f"still running at the end, stopped: {p.name()} ({p.pid})", flush=True)
+                p.kill()
+    except Exception:                                       # noqa: BLE001  nothing here may keep us from leaving
+        traceback.print_exc()
+    print(f"leaving with {code}", flush=True)
+    sys.stderr.flush()
+    os._exit(code)
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    leave(main())

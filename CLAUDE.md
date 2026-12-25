@@ -32,4 +32,5 @@ Each Orca workspace runs ONE brief. Read your brief, this file, and `docs/ARCHIT
    If your change adds a user-facing capability, add an e2e scenario for it in `tests/e2e/`.
 4. Commit on your workspace branch with a clear message, push, and open a PR to `main`
    with `gh pr create` (not a draft, so CI starts right away). If CI fails on your own code, fix it and push again. PR body: what you built, test count, integration notes, open questions.
-5. Keep your final chat report under 200 words.
+5. Before you finish, stop the databases and servers you started and delete the temp folders you made (`%TEMP%`, `/tmp`). Never touch ones another run made.
+6. Keep your final chat report under 200 words.

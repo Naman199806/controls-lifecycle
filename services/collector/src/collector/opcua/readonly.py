@@ -203,7 +203,10 @@ class ReadOnlySession:
         kept, self._kept = self._kept, []
         if session is None or not all(hasattr(s, "publish_callback") for s in kept):
             return False
-        self._held.counts, self._held.overflow, self._incomplete = {}, False, False
+        # A link lost again before `caught_up` leaves what we know standing: the queue that overflowed is drained by now,
+        # so this time it would look complete and the lost values would never be named.
+        self._incomplete = self._incomplete or self._full()
+        self._held.counts = {}
         # the newest stamp the plant has now (the server's own CurrentTime may be a second old)
         times = [r.ts for r in await self.read(list(self._held.latest)) if r.good]
         times.append(await self.server_time() or datetime.now(timezone.utc))
@@ -237,8 +240,14 @@ class ReadOnlySession:
         say, so it never counts as complete."""
         held = self._held
         held.until = None
-        return (not self._incomplete and not held.overflow and held.revised > 1
-                and max(held.counts.values(), default=0) < held.revised)
+        return not self._incomplete and not held.overflow and held.revised > 1 and not self._full()
+
+    def _full(self) -> bool:
+        return max(self._held.counts.values(), default=0) >= self._held.revised
+
+    def caught_up(self) -> None:
+        """What a drop cost has been filled or named: the next drop is judged on its own."""
+        self._held.counts, self._held.overflow, self._incomplete = {}, False, False
 
     def delivered_up_to(self, node_id: str) -> Optional[datetime]:
         return self._held.latest.get(node_id)

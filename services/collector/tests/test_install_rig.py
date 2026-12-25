@@ -1,7 +1,9 @@
 """The parts of the install rig (brief 337) that do not need Windows. The rest runs in the "Collector installer" workflow."""
 from __future__ import annotations
 
+import subprocess
 import sys
+import time
 from pathlib import Path
 
 import httpx
@@ -80,3 +82,22 @@ def test_the_profile_windows_keeps_for_the_service_account_is_not_a_leftover():
     profile = "C:\\Windows\\ServiceProfiles\\ControlsLifecycleCollector"
     assert rig.left_behind(set(), {profile}) == []
     assert rig.left_behind(set(), {profile + "\\AppData\\Local\\Temp\\_MEI12"}) != []
+
+
+def test_the_rig_leaves_even_when_a_thread_and_a_child_never_end(tmp_path):
+    pytest.importorskip("psutil")
+    script = tmp_path / "stuck.py"
+    script.write_text(
+        "import atexit, subprocess, sys, threading, time\n"
+        f"sys.path.insert(0, {str(Path(rig.__file__).parent)!r})\n"
+        "import rig\n"
+        "threading.Thread(target=time.sleep, args=(300,)).start()\n"
+        "atexit.register(time.sleep, 300)\n"
+        "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(300)'])\n"
+        "rig.leave(7)\n", encoding="utf-8")
+    started = time.monotonic()
+    # The child holds our output too, so this returns only when both are gone, as on the runner.
+    r = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, timeout=60)
+    assert r.returncode == 7, r.stderr
+    assert "still running at the end, stopped" in r.stdout and "leaving with 7" in r.stdout
+    assert time.monotonic() - started < 30

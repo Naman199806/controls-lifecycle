@@ -101,6 +101,7 @@ def test_upload_match_edit_publish_and_see_it_on_the_map(client, tmp_path):
         assert seen["note"] == "checked on site" and sum(bool(i["machine_id"]) for i in seen["items"]) == 5
         svg = client.get(f"/lines/{line}/layout/background/{seen['background']['document_id']}").json()["svg"]
         assert svg.startswith("<svg ") and "SAMPLE DATA" in svg
+        assert 'class="wall"' in svg      # brief 339: the 3D view raises the plan's walls from this mark
         assert len(client.get(f"/lines/{line}/layout/versions").json()["items"]) == 1
     finally:
         configure_documents(None)

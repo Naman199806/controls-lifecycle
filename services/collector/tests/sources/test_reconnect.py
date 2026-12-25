@@ -19,6 +19,7 @@ sys.path.append(str(Path(__file__).resolve().parents[3] / "plantsim" / "src"))
 
 from collector.mapping.config import ConnectionConfig  # noqa: E402
 from collector.mapping.runner import run_connection  # noqa: E402
+from collector.opcua.readonly import OpcuaUnavailable  # noqa: E402
 from collector.sources import OpcuaSource  # noqa: E402
 from plantsim.servers.opcua import OpcuaPlc, free_port  # noqa: E402
 
@@ -89,7 +90,8 @@ class Api:
         return httpx.Response(200, json={})
 
 
-def drop(tmp_path, *, history: bool, down_s: float, session_timeout_s: float, queue_size: int = 1000):
+def drop(tmp_path, *, history: bool, down_s: float, session_timeout_s: float, queue_size: int = 1000,
+         source_class=OpcuaSource):
     """Publish a counter at 20/s, cut the link for `down_s`, restore. (published, api)."""
     published: dict[int, datetime] = {}
 
@@ -104,7 +106,7 @@ def drop(tmp_path, *, history: bool, down_s: float, session_timeout_s: float, qu
         cfg = ConnectionConfig(api_url="https://api.example.test", api_key_env="K", connection_id=CID, kind="opcua",
                                source={}, state_dir=tmp_path, period_ms=100, flush_interval_s=0.1,
                                health_interval_s=0.2, map_refresh_s=1.0, reconnect_max_s=0.5)
-        src = OpcuaSource(relay_url(plc, relay), session_timeout_s=session_timeout_s, queue_size=queue_size,
+        src = source_class(relay_url(plc, relay), session_timeout_s=session_timeout_s, queue_size=queue_size,
                           request_timeout_s=2.0)
         http = httpx.Client(base_url=cfg.api_url, transport=httpx.MockTransport(api))
         stop, stats = asyncio.Event(), {}
@@ -181,3 +183,29 @@ def test_a_queue_that_overflowed_is_a_named_gap(tmp_path):
     published, api = drop(tmp_path, history=False, down_s=4.0, session_timeout_s=60, queue_size=10)
     lost = missing(published, api)
     assert lost and api.gaps and all(covered(ts, api.gaps) for ts in lost.values())
+
+
+class _LostAgain(OpcuaSource):
+    """The link comes back, the server's queue drains, and the link is lost again before the catch-up is done."""
+
+    again = False
+
+    async def catch_up(self, addresses, anchors, heard, *, resumed):
+        if resumed and not self.again:
+            self.again = True
+            await asyncio.sleep(1.0)
+            raise OpcuaUnavailable("the link was lost again")
+        return await super().catch_up(addresses, anchors, heard, resumed=resumed)
+
+
+def test_an_overflow_is_still_a_named_gap_when_the_link_is_lost_again_before_the_catch_up(tmp_path):
+    published, api = drop(tmp_path, history=False, down_s=4.0, session_timeout_s=60, queue_size=10,
+                          source_class=_LostAgain)
+    lost = missing(published, api)
+    assert lost and api.gaps and all(covered(ts, api.gaps) for ts in lost.values())
+
+
+def test_a_link_lost_twice_with_a_queue_that_held_is_not_a_gap(tmp_path):
+    published, api = drop(tmp_path, history=False, down_s=3.0, session_timeout_s=60, source_class=_LostAgain)
+    assert missing(published, api) == {}
+    assert api.gaps == []

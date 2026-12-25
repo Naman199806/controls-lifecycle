@@ -188,6 +188,47 @@ button:active:not(:disabled) { transform: scale(0.98); }
   --shadow-pop: 0 8px 24px rgb(0 0 0 / 0.5);
 }
 
+/* High contrast, for a screen read across a floor (brief 339): the dark theme's names on black, everything 7:1. */
+[data-theme="contrast"] {
+  color-scheme: dark;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  --color-canvas: #000000;
+  --color-surface: #000000;
+  --color-surface-sunken: #0a0a0a;
+  --color-sidebar: #000000;
+  --color-sidebar-ink: #ffffff;
+  --color-sidebar-active: #1a1a1a;
+  --color-line: #8a8a8a;
+  --color-line-strong: #d0d0d0;
+  --color-ink: #ffffff;
+  --color-ink-muted: #ffffff;
+  --color-ink-faint: #e0e0e0;
+  --color-accent: #ffd000;
+  --color-accent-strong: #ffd000;
+  --color-accent-soft: #2b2300;
+  --color-accent-ink: #000000;
+  --color-focus: #ffd000;
+  --color-status-active: #5dff9a;
+  --color-status-active-soft: #002b12;
+  --color-status-mature: #9cc8ff;
+  --color-status-mature-soft: #001a40;
+  --color-status-eol: #ffc14d;
+  --color-status-eol-soft: #2e1c00;
+  --color-status-discontinued: #ffa59f;
+  --color-status-discontinued-soft: #330500;
+  --color-status-unknown: #d0d8e0;
+  --color-status-unknown-soft: #101418;
+  --color-danger: #ffa59f;
+  --color-danger-soft: #330500;
+  --color-success: #5dff9a;
+  --color-success-soft: #002b12;
+  --color-info: #9cc8ff;
+  --color-info-soft: #001a40;
+  --shadow-card: none;
+  --shadow-pop: 0 0 0 1px #ffffff;
+}
+
 /* Density (Me > Settings): comfortable is the default. Compact tightens tables and lists on screens that have a
    pointer and room (md and up); the floor phone keeps full-size targets. */
 :root { --cell-y: 0.5rem; --list-y: 0.75rem; }

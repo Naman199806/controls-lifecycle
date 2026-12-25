@@ -2,12 +2,14 @@
 /** Line › Equipment › Map (brief 310). With ?kiosk=1 it is a floor TV (brief 294): no navigation, no links, the last
  *  data kept on the screen and marked stale when the network drops, and it reconnects by itself. */
 import { BarePage } from "@/components/shell/bare-page";
+import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, ButtonLink, Card, EmptyState, PageHeader } from "@/components/ui/primitives";
 import { API_CONFIGURED } from "@/lib/api";
+import { DraftNotice } from "../draft-layout/notice";
 import { FloorPlanSwitch } from "../layout-import/switch";
 import { useFloorPlan } from "../layout-import/use-floor-plan";
 import { LineTabs } from "../lines/line-tabs";
@@ -76,7 +78,7 @@ export function LineBody({ layout, live, constraintId, kiosk, startedAt, drawing
     <>
       {!layout && (
         <Card className="mb-3 px-4 py-3 text-sm text-ink-muted">
-          No floor drawing is published for this line yet, so it is shown as a list. Import the plant&apos;s CAD floor plan to draw it to scale.
+          No floor drawing is published for this line yet, so it is shown as a list. Import the plant&apos;s CAD floor plan to draw it to scale{kiosk ? "." : <>, or <Link className="underline" href={`/lines/${encodeURIComponent(lineId)}/draft-layout`}>draft a map from the machine list</Link>.</>}
         </Card>
       )}
       <LineView lineId={lineId} layout={layout} machines={rows} constraintId={constraintId} kiosk={kiosk} picture={picture} marks={marks} />
@@ -111,9 +113,10 @@ function Inner() {
     const level = kioskLevel({ online: live.error == null, fetchedAt: live.updatedAt, now });
     const savedAt = live.updatedAt ? new Date(live.updatedAt).toISOString() : kept.savedAt;
     return (
-      <main data-bare-page data-kiosk data-level={level} className="fixed inset-0 z-40 overflow-auto bg-canvas p-4"><BarePage />
+      <main data-bare-page data-kiosk data-level={level} data-theme={query.get("look") === "contrast" ? "contrast" : undefined} className="fixed inset-0 z-40 overflow-auto bg-canvas p-4"><BarePage />
         <h1 className="mb-2 text-2xl font-semibold text-ink">{d?.lineName ?? lineName}{!API_CONFIGURED && " · sample data"}</h1>
         <p role="status" className="mb-2 text-sm font-semibold text-danger">{d && level !== "live" ? staleWords("stale", savedAt) : ""}</p>
+        <DraftNotice lineId={id} link={false} />
         {d ? <LineBody layout={d.layout} live={d.data} constraintId={d.constraintId} kiosk />
           : error != null ? <p className="text-xl text-ink">No signal. This screen keeps trying.</p>
             : <SkeletonRows rows={6} label="Loading line map" />}

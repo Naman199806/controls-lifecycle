@@ -217,3 +217,16 @@ def test_draft_holds_only_what_a_person_confirmed():
                 [{"kind": "tank", "footprint_mm": footprint}]):
         with pytest.raises(CadPlanError):
             to_draft(1000, 800, bad)
+
+
+def test_the_drawing_behind_says_which_lines_are_walls_columns_doors_aisles_and_guards():
+    layers = ("A-WALL", "S-COLUMN", "A-DOOR", "AISLES", "SAFETY-FENCE", "MACHINE-GUARD", "NOTES")
+
+    def build(doc, msp):
+        for i, layer in enumerate(layers):
+            msp.add_line((0, i * 1000), (4000, i * 1000), dxfattribs={"layer": layer})
+
+    svg = preview_plan(dxf_bytes(build), "p.dxf", [], machine_layers=["EQUIP"])["background_svg"]
+    classes = [part.split('class="')[1].split('"')[0] for part in svg.split("<path ")[1:] if 'class="' in part]
+    assert sorted(classes) == ["aisle", "column", "door", "guard", "guard", "wall"]
+    assert svg.count("<path ") == len(layers)

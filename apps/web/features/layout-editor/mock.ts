@@ -1,9 +1,9 @@
 /**
  * Sample data for the offline build (no API configured): an invented drawing of the line's machines in flow order, with
- * versions kept for the browser session. Its checks are a small stand-in for `rules.layout_checks` (bounds, and machine
- * boxes on top of each other); signed in, the server's rules decide.
+ * versions kept for the browser session. Its checks are the editor's own stopping
+ * checks (bounds, and machine boxes on top of each other); signed in, the server's rules decide.
  */
-import { addLink, addShape, bounds, emptyDrawing, placeMachine, type MachineRef } from "./logic";
+import { addLink, addShape, emptyDrawing, liveChecks, placeMachine, type MachineRef } from "./logic";
 import type { Drawing, Issue, Layout, Saved, Version } from "./types";
 
 export function sampleDrawing(machines: readonly MachineRef[]): Drawing {
@@ -21,26 +21,9 @@ export function sampleDrawing(machines: readonly MachineRef[]): Drawing {
   return d;
 }
 
+/** A small stand-in for the server's rules: the checks that stop publishing, run by the editor's own rules. */
 export function sampleIssues(d: Drawing): Issue[] {
-  const out: Issue[] = [];
-  const source = "Sample check";
-  for (const it of d.items) {
-    const b = bounds(it.footprint);
-    if (b.x < 0 || b.y < 0 || b.x + b.w > d.width_mm || b.y + b.d > d.depth_mm) {
-      out.push({ code: "out_of_bounds", message: `${it.label || it.kind} reaches outside the drawing`, item_ids: [it.id], source });
-    }
-  }
-  const machines = d.items.filter((i) => i.kind === "machine");
-  for (const [i, a] of machines.entries()) {
-    for (const c of machines.slice(i + 1)) {
-      const p = bounds(a.footprint), q = bounds(c.footprint);
-      const shared = Math.max(0, Math.min(p.x + p.w, q.x + q.w) - Math.max(p.x, q.x)) * Math.max(0, Math.min(p.y + p.d, q.y + q.d) - Math.max(p.y, q.y));
-      if (shared > 0.05 * Math.min(p.w * p.d, q.w * q.d)) {
-        out.push({ code: "overlap", message: `${a.label} and ${c.label} overlap`, item_ids: [a.id, c.id], source });
-      }
-    }
-  }
-  return out;
+  return liveChecks(d, []).filter((c) => c.blocks).map(({ code, message, item_ids }) => ({ code, message, item_ids, source: "Sample check" }));
 }
 
 interface Stored { version: number; revision?: number; status: "draft" | "published"; drawing: Drawing; restored_from: number | null; at: string; publishedAt: string | null; order: number }
@@ -94,11 +77,11 @@ function add(lineId: string, drawing: Drawing, restored_from: number | null): Sa
 const clash = () => Object.assign(new Error("This draft was changed somewhere else since you opened it"), { status: 409, code: "STORE_DRAFT_CHANGED" });
 
 export const mockLayouts = {
-  versions(lineId: string, machines: readonly MachineRef[]): Version[] {
+  versions(lineId: string, machines: readonly MachineRef[], drawing?: Drawing): Version[] {
     let all = load(lineId);
     if (!all.length && machines.length) {
       const at = new Date().toISOString();
-      all = [{ version: 1, status: "published", drawing: sampleDrawing(machines), restored_from: null, at, publishedAt: at, order: 1 }];
+      all = [{ version: 1, status: "published", drawing: drawing ?? sampleDrawing(machines), restored_from: null, at, publishedAt: at, order: 1 }];
       store(lineId, all);
     }
     return [...all].reverse().map((v) => info(all, v));

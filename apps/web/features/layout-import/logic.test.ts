@@ -1,10 +1,10 @@
+import { emptyDrawing } from "../layout-editor/logic";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ApiError } from "../../lib/api/client";
 import {
   chooseMachine, confirmBody, draftFrom, explain, fileProblem, initialChoices, untickedKeys, loadPending, planHref, savePending, scaleBetween, svgSize,
-  underlayBox,
-} from "./logic";
+  underlayBox, keepLinks, underPicture } from "./logic";
 import type { PreviewItem } from "./types";
 
 const item = (key: string, extra: Partial<PreviewItem> = {}): PreviewItem => ({
@@ -85,4 +85,25 @@ test("the drawing's lines are wide enough to see in an image", () => {
 test("footprints not put on the layout are named so the drawing behind keeps them", () => {
   const items = [{ key: "item-1" }, { key: "item-2" }, { key: "item-3" }];
   assert.deepEqual(untickedKeys(items, { "item-1": { use: true, machine: "" }, "item-2": { use: false, machine: "" } }), ["item-2", "item-3"]);
+});
+
+test("a floor plan over a draft keeps which machine feeds which, through the conveyors between (brief 343)", () => {
+  const item = (id: string, machine_id: string | null) => ({ id, machine_id, kind: (machine_id ? "machine" : "conveyor") as "machine" | "conveyor",
+    label: id, footprint: [[0, 0], [1, 0], [1, 1]] as [number, number][], height_mm: 0, rotation_deg: 0, z: 0 });
+  const link = (from_item: string, to_item: string, buffer_units: number | null = null) =>
+    ({ id: `${from_item}-${to_item}`, from_item, to_item, kind: "product" as const, buffer_units, path: [] });
+  const draft = { ...emptyDrawing(), items: [item("a", "A"), item("belt", null), item("b", "B"), item("c", "C")],
+    links: [link("a", "belt", 40), link("belt", "b"), link("b", "c")] };
+  const plan = { ...emptyDrawing(), items: [item("x", "A"), item("y", "B")], links: [] };
+  let n = 0;
+  const kept = keepLinks(plan, draft, () => `new-${++n}`);
+  assert.deepEqual(kept.links, [{ id: "new-1", from_item: "x", to_item: "y", kind: "product", buffer_units: 40, path: [] }]);
+  assert.deepEqual(keepLinks(kept, draft, () => "again").links, kept.links);
+});
+
+test("a picture is put under the drawing at its known scale, and the floor grows to hold it (brief 343)", () => {
+  const d = underPicture(emptyDrawing(30_000, 12_000), "doc", [1000, 800], 40);
+  assert.deepEqual(d.background, { document_id: "doc", x_mm: 0, y_mm: 0, rotation_deg: 0, mm_per_unit: 40 });
+  assert.deepEqual([d.width_mm, d.depth_mm], [40_000, 32_000]);
+  assert.deepEqual([underPicture(d, "doc", [10, 10], 1).width_mm, underPicture(d, "doc", [1_000_000, 10], 1000).width_mm], [40_000, 10_000_000]);
 });

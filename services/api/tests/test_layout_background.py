@@ -81,3 +81,11 @@ def test_an_unticked_footprint_stays_in_the_drawing_behind(monkeypatch):
     assert '<path d="M0 0 2.5 0 2.5 3Z"/></svg>' in saved[0] and "M5 5" not in saved[0]
     assert "M0 0 2.5" not in saved[1]
     assert 'd="M0 0 2.5 0 2.5 3Z"' in routes.safe_svg(saved[0].encode())
+
+
+def test_the_kinds_of_line_the_import_marks_are_kept_and_no_other_class():
+    paths = "".join(f'<path class="{c}" d="M0 0 1 1"/>' for c in ("wall", "column", "door", "aisle", "guard", "x y", "evil"))
+    out = routes.safe_svg(f'<svg {NS} viewBox="0 0 1 1">{paths}</svg>'.encode())
+    for kept in ("wall", "column", "door", "aisle", "guard"):
+        assert f'class="{kept}"' in out
+    assert "evil" not in out and "x y" not in out and out.count("<path ") == 7

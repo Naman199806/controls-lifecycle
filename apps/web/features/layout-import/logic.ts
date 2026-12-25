@@ -107,3 +107,47 @@ export type { Preview };
 /** The footprints read but not put on the layout: the server keeps them in the drawing behind it (brief 324). */
 export const untickedKeys = (items: ReadonlyArray<{ key: string }>, choices: Choices): string[] =>
   items.filter((i) => !choices[i.key]?.use).map((i) => i.key);
+
+// ---- brief 343: a draft made without a floor plan -------------------------------------------------------------------
+
+type Links = Drawing["links"];
+
+/** (from machine, to machine) of every link, followed through the conveyors and other items in between. */
+function machineLinks(d: Drawing): Array<{ from: string; to: string; kind: Links[number]["kind"]; buffer_units: number | null }> {
+  const items = new Map(d.items.map((i) => [i.id, i]));
+  return d.items.filter((i) => i.machine_id).flatMap((start) => {
+    const seen = new Set([start.id]);
+    const queue = d.links.filter((l) => l.from_item === start.id);
+    const found = [];
+    while (queue.length) {
+      const l = queue.shift()!;
+      if (seen.has(l.to_item)) continue;
+      seen.add(l.to_item);
+      const to = items.get(l.to_item);
+      if (to?.machine_id) found.push({ from: start.machine_id!, to: to.machine_id, kind: l.kind, buffer_units: l.buffer_units });
+      else queue.push(...d.links.filter((n) => n.from_item === l.to_item).map((n) => ({ ...n, kind: l.kind, buffer_units: l.buffer_units ?? n.buffer_units })));
+    }
+    return found;
+  });
+}
+
+/** A floor plan that takes a draft's place keeps which machine feeds which (item 5): the plan itself names no links. */
+export function keepLinks(plan: Drawing, previous: Drawing, newId: () => string = () => crypto.randomUUID()): Drawing {
+  const itemOf = new Map(plan.items.filter((i) => i.machine_id).map((i) => [i.machine_id!, i.id]));
+  const links = [...plan.links];
+  for (const l of machineLinks(previous)) {
+    const from = itemOf.get(l.from), to = itemOf.get(l.to);
+    if (!from || !to || links.some((x) => x.from_item === from && x.to_item === to)) continue;
+    links.push({ id: newId(), from_item: from, to_item: to, kind: l.kind, buffer_units: l.buffer_units, path: [] });
+  }
+  return { ...plan, links };
+}
+
+const MAX_SIDE_MM = 10_000_000;
+
+/** A photo or sketch under the drawing, at `mmPerPixel` from one known distance; the floor grows to hold all of it. */
+export function underPicture(d: Drawing, documentId: string, [w, h]: [number, number], mmPerPixel: number): Drawing {
+  const side = (have: number, need: number) => Math.min(MAX_SIDE_MM, Math.max(have, Math.round(need)));
+  return { ...d, width_mm: side(d.width_mm, w * mmPerPixel), depth_mm: side(d.depth_mm, h * mmPerPixel),
+    background: { document_id: documentId, x_mm: 0, y_mm: 0, rotation_deg: 0, mm_per_unit: mmPerPixel } };
+}

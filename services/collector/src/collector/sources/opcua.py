@@ -84,6 +84,12 @@ class OpcuaSource(Source):
 
     async def catch_up(self, addresses: Sequence[str], anchors: dict[str, datetime], heard: Optional[datetime], *,
                        resumed: bool) -> tuple[list[Value], list[SourceGap]]:
+        found = await self._missed(addresses, anchors, heard, resumed)
+        self._session.caught_up()                               # not when it raised: the link is gone again
+        return found
+
+    async def _missed(self, addresses: Sequence[str], anchors: dict[str, datetime], heard: Optional[datetime],
+                      resumed: bool) -> tuple[list[Value], list[SourceGap]]:
         if resumed:
             before = [r for r in await self._session.read(list(addresses)) if r.good]
             await asyncio.sleep(max(1.0, 3 * self._period_s))       # the queued values arrive on the subscription

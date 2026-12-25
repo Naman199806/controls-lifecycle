@@ -5629,6 +5629,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/draft-layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Draft Status */
+        get: operations["draft_status_lines__line_id__draft_layout_get"];
+        put?: never;
+        /** Make Draft */
+        post: operations["make_draft_lines__line_id__draft_layout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/draft-layout/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Draft */
+        post: operations["confirm_draft_lines__line_id__draft_layout_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/draft-layout/replaced": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Draft Replaced */
+        post: operations["draft_replaced_lines__line_id__draft_layout_replaced_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/evidence": {
         parameters: {
             query?: never;
@@ -5968,6 +6020,43 @@ export interface paths {
         put?: never;
         /** Preview Layout */
         post: operations["preview_layout_lines__line_id__layout_import_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/layout-picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save Picture */
+        post: operations["save_picture_lines__line_id__layout_picture_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/layout-picture/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Picture
+         * @description Only a picture some version of this line's drawing lies on, and only in exactly the form we wrote it.
+         */
+        get: operations["picture_lines__line_id__layout_picture__document_id__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -12534,6 +12623,23 @@ export interface paths {
         };
         /** List Plant Devices */
         get: operations["list_plant_devices_plants__plant_id__devices_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/draft-layouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plant Drafts */
+        get: operations["plant_drafts_plants__plant_id__draft_layouts_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -20943,6 +21049,14 @@ export interface components {
              */
             unticked?: string | null;
         };
+        /** Body_save_picture_lines__line_id__layout_picture_post */
+        Body_save_picture_lines__line_id__layout_picture_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
         /** Body_save_plant_plan_plants__plant_id__map_plan_post */
         Body_save_plant_plan_plants__plant_id__map_plan_post: {
             /**
@@ -25825,6 +25939,11 @@ export interface components {
                 };
             };
         };
+        /** DraftCreatedOut */
+        DraftCreatedOut: {
+            /** Version */
+            version: number;
+        };
         /** DraftFieldOut */
         DraftFieldOut: {
             /** Cites */
@@ -25846,6 +25965,31 @@ export interface components {
              * @enum {string}
              */
             origin: "ai" | "record";
+        };
+        /** DraftLinesOut */
+        DraftLinesOut: {
+            /** Line Ids */
+            line_ids: string[];
+        };
+        /** DraftMachineOut */
+        DraftMachineOut: {
+            /** Depth Mm */
+            depth_mm: number;
+            /** Height Mm */
+            height_mm: number;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Name */
+            name: string;
+            /** Shape */
+            shape: string;
+            /** Source */
+            source: string;
+            /** Width Mm */
+            width_mm: number;
         };
         /** DraftMetaOut */
         DraftMetaOut: {
@@ -25875,6 +26019,79 @@ export interface components {
             message?: string | null;
             /** Model */
             model?: string | null;
+        };
+        /** DraftOrderBody */
+        DraftOrderBody: {
+            /** Order */
+            order: components["schemas"]["DraftOrderEntry"][];
+        };
+        /** DraftOrderEntry */
+        DraftOrderEntry: {
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /**
+             * Place
+             * @default next
+             * @enum {string}
+             */
+            place: "next" | "beside" | "branch";
+        };
+        /** DraftReplacedBody */
+        DraftReplacedBody: {
+            /** Version */
+            version: number;
+        };
+        /** DraftStatusOut */
+        DraftStatusOut: {
+            /**
+             * Basis
+             * @description What the order comes from: approved, stations, links, numbers, names or list.
+             */
+            basis: string;
+            /** Can Draft */
+            can_draft: boolean;
+            /** Confirmed At */
+            confirmed_at: string | null;
+            /** Confirmed By Name */
+            confirmed_by_name: string | null;
+            /** Has Drawing */
+            has_drawing: boolean;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /**
+             * Machines
+             * @description Every machine of the line with its size and the size's source.
+             */
+            machines: components["schemas"]["DraftMachineOut"][];
+            /**
+             * Made
+             * @description The draft rule made a drawing of this line.
+             */
+            made: boolean;
+            /** Made At */
+            made_at: string | null;
+            /** Made By Name */
+            made_by_name: string | null;
+            /**
+             * Newest Not To Scale
+             * @description The version the editor opens is a draft.
+             */
+            newest_not_to_scale: boolean;
+            /** Order */
+            order: components["schemas"]["DraftOrderEntry"][];
+            /**
+             * Published Not To Scale
+             * @description The line's current layout is a draft: show it as not to scale.
+             */
+            published_not_to_scale: boolean;
+            /** Why */
+            why: string;
         };
         /** Driver */
         Driver: {
@@ -32319,6 +32536,23 @@ export interface components {
             six_m: string[];
             /** Source */
             source: string;
+        };
+        /** LayoutPictureOut */
+        LayoutPictureOut: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /** Height Px */
+            height_px: number;
+            /** Width Px */
+            width_px: number;
+        };
+        /** LayoutPictureSvgOut */
+        LayoutPictureSvgOut: {
+            /** Svg */
+            svg: string;
         };
         /** LeadTimeOut */
         LeadTimeOut: {
@@ -69472,6 +69706,141 @@ export interface operations {
             };
         };
     };
+    draft_status_lines__line_id__draft_layout_get: {
+        parameters: {
+            query?: {
+                /** @description false: only whether it is to scale, with no order or sizes. */
+                detail?: boolean;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    make_draft_lines__line_id__draft_layout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftOrderBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftCreatedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_draft_lines__line_id__draft_layout_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_replaced_lines__line_id__draft_layout_replaced_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftReplacedBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     line_evidence_lines__line_id__evidence_get: {
         parameters: {
             query?: never;
@@ -70201,6 +70570,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_picture_lines__line_id__layout_picture_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_save_picture_lines__line_id__layout_picture_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LayoutPictureOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    picture_lines__line_id__layout_picture__document_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LayoutPictureSvgOut"];
                 };
             };
             /** @description Validation Error */
@@ -84186,6 +84622,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DevicePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plant_drafts_plants__plant_id__draft_layouts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftLinesOut"];
                 };
             };
             /** @description Validation Error */

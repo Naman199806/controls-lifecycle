@@ -17,3 +17,8 @@ Prove: 60 machines and 200 other items drag at 30 frames a second with the proce
 Owns: `canvas.tsx`, selection and guides, the geometry in `logic.ts`, tests. 351 starts after this.
 
 Done means: tests first, tsc, lint (the design ratchet in `eslint/allowlist.json` may only go down), your own specs with `--workers=1`. New pages need a route, access decision and a link. New API routes need `services/api/tests/inventory/<module>.json`. Synthetic data only, labelled as sample. No key-shaped literals, even in tests. Update the matching `map/` card and `CONTEXT.md`. Normal PR; then read CI with gh, fix and push until green. Report under 200 words.
+
+## Added after 349 merged (Dec 25)
+- At 768 px the app's side menu leaves the floor 464 px. On this page only, start with the menu collapsed below 1024 px, unless the person opened it themselves.
+- At 768 px the bar for the picked thing wraps to two rows and covers the machines above it. Below 1024 px show it as one row fixed under the drawing (scrolls sideways if needed), so it never covers the floor.
+- At 60 machines on a tablet no names fit. When a full name does not fit but its last number does, show the number.
