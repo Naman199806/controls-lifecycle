@@ -305,7 +305,7 @@ export function Canvas({ ref: handle, ...p }: Props) {
         <rect x={0} y={0} width={shown.width_mm} height={shown.depth_mm} fill="url(#layout-grid)" className="stroke-line-strong" vectorEffect="non-scaling-stroke" />
         {ordered.map((it) => {
           if (it === undefined) return beltTargets;
-          const c = centre(it.footprint), b = bounds(it.footprint), on = p.selected === it.id || p.connecting === it.id;
+          const b = bounds(it.footprint), on = p.selected === it.id || p.connecting === it.id;
           const points = it.footprint.map((q) => q.join(",")).join(" ");
           return (
             <g key={it.id} data-item={it.label || it.kind} data-kind={it.kind} data-x={Math.round(b.x)}
@@ -319,11 +319,6 @@ export function Canvas({ ref: handle, ...p }: Props) {
               <polygon points={points} vectorEffect="non-scaling-stroke"
                 className={`${FILL[it.kind]} ${p.flagged.has(it.id) ? "stroke-danger" : ""}`} strokeWidth={on ? 3 : p.flagged.has(it.id) ? 2.5 : 1}
                 strokeDasharray={it.kind === "zone" ? "6 4" : undefined} />
-              {it.label && it.kind !== "wall" && it.kind !== "conveyor" && (
-                // A zone's name sits at its top and a machine's under its box, clear of the belts that run between them.
-                <text x={c[0]} y={it.kind === "zone" ? b.y + text * 1.2 : it.kind === "machine" ? b.y + b.d + text : c[1]}
-                  fontSize={text} textAnchor="middle" dominantBaseline="middle" strokeWidth={text / 4} paintOrder="stroke" className="pointer-events-none fill-ink stroke-surface">{label(it)}</text>
-              )}
             </g>
           );
         })}
@@ -337,6 +332,17 @@ export function Canvas({ ref: handle, ...p }: Props) {
               strokeDasharray={l.kind === "product" ? undefined : "4 4"} />
           );
         })}
+        {/* Names are their own layer: a shortened one inside a button would not match what the button is called. */}
+        <g aria-hidden="true" className="pointer-events-none">
+          {byDepth.filter((it) => it.label && it.kind !== "wall" && it.kind !== "conveyor").map((it) => {
+            const c = centre(it.footprint), b = bounds(it.footprint);
+            // A zone's name sits at its top and a machine's under its box, clear of the belts that run between them.
+            return (
+              <text key={it.id} x={c[0]} y={it.kind === "zone" ? b.y + text * 1.2 : it.kind === "machine" ? b.y + b.d + text : c[1]}
+                fontSize={text} textAnchor="middle" dominantBaseline="middle" strokeWidth={text / 4} paintOrder="stroke" className="fill-ink stroke-surface">{label(it)}</text>
+            );
+          })}
+        </g>
         {chosen && handles && !p.connecting && (
           <g>
             <line x1={handles.top[0]} y1={handles.top[1]} x2={handles.turn[0]} y2={handles.turn[1]} className="stroke-focus" vectorEffect="non-scaling-stroke" />
