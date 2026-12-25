@@ -65,15 +65,15 @@ export function Line3D({ layout, machines, constraintId, marks, light, startedAt
   const latest = useRef({ layout, ids, startedAt, light });
   useEffect(() => { latest.current = { layout, ids, startedAt, light }; });
 
-  // Where each area's name hangs: over the middle of its machines. Worked out once a render, not every frame.
+  // Where each area's name hangs: at the left edge of its machines, so it covers none of them. Worked out once a render, not every frame.
   const hooks = useRef(new Map<string, [number, number, number]>());
   const hang = () => {
     const all = blocks(layout);
     hooks.current = new Map(areaLabels.flatMap((a) => {
       const own = all.filter((b) => b.machineId && a.machineIds.includes(b.machineId));
       if (!own.length) return [];
-      const middle = (k: 0 | 1) => own.reduce((sum, b) => sum + b.centre[k], 0) / own.length;
-      return [[a.id, [middle(0), Math.max(...own.map((b) => b.height)), middle(1)] as [number, number, number]] as const];
+      const across = own.reduce((sum, b) => sum + b.centre[1], 0) / own.length;
+      return [[a.id, [Math.min(...own.map((b) => b.centre[0] - b.size[0] / 2)), 0, across] as [number, number, number]] as const];
     }));
   };
 
@@ -89,7 +89,8 @@ export function Line3D({ layout, machines, constraintId, marks, light, startedAt
       }
       const hook = hooks.current.get(id);
       const at = hook && projectPoint(frame.camera, size, hook);
-      return at?.inView ? { x: at.x, y: at.y, centred: true } : null;
+      // a wide row starts outside the picture: its name stays at the picture's edge
+      return at?.ahead && at.y > 0 && at.y < size.height && Math.abs(at.x - size.width / 2) < size.width ? { x: Math.min(size.width, Math.max(0, at.x)), y: at.y, centred: true } : null;
     }, sizes.current, size);
   }, []);
   // A render can change a label's words or which labels there are: measure and place again.
@@ -193,7 +194,7 @@ export function Line3D({ layout, machines, constraintId, marks, light, startedAt
         // The browser scrolls a clipped box to show a focused child; the camera turns instead.
         onScroll={(e) => { e.currentTarget.scrollTop = 0; e.currentTarget.scrollLeft = 0; }}
         className="relative touch-none select-none overflow-hidden rounded-lg border border-line bg-surface-sunken"
-        style={{ height: "min(70vh, 44rem)" }}>
+        style={{ height: "min(70vh, 44rem, 105vw)" }}>
         <div ref={host} className="absolute inset-0 cursor-grab"
           onPointerDown={(e) => { stop(); press.current = { x: e.clientX, y: e.clientY }; }}
           onClick={(e) => {

@@ -9,6 +9,8 @@ const host = "[data-line-3d] [data-shapes]";
 
 /** CI draws WebGL in software, which the page rightly calls weak: answer as a capable device, to see the shapes. */
 const capable = (page: Page) => page.addInitScript(() => {
+  Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 });
+  Object.defineProperty(navigator, "deviceMemory", { get: () => 8 });
   const real = HTMLCanvasElement.prototype.getContext as (this: HTMLCanvasElement, ...a: unknown[]) => unknown;
   HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, attributes?: Record<string, unknown>) {
     return real.call(this, kind, attributes && { ...attributes, failIfMajorPerformanceCaveat: false });

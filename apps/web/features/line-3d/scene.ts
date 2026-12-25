@@ -118,7 +118,7 @@ export function focusPose(part: ReadonlyArray<Block>, aspect: number): Pose {
 }
 
 /** Where a point of the scene is on a picture of `size` px seen from `pose` (the camera stays upright). */
-export function projectPoint({ position, target }: Pose, size: { width: number; height: number }, point: Vec3): { x: number; y: number; inView: boolean } {
+export function projectPoint({ position, target }: Pose, size: { width: number; height: number }, point: Vec3): { x: number; y: number; ahead: boolean; inView: boolean } {
   const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
   const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const unit = (a: Vec3): Vec3 => { const n = Math.hypot(...a) || 1; return [a[0] / n, a[1] / n, a[2] / n]; };
@@ -128,7 +128,7 @@ export function projectPoint({ position, target }: Pose, size: { width: number; 
   const to = sub(point, position), depth = dot(to, ahead);
   const half = Math.tan((FOV_DEG * Math.PI) / 360) * Math.max(depth, 0.01);
   const nx = dot(to, right) / (half * (size.width / size.height)), ny = dot(to, up) / half;
-  return { x: ((nx + 1) / 2) * size.width, y: ((1 - ny) / 2) * size.height, inView: depth > 0 && Math.abs(nx) <= 1 && Math.abs(ny) <= 1 };
+  return { x: ((nx + 1) / 2) * size.width, y: ((1 - ny) / 2) * size.height, ahead: depth > 0, inView: depth > 0 && Math.abs(nx) <= 1 && Math.abs(ny) <= 1 };
 }
 
 /** The camera part of the way from one pose to another (a flight between places). */
