@@ -1,0 +1,25 @@
+{
+ "read": {
+  "/lines/{line_id}/draft-layout": "shared",
+  "/lines/{line_id}/layout-picture/{document_id}": "shared",
+  "/plants/{plant_id}/draft-layouts": "shared"
+ },
+ "write": {
+  "POST /lines/{line_id}/draft-layout": {
+   "group": "plant",
+   "action": "plant_settings.lines"
+  },
+  "POST /lines/{line_id}/draft-layout/confirm": {
+   "group": "plant",
+   "action": "plant_settings.lines"
+  },
+  "POST /lines/{line_id}/draft-layout/replaced": {
+   "group": "plant",
+   "action": "plant_settings.lines"
+  },
+  "POST /lines/{line_id}/layout-picture": {
+   "group": "plant",
+   "action": "plant_settings.lines"
+  }
+ }
+}

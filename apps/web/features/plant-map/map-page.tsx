@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { Suspense, useState } from "react";
+import { DraftLines } from "@/features/draft-layout/plant-lines";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, ButtonLink, Card, EmptyState, PageHeader } from "@/components/ui/primitives";
@@ -57,6 +58,7 @@ function Inner() {
         } />
       <PlantTabs plantId={id} />
       <div className="space-y-4">
+        <DraftLines plantId={id} lines={data.lines} />
         {live.error != null && <ErrorNotice error={live.error} />}
         {data.lines.length === 0 ? (
           <EmptyState title="No lines in this plant" body="Add the plant's lines to see them here." />

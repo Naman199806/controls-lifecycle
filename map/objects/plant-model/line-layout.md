@@ -47,6 +47,14 @@ Proof (brief 315): `tests/e2e/test_from_zero.py:1` imports the sample DXF, publi
 
 A line of more than 12 machines is split into named areas in flow order. `apps/web/features/line-map/areas.ts:1` suggests them from the product links and the distance on the drawing; nothing is stored until a person with `plant_settings.lines` approves. `line_area` (`db/migrations/0340_line_areas.sql:1`) keeps one row per line: names, machine ids, who and when. A machine added later joins its neighbour's area when read. A removed machine drops out; changing the product links later does not regroup approved areas.
 
+## No floor plan (brief 343)
+
+A fixed rule drafts the drawing from the machine order: rows that turn back, conveyors, side by side and side branches, sizes typical for the machine's shape kind with their source (`packages/rules/src/rules/draft_layout.py:1`). The order comes from the line setup's stations, else existing flow links, else numbers in the names, else what the machines are called. It is an ordinary draft version. `line_draft_layout` (`db/migrations/0343_draft_layout.sql:1`) marks it **not to scale** until a person confirms sizes and places, or a published version comes from a real floor plan (the import keeps the machine-to-machine links; areas and shapes are keyed by machine and stay). A draft is never used for distances or walking routes. A photo or sketch can lie under any drawing as a picture, scaled by one known distance; nothing is read from it.
+
+- **If you change this:** the draft page, the notice on the maps, editor and plant map, the import screen. A new consumer of a layout that needs scale must ask `GET /lines/{id}/draft-layout` first.
+- The shape words and types repeat `apps/web/features/machine-models/shape.ts`; change both.
+- Proof: `tests/e2e/test_zz_draft_layout.py:1`, `tests/browser/specs/stack/z-draft-map.stack.ts:1`.
+
 ## Surfaces
 
 | Surface | Role |
@@ -57,6 +65,8 @@ A line of more than 12 machines is split into named areas in flow order. `apps/w
 | Web `/lines/[id]/map` | read only: the live 2D map, its overlays, shift replay and floor TV view |
 | Web `/lines/[id]/3d` | read only: the live 3D view; the 2D map where 3D cannot run |
 | API `GET`/`PUT /lines/{id}/areas` | the approved areas; an empty list goes back to the suggestion |
+| Web `/lines/[id]/draft-layout` | put the machines in order, use the draft, confirm sizes and places, trace a photo |
+| API `draft-layout`, `layout-picture` | status and sizes, draw, confirm, replaced; keep and read the picture to trace |
 | API `replay` | one shift of stored stops, records and buffer levels |
 
 ## The drawing behind the layout (brief 317)

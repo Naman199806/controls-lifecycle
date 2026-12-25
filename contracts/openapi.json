@@ -7347,6 +7347,21 @@
         "title": "Body_save_background_lines__line_id__layout_background_post",
         "type": "object"
       },
+      "Body_save_picture_lines__line_id__layout_picture_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_save_picture_lines__line_id__layout_picture_post",
+        "type": "object"
+      },
       "Body_save_plant_plan_plants__plant_id__map_plan_post": {
         "properties": {
           "file": {
@@ -21162,6 +21177,19 @@
         "title": "DoeResultsIn",
         "type": "object"
       },
+      "DraftCreatedOut": {
+        "properties": {
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "DraftCreatedOut",
+        "type": "object"
+      },
       "DraftFieldOut": {
         "properties": {
           "cites": {
@@ -21215,6 +21243,67 @@
           "cites"
         ],
         "title": "DraftItemOut",
+        "type": "object"
+      },
+      "DraftLinesOut": {
+        "properties": {
+          "line_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Line Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "line_ids"
+        ],
+        "title": "DraftLinesOut",
+        "type": "object"
+      },
+      "DraftMachineOut": {
+        "properties": {
+          "depth_mm": {
+            "title": "Depth Mm",
+            "type": "integer"
+          },
+          "height_mm": {
+            "title": "Height Mm",
+            "type": "integer"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "shape": {
+            "title": "Shape",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "width_mm": {
+            "title": "Width Mm",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "machine_id",
+          "name",
+          "shape",
+          "width_mm",
+          "depth_mm",
+          "height_mm",
+          "source"
+        ],
+        "title": "DraftMachineOut",
         "type": "object"
       },
       "DraftMetaOut": {
@@ -21278,6 +21367,185 @@
           "ai_status"
         ],
         "title": "DraftMetaOut",
+        "type": "object"
+      },
+      "DraftOrderBody": {
+        "additionalProperties": false,
+        "properties": {
+          "order": {
+            "items": {
+              "$ref": "#/components/schemas/DraftOrderEntry"
+            },
+            "maxItems": 300,
+            "minItems": 1,
+            "title": "Order",
+            "type": "array"
+          }
+        },
+        "required": [
+          "order"
+        ],
+        "title": "DraftOrderBody",
+        "type": "object"
+      },
+      "DraftOrderEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "place": {
+            "default": "next",
+            "enum": [
+              "next",
+              "beside",
+              "branch"
+            ],
+            "title": "Place",
+            "type": "string"
+          }
+        },
+        "required": [
+          "machine_id"
+        ],
+        "title": "DraftOrderEntry",
+        "type": "object"
+      },
+      "DraftReplacedBody": {
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "DraftReplacedBody",
+        "type": "object"
+      },
+      "DraftStatusOut": {
+        "properties": {
+          "basis": {
+            "description": "What the order comes from: approved, stations, links, numbers, names or list.",
+            "title": "Basis",
+            "type": "string"
+          },
+          "can_draft": {
+            "title": "Can Draft",
+            "type": "boolean"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "confirmed_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed By Name"
+          },
+          "has_drawing": {
+            "title": "Has Drawing",
+            "type": "boolean"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machines": {
+            "description": "Every machine of the line with its size and the size's source.",
+            "items": {
+              "$ref": "#/components/schemas/DraftMachineOut"
+            },
+            "title": "Machines",
+            "type": "array"
+          },
+          "made": {
+            "description": "The draft rule made a drawing of this line.",
+            "title": "Made",
+            "type": "boolean"
+          },
+          "made_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Made At"
+          },
+          "made_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Made By Name"
+          },
+          "newest_not_to_scale": {
+            "description": "The version the editor opens is a draft.",
+            "title": "Newest Not To Scale",
+            "type": "boolean"
+          },
+          "order": {
+            "items": {
+              "$ref": "#/components/schemas/DraftOrderEntry"
+            },
+            "title": "Order",
+            "type": "array"
+          },
+          "published_not_to_scale": {
+            "description": "The line's current layout is a draft: show it as not to scale.",
+            "title": "Published Not To Scale",
+            "type": "boolean"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "made",
+          "has_drawing",
+          "can_draft",
+          "published_not_to_scale",
+          "newest_not_to_scale",
+          "made_by_name",
+          "made_at",
+          "confirmed_by_name",
+          "confirmed_at",
+          "basis",
+          "why",
+          "order",
+          "machines"
+        ],
+        "title": "DraftStatusOut",
         "type": "object"
       },
       "Driver": {
@@ -39221,6 +39489,43 @@
           "source"
         ],
         "title": "LayoutOut",
+        "type": "object"
+      },
+      "LayoutPictureOut": {
+        "properties": {
+          "document_id": {
+            "format": "uuid",
+            "title": "Document Id",
+            "type": "string"
+          },
+          "height_px": {
+            "title": "Height Px",
+            "type": "integer"
+          },
+          "width_px": {
+            "title": "Width Px",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "document_id",
+          "width_px",
+          "height_px"
+        ],
+        "title": "LayoutPictureOut",
+        "type": "object"
+      },
+      "LayoutPictureSvgOut": {
+        "properties": {
+          "svg": {
+            "title": "Svg",
+            "type": "string"
+          }
+        },
+        "required": [
+          "svg"
+        ],
+        "title": "LayoutPictureSvgOut",
         "type": "object"
       },
       "LeadTimeOut": {
@@ -130572,6 +130877,208 @@
         ]
       }
     },
+    "/lines/{line_id}/draft-layout": {
+      "get": {
+        "operationId": "draft_status_lines__line_id__draft_layout_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "false: only whether it is to scale, with no order or sizes.",
+            "in": "query",
+            "name": "detail",
+            "required": false,
+            "schema": {
+              "default": true,
+              "description": "false: only whether it is to scale, with no order or sizes.",
+              "title": "Detail",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftStatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Draft Status",
+        "tags": [
+          "draft-layout"
+        ]
+      },
+      "post": {
+        "operationId": "make_draft_lines__line_id__draft_layout_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftOrderBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftCreatedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Make Draft",
+        "tags": [
+          "draft-layout"
+        ]
+      }
+    },
+    "/lines/{line_id}/draft-layout/confirm": {
+      "post": {
+        "operationId": "confirm_draft_lines__line_id__draft_layout_confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftStatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm Draft",
+        "tags": [
+          "draft-layout"
+        ]
+      }
+    },
+    "/lines/{line_id}/draft-layout/replaced": {
+      "post": {
+        "operationId": "draft_replaced_lines__line_id__draft_layout_replaced_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftReplacedBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftStatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Draft Replaced",
+        "tags": [
+          "draft-layout"
+        ]
+      }
+    },
     "/lines/{line_id}/evidence": {
       "get": {
         "operationId": "line_evidence_lines__line_id__evidence_get",
@@ -131828,6 +132335,113 @@
         "summary": "Preview Layout",
         "tags": [
           "layout-import"
+        ]
+      }
+    },
+    "/lines/{line_id}/layout-picture": {
+      "post": {
+        "operationId": "save_picture_lines__line_id__layout_picture_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_save_picture_lines__line_id__layout_picture_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayoutPictureOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Picture",
+        "tags": [
+          "draft-layout"
+        ]
+      }
+    },
+    "/lines/{line_id}/layout-picture/{document_id}": {
+      "get": {
+        "description": "Only a picture some version of this line's drawing lies on, and only in exactly the form we wrote it.",
+        "operationId": "picture_lines__line_id__layout_picture__document_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayoutPictureSvgOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Picture",
+        "tags": [
+          "draft-layout"
         ]
       }
     },
@@ -154482,6 +155096,49 @@
         "summary": "List Plant Devices",
         "tags": [
           "search"
+        ]
+      }
+    },
+    "/plants/{plant_id}/draft-layouts": {
+      "get": {
+        "operationId": "plant_drafts_plants__plant_id__draft_layouts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftLinesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plant Drafts",
+        "tags": [
+          "draft-layout"
         ]
       }
     },

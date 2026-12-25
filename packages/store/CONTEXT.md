@@ -12,6 +12,7 @@ One job: the only code that reads or writes Postgres; every tenant read goes thr
 - `src/store/floor_settings.py` (brief 319): a person's language, glove mode and glare mode (`user_locale`), own row only.
 - `src/store/plant_map.py` (brief 316): the plant's floor plan and where each line sits on it (`plant_plan`, `plant_line_place`); reads the published line layouts for the plant map.
 - `src/store/known_names.py` (brief 329): what files call a line or machine (`known_name`, a person's yes or no). `check` says exact, known, ask or none; `aliases` is what imports read. Nothing is matched by similarity alone.
+- `src/store/draft_layout.py` (brief 343): whether a line's drawing is still a not-to-scale draft (`line_draft_layout`).
 - `src/store/machine_shapes.py` (brief 338): the 3D shape chosen for a machine, with who and when; reads one line.
 - `src/store/machine_models.py` (brief 314): one 3D model row per machine (latest upload, last good levels).
 - `src/store/tenants.py` (briefs 40, 330): members, invites and jobs. Names and emails come from `member_contacts()` (0330), because `service_role` cannot read `auth.users`; what a caller may see is decided here.
