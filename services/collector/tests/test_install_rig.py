@@ -101,3 +101,12 @@ def test_the_rig_leaves_even_when_a_thread_and_a_child_never_end(tmp_path):
     assert r.returncode == 7, r.stderr
     assert "still running at the end, stopped" in r.stdout and "leaving with 7" in r.stdout
     assert time.monotonic() - started < 30
+
+
+def test_the_heartbeat_says_where_the_run_is_and_never_fails_it(monkeypatch):
+    pytest.importorskip("psutil")
+    monkeypatch.delenv("RIG_HEARTBEAT", raising=False)
+    beat = rig.Heartbeat()
+    beat.step("a sample step")
+    assert "a sample step" in beat.text() and len(beat.text()) <= 140
+    beat.post("http://127.0.0.1:1/statuses/x", "pending")        # nobody there: no error

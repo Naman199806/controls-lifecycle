@@ -19,8 +19,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import traceback
+import urllib.request
 from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -184,12 +186,50 @@ $global:LASTEXITCODE = 0
 
 
 # ---- the run --------------------------------------------------------------------------------------
+class Heartbeat:
+    """Where the run is, told to GitHub as a commit status every 20 s. A runner that is lost takes its log with it: this is
+    what is left. Only for a run started by hand (RIG_HEARTBEAT is set), and it never fails the run."""
+
+    def __init__(self) -> None:
+        self.token, self.at, self.since = os.environ.get("RIG_HEARTBEAT", ""), "starting", time.monotonic()
+        self.stop = threading.Event()
+        if self.token:
+            threading.Thread(target=self._beat, name="rig-heartbeat", daemon=True).start()
+
+    def step(self, name: str) -> None:
+        self.at, self.since = name, time.monotonic()
+
+    def text(self) -> str:
+        import psutil
+
+        memory, busiest = psutil.virtual_memory(), max(
+            psutil.process_iter(["name", "memory_info"]), key=lambda p: p.info["memory_info"].rss if p.info["memory_info"] else 0)
+        return (f"{time.monotonic() - self.since:.0f}s in: {self.at[:60]} | free {memory.available / 1e9:.1f} GB, "
+                f"cpu {psutil.cpu_percent():.0f}%, disk {shutil.disk_usage(tempfile.gettempdir()).free / 1e9:.0f} GB, "
+                f"{busiest.info['name']}")[:140]
+
+    def _beat(self) -> None:
+        url = f"{os.environ.get('GITHUB_API_URL')}/repos/{os.environ.get('GITHUB_REPOSITORY')}/statuses/{os.environ.get('GITHUB_SHA')}"
+        while not self.stop.wait(20):
+            self.post(url, "pending")
+        self.post(url, "success")
+
+    def post(self, url: str, state: str) -> None:
+        with contextlib.suppress(Exception):
+            body = {"state": state, "context": f"rig-heartbeat-{os.environ.get('RIG_COPY', '1')}", "description": self.text()}
+            urllib.request.urlopen(urllib.request.Request(
+                url, json.dumps(body).encode(), {"Authorization": f"Bearer {self.token}", "Accept": "application/vnd.github+json"}),
+                timeout=15).close()
+
+
 class Run:
     def __init__(self, out: Path) -> None:
+        self.beat = Heartbeat()
         self.out, self.report = out, {"when": datetime.now(timezone.utc).isoformat(), "steps": [], "numbers": {}}
 
     def step(self, name: str, body: Callable[[], Any]) -> Any:
         print(f"::group::{name}", flush=True)
+        self.beat.step(name)
         started, ok = time.monotonic(), False
         try:
             note = body()
@@ -201,6 +241,8 @@ class Run:
             print(f"::endgroup::\n{'ok' if ok else 'FAILED'}  {seconds:7.1f} s  {name}", flush=True)
 
     def write(self, title: str) -> None:
+        self.beat.step("report")
+        self.beat.stop.set()
         self.out.write_text(json.dumps(self.report, indent=2), encoding="utf-8")
         lines = [f"### {title}", "", "| Step | Seconds | Result |", "|---|---:|---|"]
         lines += [f"| {s['step']} | {s['seconds']} | {'ok' if s['ok'] else 'FAILED'} |" for s in self.report["steps"]]

@@ -28,6 +28,10 @@ on:
         description: "Minutes of reading 1,000 tags before measuring"
         required: false
         default: "60"
+      copies:
+        description: "How many times to run the lifecycle test side by side (1 or 3), to catch a fault that comes and goes"
+        required: false
+        default: "1"
 
 concurrency:
   group: collector-installer-${{ github.event.pull_request.number || github.ref }}
@@ -183,6 +187,13 @@ jobs:
     needs: build
     runs-on: windows-latest
     timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        copy: ${{ fromJSON(inputs.copies == '3' && '[1, 2, 3]' || '[1]') }}
+    permissions:
+      contents: read
+      statuses: write       # only a run started by hand posts where it is (rig.py, Heartbeat)
     defaults:
       run:
         working-directory: services/collector
@@ -203,6 +214,9 @@ jobs:
           path: built
       - name: Install, run, update, roll back, restart, kill, uninstall
         timeout-minutes: 45                       # below the job's own limit, so the report is still uploaded
+        env:
+          RIG_HEARTBEAT: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
+          RIG_COPY: ${{ matrix.copy }}
         run: |
           $msi = (Get-ChildItem ../../built/dist/*.msi | Select-Object -First 1).FullName
           New-Item -ItemType Directory -Force report | Out-Null
@@ -211,7 +225,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: install-lifecycle
+          name: install-lifecycle-${{ matrix.copy }}
           path: services/collector/report/
           if-no-files-found: warn
 
