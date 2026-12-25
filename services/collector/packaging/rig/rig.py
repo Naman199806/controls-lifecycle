@@ -136,7 +136,10 @@ class Pc:
         return round(time.monotonic() - started, 1)
 
     def snapshot(self) -> set[str]:
-        """Folders, services, tasks, uninstall entries and firewall rules: enough to see what stayed."""
+        """Folders, services, tasks, uninstall entries and firewall rules: enough to see what stayed.
+
+        The rules come from where Windows keeps them. Get-NetFirewallApplicationFilter asks for them one by one: 279 s
+        of a busy runner, and three of five runs lost their runner."""
         out = ps(r"""
 $roots = @($env:ProgramFiles, $env:ProgramData, $env:TEMP, "$env:windir\Temp", "$env:windir\SystemTemp",
   "$env:windir\ServiceProfiles", "$env:SystemDrive\Users")
@@ -146,7 +149,8 @@ Get-ChildItem "$env:windir\ServiceProfiles\*\AppData\Local\Temp", "$env:SystemDr
 Get-Service | Where-Object Name -like '*Collector*' | ForEach-Object { "service:$($_.Name)" }
 Get-ScheduledTask -ErrorAction SilentlyContinue | ForEach-Object { "task:$($_.TaskName)" }
 Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' | ForEach-Object { "uninstall:$($_.DisplayName)" }
-Get-NetFirewallApplicationFilter -ErrorAction SilentlyContinue | ForEach-Object { "firewall:$($_.Program)" }
+$rules = Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\FirewallRules'
+foreach ($rule in $rules.PSObject.Properties) { if ("$($rule.Value)" -match '\|App=([^|]+)') { "firewall:$($Matches[1])" } }
 """).stdout
         return {line.strip() for line in out.splitlines() if line.strip()}
 
