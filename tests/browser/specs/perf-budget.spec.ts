@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { nearMiss, settle } from "../fixtures/perf-gate";
+import { nearMiss, runnerSpeed, settle } from "../fixtures/perf-gate";
 
 /**
  * Briefs 188 and 239: plant laptops are old. On a 4x throttled CPU (mock build) each busy page must show useful content
  * (its heading, inside <main>) within 1.5 s, settle (no placeholder left in <main>) within 3 s, and not jump while the
  * data arrives (CLS under 0.1). A failure prints the slowest requests.
+ * Brief 348: on a slow runner every time budget grows with it (fixtures/perf-gate.ts); the layout-shift one does not.
  */
 const USEFUL_MS = 1_500;
 const SETTLED_MS = 3_000;
@@ -65,6 +66,8 @@ for (const size of SIZES) {
       // Brief 245: this runs in its own CI job (one worker, nothing else on the runner) with PERF_STRICT=1, and each page
       // is measured RUNS times: the budget applies to the median. Elsewhere (a shared runner, a laptop) it is reported only.
       const strict = !!process.env.PERF_STRICT;
+      const { scale } = await runnerSpeed(browser);
+      const usefulMs = USEFUL_MS * scale, settledMs = SETTLED_MS * scale;
       // Warm the server once so we measure the page, not `next start` compiling a route.
       await page.goto(path);
       await page.waitForLoadState("load");
@@ -100,10 +103,10 @@ for (const size of SIZES) {
         // a near miss on either number loads the page RUNS times again, once, for both
         let again: Run[] | null = null;
         const remeasure = async (key: "useful" | "settled") => median((again ??= await load()).map((r) => r[key]));
-        const far = (useful > USEFUL_MS && !nearMiss(useful, USEFUL_MS)) || (settled > SETTLED_MS && !nearMiss(settled, SETTLED_MS));
-        expect(far ? useful : await settle(`${label} useful`, useful, USEFUL_MS, () => remeasure("useful")), detail).toBeLessThan(USEFUL_MS);
-        expect(far ? settled : await settle(`${label} settled`, settled, SETTLED_MS, () => remeasure("settled")), detail).toBeLessThan(SETTLED_MS);
-      } else if (useful >= USEFUL_MS || settled >= SETTLED_MS) {
+        const far = (useful > usefulMs && !nearMiss(useful, usefulMs)) || (settled > settledMs && !nearMiss(settled, settledMs));
+        expect(far ? useful : await settle(`${label} useful`, useful, usefulMs, () => remeasure("useful")), detail).toBeLessThan(usefulMs);
+        expect(far ? settled : await settle(`${label} settled`, settled, settledMs, () => remeasure("settled")), detail).toBeLessThan(settledMs);
+      } else if (useful >= usefulMs || settled >= settledMs) {
         test.info().annotations.push({ type: "over-budget (not enforced here)", description: detail });
       }
       expect(cls, detail).toBeLessThan(MAX_CLS);   // layout shift does not depend on runner speed: always strict
@@ -141,6 +144,8 @@ for (const [label, budget, kind] of [["a status change", STATUS_MS, "status"], [
     test.setTimeout(90_000);
     test.skip(!!process.env.SKIP_PERF, "SKIP_PERF set");
     const strict = !!process.env.PERF_STRICT;
+    const { scale } = await runnerSpeed(browser);
+    const limit = budget * scale;
     const load = async () => {
       const times: number[] = [];
       for (let i = 0; i < RUNS; i++) {
@@ -166,9 +171,9 @@ for (const [label, budget, kind] of [["a status change", STATUS_MS, "status"], [
       };
     const times = await load();
     const ms = median(times);
-    const report = `${label}: ${Number.isFinite(ms) ? Math.round(ms) : "never"} ms (median of ${RUNS}; runs ${times.map((t) => Math.round(t)).join("/")}), budget ${budget} ms`;
+    const report = `${label}: ${Number.isFinite(ms) ? Math.round(ms) : "never"} ms (median of ${RUNS}; runs ${times.map((t) => Math.round(t)).join("/")}), budget ${Math.round(limit)} ms`;
     console.log(`PERF ${report}`);
-    if (strict) expect(await settle(label, ms, budget, async () => median(await load())), report).toBeLessThan(budget);
-    else if (!(ms < budget)) test.info().annotations.push({ type: "over-budget (not enforced here)", description: report });
+    if (strict) expect(await settle(label, ms, limit, async () => median(await load())), report).toBeLessThan(limit);
+    else if (!(ms < limit)) test.info().annotations.push({ type: "over-budget (not enforced here)", description: report });
   });
 }

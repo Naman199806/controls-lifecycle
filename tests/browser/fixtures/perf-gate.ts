@@ -1,9 +1,62 @@
 /**
  * Brief 320 (the same rule as tests/perf/gate.py): a timing is the median of several runs. Over its limit by 20% or less
- * it is measured once more, both numbers are printed and the second decides. Further over, it fails at once. The limits
- * themselves do not change.
+ * it is measured once more, both numbers are printed and the second decides. Further over, it fails at once.
+ *
+ * Brief 348: a GitHub runner can be much slower than the next one. Before judging, a fixed piece of work is timed on the
+ * runner and the limit is multiplied by how much slower it was than REFERENCE_MS: never less than 1, at most 1.6.
  */
+import type { Browser } from "@playwright/test";
+
 const RUNS = 3;
+/** The fixed work below, on a 4x throttled CPU, on the faster GitHub runners (see the "runner speed" line in the log). */
+export const REFERENCE_MS = 400;
+export const MAX_SCALE = 1.6;
+
+export const speedScale = (workMs: number) => Math.min(MAX_SCALE, Math.max(1, workMs / REFERENCE_MS));
+
+/** In the page: what a busy screen costs (compiling script, building rows, style and layout, JSON). Returns ms. */
+function fixedWork() {
+  const start = performance.now();
+  const host = document.body.appendChild(document.createElement("div"));
+  for (let round = 0; round < 12; round++) {
+    const rows = Array.from({ length: 400 }, (_, i) => ({ id: i, name: `sample ${round}-${i}`, qty: (i * 37) % 101 }));
+    const parsed = (JSON.parse(JSON.stringify(rows)) as typeof rows).sort((a, b) => a.qty - b.qty);
+    const source = Array.from({ length: 150 }, (_, i) => `function f${round}_${i}(x){return x*${i}+${round}}`).join("");
+    new Function(`${source};return f${round}_1(2)`)();
+    host.textContent = "";
+    for (const r of parsed) {
+      const row = host.appendChild(document.createElement("div"));
+      row.style.display = "flex";
+      row.textContent = `${r.name} ${r.qty}`;
+    }
+    void host.offsetHeight;
+  }
+  host.remove();
+  return performance.now() - start;
+}
+
+const measured = new Map<number, Promise<{ workMs: number; scale: number }>>();
+
+/** This runner's speed, timed once per worker (median of 5) and printed in the log. */
+export function runnerSpeed(browser: Browser, rate = 4) {
+  let speed = measured.get(rate);
+  if (!speed) {
+    speed = (async () => {
+      const context = await browser.newContext();
+      const page = await context.newPage();
+      await (await context.newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate });
+      const times: number[] = [];
+      for (let i = 0; i < 5; i++) times.push(await page.evaluate(fixedWork));
+      await context.close();
+      const workMs = median(times);
+      const scale = speedScale(workMs);
+      console.log(`PERF runner speed (${rate}x CPU): fixed work ${Math.round(workMs)} ms (reference ${REFERENCE_MS} ms), budgets x${scale.toFixed(2)}`);
+      return { workMs, scale };
+    })();
+    measured.set(rate, speed);
+  }
+  return speed;
+}
 
 export const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 
