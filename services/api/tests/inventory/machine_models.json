@@ -1,7 +1,8 @@
 {
  "read": {
   "/machine-models": "shared",
-  "/machines/{machine_id}/model.glb": "shared"
+  "/machines/{machine_id}/model.glb": "shared",
+  "/machines/{machine_id}/line-shapes": "shared"
  },
  "write": {
   "DELETE /machines/{machine_id}/model": {
@@ -17,6 +18,10 @@
    "action": "plant_settings.lines"
   },
   "PUT /machines/{machine_id}/model/turn": {
+   "group": "plant",
+   "action": "plant_settings.lines"
+  },
+  "PUT /machines/{machine_id}/shape": {
    "group": "plant",
    "action": "plant_settings.lines"
   }

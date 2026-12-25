@@ -74,7 +74,7 @@ function Inner() {
             live={shown}
             constraintId={constraintId}
             drawing={in3d && published
-              ? <Line3D layout={published} machines={shown.machines} constraintId={constraintId} marks={overlays.marks} light={support === "weak"} startedAt={layout.data.at} onFail={() => setFailed(true)} />
+              ? (props) => <Line3D {...props} layout={published} machines={shown.machines} constraintId={constraintId} marks={overlays.marks} light={support === "weak"} startedAt={layout.data!.at} onFail={() => setFailed(true)} />
               : undefined} />
         : error == null ? <SkeletonRows rows={6} label="Loading line in 3D" /> : null}
       {live.data && <LineModels machines={live.data.data.machines} />}

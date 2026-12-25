@@ -18,6 +18,21 @@ export function fitView(layout: { width_mm: number; depth_mm: number }, size: Si
   return { scale, tx: (size.width - layout.width_mm * scale) / 2, ty: (size.height - layout.depth_mm * scale) / 2 };
 }
 
+/** The view that frames these points (an area or one machine), with a margin, never closer than fit allows. */
+export function frameView(points: ReadonlyArray<Point>, fit: View, size: Size, pad = 56): View {
+  const b = bounds(points);
+  const scale = Math.min(fit.scale * MAX_ZOOM, Math.max(fit.scale,
+    Math.min((size.width - 2 * pad) / Math.max(1, b.w), (size.height - 2 * pad) / Math.max(1, b.h))));
+  return { scale, tx: size.width / 2 - (b.x + b.w / 2) * scale, ty: size.height / 2 - (b.y + b.h / 2) * scale };
+}
+
+/** Slow in, slow out: how far a flight has got at time share `t` (0..1). */
+export const ease = (t: number) => (t >= 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+export const between = (a: View, b: View, k: number): View => ({
+  scale: a.scale + (b.scale - a.scale) * k, tx: a.tx + (b.tx - a.tx) * k, ty: a.ty + (b.ty - a.ty) * k,
+});
+
 /** Zoom by `factor` keeping the screen point (px, py) still; limited around the fitted scale. */
 export function zoomAt(view: View, fit: View, factor: number, px: number, py: number): View {
   const scale = Math.min(fit.scale * MAX_ZOOM, Math.max(fit.scale * MIN_ZOOM, view.scale * factor));

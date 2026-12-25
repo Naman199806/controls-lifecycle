@@ -5277,6 +5277,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Areas */
+        get: operations["line_areas_lines__line_id__areas_get"];
+        /** Approve Areas */
+        put: operations["approve_areas_lines__line_id__areas_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/ask": {
         parameters: {
             query?: never;
@@ -8483,6 +8501,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/machines/{machine_id}/line-shapes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Shapes */
+        get: operations["line_shapes_machines__machine_id__line_shapes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/machines/{machine_id}/live-watch": {
         parameters: {
             query?: never;
@@ -9224,6 +9259,23 @@ export interface paths {
         head?: never;
         /** Patch Machine */
         patch: operations["patch_machine_machines__machine_id__setup_patch"];
+        trace?: never;
+    };
+    "/machines/{machine_id}/shape": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Shape */
+        put: operations["set_shape_machines__machine_id__shape_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/machines/{machine_id}/sop-candidates": {
@@ -32496,6 +32548,37 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** LineAreaBody */
+        LineAreaBody: {
+            /** Id */
+            id: string;
+            /** Machine Ids */
+            machine_ids: string[];
+            /** Name */
+            name: string;
+        };
+        /** LineAreasBody */
+        LineAreasBody: {
+            /** Areas */
+            areas: components["schemas"]["LineAreaBody"][];
+        };
+        /** LineAreasOut */
+        LineAreasOut: {
+            /** Approved At */
+            approved_at: string | null;
+            /** Approved By Name */
+            approved_by_name: string | null;
+            /**
+             * Areas
+             * @description Empty until a person approves some.
+             */
+            areas: components["schemas"]["LineAreaBody"][];
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+        };
         /** LineAssignmentOut */
         LineAssignmentOut: {
             /**
@@ -35169,6 +35252,27 @@ export interface components {
             storeroom_ids?: string[];
             /** Weights Version */
             weights_version?: string | null;
+        };
+        /** MachineShapeList */
+        MachineShapeList: {
+            /** Items */
+            items: components["schemas"]["MachineShapeOut"][];
+        };
+        /** MachineShapeOut */
+        MachineShapeOut: {
+            /** Category */
+            category: string;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Set At */
+            set_at?: string | null;
+            /** Set By Name */
+            set_by_name?: string | null;
+            /** Shape */
+            shape?: ("filler" | "press" | "labeller" | "robot" | "cnc" | "oven" | "tank" | "conveyor" | "table" | "gate" | "case_packer" | "palletizer" | "wrapper" | "cabinet" | "generic" | "block") | null;
         };
         /** MachineSummaryOut */
         MachineSummaryOut: {
@@ -48677,6 +48781,11 @@ export interface components {
             machine: string;
             /** Role */
             role: string;
+        };
+        /** ShapeIn */
+        ShapeIn: {
+            /** Shape */
+            shape: ("filler" | "press" | "labeller" | "robot" | "cnc" | "oven" | "tank" | "conveyor" | "table" | "gate" | "case_packer" | "palletizer" | "wrapper" | "cabinet" | "generic" | "block") | null;
         };
         /** ShareIn */
         ShareIn: {
@@ -68584,6 +68693,72 @@ export interface operations {
             };
         };
     };
+    line_areas_lines__line_id__areas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineAreasOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_areas_lines__line_id__areas_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LineAreasBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineAreasOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     ask_line_lines__line_id__ask_post: {
         parameters: {
             query?: never;
@@ -75693,6 +75868,37 @@ export interface operations {
             };
         };
     };
+    line_shapes_machines__machine_id__line_shapes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineShapeList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_live_watch_machines__machine_id__live_watch_get: {
         parameters: {
             query?: never;
@@ -77369,6 +77575,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SetupMachineOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_shape_machines__machine_id__shape_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShapeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineShapeOut"];
                 };
             };
             /** @description Validation Error */

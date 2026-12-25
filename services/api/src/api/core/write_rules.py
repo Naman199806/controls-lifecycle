@@ -246,6 +246,7 @@ POST /lines/{line_id}/layout/versions/{version}/publish
 POST /lines/{line_id}/layout/versions/{version}/restore
 PUT /lines/{line_id}/layout/draft
 PUT /lines/{line_id}/layout/versions/{version}
+PUT /lines/{line_id}/areas
 POST /lines/{line_id}/layout-import/confirm
 PATCH /machines/{machine_id}/setup
 POST /lines/{line_id}/setup/finish
@@ -262,6 +263,7 @@ DELETE /machines/{machine_id}/model
 POST /machines/{machine_id}/model
 PUT /machines/{machine_id}/model/tip
 PUT /machines/{machine_id}/model/turn
+PUT /machines/{machine_id}/shape
 PATCH /machines/{machine_id}
 POST /lines/{line_id}/machines
 POST /plants/{plant_id}/map/plan

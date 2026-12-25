@@ -103,25 +103,36 @@ export function modelYaw(rotationDeg: number, turnDeg: number): number {
   return (-(rotationDeg + turnDeg) * Math.PI) / 180 || 0;
 }
 
-export interface LabelBox { x: number; y: number; w: number; h: number }
-
-/** Keeps machine labels readable: one that would cover another moves up above it, lowest first. `x` is the label's
- *  middle and `y` its bottom edge, in px; the top of the view is a limit, so a very crowded line still overlaps there. */
-export function unstack<T extends LabelBox>(labels: ReadonlyArray<T>, gap = 2): T[] {
-  const placed: T[] = [];
-  for (const label of [...labels].sort((a, b) => b.y - a.y || a.x - b.x)) {
-    let y = label.y;
-    for (let moved = true; moved; ) {
-      moved = false;
-      for (const other of placed) {
-        const apart = Math.abs(other.x - label.x) >= (other.w + label.w) / 2 || y <= other.y - other.h || y - label.h >= other.y;
-        if (!apart && other.y - other.h - gap >= label.h) { y = other.y - other.h - gap; moved = true; }
-      }
-    }
-    placed.push({ ...label, y });
-  }
-  return placed;
-}
-
 /** A model's tip (brief 324) in radians, about its own x or z axis. */
 export const quarter = (deg: number) => (deg * Math.PI) / 180;
+
+/** The camera over one part of the line (an area or one machine): the same look-down angle as the orbit view, close
+ *  enough to read it and never closer than 6 m. */
+export function focusPose(part: ReadonlyArray<Block>, aspect: number): Pose {
+  const xs = part.flatMap((b) => b.ring.map((p) => p[0])), zs = part.flatMap((b) => b.ring.map((p) => p[1]));
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
+  const half = Math.tan((FOV_DEG * Math.PI) / 360);
+  const wide = Math.max(...xs) - Math.min(...xs) + 4, deep = Math.max(...zs) - Math.min(...zs) + 6;
+  const dist = Math.max(6, wide / 2 / (half * Math.max(0.1, aspect)), deep / 2 / half) * 1.1;
+  return { position: [cx, dist * 0.65, cz + dist * 0.76], target: [cx, 0.8, cz] };
+}
+
+/** Where a point of the scene is on a picture of `size` px seen from `pose` (the camera stays upright). */
+export function projectPoint({ position, target }: Pose, size: { width: number; height: number }, point: Vec3): { x: number; y: number; ahead: boolean; inView: boolean } {
+  const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const unit = (a: Vec3): Vec3 => { const n = Math.hypot(...a) || 1; return [a[0] / n, a[1] / n, a[2] / n]; };
+  const ahead = unit(sub(target, position));
+  const right = unit([-ahead[2], 0, ahead[0]]);
+  const up: Vec3 = [right[1] * ahead[2] - right[2] * ahead[1], right[2] * ahead[0] - right[0] * ahead[2], right[0] * ahead[1] - right[1] * ahead[0]];
+  const to = sub(point, position), depth = dot(to, ahead);
+  const half = Math.tan((FOV_DEG * Math.PI) / 360) * Math.max(depth, 0.01);
+  const nx = dot(to, right) / (half * (size.width / size.height)), ny = dot(to, up) / half;
+  return { x: ((nx + 1) / 2) * size.width, y: ((1 - ny) / 2) * size.height, ahead: depth > 0, inView: depth > 0 && Math.abs(nx) <= 1 && Math.abs(ny) <= 1 };
+}
+
+/** The camera part of the way from one pose to another (a flight between places). */
+export function tween(from: Pose, to: Pose, k: number): Pose {
+  const mix = (a: Vec3, b: Vec3): Vec3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  return k >= 1 ? to : { position: mix(from.position, to.position), target: mix(from.target, to.target) };
+}

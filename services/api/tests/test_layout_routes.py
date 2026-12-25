@@ -190,3 +190,19 @@ def test_two_tabs_or_two_people_cannot_overwrite_each_other_unseen(api, world, t
     assert c.get(at).json()["layout"]["note"] == "tab one"
     assert c.put(at, json=body(), params={"base_revision": 0}).status_code == 422
     assert c.put(f"{url}/draft", json=body(), params={"base_version": 1}).status_code == 422   # both or neither
+
+
+def test_areas_are_approved_and_read_back(api, world):
+    """Brief 340."""
+    c, _ = api
+    url = f"/lines/{world['line']}/areas"
+    assert c.get(url).json() == {"line_id": world["line"], "areas": [], "approved_by_name": None, "approved_at": None}
+    areas = [{"id": "a1", "name": " Filling ", "machine_ids": world["machines"]}]
+    r = c.put(url, json={"areas": areas})
+    assert r.status_code == 200, r.text
+    assert r.json()["areas"][0]["name"] == "Filling" and r.json()["approved_at"]
+    assert c.get(url).json() == r.json()
+    assert c.put(url, json={"areas": [{**areas[0], "name": "  "}]}).status_code == 422
+    assert c.put(url, json={"areas": [{**areas[0], "machine_ids": [str(uuid.uuid4())]}]}).status_code == 422
+    assert c.put(url, json={"areas": []}).json()["areas"] == []
+    assert c.get(f"/lines/{uuid.uuid4()}/areas").status_code == 404

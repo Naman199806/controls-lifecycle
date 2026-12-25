@@ -150,3 +150,25 @@ def test_a_save_over_a_draft_that_moved_on_is_refused(a, line, tenants):
         assert layout.save_draft(s, line_id, drawing(ms), seen=(1, 2)).info.version == 2   # keep mine
         newest = layout.list_versions(s, line_id, limit=1).items[0]
         assert (newest.version, newest.revision, newest.created_by) == (2, 1, tenants[0].user_id)
+
+
+def test_areas_are_kept_with_who_and_when(a, b, line, tenants):
+    """Brief 340."""
+    line_id, ms = line
+    wanted = [{"id": "a1", "name": "Filling", "machine_ids": [str(ms[0])]},
+              {"id": "a2", "name": "Capping", "machine_ids": [str(ms[1])]}]
+    with a() as s:
+        assert layout.areas(s, line_id) == layout.Areas()
+        saved = layout.save_areas(s, line_id, wanted)
+        assert saved.areas == wanted and saved.approved_at
+        for bad in ([wanted[0], {**wanted[1], "machine_ids": [str(ms[0])]}], [wanted[0], {**wanted[1], "id": "a1"}],
+                    [{**wanted[0], "machine_ids": [str(uuid.uuid4())]}]):
+            with pytest.raises(StoreInvalidInput):
+                layout.save_areas(s, line_id, bad)
+        assert layout.areas(s, line_id).areas == wanted
+    with b() as s:
+        with pytest.raises(StoreNotFound):
+            layout.areas(s, line_id)
+        assert s.conn.execute(text("select count(*) from line_area")).scalar_one() == 0
+    with a() as s:
+        assert layout.save_areas(s, line_id, []) == layout.Areas()

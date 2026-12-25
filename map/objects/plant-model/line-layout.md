@@ -38,10 +38,14 @@ Citations: `db/migrations/0307_line_layout.sql:11`; `packages/rules/src/rules/la
 
 The 2D map (`apps/web/features/line-map/state.ts:1`, brief 310) reads it with `GET /lines/{id}/live`; machine footprints are matched to live states by `machine_id`. Origin is top-left, y down.
 
-The 3D view (`apps/web/features/line-3d/scene.ts:1`, brief 312) raises each footprint to its `height_mm` (a default per kind when 0) with y as the floor's depth, and turns a machine's model by `rotation_deg` plus the model's own `turn_deg`, after standing it up by its tips (see [Machine](machine.md)). It shares the 2D map's states and constraint rule.
+The 3D view (`apps/web/features/line-3d/scene.ts:1`, brief 312) raises each footprint to its `height_mm` (a default per kind when 0) with y as the floor's depth, and turns a machine's model by `rotation_deg` plus the model's own `turn_deg`, after standing it up by its tips (see [Machine](machine.md)). A machine without a model is a shape of its kind (`features/line-3d/shapes.ts`, brief 338, see [Machine](machine.md)) fitted to the footprint, height and turn; the state is on a stack light and a floor outline. It shares the 2D map's states and constraint rule.
 Overlays and shift replay (brief 313): `apps/web/features/map-overlays/overlays.ts:1` marks each machine; `GET /lines/{id}/replay` (`services/api/src/api/routes/replay.py:1`, `packages/store/src/store/replay.py:1`) reads one stored shift. It also moves with the stop log, `production_run`, tag rollups, the shift calendar, PM tasks and data-quality findings. Idle, starved and blocked states are not stored, only stops.
 
 Proof (brief 315): `tests/e2e/test_from_zero.py:1` imports the sample DXF, publishes it and reads it as the maps and the card do, per role; `tests/browser/specs/stack/z-line-map.stack.ts:1` draws it on the real stack; `tests/browser/specs/line-map.perf.spec.ts:1` (60 machines under 500 ms), `tests/browser/specs/line-map-3d.perf.spec.ts:1` (30 fps) and `tests/perf/test_machine_summary.py:1` (card under 150 ms) hold the speed. The 3D checks skip until the 3D view (brief 312) is in the tree.
+
+## Areas of a line (brief 340)
+
+A line of more than 12 machines is split into named areas in flow order. `apps/web/features/line-map/areas.ts:1` suggests them from the product links and the distance on the drawing; nothing is stored until a person with `plant_settings.lines` approves. `line_area` (`db/migrations/0340_line_areas.sql:1`) keeps one row per line: names, machine ids, who and when. A machine added later joins its neighbour's area when read. A removed machine drops out; changing the product links later does not regroup approved areas.
 
 ## Surfaces
 
@@ -52,6 +56,7 @@ Proof (brief 315): `tests/e2e/test_from_zero.py:1` imports the sample DXF, publi
 | Web `/lines/[id]/layout-editor` (More > Check the setup) | move, size, turn, draw, link; autosaves drafts and publishes |
 | Web `/lines/[id]/map` | read only: the live 2D map, its overlays, shift replay and floor TV view |
 | Web `/lines/[id]/3d` | read only: the live 3D view; the 2D map where 3D cannot run |
+| API `GET`/`PUT /lines/{id}/areas` | the approved areas; an empty list goes back to the suggestion |
 | API `replay` | one shift of stored stops, records and buffer levels |
 
 ## The drawing behind the layout (brief 317)

@@ -3,7 +3,7 @@
  *  data kept on the screen and marked stale when the network drops, and it reconnects by itself. */
 import { BarePage } from "@/components/shell/bare-page";
 import { useParams, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, ButtonLink, Card, EmptyState, PageHeader } from "@/components/ui/primitives";
@@ -20,6 +20,7 @@ import { useMapOverlays } from "../map-overlays/use-overlays";
 import { SkeletonRows } from "../plants/skeleton-list";
 import { bufferFill, machineItems } from "./geometry";
 import { LineMap } from "./line-map";
+import { LineView, type PictureProps } from "./line-view";
 import { MapList } from "./map-list";
 import { CONSTRAINT_RULE, CONSTRAINT_SOURCE } from "./state";
 import type { Layout } from "./types";
@@ -30,12 +31,15 @@ function Legend() {
   return <p className="mt-3 text-xs text-ink-muted">{CONSTRAINT_RULE} {CONSTRAINT_SOURCE}. Buffers are filled only from a mapped buffer level.</p>;
 }
 
-/** The drawing (2D unless `drawing` is given), what is not on it, and the rule. Phones get the list instead of the 2D map. */
+/** The line with its drawing (2D unless `drawing` is given), strip and list (brief 340), and the rule. A phone gets no
+ *  2D drawing, only the strip and the list. */
 export function LineBody({ layout, live, constraintId, kiosk, startedAt, drawing, marks }: {
-  layout: Layout | null; live: LineLive; constraintId: string | null; kiosk: boolean; startedAt?: number; drawing?: ReactNode; marks?: Marks;
+  layout: Layout | null; live: LineLive; constraintId: string | null; kiosk: boolean; startedAt?: number;
+  drawing?: (props: PictureProps) => ReactNode; marks?: Marks;
 }) {
   const phone = usePhone() && !kiosk;
-  const plan = useFloorPlan(useParams<{ id: string }>().id, drawing ? null : layout?.background);
+  const lineId = useParams<{ id: string }>().id;
+  const plan = useFloorPlan(lineId, drawing ? null : layout?.background);
   const byId = new Map(live.machines.map((m) => [m.id, m]));
   const onDrawing = layout ? machineItems(layout) : [];
   const drawnIds = new Set(onDrawing.map((i) => i.machine_id!));
@@ -53,6 +57,21 @@ export function LineBody({ layout, live, constraintId, kiosk, startedAt, drawing
   const undrawn = rows.slice(onDrawing.length);
 
   if (rows.length === 0) return <EmptyState title="No machines on this line" body="Add the line's machines to see them here." />;
+  const flat = !drawing && layout && !phone;
+  const picture = layout && (drawing || !phone)
+    ? (props: PictureProps) => (
+      <>
+        {!drawing && !kiosk && <div className="mb-2"><FloorPlanSwitch plan={plan} /></div>}
+        {drawing?.(props) ?? (flat && <LineMap {...props} layout={layout} machines={live.machines} constraintId={constraintId} kiosk={kiosk} startedAt={startedAt} marks={marks} underlay={plan.underlay} />)}
+        {undrawn.length > 0 && (
+          <div className="mt-3">
+            <h2 className="mb-2 text-sm font-semibold text-ink">Not on the drawing</h2>
+            <MapList label="Machines not on the drawing" machines={undrawn} constraintId={constraintId} links={!kiosk} marks={marks} onSelect={kiosk ? undefined : props.onSelect} />
+          </div>
+        )}
+      </>
+    )
+    : undefined;
   return (
     <>
       {!layout && (
@@ -60,20 +79,8 @@ export function LineBody({ layout, live, constraintId, kiosk, startedAt, drawing
           No floor drawing is published for this line yet, so it is shown as a list. Import the plant&apos;s CAD floor plan to draw it to scale.
         </Card>
       )}
-      {layout && (drawing || !phone) ? (
-        <>
-          {!drawing && !kiosk && <div className="mb-2"><FloorPlanSwitch plan={plan} /></div>}
-          {drawing ?? <LineMap layout={layout} machines={live.machines} constraintId={constraintId} kiosk={kiosk} startedAt={startedAt} marks={marks} underlay={plan.underlay} />}
-          {undrawn.length > 0 && (
-            <div className="mt-3">
-              <h2 className="mb-2 text-sm font-semibold text-ink">Not on the drawing</h2>
-              <MapList label="Machines not on the drawing" machines={undrawn} constraintId={constraintId} links={!kiosk} marks={marks} />
-            </div>
-          )}
-        </>
-      ) : (
-        <MapList label="Machines in flow order" machines={rows} constraintId={constraintId} links={!kiosk} marks={marks} />
-      )}
+      <LineView lineId={lineId} layout={layout} machines={rows} constraintId={constraintId} kiosk={kiosk} picture={picture} marks={marks} />
+      {kiosk && !layout && <MapList label="Machines in flow order" machines={rows} constraintId={constraintId} links={false} marks={marks} />}
       <Legend />
     </>
   );
@@ -88,8 +95,10 @@ function Inner() {
   const overlays = useMapOverlays(id, live.data?.data.machines.map((m) => m.id) ?? [], mock);
 
   // The TV keeps its last frame through a network drop or a restart.
-  const kept = useSnapshot(`line-map:${id}`,
-    live.data && layout.data ? { layout: layout.data.layout, ...live.data, lineName } : null);
+  // The same object until something is read again: a new one each render would save and redraw without end.
+  const frame = useMemo(() => (live.data && layout.data ? { layout: layout.data.layout, ...live.data, lineName } : null),
+    [live.data, layout.data, lineName]);
+  const kept = useSnapshot(`line-map:${id}`, frame);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!kiosk) return;
