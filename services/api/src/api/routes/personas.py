@@ -32,6 +32,7 @@ router = APIRouter(tags=["personas"])
 
 Persona = Literal["engineer", "manager", "maintenance", "quality", "controls"]
 LineRole = Literal["owner", "member"]
+Job = Literal["operator", "technician", "supervisor", "engineer", "manager", "quality", "controls"]
 PERSONA_LIST: list[Persona] = ["engineer", "manager", "maintenance"]
 
 
@@ -65,8 +66,9 @@ class ProfileOut(BaseModel):
     lines: list[LineRef]
     updated_at: Optional[datetime]
     personas: list[Persona] = PERSONA_LIST
-    job: Optional[Literal["operator", "technician", "supervisor", "engineer", "manager"]] = Field(
-        default=None, description="The job an invite or an admin gave; it decides what Home shows")
+    job: Optional[Job] = Field(default=None, description="The job an invite or an admin gave; it decides what the "
+                                                         "person may do. None: floor work only")
+    operator_home: bool = Field(default=False, description="Home opens on the line, the stop and the handover")
 
 
 class ProfilePage(BaseModel):
@@ -90,7 +92,8 @@ def profile_out(p) -> ProfileOut:
     return ProfileOut(user_id=p.user_id, tenant_role=p.tenant_role, persona=p.persona,
                       persona_source=p.persona_source, home_line_id=p.home_line_id,
                       chosen_home_line_id=p.chosen_home_line_id,
-                      lines=[LineRef(line_id=a.line_id, role=a.role, confirmed=a.confirmed) for a in p.lines], updated_at=p.updated_at, job=p.job)
+                      lines=[LineRef(line_id=a.line_id, role=a.role, confirmed=a.confirmed) for a in p.lines], updated_at=p.updated_at,
+                      job=p.job, operator_home=p.operator_home)
 
 
 def _changes(body: ProfileIn) -> dict:

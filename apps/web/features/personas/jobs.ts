@@ -1,30 +1,34 @@
 /**
- * Jobs (brief 330): what an invite says someone does. A job picks the workspace (persona) and the line, and decides
- * what Home shows. It is not a permission: the API scopes and tenant roles decide what anyone may do. The same table
- * as store.tenants. Pure: unit-tested.
+ * Jobs (briefs 330, 335): what an owner or admin says someone does. A job picks the workspace (persona) and the line,
+ * and it is what the server reads the person's permissions from. The workspace a person picks changes only what they
+ * see. The same table as store.tenants. Pure: unit-tested.
  */
 import { outsideRole } from "../../components/shell/role-banner-logic";
 import type { RoleView } from "../lines/tabs";
 import { landingPath, type Persona } from "./logic";
 
-export type Job = "operator" | "technician" | "supervisor" | "engineer" | "manager";
+export type Job = "operator" | "technician" | "supervisor" | "engineer" | "manager" | "quality" | "controls";
 
-export const JOBS: Job[] = ["operator", "technician", "supervisor", "engineer", "manager"];
+export const JOBS: Job[] = ["operator", "technician", "supervisor", "engineer", "manager", "quality", "controls"];
 
 export const JOB_LABEL: Record<Job, string> = {
   operator: "Operator", technician: "Technician", supervisor: "Supervisor", engineer: "Engineer", manager: "Manager",
+  quality: "Quality", controls: "Controls",
 };
 
 export const JOB_HINT: Record<Job, string> = {
-  operator: "Opens on their line: the current stop and the handover.",
+  operator: "Floor work only. Opens on their line: the current stop and the handover.",
   technician: "Opens on My work: today's incidents, PMs and work orders.",
   supervisor: "Opens on their line and runs it.",
   engineer: "Opens on their line, with every engineering tool.",
   manager: "Opens on the plant scorecard.",
+  quality: "Owns quality limits and approvals; opens on quality work.",
+  controls: "Owns PLC versions and connections; opens on controls work.",
 };
 
 export const JOB_PERSONA: Record<Job, Persona> = {
   operator: "maintenance", technician: "maintenance", supervisor: "engineer", engineer: "engineer", manager: "manager",
+  quality: "quality", controls: "controls",
 };
 
 export function isJob(v: unknown): v is Job {
@@ -43,6 +47,19 @@ export function landingForJob(job: Job, lineId: string | null): string {
 /** The "This page is usually used by" banner. Never for the company owner: every page is theirs. */
 export function showsRoleBanner(pathname: string, view: RoleView, tenantRole: string | null | undefined): boolean {
   return tenantRole !== "owner" && outsideRole(pathname, view);
+}
+
+/** Brief 335: a member nobody has given a job yet. Owners and admins need none; a viewer only reads. */
+export function needsJob(profile: { tenant_role: string; job?: Job | null } | null | undefined): boolean {
+  return !!profile && profile.tenant_role === "member" && !profile.job;
+}
+
+/** The people who can give a job, by name. Members never see addresses, so a name that is one is left out. */
+export function whoGivesJobs(members: { role?: string | null; name?: string | null }[]): string {
+  const names = ["owner", "admin"].flatMap((role) => members.filter((m) => m.role === role))
+    .map((m) => m.name?.trim() ?? "").filter((n) => n && !n.includes("@")).slice(0, 3);
+  if (names.length === 0) return "An owner or admin of your company";
+  return names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}`;
 }
 
 export interface NowStopped { id: string; name: string; reason: string; since: string | null }

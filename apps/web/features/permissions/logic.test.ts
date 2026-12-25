@@ -40,7 +40,7 @@ test("the overrides sent to the server are exactly the removed defaults", () => 
 });
 
 test("labels", () => {
-  assert.equal(roleLabel(MOCK_PERMISSIONS.roles, "line_owner"), "Line owner");
+  assert.equal(roleLabel(MOCK_PERMISSIONS.roles, "line_owner"), "Supervisor or engineer");
   assert.equal(timeoutLabel(30), "30 minutes");
   assert.equal(timeoutLabel(60), "1 hour");
   assert.equal(timeoutLabel(480), "8 hours");

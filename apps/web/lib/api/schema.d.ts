@@ -30183,7 +30183,7 @@ export interface components {
             /** Email */
             email: string;
             /** Job */
-            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager") | null;
+            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager" | "quality" | "controls") | null;
             /** Line Id */
             line_id?: string | null;
             /**
@@ -30235,7 +30235,7 @@ export interface components {
             /** Id */
             id: string;
             /** Job */
-            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager") | null;
+            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager" | "quality" | "controls") | null;
             /** Line Id */
             line_id?: string | null;
             /**
@@ -35666,7 +35666,7 @@ export interface components {
              */
             email?: string | null;
             /** Job */
-            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager") | null;
+            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager" | "quality" | "controls") | null;
             /** Line Id */
             line_id?: string | null;
             /**
@@ -35692,7 +35692,7 @@ export interface components {
         /** MemberPatch */
         MemberPatch: {
             /** Job */
-            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager") | null;
+            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager" | "quality" | "controls") | null;
             /** Line Id */
             line_id?: string | null;
             /** Name */
@@ -42971,11 +42971,17 @@ export interface components {
             home_line_id: string | null;
             /**
              * Job
-             * @description The job an invite or an admin gave; it decides what Home shows
+             * @description The job an invite or an admin gave; it decides what the person may do. None: floor work only
              */
-            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager") | null;
+            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager" | "quality" | "controls") | null;
             /** Lines */
             lines: components["schemas"]["LineRef"][];
+            /**
+             * Operator Home
+             * @description Home opens on the line, the stop and the handover
+             * @default false
+             */
+            operator_home: boolean;
             /**
              * Persona
              * @enum {string}
@@ -52345,7 +52351,7 @@ export interface components {
              * Job
              * @description Set when an invite with a job was just accepted
              */
-            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager") | null;
+            job?: ("operator" | "technician" | "supervisor" | "engineer" | "manager" | "quality" | "controls") | null;
             /** Line Id */
             line_id?: string | null;
             /** Name */

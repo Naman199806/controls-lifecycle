@@ -4,11 +4,11 @@ from __future__ import annotations
 import pytest
 
 from store.errors import StoreInvalidInput
-from store import personas, tenants
+from store import permissions, personas, tenants
 
 
-def test_the_five_jobs():
-    assert tenants.JOBS == ("operator", "technician", "supervisor", "engineer", "manager")
+def test_the_jobs():
+    assert tenants.JOBS == ("operator", "technician", "supervisor", "engineer", "manager", "quality", "controls")
 
 
 def test_every_job_maps_to_a_known_persona_and_line_roles():
@@ -17,6 +17,7 @@ def test_every_job_maps_to_a_known_persona_and_line_roles():
         assert setup.persona in personas.PERSONAS
         assert setup.line_owner_role in personas.LINE_ROLES
         assert setup.line_member_role in ("owner", "engineer", "maintenance", "operator")
+        assert setup.permission_role in permissions.ROLES
 
 
 def test_operator_works_on_a_line_and_does_not_manage_it():

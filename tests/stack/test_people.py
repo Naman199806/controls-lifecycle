@@ -60,7 +60,7 @@ def test_everyone_is_a_member_of_their_department_and_team_not_an_admin(seeded):
                 ctx = permissions.context(s)
                 facts = access.facts(s)
                 assert not ctx.tenant_admin, p.department
-                assert ctx.role == permissions.role_for_persona(p.persona), p.department
+                assert ctx.role == permissions.role_for_job(people.JOB_OF[p.persona]), p.department
                 assert facts.department == p.department and facts.level == p.level
                 assert personas.get_profile(s).persona == p.persona
                 mine = {t["name"] for t in routing.config(s, _plant(s))["teams"] if any(str(m["user_id"]) == str(p.user_id) for m in t["members"])}

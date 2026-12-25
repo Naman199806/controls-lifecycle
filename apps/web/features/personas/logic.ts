@@ -40,7 +40,9 @@ export interface Profile {
   lines: { line_id: string; role: LineRole; confirmed?: boolean }[];
   updated_at: string | null;
   /** Brief 330: the job an invite or an admin gave. */
-  job?: "operator" | "technician" | "supervisor" | "engineer" | "manager" | null;
+  job?: "operator" | "technician" | "supervisor" | "engineer" | "manager" | "quality" | "controls" | null;
+  /** Brief 335: Home opens on the line, the stop and the handover. */
+  operator_home?: boolean;
 }
 
 export function isPersona(v: unknown): v is Persona {
