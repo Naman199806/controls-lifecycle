@@ -11,11 +11,12 @@ import pytest
 from manual_pdfs import build_pdf, servo_press_manual
 from scan_pdfs import PART_ROWS, scan, scanned_manual
 
-from parser.documents import extract_parts, read_pdf
+from parser.documents import PdfPage, extract_parts, read_pdf
 from parser.documents.fault_codes import extract_fault_codes
 from parser.documents.scan import (
-    LOW_CONFIDENCE, OcrUnavailable, ScanWord, crop_png, layout, ocr_available, page_picture_png, read_scanned_page,
-    render_page, scan_pages, token_confidence,
+    LOW_CONFIDENCE, OcrUnavailable, ScanLine, ScanPage, ScanWord, crop_png, layout, looks_like_table, ocr_available,
+    page_picture_png, read_scanned_page, render_page, scan_dpi, scan_pages, skew_degrees, token_confidence,
+    why_no_rows,
 )
 
 ocr = pytest.mark.skipif(not ocr_available() and not os.environ.get("REQUIRE_OCR"), reason="Tesseract not installed")
@@ -107,3 +108,78 @@ def test_real_ocr_of_a_blank_page_gives_nothing():
     assert read_scanned_page(scanned_manual(), 4).lines == ()
 
 
+
+
+# ---- a page that looks like a table but gives no rows (brief 348) ----------------------------
+
+def _drawn(*, rows=0, rules=0, tilt=0.0):
+    """A synthetic page: dark blocks as words in three columns, and/or ruled lines."""
+    from PIL import Image, ImageDraw
+
+    image = Image.new("L", (1600, 2200), 255)
+    pen = ImageDraw.Draw(image)
+    for n in range(rows):
+        y = 300 + 70 * n
+        for x, width in ((150, 90), (500, 260), (1100, 120)):
+            pen.rectangle((x, y, x + width, y + 26), fill=0)
+    for n in range(rules):
+        pen.line((150, 300 + 120 * n, 1450, 300 + 120 * n), fill=0, width=4)
+    return image.rotate(tilt, fillcolor=255) if tilt else image
+
+
+def _prose():
+    from PIL import Image, ImageDraw
+
+    image = Image.new("L", (1600, 2200), 255)
+    pen = ImageDraw.Draw(image)
+    for n in range(20):
+        x = 150
+        for k in range(9):
+            width = 90 + 37 * ((n + k) % 4)
+            if x + width > 1450:
+                break
+            pen.rectangle((x, 300 + 70 * n, x + width, 326 + 70 * n), fill=0)
+            x += width + 16
+    return image
+
+
+def _page(image, *, dpi=200.0, conf=0.95):
+    words = (ScanWord("x", 0, 0, 10, 10, conf),)
+    return ScanPage(page=PdfPage(1, ("x",)), lines=(ScanLine("x", (0, 0, 10, 10), words, (0,)),), image=image, dpi=dpi)
+
+
+def test_tables_are_seen_in_the_picture_and_prose_is_not():
+    assert looks_like_table(_drawn(rows=6))
+    assert looks_like_table(_drawn(rules=6))
+    assert looks_like_table(_drawn(rows=6, tilt=4))
+    assert not looks_like_table(_prose())
+    assert not looks_like_table(_drawn())
+    assert not looks_like_table(_drawn(rows=1))
+
+
+def test_the_synthetic_manual_at_100_dpi_has_its_tables_seen():
+    data = scanned_manual(dpi=100)
+    seen = [looks_like_table(render_page(data, n)) for n in (1, 2, 3, 4)]
+    assert seen == [False, True, True, False]
+
+
+def test_the_resolution_of_the_scan_is_read_from_the_file():
+    assert scan_dpi(scanned_manual(dpi=100), 2) == pytest.approx(100, abs=2)
+    assert scan_dpi(scanned_manual(dpi=200), 2) == pytest.approx(200, abs=2)
+    assert scan_dpi(build_pdf([["A page of text, no picture on it"]]), 1) is None
+
+
+def test_tilt_is_measured():
+    assert abs(skew_degrees(_drawn(rows=8))) < 0.6
+    assert abs(skew_degrees(_drawn(rows=8, tilt=3))) == pytest.approx(3, abs=0.6)
+
+
+def test_why_a_table_gave_no_rows():
+    table = _drawn(rows=6)
+    assert why_no_rows(_page(table, dpi=100)) == "coarse"
+    assert why_no_rows(_page(_drawn(rows=6, tilt=3))) == "tilted"
+    assert why_no_rows(_page(table, conf=0.3)) == "handwriting"
+    assert why_no_rows(_page(table)) == "unclear"
+    assert why_no_rows(_page(_prose(), dpi=100)) is None
+    # a header the table rules found counts, even when the picture alone would not
+    assert why_no_rows(_page(_prose(), dpi=100), header_seen=True) == "coarse"

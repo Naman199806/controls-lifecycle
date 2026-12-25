@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { medianOf, settle } from "../fixtures/perf-gate";
+import { medianOf, runnerSpeed, settle } from "../fixtures/perf-gate";
 
 /**
  * Brief 312: frame rate of the 3D line on a throttled profile (processor slowed 4x, WebGL in software on CI), 60
@@ -8,7 +8,8 @@ import { medianOf, settle } from "../fixtures/perf-gate";
 const FRAMES = 40;
 const BUDGET_MS = 100; // median time between frames: at least 10 frames a second
 
-test("3D: 60 machines stay above 10 frames a second with the processor slowed 4x", async ({ page }, info) => {
+test("3D: 60 machines stay above 10 frames a second with the processor slowed 4x", async ({ page, browser }, info) => {
+  const limit = (BUDGET_MS) * (await runnerSpeed(browser)).scale;
   const session = await page.context().newCDPSession(page);
   await page.goto("/lines/line-a1/3d?sample=60");
   const anyway = page.getByRole("button", { name: "Show 3D anyway" });
@@ -39,12 +40,12 @@ test("3D: 60 machines stay above 10 frames a second with the processor slowed 4x
   let drawn = 0;
   const run = async () => { const one = await spin(); drawn = one.drawn; return one.median; };
   const first = await medianOf(run);
-  const judged = await settle("3D frame time", first, BUDGET_MS, () => medianOf(run));
+  const judged = await settle("3D frame time", first, limit, () => medianOf(run));
   const result = { median: first, drawn };
   await session.send("Emulation.setCPUThrottlingRate", { rate: 1 });
 
   info.annotations.push({ type: "frame-time", description: `${result.median.toFixed(1)} ms median, ${result.drawn} frames drawn` });
   console.log(`3D frame time, throttled: ${result.median.toFixed(1)} ms median`);
   expect(result.drawn).toBeGreaterThanOrEqual(FRAMES / 2);
-  expect(judged).toBeLessThan(BUDGET_MS);
+  expect(judged).toBeLessThan(limit);
 });

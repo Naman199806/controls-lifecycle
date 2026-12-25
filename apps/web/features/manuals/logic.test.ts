@@ -4,7 +4,7 @@ import {
   AI_LABEL, RULE_LABEL, confidencePct, confirmProblem, counts, displayPartNumber, fileProblem, fmtBytes, jobSummary,
   quoteLineIndex, splitRows, trustLabel,
 } from "./logic";
-import { isReading, scanLines, scanSummary } from "./scan-logic";
+import { isReading, scanLines, scanSummary, unreadNotice } from "./scan-logic";
 import { MOCK_PAGES, mockManuals, seedManualDb, seedParts } from "./mock";
 import { mockScans } from "./scan-mock";
 import type { ManualJobResult, ManualPart } from "./types";
@@ -150,4 +150,14 @@ test("offline, a scan upload gives rows marked as read from a scan, and typing b
   const added = mockManuals.parts(db, "mach-new").at(-1)!;
   assert.deepEqual([added.status, added.origin, added.page, added.manufacturer], ["confirmed", "hand", 2, "SICK"]);
   assert.throws(() => mockScans.addPart(db, "mach-new", r.document_id, { page: 2, part_number: "LS-4471", manufacturer: "Sick" }), /already here/);
+});
+
+test("brief 348: scanned pages that look like tables but gave no rows are counted and named, with why and what to do", () => {
+  const m = { document_id: "d", filename: "sample.pdf", size_bytes: 1, created_at: "2026-01-01T00:00:00Z", proposed: 0, confirmed: 0, rejected: 0, page_count: 6, text_pages: 0, scan_pages: 6, scan_done: 6, scan_state: "done" };
+  assert.equal(unreadNotice(m), null);
+  assert.equal(unreadNotice({ ...m, unread_tables: [] }), null);
+  assert.equal(unreadNotice({ ...m, unread_tables: [{ page: 3, reason: "coarse" }] }),
+    "1 page looks like a table but gave no rows: page 3 (scanned too coarsely). Scan at 200 dpi or more, or add by hand.");
+  assert.equal(unreadNotice({ ...m, unread_tables: [{ page: 2, reason: "tilted" }, { page: 4, reason: "handwriting" }, { page: 5, reason: "unclear" }] }),
+    "3 pages look like tables but gave no rows: page 2 (tilted), page 4 (handwriting or faint print), page 5 (rows could not be made out). Scan at 200 dpi or more, or add by hand.");
 });

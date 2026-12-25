@@ -14,6 +14,9 @@ test.describe("scanned manual", () => {
     await expect(page.getByText("0 of 4 pages have text. 4 pages are pictures (scans).")).toBeVisible();
     await expect(page.getByText("0 pages with text, 4 pictures (scans). All read.")).toBeVisible();
 
+    // Brief 348: a page that looks like a table but gave no rows is named, never passed over.
+    await expect(page.getByText("1 page looks like a table but gave no rows: page 3 (scanned too coarsely). Scan at 200 dpi or more, or add by hand.")).toBeVisible();
+    await expect(page.getByText(/no parts (were )?found/i)).toHaveCount(0);
     const review = page.getByRole("region", { name: /^To review/ });
     await expect(review.getByText("Read from a scan · needs review · 96%").filter({ visible: true })).toBeVisible();
     await expect(review.getByText("Hard to read: compare with the picture").filter({ visible: true })).toBeVisible();

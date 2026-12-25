@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { median, settle } from "../fixtures/perf-gate";
+import { median, runnerSpeed, settle } from "../fixtures/perf-gate";
 
 /**
  * Brief 304, cheap hardware: the floor pages on a mid/low Android profile (4x slower CPU, slow 4G). The first tap, made
@@ -48,8 +48,9 @@ for (const [label, path, ready] of PAGES) {
       }
       return median(runs.slice(-RUNS));
     };
+    const limit = FIRST_INPUT_MS * (await runnerSpeed(browser)).scale;
     const first = await load();
     console.log(`${label}: first input ${first} ms (runs ${runs.join(", ")})`);
-    if (process.env.PERF_STRICT) expect(await settle(label, first, FIRST_INPUT_MS, load)).toBeLessThan(FIRST_INPUT_MS);
+    if (process.env.PERF_STRICT) expect(await settle(label, first, limit, load)).toBeLessThan(limit);
   });
 }

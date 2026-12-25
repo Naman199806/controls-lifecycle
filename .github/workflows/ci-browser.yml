@@ -53,7 +53,9 @@ jobs:
       - name: Keep the build for the test jobs
         uses: actions/upload-artifact@v4
         with:
-          name: web-build-${{ github.run_id }}-${{ github.run_attempt }}
+          # Brief 348: no attempt number, so rerunning only a failed job still finds it.
+          name: web-build-${{ github.run_id }}
+          overwrite: true
           path: |
             apps/web/.next
             !apps/web/.next/cache
@@ -95,10 +97,16 @@ jobs:
         working-directory: apps/web
         run: npm ci
       - name: Download the build
+        id: web-build
+        continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          name: web-build-${{ github.run_id }}-${{ github.run_attempt }}
+          name: web-build-${{ github.run_id }}
           path: apps/web/.next
+      - name: Build it here if the artifact is gone (a late rerun of one job)
+        if: steps.web-build.outcome == 'failure'
+        working-directory: apps/web
+        run: npm run build
 
       - name: Install browser tests
         working-directory: tests/browser
@@ -204,10 +212,16 @@ jobs:
         working-directory: apps/web
         run: npm ci
       - name: Download the build
+        id: web-build
+        continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          name: web-build-${{ github.run_id }}-${{ github.run_attempt }}
+          name: web-build-${{ github.run_id }}
           path: apps/web/.next
+      - name: Build it here if the artifact is gone (a late rerun of one job)
+        if: steps.web-build.outcome == 'failure'
+        working-directory: apps/web
+        run: npm run build
       - name: First-load JS guard (docs/perf.md)
         working-directory: apps/web
         run: node scripts/check-first-load.mjs
