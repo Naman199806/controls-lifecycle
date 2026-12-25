@@ -14,6 +14,11 @@ export const MAX_SCALE = 1.6;
 
 export const speedScale = (workMs: number) => Math.min(MAX_SCALE, Math.max(1, workMs / REFERENCE_MS));
 
+/** A frame-time budget on this runner. A 60 Hz screen only shows whole frames (33 ms or 50, nothing between), so the
+ *  scaled budget is rounded to the nearest frame; the 1 ms covers the screen's own rounding. */
+const SCREEN_FRAME_MS = 1000 / 60;
+export const frameLimit = (budgetMs: number, scale: number) => Math.round((budgetMs * scale) / SCREEN_FRAME_MS) * SCREEN_FRAME_MS + 1;
+
 /** In the page: what a busy screen costs (compiling script, building rows, style and layout, JSON). Returns ms. */
 function fixedWork() {
   const start = performance.now();
