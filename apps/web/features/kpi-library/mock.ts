@@ -1,6 +1,6 @@
 /** Offline demo of the KPI library (brief 224): the real catalog (catalog.json, checked against the server's) with a small
  *  labelled sample for one line, held in the tab. KPIs the sample has no data for say "No data yet". */
-import catalog from "./catalog.json";
+import catalog from "./catalog.json" with { type: "json" };   // same form as metric-source/definitions, or it is bundled twice
 import type { CustomIn, Detail, KpiDef, Library, Preview, Value } from "./types";
 
 const WEEKS = ["2026-11-23", "2026-11-30", "2026-12-07", "2026-12-14"];

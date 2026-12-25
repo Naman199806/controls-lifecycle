@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -12,11 +13,13 @@ import { useLoad } from "@/features/plants/use-load";
 import { LineTabs } from "@/features/lines/line-tabs";
 import { useMachineRedirect } from "@/features/lines/machine-redirect";
 import { getLineKpis } from "@/features/kpis/api";
-import { MesImportCard } from "@/features/kpis/import-card";
 import { LineKpiView } from "@/features/kpis/kpi-view";
 import { getDataQuality } from "@/features/data-quality/api";
 import { windowHours } from "@/features/data-quality/logic";
 import { API_CONFIGURED } from "@/lib/api";
+
+// below the answer, so it loads after it
+const MesImportCard = dynamic(() => import("@/features/kpis/import-card").then((m) => m.MesImportCard), { loading: () => <SkeletonRows rows={2} /> });
 
 function LineKpisInner() {
   const { id } = useParams<{ id: string }>();
