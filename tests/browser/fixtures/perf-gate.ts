@@ -9,7 +9,7 @@ import type { Browser } from "@playwright/test";
 
 const RUNS = 3;
 /** The fixed work below, on a 4x throttled CPU, on the faster GitHub runners (see the "runner speed" line in the log). */
-export const REFERENCE_MS = 400;
+export const REFERENCE_MS = 200;
 export const MAX_SCALE = 1.6;
 
 export const speedScale = (workMs: number) => Math.min(MAX_SCALE, Math.max(1, workMs / REFERENCE_MS));

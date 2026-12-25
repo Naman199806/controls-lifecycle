@@ -11,6 +11,7 @@ import { OfflineBar } from "@/features/offline";
 import { Suspense } from "react";
 import { PageGuard } from "@/features/access";
 import { PageSkeleton } from "@/components/ui/skeleton";
+import { EARLY_SPANISH } from "@/lib/i18n/early";
 
 export const metadata: Metadata = {
   title: "Racklore AI",
@@ -21,6 +22,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
       <body className="min-h-screen bg-canvas text-sm text-ink antialiased">
+        {/* Brief 348: a Spanish reader's words are asked for before the app's scripts run. */}
+        <script dangerouslySetInnerHTML={{ __html: EARLY_SPANISH }} />
         <div className="root">
         <OfflineBar />
         <AuthProvider>

@@ -12,6 +12,8 @@ Renders screens per `app/<route>` with feature code under `features/<name>/`. Pr
 `features/write-access/` (brief 328): `<Needs action="…">` switches off what the signed-in person may not change and says who can; pages that are all setup are listed in `logic.ts` `PAGE_GATES`, mixed pages wrap their setup forms. Never wrap floor work.
 `features/add-files/` (brief 329) is `/add-data/files`, "Add your files": fixed rules say what a dropped file is (`detect.ts`), an in-memory handoff takes it to the screen that already reads it (`handoff.ts`, `useHandoff`), and `NameQuestions` asks "Is this the same line?" wherever a file's name differs from ours. A new importer needs a kind in `detect.ts` and a `useHandoff` call.
 
+Languages (brief 348): English is bundled and is the fallback. Spanish is one file, `/i18n/es.json` (`app/(files)/`, built from the three catalogs by `lib/i18n/words-es.ts`), loaded only when chosen: the script in `lib/i18n/early.ts` asks for it from the head of the page, `es-words.ts` holds it, and `public/sw.js` keeps it so the floor app switches and reopens in Spanish with no signal. `useLocale().locale` is what is on screen (English until the words arrive), `chosen` is the person's pick. Never import `words-es` or `all` from a page or the shell; tests and scripts that need Spanish import `lib/i18n/all`.
+
 `features/admin-data/` (brief 303) is export, two-person deletion and retention: the cards on Settings > Security and the retention list on `/trust`.
 
 `features/ai-switch/` (brief 321): the AI features card on Settings > Security and the "AI is off" banner in the shell.

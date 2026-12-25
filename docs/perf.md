@@ -48,21 +48,26 @@ the tour provider, and the access matrix (`features/access/matrix.json`, loaded 
 ## The guard
 
 `apps/web/scripts/check-first-load.mjs` runs in CI job `browser-perf` after the build and fails when a route's first-load
-JS is more than 10% above the figure below. If a change grows a route on purpose, update the figures in the same PR and
+JS is more than 5% above the figure below. If a change grows a route on purpose, update the figures in the same PR and
 say why in the description. Brief 319 raised `/lines/[id]` from 402.9 to 405.0: the Spanish words for the app shell,
 stop reasons and changeover (the route was already 5 kB under its limit before them).
+
+Brief 348 made Spanish a separate file (`/i18n/es.json`), fetched only by a Spanish reader, reset the figures to the
+sizes of that build and tightened the margin from 10% to 5%. Before and after, kB gzip: `/` 396.6 / 396.0, `/me`
+383.1 / 382.6, `/my-lines` 371.5 / 370.9, `/plant/[id]` 362.7 / 362.1, `/lines/[id]` 433.8 / 423.6, `/tickets` 429.2 / 428.7,
+`/lines/[id]/kpis` 392.1 / 391.6, `/work-orders` 429.2 / 428.7. Only `/lines/[id]` had every screen's words in its first load.
 
 <!-- first-load:start -->
 ```json
 {
-  "/": 377.3,
-  "/me": 353.1,
-  "/my-lines": 345.3,
-  "/plant/[id]": 345.6,
-  "/lines/[id]": 405.0,
-  "/tickets": 426.7,
-  "/lines/[id]/kpis": 361.4,
-  "/work-orders": 426.7
+  "/": 396.0,
+  "/me": 382.6,
+  "/my-lines": 370.9,
+  "/plant/[id]": 362.1,
+  "/lines/[id]": 423.6,
+  "/tickets": 428.7,
+  "/lines/[id]/kpis": 391.6,
+  "/work-orders": 428.7
 }
 ```
 <!-- first-load:end -->

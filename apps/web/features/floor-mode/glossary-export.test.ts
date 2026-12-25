@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { catalogs } from "../../lib/i18n/index";
+import { catalogs } from "../../lib/i18n/all";
 import { finder, NOT_REVIEWED, reviewSheet } from "./glossary-export";
 
 const WEB = join(import.meta.dirname, "..", "..");
