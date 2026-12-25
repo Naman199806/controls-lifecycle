@@ -14,6 +14,10 @@ to the Controls Lifecycle API over HTTPS. That is all it does.
 
 One collector can run several connections (one `.toml` per line or source).
 
+**On Windows, use the installed collector instead of the steps below** (MSI, no Python): it runs every connection
+made on the web once its address and password are typed with `collector connection set <id>`. Exact steps:
+[collector-install.md](../pilot/collector-install.md). The rest of this page is for Docker and for running by hand.
+
 ## 1. Create the connection in the app
 
 *Settings › Integrations › Live connections › Connect a line.* Pick the line and the source kind and give the

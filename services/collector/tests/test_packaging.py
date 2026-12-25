@@ -109,3 +109,11 @@ def test_an_update_cut_by_power_loss_is_recovered_at_boot(wxs):
     create = ca["RecoveryTaskCreate"].get("ExeCommand")
     assert "/SC ONSTART" in create and "--recover" in create
     assert "/Delete" in ca["RecoveryTaskDelete"].get("ExeCommand")
+
+
+def test_the_purge_runs_while_its_working_folder_still_exists(wxs):
+    """It starts in the program folder, which RemoveFiles deletes: later than that, Windows cannot run it (1721)."""
+    custom = {c.get("Action"): c for c in wxs.iter("{%s}Custom" % NS["w"])}
+    assert custom_actions(wxs)["PurgeData"].get("Directory") == "INSTALLFOLDER"
+    assert custom["PurgeData"].get("After") == "ServiceRemove"          # after the service stopped writing there
+    assert custom["ServiceRemove"].get("Before") == "RemoveFiles"

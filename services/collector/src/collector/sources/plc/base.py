@@ -29,6 +29,7 @@ class PlcSource(Source):
         self._throttle = throttle or Throttle(self.budget)
         self._up = False
         self.requests_sent = 0
+        self.tags: tuple[str, ...] = ()       # the addresses typed on this PC: what the web can map
 
     @property
     def connected(self) -> bool:
@@ -70,7 +71,8 @@ class PlcSource(Source):
             log.debug("plc close failed", exc_info=True)
 
     async def browse(self, path: Optional[str] = None) -> list[Node]:
-        return []          # these protocols have no (safe, cheap) tag listing; addresses come from the signal map
+        # these protocols have no (safe, cheap) tag listing: offer the addresses set up on this PC
+        return [Node(t, t) for t in self.tags]
 
     async def read(self, addresses: Sequence[str]) -> list[Value]:
         if not self._up:

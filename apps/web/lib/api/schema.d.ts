@@ -2367,6 +2367,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/collector/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Collector Connections */
+        get: operations["collector_connections_collector_connections_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/collector/events": {
         parameters: {
             query?: never;
@@ -23384,6 +23401,29 @@ export interface components {
             /** Ok */
             ok: boolean;
         };
+        /** CollectorConnectionOut */
+        CollectorConnectionOut: {
+            /** Endpoint Label */
+            endpoint_label: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Line Name */
+            line_name: string | null;
+            /** Status */
+            status: string;
+        };
+        /** CollectorConnectionPage */
+        CollectorConnectionPage: {
+            /** Items */
+            items: components["schemas"]["CollectorConnectionOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** CollectorMapItem */
         CollectorMapItem: {
             /** Address */
@@ -23726,7 +23766,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "opcua" | "mqtt" | "sql" | "pi" | "canary" | "mes_rest" | "mes_sql";
+            kind: "opcua" | "mqtt" | "sql" | "pi" | "canary" | "mes_rest" | "mes_sql" | "plc";
             /**
              * Line Id
              * Format: uuid
@@ -28618,7 +28658,9 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "up" | "quiet" | "down";
+            status: "up" | "quiet" | "down" | "waiting";
+            /** Waiting For */
+            waiting_for?: ("setup" | "password") | null;
         };
         /** HealthKpiOut */
         HealthKpiOut: {
@@ -62271,6 +62313,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CollectorAlarmMap"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    collector_connections_collector_connections_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectorConnectionPage"];
                 };
             };
             /** @description Validation Error */

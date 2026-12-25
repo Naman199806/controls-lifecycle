@@ -14869,6 +14869,74 @@
         "title": "CollectorBrowseIn",
         "type": "object"
       },
+      "CollectorConnectionOut": {
+        "properties": {
+          "endpoint_label": {
+            "title": "Endpoint Label",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "line_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Name"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "endpoint_label",
+          "line_name",
+          "status"
+        ],
+        "title": "CollectorConnectionOut",
+        "type": "object"
+      },
+      "CollectorConnectionPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CollectorConnectionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CollectorConnectionPage",
+        "type": "object"
+      },
       "CollectorMapItem": {
         "properties": {
           "address": {
@@ -15754,7 +15822,8 @@
               "pi",
               "canary",
               "mes_rest",
-              "mes_sql"
+              "mes_sql",
+              "plc"
             ],
             "title": "Kind",
             "type": "string"
@@ -29412,10 +29481,26 @@
             "enum": [
               "up",
               "quiet",
-              "down"
+              "down",
+              "waiting"
             ],
             "title": "Status",
             "type": "string"
+          },
+          "waiting_for": {
+            "anyOf": [
+              {
+                "enum": [
+                  "setup",
+                  "password"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waiting For"
           }
         },
         "required": [
@@ -119368,6 +119453,67 @@
         "summary": "Collector Alarm Map",
         "tags": [
           "hmi"
+        ]
+      }
+    },
+    "/collector/connections": {
+      "get": {
+        "operationId": "collector_connections_collector_connections_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectorConnectionPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Collector Connections",
+        "tags": [
+          "connections"
         ]
       }
     },

@@ -14,7 +14,7 @@ import { listLines, listPlants } from "@/features/plants/api";
 import { useLoad } from "@/features/plants/use-load";
 import { Dialog, ListSkeleton, Notice } from "@/features/tenants/settings-ui";
 import { createConnection, listConnections } from "./api";
-import { KINDS, STATUS_TEXT, agoText, kindLabel, labelProblem } from "./logic";
+import { KINDS, agoText, statusBadge, kindLabel, labelProblem } from "./logic";
 import type { Connection, ConnectionKind } from "./types";
 
 export const READ_ONLY = "Read-only, outbound only: the collector on your network reads tags, topics or rows and sends them out over HTTPS. Nothing is ever written to a PLC, broker, historian or MES.";
@@ -81,7 +81,7 @@ function NewConnection({ open, onClose }: { open: boolean; onClose: () => void }
 
 const CONNECTION_COLUMNS: Column<Connection>[] = [
   { id: "line", header: "Line", value: (c) => c.line_name, pinned: true, phone: 1, filter: "select" },
-  { id: "status", header: "Status", value: (c) => STATUS_TEXT[c.status].label, phone: 2, filter: "select", cell: (c) => <Badge tone={STATUS_TEXT[c.status].tone}>{STATUS_TEXT[c.status].label}</Badge> },
+  { id: "status", header: "Status", value: (c) => statusBadge(c).label, phone: 2, filter: "select", cell: (c) => <Badge tone={statusBadge(c).tone}>{statusBadge(c).label}</Badge> },
   { id: "kind", header: "Source", value: (c) => kindLabel(c.kind), filter: "select" },
   { id: "endpoint", header: "Endpoint", value: (c) => c.endpoint_label },
   { id: "mapped", header: "Signals", unit: "count", numeric: true, value: (c) => c.mapped },

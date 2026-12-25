@@ -14,9 +14,12 @@ plant always: the source adapter only reads; the only writes are HTTPS calls to 
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import math
+import os
 import time
+from pathlib import Path
 from typing import Callable
 from typing import Any, Optional
 
@@ -56,7 +59,8 @@ async def _sleep(stop: asyncio.Event, seconds: float) -> None:
 
 async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.Client, stop: asyncio.Event,
                          stats_out: Optional[dict[str, Any]] = None,
-                         clock: Callable[[], float] = time.monotonic) -> None:
+                         clock: Callable[[], float] = time.monotonic,
+                         scrub: Callable[[str], str] = str) -> None:
     """`clock` is the one source of time for the map refresh and the upload back-off. Production uses the monotonic clock; the
     plant rig passes a simulated clock so a slow machine and a fast one take the same decisions."""
     stats: dict[str, Any] = stats_out if stats_out is not None else {}
@@ -131,7 +135,7 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
                 return
             except Exception as e:                                   # unreachable, refused, bad login
                 attempt += 1
-                stats["last_error"] = f"{type(e).__name__}: {e}"
+                stats["last_error"] = scrub(f"{type(e).__name__}: {e}")
                 await asyncio.to_thread(_quiet, uplink.send_browse, [], ok=False, error=stats["last_error"][:500])
                 await _sleep(stop, min(cfg.reconnect_max_s, 2 ** (attempt - 1)))
                 continue
@@ -163,7 +167,7 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
                 fatal.append(e)
                 stop.set()
             except Exception as e:
-                stats["last_error"] = f"{type(e).__name__}: {e}"
+                stats["last_error"] = scrub(f"{type(e).__name__}: {e}")
                 stats["reconnects"] = stats.get("reconnects", 0) + 1
                 log.warning("connection source lost; reconnecting", extra={"kind": cfg.kind})
                 await asyncio.to_thread(uplink.send_health, "down", buffered=buffer.count(), error=stats["last_error"])
@@ -216,10 +220,27 @@ def _map_or_none(uplink: Uplink, cfg: Optional[ConnectionConfig] = None) -> Opti
         except CollectorConfigError:
             log.warning("could not read the local signal map; keeping the current one")
             return None
+    kept = None if cfg is None else cfg.state_dir / f"connection-{cfg.connection_id}.map.json"
     try:
-        return uplink.fetch_map()
+        m = uplink.fetch_map()
     except httpx.HTTPError:
         log.warning("could not fetch the signal map; keeping the current one")
+        return None if kept is None else _kept_map(kept)         # after a restart there is no current one
+    if kept is not None:
+        try:
+            tmp = kept.with_name(kept.name + ".tmp")
+            tmp.write_text(json.dumps({"status": m.status, "items": m.items}), encoding="utf-8")
+            os.replace(tmp, kept)
+        except OSError:
+            log.warning("could not keep a copy of the signal map")
+    return m
+
+
+def _kept_map(path: Path) -> Optional[SignalMap]:
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        return SignalMap(status=str(doc["status"]), items=list(doc["items"]))
+    except (OSError, ValueError, KeyError, TypeError):
         return None
 
 

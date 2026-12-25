@@ -13,6 +13,7 @@ Wizard (people; plant:read to look, plant:write to change):
     GET  /connections/{id}/events           the health log
 
 Collector (an API key with ingest:write; outbound HTTPS from the plant):
+    GET  /collector/connections             what the installed service may run: id, kind, name (brief 334)
     GET  /connections/{id}/collector/map    POST .../collector/browse | signals | health
 
 Rules: `rules.signals` turns raw values into run / stop events and counts, then `rules.kpi` computes OEE,
@@ -46,13 +47,17 @@ TURN_ON_LOOKBACK = timedelta(hours=24)     # raw values already received when a 
 HEALTH_GAP_WINDOW = timedelta(hours=1)
 DEFAULT_PREVIEW_MINUTES = 10
 
-Kind = Literal["opcua", "mqtt", "sql", "pi", "canary", "mes_rest", "mes_sql"]
+Kind = Literal["opcua", "mqtt", "sql", "pi", "canary", "mes_rest", "mes_sql", "plc"]
 Role = Literal["run_state", "good_count", "reject_count", "fault_code", "speed"]
 Scalar = Union[bool, int, float, str, None]
 
 
 SHOW_RESUBSCRIBE = timedelta(hours=24)        # data health says a resubscribe happened for this long
 SAME_RESUBSCRIBE = timedelta(seconds=30)      # heartbeats repeat it; the age they give jitters by the network
+# "waiting": a PC that does not have the connection set up never overrules one that has read it (a company may run
+# several plant PCs). A PC that has it but lost its password is believed once the reading has been silent this long.
+READING_STILL = timedelta(minutes=5)
+WAITING_WORDS = "waiting for its password on the plant PC"
 
 
 def _now() -> datetime:   # patched in tests
@@ -157,6 +162,19 @@ class CollectorMapOut(BaseModel):
     items: list[CollectorMapItem]
 
 
+class CollectorConnectionOut(BaseModel):
+    id: UUID
+    kind: str
+    endpoint_label: str
+    line_name: Optional[str]
+    status: str
+
+
+class CollectorConnectionPage(BaseModel):
+    items: list[CollectorConnectionOut]
+    next_cursor: Optional[str] = None
+
+
 class CollectorBrowseIn(_In):
     ok: bool
     error: Optional[str] = Field(default=None, max_length=500)
@@ -226,7 +244,9 @@ class ResubscribedIn(_In):
 
 
 class HealthIn(_In):
-    status: Literal["up", "quiet", "down"]        # quiet: connected, no new values for a while
+    # quiet: connected, no new values for a while. waiting: not set up on the plant PC yet (brief 334)
+    status: Literal["up", "quiet", "down", "waiting"]
+    waiting_for: Optional[Literal["setup", "password"]] = None
     quiet_for_s: Optional[float] = Field(default=None, ge=0, le=31_536_000)
     buffered: int = Field(default=0, ge=0)
     error: Optional[str] = Field(default=None, max_length=500)
@@ -337,6 +357,7 @@ _CONFIG = {
     "canary": 'base_url = "https://<canary>:55236/api/v2"\ntoken_env = "CANARY_API_TOKEN"',
     "mes_rest": 'base_url = "https://<mes>"\npath = "/export/line-status"\nprofile = "ignition"\ntoken_env = "MES_TOKEN"',
     "mes_sql": 'dialect = "mssql"\ndsn_env = "MES_SQL_DSN"\nallow_list = "allow_list.toml"\nquery = "line_status"',
+    "plc": 'protocol = "rockwell"  # or siemens, modbus, mitsubishi\nhost = "<plc address>"\ntags = ["<address>"]',
 }
 
 
@@ -660,8 +681,10 @@ def health(connection_id: UUID, principal=Depends(require("plant:read"))) -> Hea
     h = sg.assess_health(last_seen=last, timestamps={a: v for a, v in stamps.items() if a in mapped},
                          clock_drift_seconds=conn.health.get("clock_drift_seconds"), now=now)
     collector = conn.health.get("collector")
-    status = "down" if collector == "down" else h.status
+    status = "down" if collector == "down" else "degraded" if collector == "waiting" else h.status
     warnings = list(h.warnings)
+    if collector == "waiting":
+        warnings.insert(0, WAITING_WORDS)
     if collector == "down" and conn.health.get("error"):
         warnings.insert(0, f"the collector reports: {conn.health['error']}")
     alert = f"Connection down: {conn.endpoint_label} ({conn.line_name or 'line'})" if status == "down" else None
@@ -693,6 +716,15 @@ def _delivery_words(health: Mapping[str, Any], now: datetime) -> list[str]:
 
 
 # ---- collector ------------------------------------------------------------------------------------
+
+@router.get("/collector/connections", response_model=CollectorConnectionPage)
+def collector_connections(cursor: Optional[str] = None, limit: int = Query(default=50, ge=1, le=200),
+                          principal=Depends(require("ingest:write"))) -> CollectorConnectionPage:
+    with tenant_db(principal) as s:
+        page = _store().list_connections(s, cursor=cursor, limit=limit)
+    return CollectorConnectionPage(items=[CollectorConnectionOut(
+        id=c.id, kind=c.kind, endpoint_label=c.endpoint_label, line_name=c.line_name, status=c.status)
+        for c in page.items], next_cursor=page.next_cursor)
 
 @router.get("/connections/{connection_id}/collector/map", response_model=CollectorMapOut)
 def collector_map(connection_id: UUID, principal=Depends(require("ingest:write"))) -> CollectorMapOut:
@@ -754,6 +786,9 @@ def collector_health(connection_id: UUID, body: HealthIn,
     with tenant_db(principal) as s:
         conn = st.get(s, connection_id)
         before = conn.health.get("collector")
+        if body.status == "waiting" and before in ("up", "quiet", "down") and (
+                body.waiting_for == "setup" or now - datetime.fromisoformat(conn.health["reported_at"]) < READING_STILL):
+            return _out(conn)
         drift = round((now - body.sent_at).total_seconds(), 1) if body.sent_at else conn.health.get("clock_drift_seconds")
         health_ = {"collector": body.status, "buffered": body.buffered, "error": body.error,
                    "clock_drift_seconds": drift, "reported_at": now.isoformat(), "status": body.status}
@@ -761,6 +796,8 @@ def collector_health(connection_id: UUID, body: HealthIn,
             health_["edge"] = {**body.edge.model_dump(), "reported_at": now.isoformat()}
         elif isinstance(conn.health.get("edge"), dict):
             health_["edge"] = conn.health["edge"]
+        if body.status == "waiting":
+            health_["waiting_for"] = body.waiting_for or "password"
         if body.status == "quiet" and body.quiet_for_s is not None:
             health_["quiet_since"] = (now - timedelta(seconds=body.quiet_for_s)).isoformat()
         last = conn.health.get("resubscribed")
@@ -776,7 +813,7 @@ def collector_health(connection_id: UUID, body: HealthIn,
         event = None
         if body.status == "down" and before != "down":
             event = "down"
-        elif body.status != "down" and before == "down":
+        elif body.status in ("up", "quiet") and before == "down":
             event = "up"
         if new_resubscribe and event is None:
             event = "degraded"

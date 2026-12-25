@@ -37,7 +37,7 @@ export function mockStore(now: () => number = () => Date.now()) {
       const id = `conn-${++st.seq}`;
       const c: Connection = {
         id, line_id: body.line_id, line_name: lineName, kind: body.kind, endpoint_label: body.endpoint_label.trim(),
-        status: "draft", last_seen: null, health: {}, automation: { open_incident_on_fault: false }, mapped: 0,
+        status: "draft", last_seen: null, health: { collector: "waiting", waiting_for: "setup" }, automation: { open_incident_on_fault: false }, mapped: 0,
         browsed: 0, created_at: iso(now()), collector_config: "",
       };
       c.collector_config = config(c);
@@ -50,6 +50,7 @@ export function mockStore(now: () => number = () => Date.now()) {
       const c = find(id);
       c.status = c.status === "draft" ? "tested" : c.status;
       c.browsed = TAGS.length;
+      c.health = { collector: "up" };
       c.last_seen = iso(now());
       log(id, "tested", { browsed: TAGS.length });
       return c;
@@ -115,8 +116,9 @@ export function mockStore(now: () => number = () => Date.now()) {
       const c = find(id);
       const sig = (st.maps[id] ?? []).map((m) => ({ address: m.address, role: m.role, machine_name: "Filler PLC cell",
         last_value: m.last_value ?? null, last_seen: m.last_seen ?? null, stale: false }));
-      return { status: c.status === "on" ? "ok" : c.browsed ? "ok" : "down", collector: c.browsed ? "up" : null,
-        last_seen: c.last_seen, stale: [], gaps: [], clock_drift_seconds: 0.4, buffered: 0, warnings: [],
+      return { status: c.browsed ? "ok" : "degraded", collector: c.browsed ? "up" : "waiting",
+        last_seen: c.last_seen, stale: [], gaps: [], clock_drift_seconds: 0.4, buffered: 0,
+        warnings: c.browsed ? [] : ["waiting for its password on the plant PC"],
         alert: null, signals: sig };
     },
     events(id: string): ConnEvent[] {

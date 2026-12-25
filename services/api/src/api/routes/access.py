@@ -50,6 +50,7 @@ READ_RULES: dict[str, str] = {
     "/cad/parts/{part_id}": "page:cad",
     "/cad/parts/{part_id}/files/{kind}": "page:cad",
     "/cad/templates": "page:cad",
+    "/collector/connections": "page:connect-data",
     "/connections": "page:connect-data",
     "/connections/{connection_id}": "page:connect-data",
     "/connections/{connection_id}/browse": "page:connect-data",

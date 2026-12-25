@@ -331,6 +331,8 @@ def test_scopes_collector_key_uploads_but_cannot_map(env, monkeypatch):
     col = {"X-API-Key": "k-ingest"}
     assert http.get(f"/connections/{cid}/collector/map", headers=col).status_code == 200
     assert http.post(f"/connections/{cid}/collector/signals", headers=col, json={"items": []}).status_code == 200
+    assert http.get("/collector/connections", headers=col).status_code == 200
+    assert http.get("/collector/connections", headers={"X-API-Key": "k-read"}).status_code == 403
     assert http.put(f"/connections/{cid}/map", headers=col, json=mapping(ids)).status_code == 403
     assert http.post(f"/connections/{cid}/status", headers=col, json={"on": True}).status_code == 403
     viewer = {"X-API-Key": "k-read"}
@@ -386,3 +388,50 @@ def test_edge_health_refuses_unknown_fields(env):
     cid = wizard_to_mapped(c, ids)
     r = c.post(f"/connections/{cid}/collector/health", json={"status": "up", "edge": {"write_tag": "x"}})
     assert r.status_code == 422
+
+
+# ---- brief 334: the installed service --------------------------------------------------------------
+
+def beat(c, cid, **body):
+    r = c.post(f"/connections/{cid}/collector/health", json={"sent_at": iso(NOW), **body})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_the_collector_can_list_connections_to_run(env):
+    c, _, _, _, _, ids = env
+    made = make_conn(c, ids, kind="plc")
+    got = c.get("/collector/connections").json()
+    assert got["items"] == [{"id": made["id"], "kind": "plc", "endpoint_label": "Line 1 KepServer",
+                             "line_name": "Bottling line 1", "status": "draft"}]
+    assert got["next_cursor"] is None
+
+
+def test_the_list_needs_the_collector_scope_and_stays_in_its_company(env):
+    c, who, _, _, _, ids = env
+    make_conn(c, ids)
+    who.current = principal(tenant=TENANT_B, user=USER_B)
+    assert c.get("/collector/connections").json()["items"] == []
+
+
+def test_waiting_for_its_password_is_said_in_plain_words_and_is_not_down(env):
+    c, _, _, _, _, ids = env
+    cid = make_conn(c, ids)["id"]
+    out = beat(c, cid, status="waiting", waiting_for="setup")
+    assert out["health"]["collector"] == "waiting" and out["health"]["waiting_for"] == "setup"
+    h = c.get(f"/connections/{cid}/health").json()
+    assert h["status"] == "degraded" and h["alert"] is None
+    assert h["warnings"][0] == "waiting for its password on the plant PC"
+    assert [e["kind"] for e in c.get(f"/connections/{cid}/events").json()["items"]] == ["created"]
+    assert beat(c, cid, status="up")["health"]["collector"] == "up"
+
+
+def test_a_second_plant_pc_without_it_does_not_overrule_the_one_reading_it(env, monkeypatch):
+    c, _, _, _, _, ids = env
+    cid = make_conn(c, ids)["id"]
+    beat(c, cid, status="up")
+    assert beat(c, cid, status="waiting", waiting_for="setup")["health"]["collector"] == "up"
+    assert beat(c, cid, status="waiting", waiting_for="password")["health"]["collector"] == "up"
+    monkeypatch.setattr(routes, "_now", lambda: NOW + timedelta(minutes=10))     # the reading one has gone silent
+    assert beat(c, cid, status="waiting", waiting_for="setup")["health"]["collector"] == "up"
+    assert beat(c, cid, status="waiting", waiting_for="password")["health"]["collector"] == "waiting"

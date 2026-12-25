@@ -8,14 +8,27 @@
 # -*- mode: python -*-
 import os
 
+from PyInstaller.utils.hooks import collect_all, collect_submodules
+
 HERE = os.path.abspath(os.path.join(SPECPATH, ".."))
 SRC = os.path.join(HERE, "src")
+
+# Live sources (brief 334): these are imported when a connection starts, so name them.
+live_datas, live_binaries, live_imports = [], [], []
+for package in ("asyncua", "psycopg", "psycopg_binary", "paho", "google.protobuf"):
+    datas, binaries, imports = collect_all(package)
+    live_datas += datas
+    live_binaries += binaries
+    live_imports += imports
+live_imports += collect_submodules("collector") + ["pyodbc", "sqlite3"]
 
 a = Analysis(
     [os.path.join(SRC, "collector", "service.py")],
     pathex=[SRC],
+    datas=live_datas,
+    binaries=live_binaries,
     hiddenimports=["parser", "defusedxml", "keyring.backends.Windows",
-                   "win32timezone", "win32serviceutil", "win32service", "win32event", "servicemanager"],
+                   "win32timezone", "win32serviceutil", "win32service", "win32event", "servicemanager", *live_imports],
     excludes=["tkinter", "test", "unittest"],
 )
 pyz = PYZ(a.pure)
