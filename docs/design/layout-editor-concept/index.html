@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Easy layout editor</title>
+<meta name="claude:search" content="A clickable concept of Racklore's layout editor for a factory line. Drag machines from a list onto the floor, line them up with guides and live distances, and pull belts between them that stay attached when machines move. Shows problems while you draw, a 3D picture, and what changes before publishing. Sample data; like a simple floor planner or diagram tool.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12161b);--ink:light-dark(#16202b,#eef2f5);--mute:light-dark(#53616e,#a6b1bb);--card:light-dark(#f3f5f7,#1b2128);--line:light-dark(#d3d9df,#343e48);--acc:#e98a0c;--floor:light-dark(#fbfbfa,#171c22);--grid:light-dark(#eceff1,#222931);--mach:light-dark(#fff,#2a323b);--belt:light-dark(#c9d3dc,#46525e);--bad:light-dark(#c42b2b,#ff7a72);--ok:light-dark(#1d8246,#46b874);--guide:light-dark(#0b6bcb,#62b0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.b{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:550;font-size:15px}
+.b:disabled{opacity:.45;cursor:default}.b.go{background:var(--acc);border-color:var(--acc);color:#1b1204}.b[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:14px 16px 10px;max-width:1500px;margin:auto}
+h1{font-size:clamp(22px,3vw,28px);line-height:1.1;margin:0;font-weight:650}header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+header>div:first-child{flex:1 1 260px}.set{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<header><div><h1>Filler line 1 floor</h1><p id="state">Concept with sample data. Every change saves by itself.</p></div>
+<div class="set"><button class="b" id="undo" disabled>Undo</button><button class="b" id="redo" disabled>Redo</button><button class="b" id="iso" aria-pressed="false">See in 3D</button><button class="b go" id="pub">Publish</button></div></header>
+<style>
+.main{display:grid;grid-template-columns:216px minmax(0,1fr);gap:14px;padding:0 16px 24px;max-width:1500px;margin:auto}
+aside h2{font-size:15px;margin:0 0 6px}aside p{font-size:14px;color:var(--mute);margin:0 0 8px}
+.lib{display:grid;gap:7px;margin-bottom:16px}
+.lib button{display:flex;gap:10px;align-items:center;text-align:left;min-height:48px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:6px 10px;cursor:grab;touch-action:none;font-size:15px;line-height:1.2}
+.lib svg{width:32px;height:32px;flex:none}.lib small{display:block;color:var(--mute);font-size:13px}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}.lib{grid-template-columns:repeat(2,minmax(0,1fr))}aside{order:2}}
+#wrap{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+#f{display:block;width:100%;height:min(66vh,620px);min-height:340px;touch-action:none;user-select:none;-webkit-user-select:none}
+@media(max-width:560px){#f{height:300px;min-height:0}}
+#bar{position:absolute;display:none;gap:4px;background:var(--ink);border-radius:10px;padding:4px;box-shadow:0 6px 18px #0004;flex-wrap:wrap;max-width:calc(100% - 12px)}
+#bar button{border:0;background:none;color:var(--bg);min-height:40px;padding:6px 11px;border-radius:7px;cursor:pointer;font-size:14px;font-weight:550}#bar button:hover{background:#8884}
+.under{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px}
+#tip{color:var(--mute);font-size:15px;margin:0;flex:1 1 260px}
+#chk{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+#chk button{width:100%;text-align:left;border:1px solid var(--bad);color:var(--bad);background:none;border-radius:8px;min-height:44px;padding:8px 12px;cursor:pointer;font-weight:550}
+#chk .ok{color:var(--ok);font-weight:600;padding:6px 0}
+.m{cursor:move}.m .bx{fill:var(--mach);stroke:var(--ink)}.m .in{fill:none;stroke:var(--mute)}.m.on .bx{stroke:var(--acc)}.m.bad .bx{stroke:var(--bad)}
+.t{fill:var(--ink);paint-order:stroke;stroke:var(--floor);stroke-width:.28em;stroke-linejoin:round;text-anchor:middle;pointer-events:none;font-weight:550}.d{fill:var(--guide);text-anchor:middle;pointer-events:none;font-weight:650}
+.dot{fill:var(--acc);stroke:var(--bg);cursor:crosshair}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);max-width:430px;width:calc(100% - 32px);padding:20px}dialog::backdrop{background:#0007}
+dialog h2{margin:0 0 6px;font-size:21px}dialog ul{padding-left:20px;margin:8px 0 16px}
+</style>
+<div class="main">
+<aside><h2>Machines to place</h2><div class="lib" id="todo"></div><h2>Floor</h2><div class="lib" id="things"></div></aside>
+<div><div id="wrap"><svg id="f" aria-label="The floor, seen from above"></svg><div id="bar" role="toolbar" aria-label="Selected"></div></div>
+<div class="under"><p id="tip"></p><div class="set"><button class="b" id="unit">Feet</button><button class="b" id="out" aria-label="Zoom out">−</button><button class="b" id="fit">Fit</button><button class="b" id="in" aria-label="Zoom in">+</button></div></div>
+<ul id="chk" aria-live="polite"></ul></div></div>
+<dialog id="dlg"><h2>Publish this floor?</h2><p style="margin:0">Everyone on Filler line 1 will see it on the map and in 3D.</p><ul id="diff"></ul><div class="set"><button class="b go" id="yes">Publish</button><button class="b" id="no">Keep working</button></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),F={w:24000,h:11000},svg=$("f");
+const K={tank:[2200,2000,2600],press:[1800,1800,2400],box:[1800,1200,1500],robot:[2400,2400,2200],table:[2000,1000,900],column:[500,500,4000],door:[2400,300,2400],wall:[5000,200,3000],aisle:[6000,1500,0],person:[900,900,1100]};
+const TODO=[["Checkweigher","box"],["Case labeler","box"]],THING=[["Column","column"],["Door","door"],["Wall","wall"],["Aisle","aisle"],["Work place","person"]];
+const mk=(id,n,k,x,y,mach=true)=>({id,n,k,x,y,w:K[k][0],d:K[k][1],mach});
+let S={it:[mk(1,"Depalletizer","robot",1200,1500),mk(2,"Filler","tank",5400,1700),mk(3,"Cap press","press",9400,1900),mk(4,"Labeler","box",13350,2050),mk(5,"Case packer","robot",17600,1300),mk(6,"Palletizer","robot",17600,7300),mk(7,"Column 1","column",12000,5300,false)],ln:[[1,2],[2,3],[5,6]],n:8};
+const start=JSON.stringify(S);let past=[],fut=[],sel=[4],V={},feet=false,iso=false,g=null,drag=null,guides=[],lib=null;
+const by=(s,i)=>s.it.find(a=>a.id===i),cx=a=>a.x+a.w/2,cy=a=>a.y+a.d/2,clone=o=>JSON.parse(JSON.stringify(o)),esc=s=>s.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt()+";");
+const len=v=>feet?(()=>{const i=Math.round(v/25.4);return Math.floor(i/12)+"′ "+i%12+"″"})():(v/1000).toFixed(1)+" m";
+const set=n=>{if(JSON.stringify(n)===JSON.stringify(S))return;past.push(S);S=n;fut=[];$("state").textContent="Saved just now. Not published yet."};
+const fit=()=>{const r=svg.getBoundingClientRect(),a=r.width/r.height,p=900;let w=F.w+2*p,h=F.h+2*p;if(w/h<a)w=h*a;else h=w/a;V={x:F.w/2-w/2,y:F.h/2-h/2,w,h}};
+const belt=(s,[p,q])=>{const a=by(s,p),b=by(s,q);if(Math.abs(cy(a)-cy(b))<(a.d+b.d)/2-300&&(a.x+a.w<=b.x||b.x+b.w<=a.x)){const y=(Math.max(a.y,b.y)+Math.min(a.y+a.d,b.y+b.d))/2,r=cx(b)>cx(a);return[[r?a.x+a.w:a.x,y],[r?b.x:b.x+b.w,y]]}
+ if(Math.abs(cx(a)-cx(b))<(a.w+b.w)/2-300){const x=(Math.max(a.x,b.x)+Math.min(a.x+a.w,b.x+b.w))/2,dn=cy(b)>cy(a);return[[x,dn?a.y+a.d:a.y],[x,dn?b.y:b.y+b.d]]}
+ const r=cx(b)>cx(a),dn=cy(b)>cy(a);return[[r?a.x+a.w:a.x,cy(a)],[cx(b),cy(a)],[cx(b),dn?b.y:b.y+b.d]]};
+const hit=(a,b)=>a.k!=="aisle"&&b.k!=="aisle"&&a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.d&&b.y<a.y+a.d;
+const checks=s=>{const o=[];s.it.forEach((a,i)=>s.it.slice(i+1).forEach(b=>hit(a,b)&&o.push([`${a.n} and ${b.n} are on top of each other`,[a.id,b.id]])));
+ s.it.filter(a=>a.mach&&!s.ln.some(l=>l.includes(a.id))).forEach(a=>o.push([`${a.n} is not connected. Pull its orange dot to the next machine.`,[a.id]]));
+ if(!o.length){const m=s.it.filter(a=>a.mach),seen=new Set(),go=i=>{if(seen.has(i))return;seen.add(i);s.ln.forEach(l=>{if(l[0]===i)go(l[1]);if(l[1]===i)go(l[0])})};go(m[0].id);const rest=m.filter(a=>!seen.has(a.id));if(rest.length){const end=m.filter(a=>seen.has(a.id)).find(a=>!s.ln.some(l=>l[0]===a.id))||m[0];o.push([`The line is in two parts. Pull the orange dot from ${end.n} to the next machine.`,[end.id]])}}return o};
+const art=a=>{const {x,y,w,d}=a,c=`class="in" vector-effect="non-scaling-stroke"`,X=x+w/2,Y=y+d/2,m=Math.min(w,d);return a.k==="tank"?`<circle ${c} cx="${X}" cy="${Y}" r="${m*.38}"/><circle ${c} cx="${X}" cy="${Y}" r="${m*.14}"/>`:a.k==="press"?`<rect ${c} x="${x+w*.22}" y="${y+d*.22}" width="${w*.56}" height="${d*.56}"/><path ${c} d="M${x+w*.22} ${y+d*.22}L${x+w*.78} ${y+d*.78}M${x+w*.78} ${y+d*.22}L${x+w*.22} ${y+d*.78}"/>`:a.k==="robot"?`<circle ${c} cx="${x+w*.35}" cy="${Y}" r="${m*.17}"/><path ${c} stroke-width="4" d="M${x+w*.35} ${Y}L${x+w*.62} ${y+d*.28}L${x+w*.85} ${y+d*.5}"/>`:a.k==="box"?`<path ${c} d="M${x} ${y+d*.35}H${x+w}M${x+w*.7} ${y+d*.35}V${y+d}"/>`:a.k==="person"?`<circle ${c} cx="${X}" cy="${Y}" r="${m*.25}"/>`:""};
+const P=(x,y,z=0)=>[(x-y)*.8+F.h*.42,(x+y)*.36-z*.75+1500];
+const isoBox=(a,h,f)=>{const q=(...l)=>l.map(p=>P(...p).join()).join(" "),{x,y,w,d}=a,s=`stroke="#33404c" vector-effect="non-scaling-stroke" stroke-width="1"`;return`<polygon ${s} fill="${f[1]}" points="${q([x,y+d,0],[x+w,y+d,0],[x+w,y+d,h],[x,y+d,h])}"/><polygon ${s} fill="${f[2]}" points="${q([x+w,y,0],[x+w,y+d,0],[x+w,y+d,h],[x+w,y,h])}"/><polygon ${s} fill="${f[0]}" points="${q([x,y,h],[x+w,y,h],[x+w,y+d,h],[x,y+d,h])}"/>`};
+const draw=()=>{const s=g||S,bad=checks(s),badIds=new Set(bad.flatMap(b=>b[1])),px=V.w/(svg.clientWidth||1),fs=13.5*px;let h="";
+ if(iso){const c=[[0,0],[F.w,0],[F.w,F.h],[0,F.h]].map(p=>P(...p)),xs=c.map(p=>p[0]),w=Math.max(...xs)-Math.min(...xs)+1600,r=svg.clientWidth/svg.clientHeight,hh=Math.max((F.w+F.h)*.36+3400,w/r),ww=hh*r;svg.setAttribute("viewBox",`${(Math.max(...xs)+Math.min(...xs))/2-ww/2} ${-1300} ${ww} ${hh}`);
+  h=`<polygon points="${c.join(" ")}" style="fill:var(--floor);stroke:var(--line)" vector-effect="non-scaling-stroke"/>`;const o=[];
+  s.ln.forEach(l=>{const p=belt(s,l);for(let i=1;i<p.length;i++){const[a,b]=[p[i-1],p[i]],x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]),hz=a[1]===b[1],q={x:hz?x:x-250,y:hz?y-250:y,w:hz?Math.abs(b[0]-a[0]):500,d:hz?500:Math.abs(b[1]-a[1])};o.push([q,800,["#8d99a5","#6d7985","#5c6772"]])}});
+  s.it.forEach(a=>{if(a.k==="aisle")h+=`<polygon fill="#e9b41c44" points="${[[a.x,a.y],[a.x+a.w,a.y],[a.x+a.w,a.y+a.d],[a.x,a.y+a.d]].map(p=>P(...p)).join(" ")}"/>`;else o.push([a,Math.min(K[a.k][2],a.mach?9999:1800),a.mach?["#fbfcfc","#dfe4e8","#c5cdd4"]:["#b9c1c8","#9ca6af","#87929c"],a.mach&&a.n])});
+  o.sort((a,b)=>a[0].x+a[0].w/2+a[0].y+a[0].d/2-b[0].x-b[0].w/2-b[0].y-b[0].d/2).forEach(q=>h+=isoBox(...q));const pf=13.5*ww/svg.clientWidth;o.filter(q=>q[3]).forEach(q=>{const t=P(cx(q[0]),cy(q[0]),q[1]);h+=`<text class="t" x="${t[0]}" y="${t[1]-(q[0].w+q[0].d)*.18-pf*.7}" font-size="${pf}">${esc(q[3])}</text>`});
+  svg.innerHTML=h;$("bar").style.display="none"}
+ else{svg.setAttribute("viewBox",`${V.x} ${V.y} ${V.w} ${V.h}`);
+  h=`<defs><pattern id="g" width="1000" height="1000" patternUnits="userSpaceOnUse"><path d="M1000 0H0V1000" fill="none" style="stroke:var(--grid)" vector-effect="non-scaling-stroke"/></pattern><marker id="a" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1L7 5L1 9" fill="none" style="stroke:var(--ink)" stroke-width="1.6"/></marker></defs><rect width="${F.w}" height="${F.h}" style="fill:var(--floor)"/><rect width="${F.w}" height="${F.h}" fill="url(#g)" style="stroke:var(--mute)" vector-effect="non-scaling-stroke"/>`;
+  s.it.filter(a=>a.k==="aisle").forEach(a=>h+=`<rect data-id="${a.id}" x="${a.x}" y="${a.y}" width="${a.w}" height="${a.d}" fill="#e9b41c33" stroke="#c99512" stroke-dasharray="6 5" vector-effect="non-scaling-stroke" ${sel.includes(a.id)?'stroke-width="3"':""} style="cursor:move"/>`);
+  s.ln.forEach((l,i)=>{const p=belt(s,l),d="M"+p.map(q=>q.join(" ")).join("L");h+=`<path d="${d}" fill="none" style="stroke:var(${lib&&lib.over===i?"--acc":"--belt"})" stroke-width="520"/><path d="${d}" fill="none" style="stroke:var(--ink)" stroke-width="1.5" vector-effect="non-scaling-stroke" marker-end="url(#a)"/>`});
+  s.it.filter(a=>a.k!=="aisle").forEach(a=>{const on=sel.includes(a.id);h+=`<g class="m ${on?"on":""} ${badIds.has(a.id)?"bad":""}" data-id="${a.id}" tabindex="0" role="button" aria-label="${esc(a.n)}"><rect class="bx" x="${a.x}" y="${a.y}" width="${a.w}" height="${a.d}" rx="${a.mach?120:0}" stroke-width="${on||badIds.has(a.id)?3:1.4}" vector-effect="non-scaling-stroke" ${a.mach?"":`style="fill:var(--${a.k==="person"?"floor":"mute"})"`}/>${art(a)}</g>`+(a.mach||on?`<text class="t" x="${cx(a)}" y="${a.y+a.d+fs*1.35}" font-size="${fs}">${esc(a.n)}</text>`:"")});
+  guides.forEach(q=>h+=q.t?`<text class="d" x="${q.x}" y="${q.y}" font-size="${fs}">${q.t}</text>`:`<path d="M${q[0]} ${q[1]}L${q[2]} ${q[3]}" style="stroke:var(--guide)" stroke-width="1.6" ${q[4]?"":'stroke-dasharray="5 4"'} vector-effect="non-scaling-stroke"/>`);
+  if(drag&&drag.box)h+=`<rect x="${Math.min(drag.p[0],drag.q[0])}" y="${Math.min(drag.p[1],drag.q[1])}" width="${Math.abs(drag.p[0]-drag.q[0])}" height="${Math.abs(drag.p[1]-drag.q[1])}" fill="#e98a0c22" stroke="#e98a0c" vector-effect="non-scaling-stroke"/>`;
+  if(drag&&drag.link)h+=`<path d="M${drag.p}L${drag.q}" stroke="#e98a0c" stroke-width="4" stroke-dasharray="8 6" vector-effect="non-scaling-stroke"/>`;
+  const one=sel.length===1&&by(s,sel[0]);if(one&&one.mach&&!(drag&&drag.id))h+=`<circle class="dot" data-dot="1" cx="${one.x+one.w}" cy="${cy(one)}" r="${11*px}" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
+  svg.innerHTML=h;bar(s,px)}
+ $("chk").innerHTML=bad.length?bad.map((b,i)=>`<li><button data-i="${i}">${esc(b[0])}</button></li>`).join(""):`<li class="ok">Ready to publish. Nothing overlaps and the line is connected from start to end.</li>`;
+ $("undo").disabled=!past.length;$("redo").disabled=!fut.length;$("pub").disabled=bad.length>0||JSON.stringify(S)===start;
+ $("tip").textContent=iso?"This is what everyone will see. Press again to keep drawing.":lib?"Drop it on the floor. Drop it on a belt and it joins the line there.":sel.length>1?sel.length+" picked. Drag to move them together.":sel.length?"Drag to move; blue lines show when it lines up. Pull the orange dot to the next machine to add a belt.":"Click a machine, or drag a box around several.";
+ const placed=new Set(S.it.map(a=>a.n));$("todo").innerHTML=TODO.filter(t=>!placed.has(t[0])).map(t=>chip(t,"usual size "+len(K[t[1]][0])+" × "+len(K[t[1]][1]))).join("")||"<p>All machines are on the floor.</p>";$("things").innerHTML=THING.map(t=>chip(t,"")).join("")};
+const chip=([n,k],s)=>{const a={k,x:0,y:0,w:K[k][0],d:K[k][1]},m=Math.max(a.w,a.d)*1.1;return`<button data-n="${n}" data-k="${k}"><svg viewBox="${a.w/2-m/2} ${a.d/2-m/2} ${m} ${m}" aria-hidden="true"><g class="m"><rect class="bx" width="${a.w}" height="${a.d}" vector-effect="non-scaling-stroke"/>${art(a)}</g></svg><span>${n}${s?`<small>${s}</small>`:""}</span></button>`};
+const bar=(s,px)=>{const el=$("bar"),a=sel.map(i=>by(s,i)).filter(Boolean);if(!a.length||drag||lib){el.style.display="none";return}
+ el.innerHTML=(a.length>1?[["row","Line up"],["even","Space evenly"]]:(a[0].mach?[["turn","Turn"]]:[["turn","Turn"],["dup","Copy"]])).concat([["del","Remove"]]).map(b=>`<button data-b="${b[0]}">${b[1]}</button>`).join("");el.style.display="flex";
+ const x=(Math.min(...a.map(q=>q.x))-V.x)/px,y=(Math.min(...a.map(q=>q.y))-V.y)/px;el.style.left=Math.max(6,Math.min(svg.clientWidth-el.offsetWidth-6,x))+"px";el.style.top=Math.max(6,y-el.offsetHeight-12)+"px"};
+const mm=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return[p.x,p.y]};
+// Lines up with edges and centres of what is around it, and shows the gap to the nearest neighbour.
+const snap=(s,ids,dx,dy)=>{const mv=ids.map(i=>by(S,i)||by(s,i)),x=Math.min(...mv.map(a=>a.x))+dx,y=Math.min(...mv.map(a=>a.y))+dy,w=Math.max(...mv.map(a=>a.x+a.w))+dx-x,d=Math.max(...mv.map(a=>a.y+a.d))+dy-y,T=11*V.w/svg.clientWidth,o=s.it.filter(a=>!ids.includes(a.id)&&a.k!=="aisle");let bx=[T],by_=[T];guides=[];
+ for(const a of o){for(const[u,v]of[[y+d/2,cy(a)],[y,a.y],[y+d,a.y+a.d]])if(Math.abs(v-u)<Math.abs(by_[0]))by_=[v-u,v,a];for(const[u,v]of[[x+w/2,cx(a)],[x,a.x],[x+w,a.x+a.w]])if(Math.abs(v-u)<Math.abs(bx[0]))bx=[v-u,v,a]}
+ const r=v=>Math.round(v/50)*50,ox=bx[2]?bx[0]:r(x)-x,oy=by_[2]?by_[0]:r(y)-y,X=x+ox,Y=y+oy;
+ if(by_[2])guides.push([Math.min(X,by_[2].x)-300,by_[1],Math.max(X+w,by_[2].x+by_[2].w)+300,by_[1]]);if(bx[2])guides.push([bx[1],Math.min(Y,bx[2].y)-300,bx[1],Math.max(Y+d,bx[2].y+bx[2].d)+300]);
+ const same=o.filter(a=>a.y<Y+d&&Y<a.y+a.d),L=same.filter(a=>a.x+a.w<=X).sort((p,q)=>q.x+q.w-p.x-p.w)[0],Rr=same.filter(a=>a.x>=X+w).sort((p,q)=>p.x-q.x)[0],yy=Y+d+700;
+ for(const[p,q]of[L&&[L.x+L.w,X],Rr&&[X+w,Rr.x]].filter(Boolean))guides.push([p,yy,q,yy,1],[p,yy-200,p,yy+200,1],[q,yy-200,q,yy+200,1],{x:(p+q)/2,y:yy-250,t:len(q-p)});return[dx+ox,dy+oy]};
+const keep=a=>{a.x=Math.max(0,Math.min(F.w-a.w,a.x));a.y=Math.max(0,Math.min(F.h-a.d,a.y))};
+svg.onpointerdown=e=>{if(iso||e.button)return;svg.setPointerCapture(e.pointerId);const p=mm(e),t=e.target;if(t.dataset.dot){drag={link:sel[0],p,q:p};return draw()}
+ const el=t.closest("[data-id]"),id=el&&+el.dataset.id;if(id){if(e.shiftKey)sel=sel.includes(id)?sel.filter(i=>i!==id):[...sel,id];else if(!sel.includes(id))sel=[id];drag={id,p,moved:0}}else{sel=[];drag={box:1,p,q:p}}draw()};
+svg.onpointermove=e=>{if(!drag)return;const q=mm(e);if(drag.id){if(!drag.moved&&Math.hypot(q[0]-drag.p[0],q[1]-drag.p[1])<60)return;drag.moved=1;const n=clone(S),[dx,dy]=snap(n,sel,q[0]-drag.p[0],q[1]-drag.p[1]);sel.forEach(i=>{const a=by(n,i);a.x+=dx;a.y+=dy;keep(a)});g=n}else drag.q=q;draw()};
+svg.onpointerup=e=>{if(!drag)return;const d=drag;drag=null;guides=[];if(d.id&&g)set(g);g=null;
+ if(d.box){const[x0,x1]=[d.p[0],d.q[0]].sort((a,b)=>a-b),[y0,y1]=[d.p[1],d.q[1]].sort((a,b)=>a-b);sel=S.it.filter(a=>a.x<x1&&a.x+a.w>x0&&a.y<y1&&a.y+a.d>y0).map(a=>a.id)}
+ if(d.link){const t=S.it.find(a=>a.mach&&a.id!==d.link&&d.q[0]>a.x-300&&d.q[0]<a.x+a.w+300&&d.q[1]>a.y-300&&d.q[1]<a.y+a.d+300);if(t&&!S.ln.some(l=>l.includes(d.link)&&l.includes(t.id))){const n=clone(S);n.ln.push([d.link,t.id]);set(n)}}draw()};
+svg.onpointercancel=()=>{drag=g=null;guides=[];draw()};
+const near=(p,s)=>{let b=-1,m=900;s.ln.forEach((l,i)=>{const q=belt(s,l);for(let k=1;k<q.length;k++){const[a,c]=[q[k-1],q[k]],L=(c[0]-a[0])**2+(c[1]-a[1])**2||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*(c[0]-a[0])+(p[1]-a[1])*(c[1]-a[1]))/L)),D=Math.hypot(p[0]-a[0]-t*(c[0]-a[0]),p[1]-a[1]-t*(c[1]-a[1]));if(D<m){m=D;b=i}}});return b};
+const add=(n,k,p,over)=>{const s=clone(S),mach=TODO.some(t=>t[0]===n),c=s.it.filter(a=>a.k===k).length+1,a=mk(s.n++,mach?n:n+" "+c,k,Math.round((p[0]-K[k][0]/2)/50)*50,Math.round((p[1]-K[k][1]/2)/50)*50,mach);
+ if(mach&&over>=0){const[f,t]=s.ln[over],A=by(s,f),B=by(s,t);s.ln.splice(over,1,[f,a.id],[a.id,t]);if(Math.abs(cy(A)-cy(B))<1200){a.y=cy(A)-a.d/2;const L=Math.min(A.x+A.w,B.x+B.w),R=Math.max(A.x,B.x),need=a.w+1200-(R-L);if(need>0){const r=cx(B)>cx(A)?B:A;s.it.forEach(q=>{if(q.mach&&q.x>=r.x&&Math.abs(cy(q)-cy(r))<1500)q.x=Math.min(F.w-q.w,q.x+need)});a.x=L+600}else a.x=Math.max(L+300,Math.min(R-a.w-300,a.x))}}
+ keep(a);s.it.push(a);set(s);sel=[a.id];draw()};
+for(const id of["todo","things"])$(id).onpointerdown=e=>{const b=e.target.closest("button");if(!b||e.button)return;if(iso){iso=false;$("iso").setAttribute("aria-pressed",false);fit()}e.preventDefault();lib={n:b.dataset.n,k:b.dataset.k,x:e.clientX,y:e.clientY,over:-1};
+ const mv=e=>{lib.go=lib.go||Math.hypot(e.clientX-lib.x,e.clientY-lib.y)>8;if(!lib.go)return;const p=mm(e),s=clone(S),a=mk(999,lib.n,lib.k,p[0]-K[lib.k][0]/2,p[1]-K[lib.k][1]/2,TODO.some(t=>t[0]===lib.n));lib.over=a.mach?near(p,S):-1;s.it.push(a);if(a.mach)s.ln.push(...[]);sel=[999];g=s;lib.p=p;draw()};
+ const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);const l=lib;lib=g=null;sel=[];if(l.go&&(l.p[0]<-500||l.p[1]<-500||l.p[0]>F.w+500||l.p[1]>F.h+500))return draw();add(l.n,l.k,l.go?l.p:[12000,8000],l.over)};addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up)};
+document.querySelector("aside").onkeydown=e=>{const b=e.target.closest("button");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();add(b.dataset.n,b.dataset.k,[12000,8000],-1)}};
+const act=k=>{const n=clone(S),a=sel.map(i=>by(n,i)).filter(Boolean);if(!a.length)return;if(k==="del"){n.it=n.it.filter(q=>!sel.includes(q.id));const go=sel;sel=[];n.ln=n.ln.filter(l=>!go.some(i=>l.includes(i)))}
+ if(k==="turn")a.forEach(q=>{const X=cx(q),Y=cy(q);[q.w,q.d]=[q.d,q.w];q.x=X-q.w/2;q.y=Y-q.d/2;keep(q)});
+ if(k==="dup"){if(a[0].mach)return void($("tip").textContent="A machine is on the floor once. Copy works for columns, walls and aisles.");const q={...a[0],id:n.n++,n:a[0].n+" copy",x:a[0].x+a[0].w+800};keep(q);n.it.push(q);sel=[q.id]}
+ if(k==="row"||k==="even"){a.sort((p,q)=>p.x-q.x);const Y=a.reduce((t,q)=>t+cy(q),0)/a.length;if(k==="row")a.forEach(q=>q.y=Y-q.d/2);else{const z=a[a.length-1],gap=(z.x-a[0].x-a.slice(0,-1).reduce((t,q)=>t+q.w,0))/(a.length-1);let x=a[0].x;a.forEach(q=>{q.x=x;x+=q.w+gap})}}set(n);draw()};
+$("bar").onclick=e=>{const b=e.target.closest("button");if(b)act(b.dataset.b)};
+$("chk").onclick=e=>{const b=e.target.closest("button");if(b){sel=checks(S)[b.dataset.i][1];iso=false;$("iso").setAttribute("aria-pressed",false);draw()}};
+const back=()=>{if(past.length){fut.push(S);S=past.pop();sel=[];draw()}},fwd=()=>{if(fut.length){past.push(S);S=fut.pop();sel=[];draw()}};$("undo").onclick=back;$("redo").onclick=fwd;
+$("iso").onclick=()=>{iso=!iso;$("iso").setAttribute("aria-pressed",iso);draw()};$("unit").onclick=()=>{feet=!feet;$("unit").textContent=feet?"Metres":"Feet";draw()};
+const zoom=k=>{V={x:V.x+V.w*(1-k)/2,y:V.y+V.h*(1-k)/2,w:V.w*k,h:V.h*k};draw()};$("in").onclick=()=>zoom(.8);$("out").onclick=()=>zoom(1.25);$("fit").onclick=()=>{fit();draw()};
+$("pub").onclick=()=>{const o=JSON.parse(start),l=[];S.it.forEach(a=>{const b=by(o,a.id);if(!b)l.push(a.n+" added");else if(Math.hypot(a.x-b.x,a.y-b.y)>10)l.push(a.n+" moved "+len(Math.hypot(a.x-b.x,a.y-b.y)))});o.it.forEach(b=>by(S,b.id)||l.push(b.n+" removed"));const k=l=>l.join(),nb=S.ln.filter(x=>!o.ln.map(k).includes(k(x))).length;if(nb)l.push(nb+" new belt"+(nb>1?"s":""));$("diff").innerHTML=l.map(t=>`<li>${esc(t)}</li>`).join("");$("dlg").showModal()};
+$("no").onclick=()=>$("dlg").close();$("yes").onclick=()=>{$("dlg").close();$("state").textContent="Published in this concept only. Nothing real was changed."};
+addEventListener("keydown",e=>{if(e.target.closest("input,dialog"))return;const c=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();if(c&&k==="z"){e.preventDefault();return e.shiftKey?fwd():back()}if(c&&k==="a"&&!iso){e.preventDefault();sel=S.it.map(a=>a.id);return draw()}
+ const f=e.target.closest&&e.target.closest("#f [data-id]");if(f&&(k==="enter"||k===" ")){e.preventDefault();sel=[+f.dataset.id];return draw()}
+ if(!sel.length||iso)return;const st=e.shiftKey?1000:100,m={arrowleft:[-st,0],arrowright:[st,0],arrowup:[0,-st],arrowdown:[0,st]}[k];if(m){e.preventDefault();const n=clone(S);sel.forEach(i=>{const a=by(n,i);a.x+=m[0];a.y+=m[1];keep(a)});set(n);draw()}else if(k==="delete"||k==="backspace"){e.preventDefault();act("del")}else if(k==="r"&&!c)act("turn");else if(k==="escape"){sel=[];draw()}});
+const ro=new ResizeObserver(()=>{fit();draw()});ro.observe(svg);fit();draw();
+}
+</script></body></html>
