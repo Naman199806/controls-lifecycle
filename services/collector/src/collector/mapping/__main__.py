@@ -15,7 +15,7 @@ import sys
 
 import httpx
 
-from collector import __version__
+from collector import __version__, tls
 from collector.errors import CollectorError
 from collector.mapping.config import load_connection_config, make_source
 from collector.mapping.runner import run_connection
@@ -27,7 +27,7 @@ def _http(cfg) -> httpx.Client:
     if not key:
         raise SystemExit(f"environment variable {cfg.api_key_env} (the collector API key) is not set")
     return httpx.Client(base_url=cfg.api_url, headers={"X-API-Key": key, "User-Agent": f"collector/{__version__}"},
-                        timeout=30.0)
+                        timeout=30.0, verify=tls.context())
 
 
 async def _test(cfg) -> int:

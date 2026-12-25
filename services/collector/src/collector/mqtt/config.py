@@ -38,7 +38,7 @@ DEFAULT_STATES: dict[str, str] = {
 _TOP_KEYS = {"api", "broker", "json_topic", "sparkplug", "batch_seconds", "max_batch"}
 _API_KEYS = {"api_url", "api_key_env", "allow_insecure_http"}
 _BROKER_KEYS = {"host", "port", "tls", "ca_file", "client_id", "username", "password_env", "keepalive_s",
-                "allow_insecure"}
+                "allow_insecure", "persistent_session"}
 _JSON_KEYS = {"topic", "machine_id", "kind", "tag", "unit", "value_key", "ts_key", "reason_code_key",
               "reason_text_key", "states"}
 _SPB_KEYS = {"group_id", "edge_node_id", "device_id", "machine_id", "metrics", "all_metrics", "state_metric",
@@ -56,6 +56,7 @@ class BrokerConfig:
     username: Optional[str] = None
     password_env: Optional[str] = None
     keepalive_s: int = 30
+    persistent_session: bool = True       # the broker holds QoS 1 messages for us while we are away
 
 
 @dataclass(frozen=True)
@@ -218,7 +219,7 @@ def parse_mqtt_config(raw: Mapping, *, base_dir: Path = Path(".")) -> MqttConfig
     ca_path = None if ca is None else (Path(ca) if Path(ca).is_absolute() else base_dir / ca)
     broker = BrokerConfig(host=host, client_id=client_id, port=port, tls=tls, ca_file=ca_path,
                           username=_opt_str(b, "username"), password_env=_opt_str(b, "password_env"),
-                          keepalive_s=keepalive)
+                          keepalive_s=keepalive, persistent_session=bool(b.get("persistent_session", True)))
 
     json_topics: list[JsonBinding] = []
     for i, j in enumerate(raw.get("json_topic") or []):

@@ -34,7 +34,7 @@ from typing import Any
 
 import httpx
 
-from collector import __version__
+from collector import __version__, tls
 from collector.errors import CollectorConfigError, CollectorError
 from collector.mapping.buffer import SignalBuffer
 from collector.mapping.signal_map import load_signal_map, save_signal_map
@@ -74,7 +74,7 @@ def _http(doc: dict[str, Any]) -> httpx.Client:
     key = os.environ.get(name)
     if not key:
         raise SystemExit(f"environment variable {name} (the collector API key) is not set")
-    return httpx.Client(base_url=str(doc["api_url"]).rstrip("/"), timeout=30.0,
+    return httpx.Client(base_url=str(doc["api_url"]).rstrip("/"), timeout=30.0, verify=tls.context(),
                         headers={"X-API-Key": key, "User-Agent": f"collector/{__version__}"})
 
 

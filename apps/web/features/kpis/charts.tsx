@@ -6,20 +6,21 @@ import { LineTrend } from "@/components/charts/line-trend";
 import { fromRatio, ratioText } from "@/features/metric-source/format";
 import { useMetricContext } from "@/features/metric-source/use-metric-context";
 import { dayLabel } from "./logic";
+import { trendDays, type KpiGap } from "./gaps";
 import type { KpiLoss, KpiOee } from "./types";
 
 const dayMs = (iso: string) => Date.parse(`${iso.slice(0, 10)}T00:00:00Z`);
 
 /** `lineId` reads the line's OEE goal (225) and draws it as the dashed reference line. */
-export function OeeTrendChart({ days, lineId, title = "OEE per day" }: { days: KpiOee[]; lineId?: string; title?: string }) {
+export function OeeTrendChart({ days, gaps = [], lineId, title = "OEE per day" }: { days: KpiOee[]; gaps?: KpiGap[]; lineId?: string; title?: string }) {
   const { goal } = useMetricContext("oee", lineId, Boolean(lineId));
   return (
     <LineTrend title={title} hideTitle kpi="oee" unit="%" goal={goal}
       series={[{
         key: "oee", label: "OEE",
-        points: days.map((d) => ({
-          key: d.key, label: dayLabel(d.key), t: dayMs(d.key), value: fromRatio(d.oee),
-          note: d.oee == null ? undefined : `A ${ratioText(d.availability)} · P ${ratioText(d.performance)} · Q ${ratioText(d.quality)}`,
+        points: trendDays(days, gaps).map(({ key, data: d }) => ({
+          key, label: dayLabel(key), t: dayMs(key), value: d ? fromRatio(d.oee) : null,   // null breaks the line
+          note: !d ? "Not read" : d.oee == null ? undefined : `A ${ratioText(d.availability)} · P ${ratioText(d.performance)} · Q ${ratioText(d.quality)}`,
         })),
       }]} />
   );

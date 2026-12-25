@@ -76,6 +76,10 @@ class FakeKpis:
         self.imports: list[FakeImport] = []
         self.runs: list[FakeRun] = []
         self.events: list[FakeEvent] = []
+        self.gap_source = None                  # FakeConnections sets this: its line_gaps (brief 336)
+
+    def line_gaps(self, s, line_id, start, end):
+        return self.gap_source(s, line_id, start, end) if self.gap_source else []
 
     def save_import(self, s, filename, result):
         ms = self.db.visible(s, "machine")

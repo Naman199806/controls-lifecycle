@@ -39,6 +39,9 @@ CREATE TABLE IF NOT EXISTS signal (
     read_at REAL
 );
 CREATE TABLE IF NOT EXISTS stats (name TEXT PRIMARY KEY, value INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS seen (address TEXT PRIMARY KEY, ts TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS mark (name TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS gap (start TEXT PRIMARY KEY, stop TEXT NOT NULL, reason TEXT NOT NULL, addresses TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS batch (
     batch_id TEXT PRIMARY KEY, seq INTEGER NOT NULL, first_id INTEGER NOT NULL, last_id INTEGER NOT NULL
 );
@@ -124,6 +127,8 @@ class SignalBuffer:
         with self._lock:
             self._db.executemany("INSERT INTO signal (address, ts, value, ts_source, read_at) VALUES (?, ?, ?, ?, ?)",
                                  rows)
+            self._db.executemany("INSERT INTO seen(address, ts) VALUES (?, ?) ON CONFLICT(address) "
+                                 "DO UPDATE SET ts = max(ts, excluded.ts)", [(r[0], r[1]) for r in rows])
             n = self._db.execute("SELECT COUNT(*) FROM signal").fetchone()[0]
             over = n - self.max_rows
             if over > 0:
@@ -143,6 +148,42 @@ class SignalBuffer:
         self._bump("dropped", over)
         if young:
             self._bump("early_evicted", young)
+
+    # ---- where we got to, and what could not be read (brief 336) ----------------------------------
+
+    def anchors(self) -> dict[str, datetime]:
+        """The newest time taken into the buffer for each address: where a catch-up starts."""
+        with self._lock:
+            got = self._db.execute("SELECT address, ts FROM seen").fetchall()
+        return {a: datetime.fromisoformat(t) for a, t in got}
+
+    def heard(self) -> Optional[datetime]:
+        with self._lock:
+            r = self._db.execute("SELECT value FROM mark WHERE name = 'heard'").fetchone()
+        return datetime.fromisoformat(r[0]) if r else None
+
+    def set_heard(self, at: datetime) -> None:
+        with self._lock:
+            self._db.execute("INSERT INTO mark(name, value) VALUES ('heard', ?) "
+                             "ON CONFLICT(name) DO UPDATE SET value = excluded.value", (at.isoformat(),))
+            self._db.commit()
+
+    def add_gap(self, start: datetime, end: datetime, reason: str, addresses: Iterable[str] = ()) -> None:
+        with self._lock:
+            self._db.execute("INSERT OR REPLACE INTO gap(start, stop, reason, addresses) VALUES (?, ?, ?, ?)",
+                             (start.isoformat(), end.isoformat(), reason, json.dumps(list(addresses)[:2000])))
+            self._db.commit()
+
+    def gaps(self, limit: int = 500) -> list[dict[str, Any]]:
+        with self._lock:
+            got = self._db.execute("SELECT start, stop, reason, addresses FROM gap ORDER BY start LIMIT ?",
+                                   (limit,)).fetchall()
+        return [{"start": a, "end": b, "reason": r, "addresses": json.loads(x)} for a, b, r, x in got]
+
+    def gaps_sent(self, starts: Iterable[str]) -> None:
+        with self._lock:
+            self._db.executemany("DELETE FROM gap WHERE start = ?", [(s,) for s in starts])
+            self._db.commit()
 
     # ---- frozen batches ---------------------------------------------------------------------------
 

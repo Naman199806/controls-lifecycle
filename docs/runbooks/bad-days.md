@@ -1,6 +1,6 @@
 # Bad days: what to do when something breaks mid-shift
 
-Brief 305. Six failures we drill every night (`.github/workflows/chaos.yml`, `tests/chaos/`), and what an engineer does
+Brief 305. Eight failures we drill every night (`.github/workflows/chaos.yml`, `tests/chaos/`), and what an engineer does
 for each. **Everything here is read-only toward the plant:** never restart, write to or reconfigure a PLC, HMI, MES or
 CMMS. You may restart our own things: the API, our database, and the Racklore services on the plant PC.
 
@@ -73,6 +73,12 @@ data-health page, and the plant's own page `/trust/status/<tenant id>` (up, degr
 2. It says **the collector subscribed again**: values stopped arriving and the collector repaired it. Readings that changed in between and that the server no longer holds are missing; recover them from a historian. Repeats mean the server or network needs looking at.
 3. A clock drill that does not recover: the job log says which readings are not stored (one missing reading fails it as much as a full stop), and `diag.txt` and `stack.log` are saved with the run.
 
+## The link between the PLC and the plant PC drops
+
+1. The collector reconnects by itself and first recovers what it can (the server's queue, then its history). Nothing to do if no gap appears.
+2. **A stretch was not read** on the line's page: nothing could give those values back. It is left out of running and stopped time. Recover it from a historian if the plant has one.
+3. Gaps after short drops mean the server's queue or session limits are too small: see [docs/connect/opcua.md](../connect/opcua.md).
+
 ## Running a drill yourself
 
 Needs Docker and, for the disk drill, a small disk mounted at `tests/chaos/out/state` (see `chaos.yml`; the drill
@@ -81,7 +87,7 @@ refuses to fill a disk over 1 GB).
 ```
 pip install -e packages/parser -e packages/rules -e packages/store pyyaml "psycopg[binary]" httpx playwright
 python -m playwright install chromium
-python tests/chaos/drill.py run api_restart    # or postgres_restart, power_loss, network_drop, disk_full, clock_skew
+python tests/chaos/drill.py run api_restart    # or postgres_restart, power_loss, network_drop, disk_full, clock_skew, plc_drop_history, plc_drop_no_history
 ```
 
 The report gives time to detect, time to recover and readings lost, counted against what the simulated PLC published.

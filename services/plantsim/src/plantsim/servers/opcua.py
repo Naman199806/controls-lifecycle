@@ -9,8 +9,8 @@ from __future__ import annotations
 import asyncio
 import logging
 import socket
-from datetime import datetime
-from typing import Any, Optional
+from datetime import datetime, timedelta
+from typing import Callable, Any, Optional
 
 from asyncua import Server, ua
 
@@ -31,7 +31,10 @@ def free_port() -> int:
 
 
 class OpcuaPlc:
-    def __init__(self, port: Optional[int] = None) -> None:
+    def __init__(self, port: Optional[int] = None, *, history: bool = False,
+                 clock: Optional[Callable[[], datetime]] = None) -> None:
+        self.clock = clock                     # the server's own time, where values carry simulated time: one clock
+        self.history = history                 # keep history and answer HistoryRead, as some servers do
         self.port = port or free_port()
         self.endpoint = f"opc.tcp://127.0.0.1:{self.port}/plantsim/"
         self.values: dict[str, tuple[Any, Optional[datetime], bool]] = {}   # name -> (value, source ts, good)
@@ -62,10 +65,46 @@ class OpcuaPlc:
             self._nodes[name] = await obj.add_variable(ua.NodeId(f"{OBJECT}.{name}", self._ns), name, value, self.types.get(name, vt))
         self._watch_writes(srv)
         await srv.start()
+        self._move_publishing_on_transfer(srv)
+        if self.clock is not None:
+            self._serve_clock(srv, self.clock)
         self._server, self.up = srv, True
+        if self.history:
+            for node in self._nodes.values():
+                await srv.historize_node_data_change(node, period=timedelta(hours=1))
         for name, (value, ts, good) in list(self.values.items()):
             if name in self._nodes:
                 await self._write(name, value, ts, good)
+
+    def _serve_clock(self, srv: Server, clock: Callable[[], datetime]) -> None:
+        """Server.ServerStatus.CurrentTime reads `clock`: a real server's time and its source times agree."""
+        aspace = srv.iserver.aspace
+        read, node = aspace.read_attribute_value, ua.NodeId(ua.ObjectIds.Server_ServerStatus_CurrentTime)
+
+        def current(nodeid, attr):
+            if nodeid == node and attr == ua.AttributeIds.Value:
+                return ua.DataValue(ua.Variant(clock(), ua.VariantType.DateTime))
+            return read(nodeid, attr)
+
+        aspace.read_attribute_value = current
+
+    def _move_publishing_on_transfer(self, srv: Server) -> None:
+        """TransferSubscriptions moves a subscription's publishing to the calling session (OPC UA Part 4 5.14.7).
+        asyncua's server moves the results callback but keeps asking the dead connection for publish requests, so
+        the queued values would never leave. Real servers do both; so does this one."""
+        svc = srv.iserver.subscription_service
+        transfer = svc.transfer_subscriptions
+
+        async def moved(params, session_id, callback):
+            results = await transfer(params, session_id, callback)
+            processor = getattr(callback, "__self__", None)
+            for sub_id, result in zip(params.SubscriptionIds, results):
+                sub = svc.subscriptions.get(int(sub_id))
+                if sub is not None and processor is not None and result.StatusCode.is_good():
+                    sub.pub_request_callback = processor.get_publish_request
+            return results
+
+        svc.transfer_subscriptions = moved
 
     def _watch_writes(self, srv: Server) -> None:
         svc = srv.iserver.attribute_service

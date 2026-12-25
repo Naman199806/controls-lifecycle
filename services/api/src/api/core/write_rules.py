@@ -645,6 +645,7 @@ POST /collector/fleet/diagnostics/{request_id}
 POST /collector/events
 POST /collector/samples
 POST /connections/{connection_id}/collector/browse
+POST /connections/{connection_id}/collector/gaps
 POST /connections/{connection_id}/collector/health
 POST /connections/{connection_id}/collector/signals
 POST /collector/heartbeat

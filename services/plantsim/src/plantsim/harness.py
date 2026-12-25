@@ -11,6 +11,7 @@ import threading
 import time
 from datetime import datetime, timezone
 from typing import Any, Callable, Optional
+from uuid import UUID
 
 import httpx
 
@@ -141,6 +142,10 @@ class ApiHarness:
     def health(self, cid: str) -> dict:
         with self.lock:
             return self.engineer.get(f"/connections/{cid}/health").json()
+
+    def gaps(self, cid: str) -> list[tuple]:
+        """The stretches the product recorded as not read for this connection (brief 336)."""
+        return [(g.start, g.end) for g in self.conns.gaps.get(UUID(cid), {}).values()]
 
     def stops(self, cid: str, machine_id: str) -> list:
         tag = f"conn:{cid}"

@@ -88,3 +88,15 @@ def test_with_no_internet_the_upload_and_update_messages_say_what_to_do(tmp_path
     host = updater.WindowsHost(transport=httpx.MockTransport(down))
     res = updater.run_update(tmp_path / "program", tmp_path, host, check_only=True)
     assert res.status == "failed" and "collector doctor" in res.detail
+
+
+def test_the_commands_that_make_their_own_client_trust_it_too(firewall, monkeypatch, tmp_path):
+    from collector.mapping import __main__ as mapping_cli
+    from collector.sources.historian import __main__ as historian_cli
+
+    monkeypatch.setenv("COLLECTOR_API_KEY", "sample")
+    cfg = Config(api_url=firewall, api_key_env="COLLECTOR_API_KEY", folders=[])
+    for name, client in (("mapping", mapping_cli._http(cfg)),
+                         ("historian", historian_cli._http({"api_url": firewall}))):
+        with client:
+            assert client.get("/health").status_code == 200, name

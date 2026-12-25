@@ -131,3 +131,39 @@ def test_connect_map_upload_turn_on_kpis_and_rls(client, engine, tenants):
     assert c.get(f"/connections/{cid}").status_code == 404
     assert c.get(f"/connections/{cid}/preview").status_code == 404
     assert c.get(f"/lines/{line.id}/kpis").status_code == 404
+
+
+def test_a_gap_is_kept_once_leaves_the_kpis_and_stays_with_its_tenant(client, engine, tenants):
+    """Brief 336: connection_gap under RLS, the upsert by start, and the KPIs worked out again without the stretch."""
+    from store import connections, lines, machines, plants, tenant_session
+    from v3_harness import principal
+
+    c, who = client
+    with tenant_session(engine, tenants[0][0], tenants[0][1]) as s:
+        line = lines.create(s, plants.create(s, "Gap plant").id, "Canning line")
+        filler = machines.create(s, line.id, "Filler 1")
+    cid = c.post("/connections", json={"line_id": str(line.id), "kind": "opcua",
+                                       "endpoint_label": "Line 2"}).json()["id"]
+    assert c.put(f"/connections/{cid}/map", json={"items": [
+        {"address": "ns=2;s=State", "machine_id": str(filler.id), "role": "run_state", "params": {}},
+        {"address": "ns=2;s=Good", "machine_id": str(filler.id), "role": "good_count",
+         "params": {"ideal_cycle_seconds": 2}}]}).status_code == 200
+    vals = [("ns=2;s=State", t(6), 1), ("ns=2;s=Good", t(6), 0), ("ns=2;s=Good", t(7), 900),
+            ("ns=2;s=State", t(8), 1)]
+    assert c.post(f"/connections/{cid}/collector/signals", json={
+        "items": [{"address": a, "ts": iso(ts), "value": v} for a, ts, v in vals]}).status_code == 200
+    assert c.post(f"/connections/{cid}/status", json={"on": True}).status_code == 200
+    for end in (t(7, 30), t(7, 45)):                           # the same start: one row, the later end
+        r = c.post(f"/connections/{cid}/collector/gaps", json={"items": [
+            {"start": iso(t(7, 15)), "end": iso(end), "reason": "the link dropped", "addresses": ["ns=2;s=Good"]}]})
+        assert r.status_code == 200, r.text
+    k = c.get(f"/lines/{line.id}/kpis", params={"days": 1, "end": iso(t(8))}).json()
+    assert [(g["start"], g["end"]) for g in k["gaps"]] == [(iso(t(7, 15)), iso(t(7, 45)))]
+    with engine.begin() as conn:
+        spans = conn.execute(text("select started_at, ended_at from production_run where connection_id = :c "
+                                  "and ended_at > :a and started_at < :b"),
+                             {"c": cid, "a": t(7, 15), "b": t(7, 45)}).fetchall()
+    assert spans == []
+    with tenant_session(engine, tenants[1][0], tenants[1][1]) as s:
+        assert connections.line_gaps(s, line.id, t(6), t(8)) == []
+        assert s.conn.execute(text("select count(*) from connection_gap")).scalar_one() == 0

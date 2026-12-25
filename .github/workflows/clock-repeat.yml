@@ -3,6 +3,8 @@ name: clock-repeat
 # The clock drill ten times over, and the fast clock stress (brief 333). The stall it looks for showed in about 1 run
 # of 8, so one green drill proves little. Synthetic data only; nothing reaches a plant system. Logs are always saved.
 on:
+  schedule:
+    - cron: "47 3 * * *"          # nightly (brief 336)
   workflow_dispatch:
   pull_request:
     paths:
@@ -80,3 +82,21 @@ jobs:
             tests/chaos/out/stack.log
             tests/chaos/out/ctl/diag.txt
             tests/chaos/out/ctl/truth.jsonl
+
+  nightly-issue:   # brief 327: a nightly failure on main goes into one GitHub issue
+    needs: [stress, drill]
+    if: always() && contains(needs.*.result, 'failure') && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open or update the nightly issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          printf 'stress: %s, drill: %s\n%s\n' "${{ needs.stress.result }}" "${{ needs.drill.result }}" "$RUN_URL" > summary.md
+          python3 tests/perf/nightly_issue.py "clock-repeat" summary.md

@@ -36,6 +36,7 @@ async def run_folder(folder: Path, stop: asyncio.Event) -> None:
     """Run every connection config in `folder` until `stop` is set. A config error stops only that connection."""
     import httpx
 
+    from collector import tls
     from collector.mapping.config import load_connection_config, make_source
     from collector.mapping.runner import run_connection
 
@@ -45,7 +46,7 @@ async def run_folder(folder: Path, stop: asyncio.Event) -> None:
             key = os.environ.get(cfg.api_key_env)
             if not key:
                 raise RuntimeError(f"{cfg.api_key_env} is not set")
-            http = httpx.Client(base_url=cfg.api_url, headers={"X-API-Key": key}, timeout=30.0)
+            http = httpx.Client(base_url=cfg.api_url, headers={"X-API-Key": key}, timeout=30.0, verify=tls.context())
             await run_connection(cfg, source=make_source(cfg), http=http, stop=stop)
         except Exception:  # noqa: BLE001 - log and keep the other connections running
             log.exception("live connection stopped", extra={"config": path.name})
