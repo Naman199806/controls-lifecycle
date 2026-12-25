@@ -161,7 +161,9 @@ machine keeps stopped stop stops showing shows show error fault alarm code""".sp
 
 
 def terms(text: str) -> set[str]:
-    words = {w for w in re.findall(r"[a-z0-9][a-z0-9\-./]*", (text or "").lower()) if len(w) >= 3 and w not in _STOP}
+    # a full stop or hyphen inside a word belongs to it (1756-l61, 24.5); at its end it is punctuation
+    found = (w.rstrip("-./") for w in re.findall(r"[a-z0-9][a-z0-9\-./]*", (text or "").lower()))
+    words = {w for w in found if len(w) >= 3 and w not in _STOP}
     codes = {normalize_fault_code(w).lower() for w in re.findall(r"\b[A-Za-z]{0,5}[-. ]?\d{1,6}\b", text or "")}
     return words | {c for c in codes if c}
 
