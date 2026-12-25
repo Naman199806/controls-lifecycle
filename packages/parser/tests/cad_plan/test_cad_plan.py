@@ -210,7 +210,7 @@ def test_draft_holds_only_what_a_person_confirmed():
                                  {"kind": "machine", "machine_id": None, "label": "Spare", "footprint_mm": footprint}])
     assert draft.units == "mm" and [i.kind for i in draft.items] == ["machine", "zone"]
     assert draft.items[1].z == 1 and set(draft.to_dict()) == {"units", "width_mm", "depth_mm", "items"}
-    assert set(draft.to_dict()["items"][0]) == {"id", "kind", "machine_id", "label", "footprint", "height_mm", "rotation_deg", "z"}
+    assert set(draft.to_dict()["items"][0]) == {"id", "kind", "machine_id", "label", "footprint", "height_mm", "rotation_deg", "z", "part"}
     for bad in ([{"kind": "machine", "machine_id": "m1", "footprint_mm": footprint}] * 2,
                 [{"kind": "zone", "footprint_mm": footprint[:2]}],
                 [{"kind": "zone", "footprint_mm": [[0, 0], [2000, 0], [0, 5]]}],
@@ -230,3 +230,12 @@ def test_the_drawing_behind_says_which_lines_are_walls_columns_doors_aisles_and_
     classes = [part.split('class="')[1].split('"')[0] for part in svg.split("<path ")[1:] if 'class="' in part]
     assert sorted(classes) == ["aisle", "column", "door", "guard", "guard", "wall"]
     assert svg.count("<path ") == len(layers)
+
+
+def test_a_wall_or_area_that_says_what_it_is_keeps_it_as_its_part():
+    """Brief 352: floor parts end to end, from a confirmed floor plan."""
+    box = [[0, 0], [500, 0], [500, 500], [0, 500]]
+    draft = to_draft(5000, 5000, [{"kind": "wall", "label": "Column B4", "footprint_mm": box},
+                                  {"kind": "item", "label": "Safety fence", "footprint_mm": box},
+                                  {"kind": "item", "label": "Filling area", "footprint_mm": box}])
+    assert [i.part for i in draft.items] == ["column", "guard", None]

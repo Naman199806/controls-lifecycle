@@ -6,6 +6,13 @@ import { along, bufferFill, linkPath, points, type View } from "./geometry";
 import type { LiveMachine } from "../live/types";
 import type { Layout, LayoutItem } from "./types";
 
+/** What a floor part looks like on the map (brief 352); a plain wall or area keeps its own look. */
+const PART: Record<string, string> = {
+  column: "fill-ink-muted stroke-ink-muted", door: "fill-surface stroke-ink", aisle: "fill-surface-sunken stroke-accent-strong",
+  guard: "fill-none stroke-ink-muted", workplace: "fill-surface stroke-ink-muted", cabinet: "fill-line-strong stroke-ink",
+  storage: "fill-surface-sunken stroke-ink-muted",
+};
+
 const SHAPE: Record<LayoutItem["kind"], string> = {
   zone: "fill-accent-soft stroke-accent-strong",
   wall: "fill-line-strong stroke-line-strong",
@@ -24,7 +31,7 @@ export function Drawing({ layout, view, liveByItem, underlay }: {
         <rect data-background width={layout.width_mm} height={layout.depth_mm} className="fill-surface stroke-line" vectorEffect="non-scaling-stroke" />
         {underlay && <UnderlayImage underlay={underlay} />}
         {[...layout.items].sort((a, b) => a.z - b.z).map((i) => (
-          <polygon key={i.id} data-kind={i.kind} points={points(i.footprint)} className={SHAPE[i.kind]} strokeWidth={1}
+          <polygon key={i.id} data-kind={i.kind} points={points(i.footprint)} className={(i.part && PART[i.part]) || SHAPE[i.kind]} strokeWidth={i.part === "guard" ? 2 : 1}
             strokeDasharray={i.kind === "zone" ? "6 4" : undefined} vectorEffect="non-scaling-stroke" />
         ))}
         {layout.links.map((link) => {

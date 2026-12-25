@@ -8,7 +8,17 @@ export type Drawing = Required<Omit<S["LineLayoutDrawingBody"], "background" | "
   items: Item[];
   links: Link[];
 };
-export type Item = Required<Omit<S["LineLayoutItemBody"], "machine_id">> & { machine_id: string | null };
+type Body = S["LineLayoutItemBody"];
+export type Part = NonNullable<Body["part"]>;
+export type SizeSource = NonNullable<Body["size_source"]>;
+export type Item = Required<Omit<Body, "machine_id" | "part" | "size_source" | "size_note" | "clear_mm">> & {
+  machine_id: string | null;
+  /** Brief 352: what a wall or area is, and where a machine's size came from. Absent on drawings from before. */
+  part?: Part | null;
+  size_source?: SizeSource | null;
+  size_note?: string;
+  clear_mm?: number;
+};
 export type Link = Required<Omit<S["LineLayoutLinkBody"], "buffer_units">> & { buffer_units: number | null };
 export type Kind = Item["kind"];
 export type LinkKind = Link["kind"];

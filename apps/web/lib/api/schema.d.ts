@@ -6293,6 +6293,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/machine-sizes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Machine Sizes */
+        get: operations["machine_sizes_lines__line_id__machine_sizes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/machine-sizes/read-data-sheets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read Data Sheets */
+        post: operations["read_data_sheets_lines__line_id__machine_sizes_read_data_sheets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/machines": {
         parameters: {
             query?: never;
@@ -32350,6 +32384,8 @@ export interface components {
             label: string;
             /** Machine Id */
             machine_id: string | null;
+            /** Part */
+            part?: ("column" | "door" | "aisle" | "guard") | null;
             /** Rotation Deg */
             rotation_deg: number;
             /** Z */
@@ -33102,6 +33138,12 @@ export interface components {
         };
         /** LineLayoutItemBody */
         LineLayoutItemBody: {
+            /**
+             * Clear Mm
+             * @description Clear space round a machine for service; 0 is off.
+             * @default 0
+             */
+            clear_mm: number;
             /** Footprint */
             footprint: [
                 number,
@@ -33131,10 +33173,25 @@ export interface components {
             /** Machine Id */
             machine_id?: string | null;
             /**
+             * Part
+             * @description What a wall or zone item is on the floor.
+             */
+            part?: ("column" | "door" | "aisle" | "guard" | "workplace" | "cabinet" | "storage") | null;
+            /**
              * Rotation Deg
              * @default 0
              */
             rotation_deg: number;
+            /**
+             * Size Note
+             * @default
+             */
+            size_note: string;
+            /**
+             * Size Source
+             * @description Where a machine's size came from; guess until a person says.
+             */
+            size_source?: ("model" | "data_sheet" | "same_model" | "guess" | "set" | "confirmed") | null;
             /**
              * Z
              * @default 0
@@ -33143,6 +33200,8 @@ export interface components {
         };
         /** LineLayoutItemOut */
         LineLayoutItemOut: {
+            /** Clear Mm */
+            clear_mm?: number | null;
             /** Footprint */
             footprint: [
                 number,
@@ -33163,8 +33222,14 @@ export interface components {
             machine_id: string | null;
             /** Machine Name */
             machine_name: string | null;
+            /** Part */
+            part?: string | null;
             /** Rotation Deg */
             rotation_deg: number;
+            /** Size Note */
+            size_note?: string | null;
+            /** Size Source */
+            size_source?: string | null;
             /** Z */
             z: number;
         };
@@ -35507,6 +35572,54 @@ export interface components {
             set_by_name?: string | null;
             /** Shape */
             shape?: ("filler" | "press" | "labeller" | "robot" | "cnc" | "oven" | "tank" | "conveyor" | "table" | "gate" | "case_packer" | "palletizer" | "wrapper" | "cabinet" | "generic" | "block") | null;
+        };
+        /** MachineSizeOut */
+        MachineSizeOut: {
+            /**
+             * Clear Mm
+             * @description Service clearance its data sheet states; off until a person uses it.
+             */
+            clear_mm?: number | null;
+            /** Depth Mm */
+            depth_mm: number;
+            /** Height Mm */
+            height_mm: number;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /**
+             * Model
+             * @description Maker and model as recorded; empty when unknown.
+             */
+            model: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string;
+            /** Shape */
+            shape: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "model" | "data_sheet" | "same_model" | "guess";
+            /** Width Mm */
+            width_mm: number;
+        };
+        /** MachineSizesOut */
+        MachineSizesOut: {
+            /**
+             * Machines
+             * @description Every machine of the line, in flow order.
+             */
+            machines: components["schemas"]["MachineSizeOut"][];
+            /**
+             * Unread Data Sheets
+             * @description Manuals not read for a size yet (at most 10 are counted).
+             */
+            unread_data_sheets: number;
         };
         /** MachineSummaryOut */
         MachineSummaryOut: {
@@ -71185,6 +71298,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LineMachineRecord"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    machine_sizes_lines__line_id__machine_sizes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineSizesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_data_sheets_lines__line_id__machine_sizes_read_data_sheets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineSizesOut"];
                 };
             };
             /** @description Validation Error */

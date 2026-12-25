@@ -246,6 +246,7 @@ POST /lines/{line_id}/draft-layout/confirm
 POST /lines/{line_id}/draft-layout/replaced
 POST /lines/{line_id}/layout-picture
 POST /lines/{line_id}/layout/background
+POST /lines/{line_id}/machine-sizes/read-data-sheets
 POST /lines/{line_id}/layout/versions/{version}/publish
 POST /lines/{line_id}/layout/versions/{version}/restore
 PUT /lines/{line_id}/layout/draft

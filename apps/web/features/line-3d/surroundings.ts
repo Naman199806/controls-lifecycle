@@ -7,7 +7,7 @@ import type { Layout, LayoutItem } from "../line-map/types";
 import type { Vec3 } from "./scene";
 
 export type Point = [number, number];
-export type SurroundKind = "wall" | "guard" | "door" | "column" | "aisle";
+export type SurroundKind = "wall" | "guard" | "door" | "column" | "aisle" | "cabinet" | "storage" | "workplace";
 export interface Surround { kind: SurroundKind; points: Point[]; closed: boolean; height: number; itemId?: string }
 
 export type Material = "wall" | "door" | "post" | "rail" | "mesh" | "line" | "belt" | "leg";
@@ -15,7 +15,7 @@ export type Material = "wall" | "door" | "post" | "rail" | "mesh" | "line" | "be
 export interface Box { x: number; y: number; z: number; w: number; h: number; d: number; yaw: number }
 export type Piece = Box & { material: Material };
 
-const HEIGHT: Record<SurroundKind, number> = { wall: 3, column: 3, door: 2.1, guard: 1.4, aisle: 0 };
+const HEIGHT: Record<SurroundKind, number> = { wall: 3, column: 3, door: 2.1, guard: 1.4, aisle: 0, cabinet: 2, storage: 2, workplace: 0 };
 /** The longest piece of wall that fades by itself. */
 const WALL_PIECE = 4;
 const THICK = 0.15;
@@ -29,8 +29,9 @@ const NAMES: [SurroundKind, RegExp][] = [
   ["aisle", /\b(aisle|walkway|gangway)\b/i],
 ];
 
-export function surroundOf(item: Pick<LayoutItem, "kind" | "label">): SurroundKind | null {
+export function surroundOf(item: Pick<LayoutItem, "kind" | "label"> & { part?: string | null }): SurroundKind | null {
   if (item.kind !== "wall" && item.kind !== "zone") return null;
+  if (item.part) return item.part as SurroundKind;          // chosen from the floor list (brief 352): no name needed
   return NAMES.find(([, words]) => words.test(item.label))?.[0] ?? (item.kind === "wall" ? "wall" : null);
 }
 
@@ -40,7 +41,7 @@ export function layoutSurrounds(layout: Pick<Layout, "items">): Surround[] {
     if (!kind) return [];
     const drawn = item.height_mm / 1000;
     // The editor gives every drawn wall 3 m, so that height says nothing about a fence.
-    const height = kind === "aisle" ? 0 : kind === "guard" ? (drawn > 0 && drawn < HEIGHT.wall ? drawn : HEIGHT.guard) : drawn || HEIGHT[kind];
+    const height = kind === "aisle" || kind === "workplace" ? 0 : kind === "guard" ? (drawn > 0 && drawn < HEIGHT.wall ? drawn : HEIGHT.guard) : drawn || HEIGHT[kind];
     return [{ kind, closed: true, height, itemId: item.id, points: item.footprint.map(([x, y]): Point => [x / 1000, y / 1000]) }];
   });
 }
@@ -111,6 +112,15 @@ export function surroundPieces({ kind, points, closed, height }: Surround): Piec
       along(p, q, "mesh", 0.19, height - 0.25, 0.01),
     ]));
   }
+  if (kind === "workplace") return sides(points, closed).map(([a, b]) => along(a, b, "line", 0, 0.012, 0.08));
+  if (kind === "storage") {
+    // Racking: a post at each corner and three shelves.
+    return [
+      ...points.map(([x, z]): Piece => ({ material: "post", x, y: 0, z, w: 0.08, h: height, d: 0.08, yaw: 0 })),
+      ...(rect ? [0.1, height / 2, height - 0.05].map((y) => along(...rect.path, "rail", y, 0.05, rect.width)) : []),
+    ];
+  }
+  if (kind === "cabinet") return runs.map(([a, b]) => along(a, b, "door", 0, height, thick));
   if (kind === "column") {
     const xs = points.map((p) => p[0]), zs = points.map((p) => p[1]);
     const w = Math.max(...xs) - Math.min(...xs), d = Math.max(...zs) - Math.min(...zs);

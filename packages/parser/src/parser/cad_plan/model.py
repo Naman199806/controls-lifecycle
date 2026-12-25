@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import dataclasses
 import math
+import re
 import uuid
 from typing import Any, Mapping, Optional, Sequence
 
@@ -29,6 +30,17 @@ class LayoutItem:
     height_mm: float
     rotation_deg: float
     z: int
+    part: Optional[str] = None      # column, door, aisle or guard, when the drawing's own name says so (brief 352)
+
+
+#: the same words the 3D view reads (apps/web/features/line-3d/surroundings.ts)
+_PARTS = tuple((part, re.compile(words, re.IGNORECASE)) for part, words in (
+    ("guard", r"\b(guard|guards|guarding|fence|fencing)\b"), ("door", r"\b(door|doors|doorway)\b"),
+    ("column", r"\b(column|columns|pillar)\b"), ("aisle", r"\b(aisle|walkway|gangway)\b")))
+
+
+def part_of(kind: str, label: str) -> Optional[str]:
+    return next((part for part, words in _PARTS if words.search(label)), None) if kind in ("wall", "zone") else None
 
 
 @dataclasses.dataclass(frozen=True)
@@ -68,5 +80,6 @@ def to_draft(width_mm: float, height_mm: float, accepted: Sequence[Mapping[str, 
             raise CadPlanError("a footprint is outside the drawing")
         items.append(LayoutItem(str(uuid.uuid4()), kind, machine, str(raw.get("label") or "")[:120], points,
                                 float(raw.get("height_mm") or DEFAULT_HEIGHT_MM.get(kind, 0)),
-                                float(raw.get("rotation_deg") or 0) % 360, z))
+                                float(raw.get("rotation_deg") or 0) % 360, z,
+                                part_of(kind, str(raw.get("label") or ""))))
     return LayoutDraft(float(width_mm), float(height_mm), items)

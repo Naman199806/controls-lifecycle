@@ -44,6 +44,8 @@ from .layout_import import INLINE_MAX_BYTES, JOB_KIND
 router = APIRouter(tags=["line-layout"])
 
 Coord = tuple[float, float]
+Part = Literal["column", "door", "aisle", "guard", "workplace", "cabinet", "storage"]
+SizeSource = Literal["model", "data_sheet", "same_model", "guess", "set", "confirmed"]
 
 
 class _Strict(BaseModel):
@@ -59,6 +61,10 @@ class LineLayoutItemBody(_Strict):
     height_mm: float = Field(0, ge=0, le=100000)
     rotation_deg: float = Field(0, ge=0, lt=360)
     z: int = Field(0, ge=-1000, le=1000)
+    part: Optional[Part] = Field(None, description="What a wall or zone item is on the floor.")
+    size_source: Optional[SizeSource] = Field(None, description="Where a machine's size came from; guess until a person says.")
+    size_note: str = Field("", max_length=200)
+    clear_mm: float = Field(0, ge=0, le=20000, description="Clear space round a machine for service; 0 is off.")
 
 
 class LineLayoutLinkBody(_Strict):
@@ -101,6 +107,10 @@ class LineLayoutItemOut(BaseModel):
     height_mm: float
     rotation_deg: float
     z: int
+    part: Optional[str] = None
+    size_source: Optional[str] = None
+    size_note: Optional[str] = None
+    clear_mm: Optional[float] = None
 
 
 class LineLayoutLinkOut(BaseModel):
@@ -192,12 +202,23 @@ def _refuse(found: list[LayoutIssue], doing: str) -> None:
                                 details={"codes": sorted({i.code for i in found})})
 
 
+def _item(body: LineLayoutItemBody) -> repo.Item:
+    """A part belongs to a wall or a zone, a size's source and a clear space to a machine: a box changed from one to the
+    other keeps neither."""
+    got = {**body.model_dump(), "footprint": [list(p) for p in body.footprint]}
+    if body.kind not in ("wall", "zone"):
+        got["part"] = None
+    if body.kind != "machine":
+        got.update(size_source=None, size_note="", clear_mm=0)
+    return repo.Item(**got)
+
+
 def _drawing(body: LineLayoutDrawingBody) -> repo.Drawing:
     return repo.Drawing(
         width_mm=body.width_mm, depth_mm=body.depth_mm, units=body.units, origin_x_mm=body.origin_x_mm,
         origin_y_mm=body.origin_y_mm, rotation_deg=body.rotation_deg, note=body.note,
         background=repo.Background(**body.background.model_dump()) if body.background else None,
-        items=[repo.Item(**{**i.model_dump(), "footprint": [list(p) for p in i.footprint]}) for i in body.items],
+        items=[_item(i) for i in body.items],
         links=[repo.Link(**{**x.model_dump(), "path": [list(p) for p in x.path]}) for x in body.links])
 
 

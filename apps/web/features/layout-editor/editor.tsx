@@ -17,19 +17,23 @@ import { useFloorPlan } from "@/features/layout-import/use-floor-plan";
 import type { openEditor } from "./api";
 import { Canvas, type CanvasHandle } from "./canvas";
 import { Checks } from "./checks";
+import { CopyLine } from "./copy-line-panel";
 import {
   addLink, bounds, canRedo, canUndo, centre, clashText, commit, drawingFrom, emptyDrawing, freeSpot, history, liveChecks, moveItem,
   placeMachine, redo, removeItem, rotateItem, snap, undo, type Check, type History, type MachineRef, type ShapeKind,
 } from "./logic";
-import { Library } from "./library";
+import { Library, type Picked } from "./library";
+import { Overlay } from "./overlay";
 import { FloorSettings, NumbersPanel, SidePanel, itemName, TAP, VersionList } from "./panel";
 import { PickedBar } from "./picked";
 import { isClash } from "./saver";
+import { addPart, clearChecks, guesses, guessText, markSized, PARTS, placeAll, placeSized } from "./sizes";
 import { EmptyFloor } from "./start";
 import { ThreeDLink, TopBar, ZoomBar } from "./tools";
 import type { Drawing } from "./types";
 import { formatLength, grids } from "./units";
 import { useSaving } from "./use-saving";
+import { useSizes } from "./use-sizes";
 import { useUnit } from "./use-unit";
 import { fitView, zoomAt, type View } from "./view";
 
@@ -60,12 +64,14 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
   const [picked, setSelected] = useState<string | null>(null);
   const [draw, setDraw] = useState<ShapeKind | null>(null);
   const [connecting, setConnecting] = useState<string | null>(null);
-  const [panel, setPanel] = useState<"numbers" | "more" | null>(null);
+  const [panel, setPanel] = useState<"numbers" | "more" | "copy" | null>(null);
   const [view, setView] = useState<View>(() => fitView(opening));
   const [snapStep, setSnapStep] = useState(2);
   const [wanted, setWanted] = useState<{ id: string } | null>(null);
   const [started, setStarted] = useState(false);
   const canvas = useRef<CanvasHandle>(null);
+  const [floorBox, setFloorBox] = useState<HTMLDivElement | null>(null);
+  const guessed = useRef(0);
   const unit = useUnit();
   const grid = grids(unit)[snapStep] ?? 0;
 
@@ -85,7 +91,11 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
     setH(next);
     change(next.present);
   }, [change]);
-  const apply = useCallback((fn: (d: Drawing) => Drawing) => move(commit(historyRef.current, fn(historyRef.current.present))), [move]);
+  // A size a person changed, by handle or by typing, is theirs from then on.
+  const apply = useCallback((fn: (d: Drawing) => Drawing) => {
+    const now = historyRef.current.present;
+    move(commit(historyRef.current, markSized(now, fn(now))));
+  }, [move]);
 
   const item = drawing.items.find((i) => i.id === picked);
   const link = item ? undefined : drawing.links.find((l) => l.id === picked);
@@ -93,14 +103,19 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
   const plan = useFloorPlan(lineId, drawing.background);
 
   // Checks run on the drawing as it is, not on what was last saved. The server has the last word once it has seen it.
-  const live = useMemo(() => liveChecks(drawing, machines), [drawing, machines]);
+  const live = useMemo(() => [...liveChecks(drawing, machines), ...clearChecks(drawing)], [drawing, machines]);
   const checks: Check[] = useMemo(() => {
     if (live.some((c) => c.blocks) || saving.checked.of !== drawing) return live;
     return [...saving.checked.issues.map((i) => ({ code: i.code as Check["code"], message: i.message, blocks: true, item_ids: i.item_ids })), ...live];
   }, [live, saving.checked, drawing]);
   const blocked = checks.some((c) => c.blocks);
   const flagged = useMemo(() => new Set(checks.filter((c) => c.blocks).flatMap((c) => c.item_ids)), [checks]);
-  const missing = machines.filter((m) => !drawing.items.some((i) => i.machine_id === m.id));
+  const known = useSizes(lineId, machines, editable);
+  const sizes = useMemo(() => new Map(known.list.map((s) => [s.machine_id, s])), [known.list]);
+  const flow = useMemo(() => new Map(known.list.map((s, n) => [s.machine_id, n])), [known.list]);
+  const missing = machines.filter((m) => !drawing.items.some((i) => i.machine_id === m.id))
+    .sort((a, b) => (flow.get(a.id) ?? 0) - (flow.get(b.id) ?? 0));
+  const unsure = guesses(drawing);
 
   const select = (id: string | null) => {
     setSelected(id);
@@ -112,14 +127,40 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
     setSelected(to);
   };
 
-  const place = (m: MachineRef, drop?: { x: number; y: number }) => {
+  const place = async (what: Picked, drop?: { x: number; y: number }) => {
     const at = drop ? canvas.current?.floorAt(drop.x, drop.y) : null;
     if (drop && !at) return;
     const id = newId();
-    apply((d) => placeMachine(d, id, m, at ? [snap(at[0] - 1000, grid), snap(at[1] - 1000, grid)] : freeSpot(d, [view.x + view.w / 2 - 1000, view.y + view.h / 2 - 1000])));
+    const size = "machine" in what ? (await known.ready()).get(what.machine.id) : undefined;
+    const [w, depth] = "part" in what ? [PARTS[what.part].w, PARTS[what.part].d] : [size?.width_mm ?? 2000, size?.depth_mm ?? 2000];
+    apply((d) => {
+      const spot: [number, number] = at ? [snap(at[0] - w / 2, grid), snap(at[1] - depth / 2, grid)]
+        : freeSpot(d, [view.x + view.w / 2 - w / 2, view.y + view.h / 2 - depth / 2], Math.max(w, depth));
+      if ("part" in what) return addPart(d, id, what.part, spot);
+      return size ? placeSized(d, id, what.machine, spot, size) : placeMachine(d, id, what.machine, spot);
+    });
     setDraw(null);
     setConnecting(null);
     setSelected(id);
+  };
+
+  const putAll = async () => {
+    const got = await known.ready();
+    const next = placeAll(historyRef.current.present, missing, got, newId);
+    apply(() => next);
+    setView(fitView(next));
+  };
+
+  /** Each press shows the next machine whose size is still a guess. */
+  const nextGuess = () => {
+    const it = unsure[guessed.current++ % unsure.length];
+    pickCheck({ code: "not_connected", message: "", blocks: false, item_ids: [it.id] });
+  };
+
+  /** Screen pixels in one millimetre of floor, for the outline carried under the pointer. */
+  const scaleAt = (x: number, y: number) => {
+    const a = canvas.current?.floorAt(x, y), b = canvas.current?.floorAt(x - 1, y) ?? canvas.current?.floorAt(x + 1, y);
+    return a && b && a[0] !== b[0] ? 1 / Math.abs(a[0] - b[0]) : null;
   };
 
   const pickCheck = (c: Check) => {
@@ -197,21 +238,29 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
         </div>
       )}
       {saving.error != null && <ErrorNotice error={saving.error} />}
+      {known.error != null && <ErrorNotice error={known.error} />}
       {saving.notice && <p role="status" className="rounded-md border border-line bg-success-soft px-3 py-2 text-sm text-ink">{saving.notice}</p>}
       <div className="flex flex-col gap-3 lg:flex-row">
         {editable && <Library missing={missing} total={machines.length} draw={draw} wanted={wanted} onPlace={place}
+          sizes={sizes} shapes={known.shapes} areas={known.areas} unit={unit} scale={scaleAt} onPlaceAll={putAll}
+          onCopy={() => setPanel((p) => (p === "copy" ? null : "copy"))}
           onDraw={(k) => { setDraw(k); setConnecting(null); select(null); }} />}
-        <div className="min-w-0 flex-1 space-y-2">
+        <div ref={setFloorBox} className="min-w-0 flex-1 space-y-2">
           <Canvas ref={canvas} drawing={drawing} view={view} onView={setView} draw={editable ? draw : null} connecting={connecting}
             grid={editable ? grid : 0} cell={unit === "m" ? 1000 : 914.4} selected={selected} flagged={flagged} editable={editable} newId={newId}
             onSelect={select} onConnect={connect} onCommit={(next) => { apply(() => next); setDraw(null); }} onKey={itemKey} underlay={plan.underlay}
             bar={editable && selected && !draw && !connecting && (
               <PickedBar key={selected} drawing={drawing} apply={apply} item={item} link={link} machines={machines} unit={unit}
+                known={item?.machine_id ? sizes.get(item.machine_id) : undefined}
                 onConnect={setConnecting} onNumbers={() => setPanel("numbers")} onRemoved={() => select(null)} />
             )}>
             {empty && <EmptyFloor lineId={lineId} onImport={onImport}
               onDrag={() => { setStarted(true); if (missing[0]) setWanted({ id: missing[0].id }); }} />}
           </Canvas>
+          <Overlay anchor={floorBox} drawing={drawing} shapes={known.shapes} />
+          {unsure.length > 0 && (editable
+            ? <Button className={TAP} data-testid="guess-count" onClick={nextGuess}>{guessText(unsure.length)}</Button>
+            : <p data-testid="guess-count" className="text-sm text-ink">{guessText(unsure.length)}</p>)}
           {editable && <p className="text-xs text-ink-muted">{tip}</p>}
           <ZoomBar onZoom={(k) => setView((v) => zoomAt(v, [v.x + v.w / 2, v.y + v.h / 2], k))} onFit={() => setView(fitView(drawing))}>
             <span className="text-xs text-ink-muted">
@@ -227,6 +276,11 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
           <SidePanel title={`Numbers: ${itemName(item)}`} onClose={() => setPanel(null)}>
             <p className="text-xs text-ink-muted">In millimetres.</p>
             <NumbersPanel key={item.id} item={item} machines={machines} apply={apply} />
+          </SidePanel>
+        )}
+        {panel === "copy" && editable && (
+          <SidePanel title="Copy from another line" onClose={() => setPanel(null)}>
+            <CopyLine lineId={lineId} current={drawing} onUse={(next) => { apply(() => next); setView(fitView(next)); setSelected(null); setPanel(null); }} />
           </SidePanel>
         )}
         {panel === "more" && !small && (

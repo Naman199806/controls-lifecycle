@@ -8,6 +8,7 @@ import type { Drawing, Item, Kind, Layout, Link, Point, Version } from "./types"
 export const GRIDS = [0, 50, 100, 250, 500, 1000];
 export const MIN_SIZE_MM = 100;
 export const CONVEYOR_WIDTH_MM = 500;
+export const WALL_WIDTH_MM = 200;
 const HISTORY_LIMIT = 200;
 
 export const snap = (v: number, grid: number): number => (grid > 0 ? Math.round(Math.round(v / grid) * grid * 1000) / 1000 : Math.round(v));
@@ -49,7 +50,7 @@ export function drawingFrom(v: Layout): Drawing {
     units: v.units, width_mm: v.width_mm, depth_mm: v.depth_mm, origin_x_mm: v.origin_x_mm, origin_y_mm: v.origin_y_mm,
     rotation_deg: v.rotation_deg, note: v.note, background: v.background ?? null,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    items: v.items.map(({ machine_name: _name, ...i }) => ({ ...i, kind: i.kind as Kind, machine_id: i.machine_id ?? null })),
+    items: v.items.map(({ machine_name: _name, ...i }) => ({ ...i, kind: i.kind as Kind, machine_id: i.machine_id ?? null }) as Item),
     links: v.links.map((l) => ({ ...l, kind: l.kind as Link["kind"], buffer_units: l.buffer_units ?? null })),
   };
 }
@@ -168,9 +169,12 @@ export function addShape(d: Drawing, id: string, kind: ShapeKind, from: Point, t
   const a = at(from), b = at(to);
   const { name, z, height } = SHAPE[kind];
   let shape: { footprint: Point[]; rotation_deg: number };
-  if (kind === "conveyor") {
+  if (kind === "conveyor" || kind === "wall") {
+    // Both are drawn as a line with a thickness; a wall along the floor's edge is kept inside it.
     if (Math.hypot(b[0] - a[0], b[1] - a[1]) < MIN_SIZE_MM * 2) return d;
-    shape = conveyorFootprint(a, b, CONVEYOR_WIDTH_MM);
+    const half = kind === "wall" ? WALL_WIDTH_MM / 2 : 0;
+    const in_ = (p: Point): Point => [clamp(p[0], half, d.width_mm - half), clamp(p[1], half, d.depth_mm - half)];
+    shape = conveyorFootprint(in_(a), in_(b), kind === "wall" ? WALL_WIDTH_MM : CONVEYOR_WIDTH_MM);
   } else {
     const w = Math.abs(b[0] - a[0]), depth = Math.abs(b[1] - a[1]);
     if (w < MIN_SIZE_MM || depth < MIN_SIZE_MM) return d;
@@ -320,7 +324,7 @@ export function overlapArea(a: readonly Point[], b: readonly Point[]): number {
 
 const MAX_OVERLAP = 0.05;
 
-export type CheckCode = "overlap" | "out_of_bounds" | "not_connected" | "two_parts" | "not_placed";
+export type CheckCode = "overlap" | "out_of_bounds" | "not_connected" | "two_parts" | "not_placed" | "clearance";
 /** One line of the checks list. Pressing it picks `item_ids[0]`, or `machine_id` in the list of machines to place. */
 export interface Check { code: CheckCode; message: string; blocks: boolean; item_ids: string[]; machine_id?: string }
 

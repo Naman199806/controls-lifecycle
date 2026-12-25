@@ -74,3 +74,15 @@ def test_another_tenant_sees_nothing(a, b):
                      lambda: repo.lines_not_to_scale(s, plant.id), lambda: made(s, ln.id)):
             with pytest.raises(StoreNotFound):
                 call()
+
+
+def test_confirming_a_draft_ends_its_guessed_sizes(a):
+    """Brief 352: the rule's sizes are guesses; a person confirming the draft confirms them."""
+    with a() as s:
+        _, ln = line(s)
+        m = machines.create(s, ln.id, "Filler")
+        item = layout.Item(uuid.uuid4(), "machine", [[0, 0], [2000, 0], [2000, 2000], [0, 2000]], m.id, "Filler", size_source="guess")
+        drawing = layout.Drawing(width_mm=9000, depth_mm=9000, items=[item])
+        repo.create(s, ln.id, drawing, order=[], sizes=[], fallback_name=None)
+        repo.confirm(s, ln.id, fallback_name=None)
+        assert layout.get(s, ln.id, 1).drawing.items[0].size_source == "confirmed"
