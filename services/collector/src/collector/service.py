@@ -29,6 +29,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -380,6 +381,42 @@ def remove_service(scm: ServiceManager, name: str = SERVICE_NAME) -> None:
     scm.delete(name)
 
 
+def profile_dir(env: Mapping[str, str] | None = None) -> Path:
+    """Where Windows puts the profile of the service's virtual account; the program unpacks itself in there."""
+    env = os.environ if env is None else env
+    return Path(env.get("SystemRoot") or r"C:\Windows") / "ServiceProfiles" / SERVICE_NAME
+
+
+def _delete_profile(sid: str) -> None:  # pragma: no cover - Windows only
+    import win32profile
+
+    win32profile.DeleteProfile(sid)
+
+
+def _account_sid() -> str:  # pragma: no cover - Windows only; only while the service is registered
+    import win32security
+
+    return win32security.ConvertSidToStringSid(win32security.LookupAccountName(None, SERVICE_ACCOUNT)[0])
+
+
+def remove_profile(sid: str, folder: Path, *, delete: Callable[[str], None] = _delete_profile,
+                   sleep: Callable[[float], None] = time.sleep, tries: int = 10) -> None:
+    """Remove that profile, so an uninstall leaves nothing. Windows lets go of it a moment after the service stops.
+    Never raises: a folder that stays must not fail the uninstall."""
+    for attempt in range(tries):
+        if not folder.exists():
+            return
+        try:
+            delete(sid)
+        except Exception as e:  # noqa: BLE001 - pywintypes.error: still loaded, or not a registered profile
+            log.info("the service profile is not removed yet (%s)", type(e).__name__)
+            if attempt < tries - 1:
+                sleep(2.0)
+                continue
+        break
+    shutil.rmtree(folder, ignore_errors=True)
+
+
 def is_configured(paths: InstallPaths) -> bool:
     return paths.config_file.is_file() and paths.key_file.is_file()
 
@@ -653,7 +690,10 @@ def _service(args, paths: InstallPaths) -> int:  # pragma: no cover - Windows on
         spec = install_service(scm, Path(sys.executable), paths)
         print(f"Installed {spec.name} ({spec.command_line}) as {spec.account}, starts at boot")
     elif args.action == "remove":
+        sid = _account_sid() if scm.exists(SERVICE_NAME) else ""
         remove_service(scm)
+        if sid:
+            remove_profile(sid, profile_dir())
         print(f"Removed {SERVICE_NAME}. Config kept in {paths.data_dir}")
     elif args.action == "start":
         if not start_service(scm, paths, only_if_configured=args.if_configured):

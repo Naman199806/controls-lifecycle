@@ -28,7 +28,7 @@ a = Analysis(
     datas=live_datas,
     binaries=live_binaries,
     hiddenimports=["parser", "defusedxml", "keyring.backends.Windows",
-                   "win32timezone", "win32serviceutil", "win32service", "win32event", "servicemanager", *live_imports],
+                   "win32timezone", "win32serviceutil", "win32service", "win32event", "servicemanager", "win32profile", "win32security", *live_imports],
     excludes=["tkinter", "test", "unittest"],
 )
 pyz = PYZ(a.pure)
