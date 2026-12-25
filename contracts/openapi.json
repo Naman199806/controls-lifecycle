@@ -14869,6 +14869,74 @@
         "title": "CollectorBrowseIn",
         "type": "object"
       },
+      "CollectorConnectionOut": {
+        "properties": {
+          "endpoint_label": {
+            "title": "Endpoint Label",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "line_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Name"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "endpoint_label",
+          "line_name",
+          "status"
+        ],
+        "title": "CollectorConnectionOut",
+        "type": "object"
+      },
+      "CollectorConnectionPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CollectorConnectionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CollectorConnectionPage",
+        "type": "object"
+      },
       "CollectorMapItem": {
         "properties": {
           "address": {
@@ -15754,7 +15822,8 @@
               "pi",
               "canary",
               "mes_rest",
-              "mes_sql"
+              "mes_sql",
+              "plc"
             ],
             "title": "Kind",
             "type": "string"
@@ -24457,7 +24526,8 @@
           "origin": {
             "enum": [
               "rule",
-              "ai"
+              "ai",
+              "hand"
             ],
             "title": "Origin",
             "type": "string"
@@ -28911,6 +28981,99 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "HandFaultIn": {
+        "properties": {
+          "cause": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cause"
+          },
+          "code": {
+            "maxLength": 12,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "meaning": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meaning"
+          },
+          "page": {
+            "minimum": 1.0,
+            "title": "Page",
+            "type": "integer"
+          },
+          "remedy": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remedy"
+          }
+        },
+        "required": [
+          "page",
+          "code"
+        ],
+        "title": "HandFaultIn",
+        "type": "object"
+      },
+      "HandFaultOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "meaning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meaning"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "page",
+          "meaning"
+        ],
+        "title": "HandFaultOut",
+        "type": "object"
+      },
       "HandOffIn": {
         "properties": {
           "label": {
@@ -28952,6 +29115,59 @@
           "team_id"
         ],
         "title": "HandOffIn",
+        "type": "object"
+      },
+      "HandPartIn": {
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "manufacturer": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Manufacturer",
+            "type": "string"
+          },
+          "page": {
+            "minimum": 1.0,
+            "title": "Page",
+            "type": "integer"
+          },
+          "part_number": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Part Number",
+            "type": "string"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          }
+        },
+        "required": [
+          "page",
+          "part_number",
+          "manufacturer"
+        ],
+        "title": "HandPartIn",
         "type": "object"
       },
       "HandoverDraftIn": {
@@ -29412,10 +29628,26 @@
             "enum": [
               "up",
               "quiet",
-              "down"
+              "down",
+              "waiting"
             ],
             "title": "Status",
             "type": "string"
+          },
+          "waiting_for": {
+            "anyOf": [
+              {
+                "enum": [
+                  "setup",
+                  "password"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waiting For"
           }
         },
         "required": [
@@ -33808,7 +34040,9 @@
                   "technician",
                   "supervisor",
                   "engineer",
-                  "manager"
+                  "manager",
+                  "quality",
+                  "controls"
                 ],
                 "type": "string"
               },
@@ -33939,7 +34173,9 @@
                   "technician",
                   "supervisor",
                   "engineer",
-                  "manager"
+                  "manager",
+                  "quality",
+                  "controls"
                 ],
                 "type": "string"
               },
@@ -47445,6 +47681,12 @@
       },
       "ManualOut": {
         "properties": {
+          "codes_found": {
+            "default": 0,
+            "description": "Fault codes read from the scanned pages",
+            "title": "Codes Found",
+            "type": "integer"
+          },
           "confirmed": {
             "title": "Confirmed",
             "type": "integer"
@@ -47470,6 +47712,18 @@
             ],
             "title": "Filename"
           },
+          "page_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pages in the file; null for older uploads",
+            "title": "Page Count"
+          },
           "proposed": {
             "title": "Proposed",
             "type": "integer"
@@ -47477,6 +47731,36 @@
           "rejected": {
             "title": "Rejected",
             "type": "integer"
+          },
+          "scan_done": {
+            "default": 0,
+            "description": "Scanned pages tried so far",
+            "title": "Scan Done",
+            "type": "integer"
+          },
+          "scan_failed": {
+            "default": 0,
+            "description": "Scanned pages that could not be read",
+            "title": "Scan Failed",
+            "type": "integer"
+          },
+          "scan_pages": {
+            "default": 0,
+            "description": "Pages with no text: pictures, read by OCR",
+            "title": "Scan Pages",
+            "type": "integer"
+          },
+          "scan_stalled": {
+            "default": false,
+            "description": "Reading, but no page saved for a while",
+            "title": "Scan Stalled",
+            "type": "boolean"
+          },
+          "scan_state": {
+            "default": "none",
+            "description": "none | reading | done | unavailable",
+            "title": "Scan State",
+            "type": "string"
           },
           "size_bytes": {
             "anyOf": [
@@ -47488,6 +47772,18 @@
               }
             ],
             "title": "Size Bytes"
+          },
+          "text_pages": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pages with text",
+            "title": "Text Pages"
           }
         },
         "required": [
@@ -47523,6 +47819,12 @@
           "page_count": {
             "title": "Page Count",
             "type": "integer"
+          },
+          "scanned": {
+            "default": false,
+            "description": "The page has no text: look at its picture",
+            "title": "Scanned",
+            "type": "boolean"
           }
         },
         "required": [
@@ -47600,6 +47902,12 @@
             ],
             "title": "Document Id"
           },
+          "from_scan": {
+            "default": false,
+            "description": "Read by OCR from a page that is only a picture",
+            "title": "From Scan",
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -47621,6 +47929,12 @@
             ],
             "description": "1-based line on that page",
             "title": "Line"
+          },
+          "low_confidence": {
+            "default": false,
+            "description": "Hard to read: compare with the picture",
+            "title": "Low Confidence",
+            "type": "boolean"
           },
           "manufacturer": {
             "anyOf": [
@@ -47645,11 +47959,24 @@
             ],
             "title": "Model"
           },
+          "ocr_confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The OCR engine's lowest word confidence",
+            "title": "Ocr Confidence"
+          },
           "origin": {
             "description": "rule: read from a parts table by fixed rules; ai: proposed by the AI",
             "enum": [
               "rule",
-              "ai"
+              "ai",
+              "hand"
             ],
             "title": "Origin",
             "type": "string"
@@ -49175,7 +49502,9 @@
                   "technician",
                   "supervisor",
                   "engineer",
-                  "manager"
+                  "manager",
+                  "quality",
+                  "controls"
                 ],
                 "type": "string"
               },
@@ -49267,7 +49596,9 @@
                   "technician",
                   "supervisor",
                   "engineer",
-                  "manager"
+                  "manager",
+                  "quality",
+                  "controls"
                 ],
                 "type": "string"
               },
@@ -62219,6 +62550,20 @@
         "title": "PhotoRef",
         "type": "object"
       },
+      "PictureOut": {
+        "properties": {
+          "image": {
+            "description": "data: URL of a PNG",
+            "title": "Image",
+            "type": "string"
+          }
+        },
+        "required": [
+          "image"
+        ],
+        "title": "PictureOut",
+        "type": "object"
+      },
       "PilotCardOut": {
         "properties": {
           "accepts": {
@@ -70859,7 +71204,9 @@
                   "technician",
                   "supervisor",
                   "engineer",
-                  "manager"
+                  "manager",
+                  "quality",
+                  "controls"
                 ],
                 "type": "string"
               },
@@ -70867,7 +71214,7 @@
                 "type": "null"
               }
             ],
-            "description": "The job an invite or an admin gave; it decides what Home shows",
+            "description": "The job an invite or an admin gave; it decides what the person may do. None: floor work only",
             "title": "Job"
           },
           "lines": {
@@ -70876,6 +71223,12 @@
             },
             "title": "Lines",
             "type": "array"
+          },
+          "operator_home": {
+            "default": false,
+            "description": "Home opens on the line, the stop and the handover",
+            "title": "Operator Home",
+            "type": "boolean"
           },
           "persona": {
             "enum": [
@@ -97752,7 +98105,9 @@
                   "technician",
                   "supervisor",
                   "engineer",
-                  "manager"
+                  "manager",
+                  "quality",
+                  "controls"
                 ],
                 "type": "string"
               },
@@ -111277,7 +111632,8 @@
           "origin": {
             "enum": [
               "rule",
-              "ai"
+              "ai",
+              "hand"
             ],
             "title": "Origin",
             "type": "string"
@@ -119350,6 +119706,67 @@
         "summary": "Collector Alarm Map",
         "tags": [
           "hmi"
+        ]
+      }
+    },
+    "/collector/connections": {
+      "get": {
+        "operationId": "collector_connections_collector_connections_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectorConnectionPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Collector Connections",
+        "tags": [
+          "connections"
         ]
       }
     },
@@ -141328,6 +141745,60 @@
         ]
       }
     },
+    "/machines/{machine_id}/manual-values/{extraction_id}/picture": {
+      "get": {
+        "description": "The place on the scanned page a part or fault code was read from.",
+        "operationId": "manual_value_picture_machines__machine_id__manual_values__extraction_id__picture_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "extraction_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Extraction Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PictureOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Manual Value Picture",
+        "tags": [
+          "manuals"
+        ]
+      }
+    },
     "/machines/{machine_id}/manuals": {
       "get": {
         "operationId": "list_manuals_machines__machine_id__manuals_get",
@@ -141428,6 +141899,69 @@
         ]
       }
     },
+    "/machines/{machine_id}/manuals/{document_id}/fault-codes": {
+      "post": {
+        "operationId": "add_fault_code_machines__machine_id__manuals__document_id__fault_codes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandFaultIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandFaultOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Fault Code",
+        "tags": [
+          "manuals"
+        ]
+      }
+    },
     "/machines/{machine_id}/manuals/{document_id}/pages/{page}": {
       "get": {
         "operationId": "manual_page_machines__machine_id__manuals__document_id__pages__page__get",
@@ -141485,6 +142019,186 @@
           }
         },
         "summary": "Manual Page",
+        "tags": [
+          "manuals"
+        ]
+      }
+    },
+    "/machines/{machine_id}/manuals/{document_id}/pages/{page}/picture": {
+      "get": {
+        "operationId": "manual_page_picture_machines__machine_id__manuals__document_id__pages__page__picture_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "page",
+            "required": true,
+            "schema": {
+              "title": "Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PictureOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Manual Page Picture",
+        "tags": [
+          "manuals"
+        ]
+      }
+    },
+    "/machines/{machine_id}/manuals/{document_id}/parts": {
+      "post": {
+        "description": "A person types a part from a page. Saving is their yes; the page is its source.",
+        "operationId": "add_part_machines__machine_id__manuals__document_id__parts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandPartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManualPartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Part",
+        "tags": [
+          "manuals"
+        ]
+      }
+    },
+    "/machines/{machine_id}/manuals/{document_id}/read-scan": {
+      "post": {
+        "description": "Go on with a scan whose reading stopped (the server restarted, or the OCR program was missing).",
+        "operationId": "read_scan_machines__machine_id__manuals__document_id__read_scan_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Scan",
         "tags": [
           "manuals"
         ]

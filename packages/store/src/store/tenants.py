@@ -31,7 +31,7 @@ TOKEN_PREFIX = "inv_"
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
-JOBS = ("operator", "technician", "supervisor", "engineer", "manager")
+JOBS = ("operator", "technician", "supervisor", "engineer", "manager", "quality", "controls")
 
 
 @dataclass(frozen=True)
@@ -40,14 +40,17 @@ class JobSetup:
     persona: str                 # store.personas: what Home and the sidebar open on
     line_owner_role: str         # line_owner: "owner" runs the line, "member" works on it
     line_member_role: str        # line_member: what they are on the line's list
+    permission_role: str         # store.permissions: what they may do (brief 335). Never taken from the chosen view
 
 
 _JOB_SETUP = {
-    "operator": JobSetup("Operator", "maintenance", "member", "operator"),
-    "technician": JobSetup("Technician", "maintenance", "member", "maintenance"),
-    "supervisor": JobSetup("Supervisor", "engineer", "owner", "engineer"),
-    "engineer": JobSetup("Engineer", "engineer", "owner", "engineer"),
-    "manager": JobSetup("Manager", "manager", "member", "engineer"),
+    "operator": JobSetup("Operator", "maintenance", "member", "operator", "operator"),
+    "technician": JobSetup("Technician", "maintenance", "member", "maintenance", "maintenance"),
+    "supervisor": JobSetup("Supervisor", "engineer", "owner", "engineer", "line_owner"),
+    "engineer": JobSetup("Engineer", "engineer", "owner", "engineer", "line_owner"),
+    "manager": JobSetup("Manager", "manager", "member", "engineer", "manager"),
+    "quality": JobSetup("Quality", "quality", "member", "engineer", "quality"),
+    "controls": JobSetup("Controls", "controls", "member", "engineer", "controls"),
 }
 
 
@@ -305,7 +308,8 @@ def _apply_job(s: ServiceSession, tenant_id: UUID, user_id: UUID, by: UUID, job:
         line_id = r.id
     execute(s, "insert into member_profile (tenant_id, user_id, persona, job, home_line_id, updated_by) "
                "values (:t, :u, :p, :j, :l, :by) on conflict (tenant_id, user_id) do update set "
-               "persona = excluded.persona, job = excluded.job, home_line_id = excluded.home_line_id, "
+               "persona = excluded.persona, job = excluded.job, job_before = null, "
+               "home_line_id = excluded.home_line_id, "
                "updated_by = excluded.updated_by, updated_at = now()",
             t=tenant_id, u=user_id, p=setup.persona, j=job, l=line_id, by=by)
     if line_id is not None:
@@ -370,6 +374,21 @@ def update_member(s: ServiceSession, tenant_id: UUID | str, actor: UUID | str, u
             raise StoreInvalidInput("Choose a job to go with the line", details={"field": "job"})
         job = r.job
     _apply_job(s, t, u, a, job, _require_line(s, t, line_id) if line_id is not None else None)
+
+
+def set_job_from_idp(s: ServiceSession, tenant_id: UUID | str, user_id: UUID | str, job: str | None) -> bool:
+    """The identity provider's role gives (or takes away) a job (brief 335). The person's own view is left alone; a
+    person with no profile yet opens on the job's workspace. False when they are not a member."""
+    t, u = UUID(str(tenant_id)), UUID(str(user_id))
+    setup = job_setup(job) if job is not None else None
+    role = get_role(s, t, u)
+    if role is None:
+        return False
+    persona = setup.persona if setup else ("manager" if can_manage(role) else "engineer")
+    execute(s, "insert into member_profile (tenant_id, user_id, persona, job) values (:t, :u, :p, :j) "
+               "on conflict (tenant_id, user_id) do update set job = excluded.job, job_before = null, updated_at = now()",
+            t=t, u=u, p=persona, j=job)
+    return True
 
 
 def remove_member(s: ServiceSession, tenant_id: UUID | str, actor: UUID | str, user_id: UUID | str) -> None:

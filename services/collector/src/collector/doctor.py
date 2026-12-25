@@ -28,7 +28,12 @@ def check_folders(cfg: Config) -> list[Check]:
     out = []
     for folder in cfg.folders:
         p = Path(folder)
-        if not p.is_dir():
+        try:
+            there = p.is_dir()
+        except OSError:                                   # access denied on the way to it
+            out.append(Check(f"folder {p}", False, "no read access for this account"))
+            continue
+        if not there:
             out.append(Check(f"folder {p}", False, "not a directory or not reachable"))
         elif not os.access(p, os.R_OK | os.X_OK):
             out.append(Check(f"folder {p}", False, "no read access for this account"))

@@ -29,7 +29,7 @@ test.describe("permission matrix @ 1440", () => {
     }
     await expect(page.getByTestId("my-permissions")).toContainText("you can do everything");
     const closeRow = page.locator('tr[data-action="tickets.close"]');
-    const box = closeRow.getByRole("checkbox", { name: /Maintenance: Allowed, close a ticket/ });
+    const box = closeRow.getByRole("checkbox", { name: /Technician: Allowed, close a ticket/ });
     await expect(box).toBeChecked();
     const save = page.getByRole("button", { name: "Save permissions" });
     await expect(save).toBeDisabled();
@@ -37,15 +37,15 @@ test.describe("permission matrix @ 1440", () => {
     await expect(save).toBeEnabled();
     await save.click();
     await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
-    await expect(closeRow.getByRole("checkbox", { name: /Maintenance: Removed by an admin/ })).not.toBeChecked();
+    await expect(closeRow.getByRole("checkbox", { name: /Technician: Removed by an admin/ })).not.toBeChecked();
   });
 
   test("tighten only: a role without the permission has no checkbox, and a safety rule is locked", async ({ page }) => {
     await seeded(page);
     await page.goto("/settings/permissions");
     const routing = page.locator('tr[data-action="routing.edit"]');
-    await expect(routing.getByRole("checkbox", { name: /Maintenance/ })).toHaveCount(0);          // not a default: nobody can add it
-    await expect(routing.getByRole("checkbox", { name: /Plant manager/ })).toBeVisible();
+    await expect(routing.getByRole("checkbox", { name: /Technician/ })).toHaveCount(0);          // not a default: nobody can add it
+    await expect(routing.getByRole("checkbox", { name: /Manager:/ })).toBeVisible();
     const safety = page.locator('tr[data-action="line_book.approve.safety"]');
     await expect(safety.getByLabel(/Quality: Allowed \(safety rule\)/)).toContainText("locked");
     await expect(safety.getByRole("checkbox", { name: /Quality/ })).toHaveCount(0);               // cannot be removed

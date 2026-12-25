@@ -19,7 +19,7 @@ def backoff_seconds(retries: int) -> float:
 def make_app() -> Celery:
     url = os.environ.get("REDIS_URL", "memory://")
     app = Celery("worker", broker=url, backend=url if url.startswith("redis") else "cache+memory://",
-                 include=["worker.jobs", "worker.jobs_lifecycle", "worker.jobs_alerts", "worker.jobs_alert_rules", "worker.jobs_manuals", "worker.jobs_troubleshoot", "worker.jobs_cmms", "worker.jobs_cad", "worker.jobs_cad_model", "worker.jobs_layout_import", "worker.jobs_cockpit_digest", "worker.jobs_chat", "worker.jobs_suggestions", "worker.jobs_escalation", "worker.jobs_data_quality", "worker.jobs_usage_meters", "worker.jobs_timeseries", "worker.jobs_kpi_library",
+                 include=["worker.jobs", "worker.jobs_lifecycle", "worker.jobs_alerts", "worker.jobs_alert_rules", "worker.jobs_manuals", "worker.jobs_scans", "worker.jobs_troubleshoot", "worker.jobs_cmms", "worker.jobs_cad", "worker.jobs_cad_model", "worker.jobs_layout_import", "worker.jobs_cockpit_digest", "worker.jobs_chat", "worker.jobs_suggestions", "worker.jobs_escalation", "worker.jobs_data_quality", "worker.jobs_usage_meters", "worker.jobs_timeseries", "worker.jobs_kpi_library",
                           "worker.tasks.bulletins", "worker.schedules.jobs",
                           "worker.tasks.partner_sync",
                           "worker.jobs_weekly_review", "worker.jobs_my_team_note", "worker.jobs_project_health", "worker.jobs_my_lines", "worker.jobs_onboarding",

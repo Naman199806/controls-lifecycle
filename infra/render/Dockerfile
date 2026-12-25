@@ -37,6 +37,9 @@ ENV PATH=/opt/venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PORT=8
     JOBS_MODE=inline JOBS_INLINE_RUNNER=worker.local:run_inline \
     JOBS_INLINE_WORKERS=2 JOBS_INLINE_MAX_PENDING=16 \
     SANDBOX_DATA_DIR=/srv/sandbox MIGRATIONS_DIR=/srv/migrations
+# Tesseract reads scanned manuals in the inline jobs (brief 332): no outside service.
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng \
+    && rm -rf /var/lib/apt/lists/*
 RUN useradd --create-home --uid 10001 app
 COPY --from=build /opt/venv /opt/venv
 COPY data/sandbox /srv/sandbox

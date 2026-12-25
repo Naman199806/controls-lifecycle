@@ -8,7 +8,8 @@ import type { Manual, ManualJobResult, ManualList, ManualPageText, ManualPart, M
 const enc = encodeURIComponent;
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let db: MockManualDb | null = null;
-const mock = () => (db ??= seedManualDb());
+/** The one offline store, shared with ./scan-api. */
+export const mock = () => (db ??= seedManualDb());
 
 export async function listManuals(machineId: string): Promise<Manual[]> {
   if (!API_CONFIGURED) { await pause(200); return [...mockManuals.list(mock(), machineId)]; }
@@ -38,7 +39,9 @@ export async function getManualPage(machineId: string, documentId: string, page:
 export async function uploadManual(machineId: string, file: File, cb: JobCallbacks = {}): Promise<ManualJobResult> {
   if (!API_CONFIGURED) {
     for (const s of ["queued", "running"] as const) { cb.onState?.(s); await pause(450); }
-    const r = mockManuals.upload(mock(), machineId, file.name, file.size);
+    // The sample scan is loaded only when asked for, so pages that only upload do not carry it.
+    const sample = /scan/i.test(file.name) ? (await import("./scan-mock")).mockScans : mockManuals;
+    const r = sample.upload(mock(), machineId, file.name, file.size);
     cb.onState?.("succeeded");
     return r;
   }

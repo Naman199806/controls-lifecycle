@@ -141,7 +141,7 @@ def confirm(s: TenantSession, extraction_id: UUID, reviewer: UUID) -> FaultCode:
         t=s.tenant_id, m=machine_id, oem=(m.oem or None), model=(m.model or None), code=code[:40], key=_key(code),
         meaning=(str(pl["meaning"])[:1000] if pl.get("meaning") else None), causes=causes,
         remedy=(str(pl["remedy"])[:2000] if pl.get("remedy") else None), doc=x.source_document_id, page=page,
-        line=line, quote=quote[:4000], origin="ai" if pl.get("origin") == "ai" else "rule", x=x.id, u=reviewer)
+        line=line, quote=quote[:4000], origin=pl.get("origin") if pl.get("origin") in ("ai", "hand") else "rule", x=x.id, u=reviewer)
     _confirm_extraction(s, x.id, reviewer, target_id=r.id)
     return _row(r)
 

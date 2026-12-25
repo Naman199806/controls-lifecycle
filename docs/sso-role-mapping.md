@@ -1,22 +1,25 @@
-# SSO readiness: roles from identity-provider groups
+# SSO readiness: jobs from identity-provider groups
 
-No SSO build yet (sign-in policy is brief 111). This is the mapping to ask your IT team for, and the rule the code already has.
+A person's permissions come from their **job** (`member_profile.job`). Your identity provider can set it.
 
-| Identity-provider group (example) | Role in Racklore |
-|---|---|
-| `Plant-Admins` | owner / admin (everything, incl. permissions and links) |
-| `Plant-Managers` | plant manager |
-| `Plant-Maintenance` | maintenance |
-| `Line-Owners` | line owner |
-| `Plant-Quality` | quality |
-| `Plant-Controls` | controls |
+| Identity-provider group or SCIM role (example) | Job | Permission role on the permissions page |
+|---|---|---|
+| `Plant-Managers` | Manager | Manager |
+| `Plant-Controls` | Controls | Controls |
+| `Plant-Quality` | Quality | Quality |
+| `Plant-Engineers` | Engineer | Supervisor or engineer |
+| `Line-Owners`, `Plant-Supervisors` | Supervisor | Supervisor or engineer |
+| `Plant-Maintenance`, `Plant-Technicians` | Technician | Technician |
+| `Plant-Operators` | Operator | Operator |
 
-Rules (`store.permissions.map_idp_groups`, unit-tested):
-- Group names are matched case-insensitively against the plant's mapping; unmapped groups are ignored.
-- A person in several mapped groups gets the **most privileged** role (admin, then manager, maintenance, line owner, quality, controls).
-- A person in no mapped group keeps the default for their tenant role; nothing is guessed.
-- The role is the persona today (`member_profile.persona`); with SSO the group claim would set it at sign-in. The matrix, team
-  overrides and the audit trail work the same either way.
+The job's own name (`operator`, `quality`, ...) works too. Rules (`store.permissions.map_idp_groups`, unit-tested):
+- Names are matched case-insensitively; unmapped names are ignored.
+- Several matches: the **most privileged** wins (manager, controls, quality, engineer, supervisor, technician, operator).
+- No match: no job from this list. A member without a job has floor work only; nothing is guessed.
+- Owner and admin are never given by a group: an owner gives them in Racklore.
 
-What to ask IT for: a `groups` claim in the OIDC/SAML token, the six group names above (or yours, which we map), and the session
-lifetime you want (Settings > Permissions > Session timeout sets the plant's idle limit).
+## SCIM
+`PATCH /scim/v2/Users/{id}` with `roles` sets the job (`remove` takes it away). A list that names no job is refused (400).
+It does not change which view the person sees. The SCIM endpoint is not switched on in every deployment
+(`api/registry.py`); see [security/sso.md](security/sso.md). Reading groups from the sign-in token at SSO sign-in is not
+built yet: ask for a `groups` claim so it can be.

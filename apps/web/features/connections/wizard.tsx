@@ -20,8 +20,8 @@ import {
 import { READ_ONLY } from "./connections-view";
 import { ProgramMapping } from "./program-mapping";
 import {
-  HEALTH_TEXT, ROLES, STATE_TEXT, STATUS_TEXT, STEPS, agoText, applyPatterns, currentStep, diagnosticBundle, diagnosticFilename, draftRows,
-  filterRows, kindLabel, mapBody, mapProblems, roleLabel, staleReason, timeline, type MapRow,
+  HEALTH_TEXT, ROLES, STATE_TEXT, STEPS, agoText, applyPatterns, currentStep, diagnosticBundle, diagnosticFilename, draftRows,
+  filterRows, kindLabel, mapBody, mapProblems, roleLabel, setupCommand, staleReason, statusBadge, timeline, type MapRow,
 } from "./logic";
 import type { ConnEvent, Connection, Health, Preview, SignalRole } from "./types";
 
@@ -41,12 +41,12 @@ function Steps({ at, reached, done, onPick }: { at: number; reached: number; don
   );
 }
 
-function CopyConfig({ value }: { value: string }) {
+function CopyConfig({ value, label = "Copy config" }: { value: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <Button size="sm" variant="secondary" onClick={async () => {
       try { await navigator.clipboard.writeText(value); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* the text is selectable */ }
-    }}>{copied ? "Copied" : "Copy config"}</Button>
+    }}>{copied ? "Copied" : label}</Button>
   );
 }
 
@@ -59,20 +59,26 @@ function InstallStep({ c, onTested }: { c: Connection; onTested: () => void }) {
   }, [c.status, onTested]);
   return (
     <Card>
-      <CardHeader title="Install the collector and test the connection" subtitle="On a PC or VM on the plant network that can reach the source" />
+      <CardHeader title="Set it up on the plant PC" subtitle="On a PC or VM on the plant network that can reach the source" />
       <div className="space-y-3 px-4 py-3 text-sm">
         <ol className="list-decimal space-y-1 pl-5 text-ink-muted">
-          <li>Install the collector (Windows service or Docker image; the plant IT guide is <span className="font-mono">docs/connect/collector.md</span>, with one page per source).</li>
-          <li>Save this file as <span className="font-mono">line.toml</span> next to it. Fill in the address and set each <span className="font-mono">*_env</span> variable on that host: passwords and tokens never leave it.</li>
-          <li>Run <span className="font-mono">python -m collector.mapping test --config line.toml</span>. The result shows up here.</li>
+          <li>Install the collector there, once (the plant IT guide is <span className="font-mono">docs/pilot/collector-install.md</span>).</li>
+          <li>Open PowerShell as administrator and run the command below. It asks for the address and the password; both stay on that PC.</li>
+          <li>The collector service tests the connection by itself. The result shows up here within a minute.</li>
         </ol>
-        <div className="relative">
-          <pre className="overflow-x-auto rounded-md border border-line bg-surface-sunken p-3 font-mono text-xs text-ink">{c.collector_config}</pre>
-          <div className="absolute right-2 top-2"><CopyConfig value={c.collector_config} /></div>
-        </div>
+        <pre className="overflow-x-auto rounded-md border border-line bg-surface-sunken p-3 font-mono text-xs text-ink">{setupCommand(c.id)}</pre>
+        <CopyConfig value={setupCommand(c.id)} label="Copy command" />
+        <details>
+          <summary className="min-h-10 cursor-pointer py-2 text-ink-muted">Running it by hand instead (Docker or Python)</summary>
+          <p className="mb-2 text-ink-muted">Save this as <span className="font-mono">line.toml</span>, set each <span className="font-mono">*_env</span> variable on that host, then run <span className="font-mono">python -m collector.mapping test --config line.toml</span>.</p>
+          <div className="relative">
+            <pre className="overflow-x-auto rounded-md border border-line bg-surface-sunken p-3 font-mono text-xs text-ink">{c.collector_config}</pre>
+            <div className="absolute right-2 top-2"><CopyConfig value={c.collector_config} /></div>
+          </div>
+        </details>
         {c.status === "draft" ? (
           <div className="flex flex-wrap items-center gap-3">
-            <Badge tone="neutral">Waiting for the collector&apos;s test</Badge>
+            <Badge tone="neutral">{c.health.collector === "waiting" ? statusBadge(c).label : <>Waiting for the collector&apos;s test</>}</Badge>
             {!API_CONFIGURED && <Button disabled={busy} onClick={async () => { setBusy(true); await simulateCollectorTest(c.id); onTested(); }}>Simulate the collector test</Button>}
           </div>
         ) : <Notice tone="success">Connection tested: the collector browsed {c.browsed} tags, topics or columns ({agoText(c.last_seen)}).</Notice>}
@@ -364,7 +370,7 @@ export function ConnectionWizard({ id }: { id: string }) {
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <h2 className="text-sm font-semibold text-ink">{c.endpoint_label}</h2>
           <Badge tone="neutral">{kindLabel(c.kind)}</Badge>
-          <Badge tone={STATUS_TEXT[c.status].tone}>{STATUS_TEXT[c.status].label}</Badge>
+          <Badge tone={statusBadge(c).tone}>{statusBadge(c).label}</Badge>
         </div>
       </div>
       <Steps at={step} reached={reached} done={c.status === "on"} onPick={setStep} />

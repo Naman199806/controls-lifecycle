@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hidesFirstDay, isJob, JOB_LABEL, JOB_PERSONA, JOBS, landingForJob, showsRoleBanner, stoppedNow } from "./jobs";
+import { hidesFirstDay, isJob, JOB_LABEL, JOB_PERSONA, JOBS, landingForJob, needsJob, showsRoleBanner, stoppedNow, whoGivesJobs } from "./jobs";
 
-test("the five jobs, each with a label and the workspace it opens (same table as store.tenants)", () => {
-  assert.deepEqual(JOBS, ["operator", "technician", "supervisor", "engineer", "manager"]);
-  assert.deepEqual(JOBS.map((j) => JOB_LABEL[j]), ["Operator", "Technician", "Supervisor", "Engineer", "Manager"]);
-  assert.deepEqual(JOBS.map((j) => JOB_PERSONA[j]), ["maintenance", "maintenance", "engineer", "engineer", "manager"]);
+test("the jobs, each with a label and the workspace it opens (same table as store.tenants)", () => {
+  assert.deepEqual(JOBS, ["operator", "technician", "supervisor", "engineer", "manager", "quality", "controls"]);
+  assert.deepEqual(JOBS.map((j) => JOB_LABEL[j]), ["Operator", "Technician", "Supervisor", "Engineer", "Manager", "Quality", "Controls"]);
+  assert.deepEqual(JOBS.map((j) => JOB_PERSONA[j]), ["maintenance", "maintenance", "engineer", "engineer", "manager", "quality", "controls"]);
   assert.equal(isJob("operator"), true);
   assert.equal(isJob("owner"), false);
 });
@@ -32,3 +32,18 @@ test("the current stop is every stopped or faulted machine with a fresh reading"
   const got = stoppedNow([m("Filler", "running"), m("Capper", "faulted"), m("Labeler", "stopped"), m("Packer", "stopped", true)]);
   assert.deepEqual(got.map((s) => [s.name, s.reason]), [["Capper", "Jam"], ["Labeler", "No reason given"]]);
 });
+
+test("only a member without a job is told they have floor work only", () => {
+  assert.equal(needsJob({ tenant_role: "member", job: null }), true);
+  assert.equal(needsJob({ tenant_role: "member", job: "operator" }), false);
+  for (const role of ["owner", "admin", "viewer"]) assert.equal(needsJob({ tenant_role: role, job: null }), false, role);
+  assert.equal(needsJob(null), false);
+});
+
+test("who can give a job: owners first, by name, never an address", () => {
+  const m = (role: string, name: string | null) => ({ role, name });
+  assert.equal(whoGivesJobs([m("admin", "Ana Admin"), m("member", "Mo Member"), m("owner", "Olive Owner")]), "Olive Owner or Ana Admin");
+  assert.equal(whoGivesJobs([m("owner", "o@plant.example"), m("admin", null)]), "An owner or admin of your company");
+  assert.equal(whoGivesJobs([]), "An owner or admin of your company");
+});
+

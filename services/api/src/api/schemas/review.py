@@ -191,6 +191,8 @@ def review_item_out(x) -> ReviewItemOut:
     kind = kind_of(x)
     origin = "rule" if kind in ("manual_part", "fault_code") and p.get("origin") != "ai" else "ai"
     rule_label = FAULT_RULE_LABEL if kind == "fault_code" else RULE_LABEL
+    if p.get("from_scan"):
+        rule_label = "Read from a scan · needs review"
     return ReviewItemOut(
         id=str(x.id), kind=kind, source_kind=x.source_kind, target_table=x.target_table, target_id=_s(x.target_id),
         status=x.status, origin=origin, label=rule_label if origin == "rule" else AI_LABEL,

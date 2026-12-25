@@ -30,13 +30,14 @@ import { useLoad } from "@/features/plants/use-load";
 import { LifecycleSourceNote } from "@/features/risk/lifecycle-source";
 import { lineAnswer, liveSummary, lossAction, numberChange } from "./answer";
 import type { LineCtx } from "./line-frame";
-import { FirstDayEmpty } from "@/features/onboarding/first-day-empty";
 import { HandoverWaitingBanner } from "@/features/handover/waiting-banner";
 import { LineTabs } from "./line-tabs";
 import { OpenStopsTable } from "./open-stops-table";
 
 // Brief 245: the cards under the answer load after first paint (with the skeleton rows while they do).
 const cardLoading = () => <SkeletonRows rows={2} />;
+// only a line with nothing on it yet shows this, and it brings the pilot steps and the manual upload with it
+const FirstDayEmpty = dynamic(() => import("@/features/onboarding/first-day-empty").then((m) => m.FirstDayEmpty), { loading: cardLoading });
 const FixesThisMonth = dynamic(() => import("@/features/fix-check/fixes-list").then((m) => m.FixesThisMonth), { loading: cardLoading });
 const LineMapCard = dynamic(() => import("@/features/line-setup/line-map-card").then((m) => m.LineMapCard), { loading: cardLoading });
 const StopReasonCoverageCard = dynamic(() => import("@/features/stop-reasons/coverage-card").then((m) => m.StopReasonCoverageCard), { loading: cardLoading });

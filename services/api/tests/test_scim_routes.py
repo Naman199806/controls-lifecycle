@@ -141,3 +141,32 @@ def test_metadata_preview_route(env, monkeypatch):
     assert c.post("/settings/security/sso/metadata/preview", json={"kind": "oidc"}).status_code == 422
     monkeypatch.setenv("SUPABASE_URL", "https://proj.supabase.example")
     assert c.get("/settings/security/sso/service-provider").json()["acs_url"].endswith("/auth/v1/sso/saml/acs")
+
+
+@pytest.mark.parametrize("operation, job", [
+    ({"op": "replace", "path": "roles", "value": [{"value": "Plant-Quality"}]}, "quality"),
+    ({"op": "Add", "value": {"roles": ["operator", "Line-Owners"]}}, "supervisor"),
+    ({"op": "replace", "path": 'roles[primary eq "True"].value', "value": "controls"}, "controls"),
+    ({"op": "remove", "path": "roles"}, None),
+])
+def test_roles_from_the_identity_provider_set_the_job(env, monkeypatch, operation, job):
+    from store import tenants as store_tenants
+
+    c, d, _, _ = env
+    given = []
+    monkeypatch.setattr(store_tenants, "set_job_from_idp", lambda s, t, u, j: given.append((u, j)) or True)
+    uid = next(u for u, x in d.users.items() if x.role == "member")
+    r = c.patch(f"/scim/v2/Users/{uid}", json={"Operations": [operation]})
+    assert r.status_code == 200, r.text
+    assert given == [(uid, job)] and d.users[uid].active
+
+
+def test_a_role_that_names_no_job_is_refused(env, monkeypatch):
+    from store import tenants as store_tenants
+
+    c, d, _, _ = env
+    monkeypatch.setattr(store_tenants, "set_job_from_idp", lambda *a: pytest.fail("nothing may be written"))
+    uid = next(iter(d.users))
+    r = c.patch(f"/scim/v2/Users/{uid}", json={"Operations": [{"op": "replace", "path": "roles", "value": "Plant-Admins"}]})
+    assert r.status_code == 400 and "job" in r.json()["detail"]
+

@@ -38,7 +38,7 @@ export function MatrixView() {
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-4 py-3">
         <div className="min-w-0 flex-1 basis-72">
           <h2 className="text-sm font-semibold text-ink">Permissions</h2>
-          <p className="mt-0.5 text-xs text-ink-muted">Who can do what in this plant. Role decides what you may do; team decides what lands on you.</p>
+          <p className="mt-0.5 text-xs text-ink-muted">Who can do what in this plant. Your role comes from the job an owner or admin gave you, not from the view you pick. Team decides what lands on you.</p>
           <ul className="mt-2 list-disc space-y-0.5 pl-5 text-xs text-ink-muted">{data.rules.map((r) => <li key={r}>{r}</li>)}</ul>
         </div>
         {admin ? (

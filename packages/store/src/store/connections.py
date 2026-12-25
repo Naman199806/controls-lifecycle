@@ -30,7 +30,7 @@ from .pagination import Page, clamp_limit, decode_cursor, encode_cursor
 from .session import TenantSession
 from .walkdowns import uuid7
 
-KINDS = ("opcua", "mqtt", "sql", "pi", "canary", "mes_rest", "mes_sql")
+KINDS = ("opcua", "mqtt", "sql", "pi", "canary", "mes_rest", "mes_sql", "plc")
 STATUSES = ("draft", "tested", "mapped", "on", "off")
 ROLES = ("run_state", "good_count", "reject_count", "fault_code", "speed")
 EVENT_KINDS = ("created", "tested", "test_failed", "browsed", "mapped", "on", "off", "down", "up", "degraded",

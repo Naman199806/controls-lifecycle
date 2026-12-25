@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  HEALTH_TEXT, KINDS, ROLES, STATE_TEXT, STEPS, agoText, currentStep, draftRows, labelProblem,
+  HEALTH_TEXT, KINDS, ROLES, STATE_TEXT, STATUS_TEXT, STEPS, agoText, currentStep, draftRows, labelProblem, setupCommand, statusBadge,
   mapBody, mapProblems, timeline, type MapRow,
 } from "./logic";
 import { mockStore } from "./mock";
@@ -20,7 +20,7 @@ const browse: BrowseResult = {
 };
 
 test("every source kind and role has a label; five wizard steps", () => {
-  assert.equal(KINDS.length, 7);
+  assert.equal(KINDS.length, 8);
   assert.ok(KINDS.every((k) => k.label && k.hint));
   assert.deepEqual(ROLES.map((r) => r.role), ["run_state", "good_count", "reject_count", "fault_code", "speed"]);
   assert.equal(STEPS.length, 5);
@@ -219,4 +219,16 @@ test("offline mock: a stale signal with a reason is available to show", () => {
   m.setStatus(c.id, true);
   const h = m.health(c.id);
   assert.equal(h.signals.length, 2);
+});
+
+test("brief 334: a connection waits for its password until the plant PC has it", () => {
+  for (const waiting_for of ["setup", "password"]) {
+    assert.deepEqual(statusBadge({ status: "draft", health: { collector: "waiting", waiting_for } }),
+      { label: "Waiting for its password on the plant PC", tone: "accent" });
+  }
+  assert.deepEqual(statusBadge({ status: "on", health: { collector: "up" } }), STATUS_TEXT.on);
+});
+
+test("brief 334: the exact command to type on the plant PC", () => {
+  assert.equal(setupCommand("0192e0aa"), '& "$env:ProgramFiles\\ControlsLifecycle\\Collector\\collector.exe" connection set 0192e0aa');
 });

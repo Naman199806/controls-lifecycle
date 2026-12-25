@@ -27,7 +27,7 @@ export const MOCK_PAGES: Record<number, string[]> = {
     DEMO_FAULT.quote],
 };
 
-function row(id: string, page: number, line: number, p: Partial<ManualPart>): ManualPart {
+export function row(id: string, page: number, line: number, p: Partial<ManualPart>): ManualPart {
   const origin = p.origin ?? "rule";
   return {
     id, status: "proposed", origin, label: origin === "ai" ? AI_LABEL : RULE_LABEL, part_number: "",
@@ -65,10 +65,12 @@ export function seedManualDb(): MockManualDb {
   };
 }
 
-const invalid = (msg: string) => new ApiError("STORE_INVALID_TRANSITION", msg, 409, null);
-const notFound = () => new ApiError("STORE_NOT_FOUND", "Manual part not found", 404, null);
+export const SCAN_DOC = "doc-sample-scan";
 
-function recount(db: MockManualDb, machineId: string) {
+const invalid = (msg: string) => new ApiError("STORE_INVALID_TRANSITION", msg, 409, null);
+export const notFound = () => new ApiError("STORE_NOT_FOUND", "Manual part not found", 404, null);
+
+export function recount(db: MockManualDb, machineId: string) {
   const rows = db.parts[machineId] ?? [];
   for (const m of db.manuals[machineId] ?? []) {
     const mine = rows.filter((r) => r.document_id === m.document_id);
@@ -88,6 +90,7 @@ export const mockManuals = {
   list: (db: MockManualDb, machineId: string): Manual[] => db.manuals[machineId] ?? [],
   parts: (db: MockManualDb, machineId: string): ManualPart[] => db.parts[machineId] ?? [],
   page(documentId: string, page: number): ManualPageText {
+    if (documentId === SCAN_DOC && page >= 1 && page <= 4) return { document_id: documentId, page, page_count: 4, lines: [], scanned: true };
     const lines = MOCK_PAGES[page];
     if (!lines) throw new ApiError("HTTP_404", "Page not found in this manual", 404, null);
     return { document_id: documentId, page, page_count: 14, lines };

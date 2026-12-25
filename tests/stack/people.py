@@ -4,7 +4,7 @@
 Each person is a plain member of the demo tenant (not an admin), so every refusal in the journeys comes from the real
 rules and not from an owner's pass. What the seed gives them, through the same store functions the app uses:
 
-  * a tenant member row (``member``), a persona (it decides the permission-matrix role: ``role_for_persona``),
+  * a tenant member row (``member``), a persona (what they see) and the job an admin gave (it decides the permission-matrix role: ``role_for_job``),
   * a seat in the org chart in their department, so the access rules see their department and level,
   * membership of their team (routing teams decide who may answer an approval for a team),
   * the line they own, for the people who work on a line.
@@ -23,6 +23,11 @@ from sqlalchemy import text
 
 DOMAIN = "lakeside-bottling.example"
 _NS = uuid.UUID("5a1d0c1e-2710-4c4e-9a52-0d7c0de27100")   # fixed: the same ids on every run
+
+
+#: The job an admin gave each of them; the persona is only what they see.
+JOB_OF = {"engineer": "engineer", "manager": "manager", "maintenance": "technician", "quality": "quality",
+          "controls": "controls"}
 
 
 @dataclass(frozen=True)
@@ -100,6 +105,8 @@ def seed_people(engine) -> dict:
         seated = {pos.person_id for pos in org.load(s).positions if pos.person_id}
         for p in ROSTER:
             personas.set_profile(s, p.user_id, persona=p.persona)
+            s.conn.execute(text("update member_profile set job = :j where tenant_id = :t and user_id = :u"),
+                           {"j": JOB_OF[p.persona], "t": s.tenant_id, "u": p.user_id})     # brief 335: the job is the role
             if str(p.user_id) not in seated:
                 org.create_position(s, title=p.title, level=p.level, department=p.department,
                                     plant_id=str(plant.id), user_id=str(p.user_id), name=p.name)

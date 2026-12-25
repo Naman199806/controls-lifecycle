@@ -21,7 +21,7 @@ Each hop can fail on its own, so each keeps its own copy: the plant PC buffers (
 
 ## Steps
 
-1. A person creates and tests a connection and confirms the signal map (`routes/connections.py:490`, `:540`, `:599`). The collector holds credentials locally.
+1. A person creates a connection on the web and, on the plant PC, types its address and password (`collector connection set`, `collector/live/cli.py`). The installed service (`collector/live/supervisor.py`) runs it: the web says "waiting for its password on the plant PC" until then. It reports the test result, and a person confirms the signal map. The collector holds credentials locally and keeps the approved map on disk for a restart without internet.
 2. The collector reads the source read-only (`collector/sources/`, `collector/opcua/`, `collector/mqtt/`) and fetches the confirmed map (`mapping/uplink.py:132`). A historian (PI, Canary, InfluxDB, Ignition) is read the same way, and `collector/sources/historian/backfill.py` can also pull a past date range for the mapped tags, day by day and resumable, into the same buffer (step 3): its batches go up flagged `late`.
 3. Values are normalised (`normalize/normaliser.py:70`) and stored in the SQLite buffer as a frozen batch (`mapping/buffer.py:63`).
    The runner also checks that values are still arriving (`mapping/watchdog.py`): if not, it subscribes again, and health reports "quiet" or the resubscribe (`routes/connections.py`, shown as data-health warnings).

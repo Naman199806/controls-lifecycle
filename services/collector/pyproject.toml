@@ -15,7 +15,9 @@ dependencies = [
 [project.optional-dependencies]
 opcua = ["asyncua>=1.1,<3"]
 dev = ["pytest>=8", "respx>=0.21", "amqtt>=0.11", "asyncua>=1.1,<3"]   # amqtt: in-process test broker
-windows = ["pywin32>=306; sys_platform == 'win32'", "keyring>=24", "pyinstaller>=6"]
+# everything the installed exe must contain for the live sources (brief 334), and what builds it
+windows = ["pywin32>=306; sys_platform == 'win32'", "keyring>=24", "pyinstaller>=6",
+           "asyncua>=1.1,<3", "psycopg[binary]>=3.1", "pyodbc>=5; sys_platform == 'win32'"]
 
 [project.scripts]
 collector = "collector.service:main"

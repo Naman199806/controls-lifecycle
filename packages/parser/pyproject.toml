@@ -6,9 +6,10 @@ requires-python = ">=3.11"
 dependencies = ["defusedxml>=0.7", "pypdf>=4.0", "openpyxl>=3.1"]  # openpyxl: parser.messy reads .xlsx (brief 118)
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pillow>=10", "hypothesis>=6", "reportlab>=4", "ezdxf>=1.3"]
+dev = ["pytest>=8", "pillow>=10", "hypothesis>=6", "reportlab>=4", "ezdxf>=1.3", "pypdfium2>=4.30"]
 xlsx = ["openpyxl>=3.1"]
 images = ["pillow>=10"]  # parser.core.clean_image (brief 323)
+scan = ["pypdfium2>=4.30", "pillow>=10"]  # parser.documents.scan: draws pages for OCR and pictures (brief 332)
 cad = ["ezdxf>=1.3"]  # parser.cad_plan reads DXF floor plans (brief 308)
 
 [build-system]

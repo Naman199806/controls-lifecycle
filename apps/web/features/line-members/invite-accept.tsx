@@ -72,7 +72,7 @@ export function InviteAccept() {
           <div className="flex justify-between gap-4"><dt className="text-ink-muted">Your {preset.lineIds.length === 1 ? "line" : "lines"}</dt>
             <dd data-invite-lines className="text-right font-medium text-ink">{preset.lineIds.length === 0 ? "None yet" : named.length ? named.join(", ") : `${preset.lineIds.length} selected`}</dd></div>
         </dl>
-        <p className="mt-3 text-sm text-ink-muted">{preset.job ? JOB_HINT[preset.job] : `${PERSONA_HINT[preset.persona]} You can change your role later from the sidebar.`}</p>
+        <p className="mt-3 text-sm text-ink-muted">{preset.job ? JOB_HINT[preset.job] : `${PERSONA_HINT[preset.persona]} You can change what you see later from the sidebar; an owner or admin gives you your job.`}</p>
         <div className="mt-5 space-y-3">
           <Field label="Your name" hint="What your colleagues will see.">
             <Input value={name} maxLength={120} autoComplete="name" className="h-11" onChange={(e) => { typed.current = true; setName(e.target.value); }} />

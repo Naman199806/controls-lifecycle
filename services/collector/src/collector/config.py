@@ -115,8 +115,8 @@ def parse_config(raw: Mapping, *, base_dir: Path = Path("."), check_folders: boo
 
     folders_raw = raw.get("folders")
     folders: list[Path] = []
-    if not isinstance(folders_raw, list) or not folders_raw:
-        errors.append("folders must be a non-empty list of paths")
+    if not isinstance(folders_raw, list):
+        errors.append("folders must be a list of paths ([] if this PC only reads live sources)")
     else:
         for f in folders_raw:
             fp = Path(str(f))

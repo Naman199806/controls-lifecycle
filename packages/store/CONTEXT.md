@@ -33,4 +33,6 @@ CI job `store` in `.github/workflows/ci.yml` (`pytest -q`). Coverage floor 94; R
 
 See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
 
+`manual_scans.py` is table `machine_manual` (brief 332): pages with and without text per uploaded manual and the cursor of the OCR job.
+
 `image_cleanup.py` keeps size and hash rows true when the picture clean-up rewrites a file (brief 323).

@@ -1,5 +1,5 @@
 /** Live plant connections (brief 113). Shapes mirror services/api/src/api/routes/connections.py. */
-export type ConnectionKind = "opcua" | "mqtt" | "sql" | "pi" | "canary" | "mes_rest" | "mes_sql";
+export type ConnectionKind = "opcua" | "mqtt" | "sql" | "pi" | "canary" | "mes_rest" | "mes_sql" | "plc";
 export type ConnectionStatus = "draft" | "tested" | "mapped" | "on" | "off";
 export type SignalRole = "run_state" | "good_count" | "reject_count" | "fault_code" | "speed";
 

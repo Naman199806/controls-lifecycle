@@ -133,16 +133,18 @@ def test_an_existing_member_who_opens_a_job_link_keeps_their_job(engine, svc, au
     assert got.role == "owner" and got.job is None
 
 
-def test_an_admin_changing_a_persona_drops_the_job_but_your_own_view_switch_keeps_it(engine, svc, auth_columns):
+def test_changing_a_view_never_changes_the_job(engine, svc, auth_columns):
     tid, owner, line = _company(engine, svc)
     joiner = _user(engine)
     with svc() as s:
         _, token = tenants.create_invite(s, tid, owner, "p@sample.test", "member", job="operator", line_id=line)
         tenants.accept_invite(s, token, joiner)
     with tenant_session(engine, tid, joiner) as s:
-        assert personas.set_profile(s, joiner, persona="engineer").job == "operator"
+        mine = personas.set_profile(s, joiner, persona="engineer")
+        assert (mine.job, mine.operator_home) == ("operator", False)
     with tenant_session(engine, tid, owner) as s:
-        assert personas.set_profile(s, joiner, persona="quality").job is None
+        assert personas.set_profile(s, joiner, persona="maintenance").operator_home
+        assert personas.set_profile(s, joiner, persona="quality").job == "operator"
 
 
 def test_contacts_are_for_the_service_role_only():

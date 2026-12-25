@@ -53,6 +53,12 @@ jobs:
           if ($LASTEXITCODE -ne 1) { throw "doctor should fail on a missing config" }
           $global:LASTEXITCODE = 0
 
+      # The exe itself, not the Python code: set up with its own commands, it must read simulated live sources.
+      - name: Built exe reads OPC UA, MQTT, SQL and a PLC (simulated)
+        run: |
+          python packaging/exe_smoke.py dist/collector.exe
+          if ($LASTEXITCODE -ne 0) { throw "the built exe does not read live sources" }
+
       - name: Build the MSI (WiX)
         run: |
           dotnet tool install --global wix --version 5.0.2
@@ -78,9 +84,16 @@ jobs:
           Set-Content $cfg 'api_url = "https://api.pilot-timing.invalid"'
           Start-Process msiexec.exe -ArgumentList '/i', "`"$msi`"", '/qn', '/norestart', 'REINSTALL=ALL', 'REINSTALLMODE=vomus' -Wait
           if (-not (Test-Path $cfg)) { throw "repair or upgrade deleted the config" }
-          Start-Process msiexec.exe -ArgumentList '/x', "`"$msi`"", '/qn', '/norestart', 'PURGE=1' -Wait
+          Start-Process msiexec.exe -ArgumentList '/x', "`"$msi`"", '/qn', '/norestart', 'PURGE=1', '/l*v', "$env:TEMP\cl-purge.log" -Wait
           Start-Sleep -Seconds 3
-          if (Test-Path "$env:ProgramData\ControlsLifecycle\Collector") { throw "PURGE=1 left the data folder" }
+          $left = "$env:ProgramData\ControlsLifecycle\Collector"
+          if (Test-Path $left) {
+            # Say why in the CI log: what stayed, who still runs, and what Windows Installer did.
+            Get-ChildItem $left -Recurse -Force -ErrorAction SilentlyContinue | ForEach-Object FullName | Out-Host
+            Get-Process collector* -ErrorAction SilentlyContinue | Format-Table Id, ProcessName, StartTime | Out-Host
+            Select-String -Path "$env:TEMP\cl-purge.log" -Pattern "PurgeData|ServiceRemove|StopServices" | ForEach-Object Line | Out-Host
+            throw "PURGE=1 left the data folder"
+          }
           if (Get-Service ControlsLifecycleCollector -ErrorAction SilentlyContinue) { throw "service still registered" }
 
       - name: Smoke test the Inno Setup exe (silent install, service registered, silent uninstall keeps config)

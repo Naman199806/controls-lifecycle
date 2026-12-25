@@ -19,7 +19,7 @@ export interface LineAssignment { line_id: string; user_id: string; role: LineRo
 
 /** `lines`: the lines the demo user picked themselves (Settings › My lines), kept across reloads. */
 /** `auto`: the persona is the demo's starting one, not picked by the person (brief 183: the first-visit role card shows). */
-interface Stored { persona?: Persona; home_line_id?: string | null; lines?: string[]; auto?: boolean; job?: Job | null }
+interface Stored { /** Test hook: stand in for a plain member of the company. */ tenant_role?: string; persona?: Persona; home_line_id?: string | null; lines?: string[]; auto?: boolean; job?: Job | null }
 interface MockDb {
   roles: Record<string, string>;
   profiles: Record<string, Stored>;
@@ -83,8 +83,8 @@ function mock(): MockDb {
 export function resetPersonaMock(): void { db = null; }
 
 function mockProfile(d: MockDb, userId: string, roleHint?: string | null): Profile {
-  const role = d.roles[userId] ?? roleHint ?? "member";
   const stored = d.profiles[userId];
+  const role = stored?.tenant_role ?? d.roles[userId] ?? roleHint ?? "member";
   const lines = d.people.filter((p) => p.user_id === userId).map((p) => ({ line_id: p.line_id, role: p.role, confirmed: p.confirmed !== false }));
   const chosen = stored?.home_line_id ?? null;
   return {
@@ -97,9 +97,6 @@ function mockProfile(d: MockDb, userId: string, roleHint?: string | null): Profi
 
 function mockSet(userId: string, patch: Stored): Profile {
   const d = mock();
-  const job = d.profiles[userId]?.job;
-  // Same rule as the API: an admin giving someone another workspace ends the job; your own view switch does not.
-  if (job && userId !== MOCK_ME && patch.persona && JOB_PERSONA[job] !== patch.persona) patch = { ...patch, job: null };
   d.profiles[userId] = { ...d.profiles[userId], ...patch, ...(patch.persona ? { auto: false } : {}) };
   if (userId === MOCK_ME) writeMine({ ...d.profiles[userId], lines: myPicked(d) });
   return mockProfile(d, userId);

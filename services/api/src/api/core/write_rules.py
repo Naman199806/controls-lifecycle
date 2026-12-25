@@ -302,6 +302,7 @@ POST /machines/{machine_id}/record/copy
 POST /machines/{machine_id}/record/documents
 POST /machines/{machine_id}/record/fault-codes
 POST /machines/{machine_id}/manuals
+POST /machines/{machine_id}/manuals/{document_id}/read-scan
 POST /machines/{machine_id}/plc-versions
 POST /machines/{machine_id}/plc-versions/sync
 DELETE /pfmea/{item_id}
@@ -451,6 +452,8 @@ POST /loto/{record_id}/verify
 POST /machines/{machine_id}/loto
 POST /machines/{machine_id}/manual-parts/{extraction_id}/confirm
 POST /machines/{machine_id}/manual-parts/{extraction_id}/reject
+POST /machines/{machine_id}/manuals/{document_id}/parts
+POST /machines/{machine_id}/manuals/{document_id}/fault-codes
 PATCH /moc/{moc_id}
 POST /lines/{line_id}/moc
 POST /moc/{moc_id}/implemented

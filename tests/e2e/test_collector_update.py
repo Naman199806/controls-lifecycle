@@ -379,6 +379,8 @@ def test_release_to_check_in_then_everything_that_can_go_wrong(engine, site, tmp
         wait(lambda: net["beats"] > 0, "a heartbeat")
 
         # the good release, over a line that drops once, while readings wait in the buffer
+        # reading 1 is stored before the collector removes it from the buffer: start counting from an empty one
+        wait(lambda: read_buffers(data / "state").buffer_depth == 0, f"reading 1 leaving the buffer\n{log()}")
         net["signals"] = False
         for n in (2, 3, 4):
             before = read_buffers(data / "state").buffer_depth
