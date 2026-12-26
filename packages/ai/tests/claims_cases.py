@@ -216,6 +216,8 @@ TEXT_GOOD = [
     "Scrap was 44 units, 1.2% of output.",
     "3 incidents opened, 1 resolved, 2 still open.",
     "Made 3600 of 4000.",
+    "Made 3600 of 4000 planned.",
+    "The line made 3600 of the 4000 units planned.",
     "La disponibilidad fue 87,5 % y el rendimiento 85,7 %.",
     "Filler 1 had 2 stops totalling 40 min of bottle jams.",
 ]
@@ -256,7 +258,8 @@ def cause(text: str) -> bool:
 
 INCIDENT_BAD = ["Filler 1 was down 4.2 min.", "Infeed pressure was 40 bar.", "Vacuum read 4.2 min.",
                 "The stop lasted 25 min."]
-INCIDENT_GOOD = ["Filler 1 lost 40 min; infeed pressure was 4.2 bar.", "Vacuum was 0.2 bar."]
+INCIDENT_GOOD = ["Filler 1 lost 40 min; infeed pressure was 4.2 bar.", "Vacuum was 0.2 bar.",
+                 "100% check of bottles until the infeed is stable.", "Run a 5 why; watch the infeed 24/7."]
 PROBLEM_BAD = ["40 cartons fell after 12 min of downtime", "Downtime was 90 min"]
 PROBLEM_GOOD = ["12 cartons fell; 40 min of downtime", "Low vacuum at the gripper (0.2 bar)"]
 

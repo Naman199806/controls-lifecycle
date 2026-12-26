@@ -132,6 +132,8 @@ _CODE = re.compile(r"(?<![\w-])(?=[\w./-]*[^\W\d])(?=[\w./-]*\d)\w+(?:[-./]\w+)*
                    r"|\b\d+(?:-\d+){2,}\b|\[[^\]]*\]"
                    r"|\b(?:top loss|rule|shift|line|page|slot|step|no\.|turno|línea|pérdida)\s?#?\d+\b|\bp\.\s?\d+\b",
                    re.IGNORECASE)
+#: figures of speech with digits in them: "100% check", "24/7", "5 why"
+_IDIOM = re.compile(r"\b100\s?%(?=\s+(?:check|inspect\w*|inspecci[oó]n|control))|\b24/7\b|\b5[- ]?whys?\b", re.IGNORECASE)
 _PERCENT = re.compile(r"\s?(?:%|percent\b|per cent\b|por ciento\b)", re.IGNORECASE)
 _MONEY_BEFORE = re.compile(r"(?:[$€£]|\b(?:usd|eur|gbp))\s?$", re.IGNORECASE)
 _MONEY_AFTER = re.compile(r"\s?([km])?\s?(dollars|euros|pounds|usd|eur|gbp)\b|([km])\b", re.IGNORECASE)
@@ -321,7 +323,7 @@ class _Sentence:
             for m in rx.finditer("".join(masked)):
                 self.machines.append((m.start(), name))
                 blank(*m.span())
-        for rx in (_STAMP, _CODE):
+        for rx in (_IDIOM, _STAMP, _CODE):
             for m in rx.finditer("".join(masked)):
                 blank(*m.span())
         self.masked = "".join(masked)
@@ -386,6 +388,8 @@ class _Sentence:
             elif pct and _AHEAD.fullmatch(t, lo, m.start()) and after >= hi:
                 metric = next((x[2] for x in self.labels if x[0] > hi), None)
             else:
+                metric = None
+            if metric in ("attainment", "share") and not pct:    # "3600 of 4000 planned" counts units, not a rate
                 metric = None
             if unit_name == "points" and metric is None:
                 metric = next((x[2] for x in reversed(self.labels) if x[0] < m.start() and x[2] in _MOVES), None)
