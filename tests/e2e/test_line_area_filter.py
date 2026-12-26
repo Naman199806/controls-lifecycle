@@ -17,11 +17,6 @@ ROOT = Path(__file__).resolve().parents[2]
 pytestmark = pytest.mark.skipif(not os.environ.get("STORE_TEST_DATABASE_URL"), reason="needs STORE_TEST_DATABASE_URL")
 
 
-@pytest.fixture
-def now():
-    return datetime.now(timezone.utc).replace(microsecond=0)
-
-
 def _url() -> str:
     url = os.environ["STORE_TEST_DATABASE_URL"]
     for prefix in ("postgresql+psycopg2://", "postgresql://", "postgres://"):
@@ -88,10 +83,11 @@ def _areas(machines):
             {"id": "a3", "name": "Packing", "machine_ids": machines[9:13]}]          # machines[13] is in no area
 
 
-def _rows(engine, tid, line, machines, now):
+def _rows(engine, tid, line, machines):
     """A stop, a work order and a count on one machine of each area and on the machine in none, plus a line-wide count."""
     from sqlalchemy import text
 
+    now = datetime.now(timezone.utc).replace(microsecond=0)
     with engine.begin() as conn:
         for k, (m, minutes) in enumerate(((machines[0], 40), (machines[6], 20), (machines[10], 50), (machines[13], 35))):
             start = now - timedelta(hours=3 + k)
@@ -111,12 +107,13 @@ def _rows(engine, tid, line, machines, now):
                           "b": now - timedelta(minutes=5)})
 
 
-def test_areas_everywhere(engine, monkeypatch, now):
+def test_areas_everywhere(engine, monkeypatch):
+    now = datetime.now(timezone.utc).replace(microsecond=0)
     tid, uid = _company(engine, "Sample Juice Co.")
     with _client(engine, monkeypatch, tid, uid) as client:
         plant, line, machines = _line(client, "Bottling line", 14)
         _, short, few = _line(client, "Short line", 12)
-        _rows(engine, tid, line, machines, now)
+        _rows(engine, tid, line, machines)
 
         # nothing is offered until a person approves areas, and never on a line of 12 machines or fewer
         assert client.get(f"/lines/{line}/area-filter").json()["offered"] is False
@@ -187,7 +184,7 @@ def test_areas_everywhere(engine, monkeypatch, now):
         assert client.get(f"/lines/{line}/area-filter").json()["my_area"] == "a3"
         assert client.get(f"/focus/home?line_id={line}").json() == whole        # no read is filtered by it
 
-        _alerts(engine, client, tid, uid, line, machines, now)
+        _alerts(engine, client, tid, uid, line, machines)
 
         # areas change: past numbers follow the areas as they are now
         moved = _areas(machines)
@@ -206,7 +203,8 @@ def test_areas_everywhere(engine, monkeypatch, now):
         assert other.get("/me/areas").json() == {"lines": []}
 
 
-def _alerts(engine, client, tid, uid, line, machines, now):
+def _alerts(engine, client, tid, uid, line, machines):
+    now = datetime.now(timezone.utc).replace(microsecond=0)
     """An area-limited "line down" rule hears its own area (and nothing else); without a limit nothing is lost."""
     from sqlalchemy import text
 
