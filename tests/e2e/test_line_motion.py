@@ -8,11 +8,15 @@ Run: STORE_TEST_DATABASE_URL=postgresql://... pytest tests/e2e/test_line_motion.
 """
 from __future__ import annotations
 
+import sys
 from datetime import datetime, timedelta, timezone
-
-from plantsim.line import LineSpec, simulate
+from pathlib import Path
 
 from test_line_layout import _post, client, engine, pytestmark  # noqa: F401  (fixtures)
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "services" / "plantsim" / "src"))
+
+from plantsim.line import LineSpec, simulate  # noqa: E402
 
 IDEAL = 0.6
 
