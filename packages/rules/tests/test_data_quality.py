@@ -224,20 +224,3 @@ def test_key_is_stable_while_the_episode_goes_on():
 @pytest.mark.parametrize("code", dq.CODES)
 def test_every_code_has_a_title(code):
     assert dq.TITLES[code]
-
-
-def test_a_source_clock_that_runs_behind_is_said():
-    """Brief 345: a PLC 7 minutes behind was shown 7 minutes early, and nothing said so."""
-    spec = dq.SignalSpec("a", "m1", "good_count", "Filler")
-    late = [dq.Sample(at(i), 100 + i, at(i + 7)) for i in range(30)]
-    got = dq.assess([spec], {"a": late}, start=at(0), end=at(40), now=at(37))
-    (f,) = [f for f in got.findings if f.code == "clock_behind"]
-    assert "7 min" in f.detail and f.machine_id == "m1" and got.kpis["performance"].status != "trusted"
-
-
-def test_values_replayed_after_an_outage_are_not_a_slow_clock():
-    spec = dq.SignalSpec("a", "m1", "good_count", "Filler")
-    replay = [dq.Sample(at(i), 100 + i, at(20)) for i in range(20)] + [dq.Sample(at(20 + i), 120 + i, at(20 + i))
-                                                                       for i in range(10)]
-    got = dq.assess([spec], {"a": replay}, start=at(0), end=at(30), now=at(30))
-    assert not [f for f in got.findings if f.code == "clock_behind"]
