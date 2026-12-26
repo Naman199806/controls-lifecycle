@@ -114,8 +114,8 @@ def _rule_for(subject: Subject, fix: FixRecord) -> Optional[tuple[Rule, str]]:
     return None
 
 
-def match_fixes(subject: Subject, fixes: Sequence[FixRecord], *, limit: int = MAX_PANEL) -> list[Match]:
-    """Up to ``limit`` (never more than 3) past fixes for this subject, best rule first, then newest."""
+def match_all(subject: Subject, fixes: Sequence[FixRecord]) -> list[Match]:
+    """Every past fix that matches, best rule first, then newest (brief 344 counts how often; the panel shows 3)."""
     found: list[Match] = []
     for f in fixes:
         if subject.ticket_id is not None and f.ticket_id == subject.ticket_id:
@@ -126,7 +126,12 @@ def match_fixes(subject: Subject, fixes: Sequence[FixRecord], *, limit: int = MA
         if hit:
             found.append(Match(fix=f, rule=hit[0], why=hit[1]))
     found.sort(key=lambda m: (RULES.index(m.rule), -m.fix.fixed_at.timestamp(), m.fix.id))
-    return found[:max(0, min(limit, MAX_PANEL))]
+    return found
+
+
+def match_fixes(subject: Subject, fixes: Sequence[FixRecord], *, limit: int = MAX_PANEL) -> list[Match]:
+    """Up to ``limit`` (never more than 3) past fixes for this subject, best rule first, then newest."""
+    return match_all(subject, fixes)[:max(0, min(limit, MAX_PANEL))]
 
 
 # ---- repeat faults ----------------------------------------------------------------------------------------------------

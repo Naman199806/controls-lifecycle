@@ -161,7 +161,11 @@ function Block<K extends SectionKey>({ name, sections }: { name: K; sections: Se
   );
 }
 
-export function MachineCardBody({ machineId, name }: { machineId: string; name: string }) {
+export function MachineCardBody({ machineId, name, omit }: {
+  machineId: string; name: string;
+  /** Sections the page around this card already shows (brief 344). */
+  omit?: ReadonlyArray<SectionKey>;
+}) {
   const [summary, setSummary] = useState<MachineSummary | null>(null);
   const [error, setError] = useState<unknown>(null);
 
@@ -191,7 +195,7 @@ export function MachineCardBody({ machineId, name }: { machineId: string; name: 
       </div>
       {error != null && <ErrorNotice error={error} />}
       {!summary && error == null && <div aria-label="Loading machine card" className="space-y-2"><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></div>}
-      {summary && shown(summary).map((key) => <Block key={key} name={key} sections={summary.sections} />)}
+      {summary && shown(summary).filter((key) => !omit?.includes(key)).map((key) => <Block key={key} name={key} sections={summary.sections} />)}
       {summary && summary.later.length > 0 && error == null && <p className="border-t border-line py-2 text-ink-muted" role="status">Loading OEE trend and losses…</p>}
     </div>
   );

@@ -24,6 +24,8 @@ Machine, model, fault code and alarm text are copied at write time so a rename o
 
 Citations: `db/migrations/0242_fault_history.sql:10`; `packages/store/src/store/fault_history.py`; `packages/rules/src/rules/fault_match.py:44`; `services/api/src/api/routes/fault_history.py:32`
 
+A stopped machine on the line map (brief 344) shows these fixes and writes new ones: `POST /machines/{id}/fix` makes or closes one ticket and its `fault_fix` (`routes/machine_help.py`), with `rules/machine_help.py` counting how often. "I'm on it" is `machine_on_it` (`0344_machine_on_it.sql`): who is helping now, never counted.
+
 ## Connected to
 
 - **owned-by:** [ticket](../work/ticket.md)
@@ -40,6 +42,7 @@ Citations: `db/migrations/0242_fault_history.sql:10`; `packages/store/src/store/
 | Surface | Role |
 |---|---|
 | Web close-ticket dialog and live Act-now card | read and write |
+| Line map machine card (`features/line-map/fix-card.tsx`) | read and write |
 
 ## See
 

@@ -430,6 +430,10 @@ POST /handovers/{handover_id}/acknowledge
 POST /handovers/{handover_id}/sign
 POST /lines/{line_id}/handovers
 POST /machines/{machine_id}/live-watch
+POST /machines/{machine_id}/on-it
+POST /machines/{machine_id}/on-it/release
+POST /machines/{machine_id}/fix
+POST /machines/{machine_id}/ask
 PATCH /incident-actions/{action_id}
 POST /incident-actions/{action_id}/work-order
 POST /incidents

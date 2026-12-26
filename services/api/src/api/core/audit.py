@@ -31,6 +31,8 @@ log = logging.getLogger("api.audit")
 MUTATING = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 SKIP_PREFIXES = ("/health", "/ready", "/metrics", "/public/", "/collector/", "/hmi/view", "/ingest")
 _MAX_ROUTE = 300
+#: "I'm on it" (brief 344) says who is helping now and is never counted or listed per person, so it leaves no row here.
+NOT_AUDITED = frozenset({"/machines/{machine_id}/on-it", "/machines/{machine_id}/on-it/release"})
 _ID = re.compile(r"^[A-Za-z0-9._:-]{1,100}$")
 
 
@@ -179,8 +181,8 @@ class AuditMiddleware:
         try:
             route = scope.get("route")
             template = getattr(route, "path", None)
-            if template is None:
-                return                                  # no route matched (404 on an unknown path)
+            if template is None or template in NOT_AUDITED:
+                return                                  # no route matched (404 on an unknown path), or see above
             principal = (scope.get("state") or {}).get("principal")
             event = audit_event_for(method=scope["method"], route=template,
                                     path_params=scope.get("path_params") or {},

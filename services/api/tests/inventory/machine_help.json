@@ -1,0 +1,20 @@
+{
+ "read": {
+  "/lines/{line_id}/on-it": "shared",
+  "/machines/{machine_id}/help": "shared"
+ },
+ "write": {
+  "POST /machines/{machine_id}/ask": {
+   "group": "floor"
+  },
+  "POST /machines/{machine_id}/fix": {
+   "group": "floor"
+  },
+  "POST /machines/{machine_id}/on-it": {
+   "group": "floor"
+  },
+  "POST /machines/{machine_id}/on-it/release": {
+   "group": "floor"
+  }
+ }
+}

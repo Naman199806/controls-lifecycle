@@ -26,6 +26,7 @@ Brief 352: machines land at their best known size with its source (`sizes.ts`, `
 
 `features/draft-layout/` (brief 343) is `/lines/[id]/draft-layout` for a line with no floor plan: the order step, "Use this draft", confirming sizes, and the "Draft: not to scale" notice (`notice.tsx`, shown by the line tabs on the map, 3D view and editor, on the floor TV and on the plant map). The picture to trace is `features/layout-import/picture.tsx`.
 `features/line-map/` (brief 310) is `/lines/[id]/map` (Equipment › Line map; `?kiosk=1` for a floor TV): the published layout and `/lines/{id}/live` drawn as SVG, a list on phones. The "holding the line back" mark is `features/line-map/state.ts` (active-period method). Read-only.
+A stopped machine's card there (brief 344, `fix-card.tsx`) shows the earlier fixes, the part and where it is, the first step from an approved source, "I'm on it" (a mark on the map and floor TV), closing with the cause, and Ask. With no signal it waits in the offline queue (kind `machine_help`).
 
 `features/map-overlays/` (brief 313) is the overlays (minutes lost, PM due, data health, constraint) and the shift replay, shared by the 2D map and the 3D view: the rules are pure (`overlays.ts`, `replay.ts`), `useMapOverlays` holds the state and `OverlayControls` draws the switches. A view draws `marks` on its machines and, while `frame` is set, that past moment instead of the live line.
 
