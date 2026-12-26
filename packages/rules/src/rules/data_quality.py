@@ -18,6 +18,8 @@ Per mapped signal (the roles of ``rules.signals``):
   future_timestamp  a value stamped more than CLOCK_LIMIT_S after it arrived
 Per connection:
   clock_drift       the collector clock is more than CLOCK_LIMIT_S off ours
+Per machine:
+  clock_behind      not one of BEHIND_MIN_VALUES or more values arrived within CLOCK_LIMIT_S of its stamp
 Per list of stops:
   duplicate_stop    two stops of one machine that start within DUP_WINDOW_S, or one inside the other
 
@@ -43,6 +45,7 @@ UNCHANGED_MIN_S = 120.0
 GAP_MIN_S = 300.0
 GAP_FACTOR = 1.5
 CLOCK_LIMIT_S = 120.0
+BEHIND_MIN_VALUES = 20
 RESET_FRACTION = 0.1
 ROLLOVER_MODULI = (65_535, 2**31 - 1, 2**32 - 1)
 ROLLOVER_NEAR = 0.9
@@ -57,12 +60,12 @@ COUNTER_ROLES = ("good_count", "reject_count")
 NON_NEGATIVE_ROLES = ("good_count", "reject_count", "speed")
 
 CODES = ("frozen", "gap", "counter_reset", "counter_rollover", "counter_backwards", "out_of_range", "bad_quality",
-         "future_timestamp", "clock_drift", "duplicate_stop", "link_gap")
+         "future_timestamp", "clock_drift", "clock_behind", "duplicate_stop", "link_gap")
 TITLES = {
     "frozen": "Frozen", "gap": "Gap in the data", "counter_reset": "Counter reset", "counter_rollover": "Counter rollover",
     "counter_backwards": "Counter went backwards", "out_of_range": "Value outside physical limits",
     "bad_quality": "Bad or uncertain quality", "future_timestamp": "Timestamp from the future",
-    "clock_drift": "Collector clock off", "duplicate_stop": "Duplicate stop", "link_gap": "Not read",
+    "clock_drift": "Collector clock off", "clock_behind": "Source clock behind", "duplicate_stop": "Duplicate stop", "link_gap": "Not read",
 }
 ROLE_LABELS = {"run_state": "machine state", "good_count": "good count", "reject_count": "reject count",
                "fault_code": "stop reason", "speed": "speed"}
@@ -288,7 +291,7 @@ def counter_deltas(samples: Sequence[Sample], *, counter_max: Optional[float] = 
 def _fix(code: str) -> Optional[str]:
     return {"frozen": "connection", "gap": "connection", "bad_quality": "connection", "future_timestamp": "connection",
             "link_gap": "connection",
-            "clock_drift": "connection", "out_of_range": "mapping", "counter_backwards": "mapping"}.get(code)
+            "clock_drift": "connection", "clock_behind": "connection", "out_of_range": "mapping", "counter_backwards": "mapping"}.get(code)
 
 
 def _mk(spec: SignalSpec, code: str, severity: Severity, start: datetime, end: Optional[datetime], detail: str, *,
@@ -474,6 +477,26 @@ def check_clock(drift_seconds: Optional[float], *, address: str = "", machine_id
                            "time sync (NTP)")]
 
 
+def check_clock_behind(specs: Sequence[SignalSpec], samples: Mapping[str, Sequence[Sample]]) -> list[Finding]:
+    """A source whose clock runs behind: every value of a machine arrived long after its stamp. One fresh value
+    disproves it, so a replay after an outage (which catches up) is not one."""
+    by_machine: dict[str, list[Sample]] = {}
+    for sp in specs:
+        by_machine.setdefault(sp.machine_id, []).extend(s for s in samples.get(sp.address, ()) if s.received_at)
+    out = []
+    for mid, mine in sorted(by_machine.items()):
+        if len(mine) < BEHIND_MIN_VALUES:
+            continue
+        lag = min((s.received_at - s.ts).total_seconds() for s in mine)
+        if lag > CLOCK_LIMIT_S:
+            out.append(Finding(
+                code="clock_behind", severity="problem", address="", machine_id=mid, role="",
+                start=min(s.ts for s in mine), end=None, fix="connection",
+                detail=f"every value arrived at least {lag / 60:.0f} min after its stamp: the source clock is behind "
+                       "(or all of it was read from history), so its stops are shown that much early"))
+    return out
+
+
 def check_duplicate_stops(stops: Sequence[StopRef], *, now: datetime) -> list[Finding]:
     """Two stops of one machine starting within DUP_WINDOW_S of each other, or one lying inside another."""
     out: list[Finding] = []
@@ -559,12 +582,13 @@ def assess(specs: Sequence[SignalSpec], samples: Mapping[str, Sequence[Sample]],
         last = next((s for s in reversed(ss) if s.value is not None), None)
         quality[sp.address] = SignalQuality(sp, len(ss), last.ts if last else None, last.value if last else None,
                                             tuple(fs))
-    extra = check_clock(clock_drift_seconds, now=now) + check_duplicate_stops(stops, now=now)
+    behind = check_clock_behind(specs, samples)
+    extra = check_clock(clock_drift_seconds, now=now) + behind + check_duplicate_stops(stops, now=now)
     findings = sorted([f for q in quality.values() for f in q.findings] + extra, key=lambda f: (f.start, f.code))
     kpis = {k: trust_for(k, specs=specs, quality=quality, start=start, end=end) for k in KPIS}
     per_machine = {mid: {k: trust_for(k, specs=sps, quality=quality, start=start, end=end) for k in KPIS}
                    for mid, sps in by_machine.items()}
-    if any(f.code in ("clock_drift", "duplicate_stop") for f in extra):
+    if any(f.code in ("clock_drift", "clock_behind", "duplicate_stop") for f in extra):
         for k, t in list(kpis.items()):
             if t.status == "trusted":
                 kpis[k] = Trust("check", tuple(f.detail for f in extra[:3]))
