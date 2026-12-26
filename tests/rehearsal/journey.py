@@ -198,7 +198,7 @@ class Journey:
 
         self.step("admin", "Choose the files on Add your files", choose_all)
         self.step("admin", "Import the asset register (14 machines)", assets, instead=self.run.make_machines)
-        self.run.make_machines()                                    # ids by name, and anything the import left out
+        self.book.step("admin", "Check the 14 machines are on the line", self.run.make_machines)
         self.step("admin", "Import the storeroom list", storeroom)
         self.step("admin", "Import last month's stop log, spelled differently", stop_log)
 
@@ -504,7 +504,7 @@ def run(rehearsal: Any) -> dict[str, Any]:
             j.company()
             j.invite()
             j.it_review()
-            if not rehearsal.line_id:
+            if not rehearsal.line_id:                                # sign-up did not make them
                 rehearsal.make_machines()
             j.bring_files()
             j.connect()
@@ -513,7 +513,9 @@ def run(rehearsal: Any) -> dict[str, Any]:
             j.fix_from_the_map()
             j.ask()
             rehearsal.book.step("plant", "A shift with scripted stops and three dropped links", rehearsal.after_shift)
-            numbers = rehearsal.numbers()
+            numbers: dict[str, Any] = {"checks": []}
+            rehearsal.book.step("admin", "Compare every number with the plant",
+                                lambda: numbers.update(rehearsal.numbers()))
             j.handover()
             j.weekly_review()
             numbers["checks"] += j.numbers_on_screen()
