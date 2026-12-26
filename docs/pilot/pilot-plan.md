@@ -14,8 +14,11 @@ For a faster, one-week guided version, see `guided-pilot.md`.
   needs enough stops to compare: at least 10 in the 30 days before kickoff and 10 in the pilot.
 - **Data:** the files in `data-request.md`: the stop / downtime log first, then work orders, asset
   list, PLC exports, storeroom list and a few OEM manuals; nameplate photos if available.
-- **Out of scope:** any connection to PLCs, MES or CMMS; any change to plant systems; any purchase
+- **Optional:** a read-only live connection (OPC UA, MQTT, SQL, historian, MES or PLC read) through
+  the collector (`collector-install.md`).
+- **Out of scope:** any write to a PLC, MES or CMMS; any change to plant systems; any purchase
   or installation decision based only on the pilot.
+- **Before the first plant:** `go-no-go.md`.
 
 ## Week 0: readiness (before day 1)
 
@@ -39,6 +42,22 @@ For a faster, one-week guided version, see `guided-pilot.md`.
 | 3-4 | Upload the storeroom list | Storeroom lead |
 | 3-5 | Upload 3 to 5 OEM manuals for critical machines with no PLC (machine page → Manuals) | Maintenance engineer |
 | 4-5 | Set criticality (1-5) and downtime cost per hour on critical machines | Maintenance lead + Racklore |
+
+### The line on screen, if it is connected live
+
+| Step | Where | Who |
+|---|---|---|
+| Invite people with their job and line | Settings > Team | Plant admin |
+| Connect each source, approve its map, turn it on | Settings > Integrations > Live connections | Controls engineer |
+| No floor plan? Draft the layout from the machine list, give sizes where known, publish | The line's Map | Plant admin |
+| Approve the areas; look at the line in 3D | The line's Map | Line owner |
+| A machine is stopped: take it from the map, then close it with the cause | The line's Map (phone) | Operator or technician |
+| End of shift: draft the handover from the shift's data, sign; the next shift acknowledges | The line's Shift and Handover pages | Operators |
+| Weekly: hold the review in meeting mode | The line's Review page | Line owner |
+| Someone leaves: hand over their work first, then remove them | Workspace > Hand over, then Settings > Team | Plant admin |
+
+A source whose clock is wrong shows its stops at the wrong time of day: set its time sync before turning it on.
+While a source cannot be read, the KPIs list it as a gap: that time is neither running nor stopped.
 
 **Checkpoint:** every file imported, bad rows listed with their reason and fixed or accepted. The baseline (30 days before kickoff) is captured and shows at least 10 stops, or we say now that it will not.
 

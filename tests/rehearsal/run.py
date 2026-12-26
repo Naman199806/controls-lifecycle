@@ -66,6 +66,11 @@ class Api:
         assert r.status_code < 300, f"{method} {path} -> {r.status_code}: {r.text[:500]}"
         return r.json() if r.content else None
 
+    def items(self, path: str) -> list[dict[str, Any]]:
+        """A list endpoint, whether it answers a page or a plain list."""
+        got = self.call("GET", path)
+        return got["items"] if isinstance(got, dict) else got
+
 
 class Rehearsal:
     def __init__(self, args: argparse.Namespace, work: Path) -> None:
@@ -98,8 +103,7 @@ class Rehearsal:
         self.machine_ids = {m.key: have[m.name] for m in P.MACHINES}
 
     def machines_on_the_line(self) -> dict[str, str]:
-        got = self.api.call("GET", f"/lines/{self.line_id}/machines")  # type: ignore[union-attr]
-        return {m["name"]: m["id"] for m in (got["items"] if isinstance(got, dict) else got)}
+        return {m["name"]: m["id"] for m in self.api.items(f"/lines/{self.line_id}/machines")}  # type: ignore[union-attr]
 
     # ---- the plant PC and the connections -----------------------------------------------------------
     def install_collector(self) -> None:

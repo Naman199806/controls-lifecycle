@@ -94,8 +94,8 @@ class Journey:
             self.run.api = R.Api(self.run.stack, info["user_id"], info["tenant_id"], info["email"])
             return
         self.run.api = R.Api(self.run.stack, str(admin.user_id), str(row[0]), admin.email)
-        for p in self.run.api.call("GET", "/plants") or []:
-            for line in self.run.api.call("GET", f"/plants/{p['id']}/lines"):
+        for p in self.run.api.items("/plants"):
+            for line in self.run.api.items(f"/plants/{p['id']}/lines"):
                 if line["name"] == files.LINE:
                     self.run.plant_id, self.run.line_id = p["id"], line["id"]
 
