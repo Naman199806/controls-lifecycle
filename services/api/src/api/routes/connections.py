@@ -533,7 +533,8 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
     end = max(_now() - behind, (last_ts or first_ts) + timedelta(seconds=1))
     clear_to = end
     if (conn.health or {}).get("status") == "down":          # a source that cannot be read: nothing past its last value
-        end = max(st.last_signal_at(s, conn.id) or end, ws + timedelta(seconds=1))   # rows after it are cleared too
+        newest = st.last_signal_at(s, conn.id)               # the window excludes its end, so end just after it
+        end = max(newest + timedelta(microseconds=1) if newest else end, ws + timedelta(seconds=1))
     rep, _sigs, _m = _report(st, s, conn, ws, end)
     stops = [st.DerivedStop(machine_id=UUID(e.machine_id), state=e.state, start=e.start, end=e.end,
                             reason_code=e.reason_code, reason_text=e.reason_text, planned=e.planned, trace=e.refs)

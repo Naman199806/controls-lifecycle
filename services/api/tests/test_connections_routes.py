@@ -553,6 +553,8 @@ def test_a_source_that_is_down_is_not_counted_past_its_last_value(env, monkeypat
     built_to = lambda: max(r.ended_at for r in kpis.runs)                    # noqa: E731
     assert built_to() == t(8, 30)
     c.post(f"/connections/{cid}/collector/health", json={"status": "down", "sent_at": iso(t(8, 30))})
-    assert built_to() == t(7, 59, 59)
+    just_after_the_last = lambda: timedelta(0) < built_to() - t(7, 59, 59) < timedelta(seconds=1)   # noqa: E731
+    assert just_after_the_last()
+    assert sum(r.good for r in kpis.runs) == 1300                            # the last value itself still counts
     upload(c, cid, [("ns=2;s=Filler3.Good", t(7, 59, 58), 2299)])            # what the collector still held
-    assert built_to() == t(7, 59, 59)
+    assert just_after_the_last() and sum(r.good for r in kpis.runs) == 1300
