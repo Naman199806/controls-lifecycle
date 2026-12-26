@@ -1,7 +1,7 @@
 name: Collector installer
 
-# Brief 337: the installer and built programs, installed on a real Windows runner every week and on any change to the
-# collector's packaging (services/collector/packaging/rig/). MSI (WiX) and the older Inno Setup exe. The artifacts are
+# Brief 337: the installer and built programs, installed on a real Windows runner every week, on any change to the
+# collector's packaging (services/collector/packaging/rig/), and on main when its code changes. MSI (WiX) and the older Inno Setup exe. The artifacts are
 # UNSIGNED: see docs/pilot/collector-signing.md. Release and certificate keys used by the test are made at run time.
 on:
   schedule:
@@ -15,6 +15,8 @@ on:
   push:
     branches: [main]
     paths:
+      # the collector's own code too: what is installed is built from it (#428 changed it and was not installed anywhere)
+      - "services/collector/src/**"
       - "services/collector/packaging/**"
       - "services/collector/pyproject.toml"
       - ".github/workflows/collector-installer.yml"
