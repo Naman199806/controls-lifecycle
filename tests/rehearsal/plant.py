@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import multiprocessing
+import random
 import threading
 import time
 from collections.abc import Callable
@@ -213,7 +214,15 @@ class Relay:
             finally:
                 self.cloud._writers.discard(up_writer)
 
-        self.port = self.cloud._open(relay)
+        # A fixed port below the system's own range: while the link is cut, an outgoing socket could otherwise
+        # take the port, and the link could not come back.
+        for port in random.sample(range(20000, 30000), 50):
+            try:
+                self.port = self.cloud._open(relay, port)
+                return
+            except OSError:
+                continue
+        raise OSError("no free port for the relay")
 
 
 def _burn(until: float) -> None:

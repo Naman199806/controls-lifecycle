@@ -34,6 +34,7 @@ class Journey:
 
     # ---- small things -------------------------------------------------------------------------------
     def page(self, who: str, *, phone: bool = False) -> Page:
+        who = "admin" if who in ("IT", "controls") else who        # at a first plant: the same person, one browser
         if who not in self.pages:
             context = self.browser.new_context(base_url=self.run.stack.web, viewport=PHONE if phone else DESK,
                                                is_mobile=phone, has_touch=phone, locale="en-US",
@@ -183,6 +184,11 @@ class Journey:
             back(page)
 
         def stop_log(page: Page) -> None:
+            line = row(page, self.sample["stops"].name)
+            kind = line.get_by_role("combobox", name="What it is")
+            if line.get_by_role("button", name="Continue").is_disabled():   # "Start, End" are not read as a stop log
+                self.book.choose(kind, label="Stop log (MES downtime)")
+                self.book.now.note = "The rules could not tell what the file is; chosen by hand. "
             open_row(page, "stops")
             yes = self.main(page).get_by_role("button", name="Yes, the same")
             settle(page)
@@ -192,7 +198,7 @@ class Journey:
                 self.book.click(yes.first)
                 expect(yes).to_have_count(left - 1)
                 asked += 1
-            self.book.now.note = f"{asked} differently spelled names asked about"
+            self.book.now.note += f"{asked} differently spelled names asked about"
             self.book.click(self.main(page).get_by_role("button", name="Import file"))
             expect(self.main(page)).to_contain_text(re.compile(r"4 of 4 rows · 4 matched"), timeout=60_000)
 
@@ -208,11 +214,14 @@ class Journey:
             review = self.shown(page.get_by_role("button", name="Confirm", exact=True))
             expect(review).to_be_visible(timeout=120_000)
             self.book.picture(page, "scanned manual to review")
-            for _ in range(3):                                      # a person confirms what they check
-                if not self.shown(page.get_by_role("button", name="Confirm", exact=True)).count():
+            for _ in range(2):                                      # a person confirms what they check
+                maker = self.shown(page.get_by_label(re.compile("^Manufacturer")))
+                if not maker.count():
                     break
-                self.book.click(self.shown(page.get_by_role("button", name="Confirm", exact=True)))
-                settle(page)
+                left = page.get_by_role("button", name="Confirm", exact=True).filter(visible=True).count()
+                maker.fill("Sample Machine Works")                  # the manual names none: the person does
+                self.book.click(self.shown(page.locator("button:enabled", has_text=re.compile("^Confirm$"))))
+                expect(page.get_by_role("button", name="Confirm", exact=True).filter(visible=True)).to_have_count(left - 1)
 
         self.step("admin", "Upload the scanned manual and confirm what was read", manual)
 
@@ -300,7 +309,7 @@ class Journey:
             expect(self.shown(page.get_by_test_id("save-status"))).to_contain_text("Draft saved")
 
         def real_size(page: Page) -> None:
-            self.book.click(self.shown(page.locator('[data-testid="layout-canvas"] [data-item]')))
+            self.book.click(self.shown(page.locator('[data-testid="layout-canvas"] [data-item][data-kind="machine"]')))
             self.book.picture(page, "a machine picked")
             for label, metres in (("Width", "2.4"), ("Depth", "1.6")):
                 box = self.shown(page.get_by_label(label, exact=False))
@@ -342,9 +351,9 @@ class Journey:
         def on_it(page: Page) -> None:
             plant.wait_for(90)
             self.book.go(page, f"/lines/{line}/map")
-            card = self.shown(page.get_by_role("button", name="Machine card: Filler", exact=True))
-            expect(card).to_be_visible(timeout=60_000)
-            self.book.click(card)
+            row = self.shown(page.locator(f'button[data-row="{filler}"]'))   # a phone lists the line, no drawing
+            expect(row).to_be_visible(timeout=60_000)
+            self.book.click(row)
             fix = page.locator(f'[data-fix-card="{filler}"]')
             expect(fix, "the stopped Filler offers the fix on the map").to_be_visible(timeout=60_000)
             self.book.click(fix.get_by_role("button", name="I'm on it"))

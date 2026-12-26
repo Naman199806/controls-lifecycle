@@ -154,7 +154,12 @@ class Rehearsal:
             return all(len(self.api.call("GET", f"/connections/{cid}/browse")["items"])  # type: ignore[union-attr]
                        >= len(self.map_items(c)) for c, cid in self.connections.items())
 
-        until(seen, 180, "the collector did not report what each source holds", every=5)
+        try:
+            until(seen, 180, "the collector did not report what each source holds", every=5)
+        except AssertionError as e:
+            counts = {c: (len(self.api.call("GET", f"/connections/{cid}/browse")["items"]),  # type: ignore[union-attr]
+                          len(self.map_items(c))) for c, cid in self.connections.items()}
+            raise AssertionError(f"{e}; listed/needed per source: {counts}") from None
 
     def map_and_turn_on_by_api(self) -> None:
         for conn, cid in self.connections.items():
@@ -172,12 +177,13 @@ class Rehearsal:
     def start(self) -> None:
         import stack
 
+        import people
+
+        if not any(n.key == "technician" for n in stack.NEWCOMERS):     # one more person to invite, and to leave
+            # Before the seed: it gives every newcomer the sign-in row that joining a company points at.
+            stack.NEWCOMERS = people.NEWCOMERS = (*people.NEWCOMERS, people.Newcomer("technician", "Sample Technician"))
         stack.migrate(self.args.database_url)
         stack.seed(self.args.database_url)
-        if not any(n.key == "technician" for n in stack.NEWCOMERS):     # one more person to invite, and to leave
-            from people import Newcomer
-
-            stack.NEWCOMERS = (*stack.NEWCOMERS, Newcomer("technician", "Sample Technician"))
         self.stack = stack.Stack(self.args)
         self.info = self.stack.start()
         self.firewall = Firewall(self.work, self.args.api_port)
