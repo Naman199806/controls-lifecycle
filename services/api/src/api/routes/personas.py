@@ -1,8 +1,9 @@
 """Personas and line ownership (brief 104).
 
 GET    /me/profile                         my persona (chosen or the default for my tenant role), home line, lines
-PUT    /me/profile                         change my persona and/or home line (partial; null clears the home line)
+PUT    /me/profile                         change my persona, home line or "my area" (partial; null clears the home line)
 DELETE /me/profile                         back to the default persona
+GET    /me/areas                           the lines that offer areas, with my pick on each (brief 346)
 PUT    /me/lines                           pick the lines I own (or work on); unconfirmed until an admin confirms
 GET    /personas/members                   every member with persona and lines (Settings > Team)
 PUT    /personas/members/{user_id}         owner/admin: set someone's persona and/or home line
@@ -27,6 +28,7 @@ from pydantic import BaseModel, Field
 
 from ..db import tenant_db
 from ..deps import require
+from .line_areas import MyAreasOut, mine_of_every_line, pick_my_area
 
 router = APIRouter(tags=["personas"])
 
@@ -80,6 +82,16 @@ class ProfileIn(BaseModel):
     home_line_id: Optional[UUID] = None
 
 
+class MyAreaPick(BaseModel):
+    line_id: UUID
+    area_id: Optional[str] = Field(default=None, min_length=1, max_length=64, description="null = whole line")
+
+
+class MyProfileIn(ProfileIn):
+    """My own preferences. ``my_area`` (brief 346) is only the default of my own area filter on one line."""
+    my_area: Optional[MyAreaPick] = None
+
+
 class AssignIn(BaseModel):
     role: LineRole = "owner"
 
@@ -114,8 +126,12 @@ def my_profile(principal=Depends(require("plant:read"))) -> ProfileOut:
 
 
 @router.put("/me/profile", response_model=ProfileOut)
-def set_my_profile(body: ProfileIn, principal=Depends(require("plant:read"))) -> ProfileOut:
+def set_my_profile(body: MyProfileIn, principal=Depends(require("plant:read"))) -> ProfileOut:
     with tenant_db(principal) as s:
+        if body.my_area is not None:
+            pick_my_area(s, body.my_area.line_id, body.my_area.area_id)
+            if body.model_fields_set == {"my_area"}:         # nothing else to change: the persona stays as it was
+                return profile_out(store.personas.get_profile(s))
         return profile_out(store.personas.set_profile(s, s.user_id, **_changes(body)))
 
 
@@ -162,3 +178,11 @@ def unassign_line(line_id: UUID, user_id: UUID, principal=Depends(require("plant
     with tenant_db(principal) as s:
         store.personas.unassign_line(s, line_id, user_id)
     return Response(status_code=204)
+
+
+# ---- my area (brief 346): only the default of my own area filter ------------------------------------------------
+
+@router.get("/me/areas", response_model=MyAreasOut)
+def my_areas(principal=Depends(require("plant:read"))) -> MyAreasOut:
+    with tenant_db(principal) as s:
+        return mine_of_every_line(s)

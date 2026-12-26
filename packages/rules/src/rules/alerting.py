@@ -68,6 +68,7 @@ class RuleSpec(_Frozen):
     utc_offset_minutes: int = Field(default=0, ge=-840, le=840)
     escalate_after_minutes: int = Field(default=DEFAULT_ESCALATE_MINUTES, ge=1, le=1440)
     daily_cap: int = Field(default=DEFAULT_DAILY_CAP, ge=1, le=MAX_DAILY_CAP)
+    only_machines: Optional[frozenset[str]] = None   # limited to an area (brief 346); None = the whole line
 
     @field_validator("kind")
     @classmethod
@@ -109,6 +110,7 @@ class Fact(_Frozen):
     detail: str = ""
     limit: Optional[float] = None                 # the spare's minimum
     deep_link: str = ""
+    machine_id: Optional[str] = None              # None = about the whole line: every rule hears it
 
 
 class Person(_Frozen):
@@ -245,6 +247,8 @@ def plan(facts: Sequence[Fact], people: Sequence[Person], existing: Sequence[Exi
             r = p.rule(f.kind)
             if r is None or not triggered(r, f):
                 continue
+            if r.only_machines is not None and f.machine_id is not None and f.machine_id not in r.only_machines:
+                continue                                  # outside the area this person limited the alert to
             if is_away(p.steward, today):
                 if p is owner:
                     cover = _present(people, "backup", today)

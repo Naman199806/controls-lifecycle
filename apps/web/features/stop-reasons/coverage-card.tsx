@@ -14,8 +14,8 @@ import { coverageTone, minutesLabel, pctLabel } from "./logic";
 const enc = encodeURIComponent;
 const TONE = { good: "success", warn: "accent", bad: "danger", none: "neutral" } as const;
 
-export function StopReasonCoverageCard({ lineId }: { lineId: string }) {
-  const cov = useLoad(() => getCoverage(lineId, 7), [lineId]);
+export function StopReasonCoverageCard({ lineId, area, scope }: { lineId: string; area?: string; scope?: string | null }) {
+  const cov = useLoad(() => getCoverage(lineId, 7, area), [lineId, area]);
   if (cov.error != null) return <ErrorNotice error={cov.error} />;
   if (!cov.data) return <Skeleton className="mb-4 h-52" />;
   const c = cov.data;
@@ -25,10 +25,10 @@ export function StopReasonCoverageCard({ lineId }: { lineId: string }) {
     <Card className="mb-4 px-4 py-3" >
       <section aria-labelledby="stop-cov-h" data-testid="stop-coverage">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="stop-cov-h" className="text-sm font-semibold text-ink">Stops with a reason <span className="font-normal text-ink-muted">· last {c.days} days</span></h2>
+          <h2 id="stop-cov-h" className="text-sm font-semibold text-ink">Stops with a reason <span className="font-normal text-ink-muted">· last {c.days} days{scope ? ` · ${scope}` : ""}</span></h2>
           <div className="flex items-center gap-2">
             {isSampleMode() && <Badge tone="info">Sample data</Badge>}
-            <Link href={`/floor/stops?l=${enc(lineId)}`} className="text-sm font-medium text-accent-strong hover:underline">Give reasons</Link>
+            <Link href={`/floor/stops?l=${enc(lineId)}${area ? `&area=${enc(area)}` : ""}`} className="text-sm font-medium text-accent-strong hover:underline">Give reasons</Link>
           </div>
         </div>
         <p className="mt-1 flex flex-wrap items-baseline gap-x-3 text-ink">

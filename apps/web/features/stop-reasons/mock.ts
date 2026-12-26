@@ -63,7 +63,7 @@ export const mockQueue = (machineId: string | null, lineId: string, machineName:
   const db = load();
   const top = [...new Set(db.used)].sort((a, b) => db.used.filter((x) => x === b).length - db.used.filter((x) => x === a).length).slice(0, 6);
   const tiles = [...top.map((id) => TREE.find((r) => r.id === id)!), ...TREE.filter((r) => !top.includes(r.id))].slice(0, 6);
-  return { machine_id: machineId, line_id: lineId, threshold_minutes: 10, sample_tree: true, tiles, reasons: TREE, stops: items(db, machineId ?? "sample-machine", machineName) };
+  return { machine_id: machineId, line_id: lineId, threshold_minutes: 10, sample_tree: true, tiles, reasons: TREE, stops: items(db, machineId ?? "sample-machine", machineName), waiting_elsewhere: 0 };
 };
 
 export function mockSync(list: StopReasonIn[]): StopReasonItemResult[] {

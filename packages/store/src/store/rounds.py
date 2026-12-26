@@ -223,7 +223,7 @@ def record_run(s: TenantSession, *, section_id: UUID, version: int, client_id: s
 # ---- compliance -----------------------------------------------------------------------------------------------------
 
 def compliance(s: TenantSession, plant_id: UUID, *, line_id: Optional[UUID] = None, days: int = 14,
-               now: Optional[datetime] = None) -> dict[str, Any]:
+               now: Optional[datetime] = None, only_rounds: Optional[set] = None, holds: Any = None) -> dict[str, Any]:
     """Done, late and skipped per round and per team, and the abnormal findings per machine and checkpoint."""
     require_visible(s, "plant", plant_id)
     now = now or datetime.now(timezone.utc)
@@ -235,6 +235,8 @@ def compliance(s: TenantSession, plant_id: UUID, *, line_id: Optional[UUID] = No
         where += " and coalesce(p.line_id, m.line_id) = :l"
         params["l"] = line_id
     templates = _template_rows(s, where, **params)
+    if only_rounds is not None:                       # the area filter (brief 346)
+        templates = [t for t in templates if t.id in only_rounds]
     rounds, by_team = [], {}
     for t in templates:
         if not t.frequency:
@@ -253,6 +255,8 @@ def compliance(s: TenantSession, plant_id: UUID, *, line_id: Optional[UUID] = No
                     "left join machine m on m.id = f.machine_id left join ticket k on k.id = f.ticket_id "
                     "where f.section_id = any(:ids) and f.found_at >= :since order by f.found_at desc limit :n",
                  ids=ids, since=since, n=MAX_FINDINGS) if ids else []
+    if holds is not None:
+        found = [f for f in found if holds(f.machine_id)]
     links = rows(s, "select l.section_id, l.checkpoint_id, l.machine_id, l.ticket_id, l.project_id, k.number as ticket_number, "
                     "pr.title as project_title from round_trend_link l left join ticket k on k.id = l.ticket_id "
                     "left join project pr on pr.id = l.project_id where l.section_id = any(:ids) order by l.created_at",

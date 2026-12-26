@@ -50,6 +50,13 @@ Proof (brief 315): `tests/e2e/test_from_zero.py:1` imports the sample DXF, publi
 
 A line of more than 12 machines is split into named areas in flow order. `apps/web/features/line-map/areas.ts:1` suggests them from the product links and the distance on the drawing; nothing is stored until a person with `plant_settings.lines` approves. `line_area` (`db/migrations/0340_line_areas.sql:1`) keeps one row per line: names, machine ids, who and when. A machine added later joins its neighbour's area when read. A removed machine drops out; changing the product links later does not regroup approved areas.
 
+## Filtering by area (brief 346)
+
+A line's pages can show one approved area; the choice is `?area=<id>|none|all` in the address. Server rule (`packages/rules/src/rules/line_areas.py`): a machine belongs to the area that lists it, else to "not in an area". This differs from the map, which walks a later machine into its neighbour's area when drawing. Offered only above 12 machines with approved areas; a suggestion never counts. Past numbers use the areas as they are now, and the screen says since when (`line_area.approved_at`). Numbers per area (`GET /lines/{id}/area-numbers`) add up to the line. OEE and throughput are not split. "My area" (`line_my_area`, `db/migrations/0346_area_filter.sql`) only sets a person's default filter. An alert rule may be limited to an area (`alert_rule.area_id`).
+
+- **If you change this:** overview, stops, work, tickets, KPIs, rounds, shift and handover pages, the department board, alert rules and the worker job `jobs_alert_rules`, "my area" on My overview.
+- Proof: `tests/e2e/test_line_area_filter.py`, `tests/perf/test_area_budgets.py`.
+
 ## No floor plan (brief 343)
 
 A fixed rule drafts the drawing from the machine order: rows that turn back, conveyors, side by side and side branches, sizes typical for the machine's shape kind with their source (`packages/rules/src/rules/draft_layout.py:1`). The order comes from the line setup's stations, else existing flow links, else numbers in the names, else what the machines are called. It is an ordinary draft version. `line_draft_layout` (`db/migrations/0343_draft_layout.sql:1`) marks it **not to scale** until a person confirms sizes and places, or a published version comes from a real floor plan (the import keeps the machine-to-machine links; areas and shapes are keyed by machine and stay). A draft is never used for distances or walking routes. A photo or sketch can lie under any drawing as a picture, scaled by one known distance; nothing is read from it.

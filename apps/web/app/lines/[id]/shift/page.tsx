@@ -8,7 +8,11 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, ButtonLink, Card, CardHeader, EmptyState, PageHeader, cx } from "@/components/ui/primitives";
+import { AreaFilter } from "@/features/line-areas/area-filter";
+import { ShiftAreaView } from "@/features/line-areas/shift-area-view";
+import { useLineArea } from "@/features/line-areas/use-line-area";
 import { LineTabs } from "@/features/lines/line-tabs";
+import { useT } from "@/lib/i18n/use-locale";
 import { getLine, getPlant } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
@@ -48,6 +52,8 @@ function ShiftInner() {
   const [buildError, setBuildError] = useState<unknown>(null);
   const autoBuilt = useRef(false);
   const reloadBoard = board.reload;
+  const areas = useLineArea(id);
+  const { t } = useT();
 
   async function build(shift: "last" | "current") {
     setBuilding(true);
@@ -128,6 +134,7 @@ function ShiftInner() {
           </div>
         } />
       <div className="print:hidden"><LineTabs lineId={line.id} /></div>
+      {day ? (areas.data.offered && <p className="mb-3 text-sm text-ink-muted">{t("area.meeting_whole")}</p>) : <AreaFilter state={areas} />}
       {day ? (
         o ? <DayView lineId={line.id} lineName={line.name} overview={o} />
           : ov.error != null ? <ErrorNotice error={ov.error} /> : <SkeletonRows rows={6} label="Loading the shifts" />
@@ -138,6 +145,7 @@ function ShiftInner() {
             {ov.error != null ? <ErrorNotice error={ov.error} />
               : building ? <SkeletonRows rows={6} label="Building the handover" />
               : rep.error != null ? <ErrorNotice error={rep.error} />
+              : report && areas.scope ? <ShiftAreaView reportId={report.id} scope={areas.scope} />
               : report ? <HandoverView report={report} onChange={setReport} extraWatch={watchFromChanges} />
               : !o || (reportId && !rep.data) ? <SkeletonRows rows={6} label="Loading the handover" />
               : (

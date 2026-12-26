@@ -34,6 +34,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from ..area_scope import AREA_DESCRIPTION, scope_of, split_of
 from ..db import tenant_db
 from ..deps import require
 
@@ -184,6 +185,18 @@ class ShiftReportOut(BaseModel):
     can_sign: bool
     can_acknowledge: bool
     summary_text: str = Field(description="Plain, email-ready text (copy it; nothing is sent from here)")
+
+
+class ShiftAreaOut(BaseModel):
+    area_id: str
+    area_name: str
+    machines: int
+    total: int
+    stops: int
+    downtime_seconds: int
+    mttr_minutes: Optional[float] = None
+    scrap: int
+    sections: list[SectionOut]
 
 
 class ReportListItem(BaseModel):
@@ -414,7 +427,7 @@ def _hhmm(ts: datetime) -> str:
 
 # ---- report building (fixed rules) ----------------------------------------------------------
 
-def _build_facts(s: Any, line_id: UUID, window: Any, cal: CalendarIn) -> dict[str, Any]:
+def _build_facts(s: Any, line_id: UUID, window: Any, cal: CalendarIn, scope: Any = None) -> dict[str, Any]:
     """Read the shift's data and turn it into numbered facts per section, plus the SQDC tiles. No AI."""
     from rules import shift as rs
 
@@ -422,6 +435,21 @@ def _build_facts(s: Any, line_id: UUID, window: Any, cal: CalendarIn) -> dict[st
     start, end = window.start, window.end
     periods, stops, names, events = _kpi_inputs(s, line_id, start, end)
     flags = repo.process_flags(s, line_id, start, end)
+    whole = (periods, stops)
+    keep, incident_ok = (lambda machine_id: True), (lambda incident_id: True)
+    if scope:                                   # the same rows, kept to one area (brief 346)
+        from store import line_areas
+
+        of_incident = line_areas.incident_machines(s, line_id)
+        keep = scope.holds
+
+        def incident_ok(incident_id: Any) -> bool:
+            return scope.holds(of_incident.get(str(incident_id)))
+
+        periods = [p for p in periods if keep(p.machine_id)]
+        stops = [x for x in stops if keep(x.machine_id)]
+        events = [e for e in events if keep(e.machine_id)]
+        flags = [f for f in flags if keep(f.machine_id)]
     cur_report = repo.find_report(s, line_id, start)
     safety = cur_report.safety.get("events") if cur_report else None
     roll = rs.rollup(periods, stops, start=start, end=end, planned_output=rs.planned_for(_rules_calendar(cal), start, end),
@@ -435,7 +463,9 @@ def _build_facts(s: Any, line_id: UUID, window: Any, cal: CalendarIn) -> dict[st
         facts[section].append({"id": fid, "text": text, "href": href})
 
     kpis_href = f"/lines/{line_id}/kpis"
-    if roll.has_counts:
+    if scope:
+        pass                                    # output and OEE are the whole line's: not split by area
+    elif roll.has_counts:
         plan = (f" of {roll.planned_output} planned ({_pct(roll.attainment)})" if roll.planned_output
                 else " (no plan set for this line)")
         add("output", "output", f"Output {roll.good} good units{plan}", kpis_href)
@@ -444,7 +474,8 @@ def _build_facts(s: Any, line_id: UUID, window: Any, cal: CalendarIn) -> dict[st
                               f"{_pct(roll.performance)}, quality {_pct(roll.quality)}", kpis_href)
     else:
         add("output", "output", "No production counts imported for this shift", kpis_href)
-    add("oee", "downtime", f"Unplanned downtime {_fmt_min(roll.unplanned_minutes)} in {roll.stops} stops; planned "
+    if not scope:
+        add("oee", "downtime", f"Unplanned downtime {_fmt_min(roll.unplanned_minutes)} in {roll.stops} stops; planned "
                            f"stops {_fmt_min(roll.planned_minutes)}", kpis_href)
     for i, p in enumerate(rs.top_problems(stops, start=start, end=end), 1):
         mname = names.get(p.machine_id or "", None) or ("Line" if not p.machine_id else p.machine_id)
@@ -460,31 +491,31 @@ def _build_facts(s: Any, line_id: UUID, window: Any, cal: CalendarIn) -> dict[st
                                      f"{mins:g} min", f"/machines/{e.machine_id}" if e.machine_id else kpis_href)
     if len(unplanned) > MAX_STOPS_SHOWN:
         add("stops", "stops-more", f"{len(unplanned) - MAX_STOPS_SHOWN} shorter stops not listed", kpis_href)
-    for i in repo.incidents_in_window(s, line_id, start, end):
+    for i in (x for x in repo.incidents_in_window(s, line_id, start, end) if keep(x.machine_id)):
         state = ("resolved" if i.resolved_at and i.resolved_at < end else "open")
         fix = f"; fixed by: {i.fix_text}" if state == "resolved" and i.fix_text else ""
         add("incidents", f"inc-{i.id}", f"Incident {state}: {i.title} on {i.machine_name or 'the line'}"
                                         f"{f' ({i.fault_code})' if i.fault_code else ''}, severity {i.severity}{fix}",
             f"/incidents/{i.id}")
-    for h in repo.handover_notes(s, line_id, start, end):
+    for h in (x for x in repo.handover_notes(s, line_id, start, end) if incident_ok(x.incident_id)):
         who = f"{h.from_name} to {h.to_name}" if h.from_name and h.to_name else "handover"
         add("incidents", f"hand-{h.id}", f"Handover ({who}) on {h.incident_title}: {h.text}",
             f"/incidents/{h.incident_id}")
-    if roll.scrap_rate is not None:
+    if roll.scrap_rate is not None and not scope:
         add("quality", "scrap", f"Scrap {roll.scrap} units ({_pct(roll.scrap_rate)} of output)", kpis_href)
     for f in flags:
         kind = "Out of spec" if f.kind == "out_of_spec" else "SPC flag"
         add("process", f"flag-{f.id}", f"{kind} at {_hhmm(f.start_ts)}: {f.machine_name}, {f.parameter_name}: "
                                         f"{f.title}", f"/machines/{f.machine_id}/process")
-    for p in repo.parts_used(s, line_id, start, end):
+    for p in (x for x in repo.parts_used(s, line_id, start, end) if incident_ok(x.incident_id)):
         add("parts", f"part-{p.event_id}", f"Part used: {p.catalog} x{p.qty} on {p.incident_title}",
             f"/incidents/{p.incident_id}")
-    for a in repo.open_incident_actions(s, line_id):
+    for a in (x for x in repo.open_incident_actions(s, line_id) if incident_ok(x.incident_id)):
         due = f", due {a.due_on.isoformat()}" if a.due_on else ""
         add("actions", f"iact-{a.id}", f"Open action: {a.title} ({a.incident_title}){due}", f"/incidents/{a.incident_id}")
     linked = {a.id for a in repo.open_incident_actions(s, line_id)}
     for m in repo.list_actions(s, line_id):
-        if m.incident_action_id in linked:
+        if m.incident_action_id in linked or (scope and not incident_ok(m.incident_id)):
             continue
         due = f", due {m.due_on.isoformat()}" if m.due_on else ""
         owner = f", owner {m.owner_name}" if m.owner_name else ""
@@ -493,6 +524,29 @@ def _build_facts(s: Any, line_id: UUID, window: Any, cal: CalendarIn) -> dict[st
     return {"window": {"name": window.name, "day": window.day.isoformat(), "start": start.isoformat(),
                        "end": end.isoformat()},
             "numbers": _numbers(roll), "tiles": [asdict(t) for t in tiles], "sections": sections}
+
+
+def _area_view(s: Any, report: Any, line_id: UUID, split: Any, scope: Any) -> "ShiftAreaOut":
+    """One area of a shift report: its numbers (the same rule as /area-numbers) and its own facts."""
+    from types import SimpleNamespace
+
+    from rules import line_areas as la
+
+    start, end = report.start_at, report.end_at
+    periods, stops, _, _ = _kpi_inputs(s, line_id, start, end)
+    got = next(a for a in la.area_numbers(split, stops, periods, start=start, end=end).areas if a.area_id == scope.id)
+    window = SimpleNamespace(name=report.shift_name, day=report.shift_day, start=start, end=end)
+    built = _build_facts(s, line_id, window, _load_calendar(s, line_id), scope)
+    sections, n = [], 0
+    for sec in built["sections"]:
+        out = []
+        for f in sec["facts"]:
+            n += 1
+            out.append(ShiftFactOut(id=f["id"], label=f"F{n}", text=f["text"], href=f.get("href")))
+        sections.append(SectionOut(key=sec["key"], title=sec["title"], facts=out))
+    return ShiftAreaOut(area_id=scope.id, area_name=scope.name, machines=len(scope.machine_ids), total=scope.total,
+                        stops=got.stops, downtime_seconds=got.downtime_seconds, mttr_minutes=got.mttr_minutes,
+                        scrap=got.scrap, sections=sections)
 
 
 def _flat_facts(sections: list[dict[str, Any]]):
@@ -758,6 +812,18 @@ def build_shift_report(line_id: UUID, body: ShiftBuildIn, now: Optional[str] = Q
 def get_shift_report(report_id: UUID, principal=Depends(require("plant:read"))) -> ShiftReportOut:
     with tenant_db(principal) as s:
         return report_out(_repo().get_report(s, report_id), principal)
+
+
+@router.get("/shift-reports/{report_id}/area", response_model=ShiftAreaOut)
+def get_shift_report_area(report_id: UUID, area: str = Query(max_length=64, description=AREA_DESCRIPTION),
+                          principal=Depends(require("plant:read"))) -> ShiftAreaOut:
+    with tenant_db(principal) as s:
+        report = _repo().get_report(s, report_id)
+        split, _ = split_of(s, report.line_id)
+        scope = scope_of(s, report.line_id, area)
+        if scope is None:
+            raise HTTPException(404, "that is not an approved area of this line")
+        return _area_view(s, report, report.line_id, split, scope)
 
 
 @router.patch("/shift-reports/{report_id}", response_model=ShiftReportOut)

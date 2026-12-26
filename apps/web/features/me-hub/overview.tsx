@@ -8,6 +8,7 @@ import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Card, CardHeader, PageHeader } from "@/components/ui/primitives";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { NextStep } from "@/features/empty-states";
+import { MyAreaCard } from "@/features/line-areas/my-area-card";
 import { useLoad } from "@/features/plants/use-load";
 import { getSummary, ME_USES_API, type Summary } from "./api";
 import { minutesText } from "@/features/metric-source/format";
@@ -74,6 +75,7 @@ export function Overview() {
       {d && (
         <>
           <Today rows={d.today} />
+          <MyAreaCard />
           <Kpis kpis={d.kpis} />
           <div className="grid gap-4 md:grid-cols-3">
             <Box title="Last verified wins" id="me-wins">

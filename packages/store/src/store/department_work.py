@@ -508,7 +508,7 @@ _CAUSES = ("(select distinct on (stop_id, segment) stop_id, segment, department_
 def stops(s: TenantSession, plant_id: UUID, *, since: datetime, limit: Optional[int] = None) -> list[dict[str, Any]]:
     """Unplanned stops of the plant since ``since``, newest first, each part with its minutes and tagged cause."""
     got = rows(s, f"select e.id, e.started_at, e.ended_at, e.reason_text, e.reason_code, l.name as line_name, "
-                  f"m.name as machine_name, sp.split_at, c.segment, c.department_key {_STOPS} "
+                  f"m.name as machine_name, e.machine_id, l.id as line_id, sp.split_at, c.segment, c.department_key {_STOPS} "
                   f"left join {_CAUSES} on c.stop_id = e.id "
                   "where l.plant_id = :p and not e.planned and e.started_at >= :since order by e.started_at desc, e.id limit :n",
                p=plant_id, since=since, n=clamp_limit(limit))
@@ -517,7 +517,7 @@ def stops(s: TenantSession, plant_id: UUID, *, since: datetime, limit: Optional[
         for seg in (0, 1) if r.split_at is not None else (0,):
             part = out.setdefault((r.id, seg), {
                 "stop_id": r.id, "segment": seg, "started_at": r.started_at, "line_name": r.line_name,
-                "machine_name": r.machine_name, "reason": r.reason_text or r.reason_code, "department_key": None,
+                "machine_name": r.machine_name, "line_id": r.line_id, "machine_id": r.machine_id, "reason": r.reason_text or r.reason_code, "department_key": None,
                 "minutes": round(segment_minutes(r.started_at, r.ended_at, r.split_at, seg), 1)})
             if r.segment == seg:
                 part["department_key"] = r.department_key

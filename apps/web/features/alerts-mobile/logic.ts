@@ -39,7 +39,7 @@ export function validateRule(r: AlertRuleBody): string | null {
 export function toBody(r: AlertRule): AlertRuleBody {
   return { kind: r.kind, threshold: r.threshold, enabled: r.enabled, channel: r.channel, quiet_start: r.quiet_start,
     quiet_end: r.quiet_end, utc_offset_minutes: r.utc_offset_minutes, escalate_after_minutes: r.escalate_after_minutes,
-    daily_cap: r.daily_cap };
+    daily_cap: r.daily_cap, ...(r.area_id ? { area_id: r.area_id } : {}) };
 }
 
 /** Newest first, unacknowledged before acknowledged, escalations (you are the backup) first among open ones. */

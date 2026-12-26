@@ -110,7 +110,7 @@ export function approvalOf(decisions: { team: string; decision: Decision; by_nam
   return { teams, state: has("rejected") ? "rejected" : has("changes") ? "changes" : teams.every((t) => t.state === "approved") ? "approved" : "pending" };
 }
 
-export interface StopPart { stop_id: string; segment: number; started_at: string; line_name: string; machine_name: string | null; reason: string | null; minutes: number; department_key: string | null }
+export interface StopPart { stop_id: string; segment: number; started_at: string; line_name: string; machine_name: string | null; reason: string | null; minutes: number; department_key: string | null; line_id?: string | null; machine_id?: string | null }
 
 /** Minutes per department: each tagged stop part's own minutes. */
 export function causeTotals(parts: Pick<StopPart, "minutes" | "department_key">[]): Record<string, number> {

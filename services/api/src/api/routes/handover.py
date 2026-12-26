@@ -41,6 +41,7 @@ class HandoverItemOut(BaseModel):
     source_kind: str
     source_id: str
     href: str
+    machine_id: Optional[str] = Field(default=None, description="The record's machine, for the area filter")
 
 
 class ShiftHandoverOut(BaseModel):
@@ -100,12 +101,18 @@ class HandoverNameIn(BaseModel):
     name: str = Field(min_length=1, max_length=120)
 
 
-def _out(h: Any, principal: Any) -> ShiftHandoverOut:
+def _machines(s: Any, items: list[Any]) -> dict[tuple[str, str], str]:
+    from store import line_areas
+
+    return line_areas.source_machines(s, [(i.source_kind, i.source_id) for h in items for i in h.items])
+
+
+def _out(h: Any, principal: Any, machines: Optional[dict] = None) -> ShiftHandoverOut:
     me = str(principal.user_id)
     return ShiftHandoverOut(
         id=h.id, line_id=h.line_id, href=f"/lines/{h.line_id}/handover?id={h.id}", shift_name=h.shift_name,
         start_at=h.start_at, end_at=h.end_at, status=h.status, summary=h.summary, numbers=h.numbers,
-        items=[HandoverItemOut(**i.__dict__) for i in h.items], lead_note=h.lead_note, voice_note=h.voice_note,
+        items=[HandoverItemOut(**i.__dict__, machine_id=(machines or {}).get((i.source_kind, i.source_id))) for i in h.items], lead_note=h.lead_note, voice_note=h.voice_note,
         signed_name=h.signed_name, signed_at=h.signed_at, acknowledged_name=h.acknowledged_name,
         acknowledged_at=h.acknowledged_at, can_edit=h.status == "draft", can_sign=h.status == "draft",
         can_acknowledge=h.status == "signed" and (h.signed_by is None or str(h.signed_by) != me))
@@ -116,8 +123,8 @@ def build_handover(line_id: UUID, body: HandoverDraftIn, principal=Depends(requi
     from store import handover
 
     with tenant_db(principal) as s:
-        return _out(handover.build_draft(s, line_id, shift_name=body.shift_name, start_at=body.start_at,
-                                         end_at=body.end_at), principal)
+        h = handover.build_draft(s, line_id, shift_name=body.shift_name, start_at=body.start_at, end_at=body.end_at)
+        return _out(h, principal, _machines(s, [h]))
 
 
 @router.get("/lines/{line_id}/handovers", response_model=ShiftHandoverPage)
@@ -129,7 +136,8 @@ def list_handovers(line_id: UUID, q: Optional[str] = Query(default=None, max_len
 
     with tenant_db(principal) as s:
         p = handover.search(s, line_id, q=q, status=status, cursor=cursor, limit=limit)
-        return ShiftHandoverPage(items=[_out(h, principal) for h in p.items], next_cursor=p.next_cursor)
+        machines = _machines(s, p.items)
+        return ShiftHandoverPage(items=[_out(h, principal, machines) for h in p.items], next_cursor=p.next_cursor)
 
 
 @router.get("/lines/{line_id}/handovers/waiting", response_model=list[HandoverWaitingOut])
@@ -147,7 +155,8 @@ def get_handover(handover_id: UUID, principal=Depends(require("plant:read"))) ->
     from store import handover
 
     with tenant_db(principal) as s:
-        return _out(handover.get(s, handover_id), principal)
+        h = handover.get(s, handover_id)
+        return _out(h, principal, _machines(s, [h]))
 
 
 @router.patch("/handovers/{handover_id}", response_model=ShiftHandoverOut)
@@ -155,7 +164,8 @@ def edit_handover(handover_id: UUID, body: HandoverNotesIn, principal=Depends(re
     from store import handover
 
     with tenant_db(principal) as s:
-        return _out(handover.update_notes(s, handover_id, lead_note=body.lead_note, voice_note=body.voice_note), principal)
+        h = handover.update_notes(s, handover_id, lead_note=body.lead_note, voice_note=body.voice_note)
+        return _out(h, principal, _machines(s, [h]))
 
 
 @router.post("/handovers/{handover_id}/sign", response_model=ShiftHandoverOut)
@@ -163,7 +173,8 @@ def sign_handover(handover_id: UUID, body: HandoverNameIn, principal=Depends(req
     from store import handover
 
     with tenant_db(principal) as s:
-        return _out(handover.sign(s, handover_id, body.name), principal)
+        h = handover.sign(s, handover_id, body.name)
+        return _out(h, principal, _machines(s, [h]))
 
 
 @router.post("/handovers/{handover_id}/acknowledge", response_model=ShiftHandoverOut)
@@ -171,7 +182,8 @@ def acknowledge_handover(handover_id: UUID, body: HandoverNameIn, principal=Depe
     from store import handover
 
     with tenant_db(principal) as s:
-        return _out(handover.acknowledge(s, handover_id, body.name), principal)
+        h = handover.acknowledge(s, handover_id, body.name)
+        return _out(h, principal, _machines(s, [h]))
 
 
 @router.get("/handovers/{handover_id}/text", response_model=HandoverTextOut)
