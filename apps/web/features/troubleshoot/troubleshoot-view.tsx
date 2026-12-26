@@ -21,7 +21,7 @@ import { useT } from "@/lib/i18n/use-locale";
 import { FixesPanel } from "./fixes-panel";
 import { askTroubleshoot, countPendingFaultCodes, listFaultCodes, uploadFaultManual } from "./api";
 import {
-  MAX_QUESTION, aiNote, askProblem, citationNumbers, fileProblem, fmtDowntime,
+  MAX_QUESTION, aiNote, askProblem, checkedCitations, citationNumbers, extraFound, fileProblem, fmtDowntime,
   jobSummary, likelihoodOf, matchCodes, orderedCitations, orderedSafety, prefillCode, workOrderHref,
 } from "./logic";
 import type { AnswerItem, FaultJobResult, SafetyLine, TroubleshootAnswer } from "./types";
@@ -160,6 +160,26 @@ function LastTimePanel({ a, nums }: { a: TroubleshootAnswer; nums: Map<string, n
   );
 }
 
+/** The files' own words for the question, with the page: the answer a person gets with AI off (brief 355). */
+function FoundPanel({ a }: { a: TroubleshootAnswer }) {
+  const { t } = useT();
+  const found = extraFound(a);
+  if (!found.length) return null;
+  return (
+    <Card>
+      <CardHeader title={t("troubleshoot.found_title")} subtitle={t("troubleshoot.found_sub")} />
+      <ul className="divide-y divide-line">
+        {found.map((f, n) => (
+          <li key={`${f.source_id}-${n}`} className="px-4 py-3">
+            <div className="text-sm font-medium text-ink">{f.label}</div>
+            <q className="mt-1 block whitespace-pre-line break-words font-mono text-xs text-ink-muted">{f.quote.replace(/ {2,}/g, "  ")}</q>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
 function Sources({ a, nums }: { a: TroubleshootAnswer; nums: Map<string, number> }) {
   const { t } = useT();
   const cits = orderedCitations(a);
@@ -191,6 +211,7 @@ function Sources({ a, nums }: { a: TroubleshootAnswer; nums: Map<string, number>
 function AnswerView({ a, plantId }: { a: TroubleshootAnswer; plantId: string }) {
   const { t } = useT();
   const nums = useMemo(() => citationNumbers(a), [a]);
+  const checked = useMemo(() => checkedCitations(a), [a]);
   if (a.refused) {
     return (
       <div className="space-y-4" aria-live="polite">
@@ -209,7 +230,7 @@ function AnswerView({ a, plantId }: { a: TroubleshootAnswer; plantId: string }) 
   const text = answerText([...a.causes, ...a.checks, ...a.fix_steps].map((i) => i.text).concat(a.not_covered ?? ""));
   return (
     <CitedAnswer feature="troubleshoot" machineId={a.machine_id} question={[a.fault_code, a.question].filter(Boolean).join(" ")}
-      answerText={text} citations={a.citations}>
+      answerText={text} citations={checked}>
     <div className="space-y-4" aria-live="polite">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone="accent">{a.label}</Badge>
@@ -226,6 +247,7 @@ function AnswerView({ a, plantId }: { a: TroubleshootAnswer; plantId: string }) 
       <Causes items={a.causes} nums={nums} />
       <Steps title={t("troubleshoot.checks_title")} items={a.checks} nums={nums} ordered />
       <Steps title={t("troubleshoot.fix_title")} items={a.fix_steps} nums={nums} ordered />
+      <FoundPanel a={a} />
       <PartsPanel a={a} nums={nums} plantId={plantId} />
       <LastTimePanel a={a} nums={nums} />
       <Sources a={a} nums={nums} />

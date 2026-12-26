@@ -819,6 +819,8 @@
 "troubleshoot.causes_title","Likely causes","Causas probables","features/troubleshoot/troubleshoot-view.tsx","not yet reviewed by a person"
 "troubleshoot.checks_title","Check first","Revise primero","features/troubleshoot/troubleshoot-view.tsx","not yet reviewed by a person"
 "troubleshoot.fix_title","Fix steps from the manual","Pasos de reparación del manual","features/troubleshoot/troubleshoot-view.tsx","not yet reviewed by a person"
+"troubleshoot.found_sub","Line main and manual pages, in their own words","Línea principal y páginas del manual, con sus propias palabras","features/troubleshoot/troubleshoot-view.tsx","not yet reviewed by a person"
+"troubleshoot.found_title","Found in your documents","Encontrado en sus documentos","features/troubleshoot/troubleshoot-view.tsx","not yet reviewed by a person"
 "troubleshoot.gist","Gist","Resumen","features/troubleshoot/troubleshoot-view.tsx","not yet reviewed by a person"
 "troubleshoot.last_time_sub","From this machine's work orders","De las órdenes de trabajo de esta máquina","features/troubleshoot/troubleshoot-view.tsx","not yet reviewed by a person"
 "troubleshoot.last_time_title","Last time this happened","La última vez que pasó","features/troubleshoot/troubleshoot-view.tsx","not yet reviewed by a person"

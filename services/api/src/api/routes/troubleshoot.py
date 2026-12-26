@@ -31,6 +31,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from ..db import tenant_db
 from ..deps import read_upload, require
+from ..passage_search import with_meaning
 from .jobs import JobAccepted, _accept, _idem, _store_document
 
 router = APIRouter(tags=["troubleshoot"])
@@ -168,6 +169,15 @@ class CitationOut(BaseModel):
     gist_label: Optional[str] = Field(default=None, description="Label marking the gist as a translation")
 
 
+class FoundOut(BaseModel):
+    source_id: str
+    kind: Literal["manual", "line_main", "draft"]
+    label: str
+    quote: str = Field(description="The exact words on file")
+    document_id: Optional[str] = None
+    page: Optional[int] = None
+
+
 class TroubleshootOut(BaseModel):
     machine_id: UUID
     fault_code: Optional[str]
@@ -181,6 +191,9 @@ class TroubleshootOut(BaseModel):
     last_time: list[LastTimeOut] = Field(description="Similar past work orders: what fixed it last time")
     safety: list[SafetyLineOut]
     citations: list[CitationOut]
+    found: list[FoundOut] = Field(default_factory=list,
+                                  description="Where the files answer in their own words: line main, then manual "
+                                              "pages. Found with or without AI")
     not_covered: Optional[str] = Field(description="Set when the sources on file do not cover the question")
     ai_status: Literal["used", "not_needed", "failed", "unparsed", "not_configured"]
     language: Literal["en", "es"] = Field(default="en", description="Language of the model-written text")
@@ -311,8 +324,9 @@ def load_context(s: Any, machine_id: UUID, tenant_id: str):
             manuals.append((m, read_pdf(get_documents().get(m.storage_ref, tenant_id))))
         except Exception as exc:  # noqa: BLE001 - missing or unreadable file: search the other manuals
             log.warning("troubleshoot_manual_unreadable", extra={"error_class": type(exc).__name__})
-    return build_context(machine, devices=devices, key_parts=kparts, lifecycle=life, items=items, faults=faults,
-                         manuals=manuals, orders=orders)
+    ctx = build_context(machine, devices=devices, key_parts=kparts, lifecycle=life, items=items, faults=faults,
+                        manuals=manuals, orders=orders)
+    return with_meaning(ctx, s, [m.document_id for m, _ in manuals])
 
 
 def get_context_loader() -> Callable[[Any, UUID], Any]:
@@ -340,7 +354,8 @@ def get_troubleshoot_llm():
         return None
 
 
-def answer_out(machine_id: UUID, a: Any, ai_status: Optional[str] = None) -> TroubleshootOut:
+def answer_out(machine_id: UUID, a: Any, ai_status: Optional[str] = None,
+               found: Sequence[Any] = ()) -> TroubleshootOut:
     from ai.features.troubleshoot import answer_dict
 
     d = answer_dict(a)
@@ -349,7 +364,8 @@ def answer_out(machine_id: UUID, a: Any, ai_status: Optional[str] = None) -> Tro
         refusal=d["refusal"], causes=d["causes"], checks=d["checks"], fix_steps=d["fix_steps"], parts=d["parts"],
         last_time=d["last_time"], safety=d["safety"], citations=d["citations"], not_covered=d["not_covered"],
         ai_status=ai_status or d["ai_status"], language=d.get("language", "en"),
-        refusal_translated=d.get("refusal_translated"), not_covered_translated=d.get("not_covered_translated"))
+        refusal_translated=d.get("refusal_translated"), not_covered_translated=d.get("not_covered_translated"),
+        found=[f.__dict__ for f in found])
 
 
 def answer_language(language: Optional[str], user_locale: Optional[str]) -> str:
@@ -495,7 +511,7 @@ def reject_fault_code(machine_id: UUID, extraction_id: UUID, body: RejectIn,
 @router.post("/machines/{machine_id}/troubleshoot", response_model=TroubleshootOut)
 def troubleshoot_machine(machine_id: UUID, body: TroubleshootIn, principal=Depends(require("ai:use")),
                          loader=Depends(get_context_loader), llm=Depends(get_troubleshoot_llm)) -> TroubleshootOut:
-    from ai.features.troubleshoot import screen_question, troubleshoot
+    from ai.features.troubleshoot import attach_found, screen_question, troubleshoot
 
     if not principal.has_scope("plant:read"):    # the answer reads the machine's data
         raise HTTPException(403, "Missing scope: plant:read")
@@ -510,7 +526,8 @@ def troubleshoot_machine(machine_id: UUID, body: TroubleshootIn, principal=Depen
     started = time.monotonic()
     a = troubleshoot(llm, ctx, question=question, fault_code=code, language=lang)
     _log_usage(principal, a, int((time.monotonic() - started) * 1000))
-    return answer_out(machine_id, a, "not_configured" if llm is None else None)
+    found = attach_found(ctx, a)
+    return answer_out(machine_id, a, "not_configured" if llm is None else None, found)
 
 
 __all__ = ["AI_LABEL", "JOB_KIND", "RULE_LABEL", "TroubleshootOut", "answer_language", "answer_out", "build_context",

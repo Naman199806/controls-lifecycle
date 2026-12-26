@@ -28590,6 +28590,27 @@ export interface components {
              */
             name: "maximo" | "sap_pm" | "fiix" | "maintainx" | "generic";
         };
+        /** FoundOut */
+        FoundOut: {
+            /** Document Id */
+            document_id?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "manual" | "line_main" | "draft";
+            /** Label */
+            label: string;
+            /** Page */
+            page?: number | null;
+            /**
+             * Quote
+             * @description The exact words on file
+             */
+            quote: string;
+            /** Source Id */
+            source_id: string;
+        };
         /** FramePolicyOut */
         FramePolicyOut: {
             /** Allowed Origins */
@@ -54008,6 +54029,11 @@ export interface components {
              * @description Fix steps from the manual
              */
             fix_steps: components["schemas"]["AnswerItem"][];
+            /**
+             * Found
+             * @description Where the files answer in their own words: line main, then manual pages. Found with or without AI
+             */
+            found?: components["schemas"]["FoundOut"][];
             /**
              * Label
              * @description Trust label to show with the answer

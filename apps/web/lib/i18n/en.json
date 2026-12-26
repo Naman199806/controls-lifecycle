@@ -135,6 +135,8 @@
   "troubleshoot.last_time_title": "Last time this happened",
   "troubleshoot.last_time_sub": "From this machine's work orders",
   "troubleshoot.no_description": "No description",
+  "troubleshoot.found_title": "Found in your documents",
+  "troubleshoot.found_sub": "Line main and manual pages, in their own words",
   "troubleshoot.sources_title": "Sources",
   "troubleshoot.sources_sub": "Every line above cites one of these",
   "troubleshoot.source_aria": "Source {n}",

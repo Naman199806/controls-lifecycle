@@ -190,13 +190,14 @@ class MachineManual:
 
 
 def machine_manuals(s: TenantSession, machine_id: UUID, limit: int = 5) -> list[MachineManual]:
-    """Manuals read for this machine (any parts or fault-code proposal names it), newest first. Bounded:
-    the assistant searches their page text."""
+    """Manuals read for this machine, newest first. Bounded: the assistant searches their page text. A manual that
+    gave no part or fault-code row is one too (``machine_manual``, brief 332): its words can still answer."""
     require_visible(s, "machine", machine_id)
     got = rows(s, "select d.id, d.filename, d.storage_path, d.created_at from document d where d.id in ("
                   f"select x.source_document_id from extraction x where x.source_kind = '{SOURCE_KIND}' "
-                  "and x.payload->>'machine_id' = :m) order by d.created_at desc, d.id limit :n",
-               m=str(machine_id), n=max(1, min(limit, 20)))
+                  "and x.payload->>'machine_id' = :m union select mm.document_id from machine_manual mm "
+                  "where mm.machine_id = :id) order by d.created_at desc, d.id limit :n",
+               m=str(machine_id), id=machine_id, n=max(1, min(limit, 20)))
     return [MachineManual(r.id, r.filename, r.storage_path, r.created_at) for r in got]
 
 

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  aiNote, askProblem, citationNumbers, fileProblem, fmtDowntime, jobSummary, likelihoodOf, matchCodes, normalizeCode,
+  aiNote, askProblem, checkedCitations, citationNumbers, extraFound, fileProblem, fmtDowntime, jobSummary, likelihoodOf, matchCodes, normalizeCode,
   orderedCitations, orderedSafety, prefillCode, shelfLabel,
 } from "./logic";
 import { MOCK_LIBRARY, mockAnswer } from "./mock";
@@ -19,6 +19,14 @@ test("fileProblem accepts PDFs up to 25 MB only", () => {
   assert.match(fileProblem({ name: "alarms.xlsx", size: 10 }) ?? "", /PDF/);
   assert.match(fileProblem({ name: "a.pdf", size: 0 }) ?? "", /empty/);
   assert.match(fileProblem({ name: "a.pdf", size: 26 * 1024 * 1024 }) ?? "", /25 MB/);
+});
+
+test("extraFound leaves out what is already a source", () => {
+  const a = mockAnswer("m", "E-101", "");
+  const place = (source_id: string) => ({ source_id, kind: "manual" as const, label: "SAMPLE p.1", quote: "Clamp", page: 1 });
+  assert.deepEqual(extraFound({ ...a, found: [place(a.citations[0].id), place("manual:x:p9")] }).map((f) => f.source_id), ["manual:x:p9"]);
+  assert.deepEqual(extraFound({ ...a, found: undefined }), []);
+  assert.equal(checkedCitations({ ...a, citations: [], found: [place("manual:x:p9")] })[0].quote, "Clamp");
 });
 
 test("normalizeCode matches the parser's key", () => {
