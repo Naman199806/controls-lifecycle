@@ -1,6 +1,6 @@
 /** Line Hub (brief 121) display logic. Pure and unit-tested. Who may approve is decided on the server by fixed rules
  *  (rules.review_routing); the mock mirrors the same rules only so the screens can be seen offline. */
-import type { ChangeRequest, CrStatus, DiffLine, HubKind, ItemStatus, Owned, Steward, StewardIn } from "./types";
+import type { Person, ChangeRequest, CrStatus, DiffLine, HubKind, ItemStatus, Owned, Steward, StewardIn } from "./types";
 
 export const KIND_LABEL: Record<HubKind, string> = {
   troubleshooting: "Troubleshooting guide", sop: "SOP", drawing: "Drawing", fmea: "FMEA", settings: "Settings",
@@ -167,4 +167,9 @@ export function readOfflineStore<T>(raw: string | null): OfflineEntry<T>[] {
   } catch {
     return [];
   }
+}
+
+/** A company member as the pickers show them: the name they gave, else their email, else the start of their id. */
+export function personOf(m: { user_id: string; role: string; name?: string | null; email?: string | null }): Person {
+  return { user_id: m.user_id, role: m.role, name: m.name?.trim() || m.email?.trim() || `Member ${m.user_id.slice(0, 8)}` };
 }
