@@ -508,6 +508,46 @@ def derived_start(s: TenantSession, connection_id: UUID, at_: datetime) -> datet
     return min(at_, r.a) if r is not None and r.a is not None else at_
 
 
+@dataclass(frozen=True)
+class LiveStateIn:
+    machine_id: UUID
+    state: str                           # running | stopped | faulted | idle
+    since: datetime
+    reason_code: Optional[str] = None
+    reason_text: Optional[str] = None
+
+
+def set_live_states(s: TenantSession, connection_id: UUID, states: Sequence[LiveStateIn]) -> None:
+    """What each machine of this connection is doing now, where the map, the floor screen and the machine card read it
+    (``live_source``, brief 86). A state that has not changed keeps its earlier start: a rebuild only sees from the
+    hour on."""
+    c = get(s, connection_id)
+    on_line = {r.id for r in rows(s, "select id from machine where line_id = :l", l=c.line_id)}
+    for x in states:
+        if x.machine_id not in on_line:
+            continue
+        execute(s, """
+            insert into live_source (id, tenant_id, kind, machine_id, state, state_since, state_reason_code,
+                                     state_reason_text, last_seen)
+            values (:i, :t, :k, :m, :st, :since, :code, :txt, now())
+            on conflict (tenant_id, machine_id, kind) do update set
+              state_since = case when live_source.state = excluded.state
+                                  and live_source.state_since < excluded.state_since
+                                 then live_source.state_since else excluded.state_since end,
+              state = excluded.state, state_reason_code = excluded.state_reason_code,
+              state_reason_text = excluded.state_reason_text, last_seen = now(), updated_at = now()""",
+                i=uuid7(), t=s.tenant_id, k=c.kind, m=x.machine_id, st=x.state, since=x.since,
+                code=(x.reason_code or "")[:100] or None, txt=(x.reason_text or "")[:500] or None)
+
+
+def touch_live(s: TenantSession, connection_id: UUID) -> None:
+    """The collector is reading this connection: its machines' states are still current."""
+    c = get(s, connection_id)
+    execute(s, "update live_source set last_seen = now(), updated_at = now() where kind = :k and machine_id in "
+               "(select machine_id from signal_map where connection_id = :c and role = 'run_state')",
+            k=c.kind, c=connection_id)
+
+
 def replace_derived(s: TenantSession, connection_id: UUID, start: datetime, end: datetime,
                     stops: Sequence[DerivedStop], runs: Sequence[DerivedRun]) -> list[DerivedStop]:
     """Replace this connection's derived rows starting in [start, end). Returns the faulted stops that were not
@@ -562,8 +602,9 @@ def replace_derived(s: TenantSession, connection_id: UUID, start: datetime, end:
 __all__ = [
     "Connection", "ConnectionGap", "ConnEvent", "DEFAULT_AUTOMATION", "GapIn", "gaps_between", "line_gaps",
     "save_gaps", "DerivedRun", "DerivedStop", "KINDS", "MapIn", "MapRow",
-    "RawSignal", "ROLES", "STATUSES", "SaveSignalsResult", "SignalIn", "check_label", "create", "derived_start",
+    "LiveStateIn", "RawSignal", "ROLES", "STATUSES", "SaveSignalsResult", "SignalIn", "check_label", "create", "derived_start",
     "get", "get_map", "last_before", "list_connections", "list_events", "log_event", "replace_derived",
-    "save_browse", "save_map", "save_signals", "set_automation", "set_health", "set_status", "signals_between",
+    "save_browse", "save_map", "save_signals", "set_automation", "set_health", "set_live_states", "set_status",
+    "signals_between", "touch_live",
     "timestamps_since",
 ]

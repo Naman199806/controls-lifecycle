@@ -12,7 +12,7 @@ import store
 from kpis_fake import FakeEvent, FakeKpis, FakeRun
 from store import connections as real
 from store.connections import (  # noqa: F401  (the route reads these names from the module)
-    DEFAULT_AUTOMATION, ConnectionGap, GapIn, KINDS, ROLES, ConnEvent, Connection, DerivedRun, DerivedStop, MapIn, MapRow, RawSignal,
+    DEFAULT_AUTOMATION, ConnectionGap, GapIn, KINDS, ROLES, ConnEvent, Connection, DerivedRun, DerivedStop, LiveStateIn, MapIn, MapRow, RawSignal,
     SaveSignalsResult, SignalIn, check_label,
 )
 from store.errors import StoreInvalidInput, StoreNotFound
@@ -35,6 +35,7 @@ class _Conn:
 
 class FakeConnections:
     MapIn, SignalIn, DerivedStop, DerivedRun = MapIn, SignalIn, DerivedStop, DerivedRun
+    LiveStateIn = LiveStateIn
     GapIn = GapIn
     KINDS, ROLES = KINDS, ROLES
 
@@ -47,6 +48,8 @@ class FakeConnections:
         self.events: dict[UUID, list[ConnEvent]] = {}
         self.signals: dict[UUID, dict[tuple[str, datetime], Any]] = {}
         self.gaps: dict[UUID, dict[datetime, ConnectionGap]] = {}
+        self.live: dict[UUID, LiveStateIn] = {}
+        self.touched = 0
 
     # ---- connection
     def _c(self, s, cid) -> _Conn:
@@ -191,6 +194,15 @@ class FakeConnections:
             if t >= since:
                 out.setdefault(a, []).append(t)
         return out
+
+    # ---- live state
+    def set_live_states(self, s, cid, states):
+        self._c(s, cid)
+        self.live.update({x.machine_id: x for x in states})
+
+    def touch_live(self, s, cid):
+        self._c(s, cid)
+        self.touched += 1
 
     # ---- derived rows
     def save_gaps(self, s, cid, gaps):

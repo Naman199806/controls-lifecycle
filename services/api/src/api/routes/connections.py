@@ -495,6 +495,27 @@ def _report(st: Any, s: Any, conn: Any, start: datetime, end: datetime):
     return rep, sigs, machines
 
 
+def _current_states(st: Any, events: list[Any], end: datetime) -> list[Any]:
+    """What each machine is doing at the end of the rebuilt window. A machine whose newest stretch ends before it (a
+    gap) is left as it was."""
+    by_machine: dict[str, list[Any]] = {}
+    for e in events:
+        by_machine.setdefault(e.machine_id, []).append(e)
+    out = []
+    for mid, mine in by_machine.items():
+        mine.sort(key=lambda e: e.start)
+        last = first = mine[-1]
+        if last.end < end:
+            continue
+        for e in reversed(mine[:-1]):
+            if e.state != last.state or e.end != first.start:
+                break
+            first = e
+        out.append(st.LiveStateIn(machine_id=UUID(mid), state=last.state, since=first.start,
+                                  reason_code=last.reason_code, reason_text=last.reason_text))
+    return out
+
+
 def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[datetime]) -> tuple[Rebuilt, list]:
     """Rebuild this connection's KPI rows from the hour of `first_ts` (pulled back to the start of a stop that
     was still running then) to now."""
@@ -513,6 +534,7 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
                           reject=c.reject, ideal_cycle_seconds=c.ideal_cycle_seconds, trace=c.refs + c.reject_refs)
             for c in rep.counts]
     new = st.replace_derived(s, conn.id, ws, end, stops, runs)
+    st.set_live_states(s, conn.id, _current_states(st, rep.events, end))
     return Rebuilt(start=ws, end=end, stops=len(stops), periods=len(runs)), new
 
 
@@ -856,6 +878,8 @@ def collector_health(connection_id: UUID, body: HealthIn,
             event = "degraded"
             health_["warnings"] = _delivery_words(health_, now)
         st.set_health(s, connection_id, health_, event=event)
+        if conn.status == "on" and body.status in ("up", "quiet"):
+            st.touch_live(s, connection_id)
         return _out(st.get(s, connection_id))
 
 

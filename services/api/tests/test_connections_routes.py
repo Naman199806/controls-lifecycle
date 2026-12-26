@@ -472,3 +472,30 @@ def test_a_gap_must_end_after_it_starts_and_stays_with_its_tenant(env):
     who.current = principal(tenant=TENANT_B, user=USER_B)
     good = {"items": [{"start": iso(t(7)), "end": iso(t(8)), "reason": "x"}]}
     assert c.post(f"/connections/{cid}/collector/gaps", json=good).status_code == 404
+
+
+def test_the_map_is_told_each_machine_state_of_a_connected_line(env):
+    """Brief 345: the rehearsal found that a connection wrote stops and counts but never the live state, so the map and
+    "fix it from the map" saw every connected machine as unknown."""
+    c, _who, conns, _kpis, _inc, ids = env
+    cid = wizard_to_mapped(c, ids)
+    upload(c, cid)
+    assert conns.live == {}                                            # not turned on: nothing is shown
+    c.post(f"/connections/{cid}/status", json={"on": True})
+    upload(c, cid, [("ns=2;s=Filler3.Fault", t(7, 49, 59), "F12"), ("ns=2;s=Filler3.State", t(7, 50), 3)])
+    got = conns.live[ids["filler"]]
+    assert (got.state, got.since, got.reason_code, got.reason_text) == ("faulted", t(7, 50), "F12", "Jam at infeed")
+    assert ids["capper"] not in conns.live                             # no run state mapped: nothing is claimed
+    upload(c, cid, [("ns=2;s=Filler3.Fault", t(7, 55), ""), ("ns=2;s=Filler3.State", t(7, 55), 1)])
+    assert (conns.live[ids["filler"]].state, conns.live[ids["filler"]].reason_code) == ("running", None)
+
+
+def test_a_heartbeat_keeps_the_state_fresh_and_a_source_that_is_down_does_not(env):
+    c, _who, conns, _kpis, _inc, ids = env
+    cid = wizard_to_mapped(c, ids)
+    upload(c, cid)
+    c.post(f"/connections/{cid}/status", json={"on": True})
+    for status, want in (("down", 0), ("up", 1), ("quiet", 2)):
+        r = c.post(f"/connections/{cid}/collector/health", json={"status": status, "sent_at": iso(NOW)})
+        assert r.status_code == 200, r.text
+        assert conns.touched == want, status

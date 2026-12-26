@@ -205,3 +205,18 @@ def test_runs_without_an_ideal_cycle_are_not_written(a):
                             ideal_cycle_seconds=None, trace=[])
         cn.replace_derived(s, c.id, at(0), at(60), [], [run])
         assert kpis.runs_for_line(s, ln.id, at(0), at(60)) == []
+
+
+def test_the_state_of_a_connected_machine_reaches_the_live_view(a):
+    """Brief 345: what the map reads (store.live.machine_states), for any connection kind."""
+    from store import live
+
+    with a() as s:
+        _ln, m1, m2, c = connected(s, kind="plc")
+        ids = [m1.id, m2.id]
+        cn.set_live_states(s, c.id, [cn.LiveStateIn(ids[0], "faulted", at(5), "F12", "Jam")])
+        cn.set_live_states(s, c.id, [cn.LiveStateIn(ids[0], "faulted", at(60), "F12", "Jam")])   # a rebuild from the hour
+        got = live.machine_states(s, ids)[ids[0]]
+        assert (got.state, got.since, got.reason_code) == ("faulted", at(5), "F12")
+        cn.touch_live(s, c.id)
+        assert live.list_sources(s).items == []             # not a tag source
