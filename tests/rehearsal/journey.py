@@ -454,6 +454,7 @@ class Journey:
         def kpi_page(page: Page) -> None:
             self.book.go(page, f"/lines/{line}/kpis")
             current = self.run.api.call("GET", f"/lines/{line}/kpis", params={"days": 7})["current"]
+            self.book.click(self.shown(self.main(page).locator("summary", has_text="OEE per day")))   # Quality is here
             text = self.main(page).inner_text()
             for key in ("availability", "performance", "quality", "oee"):
                 value = current[key]

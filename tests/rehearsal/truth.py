@@ -174,10 +174,10 @@ def compare(name: str, t: MachineTruth, shown: Mapping[str, Any]) -> list[Check]
 
 
 def stops_in(log: Sequence[Reading], start: datetime, end: datetime, *, gaps: Mapping[str, Sequence[Window]] | Sequence,
-             since: Mapping[str, datetime], until: Mapping[str, datetime]) -> tuple[int, float]:
+             since: Mapping[str, datetime], until: Mapping[str, datetime], together: bool = False) -> tuple[int, float]:
     """Stops and stopped minutes of every machine inside [start, end): what a handover or a weekly review counts.
     ``gaps``, ``since`` and ``until`` are per machine."""
-    count, seconds = 0, 0.0
+    count, stopped = 0, []
     for m, first in since.items():
         mine = _of((r for r in log if r.machine == m), "run_state")
         blind = gaps.get(m, ()) if isinstance(gaps, Mapping) else gaps
@@ -186,5 +186,6 @@ def stops_in(log: Sequence[Reading], start: datetime, end: datetime, *, gaps: Ma
                 continue
             for x, y in outside(max(a, first, start), min(b, end), blind):
                 count += 1
-                seconds += (y - x).total_seconds()
-    return count, seconds / 60
+                stopped.append((x, y))
+    # ``together``: time with any machine stopped (what the weekly review counts), else machine by machine.
+    return count, sum((y - x).total_seconds() for x, y in (merged(stopped) if together else stopped)) / 60

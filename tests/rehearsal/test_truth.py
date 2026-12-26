@@ -94,3 +94,11 @@ def test_time_is_counted_in_whole_seconds_as_the_product_counts_it():
     log = [state(0.9, 1), state(10.6, 0), state(20.2, 1)]
     m = T.machine(log, since=at(0.9), until=at(30.4), gaps=[], ideal_cycle_s=0.5)
     assert m.observed_minutes == pytest.approx(30 / 60) and m.down_minutes == pytest.approx(10 / 60)
+
+
+def test_the_weekly_review_counts_time_with_any_machine_stopped():
+    """rules.shift.rollup: "time union across machines". Two machines down together are not twice the time."""
+    log = [state(0, 1), state(60, 3), state(120, 1), state(0, 1, "M2"), state(90, 3, "M2"), state(150, 1, "M2")]
+    kw = {"gaps": [], "since": {"M1": at(0), "M2": at(0)}, "until": {"M1": at(240), "M2": at(240)}}
+    assert T.stops_in(log, at(0), at(240), **kw) == (2, 2.0)
+    assert T.stops_in(log, at(0), at(240), together=True, **kw) == (2, 1.5)

@@ -32,6 +32,7 @@ def check(database_url: str, api: Any, line_id: str, plant: PlantSim, connection
           machine_ids: Mapping[str, str]) -> dict[str, Any]:
     """``connections``: rehearsal letter -> connection id. ``machine_ids``: M01.. -> machine id."""
     log = plant.readings()
+    asked = datetime.now(timezone.utc)                 # an open gap on the answer reaches at least to here
     kpis = api.call("GET", f"/lines/{line_id}/kpis", params={"days": 1})
     shown_gaps = [(_ts(g["start"]), _ts(g["end"])) for g in kpis["gaps"]]
     checks: list[T.Check] = []
@@ -42,10 +43,9 @@ def check(database_url: str, api: Any, line_id: str, plant: PlantSim, connection
         per_conn_gaps[conn] = gaps(database_url, cid)
         held[conn] = stored(database_url, cid)
         health = api.call("GET", f"/connections/{cid}")["health"]
-        if health.get("status") == "down" and held[conn]:   # not read since its last value, if the KPIs say so
+        if health.get("status") == "down" and held[conn]:   # not read since its last value: the KPIs must say so
             last_held = max(ts for _a, ts in held[conn])
-            if not T.outside(last_held, datetime.now(timezone.utc) - SLACK, shown_gaps):
-                per_conn_gaps[conn] = T.merged([*per_conn_gaps[conn], (last_held, datetime.now(timezone.utc))])
+            per_conn_gaps[conn] = T.merged([*per_conn_gaps[conn], (last_held, asked)])
         (end,), = _rows(database_url, "select max(ended_at) from production_run where connection_id = %s", cid)
         until[conn] = end or datetime.min.replace(tzinfo=timezone.utc)
         mine = [r for r in log if r.conn == conn]
@@ -66,7 +66,7 @@ def check(database_url: str, api: Any, line_id: str, plant: PlantSim, connection
     shown = {m["key"]: m for m in kpis["by_machine"]}
     since: dict[str, datetime] = {}
     events = dict(_rows(database_url, "select machine_id::text, count(*) from downtime_event where line_id = %s and "
-                                      "not planned group by 1", line_id))
+                                      "not planned and connection_id is not null group by 1", line_id))   # live rows: the plant's log has no more
     totals = {"observed": 0.0, "down": 0.0, "good": 0, "reject": 0, "ideal": 0.0}
     for m in MACHINES:
         mid, conn = machine_ids[m.key], m.conn
@@ -114,7 +114,7 @@ def _weekly_review(api: Any, line_id: str, log: list, facts: dict) -> list[T.Che
     """This week's review: the shift is the only live data in it."""
     now = datetime.now(timezone.utc)
     got = api.call("GET", f"/lines/{line_id}/weekly-review", params={"week": now.date().isoformat()})["report"]
-    stops, minutes = T.stops_in(log, now - timedelta(days=1), now, **facts)
+    stops, minutes = T.stops_in(log, now - timedelta(days=1), now, together=True, **facts)
     return [T.Check("weekly review stops", got.get("stops") == stops, stops, got.get("stops")),
             _minutes("weekly review unplanned minutes", minutes, got.get("unplanned_minutes"))]
 
