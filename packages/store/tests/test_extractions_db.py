@@ -77,12 +77,12 @@ def test_count_pending_by_kind_and_tenant_isolation(a, b):
         assert after.get(LIFECYCLE, 0) == before.get(LIFECYCLE, 0)
         assert ("nameplate_photo", "device") not in after
         extractions.reject(s, x.id, s.user_id, reason="no")
-        assert extractions.count_pending(s, [ASSET])[ASSET] == after[ASSET] - 1
+        assert extractions.count_pending(s, [ASSET]).get(ASSET, 0) == after[ASSET] - 1
     with b() as s:
         theirs = extractions.count_pending(s, [ASSET, MANUAL])
         _propose(s, ASSET)
         assert extractions.count_pending(s, [ASSET])[ASSET] == theirs.get(ASSET, 0) + 1
         assert x.id not in {i.id for i in _all_pages(s, kinds=[ASSET])}
     with a() as s:
-        assert extractions.count_pending(s, [ASSET])[ASSET] == after[ASSET] - 1
+        assert extractions.count_pending(s, [ASSET]).get(ASSET, 0) == after[ASSET] - 1
 
