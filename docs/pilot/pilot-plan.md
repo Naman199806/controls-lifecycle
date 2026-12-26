@@ -58,6 +58,9 @@ For a faster, one-week guided version, see `guided-pilot.md`.
 
 A source whose clock is wrong shows its stops at the wrong time of day: set its time sync before turning it on.
 While a source cannot be read, the KPIs list it as a gap: that time is neither running nor stopped.
+On MQTT (Sparkplug B), if the list of signals is empty, have the edge node announce itself again (a rebirth): the
+collector only reads, so it cannot ask. The handover and weekly review do not yet say when a stretch was not read:
+check the line's KPI page. All open points: `rehearsal-findings.md`.
 
 **Checkpoint:** every file imported, bad rows listed with their reason and fixed or accepted. The baseline (30 days before kickoff) is captured and shows at least 10 stops, or we say now that it will not.
 
