@@ -69,7 +69,7 @@ test("move a machine, undo and redo, publish the draft, then restore the first v
   await expect.poll(() => left(filler)).toBe(before);
 });
 
-test("the bar offers only what can be done: turn, size, numbers; drawing and connecting; the draft autosaves", async ({ page }) => {
+test("the bar offers only what can be done: turn, size, numbers; drawing and pulling a belt; the draft autosaves", async ({ page }) => {
   await open(page);
   await expect(bar(page)).toHaveCount(0);
   const box = (await canvas(page).boundingBox())!;
@@ -86,9 +86,9 @@ test("the bar offers only what can be done: turn, size, numbers; drawing and con
   const had = await links.count();
   await page.keyboard.press("Escape");   // put the zone down
   await pick(page, "Palletizing robot");
-  await act(page, "Connect").click();
+  const dot = await middle(canvas(page).locator('[data-handle="belt"]').last());
   const filler = await centreOf(page, "Filler PLC cell");
-  await page.mouse.click(filler.x, filler.y);
+  await drag(page, dot, filler.x - dot.x, filler.y - dot.y);
   await expect(links).toHaveCount(had + 1);
 
   await pick(page, "Cap press");

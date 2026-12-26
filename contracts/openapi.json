@@ -40896,6 +40896,85 @@
         "title": "LineLayoutBackgroundSvgOut",
         "type": "object"
       },
+      "LineLayoutBeltBody": {
+        "additionalProperties": false,
+        "properties": {
+          "corners": {
+            "description": "Corners a person dragged: the belt keeps going through them.",
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "maxItems": 30,
+            "title": "Corners",
+            "type": "array"
+          },
+          "item_id": {
+            "description": "The conveyor item that draws this link's belt.",
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "width_mm": {
+            "default": 500,
+            "maximum": 5000.0,
+            "minimum": 100.0,
+            "title": "Width Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "item_id"
+        ],
+        "title": "LineLayoutBeltBody",
+        "type": "object"
+      },
+      "LineLayoutBeltOut": {
+        "properties": {
+          "corners": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Corners",
+            "type": "array"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "width_mm": {
+            "title": "Width Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "item_id",
+          "width_mm",
+          "corners"
+        ],
+        "title": "LineLayoutBeltOut",
+        "type": "object"
+      },
       "LineLayoutCurrentOut": {
         "properties": {
           "layout": {
@@ -41312,6 +41391,16 @@
       "LineLayoutLinkBody": {
         "additionalProperties": false,
         "properties": {
+          "belt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineLayoutBeltBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "buffer_units": {
             "anyOf": [
               {
@@ -41379,6 +41468,16 @@
       },
       "LineLayoutLinkOut": {
         "properties": {
+          "belt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineLayoutBeltOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "buffer_units": {
             "anyOf": [
               {

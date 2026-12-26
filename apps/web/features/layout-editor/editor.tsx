@@ -4,6 +4,8 @@
  * it, and checks run while drawing. Edits autosave as drafts (brief 307 versions); publishing makes the draft the line's
  * layout. Editing needs a tablet (768 px) or wider: on a phone, or with read-only access, the drawing is only shown.
  *
+ * Belts (brief 351) are in ./belts: they follow every change made here.
+ *
  * Saving is in ./use-saving, the checks' rules in ./logic, gestures in ./canvas, what is picked and its keys in
  * ./use-selection (brief 350), the lists and bars in their own files.
  */
@@ -17,11 +19,12 @@ import { useAccessView } from "@/features/access/store";
 import { FloorPlanSwitch } from "@/features/layout-import/switch";
 import { useFloorPlan } from "@/features/layout-import/use-floor-plan";
 import type { openEditor } from "./api";
+import { addBelt, attachBelts, attachOffers, beltOf, followBelts, joinAt, joinOffers, type Join } from "./belts";
 import { Canvas, type CanvasHandle } from "./canvas";
-import { Checks } from "./checks";
+import { Checks, Offers } from "./checks";
 import { CopyLine } from "./copy-line-panel";
 import {
-  addLink, bounds, canRedo, canUndo, centre, clashText, commit, drawingFrom, emptyDrawing, freeSpot, history, liveChecks,
+  bounds, canRedo, canUndo, centre, clashText, commit, drawingFrom, emptyDrawing, freeSpot, history, liveChecks,
   placeMachine, redo, snap, undo, type Check, type History, type MachineRef, type ShapeKind,
 } from "./logic";
 import { Library, type Picked } from "./library";
@@ -74,7 +77,7 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
   const drawing = h.present;
 
   const [draw, setDraw] = useState<ShapeKind | null>(null);
-  const [connecting, setConnecting] = useState<string | null>(null);
+  const [joins, setJoins] = useState<Join[]>([]);
   const [panel, setPanel] = useState<"numbers" | "more" | "copy" | null>(null);
   const [view, setView] = useState<View>(() => fitView(opening));
   const [snapStep, setSnapStep] = useState(2);
@@ -89,7 +92,7 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
     historyRef.current = history(next);
     setH(historyRef.current);
     select([]);
-    setConnecting(null);
+    setJoins([]);
     setView(fitView(next));
   };
   const saving = useSaving({ lineId, initial, shown: opening, current: () => historyRef.current.present, onLoad });
@@ -102,18 +105,19 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
     historyRef.current = next;
     setH(next);
     change(next.present);
+    setJoins(joinOffers(before, next.present));
     changed.current(before, next.present);
   }, [change]);
   // A size a person changed, by handle or by typing, is theirs from then on.
   const apply = useCallback((fn: (d: Drawing) => Drawing) => {
     const now = historyRef.current.present;
-    move(commit(historyRef.current, markSized(now, fn(now))));
+    move(commit(historyRef.current, followBelts(now, markSized(now, fn(now)))));
   }, [move]);
   const current = useCallback(() => historyRef.current.present, []);
   const sel = useSelection({
     drawing, current, apply, newId, grid, unit, editable,
     onUndo: () => move(undo(historyRef.current)), onRedo: () => move(redo(historyRef.current)),
-    onEscape: () => { setDraw(null); setConnecting(null); setPanel(null); },
+    onEscape: () => { setDraw(null); setPanel(null); },
   });
   const { selected, select } = sel;
   useEffect(() => { changed.current = sel.changed; }, [sel.changed]);
@@ -137,10 +141,13 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
   const missing = machines.filter((m) => !drawing.items.some((i) => i.machine_id === m.id))
     .sort((a, b) => (flow.get(a.id) ?? 0) - (flow.get(b.id) ?? 0));
   const unsure = guesses(drawing);
+  const offers = useMemo(() => (editable ? attachOffers(drawing) : []), [drawing, editable]);
 
-  const connect = (to: string) => {
-    if (connecting && connecting !== to) apply((d) => addLink(d, newId(), connecting, to));
-    setConnecting(null);
+  /** A belt and its link, pulled or chosen. */
+  const pull = (from: string, to: string) => {
+    const next = addBelt(historyRef.current.present, from, to, newId);
+    apply(() => next);
+    // The machine it went to is picked, so the next belt can be pulled straight on.
     select([to]);
   };
 
@@ -154,10 +161,11 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
       const spot: [number, number] = at ? [snap(at[0] - w / 2, grid), snap(at[1] - depth / 2, grid)]
         : freeSpot(d, [view.x + view.w / 2 - w / 2, view.y + view.h / 2 - depth / 2], Math.max(w, depth));
       if ("part" in what) return addPart(d, id, what.part, spot);
-      return size ? placeSized(d, id, what.machine, spot, size) : placeMachine(d, id, what.machine, spot);
+      const next = size ? placeSized(d, id, what.machine, spot, size) : placeMachine(d, id, what.machine, spot);
+      // Dropped on a belt: it joins the line there, in the same step, so one undo takes it all back.
+      return at ? joinAt(next, id, newId) : next;
     });
     setDraw(null);
-    setConnecting(null);
     select([id]);
   };
 
@@ -182,7 +190,6 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
 
   const pickCheck = (c: Check) => {
     setDraw(null);
-    setConnecting(null);
     if (c.machine_id) return setWanted({ id: c.machine_id });
     const it = drawing.items.find((i) => i.id === c.item_ids[0]);
     select(it ? [it.id] : []);
@@ -195,15 +202,14 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
   const itemKey = (e: KeyboardEvent, id: string) => {
     if (!editable || (e.key !== "Enter" && e.key !== " ")) return;
     e.preventDefault();
-    if (connecting) return connect(id);
     sel.toggle(e, id);
     if (e.key === "Enter" && !e.shiftKey && !sel.several) requestAnimationFrame(() => document.querySelector<HTMLButtonElement>("[data-picked] button")?.focus());
   };
 
-  const tip = connecting ? "Now press where the product goes next. Escape cancels."
-    : draw ? HINT[draw]
+  const tip = draw ? HINT[draw]
       : sel.several ? "Press items to add or take them away, or drag a box. Escape ends."
-        : selected.length ? "Drag to move; lines show when it lines up (Alt turns them off). Squares size, the round dot turns. Arrow keys nudge."
+        : link || beltOf(drawing, item?.id ?? "") ? "A belt follows its machines. Drag a corner to choose its way."
+        : selected.length ? "Drag to move; lines show when it lines up (Alt turns them off). Squares size, the round dot turns. Pull an orange dot to the next machine to add a belt."
           : "Drag a box to pick several. Ctrl and the wheel, or two fingers, zoom; Space and drag looks around.";
   const busy = saving.busy || !!saving.theirs;
   const threeD = <ThreeDLink lineId={lineId} unpublished={saving.unpublished} />;
@@ -244,17 +250,18 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
         {editable && <Library missing={missing} total={machines.length} draw={draw} wanted={wanted} onPlace={place}
           sizes={sizes} shapes={known.shapes} areas={known.areas} unit={unit} scale={scaleAt} onPlaceAll={putAll}
           onCopy={() => setPanel((p) => (p === "copy" ? null : "copy"))}
-          onDraw={(k) => { setDraw(k); setConnecting(null); select([]); }} />}
+          onDraw={(k) => { setDraw(k); select([]); }} />}
         <div className="min-w-0 flex-1 space-y-2">
-          <Canvas ref={canvas} drawing={drawing} view={view} onView={setView} draw={editable ? draw : null} connecting={connecting}
+          <Canvas ref={canvas} drawing={drawing} view={view} onView={setView} draw={editable ? draw : null}
             grid={editable ? grid : 0} cell={unit === "m" ? 1000 : 914.4} unit={unit} selected={selected} several={sel.several} flagged={flagged} shapes={known.shapes}
             editable={editable} newId={newId} docked={narrow && editable}
-            onSelect={select} onConnect={connect} onCommit={(next) => { apply(() => next); setDraw(null); }} onKey={itemKey} underlay={plan.underlay}
-            bar={editable && selected.length > 0 && !draw && !connecting && (
+            onSelect={select} onPull={pull}
+            onCommit={(next, moved) => { apply(() => (moved?.length === 1 ? joinAt(next, moved[0], newId) : next)); setDraw(null); }} onKey={itemKey} underlay={plan.underlay}
+            bar={editable && selected.length > 0 && !draw && (
               <PickedBar key={selected.join()} drawing={drawing} apply={apply} items={chosen} link={link} machines={machines} unit={unit} docked={narrow}
                 known={item?.machine_id ? sizes.get(item.machine_id) : undefined}
                 onTurn={() => sel.turn()} onCopy={sel.copy} onDuplicate={sel.duplicate} onRemove={sel.remove}
-                onConnect={setConnecting} onNumbers={() => setPanel("numbers")} />
+                onBelt={(to) => pull(item!.id, to)} onNumbers={() => setPanel("numbers")} />
             )}>
             {empty && <EmptyFloor lineId={lineId} onImport={onImport}
               onDrag={() => { setStarted(true); if (missing[0]) setWanted({ id: missing[0].id }); }} />}
@@ -266,13 +273,18 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
           <ZoomBar onZoom={(k) => setView((v) => zoomAt(v, [v.x + v.w / 2, v.y + v.h / 2], k))} onFit={() => setView(fitView(drawing))}>
             <span className="text-xs text-ink-muted">
               Floor {formatLength(drawing.width_mm, unit)} by {formatLength(drawing.depth_mm, unit)}
-              {item ? ` · ${itemName(item)} is ${formatLength(bounds(item.footprint).w, unit)} by ${formatLength(bounds(item.footprint).d, unit)}` : ""}
+              {item && !beltOf(drawing, item.id) ? ` · ${itemName(item)} is ${formatLength(bounds(item.footprint).w, unit)} by ${formatLength(bounds(item.footprint).d, unit)}` : ""}
             </span>
             {editable && <Button className={TAP} aria-pressed={sel.several} variant={sel.several ? "primary" : "secondary"} onClick={() => sel.setSeveral(!sel.several)}>Pick several</Button>}
             {editable && sel.canPaste && <Button className={TAP} onClick={sel.paste}>Paste</Button>}
             <FloorPlanSwitch plan={plan} />
             {!editable && !small && <>{threeD}{moreButton}</>}
           </ZoomBar>
+          {editable && (
+            <Offers drawing={drawing} offers={offers} joins={joins}
+              onAttach={(some) => apply((d) => attachBelts(d, some, newId))}
+              onJoin={(j) => { const left = joins.filter((x) => x !== j); apply((d) => addBelt(d, j.from, j.to, newId)); setJoins(left); }} />
+          )}
           {editable && <Checks checks={checks} ready={drawing.items.some((i) => i.kind === "machine")} onPick={pickCheck} />}
         </div>
         {panel === "numbers" && editable && item && (

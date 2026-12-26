@@ -24,7 +24,7 @@ export function useLineMap(id: string, sample: number) {
   const mock = ctx.data?.machines ?? [];
   const ready = !!lineName;
 
-  const layout = usePoll(async () => (ready ? { ...(await getLayout(id, mock)), at: performance.now() } : null),
+  const layout = usePoll(async () => (ready ? { ...(await getLayout(id, mock, sample)), at: performance.now() } : null),
     LAYOUT_POLL_MS, [id, ready, mock.length]);
   const active = useRef(new Map<string, number>());
   const live = usePoll(async () => {

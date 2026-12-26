@@ -104,3 +104,27 @@ def test_findings_and_sizes_are_limited():
     assert codes(check([item(str(n), kind="zone") for n in range(1001)])) == ["too_large"]
     many_broken = [item(str(n), [[0, 0], [1, 1]]) for n in range(60)]
     assert len(check(many_broken)) == 50
+
+
+# ---- brief 351: a link's belt ------------------------------------------------------------------------------------
+
+def belted(item_id="c", corners=(), id_="l", from_item="a", to_item="b"):
+    return NS(id=id_, from_item=from_item, to_item=to_item, path=[],
+              belt=NS(item_id=item_id, width_mm=500, corners=list(corners)))
+
+
+def test_a_belt_is_a_conveyor_on_this_layout_and_carries_one_link():
+    items = [item("a"), item("b", box(3000, 0, 1000, 1000)),
+             item("c", box(1000, 250, 2000, 500), kind="conveyor")]
+    assert check(items, [belted()]) == []
+    for bad in ("a", "nowhere"):
+        found = check(items, [belted(item_id=bad)])
+        assert codes(found) == ["belt_item"] and found[0].blocks_save and "brief 351" in found[0].source
+    two = [belted(), belted(id_="m", from_item="b", to_item="a")]
+    assert codes(check(items, two)) == ["belt_item"]
+
+
+def test_a_kept_corner_outside_the_floor_stops_publishing_not_saving():
+    items = [item("a"), item("b", box(3000, 0, 1000, 1000)), item("c", box(1000, 250, 2000, 500), kind="conveyor")]
+    found = check(items, [belted(corners=[[-1, 500]])])
+    assert codes(found) == ["out_of_bounds"] and not found[0].blocks_save

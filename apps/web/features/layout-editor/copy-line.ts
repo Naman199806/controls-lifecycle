@@ -59,7 +59,8 @@ export function copyLayout(mine: Drawing, source: Drawing, match: Readonly<Recor
   });
   const links = source.links.flatMap((l) => {
     const from = newIds.get(l.from_item), to = newIds.get(l.to_item);
-    return from && to ? [{ ...l, id: newId(), from_item: from, to_item: to }] : [];
+    const belt = l.belt && newIds.has(l.belt.item_id) ? { ...l.belt, item_id: newIds.get(l.belt.item_id)! } : null;
+    return from && to ? [{ ...l, ...(l.belt && { belt }), id: newId(), from_item: from, to_item: to }] : [];
   });
   return { ...mine, width_mm: source.width_mm, depth_mm: source.depth_mm, items, links };
 }

@@ -5,8 +5,9 @@
  */
 import { useId, useState } from "react";
 import { Button, Card, Field, Input, Select } from "@/components/ui/primitives";
+import { beltLength, PER_METRE, setBelt, suggestBuffer } from "./belts";
 import { bounds, itemSize, placeRect, removeLink, resizeItem, rotateItem, setMachine, updateItem, updateLink, type MachineRef } from "./logic";
-import type { Drawing, Item, Link, LinkKind, Version } from "./types";
+import type { Drawing, Item, Link, LinkKind, Point, Version } from "./types";
 import { formatLength, grids, parseLength, type Unit } from "./units";
 import { setUnit } from "./use-unit";
 
@@ -87,8 +88,42 @@ export function NumbersPanel({ item, machines, apply }: { item: Item; machines: 
   );
 }
 
-/** One belt's settings: what runs on it and how much it holds. */
-export function LinkSettings({ drawing, link, apply }: EditProps & { link: Link }) {
+/** Length of a belt and the buffer it suggests until a person accepts it; width, height and density when asked (brief
+ *  351). Short, so that the bar does not cover the belt. */
+function BeltSettings({ drawing, link, apply, unit, title }: EditProps & { link: Link; unit: Unit; title: string }) {
+  const [perMetre, setPerMetre] = useState(PER_METRE);
+  const [sizing, setSizing] = useState(false);
+  const item = drawing.items.find((i) => i.id === link.belt?.item_id);
+  if (!link.belt || !item) return null;
+  const length = beltLength(link.path as Point[]), idea = suggestBuffer(length, perMetre);
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-sm text-ink">Length {formatLength(length, unit)}</p>
+        <Button variant="ghost" className={TAP} aria-expanded={sizing} onClick={() => setSizing(!sizing)}>Belt size</Button>
+      </div>
+      {link.buffer_units !== idea && (
+        <div className="flex flex-wrap items-center gap-2 rounded-md border border-dashed border-line-strong px-2 py-1" data-testid="buffer-suggestion">
+          <p className="text-sm text-ink">Suggestion, not saved: {idea} units</p>
+          <Button className={TAP} aria-label={`Use ${idea} as the buffer, ${title}`} onClick={() => apply((d) => updateLink(d, link.id, { buffer_units: idea }))}>Use {idea}</Button>
+        </div>
+      )}
+      {sizing && (
+        <div className="grid grid-cols-3 gap-2">
+          <LengthField label="Belt width" unit={unit} mm={link.belt.width_mm} onCommit={(v) => apply((d) => setBelt(d, link.id, { width_mm: Math.min(Math.round(v), 5000) }))} />
+          <LengthField label="Belt height" unit={unit} mm={item.height_mm} min={0} onCommit={(v) => apply((d) => updateItem(d, item.id, { height_mm: Math.min(Math.round(v), 100_000) }))} />
+          <Field label="Units per metre">
+            <Input className={TAP} type="number" min={0} step="0.5" value={perMetre}
+              onChange={(e) => setPerMetre(Math.max(0, Math.min(1000, Number(e.target.value) || 0)))} />
+          </Field>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** One belt's settings: what runs on it, how big it is and how much it holds. */
+export function LinkSettings({ drawing, link, apply, unit }: EditProps & { link: Link; unit: Unit }) {
   const name = (id: string) => { const i = drawing.items.find((x) => x.id === id); return i ? itemName(i) : "?"; };
   const title = `${name(link.from_item)} to ${name(link.to_item)}`;
   return (
@@ -110,6 +145,7 @@ export function LinkSettings({ drawing, link, apply }: EditProps & { link: Link 
           onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
         <Button variant="ghost" className={TAP} aria-label={`Remove link ${title}`} onClick={() => apply((d) => removeLink(d, link.id))}>Remove link</Button>
       </div>
+      <BeltSettings drawing={drawing} link={link} apply={apply} unit={unit} title={title} />
     </div>
   );
 }

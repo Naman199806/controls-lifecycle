@@ -156,3 +156,45 @@ def test_a_lock_on_an_item_is_kept_with_the_version(client):
 
     for items in (client.get(url).json()["layout"]["items"], restored["items"]):
         assert [i["id"] for i in items if i["locked"]] == [locked_id]
+
+
+def test_a_belt_is_kept_with_its_link_and_reads_the_same_flow(client):
+    """Brief 351: a link's belt (its conveyor, width and kept corners) is saved, published and restored; the flow the
+    other views read is the same as with a bare link; a belt that is no conveyor is refused."""
+    from rules.draft_layout import machine_links
+
+    plant = _post(client, "/plants", name="Sample plant")
+    line = _post(client, f"/plants/{plant['id']}/lines", name="Juice line 3")
+    ids = {name: _post(client, f"/lines/{line['id']}/machines", name=name)["id"] for _, name, *_ in sample.MACHINES}
+    url = f"/lines/{line['id']}/layout"
+    body = sample.drawing(ids)
+
+    def flow(drawing):
+        from types import SimpleNamespace as NS
+
+        items = [NS(id=i["id"], kind=i["kind"], machine_id=i.get("machine_id")) for i in drawing["items"]]
+        return sorted((str(a), str(b), k) for a, b, k in machine_links(items, [NS(**x) for x in drawing["links"]]))
+
+    assert client.put(f"{url}/draft", json=body).status_code == 200
+    bare = client.get(f"{url}/versions/1").json()["layout"]
+    assert [x["belt"] for x in bare["links"]] == [None] * 4                  # links without a belt still work
+    before = flow(bare)
+
+    conveyors = [i["id"] for i in body["items"] if i["kind"] == "conveyor"]
+    for link, conveyor in zip(body["links"], conveyors):
+        link["belt"] = {"item_id": conveyor, "width_mm": 600, "corners": []}
+    body["links"][0]["belt"]["corners"] = [[6000, 8000]]
+    saved = client.put(f"{url}/draft", json=body)
+    assert saved.status_code == 200, saved.text
+    version = saved.json()["layout"]["version"]
+    _post(client, f"{url}/versions/{version}/publish")
+    got = client.get(url).json()["layout"]
+    assert {x["belt"]["item_id"] for x in got["links"]} == set(conveyors)
+    assert [[6000, 8000]] in [x["belt"]["corners"] for x in got["links"]]
+    assert flow(got) == before
+    restored = _post(client, f"{url}/versions/{version}/restore")["layout"]
+    assert sorted(x["belt"]["width_mm"] for x in restored["links"]) == [600] * 4
+
+    body["links"][0]["belt"]["item_id"] = body["items"][0]["id"]             # a zone is not a belt
+    refused = client.put(f"{url}/draft", json=body)
+    assert refused.status_code == 422 and "conveyor" in refused.text

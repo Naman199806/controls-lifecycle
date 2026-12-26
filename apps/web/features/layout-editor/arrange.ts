@@ -20,6 +20,13 @@ export const movable = (d: Drawing, ids: readonly string[]): string[] => {
   return d.items.filter((i) => picked.has(i.id) && !i.locked).map((i) => i.id);
 };
 
+/** As `movable`, without the belts that follow their machines (brief 351) unless both of those are picked too. */
+const placeable = (d: Drawing, ids: readonly string[]): string[] => {
+  const picked = new Set(ids);
+  const held = new Set(d.links.flatMap((l) => (l.belt && !(picked.has(l.from_item) && picked.has(l.to_item)) ? [l.belt.item_id] : [])));
+  return movable(d, ids).filter((id) => !held.has(id));
+};
+
 const itemsOf = (d: Drawing, ids: readonly string[]) => {
   const picked = new Set(ids);
   return d.items.filter((i) => picked.has(i.id));
@@ -59,7 +66,7 @@ export const shiftItems = (d: Drawing, ids: readonly string[], dx: number, dy: n
 
 /** Move together by (dx, dy): the group's corner lands on the grid along the way it moved, and it stays on the floor. */
 export function moveItems(d: Drawing, ids: readonly string[], dx: number, dy: number, grid: number): Drawing {
-  const who = movable(d, ids), b = groupBox(d, who);
+  const who = placeable(d, ids), b = groupBox(d, who);
   if (!b) return d;
   const x = clamp(dx ? snap(b.x + dx, grid) : b.x, 0, d.width_mm - b.w);
   const y = clamp(dy ? snap(b.y + dy, grid) : b.y, 0, d.depth_mm - b.d);
@@ -75,7 +82,7 @@ const within = (b: Box, d: Drawing) => b.x >= -0.01 && b.y >= -0.01 && b.x + b.w
 
 /** Turn one about its own middle, several about the middle of them all. No turn when they could not stay on the floor. */
 export function turnItems(d: Drawing, ids: readonly string[], deg: number): Drawing {
-  const who = movable(d, ids), chosen = itemsOf(d, who);
+  const who = placeable(d, ids), chosen = itemsOf(d, who);
   if (!chosen.length || deg % 360 === 0) return d;
   const before = boxOfItems(chosen);
   const about: Point = [before.x + before.w / 2, before.y + before.d / 2];
@@ -118,7 +125,7 @@ export function setLocked(d: Drawing, ids: readonly string[], locked: boolean): 
 }
 
 export function alignItems(d: Drawing, ids: readonly string[], how: Align): Drawing {
-  const chosen = itemsOf(d, movable(d, ids));
+  const chosen = itemsOf(d, placeable(d, ids));
   if (chosen.length < 2) return d;
   const g = boxOfItems(chosen);
   return shiftEach(d, new Map(chosen.map((i): [string, Point] => {
@@ -131,7 +138,7 @@ export function alignItems(d: Drawing, ids: readonly string[], how: Align): Draw
 
 /** Equal gaps along whichever way they are spread more; the first and the last hold still. */
 export function spaceEvenly(d: Drawing, ids: readonly string[]): Drawing {
-  const boxes = itemsOf(d, movable(d, ids)).map((i) => ({ id: i.id, ...bounds(i.footprint as Point[]) }));
+  const boxes = itemsOf(d, placeable(d, ids)).map((i) => ({ id: i.id, ...bounds(i.footprint as Point[]) }));
   if (boxes.length < 3) return d;
   const mids = (axis: "x" | "y") => boxes.map((b) => (axis === "x" ? b.x + b.w / 2 : b.y + b.d / 2));
   const spread = (v: number[]) => Math.max(...v) - Math.min(...v);
@@ -187,7 +194,8 @@ export function pasteClip(d: Drawing, clip: Clip, step: number, newId: () => str
     return { ...i, id, label: nextName(i.label), locked: false, footprint: i.footprint.map((p) => [tidy(p[0] + dx), tidy(p[1] + dy)] as Point) };
   });
   const links = clip.links.map((l) => ({
-    ...l, id: newId(), from_item: renamed.get(l.from_item)!, to_item: renamed.get(l.to_item)!,
+    // A copied belt draws the copy of its conveyor, or none.
+    ...l, ...(l.belt && { belt: renamed.has(l.belt.item_id) ? { ...l.belt, item_id: renamed.get(l.belt.item_id)! } : null }), id: newId(), from_item: renamed.get(l.from_item)!, to_item: renamed.get(l.to_item)!,
     path: (l.path as Point[]).map((p): Point => [tidy(clamp(p[0] + dx, 0, d.width_mm)), tidy(clamp(p[1] + dy, 0, d.depth_mm))]),
   }));
   return { drawing: { ...d, items: [...d.items, ...items], links: [...d.links, ...links] }, ids: items.map((i) => i.id) };

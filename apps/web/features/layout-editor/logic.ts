@@ -205,9 +205,12 @@ export function setMachine(d: Drawing, id: string, machine: MachineRef | null): 
   return { ...d, items };
 }
 
+/** An item goes with its links; a belt's conveyor and link go together (brief 351). */
 export function removeItem(d: Drawing, id: string): Drawing {
   if (!d.items.some((i) => i.id === id && !i.locked)) return d;
-  return { ...d, items: d.items.filter((i) => i.id !== id), links: d.links.filter((l) => l.from_item !== id && l.to_item !== id) };
+  const cut = d.links.filter((l) => l.from_item === id || l.to_item === id || l.belt?.item_id === id);
+  const gone = new Set([id, ...cut.flatMap((l) => (l.belt ? [l.belt.item_id] : []))]);
+  return { ...d, items: d.items.filter((i) => !gone.has(i.id)), links: d.links.filter((l) => !cut.includes(l)) };
 }
 
 export function addLink(d: Drawing, id: string, from: string, to: string): Drawing {
@@ -219,7 +222,10 @@ export function updateLink(d: Drawing, id: string, patch: Partial<Link>): Drawin
   return { ...d, links: d.links.map((l) => (l.id === id ? { ...l, ...patch } : l)) };
 }
 
-export const removeLink = (d: Drawing, id: string): Drawing => ({ ...d, links: d.links.filter((l) => l.id !== id) });
+export function removeLink(d: Drawing, id: string): Drawing {
+  const belt = d.links.find((l) => l.id === id)?.belt?.item_id;
+  return { ...d, items: belt ? d.items.filter((i) => i.id !== belt) : d.items, links: d.links.filter((l) => l.id !== id) };
+}
 
 /** Where to draw a link: its own path, else a line between the two boxes' edges, so the arrow is not under a footprint. */
 export function linkPoints(l: Link, from: Item, to: Item): Point[] {
@@ -432,9 +438,12 @@ export function linkMiddle(points: readonly Point[]): Point {
 export function beltLinks(d: Drawing, id: string): Link[] {
   const it = d.items.find((i) => i.id === id);
   if (!it || it.kind !== "conveyor") return [];
+  const carried = d.links.filter((l) => l.belt?.item_id === id);
+  if (carried.length) return carried;
   const byId = new Map(d.items.map((i) => [i.id, i]));
   const own = local(it), about = it.footprint[0] as Point, box = bounds(own), slack = 300;
   return d.links.filter((l) => {
+    if (l.belt) return false;
     if (l.from_item === id || l.to_item === id) return true;
     const a = byId.get(l.from_item), b = byId.get(l.to_item);
     if (!a || !b) return false;

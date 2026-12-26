@@ -64,6 +64,12 @@ A machine starts at the best size known, chosen by `packages/rules/src/rules/mac
 
 - **If you change this:** the editor's list, overlay and checks; the draft rule (its sizes start as guesses, confirming the draft ends them); the 3D surroundings; the floor plan import's parts.
 
+## Belts that stay attached (brief 351)
+
+`layout_link.belt` (`db/migrations/0351_link_belt.sql`) says which `conveyor` item draws a link, how wide it is and the corners a person dragged; null is a bare link, as before. The link's `path` is the belt's route and the conveyor's footprint a band along it, so the map, the 3D view, areas and the draft rule read what they read before. The editor keeps the two together: `apps/web/features/layout-editor/belts.ts:1` (follow, pull, split, attach an old loose conveyor when asked) and `route.ts:1`. `layout_checks` refuses a belt that is not a conveyor of that drawing or that carries two links (`packages/rules/src/rules/layout_checks.py:1`).
+
+- **If you change this:** anything that copies or pastes items must map `belt.item_id` too (`copy-line.ts`, `arrange.ts`); removing an item or a link takes the other with it (`logic.ts`).
+
 ## Surfaces
 
 | Surface | Role |
@@ -71,7 +77,7 @@ A machine starts at the best size known, chosen by `packages/rules/src/rules/mac
 | API `machine-sizes` | each machine's starting size with its source; read the unread data sheets |
 | API `layout` | read, save a new draft, update your own newest draft (409 otherwise, and on a clash), publish, restore; keep and read the drawing behind it |
 | Web `/lines/[id]/layout-editor` > Import floor plan | upload a DXF, check what was read, match, set scale, open as a draft (brief 317); never publishes |
-| Web `/lines/[id]/layout-editor` (More > Check the setup) | place, move, size, turn, draw, connect, with checks while drawing (brief 349); pick several, guides and distances, line up and space evenly, copy, lock, all by keyboard too (brief 350); autosaves drafts and publishes |
+| Web `/lines/[id]/layout-editor` (More > Check the setup) | place, move, size, turn, draw, pull belts that stay attached (brief 351), with checks while drawing (brief 349); pick several, guides and distances, line up and space evenly, copy, lock, all by keyboard too (brief 350); autosaves drafts and publishes |
 | Web `/lines/[id]/map` | read only: the live 2D map, its overlays, shift replay and floor TV view |
 | Web `/lines/[id]/3d` | read only: the live 3D view; the 2D map where 3D cannot run |
 | API `GET`/`PUT /lines/{id}/areas` | the approved areas; an empty list goes back to the suggestion |
