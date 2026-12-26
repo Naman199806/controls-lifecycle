@@ -68,6 +68,13 @@ class LineLayoutItemBody(_Strict):
     locked: bool = Field(False, description="Stays put in the editor until a person unlocks it.")
 
 
+class LineLayoutBeltBody(_Strict):
+    item_id: UUID = Field(description="The conveyor item that draws this link's belt.")
+    width_mm: float = Field(500, ge=100, le=5000)
+    corners: list[Coord] = Field(default_factory=list, max_length=30,
+                                 description="Corners a person dragged: the belt keeps going through them.")
+
+
 class LineLayoutLinkBody(_Strict):
     id: UUID
     from_item: UUID
@@ -75,6 +82,7 @@ class LineLayoutLinkBody(_Strict):
     kind: Literal["product", "scrap", "utility"] = "product"
     buffer_units: Optional[int] = Field(None, ge=0, le=1000000)
     path: list[Coord] = Field(default_factory=list, max_length=200)
+    belt: Optional[LineLayoutBeltBody] = None
 
 
 class LineLayoutBackgroundBody(_Strict):
@@ -115,6 +123,12 @@ class LineLayoutItemOut(BaseModel):
     locked: bool
 
 
+class LineLayoutBeltOut(BaseModel):
+    item_id: UUID
+    width_mm: float
+    corners: list[Coord]
+
+
 class LineLayoutLinkOut(BaseModel):
     id: UUID
     from_item: UUID
@@ -122,6 +136,7 @@ class LineLayoutLinkOut(BaseModel):
     kind: str
     buffer_units: Optional[int]
     path: list[Coord]
+    belt: Optional[LineLayoutBeltOut] = None
 
 
 class LineLayoutBackgroundOut(BaseModel):
@@ -185,7 +200,11 @@ def _layout_out(v: repo.Layout) -> LineLayoutOut:
     return LineLayoutOut(**vars(v.info), units=d.units, width_mm=d.width_mm, depth_mm=d.depth_mm,
                      origin_x_mm=d.origin_x_mm, origin_y_mm=d.origin_y_mm, rotation_deg=d.rotation_deg,
                      background=LineLayoutBackgroundOut(**vars(d.background)) if d.background else None,
-                     items=[LineLayoutItemOut(**vars(i)) for i in d.items], links=[LineLayoutLinkOut(**vars(x)) for x in d.links])
+                     items=[LineLayoutItemOut(**vars(i)) for i in d.items], links=[_link_out(x) for x in d.links])
+
+
+def _link_out(x: repo.Link) -> LineLayoutLinkOut:
+    return LineLayoutLinkOut(**{**vars(x), "belt": x.belt and vars(x.belt)})
 
 
 def _issues(d: repo.Drawing) -> list[LayoutIssue]:
@@ -215,13 +234,18 @@ def _item(body: LineLayoutItemBody) -> repo.Item:
     return repo.Item(**got)
 
 
+def _link(body: LineLayoutLinkBody) -> repo.Link:
+    belt = body.belt and repo.Belt(body.belt.item_id, body.belt.width_mm, [list(p) for p in body.belt.corners])
+    return repo.Link(**{**body.model_dump(), "path": [list(p) for p in body.path], "belt": belt})
+
+
 def _drawing(body: LineLayoutDrawingBody) -> repo.Drawing:
     return repo.Drawing(
         width_mm=body.width_mm, depth_mm=body.depth_mm, units=body.units, origin_x_mm=body.origin_x_mm,
         origin_y_mm=body.origin_y_mm, rotation_deg=body.rotation_deg, note=body.note,
         background=repo.Background(**body.background.model_dump()) if body.background else None,
         items=[_item(i) for i in body.items],
-        links=[repo.Link(**{**x.model_dump(), "path": [list(p) for p in x.path]}) for x in body.links])
+        links=[_link(x) for x in body.links])
 
 
 @router.get("/lines/{line_id}/layout", response_model=LineLayoutCurrentOut)

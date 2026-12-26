@@ -1,12 +1,13 @@
 "use client";
 /**
  * The bar at whatever is picked, with only what can be done to it (briefs 349 and 350). One item: turn, size, which
- * machine, connect, numbers, copy, lock, remove. Several: turn, line up, space evenly, copy, lock, remove. A picked belt
- * also shows its flow settings. `docked` puts the buttons in one row that scrolls sideways, for a narrow screen.
+ * machine, belt to, numbers, copy, lock, remove. Several: turn, line up, space evenly, copy, lock, remove. A picked belt
+ * (brief 351) is reversed or straightened instead of turned and sized, and shows its settings. `docked` puts the buttons in one row that scrolls sideways, for a narrow screen.
  */
 import { useState } from "react";
-import { Button, Card } from "@/components/ui/primitives";
+import { Button, Card, Field, Select } from "@/components/ui/primitives";
 import { alignItems, setLocked, spaceEvenly, type Align } from "./arrange";
+import { beltOf, reverseBelt, setBelt } from "./belts";
 import { beltLinks, itemSize, resizeItem, updateItem, type MachineRef } from "./logic";
 import { itemName, LengthField, LinkSettings, MachineSelect, TAP, type EditProps } from "./panel";
 import { confirmSize, SOURCE_LABEL, type MachineSize } from "./sizes";
@@ -24,7 +25,8 @@ interface Props extends EditProps {
   onCopy: () => void;
   onDuplicate: () => void;
   onRemove: () => void;
-  onConnect: (id: string) => void;
+  /** A belt from the picked machine to this one, for those who do not drag. */
+  onBelt: (to: string) => void;
   onNumbers: () => void;
   /** What is known about the picked machine's size; its data sheet's service clearance is offered. */
   known?: MachineSize;
@@ -32,9 +34,9 @@ interface Props extends EditProps {
 
 const LINE_UP: [Align, string][] = [["left", "Left"], ["centre", "Centre"], ["right", "Right"], ["top", "Top"], ["middle", "Middle"], ["bottom", "Bottom"]];
 
-export function PickedBar({ drawing, apply, items, link, machines, unit, docked, onTurn, onCopy, onDuplicate, onRemove, onConnect, onNumbers, known }: Props) {
-  const [open, setOpen] = useState<"size" | "which" | "line" | null>(null);
-  const toggle = (k: "size" | "which" | "line") => setOpen((o) => (o === k ? null : k));
+export function PickedBar({ drawing, apply, items, link, machines, unit, docked, onTurn, onCopy, onDuplicate, onRemove, onBelt, onNumbers, known }: Props) {
+  const [open, setOpen] = useState<"size" | "which" | "line" | "to" | null>(null);
+  const toggle = (k: "size" | "which" | "line" | "to") => setOpen((o) => (o === k ? null : k));
   const item = items.length === 1 ? items[0] : undefined;
   const many = items.length > 1;
   const ids = items.map((i) => i.id);
@@ -42,7 +44,10 @@ export function PickedBar({ drawing, apply, items, link, machines, unit, docked,
   const belts = item ? beltLinks(drawing, item.id) : link ? [link] : [];
   const name = item ? itemName(item) : many ? `${items.length} items` : "belt";
   const size = item ? itemSize(item) : null;
-  const copyable = items.some((i) => i.kind !== "machine");
+  const carried = item ? beltOf(drawing, item.id) : undefined;
+  const belt = carried ?? link;
+  const copyable = !carried && items.some((i) => i.kind !== "machine");
+  const others = item?.kind === "machine" ? drawing.items.filter((i) => i.kind === "machine" && i.id !== item.id) : [];
   const row = docked ? "flex-nowrap overflow-x-auto [&>*]:shrink-0" : "flex-wrap";
   const act = (label: string, onClick: () => void, expanded?: boolean) => (
     <Button variant="ghost" className={TAP} aria-expanded={expanded} onClick={onClick}>{label}</Button>
@@ -50,19 +55,21 @@ export function PickedBar({ drawing, apply, items, link, machines, unit, docked,
   return (
     <Card className="shadow-pop">
       <div role="toolbar" aria-label={`Picked: ${name}`} data-picked className={`flex items-center gap-1 p-1 ${row}`}>
-        {free.length > 0 && act("Turn", onTurn)}
-        {item && !item.locked && act("Size", () => toggle("size"), open === "size")}
+        {free.length > 0 && !carried && act("Turn", onTurn)}
+        {item && !item.locked && !carried && act("Size", () => toggle("size"), open === "size")}
+        {belt && !items.some((i) => i.locked) && act("Reverse", () => apply((d) => reverseBelt(d, belt.id)))}
+        {belt?.belt?.corners.length ? act("Straighten", () => apply((d) => setBelt(d, belt.id, { corners: [] }))) : null}
         {item?.size_source === "guess" && item.kind === "machine" && !item.locked && (
           <Button variant="ghost" className={TAP} title={item.size_note} onClick={() => apply((d) => confirmSize(d, item.id))}>Size is right</Button>
         )}
         {item && !item.part && (item.kind === "machine" || item.kind === "zone") && act("Which machine", () => toggle("which"), open === "which")}
-        {item && (item.kind === "machine" || item.kind === "conveyor") && act("Connect", () => onConnect(item.id))}
-        {item && !item.locked && act("Numbers", onNumbers)}
+        {others.length > 0 && act("Belt to", () => toggle("to"), open === "to")}
+        {item && !item.locked && !carried && act("Numbers", onNumbers)}
         {many && free.length > 1 && act("Line up", () => toggle("line"), open === "line")}
         {many && free.length > 2 && act("Space evenly", () => apply((d) => spaceEvenly(d, ids)))}
         {copyable && act("Duplicate", onDuplicate)}
         {copyable && act("Copy", onCopy)}
-        {free.length > 0 && items.length > 0 && act("Lock", () => apply((d) => setLocked(d, ids, true)))}
+        {free.length > 0 && !carried && act("Lock", () => apply((d) => setLocked(d, ids, true)))}
         {items.length > free.length && act("Unlock", () => apply((d) => setLocked(d, ids, false)))}
         {(free.length > 0 || link) && act("Remove", onRemove)}
       </div>
@@ -95,12 +102,22 @@ export function PickedBar({ drawing, apply, items, link, machines, unit, docked,
           )}
         </div>
       )}
+      {item && open === "to" && (
+        <div className="border-t border-line p-2">
+          <Field label="The product goes next to">
+            <Select className={TAP} value="" onChange={(e) => { if (e.target.value) onBelt(e.target.value); }}>
+              <option value="">Choose a machine</option>
+              {others.map((m) => <option key={m.id} value={m.id}>{itemName(m)}</option>)}
+            </Select>
+          </Field>
+        </div>
+      )}
       {item && open === "which" && (
         <div className="border-t border-line p-2"><MachineSelect label="Which machine is this?" item={item} machines={machines} apply={apply} /></div>
       )}
       {belts.length > 0 && !open && (
         <div className="space-y-3 border-t border-line p-2">
-          {belts.map((l) => <LinkSettings key={l.id} drawing={drawing} link={l} apply={apply} />)}
+          {belts.map((l) => <LinkSettings key={l.id} drawing={drawing} link={l} apply={apply} unit={unit} />)}
         </div>
       )}
     </Card>

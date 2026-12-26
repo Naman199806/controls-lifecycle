@@ -21,7 +21,9 @@ export type Item = Required<Omit<Body, "machine_id" | "locked" | "part" | "size_
   size_note?: string;
   clear_mm?: number;
 };
-export type Link = Required<Omit<S["LineLayoutLinkBody"], "buffer_units">> & { buffer_units: number | null };
+/** Brief 351: the conveyor that draws a link, how wide it is, and the corners a person dragged. */
+export type Belt = Required<NonNullable<S["LineLayoutLinkBody"]["belt"]>>;
+export type Link = Required<Omit<S["LineLayoutLinkBody"], "buffer_units" | "belt">> & { buffer_units: number | null; belt?: Belt | null };
 export type Kind = Item["kind"];
 export type LinkKind = Link["kind"];
 export type Point = [number, number];

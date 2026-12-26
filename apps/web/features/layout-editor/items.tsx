@@ -20,11 +20,13 @@ export interface ItemHandlers {
   key: (e: KeyboardEvent, id: string) => void;
 }
 
-export const ItemShape = memo(function ItemShape({ item: it, on, flagged, editable, small, moved, handlers, shape, px }: {
+export const ItemShape = memo(function ItemShape({ item: it, on, flagged, editable, small, moved, fixed, handlers, shape, px }: {
   item: Item; on: boolean; flagged: boolean; editable: boolean;
   /** Too small on screen for a finger: a wide outline takes the press. */
   small: boolean;
   moved: boolean; handlers: RefObject<ItemHandlers>;
+  /** A belt: it follows its machines and is not dragged. */
+  fixed: boolean;
   /** The machine's shape from above, and the floor under one screen pixel. */
   shape: Shape | null; px: number;
 }) {
@@ -35,7 +37,7 @@ export const ItemShape = memo(function ItemShape({ item: it, on, flagged, editab
       data-moved={moved || undefined} tabIndex={editable ? 0 : undefined} role={editable ? "button" : "img"} aria-pressed={editable ? on : undefined}
       aria-label={`${`${it.kind} ${it.label}`.trim()}${it.locked ? ", locked" : ""}`}
       onFocus={() => handlers.current.focus(it)} onKeyDown={(e) => handlers.current.key(e, it.id)} onPointerDown={(e) => handlers.current.down(e, it)}
-      className={`focus-visible:outline-none ${editable && !it.locked ? "cursor-move" : ""}`}>
+      className={`focus-visible:outline-none ${editable && !it.locked ? (fixed ? "cursor-pointer" : "cursor-move") : ""}`}>
       {small && <polygon points={points} fill="none" stroke="transparent" strokeWidth={24} vectorEffect="non-scaling-stroke" pointerEvents="stroke" />}
       <polygon points={points} vectorEffect="non-scaling-stroke"
         className={`${FILL[it.kind]} ${flagged ? "stroke-danger" : ""}`} strokeWidth={on ? 3 : flagged ? 2.5 : 1}

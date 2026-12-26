@@ -62,6 +62,7 @@ OVERRIDES: dict[str, dict[str, Any]] = {
     "loss_fault_map": {"machine_id": _parent("machine"), "model": None},
     "loto_record": {"energy_sources": _SOURCES},
     "loto_template": {"energy_sources": _SOURCES},
+    "manual_passage": {"embedding": "[1,0,0]"},
     "machine_tag": {"token": lambda ctx, t: uuid.uuid4().hex},
     "moc_link": {"plc_change_id": None, "parameter_id": None, "library_revision_id": None,
                  "project_id": _parent("project")},

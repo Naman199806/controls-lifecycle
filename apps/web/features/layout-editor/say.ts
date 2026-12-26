@@ -41,11 +41,14 @@ function sayMove(after: Drawing, moved: Item[], step: Point, unit: Unit): string
 export function sayChange(before: Drawing, after: Drawing, unit: Unit): string {
   const old = new Map(before.items.map((i) => [i.id, i]));
   const now = new Set(after.items.map((i) => i.id));
-  const gone = before.items.filter((i) => !now.has(i.id));
+  // Belts follow (brief 351): what they do is said only when nothing else happened.
+  const belts = new Set([...before.links, ...after.links].flatMap((l) => (l.belt ? [l.belt.item_id] : [])));
+  const first = (all: Item[]) => { const others = all.filter((i) => !belts.has(i.id)); return others.length ? others : all; };
+  const gone = first(before.items.filter((i) => !now.has(i.id)));
   if (gone.length) return `${who(gone)} removed.`;
-  const added = after.items.filter((i) => !old.has(i.id));
+  const added = first(after.items.filter((i) => !old.has(i.id)));
   if (added.length) return `${who(added)} added.`;
-  const changed = after.items.filter((i) => i !== old.get(i.id));
+  const changed = first(after.items.filter((i) => i !== old.get(i.id)));
   if (!changed.length) return "";
   const locks = changed.filter((i) => !!i.locked !== !!old.get(i.id)!.locked);
   if (locks.length) return `${who(locks)} ${locks[0].locked ? "locked" : "unlocked"}.`;

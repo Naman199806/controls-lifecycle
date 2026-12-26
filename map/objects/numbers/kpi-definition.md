@@ -32,7 +32,7 @@ Citations: `packages/rules/src/rules/kpi_library/catalog.py:9`; `db/migrations/0
 
 ## If you change this
 
-- **Hits:** manager views, goals, the KPI check page, what the AI explain feature is shown.
+- **Hits:** manager views, goals, the KPI check page, what the AI explain feature is shown, and the label table of the AI number guard (`packages/ai/src/ai/core/claims.py`: renaming OEE, availability, performance, quality rate or scrap changes which sentences pass).
 - **Does not hit:** live alerts and the weekly review snapshot (separate computations).
 
 ## Surfaces

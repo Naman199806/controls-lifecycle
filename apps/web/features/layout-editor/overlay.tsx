@@ -1,7 +1,8 @@
 "use client";
 /**
  * What is drawn over the floor while picking and dragging (brief 350): the handles of one item, the box around several,
- * the box being dragged, the guides with their distances, and the size while sizing.
+ * the box being dragged, the guides with their distances, and the size while sizing. Brief 351: the dots a belt is pulled
+ * from, and the corners of a picked belt.
  */
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { handlePoints, type Side } from "./arrange";
@@ -14,6 +15,42 @@ import { formatLength, type Unit } from "./units";
 const HIT_R = 22, DOT_R = 8, ROTATE_OFF = 64, RESIZE_OFF = 20;
 /** A side shorter than this on screen has no handle of its own between its corners: they would sit on each other. */
 const SIDE_MIN = 48;
+/** Past the sizing handles, so both can be pressed. */
+const PULL_OFF = 52;
+
+/** Where the dots stand: off the right, left and bottom sides (the top has the turning handle). */
+export function pullPlaces(it: Item, px: number): Point[] {
+  const b = bounds(it.footprint), out = PULL_OFF * px;
+  return [[b.x + b.w + out, b.y + b.d / 2], [b.x - out, b.y + b.d / 2], [b.x + b.w / 2, b.y + b.d + out]];
+}
+
+export function BeltDots({ item, px, onPull }: { item: Item; px: number; onPull: (e: ReactPointerEvent, from: Point) => void }) {
+  return (
+    <g>
+      {pullPlaces(item, px).map((at, n) => (
+        <g key={n} data-handle="belt" className="cursor-crosshair" onPointerDown={(e) => { if (e.button === 0) onPull(e, at); }}>
+          <title>Pull to the next machine to add a belt</title>
+          <circle cx={at[0]} cy={at[1]} r={HIT_R * px} fill="transparent" />
+          <circle cx={at[0]} cy={at[1]} r={(DOT_R + 2) * px} className="fill-accent stroke-surface" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+          <path d={`M ${at[0] - 5 * px} ${at[1]} h ${10 * px} M ${at[0]} ${at[1] - 5 * px} v ${10 * px}`} className="stroke-accent-ink" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+export function CornerDots({ at, px, onDrag }: { at: Point[]; px: number; onDrag: (e: ReactPointerEvent, at: Point) => void }) {
+  return (
+    <g>
+      {at.map((q) => (
+        <g key={q.join()} data-handle="corner" className="cursor-grab" onPointerDown={(e) => { if (e.button === 0) onDrag(e, q); }}>
+          <circle cx={q[0]} cy={q[1]} r={HIT_R * px} fill="transparent" />
+          <circle cx={q[0]} cy={q[1]} r={DOT_R * px} className="fill-surface stroke-focus" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+        </g>
+      ))}
+    </g>
+  );
+}
 
 /** The places the handles stand, for the bar to keep clear of. */
 export function handlePlaces(it: Item, px: number): Point[] {

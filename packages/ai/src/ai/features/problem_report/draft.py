@@ -13,9 +13,10 @@ from typing import Optional
 
 from rules.problem_solving import layout
 
+from ai.core import claims
 from ai.core.llm import LLMClient, Usage
 
-from ._common import AiStatus, Fact, call_json, cited, clean, fact_lines, known, unsafe
+from ._common import AiStatus, Fact, call_json, cited, clean, fact_lines, known, sources_of, unsafe, wrong_figure
 
 DRAFT_FEATURE = "problem_report_draft"
 AI_LABEL = "AI draft · cited from the incident log · needs review"
@@ -74,6 +75,7 @@ class ReportDraft:
     usage: Usage = field(default_factory=Usage)
     calls: int = 0
     label: str = AI_LABEL
+    figures: tuple[claims.Row, ...] = ()    # the plain table of what the dropped fields cited
 
 
 def fields_for(kind: str) -> dict[str, list[str]]:
@@ -114,6 +116,7 @@ def draft_report(llm: Optional[LLMClient], facts: IncidentFacts, kind: str) -> R
                            model=got.model, usage=got.usage, calls=got.calls)
     out: dict[str, dict[str, CitedText]] = {}
     dropped: list[DroppedField] = []
+    sources, table = sources_of(ks, facts.machine_name), []
     for dkey, fields in got.value.items():
         if not isinstance(fields, dict):
             dropped.append(DroppedField(str(dkey)[:8], "", "not an object"))
@@ -137,8 +140,14 @@ def draft_report(llm: Optional[LLMClient], facts: IncidentFacts, kind: str) -> R
             if not cites:
                 dropped.append(DroppedField(dkey, fname, "cites no event in the log; left for a person"))
                 continue
+            why = wrong_figure(text, cites, sources)
+            if why:
+                dropped.append(DroppedField(dkey, fname, why))
+                table += sources.quoted(f.id for f in cites)
+                continue
             out.setdefault(dkey, {})[fname] = CitedText(text, tuple(f.id for f in cites))
-    return ReportDraft(kind, out, tuple(dropped), ai_status="ok", model=got.model, usage=got.usage, calls=got.calls)
+    return ReportDraft(kind, out, tuple(dropped), ai_status="ok", model=got.model, usage=got.usage, calls=got.calls,
+                       figures=tuple(dict.fromkeys(table)))
 
 
 __all__ = ["AI_LABEL", "DRAFT_FEATURE", "DRAFT_SYSTEM_PROMPT", "AiStatus", "CitedText", "DroppedField", "Fact",

@@ -46,6 +46,16 @@ export interface Citation {
   gist_label?: string | null;
 }
 
+/** A place in the files that may answer, in their own words: found with or without AI (brief 355). */
+export interface Found {
+  source_id: string;
+  kind: "manual" | "line_main" | "draft";
+  label: string;
+  quote: string;
+  document_id?: string | null;
+  page?: number | null;
+}
+
 export interface TroubleshootAnswer {
   machine_id: string;
   fault_code: string | null;
@@ -60,6 +70,7 @@ export interface TroubleshootAnswer {
   last_time: LastTime[];
   safety: SafetyLine[];
   citations: Citation[];
+  found?: Found[];
   not_covered: string | null;
   not_covered_translated?: string | null;
   language?: string;

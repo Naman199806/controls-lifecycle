@@ -3,6 +3,8 @@
  * The drawing as SVG, in millimetres. Brief 350: a press picks one item (Shift or Ctrl adds), a drag over empty floor
  * draws a box that picks what it touches, and dragging a picked item moves everything picked, snapping to the neighbours'
  * edges and middles (Alt turns that off). One picked item has handles to turn it and to size it from any side or corner.
+ * Brief 351: a picked machine also has a dot on its sides to pull a belt from; a picked belt has its corners to drag; and
+ * belts follow their machines while these are dragged.
  * Two fingers, Space or the middle button pan and zoom; one finger on the empty floor pans, unless "pick several" is on.
  * A drag is previewed here and becomes one undo step when the pointer is let go. The bar for what is picked (`bar`) is
  * placed over the drawing, beside it, or in one row under it on a narrow screen (`docked`).
@@ -12,12 +14,13 @@ import {
 } from "react";
 import { UnderlayImage } from "@/features/layout-import/switch";
 import type { Underlay } from "@/features/layout-import/types";
+import { beltItems, beltOf, beltUnder, cornerHandles, dragCorner, followBelts, reroute } from "./belts";
 import { groupBox, movable, pickBox, resizeSide, shiftItems, turnItems, type Side } from "./arrange";
 import { dragTo, type Box, type Dragged } from "./guides";
-import { ItemName, ItemShape, type ItemHandlers } from "./items";
+import { FILL, ItemName, ItemShape, type ItemHandlers } from "./items";
 import { Ghosts, Layer, type Named, type Shapes } from "./layers";
 import { addShape, beltLinks, bounds, centre, linkPoints, rotateTo, type ShapeKind } from "./logic";
-import { GroupOutline, Guides, handlePlaces, Handles, PickBox, SizeWords } from "./overlay";
+import { BeltDots, CornerDots, GroupOutline, Guides, handlePlaces, Handles, PickBox, pullPlaces, SizeWords } from "./overlay";
 import type { Drawing, Item, Point } from "./types";
 import type { Unit } from "./units";
 import { machineNames, mmPerPx, pinchView, placeBar, toMm, toPx, wheelAction, zoomAt, type Size, type View } from "./view";
@@ -26,7 +29,9 @@ import { machineNames, mmPerPx, pinchView, placeBar, toMm, toPx, wheelAction, zo
 const HIT = 44, DOT_R = 8, LABEL = 13, SNAP = 8;
 
 type Drag =
-  | { kind: "move"; ids: string[]; set: ReadonlySet<string>; from: Point; start: Box; others: Box[]; only: string | null }
+  | { kind: "move"; ids: string[]; set: ReadonlySet<string>; live: ReadonlySet<string>; hidden: ReadonlySet<string>; from: Point; start: Box; others: Box[]; only: string | null }
+  | { kind: "pull"; id: string; from: Point }
+  | { kind: "corner"; link: string; at: Point }
   | { kind: "rotate"; id: string; from: Point }
   | { kind: "resize"; id: string; side: Side; grab: Point }
   | { kind: "draw"; shape: ShapeKind; from: Point }
@@ -34,7 +39,8 @@ type Drag =
   | { kind: "pan"; from: Point; view: View; tap: string[] | null };
 
 type Preview =
-  | ({ kind: "move"; ids: ReadonlySet<string> } & Dragged)
+  | ({ kind: "move"; ids: ReadonlySet<string>; live: ReadonlySet<string>; hidden: ReadonlySet<string> } & Dragged)
+  | { kind: "pull"; from: Point; to: Point; over: string | null }
   | { kind: "shape"; drawing: Drawing; size: string | null }
   | { kind: "box"; from: Point; to: Point };
 
@@ -50,8 +56,6 @@ interface Props {
   onView: (v: View) => void;
   /** The shape being drawn by dragging, when one of the floor tools is on. */
   draw: ShapeKind | null;
-  /** The item a link is being started from: the next item pressed ends it. */
-  connecting: string | null;
   grid: number;
   cell: number;
   unit: Unit;
@@ -65,8 +69,10 @@ interface Props {
   editable: boolean;
   newId: () => string;
   onSelect: (ids: string[]) => void;
-  onConnect: (id: string) => void;
-  onCommit: (next: Drawing) => void;
+  /** A belt was pulled from one machine to another. */
+  onPull: (from: string, to: string) => void;
+  /** `moved` names the items a drag moved. */
+  onCommit: (next: Drawing, moved?: readonly string[]) => void;
   onKey: (e: KeyboardEvent, id: string) => void;
   underlay?: Underlay | null;
   /** Controls for what is picked. */
@@ -97,10 +103,11 @@ export function Canvas({ ref: handle, drawing, selected, ...p }: Props) {
   const base = preview?.kind === "shape" ? preview.drawing : drawing;
   /** The drawing as it would be let go now. */
   const shown = useMemo(
-    () => (preview?.kind === "move" ? shiftItems(drawing, [...preview.ids], preview.dx, preview.dy) : preview?.kind === "shape" ? preview.drawing : drawing),
+    () => (preview?.kind === "move" ? reroute(shiftItems(drawing, [...preview.ids], preview.dx, preview.dy), preview.live) : preview?.kind === "shape" ? preview.drawing : drawing),
     [preview, drawing]);
+  const carried = useMemo(() => beltItems(drawing), [drawing]);
   const items = base.items;
-  const movedIds = moving?.ids;
+  const movedIds = moving?.hidden;
   const picked = useMemo(() => new Set(selected), [selected]);
 
   const local = (e: { clientX: number; clientY: number }): Point => {
@@ -229,7 +236,6 @@ export function Canvas({ ref: handle, drawing, selected, ...p }: Props) {
   const onItemDown = (e: ReactPointerEvent, it: Item) => {
     if (!p.editable || e.button !== 0 || p.draw) return;
     settle();
-    if (p.connecting) { e.stopPropagation(); return p.onConnect(it.id); }
     const adding = e.shiftKey || e.ctrlKey || e.metaKey || p.several;
     const has = picked.has(it.id);
     const ids = selected.filter((id) => drawing.items.some((i) => i.id === id));
@@ -245,10 +251,19 @@ export function Canvas({ ref: handle, drawing, selected, ...p }: Props) {
       p.onSelect(next);
     }
     if (it.locked) return onFloorDrag(e, adding ? null : [it.id]);
-    const who = movable(drawing, next), box = groupBox(drawing, who)!;
+    // A belt follows its machines: it goes along only when both of them do, and is never dragged by itself.
+    const asked = new Set(movable(drawing, next).filter((id) => !carried.has(id)));
+    const belts = drawing.links.filter((l) => l.belt && (asked.has(l.from_item) || asked.has(l.to_item)));
+    for (const l of belts) if (asked.has(l.from_item) && asked.has(l.to_item)) asked.add(l.belt!.item_id);
+    const who = [...asked], box = groupBox(drawing, who);
+    if (!box) return onFloorDrag(e, adding ? null : [it.id]);
     const moved = new Set(who);
+    const live = belts.filter((l) => !moved.has(l.belt!.item_id));
     const others = drawing.items.filter((i) => !moved.has(i.id) && i.kind !== "zone" && i.kind !== "label").map((i) => bounds(i.footprint));
-    start(e, { kind: "move", ids: who, set: moved, from: floor(e), start: box, others, only: !adding && has && ids.length > 1 ? it.id : null });
+    start(e, {
+      kind: "move", ids: who, set: moved, live: new Set(live.map((l) => l.id)), hidden: new Set([...who, ...live.map((l) => l.belt!.item_id)]),
+      from: floor(e), start: box, others, only: !adding && has && ids.length > 1 ? it.id : null,
+    });
   };
 
   const look = (d: Drag, at: Point, guides: boolean): Preview | null => {
@@ -257,14 +272,23 @@ export function Canvas({ ref: handle, drawing, selected, ...p }: Props) {
     if (d.kind === "move") {
       const to = dragTo(d.start, d.others, at[0] - d.from[0], at[1] - d.from[1],
         { grid: p.grid, within: SNAP * px, guides, floor: { w: drawing.width_mm, d: drawing.depth_mm } });
-      return { kind: "move", ids: d.set, ...to };
+      return { kind: "move", ids: d.set, live: d.live, hidden: d.hidden, ...to };
     }
+    if (d.kind === "pull") {
+      // A little slack, so the end does not have to be exact.
+      const slack = 12 * px, over = drawing.items.find((i) => {
+        const b = bounds(i.footprint);
+        return i.kind === "machine" && i.id !== d.id && at[0] >= b.x - slack && at[0] <= b.x + b.w + slack && at[1] >= b.y - slack && at[1] <= b.y + b.d + slack;
+      });
+      return { kind: "pull", from: d.from, to: at, over: over?.id ?? null };
+    }
+    if (d.kind === "corner") return { kind: "shape", drawing: dragCorner(drawing, d.link, d.at, at, p.grid), size: null };
     if (d.kind === "draw") return { kind: "shape", drawing: addShape(drawing, "preview", d.shape, d.from, at, p.grid), size: "preview" };
-    if (d.kind === "resize") return { kind: "shape", drawing: resizeSide(drawing, d.id, d.side, [at[0] - d.grab[0], at[1] - d.grab[1]], p.grid), size: d.id };
+    if (d.kind === "resize") return { kind: "shape", drawing: followBelts(drawing, resizeSide(drawing, d.id, d.side, [at[0] - d.grab[0], at[1] - d.grab[1]], p.grid)), size: d.id };
     // The handle's own arithmetic gives the angle; turning through the group's way keeps it on the floor.
     const turned = rotateTo(drawing, d.id, d.from, at, p.grid).items.find((i) => i.id === d.id)!;
     const was = drawing.items.find((i) => i.id === d.id)!;
-    return { kind: "shape", drawing: turnItems(drawing, [d.id], turned.rotation_deg - was.rotation_deg), size: null };
+    return { kind: "shape", drawing: followBelts(drawing, turnItems(drawing, [d.id], turned.rotation_deg - was.rotation_deg)), size: null };
   };
 
   const onMove = (e: ReactPointerEvent) => {
@@ -291,6 +315,16 @@ export function Canvas({ ref: handle, drawing, selected, ...p }: Props) {
     const d = drag.current, tap = still(e);
     drop();
     if (!d) return;
+    // A press on a dot that goes nowhere is a press on what lies under it (a dot can sit on the next belt).
+    if (tap && d.kind === "pull") {
+      const [x, y] = floor(e);
+      const under = drawing.items.filter((i) => i.id !== d.id && i.kind !== "zone").reverse().find((i) => {
+        const b = bounds(i.footprint);
+        return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.d;
+      });
+      if (under) p.onSelect([under.id]);
+      return;
+    }
     if (d.kind === "pan") { if (tap && d.tap) p.onSelect(d.tap); return; }
     if (tap) {
       if (d.kind === "box" && d.tap) p.onSelect(d.tap);
@@ -301,9 +335,10 @@ export function Canvas({ ref: handle, drawing, selected, ...p }: Props) {
     const done = look(d, floor(e), !e.altKey);
     if (done?.kind === "move") {
       const next = shiftItems(drawing, [...done.ids], done.dx, done.dy);
-      if (next !== drawing) p.onCommit(next);
+      if (next !== drawing) p.onCommit(next, [...done.ids]);
       return;
     }
+    if (done?.kind === "pull") { if (done.over && d.kind === "pull") p.onPull(d.id, done.over); return; }
     if (done?.kind !== "shape" || done.drawing === drawing) return;
     if (d.kind !== "draw") return p.onCommit(done.drawing);
     const id = p.newId();
@@ -324,19 +359,27 @@ export function Canvas({ ref: handle, drawing, selected, ...p }: Props) {
     handlers.current = {
       down: onItemDown,
       // Tabbing to an item picks it, except while several are being picked.
-      focus: (it) => { if (p.editable && !p.draw && !p.connecting && !p.several && !pointing.current && !picked.has(it.id)) p.onSelect([it.id]); },
+      focus: (it) => { if (p.editable && !p.draw && !p.several && !pointing.current && !picked.has(it.id)) p.onSelect([it.id]); },
       key: p.onKey,
     };
   });
 
   const byId = new Map(shown.items.map((i) => [i.id, i]));
   const chosen = p.editable && !p.draw ? shown.items.filter((i) => picked.has(i.id)) : [];
-  const single = chosen.length === 1 && !p.connecting && !p.several && !chosen[0].locked ? chosen[0] : undefined;
+  const alone = chosen.length === 1 && !p.several ? chosen[0] : undefined;
+  const beltLink = alone && carried.has(alone.id) ? beltOf(shown, alone.id) : undefined;
+  const single = alone && !alone.locked && !beltLink ? alone : undefined;
+  const puller = alone?.kind === "machine" && !alone.locked ? alone : undefined;
+  /** The belt a lone machine being dragged would join. */
+  const under = moving && moving.ids.size === 1 ? (() => {
+    const it = shown.items.find((i) => moving.ids.has(i.id));
+    return it?.kind === "machine" ? beltUnder(drawing, bounds(it.footprint), it.id) : undefined;
+  })() : undefined;
   // Belts that no conveyor draws are picked by their own line.
   const covered = useMemo(() => new Set(drawing.items.flatMap((i) => (i.kind === "conveyor" ? beltLinks(drawing, i.id).map((l) => l.id) : []))), [drawing]);
   const chosenLink = p.editable ? shown.links.find((l) => picked.has(l.id)) : undefined;
 
-  const around: Point[] = chosen.length ? [...chosen.flatMap((i) => i.footprint), ...(single ? handlePlaces(single, px) : [])]
+  const around: Point[] = chosen.length ? [...chosen.flatMap((i) => i.footprint), ...(single ? handlePlaces(single, px) : []), ...(puller ? pullPlaces(puller, px) : []), ...(beltLink ? cornerHandles(beltLink) : [])]
     : chosenLink && byId.has(chosenLink.from_item) && byId.has(chosenLink.to_item) ? linkPoints(chosenLink, byId.get(chosenLink.from_item)!, byId.get(chosenLink.to_item)!) : [];
 
   // Placed by hand after each render, from the bar's real size: it changes as its parts open and close.
@@ -360,18 +403,18 @@ export function Canvas({ ref: handle, drawing, selected, ...p }: Props) {
 
   // The items and names are built only when they change, not on each step of a drag: what moves is shifted below.
   const byDepth = useMemo(() => items.slice().sort((a, b) => a.z - b.z), [items]);
-  const flagged = p.flagged, connecting = p.connecting, editable = p.editable, shapes = p.shapes;
+  const flagged = p.flagged, target = preview?.kind === "pull" ? preview.over : null, editable = p.editable, shapes = p.shapes;
   const [underBelts, overBelts] = useMemo(() => {
     const shape = (it: Item) => {
       const b = bounds(it.footprint);
       return (
-        <ItemShape key={it.id} item={it} on={picked.has(it.id) || connecting === it.id} flagged={flagged.has(it.id)} editable={editable}
+        <ItemShape key={it.id} item={it} on={picked.has(it.id) || target === it.id} fixed={carried.has(it.id)} flagged={flagged.has(it.id)} editable={editable}
           small={editable && Math.min(b.w, b.d) / px < HIT} moved={!!movedIds?.has(it.id)} handlers={handlers}
           shape={(it.machine_id && shapes.get(it.machine_id)) || null} px={px} />
       );
     };
     return [byDepth.filter((i) => i.z < 0).map(shape), byDepth.filter((i) => i.z >= 0).map(shape)];
-  }, [byDepth, picked, connecting, flagged, editable, px, movedIds, shapes]);
+  }, [byDepth, picked, target, carried, flagged, editable, px, movedIds, shapes]);
   const named: Named[] = useMemo(() => byDepth.flatMap((it) => {
     if (!it.label || it.kind === "wall" || it.kind === "conveyor") return [];
     const name = names.get(it.id);
@@ -383,7 +426,8 @@ export function Canvas({ ref: handle, drawing, selected, ...p }: Props) {
     return [{ id: it.id, x: c[0], y, text: say }];
   }), [byDepth, names, picked, text]);
   const words = useMemo(() => named.map((n) => <ItemName key={n.id} x={n.x} y={n.y} size={text} text={n.text} moved={!!movedIds?.has(n.id)} />), [named, text, movedIds]);
-  const ghosts = useMemo(() => movedIds && { items: byDepth.filter((i) => movedIds.has(i.id)), names: named.filter((n) => movedIds.has(n.id)) }, [byDepth, named, movedIds]);
+  const shiftedIds = moving?.ids;
+  const ghosts = useMemo(() => shiftedIds && { items: byDepth.filter((i) => shiftedIds.has(i.id)), names: named.filter((n) => shiftedIds.has(n.id)) }, [byDepth, named, shiftedIds]);
   // Hidden on the floor while their picture moves above it.
   useLayoutEffect(() => {
     const moved = svg.current?.querySelectorAll("[data-moved]");
@@ -414,7 +458,7 @@ export function Canvas({ ref: handle, drawing, selected, ...p }: Props) {
             vectorEffect="non-scaling-stroke" pointerEvents="stroke" data-belt={`${a.label} to ${b.label}`} role="button" tabIndex={0}
             aria-pressed={picked.has(l.id)} aria-label={`Belt from ${a.label} to ${b.label}`} className="cursor-pointer focus-visible:outline-none"
             onFocus={() => p.onSelect([l.id])}
-            onPointerDown={(e) => { if (e.button !== 0 || p.draw || p.connecting) return; e.stopPropagation(); settle(); p.onSelect([l.id]); }} />
+            onPointerDown={(e) => { if (e.button !== 0 || p.draw) return; e.stopPropagation(); settle(); p.onSelect([l.id]); }} />
         );
       })}
     </g>
@@ -426,7 +470,7 @@ export function Canvas({ ref: handle, drawing, selected, ...p }: Props) {
       <div className={`relative ${moving ? "overflow-hidden" : ""}`}>
         <svg ref={svg} viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} role="group" aria-label="Line layout drawing" data-testid="layout-canvas" data-drawing
           tabIndex={-1} style={{ height: "calc(100dvh - 24rem)", minHeight: "24rem" }}
-          className={`block w-full touch-none select-none rounded-lg border border-line bg-surface focus-visible:outline-2 focus-visible:outline-focus ${p.draw || p.connecting ? "cursor-crosshair" : "cursor-default"}`}
+          className={`block w-full touch-none select-none rounded-lg border border-line bg-surface focus-visible:outline-2 focus-visible:outline-focus ${p.draw || preview?.kind === "pull" ? "cursor-crosshair" : "cursor-default"}`}
           onPointerDownCapture={onDownFirst} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel}>
           <defs>
             <pattern id="layout-grid" width={cell} height={cell} patternUnits="userSpaceOnUse">
@@ -452,6 +496,16 @@ export function Canvas({ ref: handle, drawing, selected, ...p }: Props) {
               onTurn={(e) => start(e, { kind: "rotate", id: single.id, from: floor(e) })}
               onSize={(e, side, edge) => { const at = floor(e); start(e, { kind: "resize", id: single.id, side, grab: [at[0] - edge[0], at[1] - edge[1]] }); }} />
           )}
+          {puller && !moving && preview?.kind !== "shape" && (
+            <BeltDots item={puller} px={px} onPull={(e, from) => start(e, { kind: "pull", id: puller.id, from })} />
+          )}
+          {beltLink && !moving && !alone!.locked && (
+            <CornerDots at={cornerHandles(beltLink)} px={px} onDrag={(e, at) => start(e, { kind: "corner", link: beltLink.id, at })} />
+          )}
+          {preview?.kind === "pull" && (
+            <line data-pull x1={preview.from[0]} y1={preview.from[1]} x2={preview.to[0]} y2={preview.to[1]} pointerEvents="none"
+              className="stroke-accent-strong" strokeWidth={4} strokeDasharray="8 6" vectorEffect="non-scaling-stroke" />
+          )}
           {sized && <SizeWords item={sized} px={px} unit={p.unit} />}
           {preview?.kind === "box" && <PickBox from={preview.from} to={preview.to} />}
         </svg>
@@ -461,6 +515,10 @@ export function Canvas({ ref: handle, drawing, selected, ...p }: Props) {
               <Ghosts items={ghosts.items} names={ghosts.names} size={text} px={px} shapes={shapes} />
             </Layer>
             <Layer name="guides" view={view}>
+              {under && <polyline data-join points={under.path.map((q) => q.join(",")).join(" ")} fill="none" className="stroke-accent-strong" strokeOpacity={0.6} strokeWidth={14} vectorEffect="non-scaling-stroke" />}
+              {shown.items.filter((i) => moving.hidden.has(i.id) && !moving.ids.has(i.id)).map((i) => (
+                <polygon key={i.id} data-rerouted points={i.footprint.map((q) => q.join(",")).join(" ")} className={FILL.conveyor} vectorEffect="non-scaling-stroke" />
+              ))}
               {shown.links.filter((l) => moving.ids.has(l.from_item) || moving.ids.has(l.to_item)).map((l) => line(l, byId, true))}
               {chosen.length > 1 && <GroupOutline items={chosen} />}
               <Guides lines={moving.lines} gaps={moving.gaps} px={px} unit={p.unit} />

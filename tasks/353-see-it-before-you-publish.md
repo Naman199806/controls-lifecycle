@@ -19,3 +19,5 @@ Done means: tests first, tsc, lint (the design ratchet in `eslint/allowlist.json
 ## Added after 350 and 352 merged (Dec 25)
 - On a tablet (768 px) the 11 floor buttons push the drawing down to half the screen. Show the floor first: "Draw" and "Add to floor" as two buttons that open a small list; the machine list folds when every machine is placed.
 - Four corner handles and the turn handle sit over neighbours when machines are close (60 machines). Show corners only when the item is 48 px or more on screen; below that, sizing is in the bar.
+- (351) The same for the orange belt dots: at 60 machines they cover the neighbours. Below 48 px show none; "Belt to" is in the bar.
+- (351) A map drafted without a floor plan (343) should come with its belts already attached to the machines.

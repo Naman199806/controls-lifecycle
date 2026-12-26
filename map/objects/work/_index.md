@@ -4,6 +4,7 @@
 - [Alert](alert.md) - A message sent to a person; three families of tables use the word. (verified)
 - [Fix (fault history)](fix.md) - What the people who closed a ticket wrote down about the cause and the fix, matched next time by fixed rules. (verified)
 - [Handover](handover.md) - Two things share the word: the line's Handover tab (the `shift` route) and an ownership handover when a person leaves. (verified)
+- [Manual search](manual-search.md) - How a question finds its page, by words (fixed rules) and, with a provider, by meaning. (verified)
 - [PM (preventive maintenance task)](pm.md) - A scheduled maintenance task and its recommendation. (verified)
 - [Ticket](ticket.md) - The native task (maintenance, improvement or request) with assignees, files, sign-off and an enforced status machine. (verified)
 - [Work order](work-order.md) - A maintenance job imported from a customer CMMS; a read-only copy. (verified)

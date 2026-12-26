@@ -28590,6 +28590,27 @@ export interface components {
              */
             name: "maximo" | "sap_pm" | "fiix" | "maintainx" | "generic";
         };
+        /** FoundOut */
+        FoundOut: {
+            /** Document Id */
+            document_id?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "manual" | "line_main" | "draft";
+            /** Label */
+            label: string;
+            /** Page */
+            page?: number | null;
+            /**
+             * Quote
+             * @description The exact words on file
+             */
+            quote: string;
+            /** Source Id */
+            source_id: string;
+        };
         /** FramePolicyOut */
         FramePolicyOut: {
             /** Allowed Origins */
@@ -33078,6 +33099,43 @@ export interface components {
             /** Svg */
             svg: string;
         };
+        /** LineLayoutBeltBody */
+        LineLayoutBeltBody: {
+            /**
+             * Corners
+             * @description Corners a person dragged: the belt keeps going through them.
+             */
+            corners?: [
+                number,
+                number
+            ][];
+            /**
+             * Item Id
+             * Format: uuid
+             * @description The conveyor item that draws this link's belt.
+             */
+            item_id: string;
+            /**
+             * Width Mm
+             * @default 500
+             */
+            width_mm: number;
+        };
+        /** LineLayoutBeltOut */
+        LineLayoutBeltOut: {
+            /** Corners */
+            corners: [
+                number,
+                number
+            ][];
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Width Mm */
+            width_mm: number;
+        };
         /** LineLayoutCurrentOut */
         LineLayoutCurrentOut: {
             /** @description null until a version is published. */
@@ -33243,6 +33301,7 @@ export interface components {
         };
         /** LineLayoutLinkBody */
         LineLayoutLinkBody: {
+            belt?: components["schemas"]["LineLayoutBeltBody"] | null;
             /** Buffer Units */
             buffer_units?: number | null;
             /**
@@ -33274,6 +33333,7 @@ export interface components {
         };
         /** LineLayoutLinkOut */
         LineLayoutLinkOut: {
+            belt?: components["schemas"]["LineLayoutBeltOut"] | null;
             /** Buffer Units */
             buffer_units: number | null;
             /**
@@ -53969,6 +54029,11 @@ export interface components {
              * @description Fix steps from the manual
              */
             fix_steps: components["schemas"]["AnswerItem"][];
+            /**
+             * Found
+             * @description Where the files answer in their own words: line main, then manual pages. Found with or without AI
+             */
+            found?: components["schemas"]["FoundOut"][];
             /**
              * Label
              * @description Trust label to show with the answer

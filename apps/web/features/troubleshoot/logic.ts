@@ -1,5 +1,5 @@
 /** Pure helpers for the Troubleshoot tab. No React, no fetch: unit-tested in logic.test.ts. */
-import type { AnswerItem, Citation, FaultCode, FaultJobResult, Likelihood, SafetyKey, TroubleshootAnswer } from "./types";
+import type { AnswerItem, Citation, FaultCode, FaultJobResult, Found, Likelihood, SafetyKey, TroubleshootAnswer } from "./types";
 
 export const MAX_CODE = 40;
 export const MAX_QUESTION = 1000;
@@ -68,6 +68,17 @@ export function orderedCitations(a: TroubleshootAnswer): Citation[] {
   return [...a.citations].sort((x, y) => (n.get(x.id) ?? 999) - (n.get(y.id) ?? 999));
 }
 
+/** What the search found that the answer does not already show as a source. */
+export function extraFound(a: TroubleshootAnswer): Found[] {
+  const cited = new Set(a.citations.map((c) => c.id));
+  return (a.found ?? []).filter((f) => !cited.has(f.source_id));
+}
+
+/** Everything the fixed rules check against the files: the sources, and the words found (a page quote is compared). */
+export function checkedCitations(a: TroubleshootAnswer): (Citation | Found)[] {
+  return [...a.citations, ...extraFound(a)];
+}
+
 export function shelfLabel(qty: number | null): string {
   if (qty == null) return "No storeroom checked";
   if (qty === 0) return "None on the shelf";
@@ -83,9 +94,9 @@ export function fmtDowntime(min: number | null): string | null {
 
 export function aiNote(a: TroubleshootAnswer): string | null {
   switch (a.ai_status) {
-    case "not_configured": return "AI is not set up for this site. Showing what the fault table, parts and work orders say.";
-    case "failed": return "The AI did not answer this time. Showing what the fault table, parts and work orders say.";
-    case "unparsed": return "The AI answer could not be read. Showing what the fault table, parts and work orders say.";
+    case "not_configured": return "AI is not set up for this site. Showing what your documents, fault table, parts and work orders say.";
+    case "failed": return "The AI did not answer this time. Showing what your documents, fault table, parts and work orders say.";
+    case "unparsed": return "The AI answer could not be read. Showing what your documents, fault table, parts and work orders say.";
     default: return null;
   }
 }

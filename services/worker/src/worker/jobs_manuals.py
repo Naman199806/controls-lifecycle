@@ -16,7 +16,7 @@ from uuid import UUID
 
 from jobqueue.errors import PermanentJobError
 
-from worker import deps, jobs_scans, logs
+from worker import deps, jobs_passages, jobs_scans, logs
 from worker.app import app
 from worker.jobs import _store_engine, run_job
 from worker.jobs_lifecycle import _ModelRecorder
@@ -127,7 +127,8 @@ def extract(document_ref: str, filename: str, machine_id: str, user_id: str, ten
                                                          "line": row.line}, row.quote)])
             queued[row.origin] += 1
     scans = jobs_scans.register_and_start(_store_engine(), doc, machine_id, d.id, user_id, tenant_id, request_id)
-    return {**scans, "document_id": str(d.id), "machine_id": machine_id, "filename": PurePath(filename).name,
+    indexed = jobs_passages.index_manual(_store_engine(), doc.pages, d.id, user_id, tenant_id, use_ai)
+    return {**indexed, **scans, "document_id": str(d.id), "machine_id": machine_id, "filename": PurePath(filename).name,
             "pages_read": len(doc.pages), "page_count": doc.page_count, "truncated": doc.truncated,
             "active_content": list(doc.active_content), "tables": len(table.tables),
             "rule_rows": queued["rule"], "ai_rows": queued["ai"], "duplicates": duplicates,

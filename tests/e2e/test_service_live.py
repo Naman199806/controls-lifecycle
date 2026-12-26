@@ -195,6 +195,8 @@ def test_the_installed_service_reads_what_the_web_set_up(web, tmp_path, monkeypa
                 time.sleep(0.4)
             return made
 
+        # What the PLC counted before the collector subscribed is not the collector's to report: wait until it reads.
+        until(lambda: stored(good), why="reading has started")
         first = make(5)
         until(lambda: set(first) <= stored(good), why="first values")
 
