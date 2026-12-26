@@ -38,6 +38,7 @@ class ManualPage:
     title: str
     page: int
     lines: tuple[str, ...]
+    words: Any = field(default=None, repr=False, compare=False)   # search.PageWords, stored when the manual was read
 
 
 @dataclass(frozen=True)

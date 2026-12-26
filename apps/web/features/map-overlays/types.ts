@@ -10,7 +10,7 @@ export type ReplayStop = S["ReplayStop"];
 export type OverlayId = "heat" | "pm" | "health" | "constraint";
 /** 0 is nothing to act on; 3 is the worst. The words carry the meaning, the level only the emphasis. */
 export type Level = 0 | 1 | 2 | 3;
-export interface Mark { overlay: OverlayId; level: Level; text: string }
+export interface Mark { overlay: OverlayId | "onit"; level: Level; text: string }
 /** Marks by machine id. */
 export type Marks = ReadonlyMap<string, ReadonlyArray<Mark>>;
 

@@ -35,6 +35,7 @@ test("upload the sample floor plan, match, edit, publish and see it on the map",
     await page.getByRole("button", { name: "Save draft" }).click();
     await expect(status).toHaveText("Draft saved as version 1");
     await page.getByRole("button", { name: "Publish" }).click();
+    await page.getByRole("button", { name: "Publish now" }).click();
     await expect(status).toHaveText("Published version 1");
 
     await page.goto(`/lines/${lineId}/map`);

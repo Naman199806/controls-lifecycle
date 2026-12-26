@@ -103,3 +103,69 @@ test.describe("line map @ 390", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   });
 });
+
+// Brief 344: fix it from the map. ?sample=14 has two stops: "Film broke" (fixed before) and "Label reel empty" (never).
+const LONG = `${URL}?sample=14`;
+const SHOTS = process.env.SHOTS_DIR;
+
+for (const size of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
+  test.describe(`fix it from the map @ ${size.width}`, () => {
+    test.use({ viewport: size, hasTouch: size.width < 800 });
+
+    test("what fixed it, the part, what to do first; on it is seen on the floor TV; closed with the cause", async ({ page }) => {
+      await page.goto(LONG);
+      await page.getByRole("list", { name: "Needs someone now" }).getByRole("button").filter({ hasText: "Film broke" }).click();
+      const card = page.locator("[data-fix-card]");
+      await expect(card.getByRole("region", { name: "What fixed it last time" })).toContainText("3 times");
+      await expect(card.getByRole("region", { name: "Part used last time" })).toContainText("Cage A2");
+      await expect(card.getByRole("region", { name: "What to do" })).toContainText("Thread the film again");
+
+      await card.getByLabel(/Your name/).or(card.getByRole("button", { name: "I'm on it" })).first().waitFor();
+      await card.getByRole("button", { name: "I'm on it" }).click();
+      await card.getByLabel(/Your name/).fill("Ana");
+      expect((await card.getByRole("button", { name: "I'm on it" }).boundingBox())!.height).toBeGreaterThanOrEqual(56);
+      await card.getByRole("button", { name: "I'm on it" }).click();
+      await expect(card.getByTestId("on-it")).toContainText("On it: Ana");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+      if (SHOTS) {
+        await card.evaluate((el) => el.scrollIntoView({ block: "start" }));
+        await page.screenshot({ path: `${SHOTS}/card-${size.width}.png` });
+      }
+
+      const tv = await page.context().newPage();
+      await tv.goto(`${LONG}&kiosk=1`);
+      await expect(tv.locator("main[data-kiosk]")).toContainText("On it: Ana");
+      if (SHOTS) await tv.screenshot({ path: `${SHOTS}/tv-${size.width}.png` });
+      await tv.close();
+
+      await card.getByRole("button", { name: "Close it with the cause" }).click();
+      const form = card.getByRole("form", { name: "Close it with the cause" });
+      await form.getByRole("group", { name: "Pick the cause" }).getByRole("button").first().click();
+      await form.getByLabel("What you did").fill("Threaded it and tightened the roller");
+      if (SHOTS) {
+        await form.evaluate((el) => el.scrollIntoView({ block: "start" }));
+        await page.screenshot({ path: `${SHOTS}/close-${size.width}.png` });
+      }
+      await form.getByRole("button", { name: "Save the fix" }).click();
+      await expect(card.getByRole("region", { name: "What fixed it last time" })).toContainText("Threaded it and tightened the roller");
+      await expect(card.getByTestId("on-it")).toHaveCount(0);
+    });
+  });
+}
+
+test.describe("fix it from the map, by keyboard and with nothing on record", () => {
+  test("says so, offers Ask and the manual page, and keeps what was typed", async ({ page }) => {
+    await page.goto(LONG);
+    await page.getByRole("list", { name: "Needs someone now" }).getByRole("button").filter({ hasText: "Label reel empty" }).press("Enter");
+    const card = page.locator("[data-fix-card]");
+    await expect(card).toContainText("No earlier fix is on record for this.");
+    await expect(card.getByRole("button", { name: /^Ask Maintenance/ })).toBeVisible();
+    await expect(card.getByRole("link", { name: "Open the manual, page 12" })).toBeVisible();
+    await card.getByRole("button", { name: "Close it with the cause" }).press("Enter");
+    await card.getByLabel(/Your name/).fill("Ana");
+    await card.getByRole("button", { name: "Close it with the cause" }).press("Enter");
+    await card.getByLabel("What you did").fill("Fitted the spare reel");
+    await page.reload();
+    await expect(card.getByLabel("What you did")).toHaveValue("Fitted the spare reel");
+  });
+});

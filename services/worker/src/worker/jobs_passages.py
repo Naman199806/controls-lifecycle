@@ -1,6 +1,10 @@
-"""The embedding step of reading a manual (brief 355): a few lines at a time -> vectors -> ``manual_passage``.
+"""What is kept from a manual for the search: its words (brief 356) and, with a provider, its embeddings (brief 355).
 
-It runs inside the two jobs that read a manual, only when an embedding provider is configured, the company's AI
+Words: ``store_words`` runs inside the two jobs that read a manual, AI on or off. Manuals read before brief 356, or
+with older word rules, are done by ``worker.index_manual_words`` from beat; until then they are searched by reading
+the file, as before.
+
+Embeddings: a few lines at a time -> vectors -> ``manual_passage``. That step runs inside the two jobs that read a manual, only when an embedding provider is configured, the company's AI
 setting is on, the uploader may use AI and the monthly AI budget is not spent. It never fails those jobs: without
 passages the manual is still searched by words.
 """
@@ -11,10 +15,61 @@ import time
 from typing import Any
 from uuid import UUID
 
-from worker import logs
+from worker import deps, logs
+from worker.app import app
 
 FEATURE = "manual_passages"
 BATCH = 64
+BACKLOG_LIMIT = 50          # manuals looked at per run of the background job
+BACKLOG_SECONDS = 60        # no new manual is started after this; the next run goes on
+
+
+def store_words(engine: Any, pages: Any, document_id: UUID, user_id: str, tenant_id: str) -> None:
+    """Work the words out once, while the file is open. Never fails the reading of a manual."""
+    try:
+        import store
+        from ai.features.troubleshoot import WORDS_VERSION, encode_pages
+
+        words = encode_pages(pages)
+        with store.tenant_session(engine, tenant_id, user_id) as s:
+            store.manual_words.save(s, document_id, WORDS_VERSION, words)
+    except Exception as exc:  # noqa: BLE001 - the background job does it later
+        logs.log_event("manual_words_failed", logging.WARNING, error_class=type(exc).__name__)
+
+
+def backfill(engine: Any, documents: Any, limit: int = BACKLOG_LIMIT, seconds: float = BACKLOG_SECONDS) -> dict[str, int]:
+    """The manuals that have no words yet, a bounded number per run."""
+    import store
+    from ai.features.troubleshoot import WORDS_VERSION, encode_pages
+    from parser.documents import read_pdf
+
+    with store.service_session(engine) as s:
+        waiting = store.manual_words.backlog(s, WORDS_VERSION, limit)
+    done = failed = 0
+    started = time.monotonic()
+    for w in waiting:
+        if time.monotonic() - started >= seconds:
+            break
+        try:
+            words = encode_pages(read_pdf(documents.get(w.storage_ref, str(w.tenant_id))).pages)
+        except Exception as exc:  # noqa: BLE001 - one bad file never holds the others up
+            logs.log_event("manual_words_unreadable", logging.WARNING, error_class=type(exc).__name__)
+            words = None
+        try:
+            with store.service_session(engine) as s:
+                store.manual_words.save(s, w.document_id, WORDS_VERSION, words)
+        except store.StoreNotFound:      # deleted meanwhile
+            continue
+        failed += words is None
+        done += words is not None
+    return {"indexed": done, "failed": failed, "waiting": len(waiting) - done - failed}
+
+
+@app.task(name="worker.index_manual_words")
+def index_manual_words() -> dict:
+    from worker.jobs import _store_engine
+
+    return backfill(_store_engine(), deps.documents())
 
 
 def index_manual(engine: Any, pages: Any, document_id: UUID, user_id: str, tenant_id: str,

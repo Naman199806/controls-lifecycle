@@ -94,6 +94,8 @@ ACTIONS: dict[str, Action] = dict([
     # Brief 328: plant setup, one action per kind of record. Quality keeps the limits it owns; the rest of the setup is
     # the plant manager's, maintenance's, the line owner's and controls'.
     _a("plant_settings.lines", "Set up lines, stations and machines", (_M, _MA, _L, _C)),
+    # Brief 353: drawing and publishing are apart, so an admin can let a job draw and send it to someone who may publish.
+    _a("plant_settings.publish_layout", "Publish a line's layout", (_M, _MA, _L, _C)),
     _a("plant_settings.maintenance", "Edit maintenance plans and machine records", (_M, _MA, _L, _C)),
     _a("plant_settings.limits", "Set quality limits and baselines", (_M, _L, _Q, _C)),
     _a("plant_settings.spares", "Manage spares, stock and buying", (_M, _MA, _L, _C)),

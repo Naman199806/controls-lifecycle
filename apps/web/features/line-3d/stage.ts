@@ -45,7 +45,7 @@ export interface Stage {
   dispose(): void;
 }
 
-export async function createStage(host: HTMLElement, { layout, models, light, look: lookName, plan, onFrame, onLost }: {
+export async function createStage(host: HTMLElement, { layout, models, light, look: lookName, plan, shapes: known, onFrame, onLost }: {
   layout: Layout;
   look: LookName;
   /** Walls, columns and the like read from the floor plan behind the layout. */
@@ -53,6 +53,8 @@ export async function createStage(host: HTMLElement, { layout, models, light, lo
   /** A weak device: no smoothing of edges, fewer pixels from the start, and plain blocks for the shapes. */
   light: boolean;
   models: ReadonlyMap<string, LineModel>;
+  /** Each machine's shape, where the caller has it already (the editor redraws often, brief 353). */
+  shapes?: ReadonlyMap<string, Shape | null>;
   /** After every drawing; `calls` is how many draw calls it took. */
   onFrame: (spots: ReadonlyMap<string, Spot>, camera: Pose, calls: number) => void;
   onLost: () => void;
@@ -247,7 +249,7 @@ export async function createStage(host: HTMLElement, { layout, models, light, lo
   // Without a model: a shape of its kind (brief 338), one instanced mesh per kind; a weak device keeps plain blocks.
   const names = new Map(layout.items.flatMap((i) => (i.machine_id ? [[i.machine_id, i.machine_name ?? i.label] as const] : [])));
   const chosen = light ? new Map<string, Shape | null>()
-    : await getLineShapes(machines.map(({ block }) => ({ id: block.machineId!, name: names.get(block.machineId!)! })));
+    : known ?? await getLineShapes(machines.map(({ block }) => ({ id: block.machineId!, name: names.get(block.machineId!)! })));
   const frames = new Map<string, Frame>(machines.map(({ block }) => [block.machineId!, frameOf(block.ring, block.rotationDeg)]));
   /** One colour on every corner of a part, so parts of many colours merge into one geometry. */
   const tinted = (geometry: import("three").BufferGeometry, hex: number) => {

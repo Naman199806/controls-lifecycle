@@ -208,3 +208,43 @@ def test_areas_are_approved_and_read_back(api, world):
     assert c.put(url, json={"areas": [{**areas[0], "machine_ids": [str(uuid.uuid4())]}]}).status_code == 422
     assert c.put(url, json={"areas": []}).json()["areas"] == []
     assert c.get(f"/lines/{uuid.uuid4()}/areas").status_code == 404
+
+
+def test_a_version_is_named_and_a_draft_is_sent_to_someone_who_may_publish(api, world, tenants):
+    """Brief 353."""
+    c, who = api
+    url = f"/lines/{world['line']}/layout"
+    machine = item(box(0, 0), "machine", machine_id=world["machines"][0])
+    version = c.put(f"{url}/draft", json=body(machine)).json()["layout"]["version"]
+
+    named = c.patch(f"{url}/versions/{version}", json={"name": " Filler moved ", "version_note": "Sample note"})
+    assert named.status_code == 200, named.text
+    assert (named.json()["name"], named.json()["version_note"]) == ("Filler moved", "Sample note")
+    assert c.patch(f"{url}/versions/{version}", json={"name": "x" * 61}).status_code == 422
+    assert c.patch(f"{url}/versions/999", json={"name": "a"}).status_code == 404
+
+    sent = c.post(f"{url}/versions/{version}/review-request", json={"note": "Please look"})
+    assert sent.status_code == 200, sent.text
+    assert (sent.json()["status"], sent.json()["version"], sent.json()["note"]) == ("open", version, "Please look")
+    again = c.post(f"{url}/versions/{version}/review-request", json={"note": "Again"}).json()
+    assert c.get(f"{url}/review").json()["review"]["id"] == again["id"]            # one waiting per line
+
+    back = c.post(f"{url}/review/{again['id']}/send-back", json={"reply": "Move the capper first"})
+    assert back.status_code == 200 and back.json()["status"] == "sent_back"
+    assert c.get(f"{url}/review").json()["review"]["reply"] == "Move the capper first"
+    assert c.post(f"{url}/review/{again['id']}/send-back", json={"reply": "twice"}).status_code == 404
+
+    c.post(f"{url}/versions/{version}/review-request", json={})
+    published = c.post(f"{url}/versions/{version}/publish")
+    assert published.status_code == 200 and c.get(f"{url}/review").json() == {"review": None}
+    assert c.get(f"{url}/versions", params={"limit": 1}).json()["items"][0]["name"] == "Filler moved"
+    assert c.post(f"{url}/versions/{version}/review-request", json={}).status_code == 409
+
+    bad = c.put(f"{url}/draft", json=body(machine, item(box(500, 0), "machine", machine_id=world["machines"][1]))).json()["layout"]
+    assert c.post(f"{url}/versions/{bad['version']}/review-request", json={}).status_code == 422
+
+    cov_pg.act(who, tenants[0], scopes=cov_pg.READ)
+    assert c.patch(f"{url}/versions/{version}", json={"name": "a"}).status_code == 403
+    cov_pg.act(who, tenants[1])
+    assert c.get(f"{url}/review").status_code == 404
+    assert c.post(f"{url}/versions/{version}/review-request", json={}).status_code == 404

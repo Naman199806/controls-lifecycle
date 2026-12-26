@@ -23,6 +23,6 @@ See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/
 
 `jobs_scans.py` (brief 332) reads the scanned pages of a manual with Tesseract (installed in the worker image), a few pages per run, then queues itself; no AI is asked.
 
-`jobs_passages.py` (brief 355) embeds a manual's passages inside the two jobs that read it; only with a provider, AI on and budget left. It never fails them.
+`jobs_passages.py` also stores a manual's words (brief 356, AI on or off); `worker.index_manual_words` (beat, every 2 minutes) does the manuals read before. `jobs_passages.py` (brief 355) embeds a manual's passages inside the two jobs that read it; only with a provider, AI on and budget left. It never fails them.
 
 `jobs_clean_images.py` is the one-off, re-runnable clean-up of pictures stored before brief 323 (`scripts/clean_stored_images.py`).

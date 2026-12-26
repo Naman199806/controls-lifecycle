@@ -7,7 +7,7 @@
 
 Scored through the three search tools the assistant and the screen use (manuals, line main, work orders) plus the
 fault-code lookup. A question with expected sources is right when one of them is in the first 3 results of its own
-tool. It is a wrong answer when something was returned but none of it was right, or when nothing on file answers the
+tool. "Might be this page" (brief 356) is never counted as an answer: it is reported on its own line. It is a wrong answer when something was returned but none of it was right, or when nothing on file answers the
 question and anything at all was returned."""
 from __future__ import annotations
 
@@ -16,15 +16,18 @@ import json
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Optional, Sequence
 
+from ai.features.troubleshoot import search
 from ai.features.troubleshoot.search_corpus import context
 from ai.features.troubleshoot.search_questions import QUESTIONS
 from ai.features.troubleshoot.tools import (
     MachineContext, lookup_fault_code, search_line_main, search_manuals, similar_work_orders,
 )
 
-SETS = {"field": "search_questions_field.json", "held-out": "search_questions_held_out.json"}
+SETS = {"field": "search_questions_field.json", "held-out": "search_questions_held_out.json",
+        "held-out-356": "search_questions_held_out_356.json"}
 TOP = 3
 
 
@@ -61,6 +64,16 @@ class Score:
     by_lang: dict[str, list[int]] = field(default_factory=dict)    # lang -> [right, answerable]
     ms_per_question: float = 0.0
     misses: list[str] = field(default_factory=list)
+    might_right: int = 0                # not answered, and "might be this page" shows a right page
+    might_other: int = 0                # answerable, not answered, and only other pages offered
+    might_unanswerable: int = 0         # nothing on file, and a page is offered as "might be"
+
+
+def might_results(ctx: MachineContext, question: str) -> list[str]:
+    """What the screen offers apart as "might be this page" when nothing answers."""
+    asked = SimpleNamespace(question=question, fault_code=None, refused=False, causes=[], checks=[], fix_steps=[],
+                            safety=[])
+    return [f"p:{g.document_id}:{g.page}" for g in search.attach_might_be(ctx, asked, search.find(ctx, question))]
 
 
 def run(questions: Sequence[tuple[str, str, str, tuple[str, ...]]] = QUESTIONS,
@@ -70,6 +83,12 @@ def run(questions: Sequence[tuple[str, str, str, tuple[str, ...]]] = QUESTIONS,
     started = time.perf_counter()
     for qid, lang, question, expect in questions:
         got = results(ctx, question)
+        maybe = might_results(ctx, question)
+        if expect and not any(e in got for e in expect):
+            s.might_right += any(e in maybe for e in expect)
+            s.might_other += bool(maybe) and not any(e in maybe for e in expect)
+        elif not expect:
+            s.might_unanswerable += bool(maybe)
         if expect:
             s.answerable += 1
             hit = any(e in got for e in expect)
@@ -101,6 +120,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
           + "  ".join(f"{k} {v[0]}/{v[1]}" for k, v in sorted(s.by_lang.items())))
     print(f"wrong answers given: {s.wrong}")
     print(f"correctly refused: {s.refused_right}/{s.unanswerable}")
+    print(f"might be this page: right on {s.might_right} not answered, other page on {s.might_other}, "
+          f"offered on {s.might_unanswerable} with nothing on file")
     print(f"time per question: {s.ms_per_question:.1f} ms")
     if args.misses:
         print("\n".join(s.misses))

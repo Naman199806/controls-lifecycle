@@ -5,13 +5,15 @@ One job: the only code that reads or writes Postgres; every tenant read goes thr
 ## Reads
 - `db/migrations/*.sql` define the tables; `src/store/<noun>.py` is one repository per noun (`tickets.py`, `live.py`, `connections.py`, `collector_fleet.py`, ...).
 - `src/store/machine_summary.py` (brief 309): the bounded reads behind one machine's card (record, live, alarms, devices, work, spares, documents, parameters). Writes nothing.
+- `src/store/machine_help.py` (brief 344): the "I'm on it" row (one per machine, deleted on release, no history) and the reads its card joins. Changes no stock count.
 - `src/store/portfolio.py` (brief 301): per line, open critical tickets (`ticket`), newest data (`production_run`, `downtime_event`, `live_source`) and the KPI definition stamp (`kpi_value.parts`); plus the pure like-for-like comparison. No person is read.
 - `src/store/tenant_export.py` / `tenant_delete.py` (brief 303): every table with a tenant column is found from the schema, so a new table is exported and deleted without a list to keep. `tenant_delete.execute` also removes files and writes the signed certificate.
 - `src/store/pilot_command.py` (brief 306): Racklore staff's cross-tenant reads for one pilot (service session, the tenant named in every query). Activity is aggregated by role and team in SQL; no person is returned. Writes nothing.
-- `src/store/layout.py` (brief 307): versions of a line's drawing (`line_layout`, `layout_item`, `layout_link`); save, publish, restore; a save over a draft that moved on raises `StoreDraftChanged` (324); the approved areas of a line (`line_area`, 340); a link's belt (`layout_link.belt`, 351).
+- `src/store/layout.py` (brief 307): versions of a line's drawing (`line_layout`, `layout_item`, `layout_link`); save, publish, restore; a save over a draft that moved on raises `StoreDraftChanged` (324); the approved areas of a line (`line_area`, 340); a link's belt (`layout_link.belt`, 351); a version's name and note, and a draft sent to someone who may publish (`line_layout_review`, 353).
 - `src/store/floor_settings.py` (brief 319): a person's language, glove mode and glare mode (`user_locale`), own row only.
 - `src/store/plant_map.py` (brief 316): the plant's floor plan and where each line sits on it (`plant_plan`, `plant_line_place`); reads the published line layouts for the plant map.
 - `src/store/known_names.py` (brief 329): what files call a line or machine (`known_name`, a person's yes or no). `check` says exact, known, ask or none; `aliases` is what imports read. Nothing is matched by similarity alone.
+- `src/store/manual_words.py` (brief 356): each manual's lines and words (`manual_words`), under RLS; `backlog` lists the manuals still to do, ids only, for the worker.
 - `src/store/manual_passages.py` (brief 355): a few lines of a manual page and their embedding (`manual_passage`); the nearest ones for the given documents, under RLS.
 - `src/store/machine_sizes.py` (brief 352): what is known of each machine's size (3D model, `machine_datasheet`, the same model drawn elsewhere).
 - `src/store/draft_layout.py` (brief 343): whether a line's drawing is still a not-to-scale draft (`line_draft_layout`).

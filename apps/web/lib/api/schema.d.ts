@@ -6117,6 +6117,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/layout/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pending Review */
+        get: operations["pending_review_lines__line_id__layout_review_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/layout/review/{review_id}/send-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Back */
+        post: operations["send_back_lines__line_id__layout_review__review_id__send_back_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/layout/versions": {
         parameters: {
             query?: never;
@@ -6149,7 +6183,8 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Name Version */
+        patch: operations["name_version_lines__line_id__layout_versions__version__patch"];
         trace?: never;
     };
     "/lines/{line_id}/layout/versions/{version}/publish": {
@@ -6180,6 +6215,27 @@ export interface paths {
         put?: never;
         /** Restore */
         post: operations["restore_lines__line_id__layout_versions__version__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/layout/versions/{version}/review-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request Review
+         * @description Routed like a change to line main (``rules.review_routing``): the line's owner, or whoever covers. Anyone who may
+         *     publish can still open and publish it. A draft that could not be published is not sent.
+         */
+        post: operations["request_review_lines__line_id__layout_versions__version__review_request_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6536,6 +6592,23 @@ export interface paths {
         };
         /** Line Oem Publications */
         get: operations["line_oem_publications_lines__line_id__oem_publications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/on-it": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line On It */
+        get: operations["line_on_it_lines__line_id__on_it_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7935,6 +8008,23 @@ export interface paths {
         patch: operations["update_machine_machines__machine_id__patch"];
         trace?: never;
     };
+    "/machines/{machine_id}/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask */
+        post: operations["ask_machines__machine_id__ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/machines/{machine_id}/book": {
         parameters: {
             query?: never;
@@ -8213,6 +8303,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/machines/{machine_id}/fix": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close With Cause */
+        post: operations["close_with_cause_machines__machine_id__fix_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/machines/{machine_id}/fixes": {
         parameters: {
             query?: never;
@@ -8275,6 +8382,23 @@ export interface paths {
         put?: never;
         /** Reissue Tag */
         post: operations["reissue_tag_machines__machine_id__floor_tag_reissue_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/help": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Machine Help */
+        get: operations["machine_help_machines__machine_id__help_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8938,6 +9062,40 @@ export interface paths {
         /** Turn Model */
         put: operations["turn_model_machines__machine_id__model_turn_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/on-it": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take */
+        post: operations["take_machines__machine_id__on_it_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/on-it/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Release */
+        post: operations["release_machines__machine_id__on_it_release_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -29232,6 +29390,119 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** HelpHistoryOut */
+        HelpHistoryOut: {
+            /** Dates */
+            dates: string[];
+            /** Href */
+            href?: string | null;
+            /**
+             * Last At
+             * Format: date-time
+             */
+            last_at: string;
+            /** Parts */
+            parts: string[];
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "ticket" | "stop_reason";
+            /** Ticket Number */
+            ticket_number?: number | null;
+            /** Times */
+            times: number;
+            /** What */
+            what: string;
+        };
+        /** HelpManualOut */
+        HelpManualOut: {
+            /** Href */
+            href: string;
+            /** Name */
+            name?: string | null;
+            /** Page */
+            page: number;
+        };
+        /** HelpOut */
+        HelpOut: {
+            ask?: components["schemas"]["HelpRouteOut"] | null;
+            /**
+             * Can Release
+             * @default false
+             */
+            can_release: boolean;
+            /** Fault Code */
+            fault_code?: string | null;
+            first_step?: components["schemas"]["HelpStepOut"] | null;
+            /** History */
+            history: components["schemas"]["HelpHistoryOut"][];
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            manual?: components["schemas"]["HelpManualOut"] | null;
+            /** Name */
+            name: string;
+            on_it?: components["schemas"]["OnItOut"] | null;
+            /** Parts */
+            parts: components["schemas"]["HelpPartOut"][];
+            /** Reason Text */
+            reason_text?: string | null;
+            /** Since */
+            since?: string | null;
+            /** State */
+            state: string;
+            /** Stop Id */
+            stop_id?: string | null;
+            /** Stopped */
+            stopped: boolean;
+        };
+        /** HelpPartOut */
+        HelpPartOut: {
+            /** Bin */
+            bin?: string | null;
+            /** Catalog Number */
+            catalog_number: string;
+            /** Counted At */
+            counted_at?: string | null;
+            /** Description */
+            description?: string | null;
+            /**
+             * On Hand
+             * @description null: the storeroom list has no row for this part
+             */
+            on_hand?: number | null;
+            /** Part */
+            part: string;
+        };
+        /** HelpRouteOut */
+        HelpRouteOut: {
+            /** Person */
+            person?: string | null;
+            /** Team */
+            team: string;
+        };
+        /** HelpStepOut */
+        HelpStepOut: {
+            /** Href */
+            href?: string | null;
+            /**
+             * Name
+             * @description The SOP title, manual file or list source
+             */
+            name?: string | null;
+            /** Page */
+            page?: number | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "sop" | "manual" | "fault_list" | "problem_report";
+            /** Text */
+            text: string;
+        };
         /** HistoryOut */
         HistoryOut: {
             /**
@@ -33359,6 +33630,19 @@ export interface components {
              */
             to_item: string;
         };
+        /** LineLayoutNameBody */
+        LineLayoutNameBody: {
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /**
+             * Version Note
+             * @default
+             */
+            version_note: string;
+        };
         /** LineLayoutOut */
         LineLayoutOut: {
             background: components["schemas"]["LineLayoutBackgroundOut"] | null;
@@ -33382,6 +33666,11 @@ export interface components {
             items: components["schemas"]["LineLayoutItemOut"][];
             /** Links */
             links: components["schemas"]["LineLayoutLinkOut"][];
+            /**
+             * Name
+             * @description What a person calls this version.
+             */
+            name?: string | null;
             /** Note */
             note: string;
             /** Origin X Mm */
@@ -33392,6 +33681,8 @@ export interface components {
             published_at: string | null;
             /** Published By */
             published_by: string | null;
+            /** Published By Name */
+            published_by_name?: string | null;
             /** Restored From */
             restored_from: number | null;
             /**
@@ -33410,8 +33701,66 @@ export interface components {
             units: string;
             /** Version */
             version: number;
+            /** Version Note */
+            version_note?: string | null;
             /** Width Mm */
             width_mm: number;
+        };
+        /** LineLayoutReviewCurrentOut */
+        LineLayoutReviewCurrentOut: {
+            review: components["schemas"]["LineLayoutReviewOut"] | null;
+        };
+        /** LineLayoutReviewOut */
+        LineLayoutReviewOut: {
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /** Decided By Name */
+            decided_by_name: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Note */
+            note: string;
+            /** Reply */
+            reply: string;
+            /**
+             * Requested At
+             * Format: date-time
+             */
+            requested_at: string;
+            /** Requested By */
+            requested_by: string | null;
+            /** Requested By Name */
+            requested_by_name: string | null;
+            /**
+             * Revision
+             * @description The draft's saves when it was sent; a later one was changed since.
+             */
+            revision: number;
+            /** Routed To */
+            routed_to: string[];
+            /** Routed To Names */
+            routed_to_names: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "sent_back" | "published" | "replaced";
+            /** Version */
+            version: number;
+        };
+        /** LineLayoutReviewRequestBody */
+        LineLayoutReviewRequestBody: {
+            /**
+             * Note
+             * @description What the person asking wants the reader to know.
+             * @default
+             */
+            note: string;
         };
         /** LineLayoutSavedOut */
         LineLayoutSavedOut: {
@@ -33421,6 +33770,11 @@ export interface components {
              */
             issues: components["schemas"]["LineLayoutIssueOut"][];
             layout: components["schemas"]["LineLayoutOut"];
+        };
+        /** LineLayoutSendBackBody */
+        LineLayoutSendBackBody: {
+            /** Reply */
+            reply: string;
         };
         /** LineLayoutVersionOut */
         LineLayoutVersionOut: {
@@ -33438,12 +33792,19 @@ export interface components {
             created_by_name?: string | null;
             /** Current */
             current: boolean;
+            /**
+             * Name
+             * @description What a person calls this version.
+             */
+            name?: string | null;
             /** Note */
             note: string;
             /** Published At */
             published_at: string | null;
             /** Published By */
             published_by: string | null;
+            /** Published By Name */
+            published_by_name?: string | null;
             /** Restored From */
             restored_from: number | null;
             /**
@@ -33458,6 +33819,8 @@ export interface components {
             status: "draft" | "published";
             /** Version */
             version: number;
+            /** Version Note */
+            version_note?: string | null;
         };
         /** LineLayoutVersionsOut */
         LineLayoutVersionsOut: {
@@ -33689,6 +34052,11 @@ export interface components {
             role: ("owner" | "engineer" | "maintenance" | "operator" | "viewer" | "contractor") | null;
             /** Until */
             until: string | null;
+        };
+        /** LineOnItOut */
+        LineOnItOut: {
+            /** Claims */
+            claims: components["schemas"]["OnItOut"][];
         };
         /** LineOut */
         LineOut: {
@@ -36069,6 +36437,34 @@ export interface components {
             /** Suggested */
             suggested: components["schemas"]["TaskOut"][];
         };
+        /** MapAskIn */
+        MapAskIn: {
+            /** Client Id */
+            client_id: string;
+            /** Your Name */
+            your_name: string;
+        };
+        /** MapFixIn */
+        MapFixIn: {
+            /**
+             * Cause
+             * @default
+             */
+            cause: string;
+            /** Client Id */
+            client_id: string;
+            /**
+             * Fix Text
+             * @default
+             */
+            fix_text: string;
+            /** Parts */
+            parts?: string[];
+            /** Stop Id */
+            stop_id?: string | null;
+            /** Your Name */
+            your_name: string;
+        };
         /** MapIn */
         MapIn: {
             /** Items */
@@ -36140,6 +36536,22 @@ export interface components {
              * @description Fault codes the library does not know yet
              */
             unmatched_codes: string[];
+        };
+        /** MapTicketOut */
+        MapTicketOut: {
+            /** Href */
+            href: string;
+            /** Person */
+            person?: string | null;
+            /** Team */
+            team?: string | null;
+            /**
+             * Ticket Id
+             * Format: uuid
+             */
+            ticket_id: string;
+            /** Ticket Number */
+            ticket_number: number;
         };
         /** MarkOut */
         MarkOut: {
@@ -38422,6 +38834,47 @@ export interface components {
             notes?: string | null;
             /** Version */
             version: number;
+        };
+        /** OnItOut */
+        OnItOut: {
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Mine */
+            mine: boolean;
+            /**
+             * Taken At
+             * Format: date-time
+             */
+            taken_at: string;
+            /** User Name */
+            user_name: string;
+        };
+        /** OnItReleaseIn */
+        OnItReleaseIn: {
+            /** At */
+            at?: string | null;
+        };
+        /** OnItTakeIn */
+        OnItTakeIn: {
+            /**
+             * At
+             * @description When the person tapped, if it was sent later
+             */
+            at?: string | null;
+            /** Your Name */
+            your_name: string;
+        };
+        /** OnItTakeOut */
+        OnItTakeOut: {
+            on_it?: components["schemas"]["OnItOut"] | null;
+            /**
+             * Ran Again
+             * @default false
+             */
+            ran_again: boolean;
         };
         /** OnOrderIn */
         OnOrderIn: {
@@ -54057,6 +54510,11 @@ export interface components {
              * Format: uuid
              */
             machine_id: string;
+            /**
+             * Might Be
+             * @description Only when nothing on file answers: manual pages that share some of the question, in their own words. Never an answer
+             */
+            might_be?: components["schemas"]["FoundOut"][];
             /**
              * Not Covered
              * @description Set when the sources on file do not cover the question
@@ -70958,6 +71416,73 @@ export interface operations {
             };
         };
     };
+    pending_review_lines__line_id__layout_review_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineLayoutReviewCurrentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_back_lines__line_id__layout_review__review_id__send_back_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+                review_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LineLayoutSendBackBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineLayoutReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     versions_lines__line_id__layout_versions_get: {
         parameters: {
             query?: {
@@ -71063,6 +71588,42 @@ export interface operations {
             };
         };
     };
+    name_version_lines__line_id__layout_versions__version__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LineLayoutNameBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineLayoutVersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     publish_lines__line_id__layout_versions__version__publish_post: {
         parameters: {
             query?: never;
@@ -71114,6 +71675,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LineLayoutSavedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_review_lines__line_id__layout_versions__version__review_request_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LineLayoutReviewRequestBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineLayoutReviewOut"];
                 };
             };
             /** @description Validation Error */
@@ -71992,6 +72589,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LinePublicationList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_on_it_lines__line_id__on_it_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineOnItOut"];
                 };
             };
             /** @description Validation Error */
@@ -75136,6 +75764,41 @@ export interface operations {
             };
         };
     };
+    ask_machines__machine_id__ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MapAskIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapTicketOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     machine_page_machines__machine_id__book_get: {
         parameters: {
             query?: {
@@ -75682,6 +76345,41 @@ export interface operations {
             };
         };
     };
+    close_with_cause_machines__machine_id__fix_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MapFixIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapTicketOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     machine_fixes_machines__machine_id__fixes_get: {
         parameters: {
             query?: {
@@ -75798,6 +76496,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FloorTagOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    machine_help_machines__machine_id__help_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpOut"];
                 };
             };
             /** @description Validation Error */
@@ -77327,6 +78056,74 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MachineModelOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    take_machines__machine_id__on_it_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnItTakeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnItTakeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    release_machines__machine_id__on_it_release_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnItReleaseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -55,6 +55,7 @@ test("14 machines and no layout to a published map with areas in 3D, with the pr
     await expect(visible(page.locator("[data-draft-notice]"))).toContainText("Draft: not to scale");
     await shot(page, "draft-14", page.getByTestId("layout-canvas"));
     await press(page.getByRole("button", { name: "Publish" }));
+    await press(page.getByRole("button", { name: "Publish now" }));   // the list of what changes (brief 353)
     await expect(status).toHaveText("Published version 1");
 
     const tabs = page.getByRole("navigation", { name: "Line sections" });

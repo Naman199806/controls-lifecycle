@@ -13,7 +13,7 @@ import math
 import re
 import uuid
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Optional
 from uuid import UUID
 
@@ -124,6 +124,14 @@ class Item:
 
 
 @dataclass(frozen=True)
+class Belt:
+    """The conveyor that draws a link (brief 351), so it follows the machines when they are moved."""
+    item_id: UUID
+    width_mm: int
+    corners: list
+
+
+@dataclass(frozen=True)
 class Link:
     id: UUID
     from_item: UUID
@@ -131,6 +139,7 @@ class Link:
     kind: str = "product"
     buffer_units: Optional[int] = None
     path: tuple = ()
+    belt: Optional[Belt] = None
 
 
 @dataclass(frozen=True)
@@ -352,14 +361,24 @@ def _rect(x: float, y: float, w: float, d: float) -> list[list[float]]:
     return [[x, y], [x + w, y], [x + w, y + d], [x, y + d]]
 
 
-def _belt(a: tuple[float, float], b: tuple[float, float]) -> tuple[list[list[float]], float]:
-    """A conveyor from ``a`` to ``b`` and the way it runs (degrees, clockwise seen from above)."""
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    length = math.hypot(dx, dy)
-    ux, uy = dx / length, dy / length
-    ox, oy = -uy * BELT_MM / 2, ux * BELT_MM / 2
-    corners = [(a[0] - ox, a[1] - oy), (b[0] - ox, b[1] - oy), (b[0] + ox, b[1] + oy), (a[0] + ox, a[1] + oy)]
-    return [[round(x, 1), round(y, 1)] for x, y in corners], round(math.degrees(math.atan2(dy, dx)) % 360, 3) % 360
+def _belt(points: Sequence[tuple[float, float]]) -> tuple[list[list[float]], float]:
+    """A conveyor along ``points`` and the way a straight one runs (degrees, clockwise seen from above). Outlined the
+    way the editor outlines a belt: one side out, the other side back."""
+    normals = []
+    for a, b in zip(points, points[1:]):
+        length = math.hypot(b[0] - a[0], b[1] - a[1])
+        normals.append((-(b[1] - a[1]) / length, (b[0] - a[0]) / length))
+
+    def side(i: int, s: int) -> list[float]:
+        a, b = normals[max(0, i - 1)], normals[min(i, len(normals) - 1)]
+        k = s * BELT_MM / 2 / max(0.3, 1 + a[0] * b[0] + a[1] * b[1])
+        return [round(points[i][0] + (a[0] + b[0]) * k, 1) + 0.0, round(points[i][1] + (a[1] + b[1]) * k, 1) + 0.0]
+
+    n = range(len(points))
+    turn = 0.0
+    if len(points) == 2:
+        turn = round(math.degrees(math.atan2(points[1][1] - points[0][1], points[1][0] - points[0][0])) % 360, 3) % 360
+    return [side(i, -1) for i in n] + [side(i, 1) for i in reversed(n)], turn
 
 
 def draft_layout(entries: Sequence[Entry], machines: Sequence[DraftMachine],
@@ -383,12 +402,17 @@ def draft_layout(entries: Sequence[Entry], machines: Sequence[DraftMachine],
     links: list[Link] = []
     boxes: dict[UUID, tuple[float, float, float, float]] = {}        # item id -> x, y, width, depth
 
-    def belt(a: tuple[float, float], b: tuple[float, float]) -> None:
-        if math.hypot(b[0] - a[0], b[1] - a[1]) < 100:
+    def belt(source: Item, target: Item, *points: tuple[float, float]) -> None:
+        """Draw the conveyor of the link from ``source`` to ``target`` and attach it to that link."""
+        if math.hypot(points[-1][0] - points[0][0], points[-1][1] - points[0][1]) < 100 and len(points) == 2:
             return
-        footprint, turn = _belt(a, b)
-        belts.append(Item(new_id(), "conveyor", footprint, label=f"Conveyor {len(belts) + 1}",
-                          height_mm=BELT_HEIGHT_MM, rotation_deg=turn, z=1))
+        footprint, turn = _belt(points)
+        item = Item(new_id(), "conveyor", footprint, label=f"Conveyor {len(belts) + 1}",
+                    height_mm=BELT_HEIGHT_MM, rotation_deg=turn, z=1)
+        belts.append(item)
+        n = next(n for n, x in enumerate(links) if x.from_item == source.id and x.to_item == target.id)
+        links[n] = replace(links[n], path=tuple([round(x, 1), round(y, 1)] for x, y in points),
+                           belt=Belt(item.id, int(BELT_MM), [[round(x, 1), round(y, 1)] for x, y in points[1:-1]]))
 
     def put(m: DraftMachine, centre_x: float, top: float) -> Item:
         s = sizes[m.id]
@@ -425,26 +449,25 @@ def draft_layout(entries: Sequence[Entry], machines: Sequence[DraftMachine],
                             continue
                         ax, ay, aw, ad = boxes[a.id]
                         bx, by, bw, bd = boxes[b.id]
-                        belt((ax + (aw if heading > 0 else 0), ay + ad / 2), (bx + (0 if heading > 0 else bw), by + bd / 2))
+                        belt(a, b, (ax + (aw if heading > 0 else 0), ay + ad / 2), (bx + (0 if heading > 0 else bw), by + bd / 2))
             elif previous and not turning.branch:
                 # the row turns back in the same column: straight down
                 ax, ay, aw, ad = boxes[previous[-1].id]
                 bx, by, bw, bd = boxes[group[0].id]
-                belt((ax + aw / 2, ay + ad), (bx + bw / 2, by))
+                belt(previous[-1], group[0], (ax + aw / 2, ay + ad), (bx + bw / 2, by))
             elif previous:
                 # a side branch hangs under the turn: out into the margin, down, and in again
                 right = previous_row % 2 == 0
                 outer = MARGIN_MM + per_row * pitch - GAP_MM + 1000 if right else MARGIN_MM - 1000
                 ax, ay, aw, ad = boxes[previous[0].id]
                 bx, by, bw, bd = boxes[group[0].id]
-                belt((ax + (aw if right else 0), previous_lane), (outer, previous_lane))
-                belt((outer, previous_lane), (outer, lane))
-                belt((outer, lane), (bx + (bw if right else 0), lane))
+                belt(previous[0], group[0], (ax + (aw if right else 0), previous_lane), (outer, previous_lane),
+                     (outer, lane), (bx + (bw if right else 0), lane))
             before = group[0]
             for m in step.branch:
                 item = put(m, cx, under + BRANCH_GAP_MM)
                 links.append(Link(new_id(), before.id, item.id))
-                belt((cx, under), (cx, under + BRANCH_GAP_MM))
+                belt(before, item, (cx, under), (cx, under + BRANCH_GAP_MM))
                 under += BRANCH_GAP_MM + sizes[m.id].depth_mm
                 before = item
             previous, previous_row, previous_lane, turning = group, r, lane, step

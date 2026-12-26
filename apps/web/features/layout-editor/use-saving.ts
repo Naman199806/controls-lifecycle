@@ -4,7 +4,7 @@
  * says what the drawing is now (`change`) and takes a different one when a version is loaded (`onLoad`).
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { getVersion, listVersions, publish, restore, saveDraft, updateDraft, type openEditor } from "./api";
+import { getVersion, listVersions, nameVersion, publish, restore, saveDraft, updateDraft, type openEditor } from "./api";
 import { drawingFrom } from "./logic";
 import { createDraftWriter, createSaver, isClash, type SaveState } from "./saver";
 import type { Drawing, Issue, Saved, Version } from "./types";
@@ -80,14 +80,31 @@ export function useSaving({ lineId, initial, shown, current, onLoad }: {
     status: save.kind === "saving" ? "Saving draft…" : save.kind === "unsaved" ? "Unsaved changes" : save.kind === "failed" ? "Not saved"
       : !opened ? "Nothing saved yet" : opened.status === "draft" ? `Draft saved as version ${opened.version}` : `Published version ${opened.version}`,
     saveNow: () => run(async () => { await saver.flush(); }),
-    publish: () => run(async () => {
+    /** Saves what is waiting and says what publishing would publish (brief 353). */
+    prepare: async () => {
       const saved = await saver.flush();
       const version = saved?.layout.version ?? opened?.version;
-      if (!version || saved?.issues.length) return;
-      setOpened(await publish(lineId, version));
-      draft.use(null);
+      if (!version) throw new Error("Nothing is saved yet.");
+      return { version, drawing: current(), issues: saved?.issues ?? checked.issues };
+    },
+    publish: (version: number) => run(async () => {
+      await saver.flush();
+      const published = await publish(lineId, version);
+      // Someone else's draft, sent to be published: show what is published now.
+      if (version === opened?.version) { setOpened(published); draft.use(null); }
+      else load({ layout: published, issues: [] });
       setNotice(`Version ${version} is published.`);
     }),
+    /** Back to the version published before: copied into a new one and published, in one press. */
+    goBack: (version: number) => run(async () => {
+      await saver.flush();
+      const copy = await restore(lineId, version);
+      const published = await publish(lineId, copy.layout.version);
+      load({ layout: published, issues: [] });
+      setNotice(`Back to version ${version}: it is published as version ${published.version}.`);
+    }),
+    name: (version: number, name: string, note: string) => run(async () => { await nameVersion(lineId, version, name, note); }),
+    say: (message: string) => setNotice(message),
     restore: (version: number) => run(async () => {
       await saver.flush();
       load(await restore(lineId, version));

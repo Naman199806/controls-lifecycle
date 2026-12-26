@@ -19,11 +19,11 @@ import { openEditor } from "./api";
 import { LayoutEditor } from "./editor";
 
 /** Loads afresh each time it is shown, so coming back from the import opens the version that was just saved. */
-function EditorPane({ lineId, sample, onImport }: { lineId: string; sample: number; onImport: () => void }) {
+function EditorPane({ lineId, lineName, sample, onImport }: { lineId: string; lineName: string; sample: number; onImport: () => void }) {
   const data = useLoad(() => openEditor(lineId, sample), [lineId, sample]);
   if (data.error != null) return <ErrorNotice error={data.error} />;
   if (!data.data) return <SkeletonRows rows={8} label="Loading the layout" />;
-  return <LayoutEditor lineId={data.data.lineId} initial={data.data} onImport={onImport} />;
+  return <LayoutEditor lineId={data.data.lineId} lineName={lineName} initial={data.data} onImport={onImport} />;
 }
 
 /** /lines/{id}/layout-editor (brief 311): correct the line's drawing and publish it. */
@@ -64,7 +64,7 @@ function LayoutEditorInner() {
           </div>
         } />
       <LineTabs lineId={line.id} />
-      {importing ? <ImportScreen key={id} lineId={id} onDone={() => setChoice(false)} /> : <EditorPane key={id} lineId={id} sample={sample} onImport={() => setChoice(true)} />}
+      {importing ? <ImportScreen key={id} lineId={id} onDone={() => setChoice(false)} /> : <EditorPane key={id} lineId={id} lineName={line.name} sample={sample} onImport={() => setChoice(true)} />}
     </div>
   );
 }

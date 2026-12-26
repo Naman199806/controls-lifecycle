@@ -15,7 +15,7 @@ import { translator, type Translate } from "../../lib/i18n/index";
 
 const EN = translator("en");
 
-export type OfflineKind = "capture" | "work_order" | "round_entry" | "handover_signature";
+export type OfflineKind = "capture" | "work_order" | "round_entry" | "handover_signature" | "machine_help";
 export type ItemStatus = "waiting" | "conflict" | "rejected";
 
 export interface OfflineItem<P = unknown> {
@@ -49,7 +49,7 @@ export function memoryQueueStore(initial: OfflineItem[] = []): QueueStore {
 }
 
 export const KIND_LABEL: Record<OfflineKind, string> = {
-  capture: "capture", work_order: "work order update", round_entry: "round entry", handover_signature: "handover signature",
+  capture: "capture", work_order: "work order update", round_entry: "round entry", handover_signature: "handover signature", machine_help: "machine card entry",
 };
 
 const uid = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -60,7 +60,7 @@ export function makeItem<P>(o: { kind: OfflineKind; target: string; label: strin
 
 export function parseQueue(raw: unknown): OfflineItem[] {
   if (!Array.isArray(raw)) return [];
-  const kinds: string[] = ["capture", "work_order", "round_entry", "handover_signature"];
+  const kinds: string[] = ["capture", "work_order", "round_entry", "handover_signature", "machine_help"];
   return raw.filter((x): x is OfflineItem => !!x && typeof x.id === "string" && typeof x.at === "string" && typeof x.target === "string"
     && kinds.includes(x.kind) && ["waiting", "conflict", "rejected"].includes(x.status));
 }

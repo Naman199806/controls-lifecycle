@@ -4,18 +4,31 @@
   "/lines/{line_id}/layout": "shared",
   "/lines/{line_id}/layout/versions": "shared",
   "/lines/{line_id}/layout/versions/{version}": "shared",
-  "/lines/{line_id}/layout/background/{document_id}": "shared"
+  "/lines/{line_id}/layout/background/{document_id}": "shared",
+  "/lines/{line_id}/layout/review": "shared"
  },
  "write": {
+  "PATCH /lines/{line_id}/layout/versions/{version}": {
+   "group": "plant",
+   "action": "plant_settings.lines"
+  },
   "POST /lines/{line_id}/layout/background": {
    "group": "plant",
    "action": "plant_settings.lines"
   },
+  "POST /lines/{line_id}/layout/review/{review_id}/send-back": {
+   "group": "plant",
+   "action": "plant_settings.publish_layout"
+  },
   "POST /lines/{line_id}/layout/versions/{version}/publish": {
+   "group": "plant",
+   "action": "plant_settings.publish_layout"
+  },
+  "POST /lines/{line_id}/layout/versions/{version}/restore": {
    "group": "plant",
    "action": "plant_settings.lines"
   },
-  "POST /lines/{line_id}/layout/versions/{version}/restore": {
+  "POST /lines/{line_id}/layout/versions/{version}/review-request": {
    "group": "plant",
    "action": "plant_settings.lines"
   },

@@ -130,3 +130,38 @@ def test_a_persons_own_words_find_the_page(flow, engine):  # noqa: F811
         m=mid)
     assert read(c, mid)["passage_status"] == "budget_exhausted"
     assert ask(c, mid, "it droops")["found"] == [] and len(fake.texts) == sent
+
+
+def test_words_are_stored_once_and_old_manuals_are_done_in_the_background(flow, engine, monkeypatch):  # noqa: F811
+    """Brief 356: the file is not opened for a question once its words are stored; a manual read before is searched
+    the old way until the worker's job has done it. A weak match is offered apart, never as the answer."""
+    import parser.documents
+    from jobqueue import get_documents
+    from worker import jobs_passages
+
+    c, _ = flow
+    _, line = make_line(c, ["CP-40 capper"])
+    mid = c.get(f"/lines/{line}/machines").json()["items"][0]["id"]
+    doc = read(c, mid)["document_id"]
+
+    def rows():
+        return sql(engine, "select count(*) from manual_words where document_id = :d and pages is not null",
+                   d=doc).scalar_one()
+
+    opened: list[int] = []
+    real = parser.documents.read_pdf
+    monkeypatch.setattr(parser.documents, "read_pdf", lambda data, **kw: opened.append(1) or real(data, **kw))
+    assert rows() == 1
+    assert [f["page"] for f in ask(c, mid, "la mordaza no cierra")["found"]] == [1] and not opened
+
+    sql(engine, "delete from manual_words where document_id = :d", d=doc)        # read before this brief
+    assert [f["page"] for f in ask(c, mid, "la mordaza no cierra")["found"]] == [1] and opened
+
+    jobs_passages.backfill(engine, get_documents(), limit=500)
+    opened.clear()
+    assert rows() == 1
+    got = ask(c, mid, "regulator hums oddly")
+    assert got["found"] == [] and got["not_covered"] and not opened
+    assert [(f["page"], f["kind"]) for f in got["might_be"]] == [(1, "manual")]
+    assert "regulator" in got["might_be"][0]["quote"]
+    assert ask(c, mid, "E-199 regulator hums oddly")["might_be"] == []

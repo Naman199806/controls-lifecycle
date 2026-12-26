@@ -21,6 +21,7 @@ import logging
 import time
 from datetime import datetime
 from pathlib import PurePath
+from types import SimpleNamespace
 from typing import Any, Callable, Literal, Optional, Sequence
 from uuid import UUID
 
@@ -194,6 +195,9 @@ class TroubleshootOut(BaseModel):
     found: list[FoundOut] = Field(default_factory=list,
                                   description="Where the files answer in their own words: line main, then manual "
                                               "pages. Found with or without AI")
+    might_be: list[FoundOut] = Field(default_factory=list,
+                                     description="Only when nothing on file answers: manual pages that share some of "
+                                                 "the question, in their own words. Never an answer")
     not_covered: Optional[str] = Field(description="Set when the sources on file do not cover the question")
     ai_status: Literal["used", "not_needed", "failed", "unparsed", "not_configured"]
     language: Literal["en", "es"] = Field(default="en", description="Language of the model-written text")
@@ -268,7 +272,7 @@ def build_context(machine: Any, *, devices: Sequence[Any] = (), key_parts: Seque
         if dv.firmware:
             firmware.append(f"{dv.name} ({dv.catalog_number}) rev {dv.firmware}")
     titles = {str(m.document_id): (m.filename or "Manual") for m, _ in manuals}
-    pages = [ManualPage(str(m.document_id), titles[str(m.document_id)], p.number, p.lines)
+    pages = [ManualPage(str(m.document_id), titles[str(m.document_id)], p.number, p.lines, getattr(p, "words", None))
              for m, pdf in manuals for p in pdf.pages]
     fcs = [FaultCodeEntry(str(f.id), f.code, f.meaning, tuple(f.causes), f.remedy,
                           str(f.source_document_id) if f.source_document_id else None,
@@ -286,6 +290,7 @@ def load_context(s: Any, machine_id: UUID, tenant_id: str):
     a missing section means fewer sources, never a failed answer."""
     import store
     import store.fault_codes as fault_codes
+    from ai.features.troubleshoot import WORDS_VERSION, decode_pages
     from jobqueue import get_documents
     from parser.documents import read_pdf
 
@@ -319,7 +324,12 @@ def load_context(s: Any, machine_id: UUID, tenant_id: str):
     faults = safe(lambda: fault_codes.list_for_machine(s, machine_id), [])
     orders = safe(lambda: store.risk_scores.machine_history(s, machine_id), [])
     manuals = []
-    for m in safe(lambda: fault_codes.machine_manuals(s, machine_id, limit=MAX_MANUALS), []):
+    found = safe(lambda: fault_codes.machine_manuals(s, machine_id, limit=MAX_MANUALS), [])
+    stored = safe(lambda: store.manual_words.load(s, [m.document_id for m in found], WORDS_VERSION), {})
+    for m in found:
+        if m.document_id in stored:          # worked out when it was read: the file is not opened
+            manuals.append((m, SimpleNamespace(pages=decode_pages(stored[m.document_id]))))
+            continue
         try:
             manuals.append((m, read_pdf(get_documents().get(m.storage_ref, tenant_id))))
         except Exception as exc:  # noqa: BLE001 - missing or unreadable file: search the other manuals
@@ -355,7 +365,7 @@ def get_troubleshoot_llm():
 
 
 def answer_out(machine_id: UUID, a: Any, ai_status: Optional[str] = None,
-               found: Sequence[Any] = ()) -> TroubleshootOut:
+               found: Sequence[Any] = (), might_be: Sequence[Any] = ()) -> TroubleshootOut:
     from ai.features.troubleshoot import answer_dict
 
     d = answer_dict(a)
@@ -365,7 +375,7 @@ def answer_out(machine_id: UUID, a: Any, ai_status: Optional[str] = None,
         last_time=d["last_time"], safety=d["safety"], citations=d["citations"], not_covered=d["not_covered"],
         ai_status=ai_status or d["ai_status"], language=d.get("language", "en"),
         refusal_translated=d.get("refusal_translated"), not_covered_translated=d.get("not_covered_translated"),
-        found=[f.__dict__ for f in found])
+        found=[f.__dict__ for f in found], might_be=[f.__dict__ for f in might_be])
 
 
 def answer_language(language: Optional[str], user_locale: Optional[str]) -> str:
@@ -511,7 +521,7 @@ def reject_fault_code(machine_id: UUID, extraction_id: UUID, body: RejectIn,
 @router.post("/machines/{machine_id}/troubleshoot", response_model=TroubleshootOut)
 def troubleshoot_machine(machine_id: UUID, body: TroubleshootIn, principal=Depends(require("ai:use")),
                          loader=Depends(get_context_loader), llm=Depends(get_troubleshoot_llm)) -> TroubleshootOut:
-    from ai.features.troubleshoot import attach_found, screen_question, troubleshoot
+    from ai.features.troubleshoot import attach_found, attach_might_be, screen_question, troubleshoot
 
     if not principal.has_scope("plant:read"):    # the answer reads the machine's data
         raise HTTPException(403, "Missing scope: plant:read")
@@ -527,7 +537,8 @@ def troubleshoot_machine(machine_id: UUID, body: TroubleshootIn, principal=Depen
     a = troubleshoot(llm, ctx, question=question, fault_code=code, language=lang)
     _log_usage(principal, a, int((time.monotonic() - started) * 1000))
     found = attach_found(ctx, a)
-    return answer_out(machine_id, a, "not_configured" if llm is None else None, found)
+    maybe = attach_might_be(ctx, a, found)
+    return answer_out(machine_id, a, "not_configured" if llm is None else None, found, maybe)
 
 
 __all__ = ["AI_LABEL", "JOB_KIND", "RULE_LABEL", "TroubleshootOut", "answer_language", "answer_out", "build_context",

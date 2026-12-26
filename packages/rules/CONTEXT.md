@@ -8,6 +8,7 @@ One job: the only code that says "compatible", and the home of every KPI formula
 
 ## Does
 Deterministic verdicts (`engine.py`), OEE and line KPIs (`kpi.py`, `live_kpi.py`, `kpi_library/`), live-signal state building (`signals.py`), ingest guards (`ingest_guards/`), alert rules (`live_alerts/`, `alerting.py`), line-layout checks (`layout_checks.py`: mm, bounds, 5% machine overlap, links), the not-to-scale draft layout from a machine order (`draft_layout.py`, brief 343), plant-map colouring (`plant_map.py`: a line shows its worst machine; OEE bands). No LLM calls.
+`machine_help.py` (brief 344): the earlier fixes of a stop as one line each with a count, and when "I'm on it" lets go (5 minutes of running).
 
 ## Writes
 Returns verdict and KPI objects that carry their citations. Writes nothing.

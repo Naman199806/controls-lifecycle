@@ -30252,6 +30252,389 @@
         "title": "HealthReasonOut",
         "type": "object"
       },
+      "HelpHistoryOut": {
+        "properties": {
+          "dates": {
+            "items": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "title": "Dates",
+            "type": "array"
+          },
+          "href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Href"
+          },
+          "last_at": {
+            "format": "date-time",
+            "title": "Last At",
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "source": {
+            "enum": [
+              "ticket",
+              "stop_reason"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "ticket_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Number"
+          },
+          "times": {
+            "title": "Times",
+            "type": "integer"
+          },
+          "what": {
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "what",
+          "source",
+          "times",
+          "last_at",
+          "dates",
+          "parts"
+        ],
+        "title": "HelpHistoryOut",
+        "type": "object"
+      },
+      "HelpManualOut": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page",
+          "href"
+        ],
+        "title": "HelpManualOut",
+        "type": "object"
+      },
+      "HelpOut": {
+        "properties": {
+          "ask": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HelpRouteOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "can_release": {
+            "default": false,
+            "title": "Can Release",
+            "type": "boolean"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "first_step": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HelpStepOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/HelpHistoryOut"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "manual": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HelpManualOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "on_it": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OnItOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/HelpPartOut"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "reason_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Text"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "stop_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Id"
+          },
+          "stopped": {
+            "title": "Stopped",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "machine_id",
+          "name",
+          "state",
+          "stopped",
+          "history",
+          "parts"
+        ],
+        "title": "HelpOut",
+        "type": "object"
+      },
+      "HelpPartOut": {
+        "properties": {
+          "bin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bin"
+          },
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "counted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Counted At"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "on_hand": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null: the storeroom list has no row for this part",
+            "title": "On Hand"
+          },
+          "part": {
+            "title": "Part",
+            "type": "string"
+          }
+        },
+        "required": [
+          "part",
+          "catalog_number"
+        ],
+        "title": "HelpPartOut",
+        "type": "object"
+      },
+      "HelpRouteOut": {
+        "properties": {
+          "person": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Person"
+          },
+          "team": {
+            "title": "Team",
+            "type": "string"
+          }
+        },
+        "required": [
+          "team"
+        ],
+        "title": "HelpRouteOut",
+        "type": "object"
+      },
+      "HelpStepOut": {
+        "properties": {
+          "href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Href"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The SOP title, manual file or list source",
+            "title": "Name"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "source": {
+            "enum": [
+              "sop",
+              "manual",
+              "fault_list",
+              "problem_report"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "source"
+        ],
+        "title": "HelpStepOut",
+        "type": "object"
+      },
       "HistoryOut": {
         "properties": {
           "changed_at": {
@@ -41593,6 +41976,25 @@
         "title": "LineLayoutLinkOut",
         "type": "object"
       },
+      "LineLayoutNameBody": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "default": "",
+            "maxLength": 60,
+            "title": "Name",
+            "type": "string"
+          },
+          "version_note": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Version Note",
+            "type": "string"
+          }
+        },
+        "title": "LineLayoutNameBody",
+        "type": "object"
+      },
       "LineLayoutOut": {
         "properties": {
           "background": {
@@ -41656,6 +42058,18 @@
             "title": "Links",
             "type": "array"
           },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a person calls this version.",
+            "title": "Name"
+          },
           "note": {
             "title": "Note",
             "type": "string"
@@ -41691,6 +42105,17 @@
               }
             ],
             "title": "Published By"
+          },
+          "published_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published By Name"
           },
           "restored_from": {
             "anyOf": [
@@ -41728,6 +42153,17 @@
             "title": "Version",
             "type": "integer"
           },
+          "version_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version Note"
+          },
           "width_mm": {
             "title": "Width Mm",
             "type": "number"
@@ -41757,6 +42193,171 @@
         "title": "LineLayoutOut",
         "type": "object"
       },
+      "LineLayoutReviewCurrentOut": {
+        "properties": {
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineLayoutReviewOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "review"
+        ],
+        "title": "LineLayoutReviewCurrentOut",
+        "type": "object"
+      },
+      "LineLayoutReviewOut": {
+        "properties": {
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "decided_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By Name"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "reply": {
+            "title": "Reply",
+            "type": "string"
+          },
+          "requested_at": {
+            "format": "date-time",
+            "title": "Requested At",
+            "type": "string"
+          },
+          "requested_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By"
+          },
+          "requested_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By Name"
+          },
+          "revision": {
+            "description": "The draft's saves when it was sent; a later one was changed since.",
+            "title": "Revision",
+            "type": "integer"
+          },
+          "routed_to": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Routed To",
+            "type": "array"
+          },
+          "routed_to_names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Routed To Names",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "sent_back",
+              "published",
+              "replaced"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "revision",
+          "status",
+          "note",
+          "reply",
+          "routed_to",
+          "routed_to_names",
+          "requested_by",
+          "requested_by_name",
+          "requested_at",
+          "decided_by",
+          "decided_by_name",
+          "decided_at"
+        ],
+        "title": "LineLayoutReviewOut",
+        "type": "object"
+      },
+      "LineLayoutReviewRequestBody": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "default": "",
+            "description": "What the person asking wants the reader to know.",
+            "maxLength": 300,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "title": "LineLayoutReviewRequestBody",
+        "type": "object"
+      },
       "LineLayoutSavedOut": {
         "properties": {
           "issues": {
@@ -41776,6 +42377,22 @@
           "issues"
         ],
         "title": "LineLayoutSavedOut",
+        "type": "object"
+      },
+      "LineLayoutSendBackBody": {
+        "additionalProperties": false,
+        "properties": {
+          "reply": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Reply",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reply"
+        ],
+        "title": "LineLayoutSendBackBody",
         "type": "object"
       },
       "LineLayoutVersionOut": {
@@ -41813,6 +42430,18 @@
             "title": "Current",
             "type": "boolean"
           },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a person calls this version.",
+            "title": "Name"
+          },
           "note": {
             "title": "Note",
             "type": "string"
@@ -41841,6 +42470,17 @@
             ],
             "title": "Published By"
           },
+          "published_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published By Name"
+          },
           "restored_from": {
             "anyOf": [
               {
@@ -41868,6 +42508,17 @@
           "version": {
             "title": "Version",
             "type": "integer"
+          },
+          "version_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version Note"
           }
         },
         "required": [
@@ -42515,6 +43166,22 @@
           "expired"
         ],
         "title": "LineMyAccessOut",
+        "type": "object"
+      },
+      "LineOnItOut": {
+        "properties": {
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/OnItOut"
+            },
+            "title": "Claims",
+            "type": "array"
+          }
+        },
+        "required": [
+          "claims"
+        ],
+        "title": "LineOnItOut",
         "type": "object"
       },
       "LineOut": {
@@ -49177,6 +49844,82 @@
         "title": "ManualSuggestOut",
         "type": "object"
       },
+      "MapAskIn": {
+        "properties": {
+          "client_id": {
+            "maxLength": 80,
+            "minLength": 8,
+            "title": "Client Id",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_id",
+          "your_name"
+        ],
+        "title": "MapAskIn",
+        "type": "object"
+      },
+      "MapFixIn": {
+        "properties": {
+          "cause": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Cause",
+            "type": "string"
+          },
+          "client_id": {
+            "maxLength": 80,
+            "minLength": 8,
+            "title": "Client Id",
+            "type": "string"
+          },
+          "fix_text": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Fix Text",
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Parts",
+            "type": "array"
+          },
+          "stop_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Id"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_id",
+          "your_name"
+        ],
+        "title": "MapFixIn",
+        "type": "object"
+      },
       "MapIn": {
         "additionalProperties": false,
         "properties": {
@@ -49366,6 +50109,52 @@
           "unmatched_codes"
         ],
         "title": "MapReviewOut",
+        "type": "object"
+      },
+      "MapTicketOut": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "person": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Person"
+          },
+          "team": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team"
+          },
+          "ticket_id": {
+            "format": "uuid",
+            "title": "Ticket Id",
+            "type": "string"
+          },
+          "ticket_number": {
+            "title": "Ticket Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "ticket_number",
+          "href"
+        ],
+        "title": "MapTicketOut",
         "type": "object"
       },
       "MarkOut": {
@@ -56212,6 +57001,103 @@
           "created_at"
         ],
         "title": "OemVersionOut",
+        "type": "object"
+      },
+      "OnItOut": {
+        "properties": {
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "taken_at": {
+            "format": "date-time",
+            "title": "Taken At",
+            "type": "string"
+          },
+          "user_name": {
+            "title": "User Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "machine_id",
+          "user_name",
+          "taken_at",
+          "mine"
+        ],
+        "title": "OnItOut",
+        "type": "object"
+      },
+      "OnItReleaseIn": {
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          }
+        },
+        "title": "OnItReleaseIn",
+        "type": "object"
+      },
+      "OnItTakeIn": {
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the person tapped, if it was sent later",
+            "title": "At"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name"
+        ],
+        "title": "OnItTakeIn",
+        "type": "object"
+      },
+      "OnItTakeOut": {
+        "properties": {
+          "on_it": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OnItOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ran_again": {
+            "default": false,
+            "title": "Ran Again",
+            "type": "boolean"
+          }
+        },
+        "title": "OnItTakeOut",
         "type": "object"
       },
       "OnOrderIn": {
@@ -101583,6 +102469,14 @@
             "title": "Machine Id",
             "type": "string"
           },
+          "might_be": {
+            "description": "Only when nothing on file answers: manual pages that share some of the question, in their own words. Never an answer",
+            "items": {
+              "$ref": "#/components/schemas/FoundOut"
+            },
+            "title": "Might Be",
+            "type": "array"
+          },
           "not_covered": {
             "anyOf": [
               {
@@ -133055,6 +133949,112 @@
         ]
       }
     },
+    "/lines/{line_id}/layout/review": {
+      "get": {
+        "operationId": "pending_review_lines__line_id__layout_review_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineLayoutReviewCurrentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pending Review",
+        "tags": [
+          "line-layout"
+        ]
+      }
+    },
+    "/lines/{line_id}/layout/review/{review_id}/send-back": {
+      "post": {
+        "operationId": "send_back_lines__line_id__layout_review__review_id__send_back_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "review_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Review Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LineLayoutSendBackBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineLayoutReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send Back",
+        "tags": [
+          "line-layout"
+        ]
+      }
+    },
     "/lines/{line_id}/layout/versions": {
       "get": {
         "operationId": "versions_lines__line_id__layout_versions_get",
@@ -133173,6 +134173,66 @@
           }
         },
         "summary": "One Version",
+        "tags": [
+          "line-layout"
+        ]
+      },
+      "patch": {
+        "operationId": "name_version_lines__line_id__layout_versions__version__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LineLayoutNameBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineLayoutVersionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Name Version",
         "tags": [
           "line-layout"
         ]
@@ -133356,6 +134416,69 @@
           }
         },
         "summary": "Restore",
+        "tags": [
+          "line-layout"
+        ]
+      }
+    },
+    "/lines/{line_id}/layout/versions/{version}/review-request": {
+      "post": {
+        "description": "Routed like a change to line main (``rules.review_routing``): the line's owner, or whoever covers. Anyone who may\npublish can still open and publish it. A draft that could not be published is not sent.",
+        "operationId": "request_review_lines__line_id__layout_versions__version__review_request_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LineLayoutReviewRequestBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineLayoutReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Review",
         "tags": [
           "line-layout"
         ]
@@ -135108,6 +136231,49 @@
         "summary": "Line Oem Publications",
         "tags": [
           "oem"
+        ]
+      }
+    },
+    "/lines/{line_id}/on-it": {
+      "get": {
+        "operationId": "line_on_it_lines__line_id__on_it_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineOnItOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line On It",
+        "tags": [
+          "machine-help"
         ]
       }
     },
@@ -140299,6 +141465,59 @@
         ]
       }
     },
+    "/machines/{machine_id}/ask": {
+      "post": {
+        "operationId": "ask_machines__machine_id__ask_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapAskIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapTicketOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ask",
+        "tags": [
+          "machine-help"
+        ]
+      }
+    },
     "/machines/{machine_id}/book": {
       "get": {
         "operationId": "machine_page_machines__machine_id__book_get",
@@ -141350,6 +142569,59 @@
         ]
       }
     },
+    "/machines/{machine_id}/fix": {
+      "post": {
+        "operationId": "close_with_cause_machines__machine_id__fix_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapFixIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapTicketOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Close With Cause",
+        "tags": [
+          "machine-help"
+        ]
+      }
+    },
     "/machines/{machine_id}/fixes": {
       "get": {
         "operationId": "machine_fixes_machines__machine_id__fixes_get",
@@ -141560,6 +142832,49 @@
         "summary": "Reissue Tag",
         "tags": [
           "floor"
+        ]
+      }
+    },
+    "/machines/{machine_id}/help": {
+      "get": {
+        "operationId": "machine_help_machines__machine_id__help_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Machine Help",
+        "tags": [
+          "machine-help"
         ]
       }
     },
@@ -144093,6 +145408,105 @@
         "summary": "Turn Model",
         "tags": [
           "machine-models"
+        ]
+      }
+    },
+    "/machines/{machine_id}/on-it": {
+      "post": {
+        "operationId": "take_machines__machine_id__on_it_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnItTakeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnItTakeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Take",
+        "tags": [
+          "machine-help"
+        ]
+      }
+    },
+    "/machines/{machine_id}/on-it/release": {
+      "post": {
+        "operationId": "release_machines__machine_id__on_it_release_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnItReleaseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Release",
+        "tags": [
+          "machine-help"
         ]
       }
     },
