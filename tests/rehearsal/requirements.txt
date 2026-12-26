@@ -1,0 +1,5 @@
+# The rehearsal (brief 345): the real stack, the simulators and a browser. Versions come from constraints.txt.
+-r ../e2e/requirements.txt
+-e services/plantsim
+cryptography
+playwright

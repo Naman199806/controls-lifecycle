@@ -29,7 +29,7 @@ Each hop can fail on its own, so each keeps its own copy: the plant PC buffers (
    After a dropped link (brief 336) the collector takes its subscription back, else asks for history, and posts what it cannot get back to `.../collector/gaps` (`connection_gap`). KPIs and the trust label leave a gap out: neither running nor stopped; the line's page shows it.
 5. The API saves `connection_signal` rows, deduped on (connection, address, ts) (`store/connections.py:386`).
 6. When the connection is on, each upload rebuilds the hours it touched: `routes/connections.py` calls `rules.signals` (`:369`, `:417`, `:431`; module `rules/signals.py`) to build run events and stops into `downtime_event` and `production_run` with `connection_id`. Counter, gap and unit guards live in `rules/ingest_guards/pipeline.py:30`.
-   The same rebuild writes what each mapped machine is doing now into `live_source` (brief 345, `set_live_states`), which the map, the floor screen and the machine card read; a heartbeat keeps it current.
+   The same rebuild writes what each mapped machine is doing now into `live_source` (brief 345, `set_live_states`), which the map, the floor screen and the machine card read; a heartbeat keeps it current. Nothing is counted before a machine's first reading, and a source whose clock runs behind is counted only as far as its own time has reached.
 7. `GET /lines/{id}/kpis` computes OEE, downtime by reason and MTBF from those rows with `rules.kpi.line_report` (`routes/kpis.py:377`); alert rules read the same stops (`rules/live_alerts/`). `rules.live_kpi.live_line_oee` (`rules/live_kpi.py:116`) has no caller outside tests at this commit: see [oee](../objects/numbers/oee.md).
 8. Older path, still live for one page: `POST /collector/samples` and `/collector/events` fill `live_source` (`routes/collector_ingest.py:120`, `:150`), and `GET /lines/{id}/live` reads machine states and today's downtime from it through `store.live` (`routes/live.py:168`, `:184`).
 
@@ -42,7 +42,7 @@ Each hop can fail on its own, so each keeps its own copy: the plant PC buffers (
 
 - **Collector installer** on plant PCs (`.github/workflows/collector-installer.yml`; its weekly rig in `services/collector/packaging/rig/` also drives `/api-keys`, `/connections`, `/collector-fleet` and the releases): a new endpoint or auth rule needs a collector release.
 - **Plant servers** (PLC, OPC UA, broker) are read-only peers; their address changes are config on the plant PC, not in this repo.
-- **plantsim** and `plant-rig.yml` rehearse this flow in CI.
+- **plantsim** and `plant-rig.yml` rehearse this flow in CI; the pilot rehearsal (`tests/rehearsal/`, weekly) compares every number with what the simulated plant did.
 - **Bad-day drills** (`tests/chaos/`, `chaos.yml`) break it (API, database, power, network, disk, clock) and count every reading; runbook [bad-days](../../docs/runbooks/bad-days.md).
 
 ## Surfaces
