@@ -35,6 +35,7 @@ const SPEC: [string, string, string[], string[]][] = [
   ["connections.edit", "Edit live connections", ["manager", "controls"], []],
   ["plant_settings.edit", "Edit plant settings", ["manager"], []],
   ["plant_settings.lines", "Set up lines, stations and machines", ["manager", "maintenance", "line_owner", "controls"], []],
+  ["plant_settings.publish_layout", "Publish a line's layout", ["manager", "maintenance", "line_owner", "controls"], []],
   ["plant_settings.maintenance", "Edit maintenance plans and machine records", ["manager", "maintenance", "line_owner", "controls"], []],
   ["plant_settings.limits", "Set quality limits and baselines", ["manager", "line_owner", "quality", "controls"], []],
   ["plant_settings.spares", "Manage spares, stock and buying", ["manager", "maintenance", "line_owner", "controls"], []],

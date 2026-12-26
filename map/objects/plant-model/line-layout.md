@@ -70,6 +70,15 @@ A machine starts at the best size known, chosen by `packages/rules/src/rules/mac
 
 - **If you change this:** anything that copies or pastes items must map `belt.item_id` too (`copy-line.ts`, `arrange.ts`); removing an item or a link takes the other with it (`logic.ts`).
 
+## See it before you publish (brief 353)
+
+- The editor draws the draft with the 3D view's own stage (`features/layout-editor/draft-3d.tsx`, loaded only when "See in 3D" is pressed). A change rebuilds the picture with the camera kept; picking works both ways.
+- Publish lists what changes first. The comparison is web-side and pure (`compare.ts`): added, moved, removed, belts, areas, and what is touched (the constraint, approved areas naming a removed machine). Two versions can be laid over each other; a version may have a name and note (`line_layout.name`, `version_note`, `db/migrations/0353_layout_review.sql`).
+- Publishing is `plant_settings.publish_layout` (same default roles as `plant_settings.lines`, which still covers drawing). A person who may only draw sends the draft: `line_layout_review`, one open per line, routed like other reviews, published or sent back with a reply.
+- Printing is a true-scale sheet with a scale bar (`print-scale.ts`). Drafted maps (343) come with their conveyors attached as belts.
+- **If you change this:** a new field a drawing carries must be compared in `compare.ts`, or publishing will not mention it.
+- Proof: `tests/e2e/test_zz_see_before_publish.py:1`, `tests/browser/specs/layout-publish.spec.ts:1`.
+
 ## Surfaces
 
 | Surface | Role |

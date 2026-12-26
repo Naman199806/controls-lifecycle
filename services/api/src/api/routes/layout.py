@@ -9,6 +9,10 @@ GET  /lines/{id}/layout/versions                      who saved and published wh
 GET  /lines/{id}/layout/versions/{v}                  one version with its items and links
 POST /lines/{id}/layout/versions/{v}/publish          make a draft the current layout
 POST /lines/{id}/layout/versions/{v}/restore          copy an old version into a new draft
+PATCH /lines/{id}/layout/versions/{v}                 name a version and say why (brief 353)
+POST /lines/{id}/layout/versions/{v}/review-request   send a draft to someone who may publish it (brief 353)
+GET  /lines/{id}/layout/review                        the request still waiting, or the one sent back
+POST /lines/{id}/layout/review/{rid}/send-back        answer a request without publishing
 GET  /lines/{id}/areas                                the named areas the line owner approved (brief 340)
 PUT  /lines/{id}/areas                                approve areas; an empty list goes back to the suggestion
 
@@ -21,7 +25,7 @@ from __future__ import annotations
 import hashlib
 import re
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Literal, Optional
 from uuid import UUID
 from xml.etree import ElementTree as ET     # to write SVG only; stored bytes are parsed with defusedxml
@@ -32,8 +36,10 @@ from jobqueue import get_documents, get_status
 from jobqueue.errors import DocumentNotFound
 from parser.cad_plan import CadPlanError, CadPlanTooLarge, preview_plan
 from pydantic import BaseModel, ConfigDict, Field
+from rules import review_routing as rr
 from rules.layout_checks import LayoutIssue, MAX_CORNERS, MAX_ITEMS, MAX_LINKS, check_layout
 from store import documents
+from store import line_hub, notification_events
 from store import layout as repo
 from store.errors import StoreInvalidInput, StoreNotFound
 
@@ -159,6 +165,9 @@ class LineLayoutVersionOut(BaseModel):
     published_at: Optional[datetime]
     revision: int = Field(description="Saves made to this version; send it back as base_revision.")
     created_by_name: Optional[str] = Field(None, description="Who saved it last, when the company knows the name.")
+    name: Optional[str] = Field(None, description="What a person calls this version.")
+    version_note: Optional[str] = None
+    published_by_name: Optional[str] = None
 
 
 class LineLayoutOut(LineLayoutVersionOut):
@@ -454,3 +463,89 @@ def approve_areas(line_id: UUID, body: LineAreasBody, principal=Depends(require(
     wanted = [{"id": a.id, "name": a.name.strip(), "machine_ids": [str(m) for m in a.machine_ids]} for a in body.areas]
     with tenant_db(principal) as s:
         return _areas_out(line_id, repo.save_areas(s, line_id, wanted))
+
+
+# ---- names, and sending to someone who may publish (brief 353) -------------------------------------------------
+
+class LineLayoutNameBody(_Strict):
+    name: str = Field("", max_length=60)
+    version_note: str = Field("", max_length=300)
+
+
+class LineLayoutReviewRequestBody(_Strict):
+    note: str = Field("", max_length=300, description="What the person asking wants the reader to know.")
+
+
+class LineLayoutSendBackBody(_Strict):
+    reply: str = Field(min_length=1, max_length=300)
+
+
+class LineLayoutReviewOut(BaseModel):
+    id: UUID
+    version: int
+    revision: int = Field(description="The draft's saves when it was sent; a later one was changed since.")
+    status: Literal["open", "sent_back", "published", "replaced"]
+    note: str
+    reply: str
+    routed_to: list[UUID]
+    routed_to_names: list[str]
+    requested_by: Optional[UUID]
+    requested_by_name: Optional[str]
+    requested_at: datetime
+    decided_by: Optional[UUID]
+    decided_by_name: Optional[str]
+    decided_at: Optional[datetime]
+
+
+class LineLayoutReviewCurrentOut(BaseModel):
+    review: Optional[LineLayoutReviewOut]
+
+
+def _review_out(r: repo.Review) -> LineLayoutReviewOut:
+    return LineLayoutReviewOut(**vars(r))
+
+
+@router.patch("/lines/{line_id}/layout/versions/{version}", response_model=LineLayoutVersionOut)
+def name_version(line_id: UUID, version: int, body: LineLayoutNameBody, principal=Depends(require("plant:write"))):
+    with tenant_db(principal) as s:
+        return LineLayoutVersionOut(**vars(repo.set_name(s, line_id, version, body.name, body.version_note)))
+
+
+@router.get("/lines/{line_id}/layout/review", response_model=LineLayoutReviewCurrentOut)
+def pending_review(line_id: UUID, principal=Depends(require("plant:read"))):
+    with tenant_db(principal) as s:
+        r = repo.pending_review(s, line_id)
+    return LineLayoutReviewCurrentOut(review=_review_out(r) if r else None)
+
+
+@router.post("/lines/{line_id}/layout/versions/{version}/review-request", response_model=LineLayoutReviewOut)
+def request_review(line_id: UUID, version: int, body: LineLayoutReviewRequestBody,
+                   principal=Depends(require("plant:write"))):
+    """Routed like a change to line main (``rules.review_routing``): the line's owner, or whoever covers. Anyone who may
+    publish can still open and publish it. A draft that could not be published is not sent."""
+    with tenant_db(principal) as s:
+        saved = repo.get(s, line_id, version)
+        _refuse(_issues(saved.drawing), "sent")
+        stewards = [rr.Steward(user_id=str(x.user_id), role=x.role, display_name=x.display_name, away_from=x.away_from,
+                               away_until=x.away_until, safety_reviewer=x.safety_reviewer)
+                    for x in line_hub.list_stewards(s, line_id)]
+        routed = rr.route_review(stewards, author_id=str(s.user_id), safety=False,
+                                 today=datetime.now(timezone.utc).date())
+        r = repo.request_review(s, line_id, version, body.note, [UUID(u) for u in routed.approvers])
+        notification_events.emit(s, notification_events.EventIn(
+            event_type="signoff_requested", title=f"Layout version {version} is waiting to be published",
+            dedupe_key=f"layout-review:{r.id}", link=f"/lines/{line_id}/layout-editor", ref_kind="other", ref_id=r.id,
+            assigned_to=r.routed_to))
+    return _review_out(r)
+
+
+@router.post("/lines/{line_id}/layout/review/{review_id}/send-back", response_model=LineLayoutReviewOut)
+def send_back(line_id: UUID, review_id: UUID, body: LineLayoutSendBackBody, principal=Depends(require("plant:write"))):
+    with tenant_db(principal) as s:
+        r = repo.send_back(s, line_id, review_id, body.reply)
+        if r.requested_by:
+            notification_events.emit(s, notification_events.EventIn(
+                event_type="signoff_requested", title=f"Layout version {r.version} was sent back",
+                dedupe_key=f"layout-back:{r.id}", link=f"/lines/{line_id}/layout-editor", ref_kind="other", ref_id=r.id,
+                assigned_to=[r.requested_by]))
+    return _review_out(r)

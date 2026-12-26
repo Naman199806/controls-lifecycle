@@ -1,6 +1,7 @@
 /** Sample data for the offline build: the machines in their list order, drawn in one simple row. Signed in, the
  *  server's rule decides the order, the rows and the sizes. */
-import { addLink, emptyDrawing, placeMachine } from "../layout-editor/logic";
+import { addBelt } from "../layout-editor/belts";
+import { emptyDrawing, placeMachine } from "../layout-editor/logic";
 import { listMachines } from "../plants/api";
 import { mockLayouts } from "../layout-editor/mock";
 import type { Entry, Status } from "./logic";
@@ -38,7 +39,7 @@ export const mockDrafts = {
       const machine = machines.get(e.machine_id);
       if (machine) d = placeMachine(d, id(), machine, [2000 + i * 4000, 4500]);
     }
-    for (const [i, item] of d.items.slice(1).entries()) d = addLink(d, id(), d.items[i].id, item.id);
+    for (const [i, item] of d.items.slice(1).entries()) d = addBelt(d, d.items[i].id, item.id, id);
     const version = mockLayouts.save(lineId, d).layout.version;
     write(lineId, { order, confirmed_at: null, replaced: false });
     return version;

@@ -15,7 +15,7 @@ import {
 import { UnderlayImage } from "@/features/layout-import/switch";
 import type { Underlay } from "@/features/layout-import/types";
 import { beltItems, beltOf, beltUnder, cornerHandles, dragCorner, followBelts, reroute } from "./belts";
-import { groupBox, movable, pickBox, resizeSide, shiftItems, turnItems, type Side } from "./arrange";
+import { groupBox, movable, pickBox, resizeSide, roomForHandles, shiftItems, turnItems, type Side } from "./arrange";
 import { dragTo, type Box, type Dragged } from "./guides";
 import { FILL, ItemName, ItemShape, type ItemHandlers } from "./items";
 import { Ghosts, Layer, type Named, type Shapes } from "./layers";
@@ -78,6 +78,8 @@ interface Props {
   /** Controls for what is picked. */
   bar?: ReactNode;
   docked?: boolean;
+  /** While something is dragged or sized: the items as they would be let go; null when let go (brief 353). */
+  onLive?: (moving: readonly Item[] | null) => void;
   /** Laid over the drawing (the ways to start an empty floor). */
   children?: ReactNode;
 }
@@ -106,6 +108,12 @@ export function Canvas({ ref: handle, drawing, selected, ...p }: Props) {
     () => (preview?.kind === "move" ? reroute(shiftItems(drawing, [...preview.ids], preview.dx, preview.dy), preview.live) : preview?.kind === "shape" ? preview.drawing : drawing),
     [preview, drawing]);
   const carried = useMemo(() => beltItems(drawing), [drawing]);
+  const { onLive } = p;
+  useEffect(() => {
+    if (!onLive) return;
+    const was = new Set(drawing.items);
+    onLive(preview && preview.kind !== "box" && preview.kind !== "pull" ? shown.items.filter((i) => !was.has(i)) : null);
+  }, [preview, shown, drawing, onLive]);
   const items = base.items;
   const movedIds = moving?.hidden;
   const picked = useMemo(() => new Set(selected), [selected]);
@@ -379,7 +387,7 @@ export function Canvas({ ref: handle, drawing, selected, ...p }: Props) {
   const covered = useMemo(() => new Set(drawing.items.flatMap((i) => (i.kind === "conveyor" ? beltLinks(drawing, i.id).map((l) => l.id) : []))), [drawing]);
   const chosenLink = p.editable ? shown.links.find((l) => picked.has(l.id)) : undefined;
 
-  const around: Point[] = chosen.length ? [...chosen.flatMap((i) => i.footprint), ...(single ? handlePlaces(single, px) : []), ...(puller ? pullPlaces(puller, px) : []), ...(beltLink ? cornerHandles(beltLink) : [])]
+  const around: Point[] = chosen.length ? [...chosen.flatMap((i) => i.footprint), ...(single && roomForHandles(single.footprint, px) ? handlePlaces(single, px) : []), ...(puller && roomForHandles(puller.footprint, px) ? pullPlaces(puller, px) : []), ...(beltLink ? cornerHandles(beltLink) : [])]
     : chosenLink && byId.has(chosenLink.from_item) && byId.has(chosenLink.to_item) ? linkPoints(chosenLink, byId.get(chosenLink.from_item)!, byId.get(chosenLink.to_item)!) : [];
 
   // Placed by hand after each render, from the bar's real size: it changes as its parts open and close.
@@ -491,12 +499,12 @@ export function Canvas({ ref: handle, drawing, selected, ...p }: Props) {
             {words}
           </g>
           {chosen.length > 1 && !moving && <GroupOutline items={chosen} />}
-          {single && !moving && (
+          {single && !moving && roomForHandles(single.footprint, px) && (
             <Handles item={single} px={px}
               onTurn={(e) => start(e, { kind: "rotate", id: single.id, from: floor(e) })}
               onSize={(e, side, edge) => { const at = floor(e); start(e, { kind: "resize", id: single.id, side, grab: [at[0] - edge[0], at[1] - edge[1]] }); }} />
           )}
-          {puller && !moving && preview?.kind !== "shape" && (
+          {puller && !moving && preview?.kind !== "shape" && roomForHandles(puller.footprint, px) && (
             <BeltDots item={puller} px={px} onPull={(e, from) => start(e, { kind: "pull", id: puller.id, from })} />
           )}
           {beltLink && !moving && !alone!.locked && (

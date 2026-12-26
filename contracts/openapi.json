@@ -41593,6 +41593,25 @@
         "title": "LineLayoutLinkOut",
         "type": "object"
       },
+      "LineLayoutNameBody": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "default": "",
+            "maxLength": 60,
+            "title": "Name",
+            "type": "string"
+          },
+          "version_note": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Version Note",
+            "type": "string"
+          }
+        },
+        "title": "LineLayoutNameBody",
+        "type": "object"
+      },
       "LineLayoutOut": {
         "properties": {
           "background": {
@@ -41656,6 +41675,18 @@
             "title": "Links",
             "type": "array"
           },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a person calls this version.",
+            "title": "Name"
+          },
           "note": {
             "title": "Note",
             "type": "string"
@@ -41691,6 +41722,17 @@
               }
             ],
             "title": "Published By"
+          },
+          "published_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published By Name"
           },
           "restored_from": {
             "anyOf": [
@@ -41728,6 +41770,17 @@
             "title": "Version",
             "type": "integer"
           },
+          "version_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version Note"
+          },
           "width_mm": {
             "title": "Width Mm",
             "type": "number"
@@ -41757,6 +41810,171 @@
         "title": "LineLayoutOut",
         "type": "object"
       },
+      "LineLayoutReviewCurrentOut": {
+        "properties": {
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineLayoutReviewOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "review"
+        ],
+        "title": "LineLayoutReviewCurrentOut",
+        "type": "object"
+      },
+      "LineLayoutReviewOut": {
+        "properties": {
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "decided_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By Name"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "reply": {
+            "title": "Reply",
+            "type": "string"
+          },
+          "requested_at": {
+            "format": "date-time",
+            "title": "Requested At",
+            "type": "string"
+          },
+          "requested_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By"
+          },
+          "requested_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By Name"
+          },
+          "revision": {
+            "description": "The draft's saves when it was sent; a later one was changed since.",
+            "title": "Revision",
+            "type": "integer"
+          },
+          "routed_to": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Routed To",
+            "type": "array"
+          },
+          "routed_to_names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Routed To Names",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "sent_back",
+              "published",
+              "replaced"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "revision",
+          "status",
+          "note",
+          "reply",
+          "routed_to",
+          "routed_to_names",
+          "requested_by",
+          "requested_by_name",
+          "requested_at",
+          "decided_by",
+          "decided_by_name",
+          "decided_at"
+        ],
+        "title": "LineLayoutReviewOut",
+        "type": "object"
+      },
+      "LineLayoutReviewRequestBody": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "default": "",
+            "description": "What the person asking wants the reader to know.",
+            "maxLength": 300,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "title": "LineLayoutReviewRequestBody",
+        "type": "object"
+      },
       "LineLayoutSavedOut": {
         "properties": {
           "issues": {
@@ -41776,6 +41994,22 @@
           "issues"
         ],
         "title": "LineLayoutSavedOut",
+        "type": "object"
+      },
+      "LineLayoutSendBackBody": {
+        "additionalProperties": false,
+        "properties": {
+          "reply": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Reply",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reply"
+        ],
+        "title": "LineLayoutSendBackBody",
         "type": "object"
       },
       "LineLayoutVersionOut": {
@@ -41813,6 +42047,18 @@
             "title": "Current",
             "type": "boolean"
           },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a person calls this version.",
+            "title": "Name"
+          },
           "note": {
             "title": "Note",
             "type": "string"
@@ -41841,6 +42087,17 @@
             ],
             "title": "Published By"
           },
+          "published_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published By Name"
+          },
           "restored_from": {
             "anyOf": [
               {
@@ -41868,6 +42125,17 @@
           "version": {
             "title": "Version",
             "type": "integer"
+          },
+          "version_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version Note"
           }
         },
         "required": [
@@ -133055,6 +133323,112 @@
         ]
       }
     },
+    "/lines/{line_id}/layout/review": {
+      "get": {
+        "operationId": "pending_review_lines__line_id__layout_review_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineLayoutReviewCurrentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pending Review",
+        "tags": [
+          "line-layout"
+        ]
+      }
+    },
+    "/lines/{line_id}/layout/review/{review_id}/send-back": {
+      "post": {
+        "operationId": "send_back_lines__line_id__layout_review__review_id__send_back_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "review_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Review Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LineLayoutSendBackBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineLayoutReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send Back",
+        "tags": [
+          "line-layout"
+        ]
+      }
+    },
     "/lines/{line_id}/layout/versions": {
       "get": {
         "operationId": "versions_lines__line_id__layout_versions_get",
@@ -133173,6 +133547,66 @@
           }
         },
         "summary": "One Version",
+        "tags": [
+          "line-layout"
+        ]
+      },
+      "patch": {
+        "operationId": "name_version_lines__line_id__layout_versions__version__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LineLayoutNameBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineLayoutVersionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Name Version",
         "tags": [
           "line-layout"
         ]
@@ -133356,6 +133790,69 @@
           }
         },
         "summary": "Restore",
+        "tags": [
+          "line-layout"
+        ]
+      }
+    },
+    "/lines/{line_id}/layout/versions/{version}/review-request": {
+      "post": {
+        "description": "Routed like a change to line main (``rules.review_routing``): the line's owner, or whoever covers. Anyone who may\npublish can still open and publish it. A draft that could not be published is not sent.",
+        "operationId": "request_review_lines__line_id__layout_versions__version__review_request_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LineLayoutReviewRequestBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineLayoutReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Review",
         "tags": [
           "line-layout"
         ]

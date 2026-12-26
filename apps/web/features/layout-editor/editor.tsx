@@ -9,6 +9,7 @@
  * Saving is in ./use-saving, the checks' rules in ./logic, gestures in ./canvas, what is picked and its keys in
  * ./use-selection (brief 350), the lists and bars in their own files.
  */
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { useShell } from "@/components/shell/shell-state";
@@ -16,9 +17,10 @@ import { ErrorNotice } from "@/components/ui/error-notice";
 import { Button } from "@/components/ui/primitives";
 import { accessForPath } from "@/features/access/logic";
 import { useAccessView } from "@/features/access/store";
+import { useMayChange } from "@/features/write-access/needs";
 import { FloorPlanSwitch } from "@/features/layout-import/switch";
 import { useFloorPlan } from "@/features/layout-import/use-floor-plan";
-import type { openEditor } from "./api";
+import { getVersion, pendingReview, type openEditor } from "./api";
 import { addBelt, attachBelts, attachOffers, beltOf, followBelts, joinAt, joinOffers, type Join } from "./belts";
 import { Canvas, type CanvasHandle } from "./canvas";
 import { Checks, Offers } from "./checks";
@@ -28,13 +30,13 @@ import {
   placeMachine, redo, snap, undo, type Check, type History, type MachineRef, type ShapeKind,
 } from "./logic";
 import { Library, type Picked } from "./library";
-import { FloorSettings, NumbersPanel, SidePanel, itemName, TAP, VersionList } from "./panel";
+import { FloorSettings, NumbersPanel, SidePanel, itemName, TAP } from "./panel";
 import { PickedBar } from "./picked";
 import { isClash } from "./saver";
 import { addPart, clearChecks, guesses, guessText, markSized, PARTS, placeAll, placeSized } from "./sizes";
 import { EmptyFloor } from "./start";
-import { ThreeDLink, TopBar, ZoomBar } from "./tools";
-import type { Drawing } from "./types";
+import { ThreeDButton, TopBar, ZoomBar } from "./tools";
+import type { Drawing, Item, Review } from "./types";
 import { formatLength, grids } from "./units";
 import { useSaving } from "./use-saving";
 import { useSizes } from "./use-sizes";
@@ -43,6 +45,17 @@ import { useUnit } from "./use-unit";
 import { fitView, zoomAt, type View } from "./view";
 
 export { AUTOSAVE_MS } from "./use-saving";
+
+/* Brief 353: each of these is fetched only when it is first opened, so the editor itself is no heavier. */
+const loading = () => <p role="status" className="text-sm text-ink-muted">Loading</p>;
+const Draft3D = dynamic(() => import("./draft-3d"), { ssr: false, loading });
+const PublishDialog = dynamic(() => import("./publish-dialog"), { ssr: false });
+const CompareView = dynamic(() => import("./compare-view"), { ssr: false });
+const PrintView = dynamic(() => import("./print-view"), { ssr: false });
+const Versions = dynamic(() => import("./versions"), { ssr: false, loading });
+
+type Sheet = { kind: "publish"; review: Review | null } | { kind: "compare"; from: number; to: number } | { kind: "print"; drawing: Drawing; draft: boolean; version: number };
+const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
 const HINT: Record<ShapeKind, string> = {
   conveyor: "Drag from where the belt starts to where it ends.", zone: "Drag a rectangle.", wall: "Drag a rectangle.", label: "Drag a box for the words.",
@@ -57,7 +70,7 @@ const useMedia = (query: string) => useSyncExternalStore(
 
 const newId = () => crypto.randomUUID();
 
-export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; initial: Awaited<ReturnType<typeof openEditor>>; onImport: () => void }) {
+export function LayoutEditor({ lineId, lineName = "Line", initial, onImport }: { lineId: string; lineName?: string; initial: Awaited<ReturnType<typeof openEditor>>; onImport: () => void }) {
   const small = useMedia(PHONE), narrow = useMedia(NARROW);
   const { setCompact } = useShell();
   useEffect(() => {
@@ -83,7 +96,13 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
   const [snapStep, setSnapStep] = useState(2);
   const [wanted, setWanted] = useState<{ id: string } | null>(null);
   const [started, setStarted] = useState(false);
+  const [threeD, setThreeD] = useState(false);
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const [review, setReview] = useState<Review | null>(null);
+  const [justPublished, setJustPublished] = useState(false);
   const canvas = useRef<CanvasHandle>(null);
+  const live = useRef<((moving: readonly Item[] | null) => void) | null>(null);
+  const onLive = useCallback((moving: readonly Item[] | null) => live.current?.(moving), []);
   const guessed = useRef(0);
   const unit = useUnit();
   const grid = grids(unit)[snapStep] ?? 0;
@@ -127,12 +146,27 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
   const link = chosen.length ? undefined : drawing.links.find((l) => l.id === selected[0]);
   const plan = useFloorPlan(lineId, drawing.background);
 
+  useEffect(() => {
+    // Unread (offline, or the server is down) just means no banner: the server holds the request.
+    pendingReview(lineId).then(setReview, () => {});
+  }, [lineId, saving.versions]);
+  const { allowed: mayPublish } = useMayChange("plant_settings.publish_layout");
+  const published = saving.versions.find((v) => v.current);
+  // The one published before the current one: where "go back" goes.
+  const before = saving.versions.filter((v) => v.status === "published" && !v.current)
+    .sort((a, b) => (b.published_at ?? "").localeCompare(a.published_at ?? ""))[0];
+  const print = async (version: number) => {
+    const got = version === saving.opened?.version ? null : await getVersion(lineId, version);
+    setSheet({ kind: "print", version, drawing: got ? drawingFrom(got.layout) : current(),
+      draft: got ? got.layout.status === "draft" : saving.unpublished });
+  };
+
   // Checks run on the drawing as it is, not on what was last saved. The server has the last word once it has seen it.
-  const live = useMemo(() => [...liveChecks(drawing, machines), ...clearChecks(drawing)], [drawing, machines]);
+  const running = useMemo(() => [...liveChecks(drawing, machines), ...clearChecks(drawing)], [drawing, machines]);
   const checks: Check[] = useMemo(() => {
-    if (live.some((c) => c.blocks) || saving.checked.of !== drawing) return live;
-    return [...saving.checked.issues.map((i) => ({ code: i.code as Check["code"], message: i.message, blocks: true, item_ids: i.item_ids })), ...live];
-  }, [live, saving.checked, drawing]);
+    if (running.some((c) => c.blocks) || saving.checked.of !== drawing) return running;
+    return [...saving.checked.issues.map((i) => ({ code: i.code as Check["code"], message: i.message, blocks: true, item_ids: i.item_ids })), ...running];
+  }, [running, saving.checked, drawing]);
   const blocked = checks.some((c) => c.blocks);
   const flagged = useMemo(() => new Set(checks.filter((c) => c.blocks).flatMap((c) => c.item_ids)), [checks]);
   const known = useSizes(lineId, machines, editable);
@@ -209,10 +243,10 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
   const tip = draw ? HINT[draw]
       : sel.several ? "Press items to add or take them away, or drag a box. Escape ends."
         : link || beltOf(drawing, item?.id ?? "") ? "A belt follows its machines. Drag a corner to choose its way."
-        : selected.length ? "Drag to move; lines show when it lines up (Alt turns them off). Squares size, the round dot turns. Pull an orange dot to the next machine to add a belt."
+        : selected.length ? "Drag to move; lines show when it lines up (Alt turns them off). Big enough on screen, it has squares to size it, a round dot to turn and orange dots to pull a belt; the bar does the same."
           : "Drag a box to pick several. Ctrl and the wheel, or two fingers, zoom; Space and drag looks around.";
   const busy = saving.busy || !!saving.theirs;
-  const threeD = <ThreeDLink lineId={lineId} unpublished={saving.unpublished} />;
+  const see3d = <ThreeDButton on={threeD} onToggle={() => setThreeD((v) => !v)} />;
   const moreButton = <Button className={TAP} aria-expanded={panel === "more"} onClick={() => setPanel((p) => (p === "more" ? null : "more"))}>More</Button>;
   const empty = editable && !drawing.items.length && !started && !draw;
 
@@ -228,7 +262,7 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
           status={saving.status} dirty={saving.save.kind === "unsaved" || saving.save.kind === "failed" || saving.save.kind === "saving"}
           saveDisabled={busy || saving.save.kind === "saving" || !saving.dirty()} onSave={saving.saveNow}
           more={panel === "more"} onMore={() => setPanel((p) => (p === "more" ? null : "more"))}
-          publishDisabled={busy || !saving.unpublished || blocked} onPublish={saving.publish} threeD={threeD} />
+          publishDisabled={busy || !saving.unpublished || blocked} onPublish={() => setSheet({ kind: "publish", review: null })} threeD={see3d} />
       )}
       {saving.save.kind === "failed" && !isClash(saving.save.error) && <ErrorNotice error={saving.save.error} />}
       {saving.theirs && editable && (
@@ -244,6 +278,27 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
       {saving.error != null && <ErrorNotice error={saving.error} />}
       {known.error != null && <ErrorNotice error={known.error} />}
       {saving.notice && <p role="status" className="rounded-md border border-line bg-success-soft px-3 py-2 text-sm text-ink">{saving.notice}</p>}
+      {justPublished && published && !saving.unpublished && editable && (
+        <div data-testid="published-by" className="flex flex-wrap items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink">
+          <span>Published{published.published_by_name ? ` by ${published.published_by_name}` : ""}{published.published_at ? `, ${when(published.published_at)}` : ""}.</span>
+          {before && mayPublish && <Button className={TAP} disabled={saving.busy} onClick={() => saving.goBack(before.version)}>Go back to version {before.version}</Button>}
+        </div>
+      )}
+      {review && editable && (
+        <div data-testid="review" className="flex flex-wrap items-center gap-2 rounded-md border border-line bg-accent-soft px-3 py-2 text-sm text-ink">
+          {review.status === "sent_back" ? (
+            <span>{review.decided_by_name ?? "Someone"} sent version {review.version} back: “{review.reply}”</span>
+          ) : (
+            <>
+              <span>
+                {review.requested_by_name ?? "Someone"} sent version {review.version} to be published, {when(review.requested_at)}.
+                {review.routed_to_names.length ? ` For ${review.routed_to_names.join(", ")}.` : ""}
+              </span>
+              <Button className={TAP} disabled={busy} onClick={() => setSheet({ kind: "publish", review })}>See the changes</Button>
+            </>
+          )}
+        </div>
+      )}
       <p aria-live="polite" aria-atomic="true" className="sr-only" data-testid="announce">{sel.said}</p>
       {sel.note && <p data-testid="note" className="rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink">{sel.note}</p>}
       <div className="flex flex-col gap-3 lg:flex-row">
@@ -251,10 +306,12 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
           sizes={sizes} shapes={known.shapes} areas={known.areas} unit={unit} scale={scaleAt} onPlaceAll={putAll}
           onCopy={() => setPanel((p) => (p === "copy" ? null : "copy"))}
           onDraw={(k) => { setDraw(k); select([]); }} />}
-        <div className="min-w-0 flex-1 space-y-2">
+        {/* On a wide screen the 3D view stands beside the floor, else under it. */}
+        <div className={threeD ? "grid min-w-0 flex-1 items-start gap-3 xl:grid-cols-2" : "min-w-0 flex-1"}>
+        <div className="min-w-0 space-y-2">
           <Canvas ref={canvas} drawing={drawing} view={view} onView={setView} draw={editable ? draw : null}
             grid={editable ? grid : 0} cell={unit === "m" ? 1000 : 914.4} unit={unit} selected={selected} several={sel.several} flagged={flagged} shapes={known.shapes}
-            editable={editable} newId={newId} docked={narrow && editable}
+            editable={editable} newId={newId} docked={narrow && editable} onLive={threeD ? onLive : undefined}
             onSelect={select} onPull={pull}
             onCommit={(next, moved) => { apply(() => (moved?.length === 1 ? joinAt(next, moved[0], newId) : next)); setDraw(null); }} onKey={itemKey} underlay={plan.underlay}
             bar={editable && selected.length > 0 && !draw && (
@@ -278,7 +335,7 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
             {editable && <Button className={TAP} aria-pressed={sel.several} variant={sel.several ? "primary" : "secondary"} onClick={() => sel.setSeveral(!sel.several)}>Pick several</Button>}
             {editable && sel.canPaste && <Button className={TAP} onClick={sel.paste}>Paste</Button>}
             <FloorPlanSwitch plan={plan} />
-            {!editable && !small && <>{threeD}{moreButton}</>}
+            {!editable && <>{see3d}{!small && moreButton}</>}
           </ZoomBar>
           {editable && (
             <Offers drawing={drawing} offers={offers} joins={joins}
@@ -286,6 +343,11 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
               onJoin={(j) => { const left = joins.filter((x) => x !== j); apply((d) => addBelt(d, j.from, j.to, newId)); setJoins(left); }} />
           )}
           {editable && <Checks checks={checks} ready={drawing.items.some((i) => i.kind === "machine")} onPick={pickCheck} />}
+        </div>
+        {threeD && (
+          <Draft3D lineId={lineId} drawing={drawing} machines={machines} shapes={known.shapes} selected={selected} liveRef={live}
+            onSelect={(id) => select([id])} onClose={() => setThreeD(false)} />
+        )}
         </div>
         {panel === "numbers" && editable && item && (
           <SidePanel title={`Numbers: ${itemName(item)}`} onClose={() => setPanel(null)}>
@@ -304,10 +366,28 @@ export function LayoutEditor({ lineId, initial, onImport }: { lineId: string; in
             {editable && <Button className={`w-full ${TAP}`} disabled={!item} onClick={() => setPanel("numbers")}>
               {item ? `All numbers of ${itemName(item)}` : "All numbers: pick something first"}
             </Button>}
-            <VersionList versions={saving.versions} open={saving.opened?.version ?? null} onRestore={saving.restore} busy={busy} editable={editable} />
+            <Versions versions={saving.versions} open={saving.opened?.version ?? null} onRestore={saving.restore} busy={busy} editable={editable}
+              onName={saving.name} onCompare={(from, to) => setSheet({ kind: "compare", from, to })} onPrint={(v) => void print(v)} />
           </SidePanel>
         )}
       </div>
+      {sheet?.kind === "publish" && (
+        <PublishDialog lineId={lineId} unit={unit} approved={known.areas} review={sheet.review}
+          prepare={async () => {
+            if (!sheet.review) return saving.prepare();
+            const got = await getVersion(lineId, sheet.review.version);
+            return { version: sheet.review.version, drawing: drawingFrom(got.layout), issues: got.issues };
+          }}
+          onPublish={(version) => { setSheet(null); setJustPublished(true); void saving.publish(version); }}
+          onSent={(next, message) => { setSheet(null); setReview(next); saving.say(message); }}
+          onClose={() => setSheet(null)} />
+      )}
+      {sheet?.kind === "compare" && (
+        <CompareView lineId={lineId} versions={saving.versions} from={sheet.from} to={sheet.to} unit={unit} approved={known.areas} onClose={() => setSheet(null)} />
+      )}
+      {sheet?.kind === "print" && (
+        <PrintView drawing={sheet.drawing} title={`${lineName}, layout version ${sheet.version}`} draft={sheet.draft} unit={unit} onClose={() => setSheet(null)} />
+      )}
     </div>
   );
 }

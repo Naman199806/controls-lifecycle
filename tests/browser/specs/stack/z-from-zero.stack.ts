@@ -166,6 +166,7 @@ test("the floor plan makes the five machines, and is the line's layout", async (
     await click(main(admin).getByRole("button", { name: `Open in the editor with ${footprints} footprints` }));
     await expect(admin.getByTestId("save-status")).toContainText("Draft saved", { timeout: 30_000 });
     await click(main(admin).getByRole("button", { name: "Publish" }));
+    await click(admin.getByRole("button", { name: "Publish now" }));   // the list of what changes (brief 353)
     await expect(admin.getByTestId("save-status")).toContainText("Published", { timeout: 30_000 });
     await back();
   });

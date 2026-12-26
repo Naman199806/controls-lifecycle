@@ -13,6 +13,11 @@ const item = (page: Page, name: string) => page.locator(`[data-testid="layout-ca
 const bar = (page: Page) => page.locator("[data-picked]");
 const act = (page: Page, name: string) => bar(page).getByRole("button", { name, exact: true });
 const publish = (page: Page) => page.getByRole("button", { name: "Publish", exact: true });
+/** Publishing shows what will change first (brief 353). */
+async function publishIt(page: Page) {
+  await publish(page).click();
+  await page.getByRole("button", { name: "Publish now" }).click();
+}
 const more = (page: Page) => page.getByRole("button", { name: "More", exact: true });
 const left = async (l: Locator) => Number(await l.getAttribute("data-x"));
 const viewBox = async (page: Page) => (await canvas(page).getAttribute("viewBox"))!.split(" ").map(Number);
@@ -59,7 +64,7 @@ test("move a machine, undo and redo, publish the draft, then restore the first v
   await page.getByRole("button", { name: "Redo" }).click();
   await expect.poll(() => left(filler)).toBe(before - 100);
 
-  await publish(page).click();
+  await publishIt(page);
   await expect(page.getByText("Version 2 is published.")).toBeVisible();
   await expect(status(page)).toHaveText("Published version 2");
 
@@ -278,6 +283,8 @@ test.describe("a tablet, with a finger", () => {
 
   test("every control is 44 px, the handles stand off the machine, and it publishes", async ({ page }) => {
     await open(page);
+    // Under 48 px on screen an item has no handles around it (brief 353): zoomed in once, it has them.
+    await page.getByRole("button", { name: "Zoom in" }).tap();
     const at = await centreOf(page, "Cap press");
     await page.touchscreen.tap(at.x, at.y);
     await expect(bar(page)).toBeVisible();
@@ -294,6 +301,7 @@ test.describe("a tablet, with a finger", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(768);
     await act(page, "Turn").tap();
     await publish(page).tap();
+    await page.getByRole("button", { name: "Publish now" }).tap();
     await expect(page.getByText("Version 2 is published.")).toBeVisible();
   });
 

@@ -6117,6 +6117,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/layout/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pending Review */
+        get: operations["pending_review_lines__line_id__layout_review_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/layout/review/{review_id}/send-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Back */
+        post: operations["send_back_lines__line_id__layout_review__review_id__send_back_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/layout/versions": {
         parameters: {
             query?: never;
@@ -6149,7 +6183,8 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Name Version */
+        patch: operations["name_version_lines__line_id__layout_versions__version__patch"];
         trace?: never;
     };
     "/lines/{line_id}/layout/versions/{version}/publish": {
@@ -6180,6 +6215,27 @@ export interface paths {
         put?: never;
         /** Restore */
         post: operations["restore_lines__line_id__layout_versions__version__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/layout/versions/{version}/review-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request Review
+         * @description Routed like a change to line main (``rules.review_routing``): the line's owner, or whoever covers. Anyone who may
+         *     publish can still open and publish it. A draft that could not be published is not sent.
+         */
+        post: operations["request_review_lines__line_id__layout_versions__version__review_request_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -33359,6 +33415,19 @@ export interface components {
              */
             to_item: string;
         };
+        /** LineLayoutNameBody */
+        LineLayoutNameBody: {
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /**
+             * Version Note
+             * @default
+             */
+            version_note: string;
+        };
         /** LineLayoutOut */
         LineLayoutOut: {
             background: components["schemas"]["LineLayoutBackgroundOut"] | null;
@@ -33382,6 +33451,11 @@ export interface components {
             items: components["schemas"]["LineLayoutItemOut"][];
             /** Links */
             links: components["schemas"]["LineLayoutLinkOut"][];
+            /**
+             * Name
+             * @description What a person calls this version.
+             */
+            name?: string | null;
             /** Note */
             note: string;
             /** Origin X Mm */
@@ -33392,6 +33466,8 @@ export interface components {
             published_at: string | null;
             /** Published By */
             published_by: string | null;
+            /** Published By Name */
+            published_by_name?: string | null;
             /** Restored From */
             restored_from: number | null;
             /**
@@ -33410,8 +33486,66 @@ export interface components {
             units: string;
             /** Version */
             version: number;
+            /** Version Note */
+            version_note?: string | null;
             /** Width Mm */
             width_mm: number;
+        };
+        /** LineLayoutReviewCurrentOut */
+        LineLayoutReviewCurrentOut: {
+            review: components["schemas"]["LineLayoutReviewOut"] | null;
+        };
+        /** LineLayoutReviewOut */
+        LineLayoutReviewOut: {
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /** Decided By Name */
+            decided_by_name: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Note */
+            note: string;
+            /** Reply */
+            reply: string;
+            /**
+             * Requested At
+             * Format: date-time
+             */
+            requested_at: string;
+            /** Requested By */
+            requested_by: string | null;
+            /** Requested By Name */
+            requested_by_name: string | null;
+            /**
+             * Revision
+             * @description The draft's saves when it was sent; a later one was changed since.
+             */
+            revision: number;
+            /** Routed To */
+            routed_to: string[];
+            /** Routed To Names */
+            routed_to_names: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "sent_back" | "published" | "replaced";
+            /** Version */
+            version: number;
+        };
+        /** LineLayoutReviewRequestBody */
+        LineLayoutReviewRequestBody: {
+            /**
+             * Note
+             * @description What the person asking wants the reader to know.
+             * @default
+             */
+            note: string;
         };
         /** LineLayoutSavedOut */
         LineLayoutSavedOut: {
@@ -33421,6 +33555,11 @@ export interface components {
              */
             issues: components["schemas"]["LineLayoutIssueOut"][];
             layout: components["schemas"]["LineLayoutOut"];
+        };
+        /** LineLayoutSendBackBody */
+        LineLayoutSendBackBody: {
+            /** Reply */
+            reply: string;
         };
         /** LineLayoutVersionOut */
         LineLayoutVersionOut: {
@@ -33438,12 +33577,19 @@ export interface components {
             created_by_name?: string | null;
             /** Current */
             current: boolean;
+            /**
+             * Name
+             * @description What a person calls this version.
+             */
+            name?: string | null;
             /** Note */
             note: string;
             /** Published At */
             published_at: string | null;
             /** Published By */
             published_by: string | null;
+            /** Published By Name */
+            published_by_name?: string | null;
             /** Restored From */
             restored_from: number | null;
             /**
@@ -33458,6 +33604,8 @@ export interface components {
             status: "draft" | "published";
             /** Version */
             version: number;
+            /** Version Note */
+            version_note?: string | null;
         };
         /** LineLayoutVersionsOut */
         LineLayoutVersionsOut: {
@@ -70958,6 +71106,73 @@ export interface operations {
             };
         };
     };
+    pending_review_lines__line_id__layout_review_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineLayoutReviewCurrentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_back_lines__line_id__layout_review__review_id__send_back_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+                review_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LineLayoutSendBackBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineLayoutReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     versions_lines__line_id__layout_versions_get: {
         parameters: {
             query?: {
@@ -71063,6 +71278,42 @@ export interface operations {
             };
         };
     };
+    name_version_lines__line_id__layout_versions__version__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LineLayoutNameBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineLayoutVersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     publish_lines__line_id__layout_versions__version__publish_post: {
         parameters: {
             query?: never;
@@ -71114,6 +71365,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LineLayoutSavedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_review_lines__line_id__layout_versions__version__review_request_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LineLayoutReviewRequestBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineLayoutReviewOut"];
                 };
             };
             /** @description Validation Error */

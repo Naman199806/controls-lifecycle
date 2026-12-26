@@ -247,7 +247,6 @@ POST /lines/{line_id}/draft-layout/replaced
 POST /lines/{line_id}/layout-picture
 POST /lines/{line_id}/layout/background
 POST /lines/{line_id}/machine-sizes/read-data-sheets
-POST /lines/{line_id}/layout/versions/{version}/publish
 POST /lines/{line_id}/layout/versions/{version}/restore
 PUT /lines/{line_id}/layout/draft
 PUT /lines/{line_id}/layout/versions/{version}
@@ -280,6 +279,12 @@ PUT /lines/{line_id}/skills/levels
 PATCH /v1/assets/{asset_id}
 POST /v1/assets
 POST /v1/assets/bulk
+PATCH /lines/{line_id}/layout/versions/{version}
+POST /lines/{line_id}/layout/versions/{version}/review-request
+""",
+    "plant_settings.publish_layout": """
+POST /lines/{line_id}/layout/review/{review_id}/send-back
+POST /lines/{line_id}/layout/versions/{version}/publish
 """,
     "plant_settings.maintenance": """
 POST /lines/{line_id}/bulk/pm-tasks

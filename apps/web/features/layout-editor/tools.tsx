@@ -1,12 +1,12 @@
 "use client";
 /** The bar above the drawing (undo, redo, 3D, More, Publish) and the one under it (zoom, floor size, floor plan). */
 import type { ReactNode } from "react";
-import { Button, ButtonLink } from "@/components/ui/primitives";
+import { Button } from "@/components/ui/primitives";
 import { TAP } from "./panel";
 
-/** Brief 353 puts the draft itself beside the floor; until then this is the line's 3D view, which shows what is published. */
-export function ThreeDLink({ lineId, unpublished }: { lineId: string; unpublished: boolean }) {
-  return <ButtonLink className={TAP} href={`/lines/${encodeURIComponent(lineId)}/3d`}>{unpublished ? "Published floor in 3D" : "See in 3D"}</ButtonLink>;
+/** Shows the draft in 3D beside the floor (brief 353). */
+export function ThreeDButton({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+  return <Button className={TAP} aria-pressed={on} variant={on ? "primary" : "secondary"} onClick={onToggle}>See in 3D</Button>;
 }
 
 export function TopBar({ canUndo, canRedo, onUndo, onRedo, status, dirty, saveDisabled, onSave, more, onMore, publishDisabled, onPublish, threeD }: {

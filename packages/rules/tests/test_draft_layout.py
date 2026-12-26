@@ -193,7 +193,22 @@ def test_a_row_turns_straight_down_and_goes_round_a_side_branch():
     entries = [Entry(ms[0].id), Entry(ms[1].id), Entry(ms[2].id), Entry(ms[4].id, "branch"), Entry(ms[3].id)]
     around = draft_layout(entries, ms)
     assert issues(around) == []
-    assert [b.rotation_deg for b in belts(around)] == [0, 0, 90, 0, 90, 180]   # the branch, then out, down and back
+    assert [b.rotation_deg for b in belts(around)] == [0, 0, 90, 0]   # the branch, then one belt out, down and back
+    assert len(belts(around)[-1].footprint) == 8
+
+
+def test_every_drafted_conveyor_is_the_belt_of_a_link():
+    ms = machines(14)
+    d = draft_layout(in_order(ms), ms)
+    assert sorted(x.belt.item_id.int for x in d.links) == sorted(b.id.int for b in belts(d))
+    ms = machines(6)
+    a, b, c, dd, e, f = (m.id for m in ms)
+    d = draft_layout([Entry(a), Entry(b), Entry(c, "beside"), Entry(dd), Entry(e, "branch"), Entry(f, "branch")], ms)
+    attached = [x.belt.item_id for x in d.links if x.belt]
+    assert sorted(i.int for i in attached) == sorted(c.id.int for c in belts(d))
+    for x in d.links:
+        if x.belt:
+            assert x.belt.width_mm == 500 and len(x.path) >= 2
 
 
 def test_an_accumulation_table_stands_before_the_case_packer():
