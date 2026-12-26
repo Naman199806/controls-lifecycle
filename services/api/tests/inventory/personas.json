@@ -1,6 +1,7 @@
 {
  "read": {
   "/lines/{line_id}/people": "shared",
+  "/me/areas": "own",
   "/me/profile": "own",
   "/personas/members": "shared"
  },

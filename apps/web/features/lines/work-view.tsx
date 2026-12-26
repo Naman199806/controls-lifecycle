@@ -9,6 +9,8 @@ import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Answer, Chip, Details, PageQuestion } from "@/components/ui/page-parts";
 import { Badge, Button, ButtonLink, EmptyState, Select } from "@/components/ui/primitives";
+import { AreaFilter, useScopeText } from "@/features/line-areas/area-filter";
+import { useLineArea } from "@/features/line-areas/use-line-area";
 import { listIncidents, openActionItems } from "@/features/incidents/api";
 import { newIncidentHref } from "@/features/incidents/logic";
 import { usePersona } from "@/features/personas/persona-provider";
@@ -50,27 +52,35 @@ export function WorkPage({ line, plant, machines }: LineCtx) {
     return buildWorkList({ lineId: line.id, machines, incidents, workOrders, pms: tasks, actions: actions.flat(), today: new Date() });
   }, [line.id, ids]);
 
-  const all = work.data ?? [];
-  const shown = filterWork(all, filter, me, today);
-  const counts = chipCounts(all, filter, me, today);
+  const areas = useLineArea(line.id);
+  const { scope } = areas;
+  const scopeText = useScopeText();
+  const only = scope ? scopeText(scope) : null;
+  const all = (work.data ?? []).filter((i) => !scope || scope.holds(i.machineId));
+  // A machine picked before the area changed may not be in it any more.
+  const machineId = filter.machineId && scope && !scope.holds(filter.machineId) ? null : filter.machineId;
+  const shown = filterWork(all, { ...filter, machineId }, me, today);
+  const counts = chipCounts(all, { ...filter, machineId }, me, today);
   const toggle = (k: "open" | "mine" | "thisWeek") => setFilter((f) => ({ ...f, [k]: !f[k] }));
   return (
     <>
       <PageQuestion context={<>{plant.name} · {line.name}</>} question={`What needs doing on ${line.name}?`}
         action={<ButtonLink href={newIncidentHref({})} variant="primary">Log a stop</ButtonLink>} />
       <LineTabs lineId={line.id} />
-      {work.data ? <Answer tone={all.some((i) => i.open && i.kind === "stop") ? "bad" : "neutral"}>{workAnswer(all)}</Answer>
+      <AreaFilter state={areas} />
+      {work.data ? <Answer tone={all.some((i) => i.open && i.kind === "stop") ? "bad" : "neutral"}>{only ? `${only}: ` : ""}{workAnswer(all)}</Answer>
         : <div className="mb-4 h-16 rounded-lg bg-surface-sunken" />}
 
       <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Filter the work">
+        {only && <span className="w-full text-sm text-ink-muted">{only}</span>}
         <Chip on={filter.open} onClick={() => toggle("open")} count={work.data ? counts.open : null}>Open</Chip>
         <Chip on={filter.mine} onClick={() => toggle("mine")} count={work.data ? counts.mine : null}>Mine</Chip>
         <Chip on={filter.thisWeek} onClick={() => toggle("thisWeek")} count={work.data ? counts.thisWeek : null}>This week</Chip>
         <label className="flex items-center gap-2 text-sm text-ink-muted">
           <span className="sr-only">Machine</span>
-          <Select aria-label="Machine" className="h-10 w-48 md:h-8" value={filter.machineId ?? ""} onChange={(e) => setFilter((f) => ({ ...f, machineId: e.target.value || null }))}>
+          <Select aria-label="Machine" className="h-10 w-48 md:h-8" value={machineId ?? ""} onChange={(e) => setFilter((f) => ({ ...f, machineId: e.target.value || null }))}>
             <option value="">All machines</option>
-            {(machines ?? []).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+            {(machines ?? []).filter((m) => !scope || scope.holds(m.id)).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
           </Select>
         </label>
       </div>

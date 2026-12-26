@@ -20,7 +20,7 @@ import {
 
 export interface Row {
   id: string; number: string; title: string; status: Ticket["status"]; wait_reason: Ticket["wait_reason"]; priority: Ticket["priority"];
-  owner: Person; assignees: Person[]; line_id: string | null;
+  owner: Person; assignees: Person[]; line_id: string | null; machine_id?: string | null;
   kind_key: string; details: Record<string, string>; created_at: string; breaches: number; author_name: string;
   approval: Approval | null;
   project_id: string | null;
@@ -48,7 +48,7 @@ function rowFromApi(i: ApiItem & Partial<Pick<ApiRequest, "approval" | "outcome"
   return {
     id: t.id, number: t.code, title: t.title, status: t.status, wait_reason: t.wait_reason ?? null, priority: t.priority,
     owner: { id: t.owner.user_id, name: t.owner.name }, assignees: t.assignees.map((a) => ({ id: a.user_id, name: a.name })),
-    line_id: t.line_id ?? null, kind_key: i.kind_key, details: i.details, created_at: t.created_at, breaches: i.breaches,
+    line_id: t.line_id ?? null, machine_id: t.machine_id ?? null, kind_key: i.kind_key, details: i.details, created_at: t.created_at, breaches: i.breaches,
     author_name: i.author_name, project_id: i.project_id ?? null,
     approval: (i.approval as Approval | null | undefined) ?? null, outcome: i.outcome ?? null,
   };

@@ -12,15 +12,15 @@ const enc = encodeURIComponent;
 const cacheKey = (plantId: string, lineId?: string) => `racklore.rounds.cache.v1.${plantId}.${lineId ?? ""}`;
 const keep = (key: string, v: Rounds) => { try { window.localStorage.setItem(key, JSON.stringify(v)); } catch { /* full */ } };
 
-export async function listRounds(plantId: string, lineId?: string): Promise<Rounds & { fromCache?: boolean }> {
-  const key = cacheKey(plantId, lineId);
+export async function listRounds(plantId: string, lineId?: string, area?: string): Promise<Rounds & { fromCache?: boolean }> {
+  const key = `${cacheKey(plantId, lineId)}${area ? `.${area}` : ""}`;
   try {
     if (!API_CONFIGURED) {
       const sample = await mockRounds(plantId, lineId);
       keep(key, sample);
       return sample;
     }
-    const out = await api.get<Rounds>(`/plants/${enc(plantId)}/rounds`, { query: { line_id: lineId } });
+    const out = await api.get<Rounds>(`/plants/${enc(plantId)}/rounds`, { query: { line_id: lineId, area } });
     keep(key, out);
     for (const r of out.rounds) for (const c of r.checkpoints) if (c.good_photo) void goodPhoto(c.good_photo);
     return out;
@@ -52,9 +52,9 @@ export async function syncRuns(plantId: string, items: RunIn[], makeTicket: Make
   return (await api.post<{ results: RunResult[] }>("/rounds/sync", { body: { items } })).results;
 }
 
-export async function getCompliance(plantId: string, lineId: string | undefined, days: number): Promise<Compliance> {
+export async function getCompliance(plantId: string, lineId: string | undefined, days: number, area?: string): Promise<Compliance> {
   if (!API_CONFIGURED) return mockCompliance(plantId, lineId, days);
-  return api.get<Compliance>(`/plants/${enc(plantId)}/rounds/compliance`, { query: { line_id: lineId, days } });
+  return api.get<Compliance>(`/plants/${enc(plantId)}/rounds/compliance`, { query: { line_id: lineId, days, area } });
 }
 
 export async function linkTrend(t: { section_id: string; checkpoint_id: string; machine_id: string | null },

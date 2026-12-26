@@ -21,6 +21,7 @@ from typing import Any, Optional, Protocol, Sequence
 
 from rules import alert_quality as aq
 from rules import alerting
+from rules.line_areas import split_line
 from rules.review_routing import Steward
 
 from worker import logs
@@ -89,10 +90,18 @@ def push_provider() -> PushProvider:
     return NullPush()
 
 
+def _areas_of(inputs, line_id) -> dict[str, frozenset[str]]:
+    """area id -> its machines, for a line whose areas are offered (brief 346)."""
+    got = inputs.areas.get(line_id)
+    split = split_line(*got) if got else None
+    return {a.id: frozenset(a.machine_ids) for a in split.areas} if split else {}
+
+
 def build_people(inputs, line_id, line_thresholds: Optional[dict] = None) -> list[alerting.Person]:
     """The line's stewards with their saved rules over the role defaults (a kind with no row uses the default).
     ``line_thresholds`` (brief 240) replaces the owner's default threshold for the line (a backup's only if higher); a person's own saved rule wins."""
     saved: dict[tuple[Any, str], Any] = {(r.user_id, r.kind): r for r in inputs.rules if r.line_id == line_id}
+    areas = _areas_of(inputs, line_id)
     out: list[alerting.Person] = []
     for st in (x for x in inputs.stewards if x.line_id == line_id):
         specs = []
@@ -107,7 +116,9 @@ def build_people(inputs, line_id, line_thresholds: Optional[dict] = None) -> lis
             specs.append(base if r is None else alerting.RuleSpec(
                 kind=kind, threshold=r.threshold, enabled=r.enabled, channel=r.channel, quiet_start=r.quiet_start,
                 quiet_end=r.quiet_end, utc_offset_minutes=r.utc_offset_minutes,
-                escalate_after_minutes=r.escalate_after_minutes, daily_cap=r.daily_cap))
+                escalate_after_minutes=r.escalate_after_minutes, daily_cap=r.daily_cap,
+                # an area that is no longer approved means the whole line again: nobody silently loses an alert
+                only_machines=areas.get(r.area_id) if r.area_id else None))
         out.append(alerting.Person(steward=Steward(user_id=str(st.user_id), role=st.role, display_name=st.display_name,
                                                    away_from=st.away_from, away_until=st.away_until), rules=specs))
     return out
@@ -123,7 +134,8 @@ def plan_tenant(inputs, now: datetime, settings: Optional[dict] = None, absorbed
         st = (settings or {}).get(str(line_id)) or aq.LineSettings()
         people = build_people(inputs, line_id, dict(st.thresholds))
         facts = [alerting.Fact(kind=f.kind, line_id=str(f.line_id), key=f.key, value=f.value, limit=f.limit,
-                               occurred_at=f.occurred_at, title=f.title, detail=f.detail, deep_link=f.deep_link)
+                               occurred_at=f.occurred_at, title=f.title, detail=f.detail, deep_link=f.deep_link,
+                               machine_id=str(f.machine_id) if f.machine_id else None)
                  for f in inputs.facts if f.line_id == line_id]
         existing = [alerting.Existing(recipient=str(e.recipient_id), event_key=e.event_key, kind=e.kind,
                                       line_id=str(e.line_id), created_at=e.created_at, acknowledged=e.acknowledged,

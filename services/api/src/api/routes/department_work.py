@@ -124,6 +124,8 @@ class StopPartOut(BaseModel):
     started_at: datetime
     line_name: str
     machine_name: Optional[str]
+    line_id: Optional[UUID] = None
+    machine_id: Optional[UUID] = None
     reason: Optional[str]
     minutes: float
     department_key: Optional[str]

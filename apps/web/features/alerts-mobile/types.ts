@@ -7,6 +7,8 @@ export interface AlertRule {
   threshold: number | null; enabled: boolean; channel: Channel;
   quiet_start: string | null; quiet_end: string | null; utc_offset_minutes: number;
   escalate_after_minutes: number; daily_cap: number;
+  /** One approved area of the line (brief 346); absent = the whole line. */
+  area_id?: string | null;
 }
 export interface AlertRules { line_id: string; role: string; rules: AlertRule[]; source: string }
 export type AlertRuleBody = Omit<AlertRule, "label" | "unit" | "saved">;

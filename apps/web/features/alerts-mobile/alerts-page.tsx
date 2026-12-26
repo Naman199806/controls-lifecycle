@@ -9,6 +9,9 @@ import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { optimistic } from "@/lib/api/optimistic";
 import { Badge, Button, Card, EmptyState, Field, Input, PageHeader, Select } from "@/components/ui/primitives";
+import { NONE, type AreaFilterData } from "@/features/line-areas/logic";
+import { useLineArea } from "@/features/line-areas/use-line-area";
+import { useT } from "@/lib/i18n/use-locale";
 import { listLines, listPlants } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
@@ -16,6 +19,9 @@ import { ackAlert, decideReview, getAlertRules, listAlerts, resolveAlert, saveAl
 import { KIND_ORDER, ageLabel, hasThreshold, offsetFromBrowser, quietLabel, ruleSentence, safeLink, sortInbox, toBody, validateRule } from "./logic";
 import { disablePush, enablePush, pushState, type PushState } from "./push";
 import type { AlertEvent, AlertRule } from "./types";
+
+/** About the line as a whole: no area to limit them to (routes/alerts_rules.py). */
+const LINE_WIDE: AlertRule["kind"][] = ["oee_below_target", "review_waiting"];
 
 const PUSH_TEXT: Record<PushState, string> = {
   unsupported: "This browser cannot receive push alerts. Alerts still appear here.",
@@ -136,7 +142,8 @@ function Inbox() {
   );
 }
 
-function RuleRow({ rule, onChange }: { rule: AlertRule; onChange: (r: AlertRule) => void }) {
+function RuleRow({ rule, areas, onChange }: { rule: AlertRule; areas: AreaFilterData; onChange: (r: AlertRule) => void }) {
+  const { t } = useT();
   const set = (p: Partial<AlertRule>) => onChange({ ...rule, ...p });
   return (
     <Card aria-label={rule.label} className="space-y-2 px-4 py-3">
@@ -170,6 +177,15 @@ function RuleRow({ rule, onChange }: { rule: AlertRule; onChange: (r: AlertRule)
           </Field>
         </div>
       )}
+      {areas.offered && rule.enabled && (LINE_WIDE.includes(rule.kind) ? <p className="text-xs text-ink-muted">{t("area.alert_line_only")}</p> : (
+        <Field label={t("area.alert_where")} hint={rule.area_id ? t("area.alert_hint") : undefined}>
+          <Select aria-label={`${rule.label} ${t("area.alert_where")}`} value={areas.areas.some((a) => a.id === rule.area_id) || rule.area_id === NONE ? rule.area_id! : ""}
+            onChange={(e) => set({ area_id: e.target.value || null })}>
+            <option value="">{t("area.whole")}</option>
+            {areas.areas.map((a) => <option key={a.id} value={a.id}>{t("area.scope", { area: a.name, n: a.machine_ids.length, total: areas.total })}</option>)}
+          </Select>
+        </Field>
+      ))}
       <p className="text-xs text-ink-faint">{quietLabel(rule)}. At most {rule.daily_cap} alerts a day to you.</p>
     </Card>
   );
@@ -184,6 +200,7 @@ function Settings() {
   const current = lineId || lines.data?.[0]?.id || "";
   const loaded = useLoad(async () => (current ? getAlertRules(current) : null), [current]);
   const [edits, setEdits] = useState<Record<string, AlertRule>>({});
+  const { data: areas } = useLineArea(current || null);
   const [err, setErr] = useState<unknown>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -210,7 +227,7 @@ function Settings() {
       )}
       {loaded.data && <p className="text-sm text-ink-muted">Your role on this line: <strong className="text-ink">{loaded.data.role}</strong>. Defaults follow your role; change what you need.</p>}
       {loaded.error != null && <ErrorNotice error={loaded.error} />}
-      {rules.map((r) => <RuleRow key={r.kind} rule={r} onChange={(x) => setEdits((m) => ({ ...m, [x.kind]: x }))} />)}
+      {rules.map((r) => <RuleRow key={r.kind} rule={r} areas={areas} onChange={(x) => setEdits((m) => ({ ...m, [x.kind]: x }))} />)}
       {loaded.data && (
         <>
           <p className="text-xs text-ink-faint">If you do not respond, the backup steward is alerted after the escalate time. One alert per event; a daily cap per person. {loaded.data.source}</p>

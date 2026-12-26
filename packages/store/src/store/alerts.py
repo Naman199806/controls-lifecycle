@@ -11,7 +11,7 @@ import base64
 import binascii
 import json
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from uuid import UUID
 
@@ -471,6 +471,7 @@ class AlertRuleIn:
     utc_offset_minutes: int = 0
     escalate_after_minutes: int = 15
     daily_cap: int = 10
+    area_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -487,6 +488,7 @@ class AlertRule:
     utc_offset_minutes: int
     escalate_after_minutes: int
     daily_cap: int
+    area_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -548,14 +550,14 @@ def _rule_check(r: AlertRuleIn) -> None:
 
 
 _R_COLS = ("id, line_id, user_id, kind, threshold::float8 as threshold, enabled, channel, quiet_start, quiet_end, "
-           "utc_offset_minutes, escalate_after_minutes, daily_cap")
+           "utc_offset_minutes, escalate_after_minutes, daily_cap, area_id")
 
 
 def _map_rule(r) -> AlertRule:
     return AlertRule(id=r.id, line_id=r.line_id, user_id=r.user_id, kind=r.kind, threshold=r.threshold,
                      enabled=r.enabled, channel=r.channel, quiet_start=r.quiet_start, quiet_end=r.quiet_end,
                      utc_offset_minutes=r.utc_offset_minutes, escalate_after_minutes=r.escalate_after_minutes,
-                     daily_cap=r.daily_cap)
+                     daily_cap=r.daily_cap, area_id=r.area_id)
 
 
 def list_alert_rules(s: TenantSession, line_id: UUID) -> list[AlertRule]:
@@ -577,16 +579,17 @@ def save_alert_rules(s: TenantSession, line_id: UUID, items: Sequence[AlertRuleI
         raise StoreNotFound("line not found", details={"id": str(line_id)})
     for i in items:
         execute(s, "insert into alert_rule (id, tenant_id, line_id, user_id, kind, threshold, enabled, channel, "
-                   "quiet_start, quiet_end, utc_offset_minutes, escalate_after_minutes, daily_cap) "
-                   "values (:id, :t, :l, :u, :k, :thr, :en, :ch, :qs, :qe, :off, :esc, :cap) "
+                   "quiet_start, quiet_end, utc_offset_minutes, escalate_after_minutes, daily_cap, area_id) "
+                   "values (:id, :t, :l, :u, :k, :thr, :en, :ch, :qs, :qe, :off, :esc, :cap, :area) "
                    "on conflict (tenant_id, line_id, user_id, kind) do update set threshold = excluded.threshold, "
                    "enabled = excluded.enabled, channel = excluded.channel, quiet_start = excluded.quiet_start, "
                    "quiet_end = excluded.quiet_end, utc_offset_minutes = excluded.utc_offset_minutes, "
                    "escalate_after_minutes = excluded.escalate_after_minutes, daily_cap = excluded.daily_cap, "
+                   "area_id = excluded.area_id, "
                    "updated_at = now()",
                 id=uuid7(), t=s.tenant_id, l=line_id, u=s.user_id, k=i.kind, thr=i.threshold, en=i.enabled,
                 ch=i.channel, qs=i.quiet_start, qe=i.quiet_end, off=i.utc_offset_minutes,
-                esc=i.escalate_after_minutes, cap=i.daily_cap)
+                esc=i.escalate_after_minutes, cap=i.daily_cap, area=i.area_id)
     return list_alert_rules(s, line_id)
 
 
@@ -732,6 +735,7 @@ class EvalInputs:
     rules: tuple[AlertRule, ...]
     facts: tuple[FactRow, ...]
     existing: tuple[ExistingEvent, ...]
+    areas: dict = field(default_factory=dict)   # line id -> (approved areas, machine ids), only for limited rules
 
 
 @dataclass(frozen=True)
@@ -818,7 +822,7 @@ def evaluation_inputs(s: ServiceSession, tenant_id: UUID, now: datetime) -> Eval
                              f"Review waiting: {r.title}", f"{r.line_name}, {round(float(r.hours))} h",
                              f"/lines/{r.line_id}/hub/changes/{r.id}"))
     for r in rows(s, "select distinct on (si.id, m.line_id) si.id, m.line_id, l.name as line_name, si.quantity, "
-                     "si.min_qty, coalesce(si.raw_part_number, si.raw_description, 'spare') as label "
+                     "si.min_qty, coalesce(si.raw_part_number, si.raw_description, 'spare') as label, m.id as machine_id "
                      "from storeroom_item si join device d on d.catalog_part_id = si.catalog_part_id "
                      "and d.tenant_id = si.tenant_id join panel pn on pn.id = d.panel_id "
                      "join machine m on m.id = pn.machine_id join line l on l.id = m.line_id "
@@ -827,7 +831,7 @@ def evaluation_inputs(s: ServiceSession, tenant_id: UUID, now: datetime) -> Eval
                      "and m.line_id = any(cast(:lines as uuid[])) order by si.id, m.line_id", **p):
         facts.append(FactRow("critical_spare_below_min", r.line_id, f"spare:{r.id}:{r.quantity}", float(r.quantity),
                              float(r.min_qty), now, f"Critical spare low: {r.label}",
-                             f"{r.quantity} on the shelf, minimum {r.min_qty} ({r.line_name})", "/spares"))
+                             f"{r.quantity} on the shelf, minimum {r.min_qty} ({r.line_name})", "/spares", r.machine_id))
     existing = tuple(ExistingEvent(r.line_id, r.recipient_id, r.event_key, r.kind, r.created_at, r.acknowledged,
                                    r.escalation, r.escalated, r.title, r.deep_link) for r in rows(
         s, "select e.line_id, e.recipient_id, e.event_key, e.kind, e.title, e.deep_link, e.created_at, e.acknowledged_at is not null as acknowledged, "
@@ -835,7 +839,12 @@ def evaluation_inputs(s: ServiceSession, tenant_id: UUID, now: datetime) -> Eval
            "and x.escalated_from = e.event_key) as escalated from alert_event e "
            "where e.tenant_id = :t and e.created_at >= :ex order by e.created_at, e.id",
         t=t, ex=now - timedelta(hours=EXISTING_LOOKBACK_HOURS)))
-    return EvalInputs(t, tuple(stw), rules_, tuple(facts), existing)
+    limited = sorted({r.line_id for r in rules_ if r.area_id}, key=str)
+    areas = {a.line_id: (a.areas, [*a.machines]) for a in rows(
+        s, "select a.line_id, a.areas, array_agg(m.id::text) as machines from line_area a "
+           "join machine m on m.line_id = a.line_id where a.tenant_id = :t and a.line_id = any(cast(:lines as uuid[])) "
+           "group by a.line_id, a.areas", t=t, lines=limited)} if limited else {}
+    return EvalInputs(t, tuple(stw), rules_, tuple(facts), existing, areas)
 
 
 def record_sends(s: ServiceSession, tenant_id: UUID, sends: Sequence[SendIn], now: datetime) -> list[AlertEvent]:

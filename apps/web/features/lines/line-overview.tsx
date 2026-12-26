@@ -14,6 +14,9 @@ import { Answer, Details, KeyNumber, KeyNumbers, PageQuestion, StatusDot } from 
 import { ButtonLink, EmptyState, Skeleton } from "@/components/ui/primitives";
 import { LineCockpit } from "@/features/cockpit/cockpit";
 import { getFocusHome } from "@/features/focus/api";
+import { AreaFilter, useScopeText } from "@/features/line-areas/area-filter";
+import { useLineArea } from "@/features/line-areas/use-line-area";
+import { useT } from "@/lib/i18n/use-locale";
 import { dayLabel, isWeek } from "@/features/focus/logic";
 import { formatMetric, minutesText } from "@/features/metric-source/format";
 import { openActionItems } from "@/features/incidents/api";
@@ -48,9 +51,15 @@ const KeyFactsOnHome = dynamic(() => import("@/features/line-book/key-facts").th
 const enc = encodeURIComponent;
 
 export function LineOverviewPage({ line, plant, machines }: LineCtx) {
-  const home = useLoad(() => getFocusHome(line.id), [line.id]);
-  const ids = machines?.map((m) => m.id).join(",") ?? null;
-  const live = useLoad(async () => (machines ? getLineLive(line.id, line.name, 0, machines.map((m) => ({ id: m.id, name: m.name }))) : null), [line.id, line.name, ids]);
+  const areas = useLineArea(line.id);
+  const { scope } = areas;
+  const scopeText = useScopeText();
+  const { t } = useT();
+  const only = scope ? scopeText(scope) : null;
+  const home = useLoad(() => (areas.ready ? getFocusHome(line.id, areas.area) : new Promise<never>(() => {})), [line.id, areas.ready, areas.area]);
+  const shownMachines = machines && scope ? machines.filter((m) => scope.holds(m.id)) : machines;
+  const ids = shownMachines?.map((m) => m.id).join(",") ?? null;
+  const live = useLoad(async () => (shownMachines ? getLineLive(line.id, line.name, 0, shownMachines.map((m) => ({ id: m.id, name: m.name }))) : null), [line.id, line.name, ids]);
   const top = home.data?.fix_first[0] ?? null;
   const doing = useLoad(async () => {
     if (!home.data) return null;
@@ -60,9 +69,11 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
       ...actions.map((a) => ({ title: a.title, machine_id: a.machine_id, href: a.incident_href })),
     ]);
   }, [home.data]);
+  const elsewhere = (home.data as { open_stops_elsewhere?: number } | null)?.open_stops_elsewhere ?? 0;
 
   const answer = home.data ? lineAnswer(home.data.numbers, home.data.week.stops, home.data.week.days === 7 ? null : { week: home.data.week.label, baseline: home.data.baseline.label }) : null;
-  const now = live.data ? liveSummary(live.data.machines) : null;
+  // The server sends every machine of the line: the area's own are picked here.
+  const now = live.data ? liveSummary(scope ? live.data.machines.filter((m) => scope.holds(m.id)) : live.data.machines) : null;
   const links = lineHubLinks(line.id);
   const weekly = home.data ? isWeek(home.data.week) : true;
   return (
@@ -78,6 +89,7 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
             ...links.map((l) => ({ label: l.label, href: l.href })),
           ]} />} />
       <LineTabs lineId={line.id} />
+      <AreaFilter state={areas} />
       <HandoverWaitingBanner lineId={line.id} />
 
       {/* Brief 239: the cards load behind one placeholder and appear together, so none is pushed down by one above. */}
@@ -87,32 +99,41 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
         <Answer tone={answer.tone} source={home.data ? (isWeek(home.data.week)
           ? <>Last 7 days ({home.data.week.stops} stops) against {home.data.baseline.label.toLowerCase()}, scaled to a week. From the plant&apos;s work orders.</>
           : <>{home.data.week.label} ({home.data.week.stops} stops) against {home.data.baseline.label.toLowerCase()} ({home.data.baseline.stops} stops). The same windows as Results.</>) : null}>
-          {answer.text}
+          {only ? `${only}: ${answer.text}` : answer.text}
         </Answer>
       )}
       <p className={`andon ${now?.state === "running" ? "andon-run" : now?.state === "stopped" ? "andon-stop" : now?.state === "idle" ? "andon-warn" : ""} mb-4 flex flex-wrap items-center gap-2 rounded-md border border-line bg-surface py-2 pl-5 pr-3 text-sm text-ink-muted`} aria-label="Status now">
-        <span className="font-medium text-ink">Now:</span>
+        <span className="font-medium text-ink">Now{only ? ` (${only})` : ""}:</span>
         {now ? <Link href={`/lines/${enc(line.id)}/equipment`} className="hover:underline"><StatusDot state={now.state} label={now.text} /></Link>
           : live.error != null ? "No live signal" : <span className="inline-block h-4 w-48 rounded bg-surface-sunken" />}
       </p>
 
       {home.data && (
-        <KeyNumbers label={weekly ? "This week against the baseline" : "The pilot against its baseline"}>
+        <KeyNumbers label={`${weekly ? "This week against the baseline" : "The pilot against its baseline"}${only ? ` · ${only}` : ""}`}>
           {home.data.numbers.slice(0, 3).map((n) => (
-            <KeyNumber key={n.key} label={n.label.replace(/ (this week|in the pilot)$/, "")} period={weekly ? "this week" : "the pilot"}
+            <KeyNumber key={n.key} label={n.label.replace(/ (this week|in the pilot)$/, "")}
+              period={only ? `${weekly ? "this week" : "the pilot"} · ${only}` : weekly ? "this week" : "the pilot"}
               value={formatMetric(n.this_week, n.unit).replace(/ (min|stops?)$/, "")} unit={n.unit === "minutes" ? "min" : n.this_week === 1 ? "stop" : n.unit}
               change={numberChange(n)} tone={n.better == null ? undefined : n.better ? "good" : "bad"} />
           ))}
         </KeyNumbers>
       )}
 
+      {scope && <p className="mb-3 text-sm text-ink-muted" data-testid="area-no-oee">{t("area.no_oee")}</p>}
+      {areas.ready && <StopReasonCoverageCard lineId={line.id} area={areas.area} scope={only} />}
+      {scope && <p className="mb-2 text-sm font-semibold text-ink-muted">{t("area.whole_caption")}</p>}
       <LineGapsCard lineId={line.id} lineName={line.name} />
       <LineMapCard lineId={line.id} />
-      <StopReasonCoverageCard lineId={line.id} />
 
       <div className="mb-5 grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section aria-labelledby="open-stops-h" className="min-w-0 rounded-lg border border-line bg-surface shadow-card">
-          <h2 id="open-stops-h" className="border-b border-line px-4 py-3 text-sm font-semibold text-ink">Open stops</h2>
+          <h2 id="open-stops-h" className="border-b border-line px-4 py-3 text-sm font-semibold text-ink">Open stops{only && <span className="font-normal text-ink-muted"> · {only}</span>}</h2>
+          {scope && elsewhere > 0 && (
+            <p className="flex flex-wrap items-center gap-2 border-b border-line bg-accent-soft px-4 py-2 text-sm text-ink" data-testid="stops-elsewhere">
+              {t(elsewhere === 1 ? "area.stops_elsewhere_one" : "area.stops_elsewhere_other", { n: elsewhere })}
+              <button type="button" className="min-h-11 font-semibold underline md:min-h-0" onClick={() => areas.pick(null)}>{t("area.show_whole")}</button>
+            </p>
+          )}
           {!home.data ? <div className="p-4"><SkeletonRows rows={2} label="Loading open stops" /></div> : home.data.open_stops.length === 0 && home.data.week.stops + home.data.baseline.stops === 0 ? (
             <div className="p-4"><FirstDayEmpty kind="stops" lineId={line.id} /></div>
           ) : home.data.open_stops.length === 0 ? (
@@ -124,7 +145,7 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
         </section>
 
         <section aria-labelledby="loss-h" className="min-w-0 max-lg:order-first rounded-lg border border-line bg-surface px-4 py-3 shadow-card">
-          <h2 id="loss-h" className="text-sm font-semibold text-ink">Biggest loss{home.data?.loss_window ? <span className="font-normal text-ink-muted"> · {home.data.loss_window.label}</span> : null}</h2>
+          <h2 id="loss-h" className="text-sm font-semibold text-ink">Biggest loss{only && <span className="font-normal text-ink-muted"> · {only}</span>}{home.data?.loss_window ? <span className="font-normal text-ink-muted"> · {home.data.loss_window.label}</span> : null}</h2>
           {!home.data ? <SkeletonRows rows={2} label="Loading the biggest loss" /> : !top ? (
             <p className="mt-2 text-sm text-ink-muted">No repeated fault yet. Import the line&apos;s work orders (<Link className="text-accent-strong underline" href="/add-data">Add data</Link>) to see what costs the most time.</p>
           ) : (
@@ -142,6 +163,7 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
         </section>
       </div>
 
+      {scope && <p className="mb-2 text-sm font-semibold text-ink-muted">{t("area.whole_caption")}</p>}
       <FixesThisMonth lineId={line.id} />
 
       <KeyFactsOnHome line={line.id} />
@@ -150,6 +172,7 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
         {/* brief 220: these are closed by default and slow to build, so they load after the answer, not with it */}
         {home.data || home.error != null ? (
           <>
+            {scope && <p className="text-sm font-semibold text-ink-muted">{t("area.whole_caption")}</p>}
             <LineCockpit lineId={line.id} />
             <LineMachinesRollup lineId={line.id} />
             <LineProblemSolvingCard lineId={line.id} />

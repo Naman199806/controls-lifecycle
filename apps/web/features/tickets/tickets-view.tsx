@@ -12,6 +12,8 @@ import { Button, ButtonLink, Card, cx, EmptyState, Input, PageHeader, Select } f
 import { Loading } from "@/components/ui/states";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { useAccessView } from "@/features/access";
+import { AreaFilter, useScopeText } from "@/features/line-areas/area-filter";
+import { useLineArea, useLineParam } from "@/features/line-areas/use-line-area";
 import { usePersona } from "@/features/personas/persona-provider";
 import { getView, type Extra } from "@/features/ticket-views/api";
 // Imported directly: a bar that loads after the first pick shifts the table and swallows the next checkbox click.
@@ -66,7 +68,10 @@ export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: 
   const viewer = useViewer();
   const people = usePeople();
   const places = usePlaces();
-  const [filters, setFilters] = useFilters();
+  const [kept, setFilters] = useFilters();
+  // Brief 346: the line of an area is in the address, so a link opens the same view.
+  const [linkedLine, setLinkedLine] = useLineParam();
+  const filters = useMemo(() => (linkedLine && !scope ? { ...kept, line: linkedLine } : kept), [kept, linkedLine, scope]);
   const [sort, setSort] = useSort();
   const saved = useTicketViews();
   const [{ preset, columns }, setCurrent] = useCurrentView();
@@ -99,7 +104,14 @@ export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: 
     return () => window.removeEventListener("keydown", on);
   }, []);
 
-  const inScope = useMemo(() => tickets.filter((t) => (!scopeLine || t.line_id === scopeLine) && (!scopeMachine || t.machine_id === scopeMachine) && (!scopeKind || t.kind === scopeKind)), [tickets, scopeLine, scopeMachine, scopeKind]);
+  // Brief 346: once one line is picked, its area filter applies to the list and every count on the page.
+  const areaLine = scopeMachine ? null : scopeLine ?? (filters.line || null);
+  const areas = useLineArea(areaLine);
+  const scopeText = useScopeText();
+  const areaScope = areas.scope;
+  const only = areaScope ? scopeText(areaScope) : null;
+  const inScope = tickets.filter((t) => (!scopeLine || t.line_id === scopeLine) && (!scopeMachine || t.machine_id === scopeMachine) && (!scopeKind || t.kind === scopeKind)
+    && (!areaScope || (t.line_id === areaLine && areaScope.holds(t.machine_id))));
   const inPreset = useMemo(() => inScope.filter((x) => matchesPreset(x, preset, ctx)), [inScope, preset, ctx]);
   const afterFilters = useMemo(() => applyView(inScope, filters, preset, ctx), [inScope, filters, preset, ctx]);
   const counts = useMemo(() => tabCounts(afterFilters), [afterFilters]);
@@ -110,6 +122,7 @@ export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: 
   const dropLink = () => { if (!scope && window.location.search.includes("view=")) window.history.replaceState(null, "", "/tickets"); };
   const set = (patch: Partial<Filters>) => {
     dropLink();
+    if (!scope && "line" in patch && (patch.line || "") !== (linkedLine ?? "")) setLinkedLine(patch.line || null);
     setFilters({ ...filters, ...patch }); setSelected(new Set()); bulk.clear();
     if (patch === NO_FILTERS) setCurrent({ preset: NO_PRESET, columns });
     if (patch.status) setTab(patch.status === "done" || patch.status === "verified" ? "closed" : "open");
@@ -131,6 +144,7 @@ export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: 
   const starters = starterViews(access?.department ?? null, scope ? null : profile?.home_line_id ?? null);
   const starterCounts = new Map(starters.map((v) => [v.id, applyView(inScope, v.config.filters, v.config.preset, ctx).filter((x) => !isClosed(x)).length]));
   const applyConfig = (id: string, c: ViewConfig) => {
+    if (!scope && (c.filters.line || linkedLine)) setLinkedLine(c.filters.line || null);
     setFilters(c.filters); setSort(c.sort); setCurrent({ preset: c.preset, columns: c.columns });
     setTab("open"); setSelected(new Set()); setCursor(-1); bulk.clear();
     if (!scope) window.history.replaceState(null, "", `/tickets?view=${encodeURIComponent(id)}`);
@@ -196,7 +210,7 @@ export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: 
   return (
     <div className="space-y-4">
       <PageHeader title={scope?.title ?? "Tickets"}
-        description={`${open} open · ${inScope.filter((t) => isOverdue(t, today)).length} overdue · ${inScope.filter((t) => !t.assignees.length && !isClosed(t)).length} with no assignee`}
+        description={`${only ? `${only}: ` : ""}${open} open · ${inScope.filter((t) => isOverdue(t, today)).length} overdue · ${inScope.filter((t) => !t.assignees.length && !isClosed(t)).length} with no assignee`}
         actions={<>
           <Button onClick={() => download(`tickets-${today}.csv`, ticketsToCsv(shown))} disabled={!shown.length}>Download CSV</Button>
           {scopeKind && <ButtonLink href="/tickets">All tickets</ButtonLink>}
@@ -204,6 +218,7 @@ export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: 
           <ButtonLink href={newHref} variant="primary">{scopeKind ? "New work order" : "New ticket"}</ButtonLink>
         </>} />
       <ReadOnlyNote />
+      <AreaFilter state={areas} className="mb-0" />
 
       {unread > 0 && !scope && (
         <Card>
@@ -256,6 +271,7 @@ export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: 
         </div>
       </Card>
 
+      {only && <p className="text-sm font-semibold text-ink-muted">{only}</p>}
       <div role="tablist" aria-label="Open or closed" className="flex gap-1 border-b border-line">
         {(["open", "closed"] as const).map((k) => (
           <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => { setTab(k); setSelected(new Set()); }}

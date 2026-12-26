@@ -13,7 +13,7 @@ import { acknowledgeHandover, getHandoverText, saveNotes, signHandover } from ".
 import { canAcknowledge, canSign, groupItems, statusText, windowText } from "./logic";
 import type { Handover } from "./types";
 
-export function HandoverCard({ h, onChange }: { h: Handover; onChange: (h: Handover) => void }) {
+export function HandoverCard({ h, onChange, only }: { h: Handover; onChange: (h: Handover) => void; only?: string | null }) {
   const { t, locale } = useT();
   const [note, setNote] = useState(h.lead_note ?? "");
   const [voice, setVoice] = useState(h.voice_note ?? "");
@@ -50,10 +50,12 @@ export function HandoverCard({ h, onChange }: { h: Handover; onChange: (h: Hando
     <article aria-label={t("handover.article", { shift: h.shift_name })} className="space-y-4">
       <Card>
         <CardHeader title={t("handover.shift", { shift: h.shift_name })} subtitle={windowText(h, t, locale)} actions={<Badge tone={h.status === "acknowledged" ? "success" : h.status === "signed" ? "accent" : "neutral"}>{statusText(h.status, t)}</Badge>} />
+        {only && <p className="px-4 pt-3 text-sm font-semibold text-ink-muted">{t("area.handover_summary")}</p>}
         <p className="px-4 py-3 text-base text-ink">{h.summary}</p>
       </Card>
 
-      {groups.length === 0 && <p className="rounded-md border border-line bg-surface px-4 py-3 text-sm text-ink-muted">{t("handover.nothing")}</p>}
+      {only && <h2 className="px-1 text-base font-semibold text-ink" data-testid="handover-scope">{only}</h2>}
+      {groups.length === 0 && <p className="rounded-md border border-line bg-surface px-4 py-3 text-sm text-ink-muted">{t(only ? "area.nothing" : "handover.nothing")}</p>}
       {groups.map((g) => (
         <Card key={g.kind} aria-label={g.title}>
           <CardHeader title={g.title} />
@@ -99,7 +101,8 @@ export function HandoverCard({ h, onChange }: { h: Handover; onChange: (h: Hando
         </div>
       </Card>
 
-      {(h.can_sign || h.can_acknowledge) && (
+      {only && (h.can_sign || h.can_acknowledge) && <p className="px-1 text-sm text-ink-muted">{t("area.shift_note")}</p>}
+      {!only && (h.can_sign || h.can_acknowledge) && (
         <Card>
           <CardHeader title={t(h.can_sign ? "handover.sign_title" : "handover.take_title")} subtitle={h.can_sign ? t("handover.sign_sub") : t("handover.signed_by", { name: h.signed_name ?? t("handover.outgoing") })} />
           <div className="space-y-3 px-4 py-3">

@@ -16,9 +16,9 @@ export async function getMachineQueue(machineId: string, machineName = "Sample m
   return api.get<StopQueue>(`/machines/${enc(machineId)}/stop-reasons/queue`);
 }
 
-export async function getLineQueue(lineId: string): Promise<StopQueue> {
+export async function getLineQueue(lineId: string, area?: string): Promise<StopQueue> {
   if (!API_CONFIGURED) { await tick(); return mockQueue(null, lineId, "Sample machine"); }
-  return api.get<StopQueue>(`/lines/${enc(lineId)}/stop-reasons/queue`);
+  return api.get<StopQueue>(`/lines/${enc(lineId)}/stop-reasons/queue`, { query: area ? { area } : undefined });
 }
 
 export async function syncReasons(items: StopReasonIn[]): Promise<StopReasonItemResult[]> {
@@ -41,7 +41,7 @@ export async function getStopHistory(stopId: string): Promise<StopHistory> {
   return api.get<StopHistory>(`/stops/${enc(stopId)}/reasons`);
 }
 
-export async function getCoverage(lineId: string, days = 7): Promise<StopCoverage> {
+export async function getCoverage(lineId: string, days = 7, area?: string): Promise<StopCoverage> {
   if (!API_CONFIGURED) { await tick(); return mockCoverage(lineId); }
-  return api.get<StopCoverage>(`/lines/${enc(lineId)}/stop-reasons/coverage`, { query: { days } });
+  return api.get<StopCoverage>(`/lines/${enc(lineId)}/stop-reasons/coverage`, { query: area ? { days, area } : { days } });
 }
