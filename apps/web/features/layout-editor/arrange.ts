@@ -260,3 +260,11 @@ export function resizeSide(d: Drawing, id: string, side: Side, p: Point, grid: n
   }
   return reshape(d, id, next);
 }
+
+/** Handles and belt dots sit around an item and would cover its neighbours once it is small on screen; below this the
+ *  bar does the same jobs (brief 353). `px` is millimetres in one screen pixel. */
+export const HANDLE_MIN_PX = 48;
+export function roomForHandles(footprint: readonly (readonly number[])[], px: number): boolean {
+  const xs = footprint.map((p) => p[0]), ys = footprint.map((p) => p[1]);
+  return Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / px >= HANDLE_MIN_PX;
+}

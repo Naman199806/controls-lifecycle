@@ -44,8 +44,9 @@ async function frames(page: Page, from: { x: number; y: number }) {
   return { frames: gaps.length, mean: gaps.reduce((a, b) => a + b, 0) / gaps.length, median: sorted[Math.floor(gaps.length / 2)], p95: sorted[Math.floor(gaps.length * 0.95)] };
 }
 
-test("60 machines and 200 other items drag at 30 frames a second, processor slowed four times", async ({ page }) => {
-  test.setTimeout(120_000);
+// Brief 353: and the same with the draft drawn in 3D beside the floor.
+for (const in3d of [false, true]) test(`60 machines and 200 other items drag at 30 frames a second, processor slowed four times${in3d ? ", with 3D open" : ""}`, async ({ page }) => {
+  test.setTimeout(180_000);
   await page.addInitScript((drawing) => {
     const at = "2026-01-05T06:00:00Z";
     sessionStorage.setItem("cl.mock-layout.line-a1", JSON.stringify([{ version: 1, status: "published", drawing, restored_from: null, at, publishedAt: at, order: 1 }]));
@@ -53,6 +54,10 @@ test("60 machines and 200 other items drag at 30 frames a second, processor slow
   await page.goto("/lines/line-a1/layout-editor");
   const canvas = page.getByTestId("layout-canvas");
   await expect(canvas.locator("[data-item]")).toHaveCount(260);
+  if (in3d) {
+    await page.getByRole("button", { name: "See in 3D" }).click();
+    await expect(page.locator("[data-built]")).not.toHaveAttribute("data-built", "0", { timeout: 60_000 });
+  }
   // Machine 8 has a belt on each side, in the middle of the floor's first row.
   const first = canvas.locator('[data-item="Sample machine 8"] polygon').last();
   const cdp = await page.context().newCDPSession(page);

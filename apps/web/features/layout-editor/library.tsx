@@ -50,6 +50,9 @@ export function Library({ missing, total, sizes, shapes, areas, unit, draw, onDr
   const [search, setSearch] = useState("");
   const [ghost, setGhost] = useState<{ name: string; x: number; y: number; w: number; d: number; shape: Shape | null; px: number | null } | null>(null);
   const dragged = useRef(false);
+  /** Below a wide screen the floor comes first: the two lists open from a button each (brief 353). */
+  const [openList, setList] = useState<"draw" | "add" | null>(null);
+  const shown = (which: "draw" | "add") => (openList === which ? "" : "max-lg:hidden");
 
   useEffect(() => {
     if (!wanted) return;
@@ -86,8 +89,8 @@ export function Library({ missing, total, sizes, shapes, areas, unit, draw, onDr
 
   return (
     <div className="space-y-3 lg:w-52 lg:shrink-0">
-      <section aria-label="Machines to place" className="space-y-2">
-        <h2 className="text-sm font-semibold text-ink">Machines to place{missing.length ? ` (${missing.length})` : ""}</h2>
+      <section aria-label="Machines to place" className={missing.length ? "space-y-2" : "flex flex-wrap items-center justify-between gap-2 lg:block lg:space-y-2"}>
+        <h2 className={`text-sm font-semibold text-ink ${missing.length ? "" : "max-lg:sr-only"}`}>Machines to place{missing.length ? ` (${missing.length})` : ""}</h2>
         {!missing.length ? <p className="text-sm text-ink-muted">{total ? "All machines are on the floor." : "This line has no machines yet."}</p> : (
           <>
             {missing.length > 6 && <Input className={TAP} type="search" aria-label="Search machines" placeholder="Search" value={search} onChange={(e) => setSearch(e.target.value)} />}
@@ -119,20 +122,24 @@ export function Library({ missing, total, sizes, shapes, areas, unit, draw, onDr
             </div>
           </>
         )}
-        <Button variant="ghost" className={`w-full ${TAP}`} onClick={onCopy}>Copy from another line</Button>
+        <Button variant="ghost" className={`${missing.length ? "w-full" : "lg:w-full"} ${TAP}`} onClick={onCopy}>Copy from another line</Button>
       </section>
       <section aria-label="Floor">
         <h2 className="mb-1 text-sm font-semibold text-ink">Floor</h2>
-        <ul className="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-2">
+        <div className="grid grid-cols-2 gap-2 lg:hidden">
+          <Button className={TAP} variant={draw ? "primary" : "secondary"} aria-expanded={openList === "draw"} onClick={() => setList(openList === "draw" ? null : "draw")}>Draw</Button>
+          <Button className={TAP} aria-expanded={openList === "add"} onClick={() => setList(openList === "add" ? null : "add")}>Add to floor</Button>
+        </div>
+        <ul className={`grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-2 ${openList ? "max-lg:mt-2" : ""}`}>
           {DRAWN.map(([k, label]) => (
-            <li key={k} className="lg:col-span-2">
+            <li key={k} className={`lg:col-span-2 ${shown("draw")}`}>
               <Button className={`h-full w-full justify-start md:px-1 lg:px-2 ${TAP}`} variant={draw === k ? "primary" : "secondary"} aria-pressed={draw === k}
-                onClick={() => onDraw(draw === k ? null : k)}>{label}</Button>
+                onClick={() => { setList(null); onDraw(draw === k ? null : k); }}>{label}</Button>
             </li>
           ))}
           {(Object.keys(PARTS) as Part[]).map((part) => (
-            <li key={part}>
-              <Button className={`h-full w-full touch-pan-x justify-start whitespace-normal text-left lg:px-2 ${TAP}`} aria-label={`Add ${PARTS[part].name.toLowerCase()}`} onClick={press({ part })}
+            <li key={part} className={shown("add")}>
+              <Button className={`h-full w-full touch-pan-x justify-start whitespace-normal text-left lg:px-2 ${TAP}`} aria-label={`Add ${PARTS[part].name.toLowerCase()}`} onClick={() => { press({ part })(); setList(null); }}
                 onPointerDown={(e) => down(e, { part }, { name: PARTS[part].name, w: PARTS[part].w, d: PARTS[part].d, shape: null })}>{PARTS[part].name}</Button>
             </li>
           ))}

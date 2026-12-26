@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   alignItems, copyItems, floorBox, groupBox, handlePoints, pasteClip, pickAll, pickBox, removeItems, resizeSide, setLocked, shiftItems, spaceEvenly, turnItems,
-  moveItems, type Side,
+  moveItems, roomForHandles, type Side,
 } from "./arrange";
 import { addLink, addShape, bounds, commit, emptyDrawing, history, itemSize, placeMachine, removeItem, resizeItem, rotateItem, placeRect, undo } from "./logic";
 import type { Drawing, Item, Point } from "./types";
@@ -193,4 +193,10 @@ test("property: any move, turn, line up, spacing, sizing or paste keeps everythi
     assert.ok(onFloor(h.present), `round ${round}: ${name} left the floor`);
     assert.deepEqual(undo(h).present, before, `round ${round}: ${name} then undo`);
   }
+});
+
+test("an item under 48 px on screen has no handles around it: the bar sizes it", () => {
+  const item: Point[] = [[0, 0], [2000, 0], [2000, 800], [0, 800]];
+  assert.equal(roomForHandles(item, 2000 / 48), true);    // the longer side is 48 px
+  assert.equal(roomForHandles(item, 2000 / 47), false);
 });

@@ -11,7 +11,8 @@ import { getLayout, getMapLive } from "./api";
 import { sampleMachines } from "./mock";
 import { constraintOf, trackActive } from "./state";
 
-const LAYOUT_POLL_MS = 5 * 60_000;
+/** A publish reaches people with the map open this soon (brief 353); the place they are at is in the address. */
+const LAYOUT_POLL_MS = 30_000;
 
 /** `sample`: offline build only, draw that many made-up machines (0: the line's own sample machines). */
 export function useLineMap(id: string, sample: number) {

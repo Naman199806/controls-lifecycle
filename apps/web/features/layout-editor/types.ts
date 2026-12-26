@@ -29,5 +29,6 @@ export type LinkKind = Link["kind"];
 export type Point = [number, number];
 export type Layout = S["LineLayoutOut"];
 export type Version = S["LineLayoutVersionOut"];
+export type Review = S["LineLayoutReviewOut"];
 export type Issue = S["LineLayoutIssueOut"];
 export interface Saved { layout: Layout; issues: Issue[] }

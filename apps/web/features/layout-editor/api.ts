@@ -4,7 +4,7 @@ import { sampleLayout, sampleMachines } from "@/features/line-map/mock";
 import { listMachines } from "@/features/plants/api";
 import { drawingFrom, openVersion } from "./logic";
 import { mockLayouts } from "./mock";
-import type { Drawing, Layout, Saved, Version } from "./types";
+import type { Drawing, Layout, Review, Saved, Version } from "./types";
 
 const base = (lineId: string) => `/lines/${encodeURIComponent(lineId)}/layout`;
 
@@ -56,4 +56,25 @@ export async function publish(lineId: string, version: number): Promise<Layout> 
 export async function restore(lineId: string, version: number): Promise<Saved> {
   if (!API_CONFIGURED) return mockLayouts.restore(lineId, version);
   return api.post<Saved>(`${base(lineId)}/versions/${version}/restore`);
+}
+
+/* Brief 353: names, and sending a draft to someone who may publish it. */
+export async function nameVersion(lineId: string, version: number, name: string, version_note: string): Promise<Version> {
+  if (!API_CONFIGURED) return mockLayouts.name(lineId, version, name, version_note);
+  return api.patch<Version>(`${base(lineId)}/versions/${version}`, { body: { name, version_note } });
+}
+
+export async function pendingReview(lineId: string): Promise<Review | null> {
+  if (!API_CONFIGURED) return mockLayouts.review(lineId);
+  return (await api.get<{ review: Review | null }>(`${base(lineId)}/review`)).review;
+}
+
+export async function requestReview(lineId: string, version: number, note: string): Promise<Review> {
+  if (!API_CONFIGURED) return mockLayouts.requestReview(lineId, version, note);
+  return api.post<Review>(`${base(lineId)}/versions/${version}/review-request`, { body: { note } });
+}
+
+export async function sendBack(lineId: string, id: string, reply: string): Promise<Review> {
+  if (!API_CONFIGURED) return mockLayouts.sendBack(lineId, id, reply);
+  return api.post<Review>(`${base(lineId)}/review/${encodeURIComponent(id)}/send-back`, { body: { reply } });
 }

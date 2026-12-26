@@ -207,8 +207,9 @@ one guard on every request (`services/api/tests/test_write_rules_roles.py`). A r
 | Plant setup: edit plant settings | yes | yes | no | no | no | no | no | no | 20: go live, loss tree, pilot, pilot ready, plans, plants |
 | Plant setup: import plant data files | yes | yes | yes | yes | yes | yes | no | no | 17: assets, day one, hmi, ingest, jobs, known names, kpis, machine ingest, migration, process, table import, work orders |
 | Plant setup: set quality limits and baselines | yes | yes | no | yes | yes | yes | no | no | 3: process |
-| Plant setup: set up lines, stations and machines | yes | yes | yes | yes | no | yes | no | no | 58: alerts quality, bulk, changeovers, day one, draft layout, floor, hmi, layout, layout import, line setup, line sim, machine models, machine sizes, machines, plant map, plants, shifts, sops, v1 assets |
+| Plant setup: set up lines, stations and machines | yes | yes | yes | yes | no | yes | no | no | 59: alerts quality, bulk, changeovers, day one, draft layout, floor, hmi, layout, layout import, line setup, line sim, machine models, machine sizes, machines, plant map, plants, shifts, sops, v1 assets |
 | Plant setup: edit maintenance plans and machine records | yes | yes | yes | yes | no | yes | no | no | 50: bulk, bulletins, cad, day one, library, loto, machine record, manuals, plc versions, pm, rounds, sops, troubleshoot, usage meters |
+| Plant setup: publish a line's layout | yes | yes | yes | yes | no | yes | no | no | 2: layout |
 | Plant setup: manage spares, stock and buying | yes | yes | yes | yes | no | yes | no | no | 20: sourcing, spares book, storeroom, storerooms v3 |
 | Plant setup: edit projects | yes | yes | no | yes | no | yes | no | no | 39: changeovers, department work, line sim, migration, person onboarding, project board, project health, projects, proposals, roadmaps |
 | Plant setup: edit teams, routing rules and owners | yes | yes | no | no | no | no | no | no | 8: routing |

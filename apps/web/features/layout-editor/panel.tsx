@@ -7,7 +7,7 @@ import { useId, useState } from "react";
 import { Button, Card, Field, Input, Select } from "@/components/ui/primitives";
 import { beltLength, PER_METRE, setBelt, suggestBuffer } from "./belts";
 import { bounds, itemSize, placeRect, removeLink, resizeItem, rotateItem, setMachine, updateItem, updateLink, type MachineRef } from "./logic";
-import type { Drawing, Item, Link, LinkKind, Point, Version } from "./types";
+import type { Drawing, Item, Link, LinkKind, Point } from "./types";
 import { formatLength, grids, parseLength, type Unit } from "./units";
 import { setUnit } from "./use-unit";
 
@@ -172,35 +172,6 @@ export function FloorSettings({ drawing, apply, unit, snapStep, onSnapStep }: Ed
         </Select>
       </Field>
     </div>
-  );
-}
-
-const day = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-
-export function VersionList({ versions, open, onRestore, busy, editable }:
-  { versions: Version[]; open: number | null; onRestore: (v: number) => void; busy: boolean; editable: boolean }) {
-  return (
-    <section aria-label="Versions">
-      <h3 className="text-sm font-semibold text-ink">Versions</h3>
-      <p className="text-xs text-ink-muted">Restoring copies an old version into a new draft</p>
-      {!versions.length ? <p className="py-2 text-sm text-ink-muted">Nothing saved yet.</p> : (
-        <ul className="divide-y divide-line">
-          {versions.slice(0, 8).map((v) => (
-            <li key={v.version} className="flex items-center justify-between gap-2 py-2 text-sm">
-              <span className="min-w-0">
-                <span className="block font-medium text-ink">
-                  Version {v.version}{v.current ? ", current" : v.status === "draft" ? ", draft" : ""}{v.version === open ? " (open)" : ""}
-                </span>
-                <span className="block text-xs text-ink-muted">{day(v.created_at)}</span>
-              </span>
-              {editable && v.version !== open && (
-                <Button className={TAP} disabled={busy} aria-label={`Restore version ${v.version}`} onClick={() => onRestore(v.version)}>Restore</Button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
   );
 }
 

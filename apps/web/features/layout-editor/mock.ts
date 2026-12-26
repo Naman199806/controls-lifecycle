@@ -4,7 +4,7 @@
  * checks (bounds, and machine boxes on top of each other); signed in, the server's rules decide.
  */
 import { addLink, addShape, emptyDrawing, liveChecks, placeMachine, type MachineRef } from "./logic";
-import type { Drawing, Issue, Layout, Saved, Version } from "./types";
+import type { Drawing, Issue, Layout, Review, Saved, Version } from "./types";
 
 export function sampleDrawing(machines: readonly MachineRef[]): Drawing {
   let n = 0;
@@ -26,7 +26,7 @@ export function sampleIssues(d: Drawing): Issue[] {
   return liveChecks(d, []).filter((c) => c.blocks).map(({ code, message, item_ids }) => ({ code, message, item_ids, source: "Sample check" }));
 }
 
-interface Stored { version: number; revision?: number; status: "draft" | "published"; drawing: Drawing; restored_from: number | null; at: string; publishedAt: string | null; order: number }
+interface Stored { name?: string; version_note?: string; version: number; revision?: number; status: "draft" | "published"; drawing: Drawing; restored_from: number | null; at: string; publishedAt: string | null; order: number }
 const memory = new Map<string, Stored[]>();
 const key = (lineId: string) => `cl.mock-layout.${lineId}`;
 
@@ -50,7 +50,8 @@ const currentOf = (all: Stored[]) => all.filter((v) => v.status === "published")
 function info(all: Stored[], v: Stored): Version {
   return {
     version: v.version, status: v.status, current: currentOf(all) === v.version, note: v.drawing.note, restored_from: v.restored_from,
-    created_by: null, created_at: v.at, revision: v.revision ?? 1, created_by_name: null, published_by: null, published_at: v.publishedAt,
+    created_by: null, created_at: v.at, revision: v.revision ?? 1, created_by_name: "Sample user", published_by: null, published_at: v.publishedAt,
+    name: v.name ?? "", version_note: v.version_note ?? "", published_by_name: v.publishedAt ? "Sample user" : null,
   };
 }
 
@@ -72,6 +73,20 @@ function add(lineId: string, drawing: Drawing, restored_from: number | null): Sa
   const next = [...all, v];
   store(lineId, next);
   return saved(next, v);
+}
+
+const reviewKey = (lineId: string) => `cl.mock-layout-review.${lineId}`;
+const reviews = new Map<string, Review | null>();
+function readReview(lineId: string): Review | null {
+  if (reviews.has(lineId)) return reviews.get(lineId)!;
+  try {
+    const raw = typeof window === "undefined" ? null : window.sessionStorage.getItem(reviewKey(lineId));
+    return raw ? (JSON.parse(raw) as Review) : null;
+  } catch { return null; }
+}
+function keepReview(lineId: string, r: Review | null) {
+  reviews.set(lineId, r);
+  try { if (typeof window !== "undefined") window.sessionStorage.setItem(reviewKey(lineId), JSON.stringify(r)); } catch {}
 }
 
 const clash = () => Object.assign(new Error("This draft was changed somewhere else since you opened it"), { status: 409, code: "STORE_DRAFT_CHANGED" });
@@ -110,7 +125,32 @@ export const mockLayouts = {
     const order = Math.max(0, ...all.map((v) => v.order)) + 1;
     const next = all.map((v) => (v.version === version ? { ...v, status: "published" as const, publishedAt: new Date().toISOString(), order } : v));
     store(lineId, next);
+    const waiting = readReview(lineId);
+    if (waiting && waiting.version <= version) keepReview(lineId, null);
     return saved(next, find(next, version)).layout;
   },
   restore: (lineId: string, version: number): Saved => add(lineId, find(load(lineId), version).drawing, version),
+  name(lineId: string, version: number, name: string, version_note: string): Version {
+    const next = load(lineId).map((v) => (v.version === version ? { ...v, name: name.trim(), version_note: version_note.trim() } : v));
+    store(lineId, next);
+    return info(next, find(next, version));
+  },
+  review: (lineId: string): Review | null => readReview(lineId),
+  requestReview(lineId: string, version: number, note: string): Review {
+    const v = find(load(lineId), version);
+    const r: Review = {
+      id: `sample-review-${version}-${Date.now()}`, version, revision: v.revision ?? 1, status: "open", note, reply: "", routed_to: [],
+      routed_to_names: ["Sample line owner"], requested_by: null, requested_by_name: "Sample user", requested_at: new Date().toISOString(),
+      decided_by: null, decided_by_name: null, decided_at: null,
+    };
+    keepReview(lineId, r);
+    return r;
+  },
+  sendBack(lineId: string, id: string, reply: string): Review {
+    const r = readReview(lineId);
+    if (!r || r.id !== id || r.status !== "open") throw Object.assign(new Error("That request is not waiting any more"), { status: 404 });
+    const next: Review = { ...r, status: "sent_back", reply, decided_by_name: "Sample line owner", decided_at: new Date().toISOString() };
+    keepReview(lineId, next);
+    return next;
+  },
 };

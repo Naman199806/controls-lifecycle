@@ -99,6 +99,9 @@ class Version:
     current: bool
     revision: int = 1                           # saves made to this version
     created_by_name: Optional[str] = None       # who saved it last, when the company knows their name
+    name: str = ""                              # what a person calls this version (brief 353)
+    version_note: str = ""
+    published_by_name: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -108,9 +111,15 @@ class Layout:
 
 
 # org_person.id is the user's id; a team's copy of the name fills in when the org chart has none.
-_ROWS = ("select l.*, coalesce(p.name, (select m.user_name from team_member m where m.tenant_id = l.tenant_id "
-         "and m.user_id = l.created_by limit 1), p.email) as created_by_name from line_layout l "
-         "left join org_person p on p.tenant_id = l.tenant_id and p.id = l.created_by where l.line_id = :line")
+def _person(column: str) -> str:
+    """The name the company knows a user by: the org chart's, else a team's copy, else the email."""
+    return (f"coalesce((select p.name from org_person p where p.tenant_id = l.tenant_id and p.id = l.{column}), "
+            f"(select m.user_name from team_member m where m.tenant_id = l.tenant_id and m.user_id = l.{column} limit 1), "
+            f"(select p.email from org_person p where p.tenant_id = l.tenant_id and p.id = l.{column}))")
+
+
+_ROWS = (f"select l.*, {_person('created_by')} as created_by_name, {_person('published_by')} as published_by_name "
+         "from line_layout l where l.line_id = :line")
 
 
 _CURRENT_SQL = ("select version from line_layout where line_id = :line and status = 'published' "
@@ -124,7 +133,8 @@ def _current_version(s: TenantSession, line_id: UUID) -> Optional[int]:
 
 def _info(r: Any, current: Optional[int]) -> Version:
     return Version(r.version, r.status, r.note, r.restored_from, r.created_by, r.created_at, r.published_by,
-                   r.published_at, r.version == current, r.revision, r.created_by_name)
+                   r.published_at, r.version == current, r.revision, r.created_by_name,
+                   r.name, r.version_note, r.published_by_name)
 
 
 def _row(s: TenantSession, line_id: UUID, version: int) -> Any:
@@ -305,7 +315,86 @@ def publish(s: TenantSession, line_id: UUID, version: int) -> Layout:
                                      details={"version": version})
     execute(s, "update line_layout set status = 'published', published_at = clock_timestamp(), published_by = :u "
                "where line_id = :line and version = :v", u=s.user_id, line=line_id, v=version)
+    execute(s, "update line_layout_review set status = 'published', decided_by = :u, decided_at = clock_timestamp() "
+               "where line_id = :line and status in ('open', 'sent_back') and version <= :v",
+            u=s.user_id, line=line_id, v=version)
     return get(s, line_id, version)
+
+
+def set_name(s: TenantSession, line_id: UUID, version: int, name: str, version_note: str) -> Version:
+    """What a version is called and why. The drawing and its history are not touched, so a published one can be named."""
+    require_visible(s, "line", line_id)
+    _row(s, line_id, version)
+    execute(s, "update line_layout set name = :n, version_note = :note where line_id = :line and version = :v",
+            n=name.strip(), note=version_note.strip(), line=line_id, v=version)
+    return _info(_row(s, line_id, version), _current_version(s, line_id))
+
+
+# ---- send to someone who may publish (brief 353) ---------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Review:
+    id: UUID
+    version: int
+    revision: int
+    status: str
+    note: str
+    reply: str
+    routed_to: list[UUID]
+    requested_by: Optional[UUID]
+    requested_at: datetime
+    decided_by: Optional[UUID]
+    decided_at: Optional[datetime]
+    requested_by_name: Optional[str] = None
+    decided_by_name: Optional[str] = None
+    routed_to_names: list[str] = field(default_factory=list)
+
+
+_REVIEWS = (f"select l.*, {_person('requested_by')} as requested_by_name, {_person('decided_by')} as decided_by_name, "
+            "(select array_agg(p.name order by p.name) from org_person p where p.tenant_id = l.tenant_id "
+            "and p.id = any(l.routed_to)) as routed_to_names from line_layout_review l where l.line_id = :line")
+
+
+def _review(r: Any) -> Review:
+    return Review(r.id, r.version, r.revision, r.status, r.note, r.reply, list(r.routed_to or []), r.requested_by,
+                  r.requested_at, r.decided_by, r.decided_at, r.requested_by_name, r.decided_by_name,
+                  [n for n in (r.routed_to_names or []) if n])
+
+
+def pending_review(s: TenantSession, line_id: UUID) -> Optional[Review]:
+    """The request still waiting, or the last one sent back and not yet followed by another."""
+    require_visible(s, "line", line_id)
+    r = one_or_none(s, _REVIEWS + " and l.status <> 'replaced' order by l.requested_at desc limit 1", line=line_id)
+    return None if r is None or r.status == "published" else _review(r)
+
+
+def request_review(s: TenantSession, line_id: UUID, version: int, note: str, routed_to: list[UUID]) -> Review:
+    require_visible(s, "line", line_id)
+    _lock(s, line_id)
+    row = _row(s, line_id, version)
+    if row.status != "draft":
+        raise StoreInvalidTransition(f"version {version} is already published", details={"version": version})
+    execute(s, "update line_layout_review set status = 'replaced' where line_id = :line and status in ('open', 'sent_back')",
+            line=line_id)
+    execute(s, "insert into line_layout_review (id, tenant_id, line_id, version, revision, note, routed_to, requested_by, "
+               "requested_at) values (:id, :t, :line, :v, :r, :note, cast(:to as uuid[]), :u, clock_timestamp())",
+            id=uuid7(), t=s.tenant_id, line=line_id, v=version, r=row.revision, note=note.strip(),
+            to=[str(u) for u in routed_to], u=s.user_id)
+    got = pending_review(s, line_id)
+    assert got is not None
+    return got
+
+
+def send_back(s: TenantSession, line_id: UUID, review_id: UUID, reply: str) -> Review:
+    require_visible(s, "line", line_id)
+    r = one_or_none(s, "update line_layout_review set status = 'sent_back', reply = :reply, decided_by = :u, "
+                       "decided_at = clock_timestamp() where id = :id and line_id = :line and status = 'open' "
+                       "returning id", reply=reply.strip(), u=s.user_id, id=review_id, line=line_id)
+    if r is None:
+        raise StoreNotFound("that request is not waiting any more", details={"line_id": str(line_id)})
+    got = pending_review(s, line_id)
+    assert got is not None
+    return got
 
 
 def restore(s: TenantSession, line_id: UUID, version: int) -> Layout:
@@ -317,8 +406,9 @@ def restore(s: TenantSession, line_id: UUID, version: int) -> Layout:
     return get(s, line_id, _insert(s, line_id, replace(old, items=items), version))
 
 
-__all__ = ["Background", "Belt", "Drawing", "Item", "Layout", "Link", "Version", "background_ref", "current", "get",
-           "list_versions", "publish", "restore", "save_draft", "update_draft"]
+__all__ = ["Background", "Belt", "Drawing", "Item", "Layout", "Link", "Review", "Version", "background_ref", "current",
+           "get", "list_versions", "pending_review", "publish", "request_review", "restore", "save_draft", "send_back",
+           "set_name", "update_draft"]
 
 
 # ---- areas of a line (brief 340) ------------------------------------------------------------------------------

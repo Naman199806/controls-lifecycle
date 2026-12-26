@@ -117,6 +117,7 @@ test("from pulling a belt to the constraint using it: the published belt is on t
   await expect(links(page)).toHaveCount(3);
   await expect(status(page)).toHaveText(/Draft saved as version \d+/, { timeout: 15_000 });
   await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await page.getByRole("button", { name: "Publish now" }).click();
   await expect(status(page)).toHaveText(/Published version \d+/);
 
   await page.goto("/lines/line-a1/map?sample=3");
