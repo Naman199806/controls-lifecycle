@@ -253,3 +253,21 @@ def test_health_down_when_nothing_recent():
     assert sg.assess_health(last_seen={}, timestamps={}, clock_drift_seconds=None, now=t(8)).status == "down"
     ok = sg.assess_health(last_seen={"a": t(7, 59)}, timestamps={}, clock_drift_seconds=1, now=t(8))
     assert ok.status == "ok" and ok.stale == [] and ok.warnings == []
+
+
+def test_no_time_before_a_machines_first_reading_counts_as_running():
+    """Brief 345: a connection turned on at 6:40 showed the 40 minutes before it as running."""
+    machines = [sg.MachineConfig("M1", "L1", ideal_cycle_seconds=2.0)]
+    signals = [sig("run_state", t(6, 40), 1), sig("good_count", t(6, 40), 100), sig("run_state", t(6, 50), 0),
+               sig("run_state", t(7), 1), sig("good_count", t(7, 10), 400)]
+    rep = sg.report(signals, machines, start=t(6), end=t(7, 10))
+    (m,) = rep.machines
+    assert m.oee.inputs.period_minutes == 30 and m.oee.inputs.unplanned_downtime_minutes == 10
+    assert m.oee.availability == pytest.approx(20 / 30)
+    assert [(c.start, c.good) for c in rep.counts] == [(t(6, 40), 0), (t(7), 300)]
+
+
+def test_a_machine_read_before_the_window_keeps_the_whole_window():
+    machines = [sg.MachineConfig("M1", "L1")]
+    rep = sg.report([sig("run_state", t(5, 55), 1)], machines, start=t(6), end=t(7))
+    assert rep.machines[0].oee.inputs.period_minutes == 60
