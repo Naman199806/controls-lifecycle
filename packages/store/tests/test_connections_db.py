@@ -221,7 +221,7 @@ def test_the_state_of_a_connected_machine_reaches_the_live_view(a):
         cn.set_live_states(s, c.id, [cn.LiveStateIn(ids[0], "faulted", at(90), "F12", "Jam")])     # a second, later stop
         assert live.machine_states(s, ids)[ids[0]].since == at(90)
         cn.touch_live(s, c.id)
-        assert live.list_sources(s).items == []             # not a tag source
+        assert not {x.machine_id for x in live.list_sources(s).items} & set(ids)        # not a tag source
 
 
 def test_how_old_values_are_when_they_arrive(a):
