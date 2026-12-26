@@ -14,6 +14,7 @@ import type { LineModel } from "../machine-models/api";
 import type { Shape } from "../machine-models/shape";
 import { getLineShapes } from "../machine-models/shape-api";
 import { paintFloor } from "./floor";
+import { advance, itemsOn, MAX_ITEMS, perItem, spacingFor, type BeltFlow } from "./motion";
 import { blocks, cameraFor, EYE_M, fitModel, floorOf, FOV_DEG, modelYaw, quarter, pixelRatio, walkStep, type Block, type Pose, type ViewName } from "./scene";
 import { frameOf, PARTS, placeShape, type Frame } from "./shapes";
 import { beltPieces, belts, blocksSight, layoutSurrounds, LOOKS, surroundPieces, type Box, type LookName, type Material, type Piece, type Surround } from "./surroundings";
@@ -24,11 +25,23 @@ const TALL_M = 2;
 const MIDDLE_M = 3;
 /** Floor around the drawing, so nothing stands on the edge. */
 const MARGIN_M = 4;
+/** The belts move at most this often: enough for product to glide, easy on a tablet (brief 341). */
+const MOTION_MS = 33;
 
 /** Where a machine is on the screen, in px inside the view: above it (its label) and its middle (hover and tap). */
 export interface Spot { x: number; y: number; bodyX: number; bodyY: number; inView: boolean }
 
+export interface Moving {
+  belts: ReadonlyArray<BeltFlow>;
+  /** Times real time (a replay). */
+  speed: number;
+  /** False: everything stands (paused, reduced motion, a weak device). */
+  animate: boolean;
+}
+
 export interface Stage {
+  /** Product on the belts and buffer levels, from measured readings only; null: none is shown. */
+  flow(next: Moving | null): void;
   update(machines: ReadonlyArray<LiveMachine>, states: ReadonlyMap<string, MapState>, constraintId: string | null): void;
   setView(view: ViewName): void;
   /** Put the camera here (a step of a flight to an area or a machine, brief 340), and where it is now. */
@@ -434,6 +447,21 @@ export async function createStage(host: HTMLElement, { layout, models, light, lo
     scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(segments), edges), arrows, fills);
   }
 
+  const putFills = (shares: ReadonlyArray<number | null>) => {
+    let n = 0;
+    links.forEach(({ metres }, i) => {
+      const share = shares[i];
+      if (share == null) return;
+      const done = along(metres, share).done;
+      done.slice(1).forEach((b, k) => {
+        const a = done[k];
+        set(fills, n++, (a[0] + b[0]) / 2, conveyorTop, (a[1] + b[1]) / 2, Math.hypot(b[0] - a[0], b[1] - a[1]), 0.08, 0.3, -Math.atan2(b[1] - a[1], b[0] - a[0]));
+      });
+    });
+    fills.count = n;
+    fills.instanceMatrix.needsUpdate = true;
+  };
+
   const camera = new THREE.PerspectiveCamera(FOV_DEG, 1, 0.1, 5000);
   const controls = new OrbitControls(camera, canvas);
   controls.screenSpacePanning = false;
@@ -466,10 +494,64 @@ export async function createStage(host: HTMLElement, { layout, models, light, lo
     ghosts.visible = n > 0;
     ghosts.instanceMatrix.needsUpdate = true;
   };
+  // Product on the belts (brief 341): one instanced mesh, moved only by measured rates.
+  const product = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.16, 0.42, 8), new THREE.MeshLambertMaterial(), MAX_ITEMS);
+  product.count = 0;
+  product.visible = false;
+  product.frustumCulled = false; // it moves along the belts
+  scene.add(product);
+  const productTone = colour("bg-info", "backgroundColor"), unknownTone = colour("bg-line-strong", "backgroundColor");
+  let moving: Moving | null = null, spacing = 1, each = 1, flowed = "";
+  /** Metres each belt has moved since the page opened. */
+  const travel = new Map<string, number>();
+  let movedAt = 0, reported = 0, cost = 0;
+  const beltsRun = () => !!moving?.animate && document.visibilityState !== "hidden" && moving.belts.some((b) => b.state === "moving");
+  const putProduct = () => {
+    let n = 0;
+    for (const belt of moving?.belts ?? []) {
+      if (belt.state === "empty") continue;
+      for (const at of itemsOn(belt.length, spacing, travel.get(belt.linkId) ?? 0)) {
+        if (n >= MAX_ITEMS) break;
+        const [x, z] = along(belt.path, at / belt.length).at;
+        place3.position.set(x, conveyorTop + 0.22, z);
+        place3.scale.set(1, 1, 1);
+        place3.rotation.set(0, 0, 0);
+        place3.updateMatrix();
+        product.setMatrixAt(n, place3.matrix);
+        product.setColorAt(n++, belt.state === "unknown" ? unknownTone : productTone);
+      }
+    }
+    product.count = n;
+    product.visible = n > 0;
+    product.instanceMatrix.needsUpdate = true;
+    if (product.instanceColor) product.instanceColor.needsUpdate = true;
+    host.dataset.items = String(n);
+  };
+  /** What the browser checks read the drawn rate from. */
+  const report = (now: number) => {
+    reported = now;
+    host.dataset.travel = `${Math.round(now)}|${[...travel].map(([id, m]) => `${id}:${m.toFixed(3)}`).join(",")}`;
+  };
+
   // Slow frames in a row (only counted while the view is moving): draw fewer pixels, the labels stay sharp.
-  let last = 0, slow = 0;
+  let last = 0, slow = 0, dirty = false;
   const draw = (now: number) => {
     frame = 0;
+    let stepped = false;
+    if (beltsRun() && (dirty || now - movedAt >= Math.max(MOTION_MS, cost * 3) - 2)) {
+      const seconds = movedAt ? Math.min(1, (now - movedAt) / 1000) : 0;
+      movedAt = now;
+      for (const belt of moving!.belts) {
+        if (belt.state === "moving") travel.set(belt.linkId, (travel.get(belt.linkId) ?? 0) + advance(belt.perMin, moving!.speed, each, spacing, seconds));
+      }
+      putProduct();
+      if (now - reported >= 200) report(now);
+      stepped = true;
+    }
+    if (beltsRun()) frame = requestAnimationFrame(draw);
+    if (!dirty && !stepped) return;
+    const moved = dirty;
+    dirty = false;
     const gap = now - last;
     last = now;
     slow = gap > 50 && gap < 1000 ? slow + 1 : 0;
@@ -481,14 +563,20 @@ export async function createStage(host: HTMLElement, { layout, models, light, lo
     }
     fade();
     host.dataset.faded = String(gone.size);
+    const before = performance.now();
     renderer.render(scene, camera);
-    onFrame(new Map(machines.map(({ block }) => {
+    cost = Math.min(150, performance.now() - before);
+    // Only the belts moved: the labels stay where they are.
+    if (moved) onFrame(new Map(machines.map(({ block }) => {
       const [x, z] = block.centre;
       const top = project(x, block.height + 0.25, z), body = project(x, block.height / 2, z);
       return [block.machineId!, { x: top.x, y: top.y, bodyX: body.x, bodyY: body.y, inView: top.inView || body.inView }];
     })), pose(), renderer.info.render.calls);
   };
-  const invalidate = () => { if (!frame) frame = requestAnimationFrame(draw); };
+  const invalidate = () => { dirty = true; if (!frame) frame = requestAnimationFrame(draw); };
+  // A hidden tab stops the belts; coming back they go on from where they stood, without a jump.
+  const seenAgain = () => { movedAt = 0; if (document.visibilityState !== "hidden") invalidate(); };
+  document.addEventListener("visibilitychange", seenAgain);
   controls.addEventListener("change", invalidate);
 
   const place = ({ position, target }: Pose) => {
@@ -609,7 +697,9 @@ export async function createStage(host: HTMLElement, { layout, models, light, lo
     update(live, states, constraintId) {
       const byMachine = new Map(live.map((m) => [m.id, m]));
       const liveOf = (itemId: string) => byMachine.get(items.get(itemId)?.machine_id ?? "");
-      const shares = links.map(({ link }) => bufferFill(link.buffer_units, liveOf(link.from_item), liveOf(link.to_item))?.share ?? null);
+      // Once the belts have their readings, buffers are filled from those, with their age checked (brief 341).
+      const shares = links.map(({ link }) => (moving ? moving.belts.find((b) => b.linkId === link.id)?.share
+        : bufferFill(link.buffer_units, liveOf(link.from_item), liveOf(link.to_item))?.share) ?? null);
       // Every poll brings new objects: draw only when the picture would differ.
       const next = JSON.stringify([machines.map((m) => states.get(m.block.machineId!) ?? "nodata"), constraintId, shares]);
       if (next === shown) return;
@@ -621,22 +711,28 @@ export async function createStage(host: HTMLElement, { layout, models, light, lo
         ring(halo, 0, held, 0.95, 0.22, 0.015);
         halo.instanceMatrix.needsUpdate = true;
       }
-      let n = 0;
-      links.forEach(({ metres }, i) => {
-        const share = shares[i];
-        if (share == null) return;
-        const done = along(metres, share).done;
-        done.slice(1).forEach((b, k) => {
-          const a = done[k];
-          set(fills, n++, (a[0] + b[0]) / 2, conveyorTop, (a[1] + b[1]) / 2, Math.hypot(b[0] - a[0], b[1] - a[1]), 0.08, 0.3, -Math.atan2(b[1] - a[1], b[0] - a[0]));
-        });
-      });
-      fills.count = n;
-      fills.instanceMatrix.needsUpdate = true;
+      putFills(shares);
+      invalidate();
+    },
+    flow(next) {
+      const key = JSON.stringify(next && [next.speed, next.animate, next.belts.map((b) => [b.linkId, b.state, b.perMin, b.share])]);
+      if (key === flowed) return;
+      flowed = key;
+      moving = next;
+      spacing = spacingFor((next?.belts ?? []).reduce((sum, b) => sum + b.length, 0));
+      each = perItem(Math.max(0, ...(next?.belts ?? []).map((b) => b.perMin)), next?.speed ?? 1);
+      host.dataset.spacing = spacing.toFixed(3);
+      host.dataset.each = String(each);
+      host.dataset.motion = beltsRun() ? "moving" : "still";
+      if (!beltsRun()) movedAt = 0;
+      putFills(links.map(({ link }) => next?.belts.find((b) => b.linkId === link.id)?.share ?? null));
+      putProduct();
+      report(movedAt || performance.now());
       invalidate();
     },
     dispose() {
       watch.disconnect();
+      document.removeEventListener("visibilitychange", seenAgain);
       cancelAnimationFrame(frame);
       controls.dispose();
       canvas.removeEventListener("webglcontextlost", onLost);

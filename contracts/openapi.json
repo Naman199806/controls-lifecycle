@@ -54528,6 +54528,155 @@
         "title": "MoreDataOut",
         "type": "object"
       },
+      "MotionMachine": {
+        "properties": {
+          "counter": {
+            "description": "A good counter is mapped on a connection that is on",
+            "title": "Counter",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_count_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Count At"
+          },
+          "levels": {
+            "items": {
+              "$ref": "#/components/schemas/ReplayBuffer"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "old_after_seconds": {
+            "description": "A count older than this is old (rules.motion.old_after)",
+            "title": "Old After Seconds",
+            "type": "integer"
+          },
+          "running": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "By the newest mapped run-state reading (live only)",
+            "title": "Running"
+          },
+          "silent": {
+            "anyOf": [
+              {
+                "enum": [
+                  "quiet",
+                  "down",
+                  "waiting"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The collector delivers nothing new (live only)",
+            "title": "Silent"
+          },
+          "silent_since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Silent Since"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/RateStepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "counter",
+          "last_count_at",
+          "silent",
+          "silent_since",
+          "running",
+          "old_after_seconds",
+          "steps",
+          "levels"
+        ],
+        "title": "MotionMachine",
+        "type": "object"
+      },
+      "MotionOut": {
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "level_fresh_seconds": {
+            "title": "Level Fresh Seconds",
+            "type": "integer"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machines": {
+            "items": {
+              "$ref": "#/components/schemas/MotionMachine"
+            },
+            "title": "Machines",
+            "type": "array"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "as_of",
+          "start",
+          "end",
+          "level_fresh_seconds",
+          "machines"
+        ],
+        "title": "MotionOut",
+        "type": "object"
+      },
       "MoveIn": {
         "properties": {
           "before_id": {
@@ -76402,6 +76551,39 @@
           "verdict"
         ],
         "title": "RankedOptionOut",
+        "type": "object"
+      },
+      "RateStepOut": {
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "per_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Good parts a minute; null where it could not be measured",
+            "title": "Per Min"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "per_min"
+        ],
+        "title": "RateStepOut",
         "type": "object"
       },
       "Rca": {
@@ -136054,6 +136236,85 @@
         "summary": "Unapproved",
         "tags": [
           "moc"
+        ]
+      }
+    },
+    "/lines/{line_id}/motion": {
+      "get": {
+        "operationId": "line_motion_lines__line_id__motion_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of the window (ISO 8601)",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Start of the window (ISO 8601)",
+              "title": "Start"
+            }
+          },
+          {
+            "description": "End of the window (ISO 8601)",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "End of the window (ISO 8601)",
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MotionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Motion",
+        "tags": [
+          "live"
         ]
       }
     },

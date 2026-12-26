@@ -72,3 +72,58 @@ def test_another_tenant_gets_404(api, tenants, world):
     c, who = api
     cov_pg.act(who, tenants[1])
     assert c.get(f"/lines/{world['line']}/replay").status_code == 404
+
+
+# ---- motion (brief 341) ----------------------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def counted(engine, tenants):
+    from store import connections, machines, tenant_session
+
+    _, line = cov_pg.plant_line(engine, tenants[0], "Motion plant", "Motion line")
+    with tenant_session(engine, tenants[0].tid, tenants[0].owner) as s:
+        filler, capper = (machines.create(s, line, n).id for n in ("Filler", "Capper"))
+        cid = connections.create(s, line, "opcua", "Sample PLC").id
+        connections.save_map(s, cid, [
+            connections.MapIn("good", filler, "good_count", {"ideal_cycle_seconds": 0.6}),
+            connections.MapIn("state", filler, "run_state", {"running": [1], "stopped": [0]})])
+        connections.set_status(s, cid, "on")
+        at = lambda minutes: NOW - timedelta(minutes=10 - minutes)  # noqa: E731
+        connections.save_signals(s, cid, [connections.SignalIn("good", at(m), m * 90) for m in range(10)]
+                                 + [connections.SignalIn("state", at(0), 1)], received_at=NOW)
+    return {"line": line, "filler": str(filler), "capper": str(capper), "connection": cid}
+
+
+def test_motion_gives_the_measured_rate_and_says_what_has_no_counter(api, counted):
+    c, _ = api
+    r = c.get(f"/lines/{counted['line']}/motion")
+    assert r.status_code == 200, r.text
+    by_id = {m["id"]: m for m in r.json()["machines"]}
+    filler, capper = by_id[counted["filler"]], by_id[counted["capper"]]
+    assert filler["counter"] and filler["running"] is True and filler["silent"] is None
+    assert [x["per_min"] for x in filler["steps"]] == [90.0] and filler["old_after_seconds"] == 150
+    assert capper == {**capper, "counter": False, "steps": [], "last_count_at": None, "running": None}
+
+
+def test_motion_of_a_quiet_collector_says_so_live_and_not_in_a_past_window(api, engine, tenants, counted):
+    from store import connections, tenant_session
+
+    with tenant_session(engine, tenants[0].tid, tenants[0].owner) as s:
+        connections.set_health(s, counted["connection"], {"collector": "quiet", "quiet_since": NOW.isoformat()})
+    c, _ = api
+    live = c.get(f"/lines/{counted['line']}/motion").json()["machines"]
+    assert [m["silent"] for m in live if m["counter"]] == ["quiet"]
+    past = c.get(f"/lines/{counted['line']}/motion",
+                 params={"start": (NOW - timedelta(hours=1)).isoformat(), "end": NOW.isoformat()}).json()["machines"]
+    assert [m["silent"] for m in past if m["counter"]] == [None]
+
+
+def test_motion_window_is_bounded_and_another_tenants_line_is_not_found(api, tenants, counted):
+    c, who = api
+    url = f"/lines/{counted['line']}/motion"
+    assert c.get(url, params={"start": (NOW - timedelta(days=2)).isoformat()}).status_code == 422
+    assert c.get(url, params={"start": NOW.isoformat(), "end": NOW.isoformat()}).status_code == 422
+    assert c.get(url, params={"end": "soon"}).status_code == 422
+    cov_pg.act(who, tenants[1])
+    assert c.get(url).status_code == 404

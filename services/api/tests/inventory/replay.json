@@ -1,5 +1,6 @@
 {
  "read": {
+  "/lines/{line_id}/motion": "shared",
   "/lines/{line_id}/replay": "shared"
  }
 }

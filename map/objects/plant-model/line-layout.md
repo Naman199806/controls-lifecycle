@@ -93,6 +93,14 @@ A machine starts at the best size known, chosen by `packages/rules/src/rules/mac
 | Web `/lines/[id]/draft-layout` | put the machines in order, use the draft, confirm sizes and places, trace a photo |
 | API `draft-layout`, `layout-picture` | status and sizes, draw, confirm, replaced; keep and read the picture to trace |
 | API `replay` | one shift of stored stops, records and buffer levels |
+| API `motion` | each machine's parts a minute from its mapped good counter, and buffer levels (brief 341) |
+
+## Motion in 3D (brief 341)
+
+Product on a product link moves at the parts a minute the feeding machine's good counter measured: `packages/rules/src/rules/motion.py:1` (the rule), `packages/store/src/store/motion.py:1` (the read), `services/api/src/api/routes/replay.py:1` (`GET /lines/{id}/motion`), `apps/web/features/line-3d/motion.ts:1` (what may move). No reading, an old one, a quiet collector or a stretch that could not be read gives no rate. A link is followed back through conveyors to the machine that feeds it.
+
+- **If you change this:** the signal map's roles (`good_count`, `run_state`), the connection heartbeat's `collector` states (brief 333), product links of the layout.
+- Proof: `tests/e2e/test_line_motion.py:1`, `tests/browser/specs/line-3d-motion.spec.ts:1`.
 
 ## The drawing behind the layout (brief 317)
 

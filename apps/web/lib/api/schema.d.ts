@@ -6549,6 +6549,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/motion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Motion */
+        get: operations["line_motion_lines__line_id__motion_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/oem/bulletins": {
         parameters: {
             query?: never;
@@ -38022,6 +38039,71 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** MotionMachine */
+        MotionMachine: {
+            /**
+             * Counter
+             * @description A good counter is mapped on a connection that is on
+             */
+            counter: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Count At */
+            last_count_at: string | null;
+            /** Levels */
+            levels: components["schemas"]["ReplayBuffer"][];
+            /** Name */
+            name: string;
+            /**
+             * Old After Seconds
+             * @description A count older than this is old (rules.motion.old_after)
+             */
+            old_after_seconds: number;
+            /**
+             * Running
+             * @description By the newest mapped run-state reading (live only)
+             */
+            running: boolean | null;
+            /**
+             * Silent
+             * @description The collector delivers nothing new (live only)
+             */
+            silent: ("quiet" | "down" | "waiting") | null;
+            /** Silent Since */
+            silent_since: string | null;
+            /** Steps */
+            steps: components["schemas"]["RateStepOut"][];
+        };
+        /** MotionOut */
+        MotionOut: {
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Level Fresh Seconds */
+            level_fresh_seconds: number;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Machines */
+            machines: components["schemas"]["MotionMachine"][];
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+        };
         /** MoveIn */
         MoveIn: {
             /** Before Id */
@@ -45382,6 +45464,24 @@ export interface components {
              */
             spares: number;
             verdict: components["schemas"]["Verdict"];
+        };
+        /** RateStepOut */
+        RateStepOut: {
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /**
+             * Per Min
+             * @description Good parts a minute; null where it could not be measured
+             */
+            per_min: number | null;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
         };
         /** Rca */
         Rca: {
@@ -72491,6 +72591,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MocUnapprovedList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_motion_lines__line_id__motion_get: {
+        parameters: {
+            query?: {
+                /** @description Start of the window (ISO 8601) */
+                start?: string | null;
+                /** @description End of the window (ISO 8601) */
+                end?: string | null;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MotionOut"];
                 };
             };
             /** @description Validation Error */
