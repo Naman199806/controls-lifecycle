@@ -9,6 +9,8 @@ One job: LLM features that propose and explain; they never say a part is compati
 ## Does
 One folder or module per feature under `src/ai/features/` (nameplate, copilot, explain_number, shift_report, ...). Verdicts come from `rules`, never from the model. Tests use `ai.core.fake.FakeLLM`.
 `src/ai/core/switch.py` (brief 321) is the company "AI off" guard: `get_llm` and the worker wrap every client in it, and it checks before each call. A setting it cannot read counts as off.
+`src/ai/core/embed.py` (brief 355) is the only way text becomes vectors: `Embedder`, a fake for tests, and the same switch before every call. No provider is wired in.
+`features/troubleshoot/search.py` (brief 355) finds manual passages, line main and past fixes in a person's words; `plant_words.py` is its reviewed word list. Measure it with `search_evals.py` ([search](../../docs/evals/search.md)).
 
 ## Writes
 Typed answers and drafts back to the caller; a metering record via `ai.core.metering`. No database writes.

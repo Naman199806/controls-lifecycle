@@ -10,6 +10,7 @@ from ai.features.troubleshoot.extract import (
     FEATURE as EXTRACT_FEATURE, DroppedFault, FaultCodeProposal, FaultCodesResult, propose_fault_codes,
 )
 from ai.features.troubleshoot.safety import SafetyLine, screen_question
+from ai.features.troubleshoot.search import Found, attach as attach_found
 from ai.features.troubleshoot.tools import (
     TOOL_SPECS, Citation, FaultCodeEntry, LineSource, MachineContext, ManualPage, PartInfo, RoutineInfo, WorkOrderInfo,
     execute_tool,
@@ -19,5 +20,5 @@ __all__ = [
     "EXTRACT_FEATURE", "FEATURE", "NOT_COVERED", "SYSTEM_PROMPT", "TOOL_SPECS", "Citation", "DroppedFault",
     "FaultCodeEntry", "FaultCodeProposal", "LineSource", "FaultCodesResult", "Item", "LastTime", "MachineContext", "ManualPage",
     "PartInfo", "PartLine", "RoutineInfo", "SafetyLine", "TroubleshootAnswer", "WorkOrderInfo", "answer_dict",
-    "execute_tool", "propose_fault_codes", "screen_question", "troubleshoot",
+    "Found", "attach_found", "execute_tool", "propose_fault_codes", "screen_question", "troubleshoot",
 ]

@@ -28455,6 +28455,62 @@
         "title": "FormatOut",
         "type": "object"
       },
+      "FoundOut": {
+        "properties": {
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "kind": {
+            "enum": [
+              "manual",
+              "line_main",
+              "draft"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "quote": {
+            "description": "The exact words on file",
+            "title": "Quote",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_id",
+          "kind",
+          "label",
+          "quote"
+        ],
+        "title": "FoundOut",
+        "type": "object"
+      },
       "FramePolicyOut": {
         "properties": {
           "allowed_origins": {
@@ -101389,6 +101445,14 @@
               "$ref": "#/components/schemas/AnswerItem"
             },
             "title": "Fix Steps",
+            "type": "array"
+          },
+          "found": {
+            "description": "Where the files answer in their own words: line main, then manual pages. Found with or without AI",
+            "items": {
+              "$ref": "#/components/schemas/FoundOut"
+            },
+            "title": "Found",
             "type": "array"
           },
           "label": {

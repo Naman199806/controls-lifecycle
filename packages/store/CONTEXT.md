@@ -12,6 +12,7 @@ One job: the only code that reads or writes Postgres; every tenant read goes thr
 - `src/store/floor_settings.py` (brief 319): a person's language, glove mode and glare mode (`user_locale`), own row only.
 - `src/store/plant_map.py` (brief 316): the plant's floor plan and where each line sits on it (`plant_plan`, `plant_line_place`); reads the published line layouts for the plant map.
 - `src/store/known_names.py` (brief 329): what files call a line or machine (`known_name`, a person's yes or no). `check` says exact, known, ask or none; `aliases` is what imports read. Nothing is matched by similarity alone.
+- `src/store/manual_passages.py` (brief 355): a few lines of a manual page and their embedding (`manual_passage`); the nearest ones for the given documents, under RLS.
 - `src/store/machine_sizes.py` (brief 352): what is known of each machine's size (3D model, `machine_datasheet`, the same model drawn elsewhere).
 - `src/store/draft_layout.py` (brief 343): whether a line's drawing is still a not-to-scale draft (`line_draft_layout`).
 - `src/store/machine_shapes.py` (brief 338): the 3D shape chosen for a machine, with who and when; reads one line.

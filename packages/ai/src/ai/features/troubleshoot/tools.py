@@ -9,15 +9,17 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Mapping, Optional
 
 from parser.documents.fault_codes import normalize_fault_code
 
 from ai.core.llm import ToolSpec
+from ai.features.troubleshoot import search
 
 MAX_PASSAGES = 5
 MAX_ORDERS = 5
 MAX_PASSAGE_CHARS = 600
+HISTORY_COVERAGE = 0.2
 
 
 @dataclass(frozen=True)
@@ -115,6 +117,10 @@ class MachineContext:
     work_orders: list[WorkOrderInfo] = field(default_factory=list)
     routines: list[RoutineInfo] = field(default_factory=list)
     line_sources: list[LineSource] = field(default_factory=list)   # line main first, then the asker's drafts
+    # Brief 355, by meaning: question -> {(document_id, page, line index): similarity}. None: words only.
+    meaning: Optional[Callable[[str], Mapping[tuple[str, int, int], float]]] = None
+    min_similarity: float = 1.0
+    index: Any = field(default=None, init=False, repr=False, compare=False)   # search.Index, built once
 
     @property
     def machine_citation(self) -> Citation:
@@ -168,38 +174,24 @@ def terms(text: str) -> set[str]:
     return words | {c for c in codes if c}
 
 
-def _score(line: str, wanted: set[str]) -> int:
-    have = terms(line)
-    return sum(2 if any(ch.isdigit() for ch in w) else 1 for w in wanted & have)
-
-
 # ---- tools -------------------------------------------------------------------------------
 
 def search_manuals(ctx: MachineContext, query: str) -> dict[str, Any]:
-    """Best-matching passages (the hit line and its neighbours) across this machine's manuals."""
-    wanted = terms(query)
-    if not wanted:
+    """Best-matching passages (the hit line and its neighbours) across this machine's manuals, by words and, when
+    there is an embedding provider, by meaning (``search``). Fault codes and catalog numbers come first."""
+    if search.words(query).concepts or search.words(query).codes:
+        hits = search.manual_hits(ctx, query, MAX_PASSAGES)
+    elif ctx.meaning is None:
         return {"count": 0, "passages": [], "note": "empty query"}
-    hits: list[tuple[int, int, ManualPage, int]] = []
-    for order, p in enumerate(ctx.manual_pages):
-        for i, line in enumerate(p.lines):
-            sc = _score(line, wanted)
-            if sc:
-                hits.append((-sc, order, p, i))
-    hits.sort(key=lambda h: (h[0], h[1], h[3]))
-    out, used = [], set()
-    for neg, _, p, i in hits:
-        key = (p.document_id, p.page, i // 3)
-        if key in used:
-            continue
-        used.add(key)
-        lo, hi = max(0, i - 1), min(len(p.lines), i + 2)
-        text = "\n".join(ln.strip() for ln in p.lines[lo:hi] if ln.strip())[:MAX_PASSAGE_CHARS]
+    else:
+        hits = []
+    out = []
+    for h in hits:
+        p, i = h.page, h.line
         c = manual_citation(p, p.lines[i].strip())
-        out.append({"source_id": c.id, "document": p.title, "page": p.page, "line": i + 1, "text": text,
-                    "score": -neg})
-        if len(out) >= MAX_PASSAGES:
-            break
+        out.append({"source_id": c.id, "document": p.title, "page": p.page, "line": i + 1,
+                    "text": search.window(p.lines, i)[:MAX_PASSAGE_CHARS], "quote": p.lines[i].strip(),
+                    "score": h.score})
     if not out:
         return {"count": 0, "passages": [], "note": "not in the manuals on file for this machine"}
     return {"count": len(out), "passages": out}
@@ -208,21 +200,31 @@ def search_manuals(ctx: MachineContext, query: str) -> dict[str, Any]:
 MAX_LINE_SOURCES = 5
 
 
+def _ranked_line_sources(ctx: MachineContext, query: str) -> list[tuple[float, LineSource]]:
+    index = search.index_of(ctx)
+    q = search.Query(query, index)
+    scored: list[tuple[int, bool, float, int, LineSource]] = []
+    for order, (src, have) in enumerate(zip(ctx.line_sources, index.sources)):
+        m = q.match(have)
+        if q.empty or (m.strong and not q.near_code(have)):
+            scored.append((1 if src.is_draft else 0, not m.code, -m.weight, order, src))
+    scored.sort(key=lambda t: t[:4])
+    return [(round(-t[2], 2), t[4]) for t in scored]
+
+
+def matching_line_sources(ctx: MachineContext, query: str) -> list[LineSource]:
+    """Line main that answers the query, then the asker's drafts that do. Line main always comes first."""
+    return [src for _, src in _ranked_line_sources(ctx, query)]
+
+
 def search_line_main(ctx: MachineContext, query: str) -> dict[str, Any]:
     """The line's released knowledge that matches the query, then the asker's own drafts that match.
     Line main always comes before a draft, whatever the scores; a draft is labelled ``draft``."""
-    wanted = terms(query)
-    scored: list[tuple[int, int, int, LineSource]] = []
-    for order, src in enumerate(ctx.line_sources):
-        sc = _score(f"{src.title} {src.text or ''}", wanted) if wanted else 0
-        if sc or not wanted:
-            scored.append((1 if src.is_draft else 0, -sc, order, src))
-    scored.sort(key=lambda t: t[:3])
     out = []
-    for _, neg, _, src in scored[:MAX_LINE_SOURCES]:
+    for score, src in _ranked_line_sources(ctx, query)[:MAX_LINE_SOURCES]:
         c = line_source_citation(src)
         out.append({"source_id": c.id, "label": src.label, "title": src.title, "revision": src.revision_label,
-                    "text": (src.text or "")[:MAX_PASSAGE_CHARS], "score": -neg})
+                    "text": (src.text or "")[:MAX_PASSAGE_CHARS], "score": score})
     note = "" if out else "nothing on line main for this machine's line matches"
     return {"count": len(out), "sources": out, **({"note": note} if note else {})}
 
@@ -256,15 +258,18 @@ def similar_work_orders(ctx: MachineContext, query: str, fault_code: Optional[st
                         limit: int = MAX_ORDERS) -> list[WorkOrderInfo]:
     """Work orders with the same failure code first, then by words shared with the query; newest first."""
     key = normalize_fault_code(fault_code) if fault_code else ""
-    wanted = terms(" ".join(x for x in (query, fault_code) if x))
+    index = search.index_of(ctx)
+    q = search.Query(" ".join(x for x in (query, fault_code) if x), index)
+    # A thinner tie to a past job counts only when the manuals already answer: it never turns a refusal into one.
+    answered = bool(search.manual_hits(ctx, query, 1))
     scored = []
-    for w in ctx.work_orders:
+    for w, have in zip(ctx.work_orders, index.orders):
         same = bool(key) and (normalize_fault_code(w.failure_code or "") == key
-                              or key.lower() in terms(w.description or ""))
-        sc = (100 if same else 0) + _score(" ".join(x for x in (w.description, w.failure_code, w.part_ref) if x),
-                                            wanted)
-        if sc:
-            scored.append((sc, w.opened_at or "", w))
+                              or key in have.codes)
+        m = q.match(have)
+        related = m.strong or (answered and m.count >= 1 and m.coverage >= HISTORY_COVERAGE)
+        if same or (related and not q.near_code(have)):
+            scored.append(((same or m.code, m.weight), w.opened_at or "", w))
     scored.sort(key=lambda t: (t[0], t[1]), reverse=True)   # most similar, then newest
     return [w for _, _, w in scored[:limit]]
 
@@ -378,5 +383,5 @@ def citation_index(ctx: MachineContext) -> dict[str, Citation]:
 __all__ = ["Citation", "FaultCodeEntry", "LineSource", "MachineContext", "ManualPage", "PartInfo", "RoutineInfo", "TOOL_SPECS",
            "WorkOrderInfo", "citation_index", "citations_in", "execute_tool", "explain_plc_routine",
            "fault_citation", "find_similar_work_orders", "get_machine_context", "line_source_citation", "lookup_fault_code",
-           "manual_citation", "part_citation", "plc_citation", "search_line_main", "search_manuals", "similar_work_orders", "terms",
+           "manual_citation", "matching_line_sources", "part_citation", "plc_citation", "search_line_main", "search_manuals", "similar_work_orders", "terms",
            "wo_citation"]
