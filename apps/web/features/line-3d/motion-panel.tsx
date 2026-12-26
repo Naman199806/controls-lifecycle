@@ -7,11 +7,11 @@ import type { MapOverlays } from "../map-overlays/use-overlays";
 import { nextStop, perItem, SPREAD_RULE, spreadOf, whyWords, type Rate } from "./motion";
 import type { MotionView } from "./use-motion";
 
-const SHOWN = 6;
+const SHOWN = 4;
 const HELD = {
   paused: "The belts are paused.",
-  reduced: "Still, because this device asks for reduced motion. The measured rates are listed here.",
-  weak: "Still on this device, to keep the view quick. The measured rates are listed here.",
+  reduced: "Still, because this device asks for reduced motion. The measured rates are listed below.",
+  weak: "Still on this device, to keep the view quick. The measured rates are listed below.",
   replay: "The replay is paused, so the belts stand.",
 } as const;
 
@@ -38,35 +38,37 @@ export function MotionPanel({ motion }: { motion: MotionView }) {
   const empty = (flow?.belts ?? []).filter((b) => b.state === "empty" && b.to).map((b) => `before ${name(b.to!)}`);
   const each = perItem(Math.max(0, ...(flow?.belts ?? []).map((b) => b.perMin)), motion.speed);
 
+  const openRates = held === "reduced" || held === "weak";
   return (
-    <Card data-motion-panel className="mb-3 space-y-1 px-4 py-3 text-sm text-ink">
+    <Card data-motion-panel className="mb-3 px-4 py-2 text-sm text-ink">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">Belts</h2>
-        {held !== "reduced" && held !== "weak" && (
+        <p><span className="font-semibold">Belts. </span>
+          {!flow ? <span role="status">{motion.error != null ? "The rates could not be read, so nothing moves." : "Reading the rates…"}</span>
+            : !flow.belts.length ? "The published layout draws no product path, so nothing moves."
+              : held ? <span data-held={held}>{HELD[held]}</span>
+                : rates.length ? `Moving at measured rates. Each shape is ${each === 1 ? "1 product" : `${each} products`}.` : "No belt has a measured rate now."}
+        </p>
+        {!openRates && !!flow?.belts.length && (
           <Button size="sm" aria-pressed={motion.paused} onClick={() => motion.setPaused(!motion.paused)}>{motion.paused ? "Move belts" : "Pause belts"}</Button>
         )}
       </div>
-      {!flow ? (
-        <p role="status">{motion.error != null ? "The rates could not be read, so nothing moves." : "Reading the rates…"}</p>
-      ) : !flow.belts.length ? (
-        <p>The published layout draws no product path, so nothing moves.</p>
-      ) : (
-        <>
-          {motion.error != null && <p role="alert" className="text-danger">The newest rates could not be read. Belts stop as their readings grow old.</p>}
-          {held && <p data-held={held}>{HELD[held]}</p>}
+      {motion.error != null && flow && <p role="alert" className="text-danger">The newest rates could not be read. Belts stop as their readings grow old.</p>}
+      {why.size > 0 && (
+        <ul data-still className="flex flex-wrap gap-x-4">
+          {[...why].map(([words, who]) => <li key={words}><span className="font-semibold">{words}:</span> {some(who)}</li>)}
+        </ul>
+      )}
+      {!!flow?.belts.length && (
+        <details open={openRates}>
+          <summary className="min-h-11 cursor-pointer content-center text-ink-muted">Measured rates and buffer levels</summary>
           <p data-rates>
             {rates.length
-              ? <>Measured good parts a minute: {some(rates.map((r) => `${name(r.id)} ${Math.round(r.perMin)}`))}.{!held && ` Each shape on a belt is ${each === 1 ? "1 product" : `${each} products`}.`}</>
+              ? `Measured good parts a minute: ${some(rates.map((r) => `${name(r.id)} ${Math.round(r.perMin)}`))}.`
               : "No belt has a measured rate now."}
           </p>
-          {why.size > 0 && (
-            <ul data-still>
-              {[...why].map(([words, who]) => <li key={words}><span className="font-semibold">{words}:</span> {some(who)}</li>)}
-            </ul>
-          )}
           {empty.length > 0 && <p data-empty-belts>Shown empty (starved, or the buffer reads 0): {some(empty)}.</p>}
           {noLevel.length > 0 && <p className="text-ink-muted" data-no-level>No buffer level: {some(noLevel)}.</p>}
-        </>
+        </details>
       )}
     </Card>
   );
@@ -79,7 +81,7 @@ export function ReplayStops({ o }: { o: MapOverlays }) {
   const next = nextStop(replay, o.t), spread = spreadOf(replay, o.t);
   const after = (s: number) => (s < 90 ? `${s} s later` : `${Math.round(s / 60)} min later`);
   return (
-    <Card data-replay-stops className="mb-3 space-y-2 px-4 py-3 text-sm text-ink">
+    <Card data-replay-stops className="mb-3 space-y-1 px-4 py-2 text-sm text-ink">
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" disabled={!next} onClick={() => next && o.seek(next.at)}>Jump to the next stop</Button>
         <span className="text-ink-muted">{next ? `${next.name} at ${clock(next.at)}` : "No later stop in this shift."}</span>
@@ -88,7 +90,7 @@ export function ReplayStops({ o }: { o: MapOverlays }) {
         <div data-spread>
           <p className="font-semibold">How the stop of {spread.name} at {clock(spread.at)} spread</p>
           {spread.waited.length ? (
-            <ol className="list-decimal pl-5">
+            <ol className="flex list-inside list-decimal flex-wrap gap-x-4">
               {spread.waited.map((w) => (
                 <li key={w.id}>
                   <button type="button" className="min-h-11 cursor-pointer text-left underline focus-visible:outline-2 focus-visible:outline-focus"
