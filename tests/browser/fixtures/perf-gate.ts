@@ -64,6 +64,48 @@ export function runnerSpeed(browser: Browser, rate = 4) {
   return speed;
 }
 
+/**
+ * How fast this runner draws, in the log only. The fixed work above times scripts; the 3D test gave 33 ms on one runner and
+ * 50 ms on the next for the same commit (#424). Once enough runs show both numbers side by side, this can scale the 3D
+ * budget as `runnerSpeed` scales the others.
+ */
+export async function logDrawingSpeed(browser: Browser) {
+  const context = await browser.newContext({ viewport: { width: 1180, height: 820 } });
+  const page = await context.newPage();
+  const ms = await page.evaluate(() => {
+    const canvas = Object.assign(document.createElement("canvas"), { width: 1180, height: 820 });
+    const gl = canvas.getContext("webgl");
+    if (!gl) return null;
+    const program = gl.createProgram()!;
+    for (const [type, code] of [
+      [gl.VERTEX_SHADER, "attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }"],
+      [gl.FRAGMENT_SHADER, "precision mediump float; void main() { gl_FragColor = vec4(fract(gl_FragCoord.xy * 0.01), 0.5, 0.1); }"],
+    ] as const) {
+      const shader = gl.createShader(type)!;
+      gl.shaderSource(shader, code);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+    }
+    gl.linkProgram(program);
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const at = gl.getAttribLocation(program, "p");
+    gl.enableVertexAttribArray(at);
+    gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+    gl.enable(gl.BLEND);
+    const times = Array.from({ length: 7 }, () => {
+      const start = performance.now();
+      for (let i = 0; i < 20; i++) gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));       // waits until it is drawn
+      return performance.now() - start;
+    });
+    return Math.min(...times);
+  });
+  await context.close();
+  console.log(`PERF drawing speed: ${ms === null ? "no WebGL" : `${ms.toFixed(1)} ms for 20 full pictures`}`);
+}
+
 export const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 
 export async function medianOf(measure: () => Promise<number>, runs = RUNS) {
