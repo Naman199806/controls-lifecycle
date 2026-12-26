@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from typing import Any, Optional
 from urllib.parse import quote, urlencode
 
+from ai.core import claims
 from ai.core.llm import LLMClient, Message, ToolCall, ToolResult, Usage
 from ai.features.line_assistant import guard
 from ai.features.line_assistant.context import Citation, LineContext
@@ -36,6 +37,7 @@ MAX_EVIDENCE = 8
 MAX_TEXT = 400
 MAX_SUMMARY = 600
 MAX_TOKENS = 2048
+MAX_FIGURES = 8
 MAX_QUESTION = 1000
 LABEL = "AI answer · every number links to its source · a person decides"
 
@@ -46,7 +48,8 @@ and manual, work_orders, spares_and_risk, open_proposals, robot_alarms. Today is
 
 Rules:
 - Every number you write must be copied from a tool result, as it appears there (you may round it). Do not \
-add, subtract, average or convert numbers yourself. Never state a money figure that is not a payback figure \
+add, subtract, average or convert numbers yourself. Call each number by the name of the field it came from, \
+and give it to the machine and period it belongs to. Never state a money figure that is not a payback figure \
 from open_proposals.
 - Every evidence line cites the source_id(s) of the tool results that hold its facts and numbers.
 - If the tools return "missing" or nothing relevant, say what is not on file in "not_covered"; do not guess.
@@ -54,9 +57,13 @@ from open_proposals.
 - Never give steps that write to a PLC, robot, drive, MES or CMMS. You are read-only.
 - Never say a part is compatible, interchangeable or safe to install: that is a rule verdict.
 
+Give one claim per number: the source_id and the field name of the tool result it is copied from.
+
 When done, reply with one JSON object and nothing else:
 {{"summary": str (two sentences at most),
- "evidence": [{{"text": str, "sources": [source_id]}}],
+ "evidence": [{{"text": str, "sources": [source_id],
+   "claims": [{{"value": number, "source": source_id, "field": str, "machine": str or null,
+               "period": "current", "previous", a date, or null}}]}}],
  "not_covered": str or null}}"""
 
 
@@ -105,6 +112,7 @@ class LineAnswer:
     ai_status: str = "used"         # used | not_needed | not_configured | failed | unparsed
     dropped: list[dict[str, str]] = field(default_factory=list)
     tool_calls: list[str] = field(default_factory=list)
+    figures: list[claims.Row] = field(default_factory=list)     # the plain table when a line was dropped
     usage: Usage = field(default_factory=Usage)
     model: Optional[str] = None
 
@@ -137,6 +145,9 @@ class _Returned:
         self.all_nums: set[float] = set()
         self.money: set[float] = set()
         self.missing: dict[str, Missing] = {}
+        self.sources = claims.Sources([m.name for m in ctx.machines], now=ctx.now,
+                                      others=[x for x in (ctx.line_name, ctx.plant_name) if x])
+        self.table: list[claims.Row] = []
         # Numbers a person typed or that are part of a name are not claims.
         self.free = guard.numbers_in_data([question, ctx.line_name, ctx.plant_name or "",
                                            *(m.name for m in ctx.machines)])
@@ -146,12 +157,16 @@ class _Returned:
             self.cites.setdefault(c.id, c)
         self.all_nums |= guard.numbers_in_data(data)
         self.money |= guard.money_in_data(data)
+        self.sources.add_data(data)
 
         def walk(node: Any) -> None:
             if isinstance(node, dict):
                 sid = node.get("source_id")
                 if isinstance(sid, str):
                     self.nums.setdefault(sid, set()).update(guard.numbers_in_data(node))
+                current, change = node.get("current"), node.get("change_points")
+                if isinstance(change, dict) and isinstance(current, dict):
+                    self.nums.setdefault(current["source_id"], set()).update(guard.numbers_in_data(change))
                 for k, v in node.items():
                     if k == "missing" and isinstance(v, list):
                         for m in v:
@@ -213,10 +228,14 @@ def _evidence(raw: Any, got: _Returned, dropped: list[dict[str, str]]) -> list[E
             dropped.append({"section": "evidence", "reason": "no source returned by a tool", "text": text[:120]})
             continue
         allowed = set(got.free).union(*(got.nums.get(s, set()) for s in cited))
-        bad = guard.unverified_numbers(text, allowed, got.money)
-        if bad:
-            dropped.append({"section": "evidence", "reason": f"number(s) not in the cited sources: {', '.join(bad)}",
-                            "text": text[:120]})
+        bad = guard.unverified_numbers(claims.normalize(text), allowed, got.money)
+        said = r.get("claims") if isinstance(r.get("claims"), list) else []
+        wrong = (f"number(s) not in the cited sources: {', '.join(bad)}" if bad else
+                 got.sources.check(text, cited) or
+                 next((w for c in said if (w := got.sources.check_claim(c, text, cited))), None))
+        if wrong:
+            dropped.append({"section": "evidence", "reason": wrong, "text": text[:120]})
+            got.table += got.sources.rows(cited, text)
             continue
         refs = []
         for raw_num, nums in _tokens(text):
@@ -231,6 +250,24 @@ def _evidence(raw: Any, got: _Returned, dropped: list[dict[str, str]]) -> list[E
     return out
 
 
+def _unfit(sentence: str, got: _Returned) -> Optional[str]:
+    """Why a sentence with no citation of its own may not be shown, against everything the tools returned."""
+    bad = guard.unverified_numbers(claims.normalize(sentence), got.all_nums | got.free, got.money)
+    return f"number(s) not in any tool result: {', '.join(bad)}" if bad else got.sources.check(sentence)
+
+
+def _table(ans: LineAnswer, got: _Returned) -> None:
+    """A dropped line still leaves the person its figures: rows written by rule, each with its source."""
+    for row in dict.fromkeys(got.table):
+        if row.source not in got.cites:
+            continue
+        ans.figures.append(row)
+        ans.evidence.append(Evidence(row.text(), (row.source,), tuple(
+            NumberRef(r, row.source) for r, _ in guard.numbers_in_text(row.value))))
+        if len(ans.figures) >= MAX_FIGURES:
+            break
+
+
 def _summary(raw: Any, got: _Returned, dropped: list[dict[str, str]]) -> Optional[str]:
     text = _clean(raw, MAX_SUMMARY)
     if not text:
@@ -238,10 +275,13 @@ def _summary(raw: Any, got: _Returned, dropped: list[dict[str, str]]) -> Optiona
     kept = []
     for sentence in re.split(r"(?<=[.!?])\s+", text):
         why = guard.unsafe_text(sentence)
-        bad = guard.unverified_numbers(sentence, got.all_nums | got.free, got.money)
-        if why or bad:
-            dropped.append({"section": "summary", "reason": f"unsafe: {why}" if why else
-                            f"number(s) not in any tool result: {', '.join(bad)}", "text": sentence[:120]})
+        if why:
+            dropped.append({"section": "summary", "reason": f"unsafe: {why}", "text": sentence[:120]})
+            continue
+        wrong = _unfit(sentence, got)
+        if wrong:
+            dropped.append({"section": "summary", "reason": wrong, "text": sentence[:120]})
+            got.table += got.sources.rows(None, sentence)
             continue
         kept.append(sentence)
     return " ".join(kept) or None
@@ -367,9 +407,9 @@ def ask(llm: Optional[LLMClient], ctx: LineContext, question: str, *, max_steps:
             ans.evidence = _evidence(reply.get("evidence"), got, ans.dropped)
             ans.summary = _summary(reply.get("summary"), got, ans.dropped)
             note = _clean(reply.get("not_covered"), MAX_TEXT)
-            if note and not guard.unsafe_text(note) and not guard.unverified_numbers(note, got.all_nums | got.free,
-                                                                                    got.money):
+            if note and not guard.unsafe_text(note) and not _unfit(note, got):
                 ans.not_covered = note
+            _table(ans, got)
 
     cited_ids = list(dict.fromkeys(s for e in ans.evidence for s in e.sources))
     ans.citations = [got.cites[s] for s in cited_ids]
@@ -391,6 +431,7 @@ def answer_dict(a: LineAnswer) -> dict[str, Any]:
         "citations": [c.__dict__ for c in a.citations],
         "missing": [{"section": m.section, "label": m.label, "import_hint": m.import_hint} for m in a.missing],
         "not_covered": a.not_covered, "actions": [x.__dict__ for x in a.actions], "ai_status": a.ai_status,
+        "figures": [r.as_dict() for r in a.figures],
         "dropped": a.dropped, "tool_calls": a.tool_calls, "model": a.model,
     }
 

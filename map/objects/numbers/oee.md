@@ -32,7 +32,8 @@ Citations: `packages/rules/src/rules/kpi.py:115`; `packages/rules/src/rules/live
 ## If you change this
 
 - **Hits:** line KPIs, the weekly review, pilot scorecard, ROI, the company portfolio (`/portfolio`, `routes/portfolio.py`: ranks only lines on the current KPI library definition with trusted, fresh data). Not the live page (it does not call `rules.live_kpi`).
-- **Does not hit:** AI answers (they read values, never write them); ingest guards (they run before OEE and are separate).
+- **Also hits:** the AI number guard (`packages/ai/src/ai/core/claims.py`) reads the field names of tool results (`availability_pct`, `change_points`, `previous`, `by_shift`); renaming one stops it recognising that figure.
+- **Does not hit:** AI answers' values (they read them, never write them); ingest guards (they run before OEE and are separate).
 
 ## Surfaces
 

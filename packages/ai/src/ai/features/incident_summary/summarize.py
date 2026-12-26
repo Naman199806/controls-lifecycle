@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Literal, Optional, Sequence
 
+from ai.core import claims
 from ai.core.llm import LLMClient, Message, Usage
 
 log = logging.getLogger(__name__)
@@ -124,6 +125,7 @@ class SummaryResult:
     model: Optional[str] = None
     usage: Usage = field(default_factory=Usage)
     labels: dict[str, str] = field(default_factory=dict)      # event id -> short label (E3) used in text()
+    figures: tuple[claims.Row, ...] = ()                      # the plain table of what the dropped lines cited
 
     def text(self) -> str:
         """Plain text for incident.summary: headings, then lines with their short event refs."""
@@ -147,6 +149,7 @@ class SummaryResult:
             "suggested_actions": [{"kind": a.kind, "title": a.title, "cites": list(a.cites)}
                                   for a in self.suggested_actions],
             "dropped": list(self.dropped),
+            "figures": [r.as_dict() for r in self.figures],
         }
 
 
@@ -186,8 +189,26 @@ def _unsafe(text: str) -> Optional[str]:
     return None
 
 
+_HEADER = "incident"          # the header every line may rest on
+
+
+def _sources(ctx: IncidentContext, events: Sequence[TimelineEvent]) -> claims.Sources:
+    sources = claims.Sources([ctx.machine] if ctx.machine else [])
+    sources.add_fact(_HEADER, " · ".join(x for x in (ctx.title, f"severity {ctx.severity}", ctx.fault_code,
+                                                     ctx.fix_text) if x))
+    for e in events:
+        sources.add_fact(e.id, " · ".join(x for x in (e.text, e.detail) if x) or e.kind)
+    return sources
+
+
+def _wrong_figure(text: str, cites: tuple[str, ...], sources: claims.Sources) -> Optional[str]:
+    held = [*cites, _HEADER]
+    bad = sources.unknown(text, held)
+    return f"numbers {', '.join(bad)} are not in the cited events" if bad else sources.check(text, held)
+
+
 def _check_line(key: str, raw: object, known: dict[str, TimelineEvent], by_id: dict[str, TimelineEvent],
-                fix_logged: bool) -> SummaryLine | str:
+                fix_logged: bool, sources: claims.Sources, table: list[claims.Row]) -> SummaryLine | str:
     if not isinstance(raw, dict):
         return "not a line"
     text = _clean(raw.get("text"), MAX_LINE)
@@ -200,6 +221,10 @@ def _check_line(key: str, raw: object, known: dict[str, TimelineEvent], by_id: d
     if not cites:
         return f"{text[:60]}: cites no event in the log"
     cited = [by_id[c] for c in cites]
+    wrong = _wrong_figure(text, cites, sources)
+    if wrong:
+        table += sources.quoted(cites)
+        return f"{text[:60]}: {wrong}"
     if key == "tried" and not any(e.kind in TRY_KINDS for e in cited):
         return f"{text[:60]}: a try that is not in the log"
     if _WORKED.search(text) and "not" not in text.lower():
@@ -281,13 +306,15 @@ def summarize(llm: Optional[LLMClient], ctx: IncidentContext) -> SummaryResult:
         return SummaryResult(ai_status="failed", message="The AI reply was not valid JSON twice.", model=model,
                              usage=usage)
     fix_logged = bool(ctx.fix_text)
+    sources = _sources(ctx, [e for _, e in shown])
+    table: list[claims.Row] = []
     dropped: list[str] = []
     sections: list[SummarySection] = []
     for key, title in SECTIONS:
         raw_lines = data["sections"].get(key)
         kept: list[SummaryLine] = []
         for raw in (raw_lines if isinstance(raw_lines, list) else [])[:MAX_LINES * 2]:
-            got = _check_line(key, raw, known, by_id, fix_logged)
+            got = _check_line(key, raw, known, by_id, fix_logged, sources, table)
             if isinstance(got, str):
                 dropped.append(f"{title}: {got}")
             elif len(kept) < MAX_LINES and got not in kept:
@@ -311,10 +338,16 @@ def summarize(llm: Optional[LLMClient], ctx: IncidentContext) -> SummaryResult:
         if not cites:
             dropped.append(f"Action item {title[:60]!r}: cites no event in the log")
             continue
+        why = _wrong_figure(title, cites, sources)
+        if why:
+            dropped.append(f"Action item {title[:60]!r}: {why}")
+            table += sources.quoted(cites)
+            continue
         if len(actions) < MAX_ACTIONS:
             actions.append(SuggestedAction(kind=kind, title=title, cites=cites))
     return SummaryResult(sections=tuple(sections), suggested_actions=tuple(actions), dropped=tuple(dropped),
-                         ai_status="ok", model=model, usage=usage, labels=labels)
+                         ai_status="ok", model=model, usage=usage, labels=labels,
+                         figures=tuple(dict.fromkeys(table)))
 
 
 __all__ = ["ACTION_KINDS", "FEATURE", "LABEL", "SECTIONS", "SYSTEM_PROMPT", "AiStatus", "IncidentContext",

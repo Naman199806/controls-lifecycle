@@ -6,9 +6,11 @@ install; that verdict belongs to the deterministic rules engine.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
+from ai.core import claims
 from ai.core.llm import LLMClient, Message, ToolCall, ToolResult, Usage
 from ai.features.copilot.tools import TOOL_SPECS, PlantContext, execute_tool
 
@@ -28,6 +30,33 @@ class CopilotAnswer:
     citations: list[str] = field(default_factory=list)
     usage: Usage = field(default_factory=Usage)
     truncated: bool = False
+    figures: list[claims.Row] = field(default_factory=list)     # the plain table when a sentence was dropped
+    dropped: list[str] = field(default_factory=list)
+
+
+def _checked(text: str, sources: claims.Sources) -> tuple[str, list[str], list[claims.Row]]:
+    """The answer without the sentences whose numbers are not what the tools say, then the figures as a plain
+    table. Line breaks stay where they were."""
+    kept, dropped, table = [], [], []
+    for line in text.split("\n"):
+        good = []
+        for sentence in re.split(r"(?<=[.!?])\s+", line):
+            bad = sources.unknown(sentence)
+            why = f"numbers {', '.join(bad)} are not in the data" if bad else sources.check(sentence)
+            if why:
+                dropped.append(f"{sentence[:80]}: {why}")
+                table += sources.rows(None, sentence)
+            else:
+                good.append(sentence)
+        if good or not line.strip():
+            kept.append(" ".join(good))
+    out = "\n".join(kept).strip()
+    table = list(dict.fromkeys(table))[:8]
+    if dropped:
+        note = "Left out: a number did not match the data on file."
+        rows = "\n".join(f"- {r.text()} [{r.source.split(':')[0]}]" for r in table)
+        out = "\n\n".join(x for x in (out, f"{note}\nFigures on file:\n{rows}" if rows else note) if x)
+    return out, dropped, table
 
 
 _NAME_KEYS = {"name", "device", "device_name"}
@@ -65,6 +94,11 @@ def answer(llm: LLMClient, question: str, ctx: PlantContext,
     known: set[str] = set()
     usage = Usage()
     text, truncated = "", False
+    sources = claims.Sources(d.name for d in ctx.devices)
+    for said in [question, *(m.text for m in history or [])]:
+        sources.add_text("question", said)
+    # A person's own words may hold figures, but they are never where a rate comes from.
+    sources.facts = [f for f in sources.facts if f.metric not in claims.KPI]
 
     for step in range(max_steps):
         resp = llm.complete(messages, system=SYSTEM_PROMPT, tools=TOOL_SPECS)
@@ -81,13 +115,17 @@ def answer(llm: LLMClient, question: str, ctx: PlantContext,
             result, data = _run_call(ctx, call)
             if data is not None:
                 _collect(data, known)
+                sources.add_data(data, f"{call.name}:{len(made)}")
             results.append(result)
         messages.append(Message("user", tool_results=results))
     else:
         truncated = True
+
+    text, dropped, table = _checked(text, sources)
+    if truncated:
         text = (text + "\n\n" if text else "") + (
             f"[Stopped after {max_steps} tool steps; this answer is partial.]")
 
     low = text.lower()
     citations = sorted(c for c in known if c and c.lower() in low)
-    return CopilotAnswer(text, made, citations, usage, truncated)
+    return CopilotAnswer(text, made, citations, usage, truncated, table, dropped)
