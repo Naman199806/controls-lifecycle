@@ -15,7 +15,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 pytestmark = pytest.mark.skipif(not os.environ.get("STORE_TEST_DATABASE_URL"), reason="needs STORE_TEST_DATABASE_URL")
-NOW = datetime.now(timezone.utc).replace(microsecond=0)
 
 
 def _url() -> str:
@@ -88,9 +87,10 @@ def _rows(engine, tid, line, machines):
     """A stop, a work order and a count on one machine of each area and on the machine in none, plus a line-wide count."""
     from sqlalchemy import text
 
+    now = datetime.now(timezone.utc).replace(microsecond=0)
     with engine.begin() as conn:
         for k, (m, minutes) in enumerate(((machines[0], 40), (machines[6], 20), (machines[10], 50), (machines[13], 35))):
-            start = NOW - timedelta(hours=3 + k)
+            start = now - timedelta(hours=3 + k)
             stop = {"i": uuid.uuid4(), "t": tid, "l": line, "m": m, "k": f"s{k}", "a": start,
                     "b": start + timedelta(minutes=minutes)}
             conn.execute(text("insert into downtime_event (id, tenant_id, line_id, machine_id, natural_key, started_at, "
@@ -103,11 +103,12 @@ def _rows(engine, tid, line, machines):
             conn.execute(text("insert into production_run (tenant_id, line_id, machine_id, natural_key, shift, started_at, "
                               "ended_at, good_count, scrap_count, ideal_cycle_seconds) values (:t, :l, :m, :k, 'A', :a, "
                               ":b, 1000, :s, 2)"),
-                         {"t": tid, "l": line, "m": m, "k": f"r{k}", "s": scrap, "a": NOW - timedelta(hours=8),
-                          "b": NOW - timedelta(minutes=5)})
+                         {"t": tid, "l": line, "m": m, "k": f"r{k}", "s": scrap, "a": now - timedelta(hours=8),
+                          "b": now - timedelta(minutes=5)})
 
 
 def test_areas_everywhere(engine, monkeypatch):
+    now = datetime.now(timezone.utc).replace(microsecond=0)
     tid, uid = _company(engine, "Sample Juice Co.")
     with _client(engine, monkeypatch, tid, uid) as client:
         plant, line, machines = _line(client, "Bottling line", 14)
@@ -160,7 +161,7 @@ def test_areas_everywhere(engine, monkeypatch):
 
         # handover lines know their machine
         handover = client.post(f"/lines/{line}/handovers", json={
-            "shift_name": "A", "start_at": (NOW - timedelta(hours=8)).isoformat(), "end_at": NOW.isoformat()})
+            "shift_name": "A", "start_at": (now - timedelta(hours=8)).isoformat(), "end_at": now.isoformat()})
         assert handover.status_code == 200, handover.text
         assert {i["machine_id"] for i in handover.json()["items"] if i["machine_id"]} <= set(machines)
         assert any(i["machine_id"] for i in handover.json()["items"])
@@ -203,6 +204,7 @@ def test_areas_everywhere(engine, monkeypatch):
 
 
 def _alerts(engine, client, tid, uid, line, machines):
+    now = datetime.now(timezone.utc).replace(microsecond=0)
     """An area-limited "line down" rule hears its own area (and nothing else); without a limit nothing is lost."""
     from sqlalchemy import text
 
@@ -215,6 +217,6 @@ def _alerts(engine, client, tid, uid, line, machines):
     saved = client.put(f"/lines/{line}/alert-rules", json={"rules": [rule]})
     assert saved.status_code == 200, saved.text
     assert {r["kind"]: r["area_id"] for r in saved.json()["rules"]}["line_down"] == "a3"
-    evaluate_tenant(engine, tid, now=NOW)
+    evaluate_tenant(engine, tid, now=now)
     heard = [a for a in client.get("/me/alerts").json()["items"] if a["kind"] == "line_down"]
     assert len(heard) == 1 and "50 min" in heard[0]["title"]
