@@ -13,3 +13,9 @@ Look: open `docs/design/line-3d-concept/index.html` (clickable concept Naman app
 Owns: `features/line-3d`, `features/plant-map` 3D, part places with their route, `/floor` TV view, tests.
 
 Done means: tests first, tsc, lint (the design ratchet in `eslint/allowlist.json` may only go down), your own specs with `--workers=1`. New pages need a route, access decision and a link. New API routes need `services/api/tests/inventory/<module>.json`. Synthetic data only, labelled as sample. No key-shaped literals, even in tests. Update the matching `map/` card and `CONTEXT.md`. Normal PR; then read CI with gh, fix and push until green. Report under 200 words.
+
+Added Dec 26, from 341's pictures:
+- The line fills the picture. At 1440 and at 390 a 12-machine line is now a thin strip with about two thirds of the frame empty. Fit the view to the machines and their labels, on opening and on Reset view, and size the frame to the line's shape.
+- The drawing is the first thing on the page. The motion and replay panels now push it below the fold; put them under it or fold them.
+- Name labels must not cover the machine they name when there is empty space above it.
+- 341 owns how belts move. Keep its rule: nothing moves without a fresh measured reading.
