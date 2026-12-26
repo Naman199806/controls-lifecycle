@@ -138,8 +138,11 @@ def test_ask_the_line_end_to_end(flow):
     assert a["tool_calls"] == ["line_kpis", "downtime_events", "machine_troubleshoot"]
     assert a["summary"] == "Cap jams on the Cap press were the biggest loss on Wednesday (83 min)."
     texts = [e["text"] for e in a["evidence"]]
-    assert texts == ["Cap press Cap jam: 83 min in 2 stops", "Longest stop 04:50, 48 min",
-                     "E-415 means Cap jam: spindle torque high"]
+    assert texts[:3] == ["Cap press Cap jam: 83 min in 2 stops", "Longest stop 04:50, 48 min",
+                         "E-415 means Cap jam: spindle torque high"]
+    # The dropped line's figures follow as table rows written by rule, citing the same source (brief 354).
+    assert texts[3].startswith("Minutes (Cap jam) · Cap press") and texts[3].endswith(": 83 min")
+    assert all(e["sources"] == a["evidence"][0]["sources"] for e in a["evidence"][3:])
     # 83 min as 1.4 hours: a number the model computed, not one the tools returned.
     assert [d["section"] for d in a["dropped"]] == ["evidence"] and "1.4" in a["dropped"][0]["reason"]
     kinds = {x["id"].split(":")[0]: x for x in a["citations"]}
