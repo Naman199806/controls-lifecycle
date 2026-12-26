@@ -63,3 +63,12 @@ export function Needs({ action, hide = false, block = false, children }:
     </>
   );
 }
+
+/**
+ * Floor work (a fix, a handover) on a page that is read-only for this person: the server lets everyone but a company
+ * viewer do it, so its buttons stay (brief 345: an operator could fill in a handover and had no way to send it).
+ */
+export function FloorWork({ children }: { children: ReactNode }) {
+  const { active } = useTenant();
+  return <div className="min-w-0" data-read-ok={active?.role !== "viewer" || undefined}>{children}</div>;
+}
