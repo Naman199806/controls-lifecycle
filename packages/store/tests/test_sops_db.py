@@ -106,8 +106,9 @@ def test_people_skills_levels_and_signoffs(a):
                 {"key": f"fault:{m.id}:E-101", "name": "Palletizer · fault E-101", "kind": "fault_code",
                  "machine_id": str(m.id), "fault_code": "E-101"}]
         sk = sops.sync_skills(s, ln.id, defs)
-        assert [k.key for k in sk] == [d["key"] for d in defs]
+        assert sorted(k.key for k in sk) == sorted(d["key"] for d in defs)         # ids from one millisecond: any order
         sk = sops.sync_skills(s, ln.id, [{**defs[0], "name": "Renamed"}])          # idempotent, renames
+        sk = sorted(sk, key=lambda k: k.key != defs[0]["key"])                     # the machine skill first
         assert len(sk) == 2 and sk[0].name == "Renamed"
         lv = sops.confirm_level(s, ana.id, sk[0].id, 3, evidence=[{"kind": "incident_fixed", "ref": "i1"}], note="ok")
         assert (lv.level, lv.skill_key, lv.evidence[0]["ref"]) == (3, sk[0].key, "i1") and lv.confirmed_by
