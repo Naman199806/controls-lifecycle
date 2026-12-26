@@ -9,6 +9,11 @@ A line's overview counts downtime from work orders. The card under it, the stops
 5. A pilot's baseline and its results must use the same source. If the source changed in between, say it on the result; do not convert.
 6. Published reports keep the numbers they were signed with.
 
+7. From the rehearsal: "downtime" is machine minutes added up on the KPI page and the handover, but time with any machine stopped on the weekly review. Pick one meaning for the word, give the other its own name, and use both names the same way everywhere.
+8. Also from the rehearsal: the KPI page says "from the line's MES exports" and warns about the stop log's coverage when its numbers are live. Say the real source.
+
+Starts after 358: both change the handover and the weekly review.
+
 Owns: the source rule, its store read, and the number (not the layout) on the pages in 1. Not `features/line-3d` (342).
 
 Measure: a year of stops on 60 machines stays inside the budgets of the perf tests. Migration 0357 only if an index is needed.
