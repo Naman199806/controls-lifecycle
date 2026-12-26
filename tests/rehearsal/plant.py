@@ -7,7 +7,8 @@ from __future__ import annotations
 
 import asyncio
 import multiprocessing
-import random
+import subprocess
+import sys
 import threading
 import time
 from collections.abc import Callable
@@ -214,20 +215,7 @@ class Relay:
             finally:
                 self.cloud._writers.discard(up_writer)
 
-        # A fixed port below the system's own range: while the link is cut, an outgoing socket could otherwise
-        # take the port, and the link could not come back.
-        for port in random.sample(range(20000, 30000), 50):
-            try:
-                self.port = self.cloud._open(relay, port)
-                return
-            except OSError:
-                continue
-        raise OSError("no free port for the relay")
-
-
-def _burn(until: float) -> None:
-    while time.time() < until:
-        pass
+        self.port = self.cloud._open(relay)
 
 
 class PlantSim:
@@ -352,8 +340,11 @@ class PlantSim:
     def _load(self) -> None:
         cores = multiprocessing.cpu_count()
         self._note(f"every core busy for {LOAD[1]:.0f} s ({cores} cores)")
+        busy = f"import time\nend = time.time() + {LOAD[1]}\nwhile time.time() < end: pass"
         for _ in range(cores):
-            multiprocessing.Process(target=_burn, args=(time.time() + LOAD[1],), daemon=True).start()
+            # A new program, not a fork: a forked child keeps the relay's listening socket, so a link cut later
+            # could not be brought back.
+            subprocess.Popen([sys.executable, "-c", busy])
 
     def _go_away(self) -> None:
         conn = GONE[0]

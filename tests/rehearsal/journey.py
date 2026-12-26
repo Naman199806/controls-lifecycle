@@ -119,7 +119,7 @@ class Journey:
                 self.book.go(page, self.invites[who])
                 self.sign_in(page, self.people[who].email)
                 self.book.click(page.get_by_role("button", name="Accept and join"))
-                expect(page).to_have_url(re.compile(r"/(\?.*)?$"))
+                expect(page).not_to_have_url(re.compile("/invite/"))     # each job opens on its own home
                 settle(page)
 
             self.step("admin", f"Invite the {who} with their job and line", send)
@@ -239,13 +239,12 @@ class Journey:
             select = dialog.get_by_label("Line", exact=True)
             expect(select.locator("option", has_text=files.LINE)).to_have_count(1)
             self.book.choose(select, label=f"{files.PLANT} · {files.LINE}")
-            self.book.click(dialog.get_by_role("radio", name=re.compile(kinds[kind])))
+            self.book.click(dialog.get_by_role("radio", name=kinds[kind]))
             dialog.get_by_label("Endpoint name").fill(label)
             self.book.click(dialog.get_by_role("button", name="Continue"))
             expect(page).to_have_url(re.compile(r"connections\?id="))
             run.connections[conn] = page.url.split("id=")[1].split("&")[0]
-            self.book.click(self.shown(page.get_by_role("button", name="Continue")))
-            self.book.click(self.shown(page.get_by_role("button", name="Copy command")))
+            self.book.click(self.shown(page.get_by_role("button", name="Copy command")))   # the wizard opens on it
 
         for conn in P.CONNECTIONS:
             self.step("controls", f"Connect a line: {P.CONNECTIONS[conn][1]}", lambda page, c=conn: create(page, c))
@@ -311,6 +310,7 @@ class Journey:
         def real_size(page: Page) -> None:
             self.book.click(self.shown(page.locator('[data-testid="layout-canvas"] [data-item][data-kind="machine"]')))
             self.book.picture(page, "a machine picked")
+            self.book.click(self.shown(page.get_by_role("button", name="Size", exact=True)))
             for label, metres in (("Width", "2.4"), ("Depth", "1.6")):
                 box = self.shown(page.get_by_label(label, exact=False))
                 box.fill(metres)
@@ -363,7 +363,7 @@ class Journey:
             plant.wait_for(265)                                     # the machine is running again
             fix = page.locator(f'[data-fix-card="{filler}"]')
             self.book.click(fix.get_by_role("button", name="Close it with the cause"))
-            fix.get_by_label("Cause").fill("Sample: bottle jam at the infeed star wheel")
+            fix.get_by_label("Cause", exact=True).fill("Sample: bottle jam at the infeed star wheel")
             fix.get_by_label("What you did").fill("Sample: cleared the jam and reset the guide rail")
             name = fix.get_by_label("Your name")
             if name.count() and not name.input_value():
