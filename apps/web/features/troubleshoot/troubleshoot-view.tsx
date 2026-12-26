@@ -180,6 +180,26 @@ function FoundPanel({ a }: { a: TroubleshootAnswer }) {
   );
 }
 
+/** A weak match, kept clearly apart from an answer: the page's own words, for the person to check (brief 356). */
+function MightBePanel({ a }: { a: TroubleshootAnswer }) {
+  const { t } = useT();
+  if (!a.might_be?.length) return null;
+  return (
+    <section aria-labelledby="might-be-title" className="rounded-lg border border-dashed border-line-strong px-4 py-3">
+      <h2 id="might-be-title" className="text-sm font-semibold text-ink-muted">{t("troubleshoot.might_title")}</h2>
+      <p className="mt-1 text-xs text-ink-muted">{t("troubleshoot.might_sub")}</p>
+      <ul className="mt-2 space-y-3">
+        {a.might_be.map((f, n) => (
+          <li key={`${f.source_id}-${n}`}>
+            <div className="text-sm text-ink">{f.label}</div>
+            <q className="mt-1 block whitespace-pre-line break-words font-mono text-xs text-ink-muted">{f.quote.replace(/ {2,}/g, "  ")}</q>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function Sources({ a, nums }: { a: TroubleshootAnswer; nums: Map<string, number> }) {
   const { t } = useT();
   const cits = orderedCitations(a);
@@ -244,6 +264,7 @@ function AnswerView({ a, plantId }: { a: TroubleshootAnswer; plantId: string }) 
           <p className="mt-1 text-sm text-ink-muted">{a.not_covered_translated ?? a.not_covered}</p>
         </Card>
       )}
+      <MightBePanel a={a} />
       <Causes items={a.causes} nums={nums} />
       <Steps title={t("troubleshoot.checks_title")} items={a.checks} nums={nums} ordered />
       <Steps title={t("troubleshoot.fix_title")} items={a.fix_steps} nums={nums} ordered />

@@ -827,6 +827,8 @@
 "troubleshoot.likelihood.high","Most likely","Más probable","features/troubleshoot/troubleshoot-view.tsx","not yet reviewed by a person"
 "troubleshoot.likelihood.low","Less likely","Menos probable","features/troubleshoot/troubleshoot-view.tsx","not yet reviewed by a person"
 "troubleshoot.likelihood.medium","Possible","Posible","features/troubleshoot/troubleshoot-view.tsx","not yet reviewed by a person"
+"troubleshoot.might_sub","Not an answer: only some of your words are there. Read the page before you act on it.","No es una respuesta: ahí solo aparecen algunas de sus palabras. Lea la página antes de actuar.","features/troubleshoot/troubleshoot-view.tsx","not yet reviewed by a person"
+"troubleshoot.might_title","Might be this page","Quizá sea esta página","features/troubleshoot/troubleshoot-view.tsx","not yet reviewed by a person"
 "troubleshoot.no_description","No description","Sin descripción","features/troubleshoot/troubleshoot-view.tsx","not yet reviewed by a person"
 "troubleshoot.not_covered_title","Not covered by the sources on file","No lo cubren las fuentes disponibles","features/troubleshoot/troubleshoot-view.tsx","not yet reviewed by a person"
 "troubleshoot.parts_sub","Lifecycle and shelf counts come from your data. Not a compatibility verdict.","El ciclo de vida y las existencias en estante vienen de sus datos. No es un veredicto de compatibilidad.","features/troubleshoot/troubleshoot-view.tsx","not yet reviewed by a person"

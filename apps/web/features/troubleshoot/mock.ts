@@ -86,7 +86,9 @@ export function mockAnswer(machineId: string, codeIn: string, questionIn: string
     return { ...a, causes: f.causes.map((t, i) => ({ text: t, likelihood: i === 0 ? "high" : "medium", sources: [c.id] })),
       checks: f.remedy ? [{ text: f.remedy, sources: [c.id] }] : [], safety, citations: [c] };
   }
-  return { ...a, not_covered: "The manuals, fault tables and work orders on file for this machine do not cover this. Check the OEM documentation or ask the OEM; upload the manual so it can be searched next time." };
+  const weak = !code && /rattl/i.test(question) ? [{ source_id: `manual:${DOC}:p12`, kind: "manual" as const, label: `${MANUAL} p.12`,
+    quote: "Loose guide rails rattle at high speed; tighten the clamp knobs.", document_id: DOC, page: 12 }] : [];
+  return { ...a, might_be: weak, not_covered: "The manuals, fault tables and work orders on file for this machine do not cover this. Check the OEM documentation or ask the OEM; upload the manual so it can be searched next time." };
 }
 
 /** The demo story's fault: cap jam on the capper, torque high, fix needs the spindle drive. */

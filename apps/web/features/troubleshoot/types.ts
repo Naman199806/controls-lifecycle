@@ -71,6 +71,8 @@ export interface TroubleshootAnswer {
   safety: SafetyLine[];
   citations: Citation[];
   found?: Found[];
+  /** Only when nothing answers: pages sharing some of the question. Never an answer (brief 356). */
+  might_be?: Found[];
   not_covered: string | null;
   not_covered_translated?: string | null;
   language?: string;

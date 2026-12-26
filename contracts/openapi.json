@@ -101583,6 +101583,14 @@
             "title": "Machine Id",
             "type": "string"
           },
+          "might_be": {
+            "description": "Only when nothing on file answers: manual pages that share some of the question, in their own words. Never an answer",
+            "items": {
+              "$ref": "#/components/schemas/FoundOut"
+            },
+            "title": "Might Be",
+            "type": "array"
+          },
           "not_covered": {
             "anyOf": [
               {

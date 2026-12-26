@@ -139,6 +139,7 @@ def extract(machine_id: str, user_id: str, tenant_id: str, *, document_id: Optio
                                                          "line": row.line, "line_end": row.line_end}, row.quote)])
             queued[row.origin] += 1
     scans = jobs_scans.register_and_start(_store_engine(), doc, machine_id, d.id, user_id, tenant_id, request_id)
+    jobs_passages.store_words(_store_engine(), doc.pages, d.id, user_id, tenant_id)
     indexed = jobs_passages.index_manual(_store_engine(), doc.pages, d.id, user_id, tenant_id, use_ai)
     return {**indexed, **scans, "document_id": str(d.id), "machine_id": machine_id, "filename": getattr(d, "filename", filename),
             "pages_read": len(doc.pages), "page_count": doc.page_count, "truncated": doc.truncated,

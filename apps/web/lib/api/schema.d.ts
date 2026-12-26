@@ -54058,6 +54058,11 @@ export interface components {
              */
             machine_id: string;
             /**
+             * Might Be
+             * @description Only when nothing on file answers: manual pages that share some of the question, in their own words. Never an answer
+             */
+            might_be?: components["schemas"]["FoundOut"][];
+            /**
              * Not Covered
              * @description Set when the sources on file do not cover the question
              */

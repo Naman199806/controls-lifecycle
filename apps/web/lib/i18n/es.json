@@ -135,6 +135,8 @@
   "troubleshoot.last_time_title": "La última vez que pasó",
   "troubleshoot.last_time_sub": "De las órdenes de trabajo de esta máquina",
   "troubleshoot.no_description": "Sin descripción",
+  "troubleshoot.might_title": "Quizá sea esta página",
+  "troubleshoot.might_sub": "No es una respuesta: ahí solo aparecen algunas de sus palabras. Lea la página antes de actuar.",
   "troubleshoot.found_title": "Encontrado en sus documentos",
   "troubleshoot.found_sub": "Línea principal y páginas del manual, con sus propias palabras",
   "troubleshoot.sources_title": "Fuentes",

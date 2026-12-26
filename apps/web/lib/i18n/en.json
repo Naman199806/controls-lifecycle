@@ -135,6 +135,8 @@
   "troubleshoot.last_time_title": "Last time this happened",
   "troubleshoot.last_time_sub": "From this machine's work orders",
   "troubleshoot.no_description": "No description",
+  "troubleshoot.might_title": "Might be this page",
+  "troubleshoot.might_sub": "Not an answer: only some of your words are there. Read the page before you act on it.",
   "troubleshoot.found_title": "Found in your documents",
   "troubleshoot.found_sub": "Line main and manual pages, in their own words",
   "troubleshoot.sources_title": "Sources",

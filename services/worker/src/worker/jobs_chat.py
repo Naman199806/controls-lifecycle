@@ -26,6 +26,7 @@ import time
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
+from types import SimpleNamespace
 from typing import Any, Callable, Mapping, Optional, Protocol
 from uuid import UUID, uuid4
 
@@ -267,8 +268,8 @@ def machine_context(s: Any, machine_id: UUID, tenant_id: str) -> Any:
     channel bot never reads anyone's draft). Mirrors the API's troubleshoot context."""
     import store
     import store.fault_codes as fault_codes
-    from ai.features.troubleshoot import (FaultCodeEntry, LineSource, MachineContext, ManualPage, PartInfo,
-                                          WorkOrderInfo)
+    from ai.features.troubleshoot import (WORDS_VERSION, FaultCodeEntry, LineSource, MachineContext, ManualPage,
+                                          PartInfo, WorkOrderInfo, decode_pages)
     from jobqueue import get_documents
     from parser import normalize_catalog_number
     from parser.documents import read_pdf
@@ -304,7 +305,12 @@ def machine_context(s: Any, machine_id: UUID, tenant_id: str) -> Any:
     faults = safe(lambda: fault_codes.list_for_machine(s, machine_id), [])
     orders = safe(lambda: store.risk_scores.machine_history(s, machine_id), [])
     manuals = []
-    for m in safe(lambda: fault_codes.machine_manuals(s, machine_id, limit=MAX_MANUALS), []):
+    found = safe(lambda: fault_codes.machine_manuals(s, machine_id, limit=MAX_MANUALS), [])
+    stored = safe(lambda: store.manual_words.load(s, [m.document_id for m in found], WORDS_VERSION), {})
+    for m in found:
+        if m.document_id in stored:          # worked out when it was read: the file is not opened
+            manuals.append((m, SimpleNamespace(pages=decode_pages(stored[m.document_id]))))
+            continue
         try:
             manuals.append((m, read_pdf(get_documents().get(m.storage_ref, tenant_id))))
         except Exception as exc:  # noqa: BLE001 - missing or unreadable file: search the other manuals
@@ -330,7 +336,7 @@ def machine_context(s: Any, machine_id: UUID, tenant_id: str) -> Any:
         if dv.firmware:
             firmware.append(f"{dv.name} ({dv.catalog_number}) rev {dv.firmware}")
     titles = {str(m.document_id): (m.filename or "Manual") for m, _ in manuals}
-    pages = [ManualPage(str(m.document_id), titles[str(m.document_id)], p.number, p.lines)
+    pages = [ManualPage(str(m.document_id), titles[str(m.document_id)], p.number, p.lines, getattr(p, "words", None))
              for m, pdf in manuals for p in pdf.pages]
     fcs = [FaultCodeEntry(str(f.id), f.code, f.meaning, tuple(f.causes), f.remedy,
                           str(f.source_document_id) if f.source_document_id else None,

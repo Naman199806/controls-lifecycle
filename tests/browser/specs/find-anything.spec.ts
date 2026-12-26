@@ -95,6 +95,20 @@ test.describe("find anything", () => {
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}$`));
   });
 
+  test("a weak match is offered apart, never as the answer (brief 356)", async ({ page }) => {
+    await page.goto(`/machines/${MACHINE.id}/troubleshoot`);
+    const question = page.getByLabel(/What is happening/);
+    await expect(async () => {   // typed before hydration, the value is lost
+      await question.fill("something rattling");
+      await expect(page.getByRole("button", { name: "Ask", exact: true })).toBeEnabled({ timeout: 1500 });
+    }).toPass({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Ask", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Not covered by the sources on file" })).toBeVisible();
+    const maybe = page.getByRole("region", { name: "Might be this page" });
+    await expect(maybe).toContainText("Not an answer");
+    await expect(maybe).toContainText("Loose guide rails rattle at high speed");
+  });
+
   test("? lists the shortcuts; g h, g l, g w jump", async ({ page }) => {
     await page.goto(`/lines/${LINE.id}`);
     await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toBeVisible();
