@@ -193,7 +193,7 @@ jobs:
         copy: ${{ fromJSON(inputs.copies == '3' && '[1, 2, 3]' || '[1]') }}
     permissions:
       contents: read
-      statuses: write       # only a run started by hand posts where it is (rig.py, Heartbeat)
+      statuses: write       # all but pull requests post where they are (rig.py, Heartbeat)
     defaults:
       run:
         working-directory: services/collector
@@ -215,7 +215,7 @@ jobs:
       - name: Install, run, update, roll back, restart, kill, uninstall
         timeout-minutes: 45                       # below the job's own limit, so the report is still uploaded
         env:
-          RIG_HEARTBEAT: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
+          RIG_HEARTBEAT: ${{ github.event_name != 'pull_request' && github.token || '' }}
           RIG_COPY: ${{ matrix.copy }}
         run: |
           $msi = (Get-ChildItem ../../built/dist/*.msi | Select-Object -First 1).FullName

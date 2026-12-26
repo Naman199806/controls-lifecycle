@@ -188,13 +188,13 @@ $global:LASTEXITCODE = 0
 # ---- the run --------------------------------------------------------------------------------------
 class Heartbeat:
     """Where the run is, told to GitHub as a commit status every 20 s. A runner that is lost takes its log with it: this is
-    what is left. Only for a run started by hand (RIG_HEARTBEAT is set), and it never fails the run."""
+    what is left. Not on pull requests (RIG_HEARTBEAT is empty there), and it never fails the run."""
 
     def __init__(self) -> None:
         self.token, self.at, self.since = os.environ.get("RIG_HEARTBEAT", ""), "starting", time.monotonic()
-        self.stop = threading.Event()
+        self.stop, self.thread = threading.Event(), threading.Thread(target=self._beat, name="rig-heartbeat", daemon=True)
         if self.token:
-            threading.Thread(target=self._beat, name="rig-heartbeat", daemon=True).start()
+            self.thread.start()
 
     def step(self, name: str) -> None:
         self.at, self.since = name, time.monotonic()
@@ -243,6 +243,8 @@ class Run:
     def write(self, title: str) -> None:
         self.beat.step("report")
         self.beat.stop.set()
+        if self.beat.token:
+            self.beat.thread.join(20)        # its last word: the run ended by itself
         self.out.write_text(json.dumps(self.report, indent=2), encoding="utf-8")
         lines = [f"### {title}", "", "| Step | Seconds | Result |", "|---|---:|---|"]
         lines += [f"| {s['step']} | {s['seconds']} | {'ok' if s['ok'] else 'FAILED'} |" for s in self.report["steps"]]
