@@ -508,6 +508,18 @@ def derived_start(s: TenantSession, connection_id: UUID, at_: datetime) -> datet
     return min(at_, r.a) if r is not None and r.a is not None else at_
 
 
+BEHIND_MIN_UPLOADS = 10
+
+
+def source_lag(s: TenantSession, connection_id: UUID, since: datetime) -> Optional[float]:
+    """Seconds every value of this connection since `since` was old when it arrived (the smallest of them), once enough
+    uploads say so: a source whose clock runs behind. None with fewer uploads (a first snapshot is often old)."""
+    r = one_or_none(s, "select count(distinct received_at) as n, "
+                       "min(extract(epoch from (received_at - ts))) as lag from connection_signal "
+                       "where connection_id = :c and ts >= :a", c=connection_id, a=since)
+    return float(r.lag) if r is not None and r.n >= BEHIND_MIN_UPLOADS and r.lag is not None else None
+
+
 @dataclass(frozen=True)
 class LiveStateIn:
     machine_id: UUID
@@ -604,7 +616,7 @@ __all__ = [
     "save_gaps", "DerivedRun", "DerivedStop", "KINDS", "MapIn", "MapRow",
     "LiveStateIn", "RawSignal", "ROLES", "STATUSES", "SaveSignalsResult", "SignalIn", "check_label", "create", "derived_start",
     "get", "get_map", "last_before", "list_connections", "list_events", "log_event", "replace_derived",
-    "save_browse", "save_map", "save_signals", "set_automation", "set_health", "set_live_states", "set_status",
+    "save_browse", "save_map", "save_signals", "set_automation", "set_health", "set_live_states", "set_status", "source_lag",
     "signals_between", "touch_live",
     "timestamps_since",
 ]

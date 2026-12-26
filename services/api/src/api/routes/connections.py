@@ -525,7 +525,11 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
         if nxt == ws:
             break
         ws = nxt
-    end = max(_now(), (last_ts or first_ts) + timedelta(seconds=1))
+    from rules.data_quality import CLOCK_LIMIT_S
+
+    lag = st.source_lag(s, conn.id, ws)
+    behind = timedelta(seconds=lag) if lag is not None and lag > CLOCK_LIMIT_S else timedelta(0)
+    end = max(_now() - behind, (last_ts or first_ts) + timedelta(seconds=1))
     rep, _sigs, _m = _report(st, s, conn, ws, end)
     stops = [st.DerivedStop(machine_id=UUID(e.machine_id), state=e.state, start=e.start, end=e.end,
                             reason_code=e.reason_code, reason_text=e.reason_text, planned=e.planned, trace=e.refs)

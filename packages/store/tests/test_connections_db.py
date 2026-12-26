@@ -222,3 +222,15 @@ def test_the_state_of_a_connected_machine_reaches_the_live_view(a):
         assert live.machine_states(s, ids)[ids[0]].since == at(90)
         cn.touch_live(s, c.id)
         assert live.list_sources(s).items == []             # not a tag source
+
+
+def test_how_old_values_are_when_they_arrive(a):
+    with a() as s:
+        c = connected(s)[3]
+        for i in range(9):
+            cn.save_signals(s, c.id, [cn.SignalIn("n", at(i), i)], received_at=at(i + 7))
+        assert cn.source_lag(s, c.id, at(0)) is None                  # too few uploads to say
+        cn.save_signals(s, c.id, [cn.SignalIn("n", at(9), 9)], received_at=at(16))
+        assert cn.source_lag(s, c.id, at(0)) == pytest.approx((at(7) - at(0)).total_seconds())
+        cn.save_signals(s, c.id, [cn.SignalIn("n", at(10), 10)], received_at=at(10))
+        assert cn.source_lag(s, c.id, at(0)) == 0                     # one fresh value disproves it

@@ -19,7 +19,7 @@ Per mapped signal (the roles of ``rules.signals``):
 Per connection:
   clock_drift       the collector clock is more than CLOCK_LIMIT_S off ours
 Per machine:
-  clock_behind      not one of BEHIND_MIN_VALUES or more values arrived within CLOCK_LIMIT_S of its stamp
+  clock_behind      nothing that arrived in BEHIND_MIN_UPLOADS or more uploads was within CLOCK_LIMIT_S of its stamp
 Per list of stops:
   duplicate_stop    two stops of one machine that start within DUP_WINDOW_S, or one inside the other
 
@@ -45,7 +45,7 @@ UNCHANGED_MIN_S = 120.0
 GAP_MIN_S = 300.0
 GAP_FACTOR = 1.5
 CLOCK_LIMIT_S = 120.0
-BEHIND_MIN_VALUES = 20
+BEHIND_MIN_UPLOADS = 10
 RESET_FRACTION = 0.1
 ROLLOVER_MODULI = (65_535, 2**31 - 1, 2**32 - 1)
 ROLLOVER_NEAR = 0.9
@@ -485,7 +485,7 @@ def check_clock_behind(specs: Sequence[SignalSpec], samples: Mapping[str, Sequen
         by_machine.setdefault(sp.machine_id, []).extend(s for s in samples.get(sp.address, ()) if s.received_at)
     out = []
     for mid, mine in sorted(by_machine.items()):
-        if len(mine) < BEHIND_MIN_VALUES:
+        if len({s.received_at for s in mine}) < BEHIND_MIN_UPLOADS:     # a first snapshot is often old
             continue
         lag = min((s.received_at - s.ts).total_seconds() for s in mine)
         if lag > CLOCK_LIMIT_S:

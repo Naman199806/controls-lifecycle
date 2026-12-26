@@ -50,6 +50,7 @@ class FakeConnections:
         self.gaps: dict[UUID, dict[datetime, ConnectionGap]] = {}
         self.live: dict[UUID, LiveStateIn] = {}
         self.touched = 0
+        self.arrived: dict[tuple, datetime] = {}
 
     # ---- connection
     def _c(self, s, cid) -> _Conn:
@@ -160,6 +161,7 @@ class FakeConnections:
             if key in bucket:
                 dup += 1
             else:
+                self.arrived[(c.id, *key)] = received_at
                 v = it.value
                 bucket[key] = float(v) if isinstance(v, (int, float)) and not isinstance(v, str) else v
                 acc += 1
@@ -174,6 +176,12 @@ class FakeConnections:
             c.last_seen = max([c.last_seen or min(ts), *ts])
         return SaveSignalsResult(received=len(items), accepted=acc, duplicates=dup, unmapped=un,
                                  first_ts=min(ts) if ts else None, last_ts=max(ts) if ts else None)
+
+    def source_lag(self, s, cid, since):
+        c = self._c(s, cid)
+        got = [(at_, (at_ - ts).total_seconds()) for (who, _a, ts), at_ in self.arrived.items()
+               if who == c.id and ts >= since]
+        return min(lag for _a, lag in got) if len({a for a, _l in got}) >= 10 else None
 
     def signals_between(self, s, cid, start, end, *, addresses=None):
         self._c(s, cid)

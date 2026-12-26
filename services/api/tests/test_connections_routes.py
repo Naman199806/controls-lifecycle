@@ -499,3 +499,21 @@ def test_a_heartbeat_keeps_the_state_fresh_and_a_source_that_is_down_does_not(en
         r = c.post(f"/connections/{cid}/collector/health", json={"status": status, "sent_at": iso(NOW)})
         assert r.status_code == 200, r.text
         assert conns.touched == want, status
+
+
+def test_a_source_whose_clock_is_behind_is_not_credited_with_the_time_in_between(env, monkeypatch):
+    """Brief 345: a PLC 7 minutes behind was shown running 7 minutes longer than it did, because rows were built to
+    now. They are built only as far as the source's own time has reached."""
+    c, _who, _conns, _kpis, _inc, ids = env
+    cid = wizard_to_mapped(c, ids)
+    c.post(f"/connections/{cid}/status", json={"on": True})
+    for i in range(12):                                     # twelve uploads, every value 7 minutes old on arrival
+        now = t(7, 30 + i)
+        monkeypatch.setattr(routes, "_now", lambda now=now: now)
+        items = [("ns=2;s=Filler3.Good", now - timedelta(minutes=7), 100 + i)]
+        if i == 0:
+            items.append(("ns=2;s=Filler3.State", now - timedelta(minutes=7), 1))
+        upload(c, cid, items, sent_at=now)
+    r = c.get(f"/lines/{ids['line']}/kpis", params={"days": 1, "end": iso(t(8))})
+    (m,) = [x for x in r.json()["by_machine"] if x["key"] == str(ids["filler"])]
+    assert m["inputs"]["period_minutes"] == pytest.approx(11, abs=0.05)
