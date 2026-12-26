@@ -13,11 +13,17 @@ async function travel(page: Page) {
   const [at, rows] = (await stage(page).getAttribute("data-travel"))!.split("|");
   return { at: Number(at), metres: new Map(rows.split(",").filter(Boolean).map((r) => { const [id, m] = r.split(":"); return [id, Number(m)]; })) };
 }
+/** A window to measure over, counted on the page's own drawing clock: "nothing moved" needs a stretch to look at. */
+const watch = (page: Page, ms: number) => page.evaluate((length) => new Promise<void>((done) => {
+  const from = performance.now();
+  const frame = (now: number) => (now - from >= length ? done() : void requestAnimationFrame(frame));
+  requestAnimationFrame(frame);
+}), ms);
 /** Read twice, a second apart. */
 async function stands(page: Page) {
   await expect(stage(page)).toHaveAttribute("data-motion", "still");
   const before = [...(await travel(page)).metres];
-  await page.waitForTimeout(1000);
+  await watch(page, 1000);
   expect([...(await travel(page)).metres]).toEqual(before);
 }
 
@@ -31,7 +37,7 @@ test.describe("belts in 3D", () => {
     await expect.poll(async () => [...(await travel(page)).metres.values()].some((m) => m > 0)).toBe(true);
     const spacing = Number(await stage(page).getAttribute("data-spacing")), each = Number(await stage(page).getAttribute("data-each"));
     const from = await travel(page);
-    await page.waitForTimeout(6000);
+    await expect.poll(async () => (await travel(page)).at - from.at, { timeout: 20_000 }).toBeGreaterThanOrEqual(6000);
     const to = await travel(page);
     let moving = 0;
     for (const [id, metres] of to.metres) {
@@ -76,9 +82,9 @@ test.describe("belts in 3D", () => {
       Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
       document.dispatchEvent(new Event("visibilitychange"));
     });
-    await page.waitForTimeout(300);
+    await watch(page, 300);
     const before = [...(await travel(page)).metres];
-    await page.waitForTimeout(1000);
+    await watch(page, 1000);
     expect([...(await travel(page)).metres]).toEqual(before);
   });
 
