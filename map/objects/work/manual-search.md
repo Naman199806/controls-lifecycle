@@ -3,7 +3,7 @@ type: object
 cluster: work
 universe: live
 status: verified
-verified: 2026-12-25 @ c9ee5d97
+verified: 2026-12-26 @ 1c42f254
 description: How a question finds its page, by words (fixed rules) and, with a provider, by meaning.
 entity: packages/ai/src/ai/features/troubleshoot/search.py
 ---
@@ -14,13 +14,14 @@ The search over one machine's manuals, line main notes and past work orders; a m
 
 ## Why this shape
 
-It has to work with AI off, so words come first: stems, accents and a reviewed list of plant words. A weak match is refused. A fault code or catalog number matches exactly or not at all.
+It has to work with AI off, so words come first: stems, accents and a reviewed list of plant words. A weak match is never an answer; its page is shown apart as "might be this page". A fault code or catalog number matches exactly or not at all. A manual's words are worked out once, when it is read, so a big manual stays fast.
 
 ## Shape
 
 - `search.py` (rules and ranking), `plant_words.py` (needs a plant-floor review), `tools.py` (the three lists).
 - `manual_passage` (`db/migrations/0355_manual_passage.sql:10`), written by `worker/jobs_passages.py`, read by `api/passage_search.py`.
-- `found` on the troubleshoot answer is what a person sees with or without a model.
+- `manual_words` (`db/migrations/0356_manual_words.sql`): each page's lines and words, one row per manual, written by the two reading jobs and by `worker.index_manual_words` for older ones. A row of another `WORDS_VERSION` is ignored.
+- `found` on the troubleshoot answer is what a person sees with or without a model; `might_be` is filled only when nothing answers.
 - Measured by `search_evals.py`; results in [search](../../../docs/evals/search.md).
 
 Citations: `packages/ai/src/ai/features/troubleshoot/search.py:30`; `db/migrations/0355_manual_passage.sql:10`; `packages/store/src/store/manual_passages.py:42`; `packages/ai/src/ai/core/embed.py:47`
@@ -33,7 +34,7 @@ Citations: `packages/ai/src/ai/features/troubleshoot/search.py:30`; `db/migratio
 
 ## If you change this
 
-- **Hits:** troubleshoot answers, the line assistant's machine tool, the chat bot, the three question sets.
+- **Hits:** troubleshoot answers, the line assistant's machine tool, the chat bot, the question sets. Changing how a line becomes words changes `WORDS_VERSION`, and every manual is worked through again.
 - **Does not hit:** fault-code lookup, `rules` verdicts, KPI values.
 
 ## Surfaces

@@ -11,7 +11,7 @@ One folder or module per feature under `src/ai/features/` (nameplate, copilot, e
 `src/ai/core/claims.py` (brief 354) is the one guard for numbers a model writes: each must sit on the label, machine, period and direction its source gives it, else the sentence is dropped and the figures are returned as a table. The line assistant, copilot, shift report, digest, incident summary and problem report all call it; a new feature that writes numbers must too. Label names come from `rules.kpi_library`; Spanish and other wordings are in its `LABELS` table. Its bad and correct answers are `tests/claims_cases.py`.
 `src/ai/core/switch.py` (brief 321) is the company "AI off" guard: `get_llm` and the worker wrap every client in it, and it checks before each call. A setting it cannot read counts as off.
 `src/ai/core/embed.py` (brief 355) is the only way text becomes vectors: `Embedder`, a fake for tests, and the same switch before every call. No provider is wired in.
-`features/troubleshoot/search.py` (brief 355) finds manual passages, line main and past fixes in a person's words; `plant_words.py` is its reviewed word list. Measure it with `search_evals.py` ([search](../../docs/evals/search.md)).
+`features/troubleshoot/search.py` (brief 355) finds manual passages, line main and past fixes in a person's words; `plant_words.py` is its reviewed word list. A manual's words are encoded once (`encode_pages`, brief 356); `attach_might_be` offers weak pages apart. Measure it with `search_evals.py` ([search](../../docs/evals/search.md)).
 
 ## Writes
 Typed answers and drafts back to the caller; a metering record via `ai.core.metering`. No database writes.
