@@ -495,7 +495,7 @@ def _report(st: Any, s: Any, conn: Any, start: datetime, end: datetime):
     return rep, sigs, machines
 
 
-def _current_states(st: Any, events: list[Any], end: datetime) -> list[Any]:
+def _current_states(st: Any, events: list[Any], start: datetime, end: datetime) -> list[Any]:
     """What each machine is doing at the end of the rebuilt window. A machine whose newest stretch ends before it (a
     gap) is left as it was."""
     by_machine: dict[str, list[Any]] = {}
@@ -512,7 +512,7 @@ def _current_states(st: Any, events: list[Any], end: datetime) -> list[Any]:
                 break
             first = e
         out.append(st.LiveStateIn(machine_id=UUID(mid), state=last.state, since=first.start,
-                                  reason_code=last.reason_code, reason_text=last.reason_text))
+                                  reason_code=last.reason_code, reason_text=last.reason_text, clipped=first.start <= start))
     return out
 
 
@@ -534,7 +534,7 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
                           reject=c.reject, ideal_cycle_seconds=c.ideal_cycle_seconds, trace=c.refs + c.reject_refs)
             for c in rep.counts]
     new = st.replace_derived(s, conn.id, ws, end, stops, runs)
-    st.set_live_states(s, conn.id, _current_states(st, rep.events, end))
+    st.set_live_states(s, conn.id, _current_states(st, rep.events, ws, end))
     return Rebuilt(start=ws, end=end, stops=len(stops), periods=len(runs)), new
 
 

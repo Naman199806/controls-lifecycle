@@ -215,8 +215,10 @@ def test_the_state_of_a_connected_machine_reaches_the_live_view(a):
         _ln, m1, m2, c = connected(s, kind="plc")
         ids = [m1.id, m2.id]
         cn.set_live_states(s, c.id, [cn.LiveStateIn(ids[0], "faulted", at(5), "F12", "Jam")])
-        cn.set_live_states(s, c.id, [cn.LiveStateIn(ids[0], "faulted", at(60), "F12", "Jam")])   # a rebuild from the hour
+        cn.set_live_states(s, c.id, [cn.LiveStateIn(ids[0], "faulted", at(60), "F12", "Jam", clipped=True)])   # from the hour
         got = live.machine_states(s, ids)[ids[0]]
         assert (got.state, got.since, got.reason_code) == ("faulted", at(5), "F12")
+        cn.set_live_states(s, c.id, [cn.LiveStateIn(ids[0], "faulted", at(90), "F12", "Jam")])     # a second, later stop
+        assert live.machine_states(s, ids)[ids[0]].since == at(90)
         cn.touch_live(s, c.id)
         assert live.list_sources(s).items == []             # not a tag source

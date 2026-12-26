@@ -515,12 +515,12 @@ class LiveStateIn:
     since: datetime
     reason_code: Optional[str] = None
     reason_text: Optional[str] = None
+    clipped: bool = False                # `since` is only where the rebuild started looking, not when the state began
 
 
 def set_live_states(s: TenantSession, connection_id: UUID, states: Sequence[LiveStateIn]) -> None:
     """What each machine of this connection is doing now, where the map, the floor screen and the machine card read it
-    (``live_source``, brief 86). A state that has not changed keeps its earlier start: a rebuild only sees from the
-    hour on."""
+    (``live_source``, brief 86). A clipped start never replaces an earlier one of the same state."""
     c = get(s, connection_id)
     on_line = {r.id for r in rows(s, "select id from machine where line_id = :l", l=c.line_id)}
     for x in states:
@@ -531,13 +531,13 @@ def set_live_states(s: TenantSession, connection_id: UUID, states: Sequence[Live
                                      state_reason_text, last_seen)
             values (:i, :t, :k, :m, :st, :since, :code, :txt, now())
             on conflict (tenant_id, machine_id, kind) do update set
-              state_since = case when live_source.state = excluded.state
+              state_since = case when :clipped and live_source.state = excluded.state
                                   and live_source.state_since < excluded.state_since
                                  then live_source.state_since else excluded.state_since end,
               state = excluded.state, state_reason_code = excluded.state_reason_code,
               state_reason_text = excluded.state_reason_text, last_seen = now(), updated_at = now()""",
                 i=uuid7(), t=s.tenant_id, k=c.kind, m=x.machine_id, st=x.state, since=x.since,
-                code=(x.reason_code or "")[:100] or None, txt=(x.reason_text or "")[:500] or None)
+                code=(x.reason_code or "")[:100] or None, txt=(x.reason_text or "")[:500] or None, clipped=x.clipped)
 
 
 def touch_live(s: TenantSession, connection_id: UUID) -> None:
