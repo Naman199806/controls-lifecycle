@@ -78,7 +78,7 @@ function Inner() {
         </Card>
       )}
       {live.data && shown && layout.data && support
-        ? <LineBody layout={published} kiosk={false} startedAt={layout.data.at} marks={overlays.marks}
+        ? <LineBody layout={published} kiosk={false} startedAt={layout.data.at} marks={overlays.marks} at={overlays.frame ? overlays.t : undefined}
             live={shown}
             constraintId={constraintId}
             drawing={in3d && published

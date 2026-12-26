@@ -9933,23 +9933,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/me/areas/{line_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Set My Area */
-        put: operations["set_my_area_me_areas__line_id__put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/me/deliveries": {
         parameters: {
             query?: never;
@@ -38335,11 +38318,6 @@ export interface components {
             /** Work Order Ref */
             work_order_ref: string | null;
         };
-        /** MyAreaIn */
-        MyAreaIn: {
-            /** Area Id */
-            area_id?: string | null;
-        };
         /** MyAreaLine */
         MyAreaLine: {
             /** Areas */
@@ -38355,6 +38333,19 @@ export interface components {
             my_area?: string | null;
             /** Total */
             total: number;
+        };
+        /** MyAreaPick */
+        MyAreaPick: {
+            /**
+             * Area Id
+             * @description null = whole line
+             */
+            area_id?: string | null;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
         };
         /** MyAreasOut */
         MyAreasOut: {
@@ -38606,6 +38597,17 @@ export interface components {
         MyLinesWeekly: {
             /** Enabled */
             enabled: boolean;
+        };
+        /**
+         * MyProfileIn
+         * @description My own preferences. ``my_area`` (brief 346) is only the default of my own area filter on one line.
+         */
+        MyProfileIn: {
+            /** Home Line Id */
+            home_line_id?: string | null;
+            my_area?: components["schemas"]["MyAreaPick"] | null;
+            /** Persona */
+            persona?: ("engineer" | "manager" | "maintenance" | "quality" | "controls") | null;
         };
         /** MySidebarOut */
         MySidebarOut: {
@@ -80188,41 +80190,6 @@ export interface operations {
             };
         };
     };
-    set_my_area_me_areas__line_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                line_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MyAreaIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MyAreasOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     my_deliveries_me_deliveries_get: {
         parameters: {
             query?: {
@@ -80871,7 +80838,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ProfileIn"];
+                "application/json": components["schemas"]["MyProfileIn"];
             };
         };
         responses: {
