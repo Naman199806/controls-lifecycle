@@ -23,6 +23,7 @@ import { SkeletonRows } from "../plants/skeleton-list";
 import { bufferFill, machineItems } from "./geometry";
 import { LineMap } from "./line-map";
 import { LineView, type PictureProps } from "./line-view";
+import { useOnIt } from "./use-on-it";
 import { MapList } from "./map-list";
 import { CONSTRAINT_RULE, CONSTRAINT_SOURCE } from "./state";
 import type { Layout } from "./types";
@@ -35,12 +36,13 @@ function Legend() {
 
 /** The line with its drawing (2D unless `drawing` is given), strip and list (brief 340), and the rule. A phone gets no
  *  2D drawing, only the strip and the list. */
-export function LineBody({ layout, live, constraintId, kiosk, startedAt, drawing, marks }: {
+export function LineBody({ layout, live, constraintId, kiosk, startedAt, drawing, marks: overlayMarks }: {
   layout: Layout | null; live: LineLive; constraintId: string | null; kiosk: boolean; startedAt?: number;
   drawing?: (props: PictureProps) => ReactNode; marks?: Marks;
 }) {
   const phone = usePhone() && !kiosk;
   const lineId = useParams<{ id: string }>().id;
+  const marks = useOnIt(lineId, overlayMarks);
   const plan = useFloorPlan(lineId, drawing ? null : layout?.background);
   const byId = new Map(live.machines.map((m) => [m.id, m]));
   const onDrawing = layout ? machineItems(layout) : [];

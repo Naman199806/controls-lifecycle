@@ -1,7 +1,9 @@
 "use client";
 /** Beside the picture (brief 340): Find a machine, who needs someone now, the area in view, or the chosen machine's
  *  card. Everything the picture can do is here too, for a keyboard or a screen reader. */
+import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { cx, Input } from "@/components/ui/primitives";
 import { API_CONFIGURED } from "@/lib/api";
@@ -11,16 +13,20 @@ import type { Area } from "./areas";
 import { attention, groupOf, type Group } from "./focus";
 import { GROUP_TEXT, minutesIn } from "./label-body";
 import { MapList } from "./map-list";
-import { sampleFix } from "./sample-line";
 import { MAP_STATES, statusOf } from "./state";
 import type { LiveMachine } from "../live/types";
+
+// Loaded when a card is first opened: the map's first load does not carry it.
+const FixCard = dynamic(() => import("./fix-card").then((m) => m.FixCard), { ssr: false });
 
 export interface LineMachine { id: string; name: string; live: LiveMachine | undefined; buffer?: string | null }
 
 const FOUND = 8;
+/** What the fix card already says about a stopped machine. */
+const FIXED_ABOVE = ["what_to_do"] as const;
 const BY_GROUP: Group[] = ["stopped", "waiting", "nodata", "running"];
 
-function Row({ m, holding, nowMs, area, onSelect }: { m: LineMachine; holding: boolean; nowMs: number; area?: string; onSelect: (id: string) => void }) {
+function Row({ m, holding, nowMs, area, onIt, onSelect }: { m: LineMachine; holding: boolean; nowMs: number; area?: string; onIt?: string; onSelect: (id: string) => void }) {
   const status = statusOf(m.live);
   const s = MAP_STATES[status.state];
   const group = groupOf(status.state);
@@ -31,6 +37,7 @@ function Row({ m, holding, nowMs, area, onSelect }: { m: LineMachine; holding: b
         className="block min-h-11 w-full border-b border-line px-1 py-2 text-left hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-focus">
         <span className="block break-words text-sm font-semibold text-ink">{m.name}</span>
         <span className={cx("block text-sm font-semibold", GROUP_TEXT[group])}><span aria-hidden>{s.glyph} </span>{s.label}{minutes != null ? ` ${minutes} min` : ""}</span>
+        {onIt && <span data-on-it className="block text-xs font-semibold text-ink">{onIt}</span>}
         <span className="block text-xs text-ink-muted">
           {[status.reason ?? m.live?.reason_text, holding ? "Holding the line back" : null, area].filter(Boolean).join(". ")}
         </span>
@@ -44,7 +51,8 @@ function MachinePanel({ m, holding, area, nowMs }: { m: LineMachine; holding: bo
   const group = groupOf(status.state);
   const minutes = minutesIn(status.since, nowMs);
   const sample = !API_CONFIGURED && m.id.startsWith("sample-");
-  const fix = sample ? sampleFix(status.reason) : null;
+  const lineId = useParams<{ id: string }>().id;
+  const [fixing, setFixing] = useState(false);
   const box = useRef<HTMLElement>(null);
   // The card is what was asked for: a screen reader starts there, and a phone scrolls to it.
   useEffect(() => { box.current?.focus({ preventScroll: true }); box.current?.scrollIntoView({ block: "nearest" }); }, [m.id]);
@@ -61,14 +69,11 @@ function MachinePanel({ m, holding, area, nowMs }: { m: LineMachine; holding: bo
       </p>
       {area && <p className="text-xs text-ink-muted">{area}</p>}
       {m.buffer && <p className="text-xs text-ink-muted">After it: {m.buffer}</p>}
-      {fix && (
-        <section aria-label="What to do" className="mt-2 rounded-md bg-surface-sunken px-3 py-2 text-sm text-ink">
-          <h3 className="font-semibold">What to do</h3>
-          <p>{fix}</p>
-          <p className="text-xs text-ink-muted">Sample data</p>
-        </section>
-      )}
-      {!sample && <div className="mt-2"><MachineCardBody key={m.id} machineId={m.id} name={m.name} /></div>}
+      <div className="mt-2">
+        <FixCard key={m.id} machineId={m.id} lineId={lineId} onStopped={setFixing}
+          hint={{ name: m.name, stopped: group === "stopped", reason: status.reason, since: status.since }} />
+      </div>
+      {!sample && <div className="mt-2"><MachineCardBody key={m.id} machineId={m.id} name={m.name} omit={fixing ? FIXED_ABOVE : undefined} /></div>}
       <Link href={`/machines/${encodeURIComponent(m.id)}`} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-ink underline underline-offset-2">
         Open the machine page
       </Link>
@@ -89,7 +94,7 @@ export function Panel({ machines, areas, area, selected, constraintId, marks, no
   const rows = (label: string, list: ReadonlyArray<LineMachine>, withArea = true) => (
     <ul aria-label={label}>
       {list.map((m) => (
-        <Row key={m.id} m={m} holding={m.id === constraintId} nowMs={nowMs} area={withArea ? areaName.get(m.id) : undefined}
+        <Row key={m.id} m={m} onIt={marks?.get(m.id)?.find((k) => k.overlay === "onit")?.text} holding={m.id === constraintId} nowMs={nowMs} area={withArea ? areaName.get(m.id) : undefined}
           onSelect={(id) => { setFind(""); onSelect(id); }} />
       ))}
     </ul>
