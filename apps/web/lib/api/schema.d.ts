@@ -33078,6 +33078,43 @@ export interface components {
             /** Svg */
             svg: string;
         };
+        /** LineLayoutBeltBody */
+        LineLayoutBeltBody: {
+            /**
+             * Corners
+             * @description Corners a person dragged: the belt keeps going through them.
+             */
+            corners?: [
+                number,
+                number
+            ][];
+            /**
+             * Item Id
+             * Format: uuid
+             * @description The conveyor item that draws this link's belt.
+             */
+            item_id: string;
+            /**
+             * Width Mm
+             * @default 500
+             */
+            width_mm: number;
+        };
+        /** LineLayoutBeltOut */
+        LineLayoutBeltOut: {
+            /** Corners */
+            corners: [
+                number,
+                number
+            ][];
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Width Mm */
+            width_mm: number;
+        };
         /** LineLayoutCurrentOut */
         LineLayoutCurrentOut: {
             /** @description null until a version is published. */
@@ -33243,6 +33280,7 @@ export interface components {
         };
         /** LineLayoutLinkBody */
         LineLayoutLinkBody: {
+            belt?: components["schemas"]["LineLayoutBeltBody"] | null;
             /** Buffer Units */
             buffer_units?: number | null;
             /**
@@ -33274,6 +33312,7 @@ export interface components {
         };
         /** LineLayoutLinkOut */
         LineLayoutLinkOut: {
+            belt?: components["schemas"]["LineLayoutBeltOut"] | null;
             /** Buffer Units */
             buffer_units: number | null;
             /**

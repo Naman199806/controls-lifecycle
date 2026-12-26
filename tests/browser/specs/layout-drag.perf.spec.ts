@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * Brief 350: dragging on a floor of 60 machines and 200 other items holds 30 frames a second with the processor slowed
+ * Briefs 350 and 351: dragging on a floor of 60 machines and 200 other items, with belts re-routing, holds 30 frames a second with the processor slowed
  * four times. Run alone (`--project=perf --workers=1`). Sample data, invented here.
  */
 function crowded() {
@@ -15,7 +15,12 @@ function crowded() {
     const kind = kinds[i % 4];
     return make(101 + i, kind, `${kind} ${i + 1}`, rect(1000 + (i % 25) * 2300, 500 + Math.floor(i / 25) * 2700, 1500, 500), kind === "zone" ? -10 : 1);
   });
-  const links = machines.slice(1).map((m, i) => ({ id: id(2000 + i), from_item: machines[i].id, to_item: m.id, kind: "product", buffer_units: null, path: [] }));
+  // Brief 351: most links are belts, so dragging a machine re-routes the ones at it on every step.
+  const conveyors = others.filter((o) => o.kind === "conveyor");
+  const links = machines.slice(1).map((m, i) => ({
+    id: id(2000 + i), from_item: machines[i].id, to_item: m.id, kind: "product", buffer_units: null, path: [],
+    belt: conveyors[i] ? { item_id: conveyors[i].id, width_mm: 500, corners: [] } : null,
+  }));
   return { units: "mm", width_mm: 60_000, depth_mm: 24_000, origin_x_mm: 0, origin_y_mm: 0, rotation_deg: 0, background: null, note: "Sample data", items: [...machines, ...others], links };
 }
 
@@ -48,7 +53,8 @@ test("60 machines and 200 other items drag at 30 frames a second, processor slow
   await page.goto("/lines/line-a1/layout-editor");
   const canvas = page.getByTestId("layout-canvas");
   await expect(canvas.locator("[data-item]")).toHaveCount(260);
-  const first = canvas.locator('[data-item="Sample machine 1"] polygon').last();
+  // Machine 8 has a belt on each side, in the middle of the floor's first row.
+  const first = canvas.locator('[data-item="Sample machine 8"] polygon').last();
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
 

@@ -6,12 +6,13 @@ The rules:
 * every footprint is a simple polygon (at least 3 corners, no edges crossing, an area above zero);
 * item and link ids are unique, a machine item names a machine, and a machine is drawn once;
 * every link joins two different items of the same layout;
-* footprints (and link paths) lie inside the drawing bounds, 0..width by 0..depth;
+* a link's belt (brief 351) is a conveyor item of the same layout, and a conveyor carries at most one link's belt;
+* footprints (and link paths and kept belt corners) lie inside the drawing bounds, 0..width by 0..depth;
 * no two machines overlap by more than 5% of the smaller one's area.
 
 ``blocks_save`` findings mean the drawing is broken and is not stored. The others (bounds, overlap) are normal while a
 person is still dragging things around: a draft keeps them, publishing does not. Inputs are read by attribute
-(``id``, ``kind``, ``machine_id``, ``footprint``; ``id``, ``from_item``, ``to_item``, ``path``), so any typed object fits.
+(``id``, ``kind``, ``machine_id``, ``footprint``; ``id``, ``from_item``, ``to_item``, ``path``, and ``belt`` with ``item_id`` and ``corners`` where there is one), so any typed object fits.
 """
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ from dataclasses import dataclass
 from typing import Any
 
 SOURCE = "Racklore brief 307, line layout validation rules (tasks/307-layout-model.md)"
+BELT_SOURCE = "Racklore brief 351, belts that stay attached (tasks/351-belts-that-stay-attached.md)"
 UNITS = "mm"
 MAX_OVERLAP_FRACTION = 0.05
 MAX_CORNERS = 64
@@ -172,9 +174,9 @@ def check_layout(*, units: str, width_mm: float, depth_mm: float,
     """Every finding, at most ``MAX_FINDINGS``. Overlaps are measured only once the drawing itself is sound."""
     out: list[LayoutIssue] = []
 
-    def add(code: str, message: str, *ids: Any, blocks_save: bool = True) -> None:
+    def add(code: str, message: str, *ids: Any, blocks_save: bool = True, source: str = SOURCE) -> None:
         if len(out) < MAX_FINDINGS:
-            out.append(LayoutIssue(code, message, tuple(str(i) for i in ids), blocks_save))
+            out.append(LayoutIssue(code, message, tuple(str(i) for i in ids), blocks_save, source))
 
     if units != UNITS:
         add("units", f"units must be {UNITS}, not {units!r}")
@@ -215,6 +217,8 @@ def check_layout(*, units: str, width_mm: float, depth_mm: float,
         if it.kind == "machine":
             machines.append((it, pts, area))
 
+    conveyors = {str(i.id) for i in items if i.kind == "conveyor"}
+    carried: set[str] = set()
     link_ids: set[str] = set()
     for ln in links:
         if str(ln.id) in link_ids:
@@ -228,6 +232,19 @@ def check_layout(*, units: str, width_mm: float, depth_mm: float,
             add("path", "a link path is a list of [x, y] points in mm", ln.id)
         elif not inside(path):
             add("out_of_bounds", "a link path reaches outside the drawing", ln.id, blocks_save=False)
+        belt = getattr(ln, "belt", None)
+        if belt is None:
+            continue
+        on = str(belt.item_id)
+        if on not in conveyors or on in carried:
+            add("belt_item", "a belt is a conveyor on this layout, and carries one link", ln.id, source=BELT_SOURCE)
+        carried.add(on)
+        corners = _points(belt.corners)
+        if corners is None:
+            add("path", "a belt corner is an [x, y] point in mm", ln.id, source=BELT_SOURCE)
+        elif not inside(corners):
+            add("out_of_bounds", "a kept belt corner is outside the drawing", ln.id, blocks_save=False,
+                source=BELT_SOURCE)
 
     if any(i.blocks_save for i in out):
         return out

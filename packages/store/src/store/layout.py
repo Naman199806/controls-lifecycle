@@ -44,6 +44,13 @@ class Item:
 
 
 @dataclass(frozen=True)
+class Belt:
+    item_id: UUID                                # a conveyor item of the same drawing
+    width_mm: float = 500.0
+    corners: list[list[float]] = field(default_factory=list)   # corners a person dragged, kept when it re-routes
+
+
+@dataclass(frozen=True)
 class Link:
     id: UUID
     from_item: UUID
@@ -51,6 +58,7 @@ class Link:
     kind: str = "product"
     buffer_units: Optional[int] = None
     path: list[list[float]] = field(default_factory=list)
+    belt: Optional[Belt] = None                  # brief 351: the conveyor that draws this link; None for a bare link
 
 
 @dataclass(frozen=True)
@@ -126,6 +134,10 @@ def _row(s: TenantSession, line_id: UUID, version: int) -> Any:
     return r
 
 
+def _belt(raw: Optional[dict]) -> Optional[Belt]:
+    return None if raw is None else Belt(UUID(raw["item_id"]), raw["width_mm"], raw.get("corners", []))
+
+
 def _load(s: TenantSession, r: Any, current: Optional[int]) -> Layout:
     items = [Item(id=i.id, kind=i.kind, footprint=i.footprint, machine_id=i.machine_id, label=i.label,
                   height_mm=i.height_mm, rotation_deg=i.rotation_deg, z=i.z, locked=i.locked, machine_name=i.machine_name,
@@ -133,7 +145,7 @@ def _load(s: TenantSession, r: Any, current: Optional[int]) -> Layout:
              for i in rows(s, "select i.*, m.name as machine_name from layout_item i left join machine m "
                               "on m.id = i.machine_id where i.layout_id = :l order by i.z, i.id", l=r.id)]
     links = [Link(id=x.id, from_item=x.from_item, to_item=x.to_item, kind=x.kind, buffer_units=x.buffer_units,
-                  path=x.path)
+                  path=x.path, belt=_belt(x.belt))
              for x in rows(s, "select * from layout_link where layout_id = :l order by id", l=r.id)]
     bg = None
     if r.background_document_id is not None:
@@ -219,10 +231,12 @@ def _write_contents(s: TenantSession, lid: UUID, d: Drawing) -> None:
                 fp=json.dumps(i.footprint), h=i.height_mm, rot=i.rotation_deg, z=i.z, locked=i.locked,
                 part=i.part, src=i.size_source, note=i.size_note, clear=i.clear_mm)
     for x in d.links:
-        execute(s, "insert into layout_link (layout_id, id, tenant_id, from_item, to_item, kind, buffer_units, path) "
-                   "values (:l, :id, :t, :f, :to, :kind, :b, cast(:path as jsonb))",
+        execute(s, "insert into layout_link (layout_id, id, tenant_id, from_item, to_item, kind, buffer_units, path, belt) "
+                   "values (:l, :id, :t, :f, :to, :kind, :b, cast(:path as jsonb), cast(:belt as jsonb))",
                 l=lid, id=x.id, t=s.tenant_id, f=x.from_item, to=x.to_item, kind=x.kind, b=x.buffer_units,
-                path=json.dumps(x.path))
+                path=json.dumps(x.path),
+                belt=None if x.belt is None else json.dumps({"item_id": str(x.belt.item_id), "width_mm": x.belt.width_mm,
+                                                              "corners": x.belt.corners}))
 
 
 def _changed() -> StoreDraftChanged:
@@ -303,7 +317,7 @@ def restore(s: TenantSession, line_id: UUID, version: int) -> Layout:
     return get(s, line_id, _insert(s, line_id, replace(old, items=items), version))
 
 
-__all__ = ["Background", "Drawing", "Item", "Layout", "Link", "Version", "background_ref", "current", "get",
+__all__ = ["Background", "Belt", "Drawing", "Item", "Layout", "Link", "Version", "background_ref", "current", "get",
            "list_versions", "publish", "restore", "save_draft", "update_draft"]
 
 

@@ -1,0 +1,406 @@
+{
+ "units": "mm",
+ "origin_x_mm": 0,
+ "origin_y_mm": 0,
+ "rotation_deg": 0,
+ "background": null,
+ "width_mm": 30000,
+ "depth_mm": 12000,
+ "note": "Sample data (invented plant)",
+ "items": [
+  {
+   "id": "c87cfeae-68d4-5a1a-9a16-22b6c90fa785",
+   "kind": "zone",
+   "label": "Sample: Line 3 area",
+   "footprint": [
+    [
+     1000,
+     2500
+    ],
+    [
+     29000,
+     2500
+    ],
+    [
+     29000,
+     9500
+    ],
+    [
+     1000,
+     9500
+    ]
+   ],
+   "height_mm": 0,
+   "rotation_deg": 0,
+   "z": -10,
+   "machine_id": null
+  },
+  {
+   "id": "08511773-0ed8-5452-b4df-327a5b428758",
+   "kind": "wall",
+   "label": "North wall",
+   "footprint": [
+    [
+     0,
+     11800
+    ],
+    [
+     30000,
+     11800
+    ],
+    [
+     30000,
+     12000
+    ],
+    [
+     0,
+     12000
+    ]
+   ],
+   "height_mm": 3000,
+   "rotation_deg": 0,
+   "z": 0,
+   "machine_id": null
+  },
+  {
+   "id": "8b237bfd-c1f7-5564-8934-19a7503b05cd",
+   "kind": "label",
+   "label": "Sample layout, Juice line 3",
+   "footprint": [
+    [
+     1000,
+     10000
+    ],
+    [
+     7000,
+     10000
+    ],
+    [
+     7000,
+     10800
+    ],
+    [
+     1000,
+     10800
+    ]
+   ],
+   "height_mm": 0,
+   "rotation_deg": 0,
+   "z": 5,
+   "machine_id": null
+  },
+  {
+   "id": "468d784f-12ca-5d5e-9966-d23ca4a5a006",
+   "kind": "machine",
+   "label": "Filler",
+   "footprint": [
+    [
+     2000,
+     4000
+    ],
+    [
+     5500,
+     4000
+    ],
+    [
+     5500,
+     7500
+    ],
+    [
+     2000,
+     7500
+    ]
+   ],
+   "height_mm": 2800,
+   "rotation_deg": 0,
+   "z": 2,
+   "machine_id": "Filler"
+  },
+  {
+   "id": "0651f30c-40b0-5245-9b43-4d5d6a142cb1",
+   "kind": "machine",
+   "label": "Capper",
+   "footprint": [
+    [
+     7000,
+     4750
+    ],
+    [
+     8800,
+     4750
+    ],
+    [
+     8800,
+     6750
+    ],
+    [
+     7000,
+     6750
+    ]
+   ],
+   "height_mm": 2400,
+   "rotation_deg": 0,
+   "z": 2,
+   "machine_id": "Capper"
+  },
+  {
+   "id": "54a0c5cd-39bf-5fd5-b106-2706e8707c09",
+   "kind": "machine",
+   "label": "Labeler",
+   "footprint": [
+    [
+     11000,
+     4500
+    ],
+    [
+     13600,
+     4500
+    ],
+    [
+     13600,
+     7000
+    ],
+    [
+     11000,
+     7000
+    ]
+   ],
+   "height_mm": 2200,
+   "rotation_deg": 0,
+   "z": 2,
+   "machine_id": "Labeler"
+  },
+  {
+   "id": "13a43d48-fbea-58af-afbe-670baf34b39d",
+   "kind": "machine",
+   "label": "Case packer robot",
+   "footprint": [
+    [
+     17000,
+     4000
+    ],
+    [
+     20200,
+     4000
+    ],
+    [
+     20200,
+     7500
+    ],
+    [
+     17000,
+     7500
+    ]
+   ],
+   "height_mm": 2600,
+   "rotation_deg": 0,
+   "z": 2,
+   "machine_id": "Case packer robot"
+  },
+  {
+   "id": "6957d01f-e54c-591b-a446-a6beae8a4170",
+   "kind": "machine",
+   "label": "Palletizer robot",
+   "footprint": [
+    [
+     23000,
+     3500
+    ],
+    [
+     27500,
+     3500
+    ],
+    [
+     27500,
+     8000
+    ],
+    [
+     23000,
+     8000
+    ]
+   ],
+   "height_mm": 3200,
+   "rotation_deg": 0,
+   "z": 2,
+   "machine_id": "Palletizer robot"
+  },
+  {
+   "id": "cbe6afd7-90bd-55a0-a5df-0020f0be4f75",
+   "kind": "conveyor",
+   "label": "Conveyor 1",
+   "footprint": [
+    [
+     5500,
+     5600
+    ],
+    [
+     7000,
+     5600
+    ],
+    [
+     7000,
+     6100
+    ],
+    [
+     5500,
+     6100
+    ]
+   ],
+   "height_mm": 900,
+   "rotation_deg": 0,
+   "z": 1,
+   "machine_id": null
+  },
+  {
+   "id": "0cd91ad7-5ccf-5dd9-a05e-2877e0d3006c",
+   "kind": "conveyor",
+   "label": "Conveyor 2",
+   "footprint": [
+    [
+     8800,
+     5600
+    ],
+    [
+     11000,
+     5600
+    ],
+    [
+     11000,
+     6100
+    ],
+    [
+     8800,
+     6100
+    ]
+   ],
+   "height_mm": 900,
+   "rotation_deg": 0,
+   "z": 1,
+   "machine_id": null
+  },
+  {
+   "id": "8aecad92-3114-5a9a-9699-0f852e4d0bb3",
+   "kind": "conveyor",
+   "label": "Conveyor 3",
+   "footprint": [
+    [
+     13600,
+     5600
+    ],
+    [
+     17000,
+     5600
+    ],
+    [
+     17000,
+     6100
+    ],
+    [
+     13600,
+     6100
+    ]
+   ],
+   "height_mm": 900,
+   "rotation_deg": 0,
+   "z": 1,
+   "machine_id": null
+  },
+  {
+   "id": "6e09cce3-5e51-53ea-91e2-fdea1b78beee",
+   "kind": "conveyor",
+   "label": "Conveyor 4",
+   "footprint": [
+    [
+     20200,
+     5600
+    ],
+    [
+     23000,
+     5600
+    ],
+    [
+     23000,
+     6100
+    ],
+    [
+     20200,
+     6100
+    ]
+   ],
+   "height_mm": 900,
+   "rotation_deg": 0,
+   "z": 1,
+   "machine_id": null
+  }
+ ],
+ "links": [
+  {
+   "id": "52b317d2-2402-5d6e-9880-e02b46b0066f",
+   "from_item": "468d784f-12ca-5d5e-9966-d23ca4a5a006",
+   "to_item": "0651f30c-40b0-5245-9b43-4d5d6a142cb1",
+   "kind": "product",
+   "buffer_units": 40,
+   "path": [
+    [
+     5500,
+     5850
+    ],
+    [
+     7000,
+     5850
+    ]
+   ]
+  },
+  {
+   "id": "c3d11578-abba-57fd-8d43-2a787d98facb",
+   "from_item": "0651f30c-40b0-5245-9b43-4d5d6a142cb1",
+   "to_item": "54a0c5cd-39bf-5fd5-b106-2706e8707c09",
+   "kind": "product",
+   "buffer_units": 80,
+   "path": [
+    [
+     8800,
+     5850
+    ],
+    [
+     11000,
+     5850
+    ]
+   ]
+  },
+  {
+   "id": "b5a0513a-8fa4-5abe-959a-7c322d588d6e",
+   "from_item": "54a0c5cd-39bf-5fd5-b106-2706e8707c09",
+   "to_item": "13a43d48-fbea-58af-afbe-670baf34b39d",
+   "kind": "product",
+   "buffer_units": 120,
+   "path": [
+    [
+     13600,
+     5850
+    ],
+    [
+     17000,
+     5850
+    ]
+   ]
+  },
+  {
+   "id": "4f9baaa3-67cd-574d-b1d7-9bb4f2e55fc0",
+   "from_item": "13a43d48-fbea-58af-afbe-670baf34b39d",
+   "to_item": "6957d01f-e54c-591b-a446-a6beae8a4170",
+   "kind": "product",
+   "buffer_units": 160,
+   "path": [
+    [
+     20200,
+     5850
+    ],
+    [
+     23000,
+     5850
+    ]
+   ]
+  }
+ ]
+}
