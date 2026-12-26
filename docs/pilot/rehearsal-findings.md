@@ -30,3 +30,21 @@ proves the software and the steps, not a real plant.
 | Low | A warning about the stop log's coverage appears over live numbers | `apps/web/features/kpis` | Numbers |
 | Low | A stop log headed "Start, End" is not recognised; the person has to choose what it is | `apps/web/features/add-files/detect.ts` | Add your files |
 | Low | One rebuild reads at most 100,000 raw values (read in the code, not exercised) | `packages/store/src/store/connections.py` | Numbers |
+
+## Clicks and time by role
+
+From one full run (commit e4beb3e3, a GitHub Linux runner). Each run keeps its own table, step by step, in its
+`rehearsal` artifact. Seconds include waiting for the plant.
+
+| Role | Steps | Clicks | Screens | Seconds |
+|---|---|---|---|---|
+| Admin | 22 | 52 | 15 | 36.8 |
+| Controls engineer | 11 | 128 | 8 | 107.5 (about 90 waiting for the sources) |
+| Operator | 4 | 9 | 3 | 270.4 (almost all waiting for a machine to stop) |
+| Technician | 4 | 5 | 4 | 7.6 |
+| IT | 2 | 3 | 1 | 1.8 |
+
+For comparison, [first day](first-day.md): brief 325 counted 77 admin clicks, and 329 left the admin at 88 clicks,
+8 screens opened by address and 40.3 s, the operator at 10 clicks, 4 screens and 7.7 s. The journeys differ: the
+rehearsal imports fewer kinds of file and connects the line live. Most of the controls engineer's clicks are approving
+the map, signal by signal (47 for the largest source).
