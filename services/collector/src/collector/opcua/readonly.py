@@ -63,7 +63,7 @@ def _reading(node_id: str, dv: Any) -> Reading:
 class _Held:
     """What the server's queue gave back, counted to tell whether it held everything."""
 
-    __slots__ = ("until", "counts", "latest", "overflow", "revised")
+    __slots__ = ("until", "counts", "latest", "overflow", "revised", "batch", "more", "full")
 
     def __init__(self) -> None:
         self.until: Optional[datetime] = None      # count values stamped up to here (the moment of the resume)
@@ -71,6 +71,21 @@ class _Held:
         self.latest: dict[str, datetime] = {}      # newest source time the subscription has delivered
         self.overflow = False
         self.revised = QUEUE_SIZE                  # the smallest queue the server granted
+        self.batch: dict[str, int] = {}            # values per node in one emptying of the queue, whatever their stamps
+        self.more = False                          # the server had to split it: the next message belongs to it too
+        self.full = False                          # one emptying held a full queue
+
+    def counting(self, publish_callback: Callable[[Any], Any]) -> Callable[[Any], Any]:
+        """The subscription's own callback, with each emptying of the server's queue counted on its own. Counting only
+        the values stamped before the resume is not enough: values made between that moment and the emptying push older
+        ones out, so a queue that overflowed looks as if it had room."""
+        async def counted(result: Any) -> None:
+            if not self.more:
+                self.batch = {}
+            self.more = bool(getattr(result, "MoreNotifications", False))
+            await publish_callback(result)
+
+        return counted
 
 
 class _Handler:
@@ -94,6 +109,8 @@ class _Handler:
             if held.until is not None:
                 code = getattr(getattr(dv, "StatusCode", None), "value", 0)
                 held.overflow = held.overflow or code & _OVERFLOW == _OVERFLOW
+                held.batch[nid] = held.batch.get(nid, 0) + 1
+                held.full = held.full or held.batch[nid] >= held.revised
                 if r.ts <= held.until:
                     held.counts[nid] = held.counts.get(nid, 0) + 1
             self._cb(nid, r)
@@ -206,7 +223,7 @@ class ReadOnlySession:
         # A link lost again before `caught_up` leaves what we know standing: the queue that overflowed is drained by now,
         # so this time it would look complete and the lost values would never be named.
         self._incomplete = self._incomplete or self._full()
-        self._held.counts = {}
+        self._held.counts, self._held.batch, self._held.more = {}, {}, False
         # the newest stamp the plant has now (the server's own CurrentTime may be a second old)
         times = [r.ts for r in await self.read(list(self._held.latest)) if r.good]
         times.append(await self.server_time() or datetime.now(timezone.utc))
@@ -219,12 +236,13 @@ class ReadOnlySession:
                 (result,) = await session.transfer_subscriptions(params)
                 result.StatusCode.check()
                 sub.server = session
-                session._subscription_callbacks[sub.subscription_id] = sub.publish_callback
+                deliver = self._held.counting(sub.publish_callback)
+                session._subscription_callbacks[sub.subscription_id] = deliver
                 # send again what was sent into the dead link and never acknowledged
                 for seq in sorted(result.AvailableSequenceNumbers or []):
                     try:
                         msg = await session.republish(sub.subscription_id, seq)
-                        await sub.publish_callback(ua.PublishResult(sub.subscription_id, NotificationMessage=msg))
+                        await deliver(ua.PublishResult(sub.subscription_id, NotificationMessage=msg))
                     except ua.UaStatusCodeError:
                         self._incomplete = True
                 self._subs.append(sub)
@@ -243,11 +261,11 @@ class ReadOnlySession:
         return not self._incomplete and not held.overflow and held.revised > 1 and not self._full()
 
     def _full(self) -> bool:
-        return max(self._held.counts.values(), default=0) >= self._held.revised
+        return self._held.full or max(self._held.counts.values(), default=0) >= self._held.revised
 
     def caught_up(self) -> None:
         """What a drop cost has been filled or named: the next drop is judged on its own."""
-        self._held.counts, self._held.overflow, self._incomplete = {}, False, False
+        self._held.counts, self._held.overflow, self._held.full, self._incomplete = {}, False, False, False
 
     def delivered_up_to(self, node_id: str) -> Optional[datetime]:
         return self._held.latest.get(node_id)

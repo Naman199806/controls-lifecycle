@@ -209,3 +209,22 @@ def test_a_link_lost_twice_with_a_queue_that_held_is_not_a_gap(tmp_path):
     published, api = drop(tmp_path, history=False, down_s=3.0, session_timeout_s=60, source_class=_LostAgain)
     assert missing(published, api) == {}
     assert api.gaps == []
+
+
+@pytest.mark.parametrize("queue_size, down_s", [(10, 4.0), (1000, 3.0)])
+def test_a_slow_take_over_does_not_hide_an_overflow_or_invent_one(tmp_path, monkeypatch, queue_size, down_s):
+    """Values made between "what time is it" and the server emptying its queue push older ones out. The queue then
+    holds few values from before the resume, and once looked as if it had room (84 lost values, no gap)."""
+    from asyncua.client.ua_session import UaSession
+
+    real = UaSession.transfer_subscriptions
+
+    async def slow(self, params):
+        await asyncio.sleep(0.35)
+        return await real(self, params)
+
+    monkeypatch.setattr(UaSession, "transfer_subscriptions", slow)
+    published, api = drop(tmp_path, history=False, down_s=down_s, session_timeout_s=60, queue_size=queue_size)
+    lost = missing(published, api)
+    assert bool(lost) == bool(api.gaps) == (queue_size == 10)
+    assert all(covered(ts, api.gaps) for ts in lost.values())
