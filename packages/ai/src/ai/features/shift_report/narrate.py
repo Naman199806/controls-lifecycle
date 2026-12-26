@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Literal, Optional, Sequence
 
+from ai.core import claims
 from ai.core.llm import LLMClient, Message, Usage
 
 log = logging.getLogger(__name__)
@@ -62,6 +63,7 @@ class ShiftContext:
     start: datetime
     end: datetime
     facts: tuple[Fact, ...]
+    machines: tuple[str, ...] = ()      # names a line may speak of, besides those the facts name themselves
 
 
 @dataclass(frozen=True)
@@ -79,10 +81,11 @@ class NarrativeResult:
     model: Optional[str] = None
     usage: Usage = field(default_factory=Usage)
     label: str = LABEL
+    figures: tuple[claims.Row, ...] = ()    # the plain table of what the dropped lines cited
 
     def body(self) -> dict[str, Any]:
         return {"origin": "ai", "label": LABEL, "lines": [{"text": ln.text, "cites": list(ln.cites)} for ln in self.lines],
-                "dropped": list(self.dropped)}
+                "dropped": list(self.dropped), "figures": [r.as_dict() for r in self.figures]}
 
 
 # ---- post-checks ---------------------------------------------------------------------------
@@ -121,7 +124,8 @@ def _unsafe(text: str) -> Optional[str]:
     return None
 
 
-def _check(raw: object, known: dict[str, Fact]) -> NarrativeLine | str:
+def _check(raw: object, known: dict[str, Fact], sources: claims.Sources,
+           table: list[claims.Row]) -> NarrativeLine | str:
     if not isinstance(raw, dict):
         return "not a line"
     text = _clean(raw.get("text"), MAX_LINE)
@@ -141,9 +145,14 @@ def _check(raw: object, known: dict[str, Fact]) -> NarrativeLine | str:
     allowed: set[str] = set()
     for f in cited:
         allowed |= _numbers(f.text)
-    invented = sorted(n for n in _numbers(text) if n not in allowed and n.rstrip("0").rstrip(".") not in allowed)
-    if invented:
-        return f"{text[:60]}: numbers {', '.join(invented)} are not in the cited facts"
+    invented = sorted(n for n in _numbers(claims.normalize(text))
+                      if n not in allowed and n.rstrip("0").rstrip(".") not in allowed)
+    ids_cited = [f.id for f in cited]
+    wrong = (f"numbers {', '.join(invented)} are not in the cited facts" if invented
+             else sources.check(text, ids_cited))
+    if wrong:
+        table += sources.quoted(ids_cited)
+        return f"{text[:60]}: {wrong}"
     return NarrativeLine(text=text, cites=tuple(f.id for f in cited))
 
 
@@ -203,15 +212,20 @@ def narrate(llm: Optional[LLMClient], ctx: ShiftContext) -> NarrativeResult:
     if data is None:
         return NarrativeResult(ai_status="failed", message="The AI reply was not valid JSON twice.", model=model,
                                usage=usage)
+    sources = claims.Sources([*ctx.machines, *claims.names_in(f.text for f in ctx.facts)])
+    for f in ctx.facts[:MAX_FACTS]:
+        sources.add_fact(f.id, f.text)
+    table: list[claims.Row] = []
     kept: list[NarrativeLine] = []
     dropped: list[str] = []
     for raw in data["lines"][:MAX_LINES * 3]:
-        got = _check(raw, known)
+        got = _check(raw, known, sources, table)
         if isinstance(got, str):
             dropped.append(got)
         elif len(kept) < MAX_LINES and got not in kept:
             kept.append(got)
-    return NarrativeResult(lines=tuple(kept), dropped=tuple(dropped), ai_status="ok", model=model, usage=usage)
+    return NarrativeResult(lines=tuple(kept), dropped=tuple(dropped), ai_status="ok", model=model, usage=usage,
+                           figures=tuple(dict.fromkeys(table)))
 
 
 def summary_text(ctx: ShiftContext, lines: Sequence[Any], *, lead_notes: Optional[str] = None,

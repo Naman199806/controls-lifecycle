@@ -20,6 +20,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Literal, Optional, Sequence
 
+from ai.core import claims
 from ai.core.llm import LLMClient, Message, Usage
 
 log = logging.getLogger(__name__)
@@ -58,6 +59,7 @@ class DigestInput:
     title: str
     period: str
     figures: tuple[Figure, ...]
+    machines: tuple[str, ...] = ()      # names a line may speak of, besides those the figures name themselves
 
 
 @dataclass(frozen=True)
@@ -75,6 +77,7 @@ class DigestResult:
     model: Optional[str] = None
     usage: Usage = field(default_factory=Usage)
     label: str = LABEL
+    figures: tuple[claims.Row, ...] = ()    # the plain table of what the dropped lines cited
 
 
 _COMPAT = re.compile(r"\b(compatib\w*|drop-?in|safe to install|approved replacement|equivalent part)\b", re.I)
@@ -115,7 +118,8 @@ def _labels(figures: Sequence[Figure]) -> list[tuple[str, Figure]]:
     return [(f"F{i + 1}", f) for i, f in enumerate(figures[:MAX_FIGURES])]
 
 
-def _check(raw: object, known: dict[str, Figure]) -> DigestLine | str:
+def _check(raw: object, known: dict[str, Figure], sources: claims.Sources,
+           table: list[claims.Row]) -> DigestLine | str:
     if not isinstance(raw, dict):
         return "not a line"
     text = _clean(raw.get("text"), MAX_LINE)
@@ -135,9 +139,14 @@ def _check(raw: object, known: dict[str, Figure]) -> DigestLine | str:
     allowed: set[str] = set()
     for f in cited:
         allowed |= _numbers(f.text)
-    invented = sorted(n for n in _numbers(text) if n not in allowed and n.rstrip("0").rstrip(".") not in allowed)
-    if invented:
-        return f"{text[:60]}: numbers {', '.join(invented)} are not in the cited figures"
+    invented = sorted(n for n in _numbers(claims.normalize(text))
+                      if n not in allowed and n.rstrip("0").rstrip(".") not in allowed)
+    ids_cited = [f.id for f in cited]
+    wrong = (f"numbers {', '.join(invented)} are not in the cited figures" if invented
+             else sources.check(text, ids_cited))
+    if wrong:
+        table += sources.quoted(ids_cited)
+        return f"{text[:60]}: {wrong}"
     return DigestLine(text=text, cites=tuple(f.id for f in cited))
 
 
@@ -191,15 +200,20 @@ def write_digest(llm: Optional[LLMClient], inp: DigestInput) -> DigestResult:
     if data is None:
         return DigestResult(ai_status="failed", message="The AI reply was not valid JSON twice.", model=model,
                             usage=usage)
+    sources = claims.Sources([*inp.machines, *claims.names_in(f.text for f in inp.figures)])
+    for f in inp.figures[:MAX_FIGURES]:
+        sources.add_fact(f.id, f.text)
+    table: list[claims.Row] = []
     kept: list[DigestLine] = []
     dropped: list[str] = []
     for raw in data["lines"][:MAX_LINES * 3]:
-        got = _check(raw, known)
+        got = _check(raw, known, sources, table)
         if isinstance(got, str):
             dropped.append(got)
         elif len(kept) < MAX_LINES and got not in kept:
             kept.append(got)
-    return DigestResult(lines=tuple(kept), dropped=tuple(dropped), ai_status="ok", model=model, usage=usage)
+    return DigestResult(lines=tuple(kept), dropped=tuple(dropped), ai_status="ok", model=model, usage=usage,
+                        figures=tuple(dict.fromkeys(table)))
 
 
 __all__ = ["AiStatus", "DigestInput", "DigestLine", "DigestResult", "FEATURE", "Figure", "LABEL", "MAX_LINES",

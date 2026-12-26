@@ -9,9 +9,10 @@ from typing import Optional
 
 from rules.problem_solving import SIX_M
 
+from ai.core import claims
 from ai.core.llm import LLMClient, Usage
 
-from ._common import AiStatus, Fact, call_json, cited, clean, fact_lines, known, unsafe
+from ._common import AiStatus, Fact, call_json, cited, clean, fact_lines, known, sources_of, unsafe, wrong_figure
 
 CAUSES_FEATURE = "problem_report_causes"
 MAX_CAUSES = 8
@@ -54,6 +55,7 @@ class CauseSuggestions:
     model: Optional[str] = None
     usage: Usage = field(default_factory=Usage)
     calls: int = 0
+    figures: tuple[claims.Row, ...] = ()
 
 
 def suggest_causes(llm: Optional[LLMClient], effect: str, facts: tuple[Fact, ...]) -> CauseSuggestions:
@@ -71,6 +73,7 @@ def suggest_causes(llm: Optional[LLMClient], effect: str, facts: tuple[Fact, ...
     kept: list[SuggestedCause] = []
     dropped: list[DroppedCause] = []
     seen: set[str] = set()
+    sources, table = sources_of(ks, effect=clean(effect, 500)), []
     for raw in got.value:
         if not isinstance(raw, dict):
             continue
@@ -88,6 +91,11 @@ def suggest_causes(llm: Optional[LLMClient], effect: str, facts: tuple[Fact, ...
         if not cites:
             dropped.append(DroppedCause(text, "cites no fact it was given"))
             continue
+        why = wrong_figure(text, cites, sources)
+        if why:
+            dropped.append(DroppedCause(text, why))
+            table += sources.quoted(f.id for f in cites)
+            continue
         if text.casefold() in seen:
             dropped.append(DroppedCause(text, "duplicate"))
             continue
@@ -96,7 +104,8 @@ def suggest_causes(llm: Optional[LLMClient], effect: str, facts: tuple[Fact, ...
             continue
         seen.add(text.casefold())
         kept.append(SuggestedCause(raw["category"], text, tuple(cites)))
-    return CauseSuggestions(tuple(kept), tuple(dropped), "ok", model=got.model, usage=got.usage, calls=got.calls)
+    return CauseSuggestions(tuple(kept), tuple(dropped), "ok", model=got.model, usage=got.usage, calls=got.calls,
+                            figures=tuple(dict.fromkeys(table)))
 
 
 __all__ = ["CAUSES_FEATURE", "CAUSES_SYSTEM_PROMPT", "MAX_CAUSES", "CauseSuggestions", "DroppedCause",

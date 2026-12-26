@@ -8,6 +8,7 @@ import re
 from dataclasses import dataclass
 from typing import Literal, Optional
 
+from ai.core import claims
 from ai.core.llm import LLMClient, LLMResponse, Message, Usage
 
 log = logging.getLogger("ai.features.problem_report")
@@ -61,6 +62,22 @@ def unsafe(text: str) -> Optional[str]:
     if _CONTROLLER.search(text):
         return "writes to a controller; this system is read-only toward the plant"
     return None
+
+
+def sources_of(facts: dict[str, Fact], machine: Optional[str] = None, effect: str = "") -> claims.Sources:
+    """What the cited facts say each number is. ``effect`` (the problem as stated) may be rested on by any line."""
+    sources = claims.Sources([machine] if machine else [])
+    if effect:
+        sources.add_text("effect", effect)
+    for f in facts.values():
+        sources.add_fact(f.id, " · ".join(x for x in (f.label, f.detail) if x))
+    return sources
+
+
+def wrong_figure(text: str, cites: list[Fact], sources: claims.Sources) -> Optional[str]:
+    held = [*(f.id for f in cites), "effect", "incident"]
+    bad = sources.unknown(text, held)
+    return f"numbers {', '.join(bad)} are not in the cited facts" if bad else sources.check(text, held)
 
 
 def clean(v: object, limit: int) -> str:
