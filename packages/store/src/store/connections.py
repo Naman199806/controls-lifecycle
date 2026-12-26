@@ -508,6 +508,12 @@ def derived_start(s: TenantSession, connection_id: UUID, at_: datetime) -> datet
     return min(at_, r.a) if r is not None and r.a is not None else at_
 
 
+def last_signal_at(s: TenantSession, connection_id: UUID) -> Optional[datetime]:
+    """The time of the newest value held from this connection."""
+    r = one_or_none(s, "select max(ts) as a from connection_signal where connection_id = :c", c=connection_id)
+    return r.a if r is not None else None
+
+
 BEHIND_MIN_UPLOADS = 10
 
 
@@ -623,7 +629,7 @@ __all__ = [
     "Connection", "ConnectionGap", "ConnEvent", "DEFAULT_AUTOMATION", "GapIn", "gaps_between", "line_gaps",
     "save_gaps", "DerivedRun", "DerivedStop", "KINDS", "MapIn", "MapRow",
     "LiveStateIn", "RawSignal", "ROLES", "STATUSES", "SaveSignalsResult", "SignalIn", "check_label", "create", "derived_start",
-    "get", "get_map", "last_before", "list_connections", "list_events", "log_event", "replace_derived",
+    "get", "get_map", "last_before", "last_signal_at", "list_connections", "list_events", "log_event", "replace_derived",
     "save_browse", "save_map", "save_signals", "set_automation", "set_health", "set_live_states", "set_status", "source_lag",
     "signals_between", "touch_live", "unread_now",
     "timestamps_since",

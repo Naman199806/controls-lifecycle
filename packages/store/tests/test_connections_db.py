@@ -245,3 +245,4 @@ def test_a_connection_that_is_down_says_since_when_it_is_not_read(a):
         assert cn.unread_now(s, ln.id) == []
         cn.set_health(s, c.id, {"status": "down"})
         assert cn.unread_now(s, ln.id) == [("Line 1 PLC (KepServer)", at(5))]
+        assert cn.last_signal_at(s, c.id) == at(5)

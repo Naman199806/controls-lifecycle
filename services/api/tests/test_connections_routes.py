@@ -540,3 +540,19 @@ def test_a_source_that_is_down_is_shown_as_not_read_until_it_answers_again(env):
     assert "Line 1 KepServer" in got["reason"]
     c.post(f"/connections/{cid}/collector/health", json={"status": "up", "sent_at": iso(NOW)})
     assert gaps() == []
+
+
+def test_a_source_that_is_down_is_not_counted_past_its_last_value(env, monkeypatch):
+    """Brief 345: the last upload built the rows to "now", so the seconds after the last value of a lost PLC were
+    counted as running while the same page said they could not be read."""
+    c, _who, _conns, kpis, _inc, ids = env
+    cid = wizard_to_mapped(c, ids)
+    monkeypatch.setattr(routes, "_now", lambda: t(8, 30))
+    upload(c, cid)
+    c.post(f"/connections/{cid}/status", json={"on": True})
+    built_to = lambda: max(r.ended_at for r in kpis.runs)                    # noqa: E731
+    assert built_to() == t(8, 30)
+    c.post(f"/connections/{cid}/collector/health", json={"status": "down", "sent_at": iso(t(8, 30))})
+    assert built_to() == t(7, 59, 59)
+    upload(c, cid, [("ns=2;s=Filler3.Good", t(7, 59, 58), 2299)])            # what the collector still held
+    assert built_to() == t(7, 59, 59)

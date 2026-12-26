@@ -184,6 +184,10 @@ class FakeConnections:
                if who == c.id and ts >= since]
         return min(lag for _a, lag in got) if len({a for a, _l in got}) >= 10 else None
 
+    def last_signal_at(self, s, cid):
+        c = self._c(s, cid)
+        return max((ts for _a, ts in self.signals.get(c.id, {})), default=None)
+
     def unread_now(self, s, line_id):
         down = [c for c in self.conns.values() if c.tenant == s.tenant_id and c.line_id == line_id
                 and c.status == "on" and c.health.get("status") == "down"]
