@@ -302,9 +302,10 @@ class Journey:
         def real_size(page: Page) -> None:
             self.book.click(self.shown(page.locator('[data-testid="layout-canvas"] [data-item]')))
             self.book.picture(page, "a machine picked")
-            self.shown(page.get_by_label("Width", exact=False)).fill("2.4")
-            self.shown(page.get_by_label("Depth", exact=False)).fill("1.6")
-            self.book.click(self.shown(page.get_by_role("button", name="Size is right")))
+            for label, metres in (("Width", "2.4"), ("Depth", "1.6")):
+                box = self.shown(page.get_by_label(label, exact=False))
+                box.fill(metres)
+                box.press("Tab")
 
         def see_and_publish(page: Page) -> None:
             self.book.click(self.shown(page.get_by_role("button", name="See in 3D")))
@@ -384,28 +385,34 @@ class Journey:
     # ---- after the shift -------------------------------------------------------------------------------
     def handover(self) -> None:
         line = self.run.line_id
+        sent: dict[str, str] = {}
 
-        def draft_and_sign(page: Page) -> None:
+        def draft_and_send(page: Page) -> None:
             self.book.go(page, f"/lines/{line}/shift")
             self.book.click(self.shown(page.get_by_role("button", name="Handover for the running shift")))
             expect(self.main(page)).to_contain_text("Draft from this shift's data")
             self.book.picture(page, "handover draft")
-            name = self.shown(page.get_by_label("Your name"))
-            if name.count():
-                name.fill(self.people["operator"].name)
-            self.book.click(self.shown(page.get_by_role("button", name="Sign handover")))
-            settle(page)
+            page.get_by_label("Your name (outgoing)").fill(self.people["operator"].name)
+            page.get_by_label("Safety events (outgoing)").fill("0")
+            self.book.click(self.shown(page.get_by_role("button", name="Send handover")))
+            expect(self.main(page)).to_contain_text("handed over by")
+            sent["url"] = page.url
 
         def acknowledge(page: Page) -> None:
+            self.book.go(page, sent.get("url") or f"/lines/{line}/shift")
+            card = self.main(page)
+            card.get_by_label("Your name", exact=True).fill(self.people["technician"].name)
+            self.book.click(self.shown(page.get_by_role("button", name="Acknowledge handover")))
+            expect(card).to_contain_text("Acknowledged by")
+
+        def live_numbers(page: Page) -> None:
             self.book.go(page, f"/lines/{line}/handover")
-            name = self.shown(page.get_by_label("Your name"))
-            if name.count():
-                name.fill(self.people["technician"].name)
-            self.book.click(self.shown(page.get_by_role("button", name=re.compile("Acknowledge"))))
+            self.book.click(self.shown(page.get_by_role("button", name=re.compile("Draft handover"))))
             settle(page)
 
-        self.step("operator", "Draft and sign the shift handover", draft_and_sign, phone=True)
+        self.step("operator", "Draft and send the shift handover", draft_and_send, phone=True)
         self.step("technician", "Read and acknowledge the handover", acknowledge, phone=True)
+        self.step("admin", "Open the handover from live data", live_numbers)
 
     def weekly_review(self) -> None:
         def meet(page: Page) -> None:
