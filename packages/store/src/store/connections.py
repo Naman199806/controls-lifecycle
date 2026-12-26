@@ -520,6 +520,14 @@ def source_lag(s: TenantSession, connection_id: UUID, since: datetime) -> Option
     return float(r.lag) if r is not None and r.n >= BEHIND_MIN_UPLOADS and r.lag is not None else None
 
 
+def unread_now(s: TenantSession, line_id: UUID) -> list[tuple[str, datetime]]:
+    """(endpoint name, time of its last value) for each connection of the line that is on and cannot be read now."""
+    return [(r.endpoint_label, r.last) for r in rows(s, """
+        select c.endpoint_label, max(x.ts) as last from connection c join connection_signal x on x.connection_id = c.id
+        where c.line_id = :l and c.status = 'on' and c.health->>'status' = 'down' group by c.id, c.endpoint_label
+    """, l=line_id)]
+
+
 @dataclass(frozen=True)
 class LiveStateIn:
     machine_id: UUID
@@ -617,6 +625,6 @@ __all__ = [
     "LiveStateIn", "RawSignal", "ROLES", "STATUSES", "SaveSignalsResult", "SignalIn", "check_label", "create", "derived_start",
     "get", "get_map", "last_before", "list_connections", "list_events", "log_event", "replace_derived",
     "save_browse", "save_map", "save_signals", "set_automation", "set_health", "set_live_states", "set_status", "source_lag",
-    "signals_between", "touch_live",
+    "signals_between", "touch_live", "unread_now",
     "timestamps_since",
 ]

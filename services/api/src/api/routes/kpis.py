@@ -298,12 +298,16 @@ def _loss(p: Any, names: dict[str, str], risk: dict[str, Optional[int]]) -> KpiL
 def _gaps(kpi_store: Any, s: Any, line_id: UUID, start: datetime, stop: datetime) -> list[KpiGap]:
     """The line's unread stretches inside the window, overlaps joined."""
     out: list[KpiGap] = []
-    for g in sorted(kpi_store.line_gaps(s, line_id, start, stop), key=lambda g: g.start):
-        a, b = max(g.start, start), min(g.end, stop)
+    found = [(g.start, g.end, g.reason) for g in kpi_store.line_gaps(s, line_id, start, stop)]
+    # a source that is down right now: the collector posts its gap only when it answers again, which may be never
+    found += [(last, stop, f"{name} cannot be read since its last value")
+              for name, last in kpi_store.unread_now(s, line_id)]
+    for first, last, reason in sorted(found, key=lambda g: g[0]):
+        a, b = max(first, start), min(last, stop)
         if out and a <= out[-1].end:
             out[-1].end = max(out[-1].end, b)
         elif b > a:
-            out.append(KpiGap(start=a, end=b, reason=g.reason))
+            out.append(KpiGap(start=a, end=b, reason=reason))
     return out
 
 

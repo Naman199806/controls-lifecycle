@@ -43,6 +43,7 @@ class FakeConnections:
         self.db = db
         self.kpis = kpis
         kpis.gap_source = self.line_gaps
+        kpis.unread_source = self.unread_now
         self.conns: dict[UUID, _Conn] = {}
         self.maps: dict[UUID, list[MapRow]] = {}
         self.events: dict[UUID, list[ConnEvent]] = {}
@@ -182,6 +183,11 @@ class FakeConnections:
         got = [(at_, (at_ - ts).total_seconds()) for (who, _a, ts), at_ in self.arrived.items()
                if who == c.id and ts >= since]
         return min(lag for _a, lag in got) if len({a for a, _l in got}) >= 10 else None
+
+    def unread_now(self, s, line_id):
+        down = [c for c in self.conns.values() if c.tenant == s.tenant_id and c.line_id == line_id
+                and c.status == "on" and c.health.get("status") == "down"]
+        return [(c.endpoint_label, max(ts for _a, ts in self.signals[c.id])) for c in down if self.signals.get(c.id)]
 
     def signals_between(self, s, cid, start, end, *, addresses=None):
         self._c(s, cid)

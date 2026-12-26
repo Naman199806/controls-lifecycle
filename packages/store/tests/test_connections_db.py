@@ -234,3 +234,14 @@ def test_how_old_values_are_when_they_arrive(a):
         assert cn.source_lag(s, c.id, at(0)) == pytest.approx((at(7) - at(0)).total_seconds())
         cn.save_signals(s, c.id, [cn.SignalIn("n", at(10), 10)], received_at=at(10))
         assert cn.source_lag(s, c.id, at(0)) == 0                     # one fresh value disproves it
+
+
+def test_a_connection_that_is_down_says_since_when_it_is_not_read(a):
+    with a() as s:
+        ln, _m1, _m2, c = connected(s)
+        cn.save_signals(s, c.id, [cn.SignalIn("n", at(0), 1), cn.SignalIn("n", at(5), 2)], received_at=at(5))
+        cn.set_status(s, c.id, "on")
+        cn.set_health(s, c.id, {"status": "up"})
+        assert cn.unread_now(s, ln.id) == []
+        cn.set_health(s, c.id, {"status": "down"})
+        assert cn.unread_now(s, ln.id) == [("Line 1 PLC (KepServer)", at(5))]

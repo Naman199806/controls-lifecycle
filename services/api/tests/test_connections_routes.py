@@ -517,3 +517,26 @@ def test_a_source_whose_clock_is_behind_is_not_credited_with_the_time_in_between
     r = c.get(f"/lines/{ids['line']}/kpis", params={"days": 1, "end": iso(t(8))})
     (m,) = [x for x in r.json()["by_machine"] if x["key"] == str(ids["filler"])]
     assert m["inputs"]["period_minutes"] == pytest.approx(11, abs=0.05)
+
+
+def test_a_source_that_is_down_is_shown_as_not_read_until_it_answers_again(env):
+    """Brief 345: a PLC that went away for good was never shown as a gap: a gap is posted only when it comes back."""
+    c, _who, _conns, _kpis, _inc, ids = env
+    cid = wizard_to_mapped(c, ids)
+    upload(c, cid)
+    c.post(f"/connections/{cid}/status", json={"on": True})
+
+    def gaps():
+        r = c.get(f"/lines/{ids['line']}/kpis", params={"days": 1, "end": iso(t(9))})
+        assert r.status_code == 200, r.text
+        return r.json()["gaps"]
+
+    for status in ("up", "quiet"):
+        c.post(f"/connections/{cid}/collector/health", json={"status": status, "sent_at": iso(NOW)})
+        assert gaps() == []
+    c.post(f"/connections/{cid}/collector/health", json={"status": "down", "sent_at": iso(NOW)})
+    (got,) = gaps()
+    assert (got["start"], got["end"]) == (iso(t(7, 59, 59)), iso(t(9)))
+    assert "Line 1 KepServer" in got["reason"]
+    c.post(f"/connections/{cid}/collector/health", json={"status": "up", "sent_at": iso(NOW)})
+    assert gaps() == []
