@@ -22,7 +22,7 @@ export async function resetFocus(): Promise<FocusSetting> {
   return api.delete<FocusSetting>("/focus");
 }
 
-export async function getFocusHome(lineId: string | null): Promise<FocusHome> {
+export async function getFocusHome(lineId: string | null, area?: string): Promise<FocusHome> {
   if (!API_CONFIGURED) { await pause(); return mockFocusHome(lineId ?? "line-a1"); }
-  return api.get<FocusHome>("/focus/home", { query: lineId ? { line_id: lineId } : undefined });
+  return api.get<FocusHome>("/focus/home", { query: lineId ? { line_id: lineId, ...(area ? { area } : {}) } : undefined });
 }

@@ -10,6 +10,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Skeleton } from "@/components/ui/primitives";
 import { cx } from "@/components/ui/primitives";
+import { AreaFilter, useScopeText } from "@/features/line-areas/area-filter";
+import { useLineArea } from "@/features/line-areas/use-line-area";
 import { getMachine } from "@/features/plants/api";
 import { hintText, resolveDefaults } from "@/features/smart-defaults/logic";
 import { useSmartDefaults } from "@/features/smart-defaults/use-smart-defaults";
@@ -30,12 +32,13 @@ const cacheKey = (k: string) => `racklore.floor.stops.cache.${k}`;
 type Panel = { kind: "reason" | "merge" | "split"; stop: StopQueueItem } | null;
 
 /** The queue from the server, or the copy saved on this phone when there is no signal. */
-function useQueue(machineId: string | null, lineId: string | null, bump: string) {
-  const key = machineId ?? lineId ?? "";
+function useQueue(machineId: string | null, lineId: string | null, bump: string, area: string | undefined, ready: boolean) {
+  const key = `${machineId ?? lineId ?? ""}${area ? `:${area}` : ""}`;
   const [cached, setCached] = useState<{ q: StopQueue; at: string } | null>(null);
   const load = useLoad(async () => {
+    if (!ready) return new Promise<never>(() => {});
     try {
-      const q = machineId ? await getMachineQueue(machineId) : await getLineQueue(lineId!);
+      const q = machineId ? await getMachineQueue(machineId) : await getLineQueue(lineId!, area);
       try { window.localStorage.setItem(cacheKey(key), JSON.stringify({ q, at: new Date().toISOString() })); } catch { /* full */ }
       setCached(null);
       return q;
@@ -46,7 +49,7 @@ function useQueue(machineId: string | null, lineId: string | null, bump: string)
       } catch { /* none saved */ }
       throw e;
     }
-  }, [key, bump]);
+  }, [key, bump, ready]);
   return { ...load, cached };
 }
 
@@ -57,7 +60,9 @@ export function StopReasonsView({ machineId, lineId }: { machineId: string | nul
   const [panel, setPanel] = useState<Panel>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [given, setGiven] = useState<Set<string>>(() => new Set());   // stops answered in this visit: no flicker while the list reloads
-  const q = useQueue(machineId, lineId, `${bump}:${outbox.lastSent}`);
+  const areas = useLineArea(lineId);
+  const scopeText = useScopeText();
+  const q = useQueue(machineId, lineId, `${bump}:${outbox.lastSent}`, areas.area, areas.ready);
   const name = useLoad(async () => (machineId ? (await getMachine(machineId)).name : null), [machineId]);
   const [online, setOnline] = useState(true);
   useEffect(() => {
@@ -72,6 +77,8 @@ export function StopReasonsView({ machineId, lineId }: { machineId: string | nul
 
   const data = q.data;
   const stops = useMemo(() => (data ? visibleStops(data.stops, outbox.queue).filter((s) => !given.has(stopKey(s))) : []), [data, outbox.queue, given]);
+  const elsewhere = (data as { waiting_elsewhere?: number } | null)?.waiting_elsewhere ?? 0;
+  const waitingCount = stops.length;
   const rejected = outbox.queue.filter((x) => x.status === "rejected");
   const reload = useCallback(() => setBump((n) => n + 1), []);
   const me = useMe();
@@ -108,6 +115,14 @@ export function StopReasonsView({ machineId, lineId }: { machineId: string | nul
         </div>
         <BigLink href="/floor">{t("stops.floor_home")}</BigLink>
       </div>
+
+      {lineId && <AreaFilter state={areas} className="mb-0" />}
+      {areas.scope && data && (
+        <p className="text-base font-semibold text-ink" data-testid="queue-scope">
+          {scopeText(areas.scope)}: {t(waitingCount === 1 ? "area.queue_count_one" : "area.queue_count_other", { n: waitingCount })}
+          {elsewhere > 0 && <span className="ml-2 font-normal text-ink-muted">{t(elsewhere === 1 ? "area.queue_elsewhere_one" : "area.queue_elsewhere_other", { n: elsewhere })}</span>}
+        </p>
+      )}
 
       <div role="status" aria-live="polite" data-testid="reason-sync"
         className={cx("flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-lg border-2 px-3 py-1.5 text-base font-semibold",

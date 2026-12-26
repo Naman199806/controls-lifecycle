@@ -3204,6 +3204,20 @@
       },
       "AlertRuleBody": {
         "properties": {
+          "area_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One approved area of the line (brief 346); null = the whole line",
+            "title": "Area Id"
+          },
           "channel": {
             "default": "push",
             "enum": [
@@ -3296,6 +3310,20 @@
       },
       "AlertRuleOut": {
         "properties": {
+          "area_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One approved area of the line (brief 346); null = the whole line",
+            "title": "Area Id"
+          },
           "channel": {
             "default": "push",
             "enum": [
@@ -4852,6 +4880,146 @@
           }
         },
         "title": "ArchiveIn",
+        "type": "object"
+      },
+      "AreaChoice": {
+        "properties": {
+          "id": {
+            "description": "'none' is the machines in no approved area",
+            "title": "Id",
+            "type": "string"
+          },
+          "machine_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Machine Ids",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "machine_ids"
+        ],
+        "title": "AreaChoice",
+        "type": "object"
+      },
+      "AreaFilterOut": {
+        "properties": {
+          "areas": {
+            "description": "Approved areas in flow order",
+            "items": {
+              "$ref": "#/components/schemas/AreaChoice"
+            },
+            "title": "Areas",
+            "type": "array"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "my_area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Area"
+          },
+          "not_in_area": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Not In Area",
+            "type": "array"
+          },
+          "offered": {
+            "description": "False: no approved areas, or 12 machines or fewer. Show nothing.",
+            "title": "Offered",
+            "type": "boolean"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When these areas were approved; past numbers use them",
+            "title": "Since"
+          },
+          "total": {
+            "default": 0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "line_id",
+          "offered"
+        ],
+        "title": "AreaFilterOut",
+        "type": "object"
+      },
+      "AreaNumbersOut": {
+        "properties": {
+          "area_id": {
+            "title": "Area Id",
+            "type": "string"
+          },
+          "downtime_seconds": {
+            "title": "Downtime Seconds",
+            "type": "integer"
+          },
+          "machines": {
+            "title": "Machines",
+            "type": "integer"
+          },
+          "mttr_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mttr Minutes"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "scrap": {
+            "title": "Scrap",
+            "type": "integer"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "area_id",
+          "name",
+          "machines",
+          "stops",
+          "downtime_seconds",
+          "scrap"
+        ],
+        "title": "AreaNumbersOut",
         "type": "object"
       },
       "AskDroppedOut": {
@@ -28055,6 +28223,18 @@
       },
       "FocusHomeOut": {
         "properties": {
+          "area_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when the numbers are of one area only",
+            "title": "Area Name"
+          },
           "as_of": {
             "format": "date",
             "title": "As Of",
@@ -28109,6 +28289,12 @@
             },
             "title": "Open Stops",
             "type": "array"
+          },
+          "open_stops_elsewhere": {
+            "default": 0,
+            "description": "Open stops outside that area: never silently hidden",
+            "title": "Open Stops Elsewhere",
+            "type": "integer"
           },
           "week": {
             "$ref": "#/components/schemas/FocusWindowOut"
@@ -29649,6 +29835,18 @@
             ],
             "title": "Kind",
             "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The record's machine, for the area filter",
+            "title": "Machine Id"
           },
           "minutes": {
             "anyOf": [
@@ -40703,6 +40901,65 @@
           "machine_ids"
         ],
         "title": "LineAreaBody",
+        "type": "object"
+      },
+      "LineAreaNumbersOut": {
+        "properties": {
+          "areas": {
+            "description": "Flow order, 'not in an area' last",
+            "items": {
+              "$ref": "#/components/schemas/AreaNumbersOut"
+            },
+            "title": "Areas",
+            "type": "array"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AreaNumbersOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "offered": {
+            "title": "Offered",
+            "type": "boolean"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          },
+          "source": {
+            "default": "Unplanned stop seconds and scrap counts from the plant's imported stop and count rows, by the areas approved for this line.",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "offered",
+          "days"
+        ],
+        "title": "LineAreaNumbersOut",
         "type": "object"
       },
       "LineAreasBody": {
@@ -54528,6 +54785,155 @@
         "title": "MoreDataOut",
         "type": "object"
       },
+      "MotionMachine": {
+        "properties": {
+          "counter": {
+            "description": "A good counter is mapped on a connection that is on",
+            "title": "Counter",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_count_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Count At"
+          },
+          "levels": {
+            "items": {
+              "$ref": "#/components/schemas/ReplayBuffer"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "old_after_seconds": {
+            "description": "A count older than this is old (rules.motion.old_after)",
+            "title": "Old After Seconds",
+            "type": "integer"
+          },
+          "running": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "By the newest mapped run-state reading (live only)",
+            "title": "Running"
+          },
+          "silent": {
+            "anyOf": [
+              {
+                "enum": [
+                  "quiet",
+                  "down",
+                  "waiting"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The collector delivers nothing new (live only)",
+            "title": "Silent"
+          },
+          "silent_since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Silent Since"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/RateStepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "counter",
+          "last_count_at",
+          "silent",
+          "silent_since",
+          "running",
+          "old_after_seconds",
+          "steps",
+          "levels"
+        ],
+        "title": "MotionMachine",
+        "type": "object"
+      },
+      "MotionOut": {
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "level_fresh_seconds": {
+            "title": "Level Fresh Seconds",
+            "type": "integer"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machines": {
+            "items": {
+              "$ref": "#/components/schemas/MotionMachine"
+            },
+            "title": "Machines",
+            "type": "array"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "as_of",
+          "start",
+          "end",
+          "level_fresh_seconds",
+          "machines"
+        ],
+        "title": "MotionOut",
+        "type": "object"
+      },
       "MoveIn": {
         "properties": {
           "before_id": {
@@ -54633,6 +55039,93 @@
           "created_at"
         ],
         "title": "MovementOut",
+        "type": "object"
+      },
+      "MyAreaLine": {
+        "properties": {
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/AreaChoice"
+            },
+            "title": "Areas",
+            "type": "array"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "my_area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Area"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "line_id",
+          "line_name",
+          "total",
+          "areas"
+        ],
+        "title": "MyAreaLine",
+        "type": "object"
+      },
+      "MyAreaPick": {
+        "properties": {
+          "area_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null = whole line",
+            "title": "Area Id"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id"
+        ],
+        "title": "MyAreaPick",
+        "type": "object"
+      },
+      "MyAreasOut": {
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/MyAreaLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          }
+        },
+        "required": [
+          "lines"
+        ],
+        "title": "MyAreasOut",
         "type": "object"
       },
       "MyLineCard": {
@@ -55410,6 +55903,53 @@
           "enabled"
         ],
         "title": "MyLinesWeekly",
+        "type": "object"
+      },
+      "MyProfileIn": {
+        "description": "My own preferences. ``my_area`` (brief 346) is only the default of my own area filter on one line.",
+        "properties": {
+          "home_line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home Line Id"
+          },
+          "my_area": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyAreaPick"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "persona": {
+            "anyOf": [
+              {
+                "enum": [
+                  "engineer",
+                  "manager",
+                  "maintenance",
+                  "quality",
+                  "controls"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Persona"
+          }
+        },
+        "title": "MyProfileIn",
         "type": "object"
       },
       "MySidebarOut": {
@@ -76404,6 +76944,39 @@
         "title": "RankedOptionOut",
         "type": "object"
       },
+      "RateStepOut": {
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "per_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Good parts a minute; null where it could not be measured",
+            "title": "Per Min"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "per_min"
+        ],
+        "title": "RateStepOut",
+        "type": "object"
+      },
       "Rca": {
         "additionalProperties": false,
         "properties": {
@@ -88697,6 +89270,68 @@
         "title": "ShelfLocationOut",
         "type": "object"
       },
+      "ShiftAreaOut": {
+        "properties": {
+          "area_id": {
+            "title": "Area Id",
+            "type": "string"
+          },
+          "area_name": {
+            "title": "Area Name",
+            "type": "string"
+          },
+          "downtime_seconds": {
+            "title": "Downtime Seconds",
+            "type": "integer"
+          },
+          "machines": {
+            "title": "Machines",
+            "type": "integer"
+          },
+          "mttr_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mttr Minutes"
+          },
+          "scrap": {
+            "title": "Scrap",
+            "type": "integer"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__shifts__SectionOut"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "area_id",
+          "area_name",
+          "machines",
+          "total",
+          "stops",
+          "downtime_seconds",
+          "scrap",
+          "sections"
+        ],
+        "title": "ShiftAreaOut",
+        "type": "object"
+      },
       "ShiftBuildIn": {
         "properties": {
           "shift": {
@@ -94314,9 +94949,33 @@
             ],
             "title": "Department Key"
           },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
           "line_name": {
             "title": "Line Name",
             "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
           },
           "machine_name": {
             "anyOf": [
@@ -94474,6 +95133,17 @@
       },
       "StopQueueOut": {
         "properties": {
+          "area_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Name"
+          },
           "line_id": {
             "title": "Line Id",
             "type": "string"
@@ -94520,6 +95190,12 @@
             },
             "title": "Tiles",
             "type": "array"
+          },
+          "waiting_elsewhere": {
+            "default": 0,
+            "description": "Stops with no reason outside the chosen area",
+            "title": "Waiting Elsewhere",
+            "type": "integer"
           }
         },
         "required": [
@@ -125888,6 +126564,25 @@
               "description": "Default: the pilot line",
               "title": "Line Id"
             }
+          },
+          {
+            "description": "One approved area of the line, or 'none' for the machines in no area. Left out, unknown, or a line of 12 machines or fewer: the whole line.",
+            "in": "query",
+            "name": "area",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "One approved area of the line, or 'none' for the machines in no area. Left out, unknown, or a line of 12 machines or fewer: the whole line.",
+              "title": "Area"
+            }
           }
         ],
         "responses": {
@@ -130818,6 +131513,104 @@
         "summary": "Answer Sources",
         "tags": [
           "line-hub"
+        ]
+      }
+    },
+    "/lines/{line_id}/area-filter": {
+      "get": {
+        "operationId": "area_filter_lines__line_id__area_filter_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AreaFilterOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Area Filter",
+        "tags": [
+          "line areas"
+        ]
+      }
+    },
+    "/lines/{line_id}/area-numbers": {
+      "get": {
+        "operationId": "area_numbers_lines__line_id__area_numbers_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "maximum": 366,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineAreaNumbersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Area Numbers",
+        "tags": [
+          "line areas"
         ]
       }
     },
@@ -136057,6 +136850,85 @@
         ]
       }
     },
+    "/lines/{line_id}/motion": {
+      "get": {
+        "operationId": "line_motion_lines__line_id__motion_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start of the window (ISO 8601)",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Start of the window (ISO 8601)",
+              "title": "Start"
+            }
+          },
+          {
+            "description": "End of the window (ISO 8601)",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "End of the window (ISO 8601)",
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MotionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Motion",
+        "tags": [
+          "live"
+        ]
+      }
+    },
     "/lines/{line_id}/oem/bulletins": {
       "get": {
         "operationId": "line_oem_bulletins_lines__line_id__oem_bulletins_get",
@@ -140179,6 +141051,25 @@
               "title": "Days",
               "type": "integer"
             }
+          },
+          {
+            "description": "One approved area of the line, or 'none' for the machines in no area. Left out, unknown, or a line of 12 machines or fewer: the whole line.",
+            "in": "query",
+            "name": "area",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "One approved area of the line, or 'none' for the machines in no area. Left out, unknown, or a line of 12 machines or fewer: the whole line.",
+              "title": "Area"
+            }
           }
         ],
         "responses": {
@@ -140221,6 +141112,25 @@
               "format": "uuid",
               "title": "Line Id",
               "type": "string"
+            }
+          },
+          {
+            "description": "One approved area of the line, or 'none' for the machines in no area. Left out, unknown, or a line of 12 machines or fewer: the whole line.",
+            "in": "query",
+            "name": "area",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "One approved area of the line, or 'none' for the machines in no area. Left out, unknown, or a line of 12 machines or fewer: the whole line.",
+              "title": "Area"
             }
           }
         ],
@@ -148167,6 +149077,27 @@
         ]
       }
     },
+    "/me/areas": {
+      "get": {
+        "operationId": "my_areas_me_areas_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyAreasOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Areas",
+        "tags": [
+          "personas"
+        ]
+      }
+    },
     "/me/deliveries": {
       "get": {
         "operationId": "my_deliveries_me_deliveries_get",
@@ -148977,7 +149908,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ProfileIn"
+                "$ref": "#/components/schemas/MyProfileIn"
               }
             }
           },
@@ -158929,6 +159860,25 @@
               ],
               "title": "Line Id"
             }
+          },
+          {
+            "description": "One approved area of the line, or 'none' for the machines in no area. Left out, unknown, or a line of 12 machines or fewer: the whole line.",
+            "in": "query",
+            "name": "area",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "One approved area of the line, or 'none' for the machines in no area. Left out, unknown, or a line of 12 machines or fewer: the whole line.",
+              "title": "Area"
+            }
           }
         ],
         "responses": {
@@ -159000,6 +159950,25 @@
               "minimum": 1,
               "title": "Days",
               "type": "integer"
+            }
+          },
+          {
+            "description": "One approved area of the line, or 'none' for the machines in no area. Left out, unknown, or a line of 12 machines or fewer: the whole line.",
+            "in": "query",
+            "name": "area",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "One approved area of the line, or 'none' for the machines in no area. Left out, unknown, or a line of 12 machines or fewer: the whole line.",
+              "title": "Area"
             }
           }
         ],
@@ -168734,6 +169703,61 @@
           }
         },
         "summary": "Acknowledge Shift Report",
+        "tags": [
+          "shifts"
+        ]
+      }
+    },
+    "/shift-reports/{report_id}/area": {
+      "get": {
+        "operationId": "get_shift_report_area_shift_reports__report_id__area_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "One approved area of the line, or 'none' for the machines in no area. Left out, unknown, or a line of 12 machines or fewer: the whole line.",
+            "in": "query",
+            "name": "area",
+            "required": true,
+            "schema": {
+              "description": "One approved area of the line, or 'none' for the machines in no area. Left out, unknown, or a line of 12 machines or fewer: the whole line.",
+              "maxLength": 64,
+              "title": "Area",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftAreaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Shift Report Area",
         "tags": [
           "shifts"
         ]

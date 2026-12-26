@@ -2,7 +2,7 @@
 /** Line › Equipment › 3D view (brief 312): the published layout raised to its heights, with the 2D map's live states,
  *  constraint mark and machine card. A device that cannot draw it gets the 2D map (the list on a phone). */
 import { useParams, useSearchParams } from "next/navigation";
-import { Suspense, useState, useSyncExternalStore } from "react";
+import { Suspense, useMemo, useState, useSyncExternalStore } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, ButtonLink, Card, PageHeader } from "@/components/ui/primitives";
@@ -14,8 +14,10 @@ import { LineModels } from "../machine-models/line-list";
 import { OverlayControls } from "../map-overlays/controls";
 import { useMapOverlays } from "../map-overlays/use-overlays";
 import { SkeletonRows } from "../plants/skeleton-list";
+import { MotionPanel, ReplayStops } from "./motion-panel";
 import { withSampleSurroundings } from "./sample-surroundings";
 import { detectSupport, type Support } from "./support";
+import { useMotion } from "./use-motion";
 import { Line3D } from "./view3d";
 
 let detected: Support | undefined;
@@ -31,15 +33,17 @@ function Inner() {
   const support = useSupport();
   const [anyway, setAnyway] = useState(false);
   const [failed, setFailed] = useState(false);
+  const stored = layout.data?.layout ?? null;
+  const published = useMemo(() => (stored && !API_CONFIGURED && query.get("surround") === "1" ? withSampleSurroundings(stored, !query.get("sample")) : stored), [stored, query]);
+  const shownLive = overlays.frame && live.data ? { ...live.data.data, machines: overlays.frame.machines } : live.data?.data;
+  const motion = useMotion({ lineId: id, layout: published, machines: shownLive?.machines, overlays, mockMachines: mock, weak: support === "weak" });
 
   if (ctx.error != null) return <ErrorNotice error={ctx.error} />;
   if (!ctx.data) return <SkeletonRows rows={6} label="Loading line" />;
   const { line, plant } = ctx.data;
   const in3d = !failed && (support === "ok" || (support === "weak" && anyway));
-  const shown = overlays.frame && live.data ? { ...live.data.data, machines: overlays.frame.machines } : live.data?.data;
+  const shown = shownLive;
   const constraintId = overlays.frame ? overlays.frame.constraintId : live.data?.constraintId ?? null;
-  const stored = layout.data?.layout ?? null;
-  const published = stored && !API_CONFIGURED && query.get("surround") === "1" ? withSampleSurroundings(stored, !query.get("sample")) : stored;
   return (
     <div className="mx-auto max-w-7xl">
       <Breadcrumbs items={[
@@ -61,6 +65,8 @@ function Inner() {
       <LineTabs lineId={line.id} />
       {error != null && <div className="mb-4"><ErrorNotice error={error} /></div>}
       <OverlayControls o={overlays} />
+      {in3d && <ReplayStops o={overlays} />}
+      {in3d && published && <MotionPanel motion={motion} />}
       {published && support && !in3d && (
         <Card className="mb-3 flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm text-ink" data-no-3d>
           <p>
@@ -72,11 +78,11 @@ function Inner() {
         </Card>
       )}
       {live.data && shown && layout.data && support
-        ? <LineBody layout={published} kiosk={false} startedAt={layout.data.at} marks={overlays.marks}
+        ? <LineBody layout={published} kiosk={false} startedAt={layout.data.at} marks={overlays.marks} at={overlays.frame ? overlays.t : undefined}
             live={shown}
             constraintId={constraintId}
             drawing={in3d && published
-              ? (props) => <Line3D {...props} lineId={line.id} layout={published} machines={shown.machines} constraintId={constraintId} marks={overlays.marks} light={support === "weak"} startedAt={layout.data!.at} onFail={() => setFailed(true)} />
+              ? (props) => <Line3D {...props} lineId={line.id} layout={published} machines={shown.machines} constraintId={constraintId} marks={overlays.marks} moving={motion.moving} light={support === "weak"} startedAt={layout.data!.at} onFail={() => setFailed(true)} />
               : undefined} />
         : error == null ? <SkeletonRows rows={6} label="Loading line in 3D" /> : null}
       {live.data && <LineModels machines={live.data.data.machines} />}

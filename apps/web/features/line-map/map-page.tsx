@@ -36,9 +36,9 @@ function Legend() {
 
 /** The line with its drawing (2D unless `drawing` is given), strip and list (brief 340), and the rule. A phone gets no
  *  2D drawing, only the strip and the list. */
-export function LineBody({ layout, live, constraintId, kiosk, startedAt, drawing, marks: overlayMarks }: {
+export function LineBody({ layout, live, constraintId, kiosk, startedAt, drawing, marks: overlayMarks, at }: {
   layout: Layout | null; live: LineLive; constraintId: string | null; kiosk: boolean; startedAt?: number;
-  drawing?: (props: PictureProps) => ReactNode; marks?: Marks;
+  drawing?: (props: PictureProps) => ReactNode; marks?: Marks; at?: number;
 }) {
   const phone = usePhone() && !kiosk;
   const lineId = useParams<{ id: string }>().id;
@@ -83,7 +83,7 @@ export function LineBody({ layout, live, constraintId, kiosk, startedAt, drawing
           No floor drawing is published for this line yet, so it is shown as a list. Import the plant&apos;s CAD floor plan to draw it to scale{kiosk ? "." : <>, or <Link className="underline" href={`/lines/${encodeURIComponent(lineId)}/draft-layout`}>draft a map from the machine list</Link>.</>}
         </Card>
       )}
-      <LineView lineId={lineId} layout={layout} machines={rows} constraintId={constraintId} kiosk={kiosk} picture={picture} marks={marks} />
+      <LineView lineId={lineId} layout={layout} machines={rows} constraintId={constraintId} kiosk={kiosk} picture={picture} marks={marks} at={at} />
       {kiosk && !layout && <MapList label="Machines in flow order" machines={rows} constraintId={constraintId} links={false} marks={marks} />}
       <Legend />
     </>
@@ -151,7 +151,7 @@ function Inner() {
       {error != null && <div className="mb-4"><ErrorNotice error={error} /></div>}
       <OverlayControls o={overlays} />
       {live.data && layout.data
-        ? <LineBody layout={layout.data.layout} kiosk={false} startedAt={layout.data.at} marks={overlays.marks}
+        ? <LineBody layout={layout.data.layout} kiosk={false} startedAt={layout.data.at} marks={overlays.marks} at={overlays.frame ? overlays.t : undefined}
             live={overlays.frame ? { ...live.data.data, machines: overlays.frame.machines } : live.data.data}
             constraintId={overlays.frame ? overlays.frame.constraintId : live.data.constraintId} />
         : error == null ? <SkeletonRows rows={6} label="Loading line map" /> : null}

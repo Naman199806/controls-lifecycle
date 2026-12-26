@@ -21,6 +21,8 @@ test("3D: 60 machines stay above 10 frames a second with the processor slowed 4x
   // Only what needs someone is labelled on the whole line (brief 340): two stops and the machine holding it back.
   await expect(region.locator("[data-machine]")).toHaveCount(3);
 
+  // Brief 341: the budget holds with product moving on the belts.
+  await expect(region.locator("[data-travel]")).toHaveAttribute("data-motion", "moving");
   await session.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   const spin = () => region.evaluate(async (el, frames) => {
     const next = () => new Promise<number>((done) => requestAnimationFrame(done));

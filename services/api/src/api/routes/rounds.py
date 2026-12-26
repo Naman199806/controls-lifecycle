@@ -21,6 +21,7 @@ from uuid import UUID, uuid4
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response
 from pydantic import BaseModel, Field
 
+from ..area_scope import AREA_DESCRIPTION, scope_of
 from ..db import tenant_db
 from ..deps import require
 from .floor import EXT_TYPE, PHOTO_REF_RE
@@ -218,15 +219,24 @@ def _docs():
 
 
 @router.get("/plants/{plant_id}/rounds", response_model=RoundsOut)
-def list_rounds(plant_id: UUID, line_id: Optional[UUID] = None, principal=READ) -> Any:
+def list_rounds(plant_id: UUID, line_id: Optional[UUID] = None,
+                area: Optional[str] = Query(None, max_length=64, description=AREA_DESCRIPTION), principal=READ) -> Any:
     with tenant_db(principal) as s:
-        return _repo().list_rounds(s, plant_id, line_id=line_id)
+        out = _repo().list_rounds(s, plant_id, line_id=line_id)
+        scope = scope_of(s, line_id, area) if line_id else None
+    if scope:
+        out["rounds"] = [r for r in out["rounds"] if _covers(scope, r["machine_ids"])]
+    return out
 
 
 @router.put("/rounds/{section_id}/schedule", response_model=RoundSchedule)
 def set_schedule(section_id: UUID, body: ScheduleIn, principal=WRITE) -> Any:
     with tenant_db(principal) as s:
         return _repo().set_schedule(s, section_id, frequency=body.frequency, team_id=body.team_id, tz=body.tz)
+
+
+def _covers(scope: Any, machine_ids: list) -> bool:
+    return any(scope.holds(m) for m in machine_ids) if machine_ids else scope.holds(None)
 
 
 def _attach_photo(principal: Any, s: Any, finding: dict[str, Any], by: tuple[UUID, str]) -> None:
@@ -287,9 +297,16 @@ def sync_rounds(body: RoundSyncIn, principal=WRITE) -> RoundSyncOut:
 
 
 @router.get("/plants/{plant_id}/rounds/compliance", response_model=RoundComplianceOut)
-def compliance(plant_id: UUID, line_id: Optional[UUID] = None, days: int = Query(14, ge=1, le=90), principal=READ) -> Any:
+def compliance(plant_id: UUID, line_id: Optional[UUID] = None, days: int = Query(14, ge=1, le=90),
+               area: Optional[str] = Query(None, max_length=64, description=AREA_DESCRIPTION), principal=READ) -> Any:
     with tenant_db(principal) as s:
-        return _repo().compliance(s, plant_id, line_id=line_id, days=days)
+        scope = scope_of(s, line_id, area) if line_id else None
+        rounds = None
+        if scope:      # a round belongs to an area when one of its checkpoints is there
+            rounds = {r["section_id"]: r["machine_ids"] for r in _repo().list_rounds(s, plant_id, line_id=line_id)["rounds"]}
+            rounds = {k for k, ids in rounds.items() if _covers(scope, ids)}
+        only = {"only_rounds": rounds, "holds": scope.holds} if scope else {}
+        return _repo().compliance(s, plant_id, line_id=line_id, days=days, **only)
 
 
 @router.post("/rounds/trends/link", status_code=204)

@@ -37,6 +37,10 @@ LABELS = {"line_down": "Line down", "oee_below_target": "OEE below target", "una
           "review_waiting": "Review waiting", "critical_spare_below_min": "Critical spare below minimum"}
 
 
+# these are about the line as a whole (its OEE, a review of it): no area to limit them to
+LINE_WIDE_KINDS = ("oee_below_target", "review_waiting")
+
+
 class AlertRuleBody(BaseModel):
     kind: Kind
     threshold: Optional[float] = Field(default=None, ge=0, le=100000)
@@ -47,6 +51,8 @@ class AlertRuleBody(BaseModel):
     utc_offset_minutes: int = Field(default=0, ge=-840, le=840)
     escalate_after_minutes: int = Field(default=alerting.DEFAULT_ESCALATE_MINUTES, ge=1, le=1440)
     daily_cap: int = Field(default=alerting.DEFAULT_DAILY_CAP, ge=1, le=alerting.MAX_DAILY_CAP)
+    area_id: Optional[str] = Field(default=None, min_length=1, max_length=64,
+                                   description="One approved area of the line (brief 346); null = the whole line")
 
 
 class AlertRulesIn(BaseModel):
@@ -154,6 +160,7 @@ def rules_out(line_id: UUID, role: str, saved: list) -> AlertRulesOut:
             kind=kind, threshold=src.threshold, enabled=src.enabled, channel=src.channel,  # type: ignore[arg-type]
             quiet_start=src.quiet_start, quiet_end=src.quiet_end, utc_offset_minutes=src.utc_offset_minutes,
             escalate_after_minutes=src.escalate_after_minutes, daily_cap=src.daily_cap,
+            area_id=getattr(r, "area_id", None),
             label=LABELS[kind], unit=alerting.UNITS[kind], saved=r is not None))
     return AlertRulesOut(line_id=line_id, role=role, rules=out)
 
@@ -179,7 +186,8 @@ def put_alert_rules(line_id: UUID, body: AlertRulesIn, principal=Depends(require
     from store._sql import require_visible
     items = [alerts.AlertRuleIn(kind=r.kind, threshold=r.threshold, enabled=r.enabled, channel=r.channel,
                                 quiet_start=r.quiet_start, quiet_end=r.quiet_end, utc_offset_minutes=r.utc_offset_minutes,
-                                escalate_after_minutes=r.escalate_after_minutes, daily_cap=r.daily_cap)
+                                escalate_after_minutes=r.escalate_after_minutes, daily_cap=r.daily_cap,
+                                area_id=None if r.kind in LINE_WIDE_KINDS else r.area_id)
              for r in body.rules]
     with tenant_db(principal) as s:
         require_visible(s, "line", line_id)

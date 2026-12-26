@@ -13,6 +13,10 @@ import { useLoad } from "@/features/plants/use-load";
 import { LineTabs } from "@/features/lines/line-tabs";
 import { useMachineRedirect } from "@/features/lines/machine-redirect";
 import { getLineKpis } from "@/features/kpis/api";
+import { AreaFilter } from "@/features/line-areas/area-filter";
+import { AreaNumbers } from "@/features/line-areas/area-numbers";
+import { useLineArea } from "@/features/line-areas/use-line-area";
+import { useT } from "@/lib/i18n/use-locale";
 import { LineKpiView } from "@/features/kpis/kpi-view";
 import { getDataQuality } from "@/features/data-quality/api";
 import { windowHours } from "@/features/data-quality/logic";
@@ -24,6 +28,8 @@ const MesImportCard = dynamic(() => import("@/features/kpis/import-card").then((
 function LineKpisInner() {
   const { id } = useParams<{ id: string }>();
   const [days, setDays] = useState(7);
+  const areas = useLineArea(id);
+  const { t } = useT();
   const ctx = useLoad(async () => {
     const line = await getLine(id);
     return { line, plant: await getPlant(line.plant_id) };
@@ -60,7 +66,10 @@ function LineKpisInner() {
         } />
       {/* Brief 143: the import card is not the answer; it sits below the details. */}
       <LineTabs lineId={line.id} />
+      <AreaFilter state={areas} />
       <div className="space-y-6">
+        {areas.data.offered && <AreaNumbers lineId={line.id} days={days} scope={areas.scope} />}
+        {areas.scope && <p className="text-sm font-semibold text-ink-muted">{t("area.whole_caption")}</p>}
         {kpis.error != null ? <ErrorNotice error={kpis.error} />
           : !kpis.data ? <PageSkeleton shape="tiles" label="Loading KPIs" />
           : <LineKpiView data={kpis.data} trust={trust.data} lineId={line.id} />}

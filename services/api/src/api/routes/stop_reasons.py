@@ -28,6 +28,7 @@ from pydantic import BaseModel, Field
 
 from .. import stop_reasons_rules as rules
 from ..db import tenant_db
+from ..area_scope import AREA_DESCRIPTION, scope_of
 from ..deps import require
 
 router = APIRouter(tags=["stop-reasons"])
@@ -120,6 +121,8 @@ class StopQueueOut(BaseModel):
     tiles: list[StopReasonChoice] = Field(description="The six most used reasons, most used first")
     reasons: list[StopReasonChoice] = Field(description="Every reason, for search")
     stops: list[StopQueueItem]
+    area_name: Optional[str] = None
+    waiting_elsewhere: int = Field(default=0, description="Stops with no reason outside the chosen area")
 
 
 class StopReasonIn(BaseModel):
@@ -425,7 +428,7 @@ def _earlier(rows: list[StopRow]) -> list[tuple[rules.StopRec, rules.Given]]:
     return [(r.stop, g) for r in rows for g in r.reasons if g.segment == 0]
 
 
-def _queue(principal: Any, *, machine_id: Optional[UUID], line_id: Optional[UUID]) -> StopQueueOut:
+def _queue(principal: Any, *, machine_id: Optional[UUID], line_id: Optional[UUID], area: Optional[str] = None) -> StopQueueOut:
     tenant_id, _ = _ids(principal)
     src, tree, now = _source(), _loss_tree(), get_now()
     with tenant_db(principal) as s:
@@ -446,12 +449,19 @@ def _queue(principal: Any, *, machine_id: Optional[UUID], line_id: Optional[UUID
         for mid in {r.stop.machine_id for r in rows} | ({str(machine_id)} if machine_id else set()):
             fmap.update({(rules.norm_fault(k) or ""): v for k, v in tree.fault_map(s, tenant_id, UUID(mid)).items()})
         used = src.usage(s, tenant_id, plant_id, now - timedelta(days=USAGE_DAYS))
-    queue = build_queue(rows, reasons=reasons, fault_map=fmap, history=_earlier(rows))[:QUEUE_MAX]
+        scope = scope_of(s, line_id, area) if machine_id is None else None
+    queue = build_queue(rows, reasons=reasons, fault_map=fmap, history=_earlier(rows))
+    elsewhere = 0
+    if scope:      # before the cap, so an area's older stops are not crowded out by another area's newer ones
+        here = [q for q in queue if scope.holds(q.machine_id)]
+        elsewhere, queue = len(queue) - len(here), here
+    queue = queue[:QUEUE_MAX]
     top = rules.top_reason_ids(used, reasons)
     # Fewer than six used so far: fill with the tree's own order so there are always tiles to tap.
     tiles = [reasons[i] for i in top] + [r for r in reasons.values() if r.id not in top][: max(0, rules.TOP_TILES - len(top))]
     return StopQueueOut(machine_id=None if machine_id is None else str(machine_id), line_id=str(line), threshold_minutes=rules.LONG_STOP_MIN,
-                    sample_tree=tree.is_sample(), tiles=[_out(r) for r in tiles], reasons=[_out(r) for r in reasons.values()], stops=queue)
+                    sample_tree=tree.is_sample(), tiles=[_out(r) for r in tiles], reasons=[_out(r) for r in reasons.values()], stops=queue,
+                        area_name=scope.name if scope else None, waiting_elsewhere=elsewhere)
 
 
 # ---- routes ---------------------------------------------------------------------------------------------------------
@@ -462,8 +472,9 @@ def machine_queue(machine_id: UUID = Path(...), principal=READ) -> StopQueueOut:
 
 
 @router.get("/lines/{line_id}/stop-reasons/queue", response_model=StopQueueOut)
-def line_queue(line_id: UUID = Path(...), principal=READ) -> StopQueueOut:
-    return _queue(principal, machine_id=None, line_id=line_id)
+def line_queue(line_id: UUID = Path(...), area: Optional[str] = Query(None, max_length=64, description=AREA_DESCRIPTION),
+               principal=READ) -> StopQueueOut:
+    return _queue(principal, machine_id=None, line_id=line_id, area=area)
 
 
 def _check_photo(ref: Optional[str]) -> None:
@@ -622,7 +633,8 @@ def _windows(cal: Optional[dict[str, Any]], start: datetime, end: datetime, days
 
 
 @router.get("/lines/{line_id}/stop-reasons/coverage", response_model=StopCoverageOut)
-def coverage(line_id: UUID = Path(...), days: int = Query(7, ge=1, le=31), principal=READ) -> StopCoverageOut:
+def coverage(line_id: UUID = Path(...), days: int = Query(7, ge=1, le=31),
+             area: Optional[str] = Query(None, max_length=64, description=AREA_DESCRIPTION), principal=READ) -> StopCoverageOut:
     tenant_id, _ = _ids(principal)
     src, now = _source(), get_now()
     start = now - timedelta(days=days)
@@ -631,6 +643,9 @@ def coverage(line_id: UUID = Path(...), days: int = Query(7, ge=1, le=31), princ
             raise HTTPException(404, "No such line")
         cal = src.calendar(s, tenant_id, line_id)
         rows = src.stops(s, tenant_id, machine_id=None, line_id=line_id, start=start, end=now)
+        scope = scope_of(s, line_id, area)
+    if scope:
+        rows = [r for r in rows if scope.holds(r.stop.machine_id)]
     wins, by_shift = _windows(cal, start, now, days)
     cov = rules.coverage(wins, [r.stop for r in rows], [g for r in rows for g in r.reasons],
                          {r.stop.id: r.split_at for r in rows if r.split_at})

@@ -28,6 +28,7 @@ from store import focus as focus_store
 from store import pilot as pilot_store
 from store._sql import one_or_none
 
+from ..area_scope import AREA_DESCRIPTION, scope_of
 from ..db import tenant_db
 from ..deps import require
 
@@ -129,6 +130,8 @@ class FocusHomeOut(BaseModel):
     notes: list[str]
     method: str = METHOD
     fix_first_rule: str = FIX_FIRST_RULE
+    area_name: Optional[str] = Field(default=None, description="Set when the numbers are of one area only")
+    open_stops_elsewhere: int = Field(default=0, description="Open stops outside that area: never silently hidden")
 
 
 # ---- the numbers (pure) ---------------------------------------------------------------------
@@ -291,6 +294,7 @@ def delete_focus(principal=Depends(require("plant:read"))) -> FocusSettingOut:
 
 @router.get("/focus/home", response_model=FocusHomeOut)
 def focus_home(line_id: Optional[UUID] = Query(default=None, description="Default: the pilot line"),
+               area: Optional[str] = Query(default=None, max_length=64, description=AREA_DESCRIPTION),
                principal=Depends(require("plant:read")), today: date = Depends(get_focus_today)) -> FocusHomeOut:
     with tenant_db(principal) as s:
         if line_id is None:
@@ -304,7 +308,14 @@ def focus_home(line_id: Optional[UUID] = Query(default=None, description="Defaul
         earliest = min(base.since, week.since, today - timedelta(days=FIX_FIRST_DAYS)) - timedelta(days=REPEAT_DAYS)
         orders = _orders(s, line_id, earliest, today)
         open_stops = cockpit_store.open_incidents(s, line_id)
+        scope = scope_of(s, line_id, area)
+    elsewhere = 0
+    if scope:
+        orders = [o for o in orders if scope.holds(o.machine_id)]
+        here = [i for i in open_stops if scope.holds(i.machine_id)]
+        elsewhere, open_stops = len(open_stops) - len(here), here
     return FocusHomeOut(
+        area_name=scope.name if scope else None, open_stops_elsewhere=elsewhere,
         line_id=line_id, line_name=line.name, as_of=today,
         week=FocusWindowOut(since=week.since, until=week.until, days=week.days, label=week.label,
                             stops=len(stops_in(orders, week))),

@@ -31,24 +31,26 @@ export interface PictureProps {
   onArea: (areaId: string) => void;
 }
 
-/** The minute, for "stopped N min"; it moves on by itself. */
-function useNow() {
+/** The minute, for "stopped N min"; it moves on by itself, or is the replay's moment. */
+function useNow(at?: number) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 10_000);
     return () => clearInterval(t);
   }, []);
-  return now;
+  return at ?? now;
 }
 
-export function LineView({ lineId, layout, machines, constraintId, kiosk, picture, marks }: {
+export function LineView({ lineId, layout, machines, constraintId, kiosk, picture, marks, at }: {
   lineId: string; layout: Layout | null; machines: ReadonlyArray<LineMachine>; constraintId: string | null; kiosk: boolean;
   /** Absent where there is no picture: a line with no drawing, and the 2D map on a phone. */
   picture?: (props: PictureProps) => ReactNode;
   marks?: Marks;
+  /** A replay's moment: a stop is as old as it was then. Absent for live. */
+  at?: number;
 }) {
   const phone = usePhone() && !kiosk;
-  const now = useNow();
+  const now = useNow(at);
   const { place, go } = usePlace();
   const [editing, setEditing] = useState(false);
 

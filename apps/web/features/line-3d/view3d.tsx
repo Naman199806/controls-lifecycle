@@ -19,7 +19,7 @@ import { MarkChips } from "../map-overlays/controls";
 import type { Marks } from "../map-overlays/types";
 import { getMachineModels } from "./models";
 import { blocks, cameraFor, floorOf, focusPose, projectPoint, tween, type Pose, type ViewName } from "./scene";
-import { createStage, type Spot, type Stage } from "./stage";
+import { createStage, type Moving, type Spot, type Stage } from "./stage";
 import { isLook, lookOf, planSurrounds, type LookName, type Surround } from "./surroundings";
 
 const LOOK_KEY = "racklore.line3d.look";
@@ -40,8 +40,10 @@ const SLOW_MS = 25;
 const REST_MS = 150;
 const LABEL = "invisible absolute left-0 top-0 w-max will-change-transform";
 
-export function Line3D({ lineId, layout, machines, constraintId, marks, light, startedAt, onFail, labels, areaLabels, focus, selected, minutes, onSelect, onArea }: PictureProps & {
-  lineId: string; layout: Layout; marks?: Marks; machines: ReadonlyArray<LiveMachine>; constraintId: string | null;
+export function Line3D({ lineId, layout, machines, constraintId, marks, moving, light, startedAt, onFail, labels, areaLabels, focus, selected, minutes, onSelect, onArea }: PictureProps & {
+  lineId: string; layout: Layout; marks?: Marks;
+  /** Product on the belts (brief 341). */
+  moving: Moving | null; machines: ReadonlyArray<LiveMachine>; constraintId: string | null;
   /** A weak device that asked for 3D anyway. */
   light: boolean;
   /** performance.now() when the layout arrived: the first drawing reports how long it took (data-draw-ms). */
@@ -171,6 +173,8 @@ export function Line3D({ lineId, layout, machines, constraintId, marks, light, s
   useEffect(() => {
     stage.current?.update(machines, new Map(machines.map((m) => [m.id, statusOf(m).state])), constraintId);
   }, [ready, machines, constraintId]);
+
+  useEffect(() => { stage.current?.flow(moving); }, [ready, moving]);
 
   // Fly to what is chosen, or back to the whole line in the chosen view.
   const stop = () => cancelAnimationFrame(flight.current);

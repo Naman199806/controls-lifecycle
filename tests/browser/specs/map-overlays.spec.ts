@@ -47,6 +47,8 @@ test.describe("map overlays @ 1440", () => {
     for (let i = 0; i < 50; i++) await page.keyboard.press("ArrowRight");
     await expect(page.locator(`${map} [data-state="faulted"]`)).toHaveCount(1);
     await expect(page.locator(`${map} [data-state="blocked"], ${map} [data-state="starved"]`).first()).toBeVisible();
+    // A stop is as old as it was at that moment of the shift, not as old as it is today.
+    await expect(page.getByText(/Faulted \d{1,2} min/).first()).toBeVisible();
     await page.getByRole("combobox", { name: "Replay speed" }).selectOption("60");
     const before = await time.innerText();
     await page.getByRole("button", { name: "Play", exact: true }).click();

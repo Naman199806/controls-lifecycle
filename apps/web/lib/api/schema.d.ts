@@ -5277,6 +5277,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/area-filter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Area Filter */
+        get: operations["area_filter_lines__line_id__area_filter_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/area-numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Area Numbers */
+        get: operations["area_numbers_lines__line_id__area_numbers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/areas": {
         parameters: {
             query?: never;
@@ -6541,6 +6575,23 @@ export interface paths {
          * @description PLC changes detected on the line with no approved MOC linked. A flag for the cockpit and the change log.
          */
         get: operations["unapproved_lines__line_id__moc_unapproved_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/motion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Motion */
+        get: operations["line_motion_lines__line_id__motion_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9859,6 +9910,23 @@ export interface paths {
         put?: never;
         /** Resolve Alert */
         post: operations["resolve_alert_me_alerts__alert_id__resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Areas */
+        get: operations["my_areas_me_areas_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -16410,6 +16478,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/shift-reports/{report_id}/area": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Shift Report Area */
+        get: operations["get_shift_report_area_shift_reports__report_id__area_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/shift-reports/{report_id}/rebuild": {
         parameters: {
             query?: never;
@@ -19765,6 +19850,11 @@ export interface components {
         /** AlertRuleBody */
         AlertRuleBody: {
             /**
+             * Area Id
+             * @description One approved area of the line (brief 346); null = the whole line
+             */
+            area_id?: string | null;
+            /**
              * Channel
              * @default push
              * @enum {string}
@@ -19804,6 +19894,11 @@ export interface components {
         };
         /** AlertRuleOut */
         AlertRuleOut: {
+            /**
+             * Area Id
+             * @description One approved area of the line (brief 346); null = the whole line
+             */
+            area_id?: string | null;
             /**
              * Channel
              * @default push
@@ -20399,6 +20494,67 @@ export interface components {
              * @default true
              */
             archived: boolean;
+        };
+        /** AreaChoice */
+        AreaChoice: {
+            /**
+             * Id
+             * @description 'none' is the machines in no approved area
+             */
+            id: string;
+            /** Machine Ids */
+            machine_ids: string[];
+            /** Name */
+            name: string;
+        };
+        /** AreaFilterOut */
+        AreaFilterOut: {
+            /**
+             * Areas
+             * @description Approved areas in flow order
+             */
+            areas?: components["schemas"]["AreaChoice"][];
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** My Area */
+            my_area?: string | null;
+            /** Not In Area */
+            not_in_area?: string[];
+            /**
+             * Offered
+             * @description False: no approved areas, or 12 machines or fewer. Show nothing.
+             */
+            offered: boolean;
+            /**
+             * Since
+             * @description When these areas were approved; past numbers use them
+             */
+            since?: string | null;
+            /**
+             * Total
+             * @default 0
+             */
+            total: number;
+        };
+        /** AreaNumbersOut */
+        AreaNumbersOut: {
+            /** Area Id */
+            area_id: string;
+            /** Downtime Seconds */
+            downtime_seconds: number;
+            /** Machines */
+            machines: number;
+            /** Mttr Minutes */
+            mttr_minutes?: number | null;
+            /** Name */
+            name: string;
+            /** Scrap */
+            scrap: number;
+            /** Stops */
+            stops: number;
         };
         /** AskDroppedOut */
         AskDroppedOut: {
@@ -28601,6 +28757,11 @@ export interface components {
         /** FocusHomeOut */
         FocusHomeOut: {
             /**
+             * Area Name
+             * @description Set when the numbers are of one area only
+             */
+            area_name?: string | null;
+            /**
              * As Of
              * Format: date
              */
@@ -28631,6 +28792,12 @@ export interface components {
             numbers: components["schemas"]["FocusNumberOut"][];
             /** Open Stops */
             open_stops: components["schemas"]["FocusOpenStopOut"][];
+            /**
+             * Open Stops Elsewhere
+             * @description Open stops outside that area: never silently hidden
+             * @default 0
+             */
+            open_stops_elsewhere: number;
             week: components["schemas"]["FocusWindowOut"];
         };
         /** FocusNumberOut */
@@ -29195,6 +29362,11 @@ export interface components {
              * @enum {string}
              */
             kind: "down" | "safety" | "loss" | "work_order" | "fix";
+            /**
+             * Machine Id
+             * @description The record's machine, for the area filter
+             */
+            machine_id?: string | null;
             /** Minutes */
             minutes: number | null;
             /** Rank */
@@ -33118,6 +33290,31 @@ export interface components {
             machine_ids: string[];
             /** Name */
             name: string;
+        };
+        /** LineAreaNumbersOut */
+        LineAreaNumbersOut: {
+            /**
+             * Areas
+             * @description Flow order, 'not in an area' last
+             */
+            areas?: components["schemas"]["AreaNumbersOut"][];
+            /** Days */
+            days: number;
+            line?: components["schemas"]["AreaNumbersOut"] | null;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Offered */
+            offered: boolean;
+            /** Since */
+            since?: string | null;
+            /**
+             * Source
+             * @default Unplanned stop seconds and scrap counts from the plant's imported stop and count rows, by the areas approved for this line.
+             */
+            source: string;
         };
         /** LineAreasBody */
         LineAreasBody: {
@@ -38022,6 +38219,71 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** MotionMachine */
+        MotionMachine: {
+            /**
+             * Counter
+             * @description A good counter is mapped on a connection that is on
+             */
+            counter: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Count At */
+            last_count_at: string | null;
+            /** Levels */
+            levels: components["schemas"]["ReplayBuffer"][];
+            /** Name */
+            name: string;
+            /**
+             * Old After Seconds
+             * @description A count older than this is old (rules.motion.old_after)
+             */
+            old_after_seconds: number;
+            /**
+             * Running
+             * @description By the newest mapped run-state reading (live only)
+             */
+            running: boolean | null;
+            /**
+             * Silent
+             * @description The collector delivers nothing new (live only)
+             */
+            silent: ("quiet" | "down" | "waiting") | null;
+            /** Silent Since */
+            silent_since: string | null;
+            /** Steps */
+            steps: components["schemas"]["RateStepOut"][];
+        };
+        /** MotionOut */
+        MotionOut: {
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Level Fresh Seconds */
+            level_fresh_seconds: number;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Machines */
+            machines: components["schemas"]["MotionMachine"][];
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+        };
         /** MoveIn */
         MoveIn: {
             /** Before Id */
@@ -38055,6 +38317,40 @@ export interface components {
             on_hand_after: number;
             /** Work Order Ref */
             work_order_ref: string | null;
+        };
+        /** MyAreaLine */
+        MyAreaLine: {
+            /** Areas */
+            areas: components["schemas"]["AreaChoice"][];
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /** My Area */
+            my_area?: string | null;
+            /** Total */
+            total: number;
+        };
+        /** MyAreaPick */
+        MyAreaPick: {
+            /**
+             * Area Id
+             * @description null = whole line
+             */
+            area_id?: string | null;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+        };
+        /** MyAreasOut */
+        MyAreasOut: {
+            /** Lines */
+            lines: components["schemas"]["MyAreaLine"][];
         };
         /** MyLineCard */
         MyLineCard: {
@@ -38301,6 +38597,17 @@ export interface components {
         MyLinesWeekly: {
             /** Enabled */
             enabled: boolean;
+        };
+        /**
+         * MyProfileIn
+         * @description My own preferences. ``my_area`` (brief 346) is only the default of my own area filter on one line.
+         */
+        MyProfileIn: {
+            /** Home Line Id */
+            home_line_id?: string | null;
+            my_area?: components["schemas"]["MyAreaPick"] | null;
+            /** Persona */
+            persona?: ("engineer" | "manager" | "maintenance" | "quality" | "controls") | null;
         };
         /** MySidebarOut */
         MySidebarOut: {
@@ -45383,6 +45690,24 @@ export interface components {
             spares: number;
             verdict: components["schemas"]["Verdict"];
         };
+        /** RateStepOut */
+        RateStepOut: {
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /**
+             * Per Min
+             * @description Good parts a minute; null where it could not be measured
+             */
+            per_min: number | null;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+        };
         /** Rca */
         Rca: {
             fishbone?: components["schemas"]["Fishbone"];
@@ -49749,6 +50074,27 @@ export interface components {
             /** Storeroom Name */
             storeroom_name: string;
         };
+        /** ShiftAreaOut */
+        ShiftAreaOut: {
+            /** Area Id */
+            area_id: string;
+            /** Area Name */
+            area_name: string;
+            /** Downtime Seconds */
+            downtime_seconds: number;
+            /** Machines */
+            machines: number;
+            /** Mttr Minutes */
+            mttr_minutes?: number | null;
+            /** Scrap */
+            scrap: number;
+            /** Sections */
+            sections: components["schemas"]["api__routes__shifts__SectionOut"][];
+            /** Stops */
+            stops: number;
+            /** Total */
+            total: number;
+        };
         /** ShiftBuildIn */
         ShiftBuildIn: {
             /**
@@ -51742,8 +52088,12 @@ export interface components {
         StopPartOut: {
             /** Department Key */
             department_key: string | null;
+            /** Line Id */
+            line_id?: string | null;
             /** Line Name */
             line_name: string;
+            /** Machine Id */
+            machine_id?: string | null;
             /** Machine Name */
             machine_name: string | null;
             /** Minutes */
@@ -51803,6 +52153,8 @@ export interface components {
         };
         /** StopQueueOut */
         StopQueueOut: {
+            /** Area Name */
+            area_name?: string | null;
             /** Line Id */
             line_id: string;
             /** Machine Id */
@@ -51826,6 +52178,12 @@ export interface components {
              * @description The six most used reasons, most used first
              */
             tiles: components["schemas"]["StopReasonChoice"][];
+            /**
+             * Waiting Elsewhere
+             * @description Stops with no reason outside the chosen area
+             * @default 0
+             */
+            waiting_elsewhere: number;
         };
         /** StopReasonChoice */
         StopReasonChoice: {
@@ -66309,6 +66667,8 @@ export interface operations {
             query?: {
                 /** @description Default: the pilot line */
                 line_id?: string | null;
+                /** @description One approved area of the line, or 'none' for the machines in no area. Left out, unknown, or a line of 12 machines or fewer: the whole line. */
+                area?: string | null;
             };
             header?: never;
             path?: never;
@@ -69586,6 +69946,70 @@ export interface operations {
             };
         };
     };
+    area_filter_lines__line_id__area_filter_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AreaFilterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    area_numbers_lines__line_id__area_numbers_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineAreaNumbersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     line_areas_lines__line_id__areas_get: {
         parameters: {
             query?: never;
@@ -72504,6 +72928,42 @@ export interface operations {
             };
         };
     };
+    line_motion_lines__line_id__motion_get: {
+        parameters: {
+            query?: {
+                /** @description Start of the window (ISO 8601) */
+                start?: string | null;
+                /** @description End of the window (ISO 8601) */
+                end?: string | null;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MotionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     line_oem_bulletins_lines__line_id__oem_bulletins_get: {
         parameters: {
             query?: never;
@@ -74922,6 +75382,8 @@ export interface operations {
         parameters: {
             query?: {
                 days?: number;
+                /** @description One approved area of the line, or 'none' for the machines in no area. Left out, unknown, or a line of 12 machines or fewer: the whole line. */
+                area?: string | null;
             };
             header?: never;
             path: {
@@ -74953,7 +75415,10 @@ export interface operations {
     };
     line_queue_lines__line_id__stop_reasons_queue_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description One approved area of the line, or 'none' for the machines in no area. Left out, unknown, or a line of 12 machines or fewer: the whole line. */
+                area?: string | null;
+            };
             header?: never;
             path: {
                 line_id: string;
@@ -79705,6 +80170,26 @@ export interface operations {
             };
         };
     };
+    my_areas_me_areas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyAreasOut"];
+                };
+            };
+        };
+    };
     my_deliveries_me_deliveries_get: {
         parameters: {
             query?: {
@@ -80353,7 +80838,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ProfileIn"];
+                "application/json": components["schemas"]["MyProfileIn"];
             };
         };
         responses: {
@@ -86868,6 +87353,8 @@ export interface operations {
         parameters: {
             query?: {
                 line_id?: string | null;
+                /** @description One approved area of the line, or 'none' for the machines in no area. Left out, unknown, or a line of 12 machines or fewer: the whole line. */
+                area?: string | null;
             };
             header?: never;
             path: {
@@ -86902,6 +87389,8 @@ export interface operations {
             query?: {
                 line_id?: string | null;
                 days?: number;
+                /** @description One approved area of the line, or 'none' for the machines in no area. Left out, unknown, or a line of 12 machines or fewer: the whole line. */
+                area?: string | null;
             };
             header?: never;
             path: {
@@ -93505,6 +93994,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ShiftReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_shift_report_area_shift_reports__report_id__area_get: {
+        parameters: {
+            query: {
+                /** @description One approved area of the line, or 'none' for the machines in no area. Left out, unknown, or a line of 12 machines or fewer: the whole line. */
+                area: string;
+            };
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftAreaOut"];
                 };
             };
             /** @description Validation Error */

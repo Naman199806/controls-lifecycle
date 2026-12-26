@@ -6,6 +6,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Badge, Button, ButtonLink, Card, CardHeader, cx, EmptyState, Field, Input, PageHeader, Select } from "@/components/ui/primitives";
+import { getMyAreas } from "@/features/line-areas/api";
+import { AreaFilter, useScopeText } from "@/features/line-areas/area-filter";
+import { useLineArea, useLineParam } from "@/features/line-areas/use-line-area";
+import { useLoad } from "@/features/plants/use-load";
+import { useT } from "@/lib/i18n/use-locale";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { Loading } from "@/components/ui/states";
 import { PeopleStack, StatusBadge } from "@/features/tickets/bits";
@@ -16,7 +21,18 @@ import { CAUSE_DEPARTMENTS, causeTotals, DEPARTMENTS, IDEA_CATEGORIES, kindOf, k
 import { useDepartmentQueue, type Queue, type Row } from "./use-department";
 
 export function DepartmentQueue({ department }: { department: DepartmentKey }) {
-  const q = useDepartmentQueue(department);
+  const all = useDepartmentQueue(department);
+  // Brief 346: pick a line that has areas, then an area. No such line: the board is as before.
+  const withAreas = useLoad(() => getMyAreas().catch(() => []), []).data ?? [];
+  const [lineParam, setLine] = useLineParam();
+  const lineId = withAreas.some((l) => l.line_id === lineParam) ? lineParam : null;
+  const areas = useLineArea(lineId);
+  const scopeText = useScopeText();
+  const { t } = useT();
+  const { scope } = areas;
+  const only = scope ? scopeText(scope) : null;
+  const here = (x: { line_id?: string | null; machine_id?: string | null }) => !lineId || (x.line_id === lineId && (!scope || scope.holds(x.machine_id)));
+  const q: Queue = { ...all, rows: all.rows.filter(here), stops: all.stops.filter(here) };
   const places = usePlaces();
   const [adding, setAdding] = useState<Kind | null>(null);
   const nowMs = useNowMs();
@@ -28,7 +44,7 @@ export function DepartmentQueue({ department }: { department: DepartmentKey }) {
 
   return (
     <div className="space-y-4">
-      <PageHeader eyebrow="Department queue" title={DEPARTMENTS[department]} description={`${q.rows.length} open · ${late} past SLA`}
+      <PageHeader eyebrow="Department queue" title={DEPARTMENTS[department]} description={`${only ? `${only}: ` : ""}${q.rows.length} open · ${late} past SLA`}
         actions={<>
           {department === "continuous_improvement" && <ButtonLink href="/departments/continuous_improvement/work/idea">Quick idea</ButtonLink>}
           <ButtonLink href="/tickets">All tickets</ButtonLink>
@@ -40,6 +56,17 @@ export function DepartmentQueue({ department }: { department: DepartmentKey }) {
             className={cx("flex min-h-10 items-center rounded-full border px-3 text-sm", k === department ? "border-accent bg-accent-soft font-semibold text-ink" : "border-line text-ink-muted hover:text-ink")}>{name}</Link>
         ))}
       </nav>
+
+      {withAreas.length > 0 && (
+        <label className="flex items-center gap-2 text-sm text-ink-muted">
+          <span>{t("area.board_line")}</span>
+          <Select aria-label={t("area.board_line")} className="h-11 w-56 md:h-9" value={lineId ?? ""} onChange={(e) => setLine(e.target.value || null)}>
+            <option value="">{t("area.all_lines")}</option>
+            {withAreas.map((l) => <option key={l.line_id} value={l.line_id}>{l.line_name}</option>)}
+          </Select>
+        </label>
+      )}
+      {lineId && <AreaFilter state={areas} className="mb-0" />}
 
       {kinds.length > 0 && (
         <div className="flex flex-wrap gap-2" role="group" aria-label="New request">
@@ -59,7 +86,7 @@ export function DepartmentQueue({ department }: { department: DepartmentKey }) {
         </ul>
       )}
 
-      {CAUSE_DEPARTMENTS.includes(department) && <StopCauses q={q} department={department} />}
+      {CAUSE_DEPARTMENTS.includes(department) && <StopCauses q={q} department={department} only={only} />}
     </div>
   );
 }
@@ -164,11 +191,11 @@ function QueueRow({ r, q, department, lines, nowMs }: { r: Row; q: Queue; depart
   );
 }
 
-function StopCauses({ q, department }: { q: Queue; department: DepartmentKey }) {
+function StopCauses({ q, department, only }: { q: Queue; department: DepartmentKey; only: string | null }) {
   const minutes = causeTotals(q.stops)[department] ?? 0;
   return (
     <Card>
-      <CardHeader title={`Stops caused by ${DEPARTMENTS[department]}`} subtitle={`${Math.round(minutes)} minutes tagged here in the stops below. Each tagged stop counts its own minutes.`} />
+      <CardHeader title={`Stops caused by ${DEPARTMENTS[department]}`} subtitle={`${only ? `${only}: ` : ""}${Math.round(minutes)} minutes tagged here in the stops below. Each tagged stop counts its own minutes.`} />
       {q.stops.length === 0 ? <p className="p-4 text-sm text-ink-muted">No data yet: no stops in the last 28 days.</p> : (
         <ul aria-label="Recent stops" className="divide-y divide-line">
           {q.stops.map((s) => (

@@ -5,6 +5,9 @@ import { useState } from "react";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Button, cx, Skeleton } from "@/components/ui/primitives";
+import { useT } from "../../lib/i18n/use-locale";
+import { AreaFilter, useScopeText } from "../line-areas/area-filter";
+import { useLineArea } from "../line-areas/use-line-area";
 import { book } from "../line-book/api";
 import { getLine, listMachines } from "../plants/api";
 import { useLoad } from "../plants/use-load";
@@ -77,15 +80,17 @@ const complianceColumns: Column<ComplianceRow>[] = [
     </ol>) },
 ];
 
-function Compliance({ plantId, lineId }: { plantId: string; lineId: string }) {
+interface Where { plantId: string; lineId: string; area?: string; only: string | null }
+
+function Compliance({ plantId, lineId, area, only }: Where) {
   const [days, setDays] = useState(14);
-  const got = useLoad(() => getCompliance(plantId, lineId, days), [plantId, lineId, days]);
+  const got = useLoad(() => getCompliance(plantId, lineId, days, area), [plantId, lineId, days, area]);
   const c = got.data;
   return (
     <div className="space-y-6">
       <section aria-label="Compliance" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold">Were the rounds done?</h2>
+          <h2 className="text-lg font-semibold">Were the rounds done?{only && <span className="block text-sm font-normal text-ink-muted">{only}</span>}</h2>
           <label className="text-sm">Last <select className={SELECT} value={days} onChange={(e) => setDays(Number(e.target.value))}>
             <option value={7}>7 days</option><option value={14}>14 days</option><option value={30}>30 days</option><option value={90}>90 days</option>
           </select></label>
@@ -103,7 +108,7 @@ function Compliance({ plantId, lineId }: { plantId: string; lineId: string }) {
         )}
       </section>
       <section aria-label="Abnormal findings" className="space-y-2">
-        <h2 className="text-lg font-semibold">What keeps being found</h2>
+        <h2 className="text-lg font-semibold">What keeps being found{only && <span className="block text-sm font-normal text-ink-muted">{only}</span>}</h2>
         {!c ? <Skeleton className="h-16 w-full" /> : c.trends.length === 0 ? <p className="text-sm text-ink-muted">No abnormal findings in this period.</p> : (
           <ul className="space-y-2">
             {c.trends.map((t) => (
@@ -160,8 +165,8 @@ function ScheduleForm({ round, teams, onSaved }: { round: Round; teams: Team[]; 
   );
 }
 
-function Templates({ plantId, lineId }: { plantId: string; lineId: string }) {
-  const got = useLoad(() => listRounds(plantId, lineId), [plantId, lineId]);
+function Templates({ plantId, lineId, area, only }: Where) {
+  const got = useLoad(() => listRounds(plantId, lineId, area), [plantId, lineId, area]);
   const page = useLoad(() => book.linePage(lineId), [lineId]);
   const machines = useLoad(async () => (await listMachines(lineId)).map((m) => m.name), [lineId]);
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -171,7 +176,7 @@ function Templates({ plantId, lineId }: { plantId: string; lineId: string }) {
   return (
     <section aria-label="Round templates" className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">Round templates</h2>
+        <h2 className="text-lg font-semibold">Round templates{only && <span className="block text-sm font-normal text-ink-muted">{only}</span>}</h2>
         <Button onClick={() => setEditing({ sectionId: null, title: "", rows: [] })}>New round</Button>
       </div>
       {got.error != null && <ErrorNotice error={got.error} />}
@@ -209,6 +214,10 @@ export function LineRounds({ lineId }: { lineId: string }) {
   const line = useLoad(() => getLine(lineId), [lineId]);
   const [tab, setTab] = useState<"compliance" | "templates">("compliance");
   const plantId = line.data?.plant_id;
+  const areas = useLineArea(lineId);
+  const scopeText = useScopeText();
+  const { t: tr } = useT();
+  const where = { area: areas.area, only: areas.scope ? scopeText(areas.scope) : null };
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -220,8 +229,10 @@ export function LineRounds({ lineId }: { lineId: string }) {
           <Button key={t} aria-pressed={tab === t} className={tab === t ? "font-bold underline" : ""} onClick={() => setTab(t)}>{t === "compliance" ? "Compliance" : "Round templates"}</Button>
         ))}
       </div>
+      <AreaFilter state={areas} className="mb-0" />
+      {areas.scope && <p className="text-sm text-ink-muted">{tr("area.rounds_note")}</p>}
       {line.error != null && <ErrorNotice error={line.error} />}
-      {!plantId ? <Skeleton className="h-24 w-full" /> : tab === "compliance" ? <Compliance plantId={plantId} lineId={lineId} /> : <Templates plantId={plantId} lineId={lineId} />}
+      {!plantId || !areas.ready ? <Skeleton className="h-24 w-full" /> : tab === "compliance" ? <Compliance plantId={plantId} lineId={lineId} {...where} /> : <Templates plantId={plantId} lineId={lineId} {...where} />}
     </div>
   );
 }
