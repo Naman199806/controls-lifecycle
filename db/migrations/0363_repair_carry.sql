@@ -12,7 +12,7 @@ create table repair_answer (
   tenant_id      uuid not null references tenant(id) on delete cascade,
   line_id        uuid references line(id) on delete cascade,
   machine_id     uuid references machine(id) on delete set null,
-  source_kind    text not null check (source_kind in ('ticket', 'incident')),
+  source_kind    text not null check (source_kind = any (array['ticket', 'incident'])),
   source_id      uuid not null,
   answer         text not null check (answer in ('lasting', 'temporary')),
   what           text not null check (char_length(what) between 1 and 400),     -- copied when answered
