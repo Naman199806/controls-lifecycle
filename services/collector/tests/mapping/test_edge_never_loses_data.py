@@ -289,6 +289,24 @@ def test_a_server_error_halfway_through_a_flush_keeps_order(tmp_path):
     assert [k[1] for k in keys] == sorted(k[1] for k in keys)
 
 
+def test_after_a_long_outage_the_next_try_is_at_most_half_a_minute_away():
+    sim = Sim()
+    api = ChaosApi(sim)
+    b = SignalBuffer(":memory:")
+    up = make_uplink(api, sim)
+    run_plant(sim, b, up, 5, flush=False)
+    api.down = True
+    for _ in range(3600):                       # an hour without the server, asked every second
+        sim.now += 1
+        up.flush(b)
+    api.down = False
+    for waited in range(1, 32):
+        sim.now += 1
+        if up.flush(b).sent:
+            break
+    assert waited <= 30 and b.count() == 0
+
+
 def test_health_is_sent_with_each_batch_rate_per_machine_lag_depth_and_last_error(tmp_path):
     sim = Sim()
     api = ChaosApi(sim)
