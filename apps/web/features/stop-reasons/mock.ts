@@ -113,7 +113,7 @@ export function mockCoverage(lineId: string): StopCoverage {
   }
   const pct = total > 0 ? Math.round((1000 * covered) / total) / 10 : null;
   return {
-    line_id: lineId, days: 1, by_shift: true, pct, downtime_minutes: Math.round(total * 10) / 10, with_reason_minutes: Math.round(covered * 10) / 10,
+    line_id: lineId, days: 1, by_shift: true, pct, running_minutes: 0, downtime_minutes: Math.round(total * 10) / 10, with_reason_minutes: Math.round(covered * 10) / 10,
     rule: "Unplanned downtime minutes of finished stops that have a reason, divided by all unplanned downtime minutes.",
     shifts: [{ key: "sample", label: "Sample shift", start: when(db, 480), end: when(db, 0), downtime_minutes: Math.round(total * 10) / 10, with_reason_minutes: Math.round(covered * 10) / 10, pct }],
   };
