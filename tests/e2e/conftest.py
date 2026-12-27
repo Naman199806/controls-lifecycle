@@ -20,6 +20,9 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "stack"))
 from fresh_db import fresh_database  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "services" / "api" / "tests"))
+from downtime_fake import _downtime_reads_the_faked_stop_log  # noqa: E402,F401 - brief 357, autouse
+
 _BASE_URL = os.environ.get("STORE_TEST_DATABASE_URL", "")
 
 
