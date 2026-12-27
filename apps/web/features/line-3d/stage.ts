@@ -560,7 +560,8 @@ export async function createStage(host: HTMLElement, { layout, models, light, lo
     dirty = false;
     const gap = now - last;
     last = now;
-    slow = gap > 50 && gap < 1000 ? slow + 1 : 0;
+    // A moving view aims at 30 frames a second (brief 342: the picture now fills its frame); belts alone may be slower.
+    slow = gap > (moved ? 40 : 50) && gap < 1000 ? slow + 1 : 0;
     if (slow >= 3 && ratio > 0.4) {
       slow = 0;
       ratio = Math.max(0.4, ratio * 0.7);
