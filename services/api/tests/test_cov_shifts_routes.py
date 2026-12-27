@@ -613,3 +613,18 @@ def test_line_name_reads_the_visible_line(env):
     assert routes._line_name(s, line.id) == "Line 1"
     with pytest.raises(StoreNotFound):
         routes._line_name(N(tenant_id=TENANT_B, user_id=USER_B), line.id)
+
+
+def test_a_report_with_unread_time_says_so_on_screen_and_in_its_text(env):
+    c, _, fake, line, _, _ = env
+    rid = _build(c, line).json()["id"]
+    quiet = c.get(f"/shift-reports/{rid}").json()
+    assert quiet["not_read"] is None and "not read" not in quiet["summary_text"]
+    mine = next(k for k, (_t, v) in fake.reports.items() if str(v.id) == rid)
+    tenant, report = fake.reports[mine]
+    fake.reports[mine] = (tenant, dataclasses.replace(report, not_read={
+        "gaps": [{"start": "2026-12-14T23:00:00+00:00", "end": "2026-12-15T00:00:00+00:00", "reason": "the link dropped"}],
+        "machines": ["Filler"]}))
+    got = c.get(f"/shift-reports/{rid}").json()
+    assert got["not_read"]["machines"] == ["Filler"]
+    assert "Part of this shift was not read: 1 h 0 min (Filler)." in got["summary_text"]

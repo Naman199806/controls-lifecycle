@@ -16,7 +16,7 @@ Read-only toward the plant: nothing is written to a PLC, MES or CMMS.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timezone
 from typing import Any, Mapping, Optional, Sequence
 from uuid import UUID
@@ -26,6 +26,7 @@ from parser import normalize_catalog_number
 from . import incidents as _incidents
 from ._sql import execute, one_or_none, require_visible, rows
 from .errors import StoreInvalidInput, StoreInvalidTransition, StoreNotFound
+from .not_read import line_not_read, merge_not_read
 from .pagination import Page, clamp_limit, decode_cursor, encode_cursor
 from .session import TenantSession
 from .walkdowns import uuid7
@@ -86,6 +87,7 @@ class Report:
     acknowledged_name: Optional[str]
     acknowledged_at: Optional[datetime]
     updated_at: datetime
+    not_read: Optional[dict[str, Any]] = None       # what of the shift was not read (brief 358)
 
 
 @dataclass(frozen=True)
@@ -257,17 +259,23 @@ def _map_report(r: Any) -> Report:
         updated_at=r.updated_at)
 
 
+def _with_not_read(s: TenantSession, r: Report) -> Report:
+    """What was not read when it was signed (kept in ``sections``) plus what is known to be missing now."""
+    now = line_not_read(s, r.line_id, r.start_at, min(r.end_at, _now()))
+    return replace(r, not_read=merge_not_read(r.sections.get("not_read"), now))
+
+
 def get_report(s: TenantSession, report_id: UUID) -> Report:
     r = one_or_none(s, f"select {_R_COLS} {_R_FROM} where r.id = :i", i=report_id)
     if r is None:
         raise StoreNotFound(f"shift report {report_id} not found", details={"table": "shift_report",
                                                                              "id": str(report_id)})
-    return _map_report(r)
+    return _with_not_read(s, _map_report(r))
 
 
 def find_report(s: TenantSession, line_id: UUID, start_at: datetime) -> Optional[Report]:
     r = one_or_none(s, f"select {_R_COLS} {_R_FROM} where r.line_id = :l and r.start_at = :a", l=line_id, a=start_at)
-    return _map_report(r) if r else None
+    return _with_not_read(s, _map_report(r)) if r else None
 
 
 def list_reports(s: TenantSession, line_id: UUID, *, cursor: Optional[str] = None,
@@ -384,9 +392,10 @@ def sign(s: TenantSession, report_id: UUID, name: str) -> Report:
     cur = _draft(s, report_id)
     if not isinstance(cur.safety.get("events"), int):
         raise _bad("safety_events", "report the shift's safety events (0 if none) before signing")
+    sections = {**cur.sections, **({"not_read": cur.not_read} if cur.not_read else {})}     # the signed copy keeps it
     execute(s, """update shift_report set status = 'signed', signed_by = :u, signed_name = :n, signed_at = now(),
-                  updated_at = now() where id = :id""", id=report_id, u=s.user_id,
-            n=_text(name, "name", 120, required=True))
+                  sections = cast(:sec as jsonb), updated_at = now() where id = :id""", id=report_id, u=s.user_id,
+            n=_text(name, "name", 120, required=True), sec=json.dumps(sections, default=str))
     return get_report(s, report_id)
 
 

@@ -198,8 +198,20 @@ class Journey:
                 self.book.click(yes.first)
                 expect(yes).to_have_count(left - 1)
                 asked += 1
-            self.book.now.note += f"{asked} differently spelled names asked about"
             self.book.click(self.main(page).get_by_role("button", name="Import file"))
+            # "Filer" for "Filler" and "Palletiser" for "Palletizer" match nothing with certainty: their rows wait, and each is
+            # asked with the closest names (brief 358). An answer imports the file again.
+            for wrote, ours in (("Filer", "Filler"), ("Palletiser", "Palletizer")):
+                unsure = self.main(page).get_by_role("combobox", name=f"Which machine is {wrote}")
+                expect(unsure).to_be_visible(timeout=60_000)
+                expect(self.main(page)).to_contain_text(f"Closest names: {ours}")
+                if not asked:
+                    self.book.picture(page, "a name nobody knows")
+                self.book.choose(unsure, label=f"{ours} ({files.LINE})")
+                self.book.click(self.main(page).locator("button:enabled", has_text="It is this one"))
+                expect(unsure).to_have_count(0)
+                asked += 1
+            self.book.now.note += f"{asked} differently spelled names asked about"
             expect(self.main(page)).to_contain_text(re.compile(r"4 of 4 rows · 4 matched"), timeout=60_000)
 
         self.step("admin", "Choose the files on Add your files", choose_all)
@@ -395,11 +407,13 @@ class Journey:
     def handover(self) -> None:
         line = self.run.line_id
         sent: dict[str, str] = {}
+        gone = next(m.name for m in P.MACHINES if m.conn == P.GONE[0])
 
         def draft_and_send(page: Page) -> None:
             self.book.go(page, f"/lines/{line}/shift")
             self.book.click(self.shown(page.get_by_role("button", name="Handover for the running shift")))
             expect(self.main(page)).to_contain_text("Draft from this shift's data")
+            expect(self.shown(page.get_by_test_id("not-read-what"))).to_contain_text(gone)     # brief 358
             self.book.picture(page, "handover draft")
             page.get_by_label("Your name (outgoing)").fill(self.people["operator"].name)
             page.get_by_label("Safety events (outgoing)").fill("0")
@@ -425,6 +439,9 @@ class Journey:
 
     def weekly_review(self) -> None:
         def meet(page: Page) -> None:
+            today = datetime.now(timezone.utc).date().isoformat()                       # the shift is in this week
+            self.book.go(page, f"/lines/{self.run.line_id}/review?week={today}")
+            expect(self.shown(page.get_by_test_id("not-read-what"))).to_be_visible()                  # brief 358
             self.book.go(page, f"/lines/{self.run.line_id}/review")
             expect(page.get_by_test_id("week-title")).to_be_visible()
             self.book.picture(page, "the week")
@@ -474,6 +491,13 @@ class Journey:
             checks.append({"what": "the machine holding the line back", "ok": names.get(got) == want_name,
                            "the plant": want_name, "the product": names.get(got)})
 
+        def line_page(page: Page) -> None:
+            self.book.go(page, f"/lines/{line}")
+            gone = next(m.name for m in P.MACHINES if m.conn == P.GONE[0])
+            expect(self.shown(page.get_by_test_id("not-read-what"))).to_contain_text(gone, timeout=60_000)
+            self.book.picture(page, "the line says what was not read")
+
+        self.step("admin", "See the line's page", line_page)
         self.step("admin", "Read the line's numbers", kpi_page)
         self.step("admin", "See what holds the line back", constraint)
         return checks

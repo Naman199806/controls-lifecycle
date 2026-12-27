@@ -3,7 +3,7 @@ import { api, API_CONFIGURED } from "@/lib/api";
 
 export type NameKind = "line" | "machine";
 export interface NameOption { id: string; name: string; line_id: string; line_name: string; plant_id: string }
-export interface CheckedName { name: string; status: "exact" | "known" | "ask" | "none"; target: NameOption | null }
+export interface CheckedName { name: string; status: "exact" | "known" | "ask" | "none" | "other"; target: NameOption | null; closest?: NameOption[] }
 export interface CheckedNames { items: CheckedName[]; options: NameOption[] }
 
 export async function checkNames(kind: NameKind, names: string[], scope: { lineId?: string; plantId?: string } = {}): Promise<CheckedNames> {
@@ -13,7 +13,8 @@ export async function checkNames(kind: NameKind, names: string[], scope: { lineI
   });
 }
 
-export async function answerName(kind: NameKind, name: string, targetId: string, same: boolean): Promise<void> {
+/** `targetId` null with `same` false: a machine name that is none of ours. */
+export async function answerName(kind: NameKind, name: string, targetId: string | null, same: boolean): Promise<void> {
   if (!API_CONFIGURED) return;
   await api.post("/known-names", { body: { kind, name, target_id: targetId, same } });
 }

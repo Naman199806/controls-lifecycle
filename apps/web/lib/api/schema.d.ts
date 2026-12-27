@@ -23969,6 +23969,8 @@ export interface components {
              */
             line_id: string;
             losses: components["schemas"]["CockpitLossesOut"];
+            /** @description What of the last 7 days was not read; null = nothing */
+            not_read?: components["schemas"]["NotReadOut"] | null;
             /** Plant */
             plant: string;
             /** @description Null when projects are not set up: hide the card */
@@ -29554,6 +29556,8 @@ export interface components {
             status: "up" | "quiet" | "down" | "waiting";
             /** Waiting For */
             waiting_for?: ("setup" | "password") | null;
+            /** Waiting Nodes */
+            waiting_nodes?: string[];
         };
         /** HealthKpiOut */
         HealthKpiOut: {
@@ -31997,9 +32001,9 @@ export interface components {
             same: boolean;
             /**
              * Target Id
-             * Format: uuid
+             * @description Null with same=false: none of our machines
              */
-            target_id: string;
+            target_id?: string | null;
         };
         /** KnownAnswerOut */
         KnownAnswerOut: {
@@ -32011,13 +32015,19 @@ export interface components {
         };
         /** KnownNameOut */
         KnownNameOut: {
+            /**
+             * Closest
+             * @description For none: the most alike, to choose from
+             */
+            closest?: components["schemas"]["KnownOptionOut"][];
             /** Name */
             name: string;
             /**
              * Status
+             * @description other: a person said none of ours
              * @enum {string}
              */
-            status: "exact" | "known" | "ask" | "none";
+            status: "exact" | "known" | "ask" | "none" | "other";
             /** @description The one it is (exact, known) or might be (ask) */
             target: components["schemas"]["KnownOptionOut"] | null;
         };
@@ -32479,6 +32489,12 @@ export interface components {
             /** Unmatched Rows */
             unmatched_rows: number;
             /**
+             * Waiting Rows
+             * @description Rows waiting for an answer about a machine name
+             * @default 0
+             */
+            waiting_rows: number;
+            /**
              * Warnings
              * @default []
              */
@@ -32819,6 +32835,12 @@ export interface components {
             reason: string;
             /** Row */
             row: number;
+            /**
+             * Waiting
+             * @description Its machine name is a question a person has not answered
+             * @default false
+             */
+            waiting: boolean;
         };
         /** KpiValueOut */
         KpiValueOut: {
@@ -33556,6 +33578,11 @@ export interface components {
             change: components["schemas"]["KpiChange"];
             current: components["schemas"]["KpiOee"];
             data: components["schemas"]["KpiDataCounts"];
+            /**
+             * Gap Machines
+             * @description The machines the unread source feeds
+             */
+            gap_machines?: string[];
             /**
              * Gaps
              * @description Stretches nothing could be read for, oldest first
@@ -38843,6 +38870,34 @@ export interface components {
              * @enum {string}
              */
             role: "condition" | "target" | "output" | "other" | "branch";
+        };
+        /** NotReadGap */
+        NotReadGap: {
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+        };
+        /** NotReadOut */
+        NotReadOut: {
+            /**
+             * Gaps
+             * @description Stretches nothing could be read for, oldest first, cut to the window
+             */
+            gaps: components["schemas"]["NotReadGap"][];
+            /**
+             * Machines
+             * @description The machines the unread source feeds; the numbers are from the rest
+             */
+            machines: string[];
         };
         /**
          * Note
@@ -50281,6 +50336,8 @@ export interface components {
              * Format: uuid
              */
             line_id: string;
+            /** @description What of the shift was not read; null = nothing */
+            not_read?: components["schemas"]["NotReadOut"] | null;
             /** Numbers */
             numbers: {
                 [key: string]: unknown;
@@ -50384,6 +50441,8 @@ export interface components {
             lead_notes: string | null;
             line: components["schemas"]["RefOut"];
             narrative: components["schemas"]["NarrativeOut"];
+            /** @description What of the shift was not read, or null */
+            not_read?: components["schemas"]["NotReadOut"] | null;
             /**
              * Numbers
              * @description The roll-up the tiles judge (rules.shift)

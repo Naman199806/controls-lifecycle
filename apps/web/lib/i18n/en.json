@@ -1,7 +1,6 @@
 {
   "lang.switch": "Español",
   "lang.switch_aria": "Cambiar a español",
-
   "floor.title": "Floor",
   "floor.leave": "Leave floor app",
   "floor.back_machine_aria": "Back to machine",
@@ -24,7 +23,6 @@
   "floor.recent_line": "{line} · {faults} · saved {age}",
   "floor.need_labels": "Need labels?",
   "floor.print_labels": "Print QR labels for a line",
-
   "floor.scan_btn": "Scan a machine label",
   "floor.scan_stop": "Stop camera",
   "floor.scan_hint": "Point the phone's camera app at the machine's QR label, or type the code printed under it.",
@@ -33,7 +31,6 @@
   "floor.camera_aria": "Camera",
   "floor.camera_unavailable": "The camera is not available. Type the code under the QR instead.",
   "floor.bad_code": "That is not a label code. It is the line of letters under the QR.",
-
   "floor.on_shelf": "{n} on shelf",
   "floor.none_on_shelf": "None on shelf",
   "floor.sync_offline_waiting": "Offline · {n} waiting to send",
@@ -45,7 +42,6 @@
   "floor.sync_not_accepted": " · {n} not accepted",
   "floor.send_now": "Send now",
   "floor.sample": "Sample data",
-
   "floor.loading_aria": "Loading machine",
   "floor.saved_copy": "Saved copy from {age} (offline)",
   "floor.up_to_date": "Up to date",
@@ -73,7 +69,6 @@
   "floor.entry_parts": "Parts used",
   "floor.entry_time": "Time on job",
   "floor.waiting": "Waiting to send",
-
   "floor.what_did_you_do": "What did you do?",
   "floor.note_placeholder": "Replaced the prox switch on the infeed, tested 10 cycles",
   "floor.voice_note": "Voice note",
@@ -105,13 +100,11 @@
   "floor.saving": "Saving…",
   "floor.save_log": "Save log",
   "floor.empty_log": "Add a note, a voice note, a photo, parts used or time on the job.",
-
   "age.now": "just now",
   "age.min": "{n} min ago",
   "age.hour": "{n} h ago",
   "age.day_one": "{n} day ago",
   "age.day_other": "{n} days ago",
-
   "troubleshoot.safety_first": "Safety first",
   "troubleshoot.safety_source": "Source: {source}",
   "troubleshoot.safety_original": "Original text (English)",
@@ -144,7 +137,6 @@
   "troubleshoot.source_aria": "Source {n}",
   "troubleshoot.quote_original": "Passage as written in the source",
   "troubleshoot.gist": "Gist",
-
   "alerts.title": "Alerts",
   "alerts.unread_badge": "{n} unread",
   "alerts.check_now": "Check for changes now",
@@ -167,7 +159,6 @@
   "alerts.on_shelf": "On shelf",
   "alerts.severity": "Severity",
   "alerts.risk": "Risk",
-
   "fixit.loading": "Loading what to do…",
   "fixit.sample": "Sample data",
   "fixit.since": "Stopped since {time}",
@@ -222,7 +213,6 @@
   "fixit.op_release": "Release",
   "fixit.op_fix": "Fix",
   "fixit.op_ask": "Ask for help",
-
   "area.board_line": "Line",
   "area.all_lines": "All lines",
   "area.label": "Area",
@@ -258,7 +248,19 @@
   "area.handover_summary": "Summary of the whole line",
   "area.rounds_note": "A round that covers several areas shows under each of them.",
   "area.nothing": "Nothing here for this area.",
-
+  "not_read.label": "Stretches that were not read",
+  "not_read.title_one": "A stretch was not read",
+  "not_read.title_other": "{n} stretches were not read",
+  "not_read.what_machines": "{time} not read on {machines}. The numbers are from the rest of the time.",
+  "not_read.what": "{time} not read. The numbers are from the rest of the time.",
+  "not_read.rule": "Counted neither as running nor as stopped. Nothing is filled in.",
+  "not_read.span": "{from} to {to} UTC ({time}): {reason}",
+  "not_read.under_minute": "under a minute",
+  "not_read.latest": "The latest 5 of {n} are listed.",
+  "waiting_nodes.title": "Waiting for a node to announce itself again",
+  "waiting_nodes.named": "{nodes} was already running when the collector connected, so the names of its values are not known yet and they are not read.",
+  "waiting_nodes.silent": "Nothing has been heard yet. A Sparkplug node that was already running when the collector connected lists nothing until it announces itself again.",
+  "waiting_nodes.do": "At the plant: restart the Sparkplug edge node or its MQTT connection, or use the Rebirth command in your SCADA or MQTT tool. Racklore only reads and never asks the node.",
   "try_change.title": "Try a change",
   "try_change.intro": "A planning estimate from a model of this line. It is not a promise, and nothing is sent to the line.",
   "try_change.machine": "Machine",

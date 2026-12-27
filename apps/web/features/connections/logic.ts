@@ -320,3 +320,12 @@ export function diagnosticBundle(c: Connection, h: Health, events: { kind: strin
 export function diagnosticFilename(c: Pick<Connection, "id">, now = Date.now()): string {
   return `connection-${c.id.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 24)}-${new Date(now).toISOString().slice(0, 16).replace(/[-:T]/g, "")}.json`;
 }
+
+/** The nodes waiting to announce themselves again: named ones, [] when a tested MQTT connection has heard nothing at all
+ *  (a quiet Sparkplug node looks exactly like that), null when there is nothing to say. */
+export function waitingNodes(c: Pick<Connection, "kind" | "health" | "browsed" | "status">): string[] | null {
+  if (c.kind !== "mqtt") return null;
+  const named = Array.isArray(c.health.waiting_nodes) ? (c.health.waiting_nodes as string[]) : [];
+  if (named.length) return named;
+  return c.status !== "draft" && c.browsed === 0 ? [] : null;
+}

@@ -44,6 +44,7 @@ class FakeConnections:
         self.kpis = kpis
         kpis.gap_source = self.line_gaps
         kpis.unread_source = self.unread_now
+        kpis.machines_source = self.unread_machines
         self.conns: dict[UUID, _Conn] = {}
         self.maps: dict[UUID, list[MapRow]] = {}
         self.events: dict[UUID, list[ConnEvent]] = {}
@@ -192,6 +193,16 @@ class FakeConnections:
         down = [c for c in self.conns.values() if c.tenant == s.tenant_id and c.line_id == line_id
                 and c.status == "on" and c.health.get("status") == "down"]
         return [(c.endpoint_label, max(ts for _a, ts in self.signals[c.id])) for c in down if self.signals.get(c.id)]
+
+    def unread_machines(self, s, line_id, start, end):
+        names = {str(m.id): m.name for m in self.db.visible(s, "machine")}
+        out = set()
+        for c in self.conns.values():
+            if c.tenant != s.tenant_id or c.line_id != line_id or c.status != "on":
+                continue
+            if self.gaps_between(s, c.id, start, end) or c.health.get("status") == "down":
+                out |= {names[str(r.machine_id)] for r in self.maps.get(c.id, []) if str(r.machine_id) in names}
+        return sorted(out)
 
     def signals_between(self, s, cid, start, end, *, addresses=None):
         self._c(s, cid)

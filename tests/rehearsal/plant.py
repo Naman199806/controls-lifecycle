@@ -293,6 +293,10 @@ class PlantSim:
         """The edge node announces itself again (what an operator does on the node while commissioning a new host)."""
         self.loop.call_soon_threadsafe(lambda: self.edge.birth(now_ms()))
 
+    def nudge(self) -> None:
+        """One value by its number only, as a node sends after announcing itself before anyone listened (brief 358)."""
+        self.loop.call_soon_threadsafe(lambda: self.edge.data(list(self.edge.values)[:1]))
+
     def readings(self) -> list[Reading]:
         with self._lock:
             return list(self.log)

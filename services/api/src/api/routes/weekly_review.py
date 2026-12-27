@@ -88,6 +88,7 @@ def _now() -> datetime:
 def assemble(loaded: dict[str, Any], now: datetime) -> WeeklyReviewOut:
     """Pure: stored rows -> the page. Unit-tested with in-memory rows."""
     from rules import weekly_review as wr
+    from store.not_read import merge_not_read
 
     line, week, latest, snap = loaded["line"], loaded["week"], loaded["latest"], loaded["snapshot"]
     live = wr.from_store(loaded["inputs"], week, generated_at=now)
@@ -95,9 +96,12 @@ def assemble(loaded: dict[str, Any], now: datetime) -> WeeklyReviewOut:
     changed = [ChangedFigure(**c) for c in wr.changed_since_snapshot(snap["report"], live)] if snap else []
     weeks = [WeekRef(monday=w.monday.isoformat(), label=w.label, snapshot=w.monday in loaded["have"])
              for w in (wr.shifted(latest, -i) for i in range(WEEKS_LISTED))]
+    report = live
+    if snap:      # a published review keeps its line, and says what has become known to be missing since
+        report = wr.with_not_read(snap["report"], merge_not_read(snap["report"].get("not_read"), live.get("not_read")))
     return WeeklyReviewOut(
         line_id=str(line.id), plant_id=str(line.plant_id), line_name=line.name, week=week.as_dict(),
-        source="snapshot" if snap else "live", in_progress=in_progress, report=snap["report"] if snap else live,
+        source="snapshot" if snap else "live", in_progress=in_progress, report=report,
         frozen_at=snap["frozen_at"] if snap else None, changed=changed, weeks=weeks,
         next_snapshot_at=wr.snapshot_instant(week) if not snap and week.end <= now + timedelta(days=7) else None)
 

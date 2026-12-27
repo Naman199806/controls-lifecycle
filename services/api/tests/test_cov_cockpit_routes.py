@@ -20,7 +20,7 @@ from v3_harness import TENANT_A, TENANT_B, USER_B, principal
 NOW = datetime(2026, 12, 8, 14, 0, tzinfo=timezone.utc)
 LINE = uuid4()
 M1 = str(uuid4())
-STATE = {"too_large": False, "spares_checked": True, "installed": 1, "empty": False}
+STATE = {"too_large": False, "spares_checked": True, "installed": 1, "empty": False, "not_read": None}
 
 
 def run(i, good=900, scrap=20, hours_ago=None):
@@ -47,7 +47,7 @@ def fake_report():
 
 @pytest.fixture(autouse=True)
 def reset():
-    STATE.update(too_large=False, spares_checked=True, installed=1, empty=False)
+    STATE.update(too_large=False, spares_checked=True, installed=1, empty=False, not_read=None)
 
 
 @pytest.fixture
@@ -70,6 +70,7 @@ def env(monkeypatch):
     monkeypatch.setattr(routes, "gather_line", gather)
     monkeypatch.setattr(routes.lh, "line_health", lambda inputs: fake_report())
     monkeypatch.setattr(routes.pilot_store, "line_machines", lambda s, line_id: [N(id=M1, criticality=5)])
+    monkeypatch.setattr("store.not_read.line_not_read", lambda s, l, a, b, **kw: STATE["not_read"])
     monkeypatch.setattr(kpi_store, "period_rows", lambda s, l, a, b: [] if STATE["empty"] else [run(i) for i in range(0, 10)])
     monkeypatch.setattr(kpi_store, "events_for_line", lambda s, l, a, b: [] if STATE["empty"] else [event(i) for i in range(0, 5)]
                         + [event(1, machine=None)])
@@ -177,3 +178,14 @@ def test_scope_and_owner(env):
     assert c.get(f"/lines/{LINE}/cockpit/digest").status_code == 403
     who.current = principal(user=None)
     assert c.get(f"/lines/{LINE}/cockpit").status_code == 403
+
+
+def test_the_screen_and_the_digest_say_what_was_not_read(env):
+    c, _ = env
+    quiet = c.get(f"/lines/{LINE}/cockpit/digest").json()["text"]
+    assert c.get(f"/lines/{LINE}/cockpit").json()["not_read"] is None and "not read" not in quiet
+    STATE["not_read"] = {"gaps": [{"start": "2026-12-07T06:00:00+00:00", "end": "2026-12-07T07:00:00+00:00",
+                                   "reason": "the link dropped"}], "machines": ["Filler"]}
+    assert c.get(f"/lines/{LINE}/cockpit").json()["not_read"]["machines"] == ["Filler"]
+    text = c.get(f"/lines/{LINE}/cockpit/digest").json()["text"]
+    assert text.startswith("Part of the last 7 days was not read: 1 h 0 min (Filler).") and text.endswith(quiet)

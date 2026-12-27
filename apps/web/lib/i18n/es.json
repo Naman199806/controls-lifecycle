@@ -1,7 +1,6 @@
 {
   "lang.switch": "English",
   "lang.switch_aria": "Switch to English",
-
   "floor.title": "Piso",
   "floor.leave": "Salir de la app de piso",
   "floor.back_machine_aria": "Volver a la máquina",
@@ -24,7 +23,6 @@
   "floor.recent_line": "{line} · {faults} · guardada {age}",
   "floor.need_labels": "¿Necesita etiquetas?",
   "floor.print_labels": "Imprimir etiquetas QR de una línea",
-
   "floor.scan_btn": "Escanear la etiqueta de una máquina",
   "floor.scan_stop": "Detener la cámara",
   "floor.scan_hint": "Apunte la cámara del teléfono a la etiqueta QR de la máquina, o escriba el código impreso debajo.",
@@ -33,7 +31,6 @@
   "floor.camera_aria": "Cámara",
   "floor.camera_unavailable": "La cámara no está disponible. Escriba el código que está debajo del QR.",
   "floor.bad_code": "Ese no es un código de etiqueta. Es la línea de letras que está debajo del QR.",
-
   "floor.on_shelf": "{n} en estante",
   "floor.none_on_shelf": "Ninguno en estante",
   "floor.sync_offline_waiting": "Sin conexión · {n} en espera de envío",
@@ -45,7 +42,6 @@
   "floor.sync_not_accepted": " · {n} no aceptados",
   "floor.send_now": "Enviar ahora",
   "floor.sample": "Datos de muestra",
-
   "floor.loading_aria": "Cargando la máquina",
   "floor.saved_copy": "Copia guardada de {age} (sin conexión)",
   "floor.up_to_date": "Al día",
@@ -73,7 +69,6 @@
   "floor.entry_parts": "Piezas usadas",
   "floor.entry_time": "Tiempo en el trabajo",
   "floor.waiting": "En espera de envío",
-
   "floor.what_did_you_do": "¿Qué hizo?",
   "floor.note_placeholder": "Cambié el sensor de proximidad de la entrada, probé 10 ciclos",
   "floor.voice_note": "Nota de voz",
@@ -105,13 +100,11 @@
   "floor.saving": "Guardando…",
   "floor.save_log": "Guardar registro",
   "floor.empty_log": "Agregue una nota, una nota de voz, una foto, las piezas usadas o el tiempo en el trabajo.",
-
   "age.now": "ahora mismo",
   "age.min": "hace {n} min",
   "age.hour": "hace {n} h",
   "age.day_one": "hace {n} día",
   "age.day_other": "hace {n} días",
-
   "troubleshoot.safety_first": "Seguridad primero",
   "troubleshoot.safety_source": "Fuente: {source}",
   "troubleshoot.safety_original": "Texto original (inglés)",
@@ -144,7 +137,6 @@
   "troubleshoot.source_aria": "Fuente {n}",
   "troubleshoot.quote_original": "Pasaje tal como está escrito en la fuente",
   "troubleshoot.gist": "Resumen",
-
   "alerts.title": "Alertas",
   "alerts.unread_badge": "{n} sin leer",
   "alerts.check_now": "Buscar cambios ahora",
@@ -167,7 +159,6 @@
   "alerts.on_shelf": "En estante",
   "alerts.severity": "Gravedad",
   "alerts.risk": "Riesgo",
-
   "fixit.loading": "Cargando qué hacer…",
   "fixit.sample": "Datos de muestra",
   "fixit.since": "Parada desde las {time}",
@@ -222,7 +213,6 @@
   "fixit.op_release": "Liberar",
   "fixit.op_fix": "Arreglo",
   "fixit.op_ask": "Pedir ayuda",
-
   "area.board_line": "Línea",
   "area.all_lines": "Todas las líneas",
   "area.label": "Zona",
@@ -258,7 +248,19 @@
   "area.handover_summary": "Resumen de toda la línea",
   "area.rounds_note": "Una ronda que cubre varias zonas aparece en cada una.",
   "area.nothing": "No hay nada en esta zona.",
-
+  "not_read.label": "Periodos que no se leyeron",
+  "not_read.title_one": "Hubo un periodo sin lectura",
+  "not_read.title_other": "Hubo {n} periodos sin lectura",
+  "not_read.what_machines": "{time} sin lectura en {machines}. Los números son del resto del tiempo.",
+  "not_read.what": "{time} sin lectura. Los números son del resto del tiempo.",
+  "not_read.rule": "No cuenta como marcha ni como paro. No se rellena nada.",
+  "not_read.span": "{from} a {to} UTC ({time}): {reason}",
+  "not_read.under_minute": "menos de un minuto",
+  "not_read.latest": "Se muestran los 5 más recientes de {n}.",
+  "waiting_nodes.title": "Esperando que un nodo vuelva a anunciarse",
+  "waiting_nodes.named": "{nodes} ya estaba en marcha cuando se conectó el recolector: todavía no se conocen los nombres de sus valores y no se leen.",
+  "waiting_nodes.silent": "Todavía no se ha oído nada. Un nodo Sparkplug que ya estaba en marcha cuando se conectó el recolector no muestra nada hasta que vuelve a anunciarse.",
+  "waiting_nodes.do": "En la planta: reinicie el nodo de borde Sparkplug o su conexión MQTT, o use el comando Rebirth de su SCADA o herramienta MQTT. Racklore solo lee y nunca se lo pide al nodo.",
   "try_change.title": "Probar un cambio",
   "try_change.intro": "Una estimación para planificar, con un modelo de esta línea. No es una promesa y no se envía nada a la línea.",
   "try_change.machine": "Máquina",

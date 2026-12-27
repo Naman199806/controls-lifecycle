@@ -2,6 +2,8 @@
  *  Hand-mirrored until api.main registers the router and contracts/openapi.json carries them
  *  (see PR integration notes); then these become aliases of the generated schema types. */
 
+import type { NotRead } from "../kpis/gap-notice";
+
 export type TileKey = "safety" | "quality" | "delivery" | "cost";
 export type TileStatus = "green" | "red" | "no_data";
 export type ReportStatus = "draft" | "signed" | "acknowledged";
@@ -77,6 +79,7 @@ export interface ShiftReport {
   safety: { events: number | null; notes: string | null };
   edits: Edit[];
   built_at: string;
+  not_read?: NotRead | null;
   signed_name: string | null;
   signed_at: string | null;
   acknowledged_name: string | null;

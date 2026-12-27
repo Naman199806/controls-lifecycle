@@ -131,3 +131,17 @@ def test_mqtt_against_an_in_process_broker_never_publishes():
             if x is not None:
                 x.stop()
         broker.stop()
+
+
+def test_a_node_that_announced_itself_before_we_connected_is_waited_for_and_never_asked():
+    """Brief 358: its data carries only numbers instead of names. Say which node; publish nothing."""
+    from mqtt_fixtures import filler_dbirth, metric, nbirth, payload, topic
+
+    src = MqttSource(_broker())
+    data = payload([metric(None, "FAULTED", alias=11)], seq=7)
+    assert src.on_message(topic("DDATA", "Filler"), data) == [] and src._waiting_nodes() == ["SynthPlant/Line1Edge/Filler"]
+    src.on_message(topic("DBIRTH", "Filler"), filler_dbirth(seq=8))
+    assert src._waiting_nodes() == []
+    src.on_message(topic("NBIRTH"), nbirth(seq=0))                     # a new session forgets the numbers
+    src.on_message(topic("DDATA", "Filler"), data)
+    assert src._waiting_nodes() == ["SynthPlant/Line1Edge/Filler"]

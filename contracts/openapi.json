@@ -14683,6 +14683,17 @@
           "losses": {
             "$ref": "#/components/schemas/CockpitLossesOut"
           },
+          "not_read": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NotReadOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What of the last 7 days was not read; null = nothing"
+          },
           "plant": {
             "title": "Plant",
             "type": "string"
@@ -30249,6 +30260,15 @@
               }
             ],
             "title": "Waiting For"
+          },
+          "waiting_nodes": {
+            "items": {
+              "maxLength": 300,
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Waiting Nodes",
+            "type": "array"
           }
         },
         "required": [
@@ -37152,15 +37172,22 @@
             "type": "boolean"
           },
           "target_id": {
-            "format": "uuid",
-            "title": "Target Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null with same=false: none of our machines",
+            "title": "Target Id"
           }
         },
         "required": [
           "kind",
           "name",
-          "target_id",
           "same"
         ],
         "title": "KnownAnswerIn",
@@ -37179,16 +37206,26 @@
       },
       "KnownNameOut": {
         "properties": {
+          "closest": {
+            "description": "For none: the most alike, to choose from",
+            "items": {
+              "$ref": "#/components/schemas/KnownOptionOut"
+            },
+            "title": "Closest",
+            "type": "array"
+          },
           "name": {
             "title": "Name",
             "type": "string"
           },
           "status": {
+            "description": "other: a person said none of ours",
             "enum": [
               "exact",
               "known",
               "ask",
-              "none"
+              "none",
+              "other"
             ],
             "title": "Status",
             "type": "string"
@@ -38343,6 +38380,12 @@
             "title": "Unmatched Rows",
             "type": "integer"
           },
+          "waiting_rows": {
+            "default": 0,
+            "description": "Rows waiting for an answer about a machine name",
+            "title": "Waiting Rows",
+            "type": "integer"
+          },
           "warnings": {
             "default": [],
             "items": {
@@ -39350,6 +39393,12 @@
           "row": {
             "title": "Row",
             "type": "integer"
+          },
+          "waiting": {
+            "default": false,
+            "description": "Its machine name is a question a person has not answered",
+            "title": "Waiting",
+            "type": "boolean"
           }
         },
         "required": [
@@ -41447,6 +41496,14 @@
           },
           "data": {
             "$ref": "#/components/schemas/KpiDataCounts"
+          },
+          "gap_machines": {
+            "description": "The machines the unread source feeds",
+            "items": {
+              "type": "string"
+            },
+            "title": "Gap Machines",
+            "type": "array"
           },
           "gaps": {
             "description": "Stretches nothing could be read for, oldest first",
@@ -56532,6 +56589,57 @@
           "kind"
         ],
         "title": "NodeView",
+        "type": "object"
+      },
+      "NotReadGap": {
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "reason"
+        ],
+        "title": "NotReadGap",
+        "type": "object"
+      },
+      "NotReadOut": {
+        "properties": {
+          "gaps": {
+            "description": "Stretches nothing could be read for, oldest first, cut to the window",
+            "items": {
+              "$ref": "#/components/schemas/NotReadGap"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "machines": {
+            "description": "The machines the unread source feeds; the numbers are from the rest",
+            "items": {
+              "type": "string"
+            },
+            "title": "Machines",
+            "type": "array"
+          }
+        },
+        "required": [
+          "gaps",
+          "machines"
+        ],
+        "title": "NotReadOut",
         "type": "object"
       },
       "Note": {
@@ -89699,6 +89807,17 @@
             "title": "Line Id",
             "type": "string"
           },
+          "not_read": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NotReadOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What of the shift was not read; null = nothing"
+          },
           "numbers": {
             "additionalProperties": true,
             "title": "Numbers",
@@ -90000,6 +90119,17 @@
           },
           "narrative": {
             "$ref": "#/components/schemas/NarrativeOut"
+          },
+          "not_read": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NotReadOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What of the shift was not read, or null"
           },
           "numbers": {
             "additionalProperties": true,

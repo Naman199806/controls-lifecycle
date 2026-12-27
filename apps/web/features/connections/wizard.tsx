@@ -19,6 +19,7 @@ import {
 } from "./api";
 import { READ_ONLY } from "./connections-view";
 import { ProgramMapping } from "./program-mapping";
+import { WaitingNodes } from "./waiting-nodes";
 import {
   HEALTH_TEXT, ROLES, STATE_TEXT, STEPS, agoText, applyPatterns, currentStep, diagnosticBundle, diagnosticFilename, draftRows,
   filterRows, kindLabel, mapBody, mapProblems, roleLabel, setupCommand, staleReason, statusBadge, timeline, type MapRow,
@@ -374,6 +375,7 @@ export function ConnectionWizard({ id }: { id: string }) {
         </div>
       </div>
       <Steps at={step} reached={reached} done={c.status === "on"} onPick={setStep} />
+      <WaitingNodes c={c} />
       {step === 0 && (
         <Card><CardHeader title="Source" subtitle={READ_ONLY} />
           <dl className="grid gap-2 px-4 py-3 text-sm sm:grid-cols-3">

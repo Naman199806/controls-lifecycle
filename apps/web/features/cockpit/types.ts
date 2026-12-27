@@ -43,6 +43,8 @@ export interface Cockpit {
   line_id: string; line: string; plant: string; as_of: string;
   health: CockpitHealth; losses: CockpitLosses; do_today: CockpitToday;
   projects: CockpitProjects | null; changed: CockpitChanged;
+  /** What of the last 7 days was not read (brief 358). */
+  not_read?: import("@/features/kpis/gap-notice").NotRead | null;
 }
 
 export interface CockpitDigest { subject: string; text: string; link: string; as_of: string }

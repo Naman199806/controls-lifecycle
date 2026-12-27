@@ -344,6 +344,20 @@ def build(*, line_id: str, line_name: str, week: Week, periods: Sequence[kpi.Per
     }
 
 
+NOT_READ_REASON = "Part of the week was not read, so the numbers are from the rest"
+
+
+def with_not_read(report: Mapping[str, Any], not_read: Optional[Mapping[str, Any]]) -> dict[str, Any]:
+    """The report saying what of its week was not read (brief 358). Nothing missing: the report as it was."""
+    if not not_read:
+        return dict(report)
+    t = dict(report["trust"])
+    if NOT_READ_REASON not in t["reasons"]:
+        t["reasons"] = [*t["reasons"], NOT_READ_REASON]
+    t["state"] = "not_yet_trusted"
+    return {**report, "not_read": dict(not_read), "trust": t}
+
+
 def from_store(inputs: Mapping[str, Any], week: Week, *, generated_at: Optional[datetime] = None) -> dict[str, Any]:
     """``store.weekly_review.read_inputs`` -> the report. The one place stored rows become rules inputs, so the API
     (live view) and the worker (snapshot) cannot disagree."""
@@ -358,10 +372,11 @@ def from_store(inputs: Mapping[str, Any], week: Week, *, generated_at: Optional[
             risky.append({"id": p["id"], "title": p["title"], "status": p["status"], "owner": p["owner"],
                           "due_date": p["due_date"].isoformat(), "reason": why})
     risky.sort(key=lambda r: (r["due_date"], r["title"]))
-    return build(line_id=inputs["line_id"], line_name=inputs["line_name"], week=week, periods=periods_from(inputs["runs"]),
+    report = build(line_id=inputs["line_id"], line_name=inputs["line_name"], week=week, periods=periods_from(inputs["runs"]),
                  stops=stops, fixes=fixes, teams=inputs["teams"], projects=risky, book_changes=inputs["book"],
                  sample=bool(inputs["sample"]), coverage=inputs.get("coverage"), badges=inputs.get("badges"),
                  generated_at=generated_at)
+    return with_not_read(report, inputs.get("not_read"))
 
 
 # ---- changed since the snapshot ----------------------------------------------------------------------------
@@ -401,4 +416,4 @@ def changed_since_snapshot(frozen: Mapping[str, Any], live: Mapping[str, Any]) -
 __all__ = ["COVERAGE_MIN", "FIX_DAYS", "FixIn", "SNAPSHOT_HOUR", "TOP_LOSSES", "TRAILING_WEEKS", "Week", "build",
            "changed_since_snapshot", "figures", "fix_rows", "from_store", "gap_days", "kpi_rows", "local_day", "periods_from",
            "project_risk", "reason_share", "saved_until", "shifted", "snapshot_instant", "snapshot_week", "stops_from",
-           "team_tickets", "top_losses", "trust", "week_for_monday", "week_kpis", "week_of", "zone"]
+           "team_tickets", "top_losses", "trust", "week_for_monday", "with_not_read", "week_kpis", "week_of", "zone"]

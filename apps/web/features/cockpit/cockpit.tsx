@@ -11,6 +11,7 @@ import { useState } from "react";
 import { MetricValue } from "@/components/metric/metric-value";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, EmptyState, Stat, cx } from "@/components/ui/primitives";
+import { NotReadNotice } from "@/features/kpis/gap-notice";
 import { fromRatio, minutesText, ratioText } from "@/features/metric-source/format";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
@@ -200,6 +201,7 @@ export function LineCockpit({ lineId }: { lineId: string }) {
   const c = res.data;
   return (
     <section aria-label="Line cockpit" className="space-y-4">
+      <NotReadNotice value={c.not_read} />
       <HealthStrip c={c} />
       <div className="grid gap-4 lg:grid-cols-2">
         <DoToday c={c} />

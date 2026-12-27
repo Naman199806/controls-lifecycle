@@ -67,11 +67,11 @@ def test_buffer_keeps_values_across_restarts_and_caps(tmp_path):
     p = tmp_path / "buf.sqlite"
     b = SignalBuffer(p, max_rows=3)
     b.add([Value("A", 1, T0), Value("B", "F12", T0), Value("C", True, T0), Value("D", 2.5, T0)])
-    assert b.count() == 3 and b.dropped == 1                         # oldest dropped past the cap
+    assert b.count() == 4 and b.dropped == 0     # past the cap, but the only value of A is carried, not lost (358)
     b.close()
     b = SignalBuffer(p, max_rows=3)
     ids, items = b.batch(10)
-    assert [i["address"] for i in items] == ["B", "C", "D"] and items[1]["value"] is True
+    assert [i["address"] for i in items] == ["A", "B", "C", "D"] and items[2]["value"] is True
     assert items[0]["ts"] == "2026-12-01T06:00:00+00:00"
     b.delete(ids)
     assert b.count() == 0

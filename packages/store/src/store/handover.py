@@ -17,12 +17,13 @@ import json
 import re
 from collections import defaultdict
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 from uuid import UUID
 
 from ._sql import execute, one_or_none, require_visible, rows
+from .not_read import NotRead, line_not_read, merge_not_read, not_read_sentence
 from .errors import StoreInvalidInput, StoreInvalidTransition, StoreNotFound
 from .pagination import Page, clamp_limit, decode_cursor, encode_cursor
 from .session import TenantSession
@@ -88,6 +89,7 @@ class Handover:
     acknowledged_at: Optional[datetime]
     created_at: datetime
     updated_at: datetime
+    not_read: NotRead = None          # what of the shift was not read: when it was built or signed, and known since
 
 
 @dataclass(frozen=True)
@@ -274,11 +276,16 @@ def _search_text(shift_name: str, summary: str, items: Sequence[Item], lead_note
     return " ".join([shift_name, summary, *(i.text for i in items), lead_note or "", voice_note or ""])[:20000]
 
 
+def _with_not_read(s: TenantSession, h: Handover) -> Handover:
+    kept = h.numbers.get("not_read")
+    return replace(h, not_read=merge_not_read(kept, line_not_read(s, h.line_id, h.start_at, h.end_at)))
+
+
 def get(s: TenantSession, handover_id: UUID) -> Handover:
     r = one_or_none(s, f"select {_COLS} from shift_handover where id = :id", id=handover_id)
     if r is None:
         raise StoreNotFound(f"handover {handover_id} not found", details={"table": "shift_handover", "id": str(handover_id)})
-    return _map(r)
+    return _with_not_read(s, _map(r))
 
 
 def find(s: TenantSession, line_id: UUID, start_at: datetime) -> Optional[Handover]:
@@ -302,6 +309,9 @@ def build_draft(s: TenantSession, line_id: UUID, *, shift_name: str, start_at: d
     facts = collect(s, line_id, start_at, end_at)
     items = select_items(facts)
     nums = numbers_of(facts)
+    unread = line_not_read(s, line_id, start_at, end_at)
+    if unread:
+        nums["not_read"] = unread
     summary = summary_of(name, nums, items)
     lead, voice = (cur.lead_note, cur.voice_note) if cur else (None, None)
     st = _search_text(name, summary, items, lead, voice)
@@ -340,9 +350,10 @@ def sign(s: TenantSession, handover_id: UUID, name: str) -> Handover:
     cur = get(s, handover_id)
     if cur.status != "draft":
         raise StoreInvalidTransition("only a draft can be signed", details={"status": cur.status, "allowed": ["draft"]})
+    nums = {**cur.numbers, "not_read": cur.not_read} if cur.not_read else cur.numbers      # the signed one keeps it
     execute(s, """update shift_handover set status = 'signed', signed_by = :u, signed_name = :n, signed_at = now(),
-                  updated_at = now() where id = :id""", id=handover_id, u=s.user_id,
-            n=_text(name, "name", 120, required=True))
+                  numbers = cast(:nums as jsonb), updated_at = now() where id = :id""", id=handover_id, u=s.user_id,
+            n=_text(name, "name", 120, required=True), nums=json.dumps(nums))
     return get(s, handover_id)
 
 
@@ -400,12 +411,13 @@ def search(s: TenantSession, line_id: UUID, *, q: Optional[str] = None, status: 
     got = rows(s, f"select {_COLS} from shift_handover where {' and '.join(where)} "
                   "order by start_at desc, id desc limit :lim", **params)
     nxt = encode_cursor("shift_handover", [got[n - 1].start_at.isoformat(), str(got[n - 1].id)]) if len(got) > n else None
-    return Page(items=[_map(r) for r in got[:n]], next_cursor=nxt)
+    return Page(items=[_with_not_read(s, _map(r)) for r in got[:n]], next_cursor=nxt)
 
 
 def to_text(h: Handover) -> str:
     """Plain text of a handover for the weekly review and for sharing: summary, then each item with its source link."""
-    out = [f"Handover, shift {h.shift_name}", h.summary, ""]
+    unread = not_read_sentence(h.not_read, "this shift")
+    out = [f"Handover, shift {h.shift_name}", h.summary, *([unread] if unread else []), ""]
     out += [f"- {i.text} ({i.href})" for i in h.items] or ["- Nothing to report"]
     if h.lead_note:
         out += ["", f"Lead's note: {h.lead_note}"]

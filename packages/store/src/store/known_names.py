@@ -2,13 +2,16 @@
 
 Fixed rules, no model. A file name that is not exactly ours is never merged by itself: ``check`` says which of our
 lines or machines it might be, a person answers, and ``remember`` keeps the answer (yes or no) for every later file.
+A machine name that matches nothing with certainty stays a question (brief 358): ``waits`` says which rows are still
+waiting, and the answer may also be "none of our machines".
 ``aliases`` is what the imports read.
 """
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
-from dataclasses import dataclass
+from collections.abc import Collection, Sequence
+from dataclasses import dataclass, field
+from difflib import SequenceMatcher
 from typing import Optional
 from uuid import UUID
 
@@ -19,6 +22,7 @@ from .walkdowns import uuid7
 
 KINDS = ("line", "machine")
 MAX_OPTIONS = 2000
+MAX_CLOSEST = 3
 _GENERIC = {"line", "machine", "cell", "area", "station", "unit"}
 
 
@@ -35,9 +39,25 @@ class Option:
 class Checked:
     kind: str
     name: str
-    status: str                 # exact | known | ask | none
+    status: str                 # exact | known | ask | none | other (a person said: none of our machines)
     target: Optional[Option]     # the one it is (exact, known) or might be (ask)
     options: list[Option]
+    closest: list[Option] = field(default_factory=list)      # for none: the most alike by spelling, to choose from
+
+
+def closest(name: str, options: Sequence[Option], n: int = MAX_CLOSEST) -> list[Option]:
+    """The options spelt most like the name. Offered to a person, never taken by itself."""
+    mine = key(name)
+    return sorted(options, key=lambda o: (-SequenceMatcher(None, mine, key(o.name)).ratio(), o.name, o.id))[:n]
+
+
+def waits(machine_ref: str | None, machine_id: str | None, line_id: str | None, not_machines: Collection[str],
+          lines_with_machines: Collection[str]) -> bool:
+    """Is this row's machine name still a question? Not when it names a machine, when a person said it is none of ours,
+    or when there is no machine to ask about."""
+    if not machine_ref or not machine_ref.strip() or machine_id is not None or key(machine_ref) in not_machines:
+        return False
+    return line_id in lines_with_machines if line_id else bool(lines_with_machines)
 
 
 def key(name: str) -> str:
@@ -118,21 +138,33 @@ def check(s: TenantSession, kind: str, names: Sequence[str], *, line_id: UUID | 
             status, target = "exact", exact[0]
         elif len(yes) == 1:
             status, target = "known", yes[0]
+        elif kind == "machine" and any(t == "None" for t, _same in said):
+            status, target = "other", None
         else:
             no = {t for t, same in said if not same}
             found = candidate(name, [(o.id, o.name) for o in opts if o.id not in no])
             status, target = ("ask", by_id[found]) if found else ("none", None)
-        out.append(Checked(kind=kind, name=name, status=status, target=target, options=opts))
+        out.append(Checked(kind=kind, name=name, status=status, target=target, options=opts,
+                           closest=closest(name, opts) if status == "none" else []))
     return out
 
 
-def remember(s: TenantSession, kind: str, name: str, target_id: UUID, same: bool) -> None:
-    """A person's answer: ``name`` is (or is not) this line or machine."""
+def remember(s: TenantSession, kind: str, name: str, target_id: Optional[UUID], same: bool) -> None:
+    """A person's answer: ``name`` is (or is not) this line or machine. A machine name with no target and ``same``
+    false means "none of our machines"."""
     if kind not in KINDS:
         raise StoreInvalidInput(f"unknown kind {kind!r}", details={"allowed": list(KINDS)})
     raw, norm = name.strip()[:200], key(name)[:200]
     if not norm:
         raise StoreInvalidInput("the name has no letters or digits")
+    if target_id is None:
+        if kind != "machine" or same:
+            raise StoreInvalidInput("say which line or machine the answer is about", details={"field": "target_id"})
+        execute(s, "delete from known_name where kind = 'machine' and normalised = :n and (same or machine_id is null)",
+                n=norm)
+        execute(s, "insert into known_name (id, tenant_id, kind, raw_name, normalised, same, confirmed_by) "
+                   "values (:id, :t, 'machine', :r, :n, false, :u)", id=uuid7(), t=s.tenant_id, r=raw, n=norm, u=s.user_id)
+        return
     require_visible(s, kind, target_id)
     machine_id = target_id if kind == "machine" else None
     line_id = target_id if kind == "line" else one_or_none(
@@ -140,6 +172,8 @@ def remember(s: TenantSession, kind: str, name: str, target_id: UUID, same: bool
     if same:    # one answer per name: on this line for a machine, anywhere for a line
         execute(s, "delete from known_name where kind = :k and normalised = :n and same "
                    "and (:k = 'line' or line_id = :l)", k=kind, n=norm, l=line_id)
+        execute(s, "delete from known_name where kind = :k and kind = 'machine' and normalised = :n and machine_id is null",
+                k=kind, n=norm)
     execute(s, "insert into known_name (id, tenant_id, kind, line_id, machine_id, raw_name, normalised, same, "
                "confirmed_by) values (:id, :t, :k, :l, :m, :r, :n, :s, :u) on conflict on constraint known_name_uniq "
                "do update set raw_name = excluded.raw_name, same = excluded.same, "
@@ -152,6 +186,7 @@ class Aliases:
     """The answered "yes" names, for an import to look up."""
     lines: dict[str, list[str]]                      # key -> line ids
     machines: dict[str, list[tuple[str, str]]]       # key -> (line id, machine id)
+    not_machines: frozenset[str] = frozenset()        # keys a person said are none of our machines
 
     def line(self, name: str | None, among: Sequence[str] | None = None) -> Optional[str]:
         got = [i for i in self.lines.get(key(name or ""), []) if among is None or i in among]
@@ -171,8 +206,10 @@ def aliases(s: TenantSession) -> Aliases:
             lines.setdefault(r.normalised, []).append(str(r.line_id))
         else:
             machines.setdefault(r.normalised, []).append((str(r.line_id), str(r.machine_id)))
-    return Aliases(lines, machines)
+    none = rows(s, "select normalised from known_name where kind = 'machine' and machine_id is null limit :n",
+                n=MAX_OPTIONS * 5)
+    return Aliases(lines, machines, frozenset(r.normalised for r in none))
 
 
-__all__ = ["KINDS", "Aliases", "Checked", "Option", "aliases", "candidate", "check", "is_exact", "key", "options",
-           "remember"]
+__all__ = ["KINDS", "Aliases", "Checked", "Option", "aliases", "candidate", "check", "closest", "is_exact", "key",
+           "options", "remember", "waits"]

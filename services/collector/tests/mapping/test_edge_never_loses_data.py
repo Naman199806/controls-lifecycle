@@ -112,13 +112,14 @@ def test_eviction_warns_only_when_it_breaks_the_seven_day_promise():
     day = 86400.0
     b = SignalBuffer(":memory:", max_rows=3)
     assert buffer_mod.MIN_RETENTION_S == 7 * day
-    b.add([Value("A", i, T0) for i in range(3)], now=1_000_000)
-    b.add([Value("A", 9, T0)], now=1_000_000 + 8 * day)             # the evicted row is 8 days old: allowed
+    b.add([Value("A", i, T0 + timedelta(seconds=i)) for i in range(3)], now=1_000_000)   # distinct times: (address, time) is one value
+    later = [Value("A", 9, T0 + timedelta(seconds=9)), Value("A", 10, T0 + timedelta(seconds=10))]
+    b.add(later[:1], now=1_000_000 + 8 * day)          # the first row over the cap is carried, nothing is lost yet (358)
+    assert b.dropped == 0
+    b.add(later[1:], now=1_000_000 + 8 * day + 60)     # now one is lost; it was 8 days old: allowed
     assert b.dropped == 1 and b.early_evictions == 0
     assert "older than 7 days" in b.eviction_warning
-    b.add([Value("A", 10, T0)], now=1_000_000 + 8 * day + 60)       # this one is a minute old: the promise is broken
-    assert b.early_evictions == 0                                     # (the evicted row was still the 8-day-old one)
-    b.add([Value("A", 11, T0)] * 3, now=1_000_000 + 8 * day + 120)
+    b.add([Value("A", 11 + i, T0 + timedelta(seconds=11 + i)) for i in range(3)], now=1_000_000 + 8 * day + 120)
     assert b.early_evictions >= 1 and "younger than 7 days" in b.eviction_warning
 
 

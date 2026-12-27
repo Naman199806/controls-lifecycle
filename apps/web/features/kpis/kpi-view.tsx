@@ -25,7 +25,7 @@ export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: D
   const empty = data.data.runs === 0 && data.data.events === 0;
   const gaps = data.gaps ?? [];
   if (empty) {
-    return <div className="space-y-4"><GapNotice gaps={gaps} /><EmptyState {...emptyKpiText(data.window)} /></div>;
+    return <div className="space-y-4"><GapNotice gaps={gaps} machines={data.gap_machines} /><EmptyState {...emptyKpiText(data.window)} /></div>;
   }
   const i = c.inputs;
   const owner = { id: data.line.id, name: data.line.name };
@@ -61,7 +61,7 @@ export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: D
           <TrustNote trust={trust.kpis.oee.status === "check" ? trust.kpis.oee : (["availability", "performance", "quality"] as const).map((k) => trust.kpis[k]).find((x) => x.status === "check")} lineId={lineId} kpi="OEE" />
         </div>
       )}
-      <GapNotice gaps={gaps} />
+      <GapNotice gaps={gaps} machines={data.gap_machines} />
       {c.warnings.length > 0 && (
         <ul className="rounded-lg border border-line bg-accent-soft px-4 py-2 text-sm text-ink">
           {c.warnings.map((w, n) => <li key={w}>{n === 0 && <><Explain term="coverage_warning" />: </>}{w}</li>)}

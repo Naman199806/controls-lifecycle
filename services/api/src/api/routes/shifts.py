@@ -37,6 +37,7 @@ from pydantic import BaseModel, Field
 from ..area_scope import AREA_DESCRIPTION, scope_of, split_of
 from ..db import tenant_db
 from ..deps import require
+from ..schemas.not_read import NotReadOut
 
 router = APIRouter(tags=["shifts"])
 log = logging.getLogger("api.shifts")
@@ -177,6 +178,7 @@ class ShiftReportOut(BaseModel):
     safety: ShiftSafetyOut
     edits: list[EditOut]
     built_at: datetime
+    not_read: Optional[NotReadOut] = Field(default=None, description="What of the shift was not read, or null")
     signed_name: Optional[str]
     signed_at: Optional[datetime]
     acknowledged_name: Optional[str]
@@ -669,8 +671,14 @@ def report_out(r: Any, principal: Any) -> ShiftReportOut:
     if isinstance(r.safety.get("events"), int):
         text = text.rstrip("\n") + f"\nSafety events reported by the lead: {r.safety['events']}" + (
             f" ({r.safety['notes']})" if r.safety.get("notes") else "") + "\n"
+    unread = getattr(r, "not_read", None)
+    if unread:
+        from store.not_read import not_read_sentence
+
+        text = text.rstrip("\n") + f"\n{not_read_sentence(unread, 'this shift')}\n"
     me = str(principal.user_id) if principal.user_id else None
     return ShiftReportOut(
+        not_read=unread,
         id=r.id, href=f"/lines/{r.line_id}/shift?report={r.id}", line=RefOut(id=r.line_id, name=r.line_name),
         shift_name=r.shift_name, shift_day=r.shift_day, start_at=r.start_at, end_at=r.end_at, status=r.status,
         tiles=tiles, numbers=sec.get("numbers", {}), sections=sections, narrative=narrative, lead_notes=r.lead_notes,

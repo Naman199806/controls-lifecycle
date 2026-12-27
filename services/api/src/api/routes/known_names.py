@@ -39,8 +39,9 @@ class KnownOptionOut(BaseModel):
 
 class KnownNameOut(BaseModel):
     name: str
-    status: Literal["exact", "known", "ask", "none"]
+    status: Literal["exact", "known", "ask", "none", "other"] = Field(description="other: a person said none of ours")
     target: Optional[KnownOptionOut] = Field(description="The one it is (exact, known) or might be (ask)")
+    closest: list[KnownOptionOut] = Field(default_factory=list, description="For none: the most alike, to choose from")
 
 
 class KnownNamesOut(BaseModel):
@@ -51,7 +52,7 @@ class KnownNamesOut(BaseModel):
 class KnownAnswerIn(BaseModel):
     kind: Kind
     name: str = Field(min_length=1, max_length=200)
-    target_id: UUID
+    target_id: Optional[UUID] = Field(default=None, description="Null with same=false: none of our machines")
     same: bool
 
 
@@ -68,7 +69,8 @@ def check_names(body: KnownNamesIn, principal=Depends(require("plant:read"))) ->
         opts = got[0].options if got else known_names.options(s, body.kind, line_id=body.line_id,
                                                               plant_id=body.plant_id)
     return KnownNamesOut(
-        items=[KnownNameOut(name=c.name, status=c.status, target=KnownOptionOut(**vars(c.target)) if c.target else None)
+        items=[KnownNameOut(name=c.name, status=c.status, target=KnownOptionOut(**vars(c.target)) if c.target else None,
+                            closest=[KnownOptionOut(**vars(o)) for o in c.closest])
                for c in got],
         options=[KnownOptionOut(**vars(o)) for o in opts])
 
