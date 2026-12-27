@@ -52685,6 +52685,12 @@ export interface components {
              * @default A view of the stop log. The total is the stop log's downtime for these days (rules.downtime); the share is the minutes of stops that have a reason, over that total.
              */
             rule: string;
+            /**
+             * Running Minutes
+             * @description Part of downtime_minutes from a stop still running; the share is of finished stops
+             * @default 0
+             */
+            running_minutes: number;
             /** Shifts */
             shifts: components["schemas"]["StopCoverageShift"][];
             /** With Reason Minutes */

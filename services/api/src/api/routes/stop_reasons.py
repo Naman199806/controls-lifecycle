@@ -222,6 +222,8 @@ class StopCoverageOut(BaseModel):
     shifts: list[StopCoverageShift]
     rule: str = ("A view of the stop log. The total is the stop log's downtime for these days (rules.downtime); the share "
                  "is the minutes of stops that have a reason, over that total.")
+    running_minutes: float = Field(
+        default=0, description="Part of downtime_minutes from a stop still running; the share is of finished stops")
     line_source: Optional[downtime_api.SourceName] = Field(
         default=None, description="The record the line's downtime comes from; work_orders means this view is empty")
 
@@ -662,19 +664,24 @@ def coverage(line_id: UUID = Path(...), days: int = Query(7, ge=1, le=31),
     stops = [r.stop for r in rows]
     splits = {r.stop.id: r.split_at for r in rows if r.split_at}
     reasons = [g for r in rows for g in r.reasons]
+    total = None                               # the line's stop time, a running stop included
     if d.source != downtime_rule.NONE:
         # the stops the line's number counts (brief 364): once per machine, open ones to now, line-level ones too
         by_id = {r.id: r for r in stops}
         counted = [x for x in d.records if x.source == downtime_rule.STOP_LOG
                    and (not scope or scope.holds(x.machine_id))]
         stops = [rules.StopRec(x.id, x.machine_id, max(x.started_at, start), min(x.ended_at, now),
-                               by_id[x.id].fault_code if x.id in by_id else x.reason_code, False) for x in counted]
+                               by_id[x.id].fault_code if x.id in by_id else x.reason_code, False)
+                 for x in counted if not (x.id in by_id and by_id[x.id].ended_at is None)]
+        total = round(sum(downtime_rule.minutes_in(x, start, now) for x in counted), 1)
     wins, by_shift = _windows(cal, start, now, days)
     cov = rules.coverage(wins, stops, reasons, splits)
     whole = rules.coverage([rules.Window("all", "all", start, now)], stops, reasons, splits)
+    finished = round(sum(c.downtime_minutes for c in whole), 1)
     return StopCoverageOut(line_id=str(line_id), days=days, by_shift=by_shift, pct=rules.overall(whole),
                        line_source=None if d.source == downtime_rule.NONE else d.source,
-                       downtime_minutes=round(sum(c.downtime_minutes for c in whole), 1),
+                       downtime_minutes=finished if total is None else total,
+                       running_minutes=0 if total is None else max(0, round(total - finished, 1)),
                        with_reason_minutes=round(sum(c.with_reason_minutes for c in whole), 1),
                        shifts=[StopCoverageShift(key=c.key, label=c.label, start=c.start, end=c.end, downtime_minutes=c.downtime_minutes,
                                              with_reason_minutes=c.with_reason_minutes, pct=c.pct) for c in cov])

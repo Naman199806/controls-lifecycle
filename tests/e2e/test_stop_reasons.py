@@ -136,7 +136,8 @@ def test_reasons_split_merge_and_coverage_on_postgres(engine, monkeypatch):
 
     # 7. Coverage: unplanned finished minutes with a reason / all unplanned finished minutes (the running and planned stops do not count).
     cov = cl.get(f"/lines/{ids['line']}/stop-reasons/coverage?days=1").json()
-    assert cov["downtime_minutes"] == 30 + 3 + 4 + 5 + 5 and cov["with_reason_minutes"] == 30 + 3 + 4 + 5 and cov["pct"] == round(100 * 42 / 47, 1)
+    # brief 364: the total is the stop log's, so the stop running for 5 minutes is in it; the share is of finished stops
+    assert (cov["downtime_minutes"], cov["running_minutes"]) == (30 + 3 + 4 + 5 + 5 + 5, 5) and cov["with_reason_minutes"] == 30 + 3 + 4 + 5 and cov["pct"] == round(100 * 42 / 47, 1)
     give(it("fault2", "no_product"))
     assert cl.get(f"/lines/{ids['line']}/stop-reasons/coverage?days=1").json()["pct"] == 100.0
 

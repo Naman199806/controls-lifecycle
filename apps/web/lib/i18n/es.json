@@ -355,6 +355,7 @@
   "downtime.orders_same": "Solo por órdenes de trabajo: {now} esta semana, igual que en una semana de referencia.",
   "downtime.period": "Tiempo de paro en este periodo: {minutes} en {stops} paros.",
   "downtime.view_of_log": "Esta es una vista del registro de paros.",
+  "downtime.view_running": "{minutes} de ese tiempo son de un paro aún en curso; el porcentaje cuenta los paros terminados.",
   "downtime.view_total": "El registro de paros tiene {total} de tiempo de paro en estos días; los códigos de abajo son parte de él.",
   "downtime.view_empty_orders": "Aquí no hay nada: el tiempo de paro de esta línea en este periodo viene de las órdenes de trabajo, que esta vista no usa.",
   "downtime.view_lines_orders": "No están en esta lista, porque su tiempo de paro viene de las órdenes de trabajo: {lines}.",

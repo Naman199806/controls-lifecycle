@@ -355,6 +355,7 @@
   "downtime.orders_same": "By work orders alone: {now} this week, the same as a baseline week.",
   "downtime.period": "Downtime in this period: {minutes} in {stops} stops.",
   "downtime.view_of_log": "This is a view of the stop log.",
+  "downtime.view_running": "{minutes} of it is a stop still running; the share counts finished stops.",
   "downtime.view_total": "The stop log holds {total} of downtime for these days; the codes below are part of it.",
   "downtime.view_empty_orders": "Nothing here: this line's downtime for this period comes from work orders, which this view does not use.",
   "downtime.view_lines_orders": "Not in this list, because their downtime comes from work orders: {lines}.",

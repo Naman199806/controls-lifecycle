@@ -44,6 +44,7 @@ export function StopReasonCoverageCard({ lineId, area, scope }: { lineId: string
           </ul>
         )}
         {c.line_source === "work_orders" && <p className="mt-2 text-sm text-ink" data-testid="view-empty">{t("downtime.view_empty_orders")}</p>}
+        {!!c.running_minutes && <p className="mt-2 text-sm text-ink-muted">{t("downtime.view_running", { minutes: minutesLabel(c.running_minutes) })}</p>}
         <p className="mt-2 text-xs text-ink-faint">{t("downtime.view_of_log")} {c.rule}</p>
       </section>
     </Card>

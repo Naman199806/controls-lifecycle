@@ -96030,6 +96030,12 @@
             "title": "Rule",
             "type": "string"
           },
+          "running_minutes": {
+            "default": 0,
+            "description": "Part of downtime_minutes from a stop still running; the share is of finished stops",
+            "title": "Running Minutes",
+            "type": "number"
+          },
           "shifts": {
             "items": {
               "$ref": "#/components/schemas/StopCoverageShift"
