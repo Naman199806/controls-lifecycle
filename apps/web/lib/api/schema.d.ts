@@ -50808,6 +50808,8 @@ export interface components {
             can_edit: boolean;
             /** Can Sign */
             can_sign: boolean;
+            /** @description The shift's downtime and its source; null on reports built before brief 357 */
+            downtime?: components["schemas"]["DowntimeOut"] | null;
             /** Edits */
             edits: components["schemas"]["EditOut"][];
             /**

@@ -176,6 +176,8 @@ class ShiftReportOut(BaseModel):
     tiles: list[TileOut]
     numbers: dict[str, Any] = Field(description="The roll-up the tiles judge (rules.shift)")
     sections: list[SectionOut]
+    downtime: Optional[downtime_api.DowntimeOut] = Field(
+        default=None, description="The shift's downtime and its source; null on reports built before brief 357")
     narrative: NarrativeOut
     lead_notes: Optional[str]
     safety: ShiftSafetyOut
@@ -691,7 +693,8 @@ def report_out(r: Any, principal: Any) -> ShiftReportOut:
         not_read=unread,
         id=r.id, href=f"/lines/{r.line_id}/shift?report={r.id}", line=RefOut(id=r.line_id, name=r.line_name),
         shift_name=r.shift_name, shift_day=r.shift_day, start_at=r.start_at, end_at=r.end_at, status=r.status,
-        tiles=tiles, numbers=sec.get("numbers", {}), sections=sections, narrative=narrative, lead_notes=r.lead_notes,
+        tiles=tiles, numbers=sec.get("numbers", {}), sections=sections,
+        downtime=sec.get("downtime"), narrative=narrative, lead_notes=r.lead_notes,
         safety=ShiftSafetyOut(events=r.safety.get("events"), notes=r.safety.get("notes")),
         edits=[EditOut(**{k: e.get(k) for k in ("at", "by", "by_name", "field")}) for e in r.edits],
         built_at=r.built_at, signed_name=r.signed_name, signed_at=r.signed_at,
