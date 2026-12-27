@@ -41,3 +41,20 @@ def test_two_equally_good_candidates_are_left_to_the_person():
 def test_exact_means_only_case_and_spaces_differ():
     assert kn.is_exact(" juice LINE 3 ", "Juice line 3")
     assert not kn.is_exact("LINE 3", "Line3")
+
+
+# ---- a name nobody knows waits for a person (brief 358) ------------------------------------------
+
+def test_a_misspelt_machine_gets_the_closest_names_and_is_never_taken():
+    opts = [kn.Option(i, n, "l1", "Juice line 1", "p") for i, n in MACHINES]
+    assert kn.candidate("Filer", MACHINES) is None
+    assert kn.closest("Filer", opts)[0].name == "Filler" and len(kn.closest("Filer", opts)) == kn.MAX_CLOSEST
+
+
+def test_which_rows_are_still_waiting():
+    lines = {"l1"}
+    assert kn.waits("Filer", None, "l1", set(), lines) and kn.waits("Filer", None, None, set(), lines)
+    assert not kn.waits("Filler", "f", "l1", set(), lines)                       # it names a machine
+    assert not kn.waits(None, None, "l1", set(), lines)                          # a line stop names none
+    assert not kn.waits("Filer", None, "l1", {kn.key("filer")}, lines)           # a person said: none of ours
+    assert not kn.waits("Filer", None, "l2", set(), lines)                       # nothing to ask about there

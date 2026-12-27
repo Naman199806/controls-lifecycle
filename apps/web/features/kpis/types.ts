@@ -6,7 +6,7 @@
 export type MesKind = "downtime" | "production";
 
 export interface KpiRejectedRow { row: number; reason: string }
-export interface KpiUnmatchedRow { row: number; machine_ref: string | null; line_ref: string | null; reason: string }
+export interface KpiUnmatchedRow { row: number; machine_ref: string | null; line_ref: string | null; reason: string; waiting?: boolean }
 
 export interface KpiWindow { start: string; end: string; days: number }
 
@@ -88,7 +88,9 @@ export interface LineKpis {
   planned_downtime_minutes: number;
   data: { runs: number; events: number };
   source: string;
-  /** Stretches nothing could be read for after a dropped link (brief 336); left out of every number. */
+  /** The machines the unread source feeds (brief 358). */
+  gap_machines?: string[];
+  /** Stretches nothing could be read for (briefs 336, 358); left out of every number. */
   gaps?: { start: string; end: string; reason: string }[];
 }
 
@@ -115,6 +117,8 @@ export interface KpiImport {
   rejected_rows: number;
   matched_rows: number;
   unmatched_rows: number;
+  /** Rows whose machine name is still a question (brief 358). */
+  waiting_rows?: number;
   rejected: KpiRejectedRow[];
   unmatched: KpiUnmatchedRow[];
   warnings?: { row: number; message: string }[];

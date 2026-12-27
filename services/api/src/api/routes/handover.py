@@ -23,6 +23,7 @@ from pydantic import BaseModel, Field
 
 from ..db import tenant_db
 from ..deps import require
+from ..schemas.not_read import NotReadOut
 
 router = APIRouter(tags=["handover"])
 
@@ -62,6 +63,7 @@ class ShiftHandoverOut(BaseModel):
     acknowledged_name: Optional[str]
     acknowledged_at: Optional[datetime]
     rule: str = RULE
+    not_read: Optional[NotReadOut] = Field(default=None, description="What of the shift was not read; null = nothing")
     can_edit: bool
     can_sign: bool
     can_acknowledge: bool
@@ -111,7 +113,8 @@ def _out(h: Any, principal: Any, machines: Optional[dict] = None) -> ShiftHandov
     me = str(principal.user_id)
     return ShiftHandoverOut(
         id=h.id, line_id=h.line_id, href=f"/lines/{h.line_id}/handover?id={h.id}", shift_name=h.shift_name,
-        start_at=h.start_at, end_at=h.end_at, status=h.status, summary=h.summary, numbers=h.numbers,
+        start_at=h.start_at, end_at=h.end_at, status=h.status, summary=h.summary, not_read=getattr(h, "not_read", None),
+        numbers={k: v for k, v in h.numbers.items() if k != "not_read"},
         items=[HandoverItemOut(**i.__dict__, machine_id=(machines or {}).get((i.source_kind, i.source_id))) for i in h.items], lead_note=h.lead_note, voice_note=h.voice_note,
         signed_name=h.signed_name, signed_at=h.signed_at, acknowledged_name=h.acknowledged_name,
         acknowledged_at=h.acknowledged_at, can_edit=h.status == "draft", can_sign=h.status == "draft",

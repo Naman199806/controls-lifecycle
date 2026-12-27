@@ -257,5 +257,19 @@
   "area.meeting_whole": "La reunión diaria cubre toda la línea.",
   "area.handover_summary": "Resumen de toda la línea",
   "area.rounds_note": "Una ronda que cubre varias zonas aparece en cada una.",
-  "area.nothing": "No hay nada en esta zona."
+  "area.nothing": "No hay nada en esta zona.",
+
+  "not_read.label": "Periodos que no se leyeron",
+  "not_read.title_one": "Hubo un periodo sin lectura",
+  "not_read.title_other": "Hubo {n} periodos sin lectura",
+  "not_read.what_machines": "{time} sin lectura en {machines}. Los números son del resto del tiempo.",
+  "not_read.what": "{time} sin lectura. Los números son del resto del tiempo.",
+  "not_read.rule": "No cuenta como marcha ni como paro. No se rellena nada.",
+  "not_read.span": "{from} a {to} UTC ({time}): {reason}",
+  "not_read.under_minute": "menos de un minuto",
+  "not_read.latest": "Se muestran los 5 más recientes de {n}.",
+  "waiting_nodes.title": "Esperando que un nodo vuelva a anunciarse",
+  "waiting_nodes.named": "{nodes} ya estaba en marcha cuando se conectó el recolector: todavía no se conocen los nombres de sus valores y no se leen.",
+  "waiting_nodes.silent": "Todavía no se ha oído nada. Un nodo Sparkplug que ya estaba en marcha cuando se conectó el recolector no muestra nada hasta que vuelve a anunciarse.",
+  "waiting_nodes.do": "En la planta: reinicie el nodo de borde Sparkplug o su conexión MQTT, o use el comando Rebirth de su SCADA o herramienta MQTT. Racklore solo lee y nunca se lo pide al nodo."
 }

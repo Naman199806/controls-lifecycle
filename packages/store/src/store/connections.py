@@ -40,7 +40,7 @@ MAX_MAP = 2_000              # mapped addresses per connection
 MAX_GAPS_IN = 500            # gaps per upload
 MAX_GAPS_READ = 2_000
 MAX_SIGNALS_IN = 5_000       # raw signals per upload
-MAX_SIGNALS_READ = 100_000   # raw signals read for one rebuild / preview window
+MAX_SIGNALS_READ = 100_000   # raw signals read in one page; a rebuild reads every page of its window (brief 358)
 MAX_TEXT = 200
 DEFAULT_AUTOMATION = {"open_incident_on_fault": False}
 
@@ -435,14 +435,23 @@ def _raw(r: Any) -> RawSignal:
 
 def signals_between(s: TenantSession, connection_id: UUID, start: datetime, end: datetime, *,
                     addresses: Optional[Sequence[str]] = None) -> list[RawSignal]:
-    """Raw values with start <= ts < end, oldest first (bounded)."""
+    """Every raw value with start <= ts < end, oldest first. Read in pages: a rebuild replaces the whole window, so
+    a value left out here would be time taken out of the numbers without anyone being told."""
     require_visible(s, "connection", connection_id)
     extra = " and address = any(:addrs)" if addresses is not None else ""
-    got = rows(s, "select address, ts, value_num, value_text from connection_signal where connection_id = :c "
-                  f"and ts >= :a and ts < :b{extra} order by ts, address limit :n",
-               c=connection_id, a=start, b=end, n=MAX_SIGNALS_READ,
-               **({"addrs": list(addresses)} if addresses is not None else {}))
-    return [_raw(r) for r in got]
+    out: list[RawSignal] = []
+    after = ""
+    params: dict[str, Any] = {"c": connection_id, "a": start, "b": end, "n": MAX_SIGNALS_READ}
+    if addresses is not None:
+        params["addrs"] = list(addresses)
+    while True:
+        got = rows(s, "select address, ts, value_num, value_text from connection_signal where connection_id = :c "
+                      f"and ts >= :a and ts < :b{extra}{after} order by ts, address limit :n", **params)
+        out += [_raw(r) for r in got]
+        if len(got) < MAX_SIGNALS_READ:
+            return out
+        after = " and (ts, address) > (:at, :addr)"                    # (address, ts) is unique per connection
+        params.update(a=got[-1].ts, at=got[-1].ts, addr=got[-1].address)
 
 
 def last_before(s: TenantSession, connection_id: UUID, at_: datetime, addresses: Sequence[str]) -> list[RawSignal]:
@@ -497,6 +506,19 @@ def line_gaps(s: TenantSession, line_id: UUID, start: datetime, end: datetime) -
                   "and g.started_at < :b order by g.started_at desc limit :n",
                l=line_id, a=start, b=end, n=MAX_GAPS_READ)
     return [ConnectionGap(r.connection_id, r.started_at, r.ended_at, r.reason) for r in reversed(got)]
+
+
+def unread_machines(s: TenantSession, line_id: UUID, start: datetime, end: datetime) -> list[str]:
+    """The machines fed by a connection of the line that has a gap in [start, end) or cannot be read now."""
+    return [r.name for r in rows(s, """
+        select distinct m.name from connection c
+        join signal_map sm on sm.connection_id = c.id join machine m on m.id = sm.machine_id
+        where c.line_id = :l and c.status = 'on' and (
+          exists (select 1 from connection_gap g where g.connection_id = c.id and g.ended_at > :a and g.started_at < :b)
+          or (c.health->>'status' = 'down'
+              and (select max(x.ts) from connection_signal x where x.connection_id = c.id) < :b))
+        order by 1 limit 200
+    """, l=line_id, a=start, b=end)]
 
 
 # ---- derived KPI rows -------------------------------------------------------------------------------

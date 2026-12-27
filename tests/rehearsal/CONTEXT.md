@@ -18,6 +18,7 @@ with what the plant did (brief 345). It proves the software and the steps. It do
 | `collectorpc.py` | the collector as its own program behind a proxy that re-signs HTTPS |
 | `book.py` | the record: steps, seconds, clicks, pictures, the report |
 | `files.py` | the sample files the plant hands over |
+| `test_short_numbers.py` | a really full collector buffer loses nothing without a gap (pure) |
 
 ## Writes
 `--out`: `report.md`, `report.json`, `pictures/`, the collector's log. Nothing else; temporary folders are removed.

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   HEALTH_TEXT, KINDS, ROLES, STATE_TEXT, STATUS_TEXT, STEPS, agoText, currentStep, draftRows, labelProblem, setupCommand, statusBadge,
-  mapBody, mapProblems, timeline, type MapRow,
+  mapBody, mapProblems, timeline, waitingNodes, type MapRow,
 } from "./logic";
 import { mockStore } from "./mock";
 import type { BrowseResult } from "./types";
@@ -231,4 +231,13 @@ test("brief 334: a connection waits for its password until the plant PC has it",
 
 test("brief 334: the exact command to type on the plant PC", () => {
   assert.equal(setupCommand("0192e0aa"), '& "$env:ProgramFiles\\ControlsLifecycle\\Collector\\collector.exe" connection set 0192e0aa');
+});
+
+test("waiting nodes are named, or said to be silent, only for MQTT (brief 358)", () => {
+  const c = (o: object) => ({ kind: "mqtt" as const, health: {}, browsed: 3, status: "tested" as const, ...o });
+  assert.deepEqual(waitingNodes(c({ health: { waiting_nodes: ["G/N1"] } })), ["G/N1"]);
+  assert.deepEqual(waitingNodes(c({ browsed: 0 })), []);
+  assert.equal(waitingNodes(c({})), null);
+  assert.equal(waitingNodes(c({ browsed: 0, status: "draft" })), null);
+  assert.equal(waitingNodes(c({ kind: "opcua", browsed: 0 })), null);
 });

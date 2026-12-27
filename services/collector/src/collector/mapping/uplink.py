@@ -3,7 +3,7 @@
     GET  /connections/{id}/collector/map        the signal map a person confirmed in the wizard
     POST /connections/{id}/collector/browse     connection test result + what could be browsed
     POST /connections/{id}/collector/signals    raw values, oldest first, at most 5000 per call, with a batch id
-    POST /connections/{id}/collector/gaps       stretches that could not be read after a dropped link (brief 336)
+    POST /connections/{id}/collector/gaps       stretches not read: a dropped link (336), a full buffer (358)
     POST /connections/{id}/collector/health     up / down, buffered count, the collector's clock and edge health
 
 The API key goes in X-API-Key (ingest:write) and is never logged. Failures back off (base, 2x ... 15 min);
@@ -181,7 +181,7 @@ class Uplink:
 
     def send_health(self, status: str, *, buffered: int, error: Optional[str] = None,
                     buffer: Optional[SignalBuffer] = None, quiet_for_s: Optional[float] = None,
-                    resubscribed: Optional[dict[str, Any]] = None) -> None:
+                    resubscribed: Optional[dict[str, Any]] = None, waiting_nodes: Sequence[str] = ()) -> None:
         """``quiet_for_s`` goes with status "quiet". ``resubscribed`` = {ago_s, reason, count}: durations, not times,
         so a wrong clock on this PC cannot misdate them."""
         t0 = self._wall()
@@ -191,6 +191,8 @@ class Uplink:
             body["quiet_for_s"] = round(quiet_for_s, 1)
         if resubscribed is not None:
             body["resubscribed"] = resubscribed
+        if waiting_nodes:                       # only when there is something to say: an older API still takes it
+            body["waiting_nodes"] = list(waiting_nodes)[:200]
         try:
             r = self._http.post(self._path("health"), json=body)
             self._note_server_time(r, t0, self._wall())
@@ -269,7 +271,7 @@ class Uplink:
             return f"HTTP {r.status_code}"
         if r.status_code >= 300:
             log.warning("connection gaps rejected", extra={"status": r.status_code, "count": len(items)})
-        buffer.gaps_sent(i["start"] for i in items)
+        buffer.gaps_sent(items)
         return None
 
     def _fail(self, sent: int, dropped: int, error: str, batches: int = 0, late: int = 0) -> FlushResult:

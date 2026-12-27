@@ -67,3 +67,10 @@ test("each shift of the day has its own mock report id (no duplicate React keys 
   assert.deepEqual(ids, rows.map((r) => r.id));
   assert.equal(new Set(ids).size, rows.length);
 });
+
+test("copy as text says what was not read, and nothing when nothing is missing (brief 358)", () => {
+  const r = mockReport();
+  assert.doesNotMatch(handoverText(r, buildHandover(r)), /not read/);
+  const short = { ...r, not_read: { machines: ["Filler"], gaps: [{ start: "2026-12-08T07:00:00Z", end: "2026-12-08T08:30:00Z", reason: "the link dropped" }] } };
+  assert.match(handoverText(short, buildHandover(short)), /Part of this shift was not read: 1\.5 h \(Filler\)\. The numbers are from the rest\./);
+});

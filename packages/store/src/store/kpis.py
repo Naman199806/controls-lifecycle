@@ -19,7 +19,7 @@ from parser.mes import LineRef, MachineRef, MesMatch, MesMatcher, MesResult, imp
 
 from . import known_names
 from ._sql import execute, one_or_none, require_visible, rows
-from .connections import line_gaps, unread_now     # noqa: F401  the KPI routes read gaps with the rest (336, 345)
+from .connections import line_gaps, unread_machines, unread_now     # noqa: F401  the KPI routes read gaps with the rest (336, 345)
 from .errors import StoreNotFound
 from .session import TenantSession
 from .walkdowns import uuid7
@@ -46,6 +46,7 @@ class MesImport:
     column_map: dict[str, str] = field(default_factory=dict)
     created_at: datetime | None = None
     warnings: list[dict[str, Any]] = field(default_factory=list)     # [{row, message}] (brief 161)
+    waiting_rows: int = 0         # rows whose machine name is still a question for a person (brief 358)
 
 
 @dataclass(frozen=True)
@@ -106,7 +107,7 @@ def _map_import(r) -> MesImport:
                      imported_rows=r.imported_rows, rejected_rows=r.rejected_rows, matched_rows=r.matched_rows,
                      rejected=_json(r.rejected, []), unmatched=_json(r.unmatched, []),
                      column_map=_json(r.column_map, {}), created_at=r.created_at,
-                     warnings=_json(getattr(r, "warnings", None), []))
+                     warnings=_json(getattr(r, "warnings", None), []), waiting_rows=r.waiting_rows)
 
 
 # ---- import -------------------------------------------------------------------------------
@@ -191,25 +192,35 @@ def save_import(s: TenantSession, filename: str, result: MesResult) -> MesImport
             id=imp_id, t=s.tenant_id, f=filename[:255], k=result.kind, ft=result.file_type,
             cm=json.dumps(result.column_map), tot=result.total_rows, imp=result.valid_rows,
             rej=len(result.rejected), rejected=json.dumps(rejected), warnings=json.dumps(warnings), u=s.user_id)
-    matched = 0
+    matched = waiting = 0
     unmatched: list[dict[str, Any]] = []
+    with_machines = {mc.line_id for mc in machines}
     items = result.events if result.kind == "downtime" else result.runs
     known = known_names.aliases(s)
     line_names = {ln.id: ln.name for ln in lines}
     line_of = {mc.id: mc.line_id for mc in machines}
+    by_line: dict[str, MesMatcher] = {}         # one line's machines, for a name several lines share
     for item in items:
-        lid = known.line(item.line_ref)
+        lid = known.line(item.line_ref) or (matcher.match(None, item.line_ref).line_id if item.line_ref else None)
         mid = known.machine(item.machine_ref, lid)
         if mid is not None:
             m = MesMatch(mid, line_of[mid], "alias",
                          f"a person confirmed what {item.machine_ref!r} is called here")
         else:
             m = matcher.match(item.machine_ref, line_names.get(lid or "", item.line_ref))
-        if m.matched:
-            matched += 1
-        elif len(unmatched) < MAX_UNMATCHED_STORED:
+        if m.machine_id is None and item.machine_ref and lid is not None:        # brief 358: the row names its line
+            if lid not in by_line:
+                by_line[lid] = MesMatcher([mc for mc in machines if mc.line_id == lid], lines)
+            own = by_line[lid].match(item.machine_ref, None)
+            m = own if own.machine_id is not None else m
+        # a row that names a machine is matched by that machine only: its line alone is not the answer
+        hit = m.machine_id is not None or (m.matched and not item.machine_ref)
+        asks = known_names.waits(item.machine_ref, m.machine_id, m.line_id, known.not_machines, with_machines)
+        matched += hit
+        waiting += asks
+        if not hit and len(unmatched) < MAX_UNMATCHED_STORED:
             unmatched.append({"row": item.source_row, "machine_ref": item.machine_ref,
-                              "line_ref": item.line_ref, "reason": m.reason})
+                              "line_ref": item.line_ref, "reason": m.reason, "waiting": asks})
         common = dict(id=uuid7(), t=s.tenant_id, imp=imp_id, l=m.line_id, m=m.machine_id, lref=item.line_ref,
                       mref=item.machine_ref, start=item.start, end=item.end, row=item.source_row,
                       method=m.method, reason=m.reason)
@@ -224,8 +235,8 @@ def save_import(s: TenantSession, filename: str, result: MesResult) -> MesImport
                     ideal=item.ideal_cycle_seconds, pa=getattr(item, "plant_availability", None),
                     pp=getattr(item, "plant_performance", None), pq=getattr(item, "plant_quality", None),
                     po=getattr(item, "plant_oee", None), basis=getattr(item, "ideal_cycle_basis", None), **common)
-    execute(s, "update mes_import set matched_rows = :n, unmatched = cast(:u as jsonb) where id = :id",
-            n=matched, u=json.dumps(unmatched), id=imp_id)
+    execute(s, "update mes_import set matched_rows = :n, waiting_rows = :w, unmatched = cast(:u as jsonb) "
+               "where id = :id", n=matched, w=waiting, u=json.dumps(unmatched), id=imp_id)
     return get_import(s, imp_id)
 
 
@@ -238,7 +249,7 @@ def import_file(s: TenantSession, data: bytes, filename: str, *, kind: Optional[
 
 def get_import(s: TenantSession, import_id: UUID) -> MesImport:
     r = one_or_none(s, "select id, filename, kind, file_type, column_map, total_rows, imported_rows, "
-                       "rejected_rows, matched_rows, rejected, unmatched, warnings, created_at from mes_import "
+                       "rejected_rows, matched_rows, waiting_rows, rejected, unmatched, warnings, created_at from mes_import "
                        "where id = :id", id=import_id)
     if r is None:
         raise StoreNotFound(f"MES import {import_id} not found", details={"table": "mes_import", "id": str(import_id)})

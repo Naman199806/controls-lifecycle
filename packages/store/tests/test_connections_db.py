@@ -246,3 +246,21 @@ def test_a_connection_that_is_down_says_since_when_it_is_not_read(a):
         cn.set_health(s, c.id, {"status": "down"})
         assert cn.unread_now(s, ln.id) == [("Line 1 PLC (KepServer)", at(5))]
         assert cn.last_signal_at(s, c.id) == at(5)
+
+
+# ---- more raw values than one page (brief 358) ---------------------------------------------------
+
+def test_a_read_above_one_page_leaves_nothing_out(a):
+    with a() as s:
+        _ln, m1, _m2, c = connected(s)
+        cn.save_map(s, c.id, [cn.MapIn("State", m1.id, "run_state", {})])
+        s.conn.execute(text("""insert into connection_signal (id, tenant_id, connection_id, address, ts, value_num)
+                               select gen_random_uuid(), :t, :c, x.a, :t0 + make_interval(secs => n), n
+                               from generate_series(1, :n) n, (values ('State'), ('Count')) x(a)"""),
+                       {"t": s.tenant_id, "c": c.id, "t0": T0, "n": cn.MAX_SIGNALS_READ // 2 + 50})
+        got = cn.signals_between(s, c.id, T0, at(100_000))
+        assert len(got) == cn.MAX_SIGNALS_READ + 100 and len({(g.address, g.ts) for g in got}) == len(got)
+        assert got[-1].ts == T0 + timedelta(seconds=cn.MAX_SIGNALS_READ // 2 + 50)        # the newest is there
+        assert got == sorted(got, key=lambda g: (g.ts, g.address))
+        only = cn.signals_between(s, c.id, T0, at(100_000), addresses=["Count"])
+        assert len(only) == cn.MAX_SIGNALS_READ // 2 + 50

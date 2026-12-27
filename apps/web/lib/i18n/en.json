@@ -257,5 +257,19 @@
   "area.meeting_whole": "The daily meeting covers the whole line.",
   "area.handover_summary": "Summary of the whole line",
   "area.rounds_note": "A round that covers several areas shows under each of them.",
-  "area.nothing": "Nothing here for this area."
+  "area.nothing": "Nothing here for this area.",
+
+  "not_read.label": "Stretches that were not read",
+  "not_read.title_one": "A stretch was not read",
+  "not_read.title_other": "{n} stretches were not read",
+  "not_read.what_machines": "{time} not read on {machines}. The numbers are from the rest of the time.",
+  "not_read.what": "{time} not read. The numbers are from the rest of the time.",
+  "not_read.rule": "Counted neither as running nor as stopped. Nothing is filled in.",
+  "not_read.span": "{from} to {to} UTC ({time}): {reason}",
+  "not_read.under_minute": "under a minute",
+  "not_read.latest": "The latest 5 of {n} are listed.",
+  "waiting_nodes.title": "Waiting for a node to announce itself again",
+  "waiting_nodes.named": "{nodes} was already running when the collector connected, so the names of its values are not known yet and they are not read.",
+  "waiting_nodes.silent": "Nothing has been heard yet. A Sparkplug node that was already running when the collector connected lists nothing until it announces itself again.",
+  "waiting_nodes.do": "At the plant: restart the Sparkplug edge node or its MQTT connection, or use the Rebirth command in your SCADA or MQTT tool. Racklore only reads and never asks the node."
 }

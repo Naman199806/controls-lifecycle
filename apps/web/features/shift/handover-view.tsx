@@ -9,6 +9,7 @@ import { Badge, Button, Card, CardHeader, Input } from "@/components/ui/primitiv
 import { useOnline } from "../offline";
 import { makeItem, queueOffline, useOfflineHandler, WaitingPanel } from "../offline/device";
 import { ApiError } from "@/lib/api";
+import { NotReadNotice } from "../kpis/gap-notice";
 import { acknowledgeShiftReport, getShiftReport } from "./api";
 import { buildHandover, handoverText, type Handover } from "./handover";
 import { ComposedHandover, HandoverScreen } from "./handover-composed";
@@ -119,6 +120,7 @@ export function HandoverView({ report, onChange, extraWatch = [] }: { report: Sh
         </div>
       </Card>
       {error != null && <ErrorNotice error={error} />}
+      <NotReadNotice value={report.not_read} />
 
       {report.status === "acknowledged" && (
         <p role="status" className="rounded-md border border-line bg-surface-sunken px-3 py-2 text-sm text-ink">

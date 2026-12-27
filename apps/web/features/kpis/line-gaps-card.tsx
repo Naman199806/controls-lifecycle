@@ -7,5 +7,5 @@ import { GapNotice } from "./gap-notice";
 export function LineGapsCard({ lineId, lineName }: { lineId: string; lineName: string }) {
   const kpis = useLoad(() => getLineKpis(lineId, lineName, 7), [lineId, lineName]);
   if (!kpis.data?.gaps?.length) return null;
-  return <div className="mb-4"><GapNotice gaps={kpis.data.gaps} /></div>;
+  return <div className="mb-4"><GapNotice gaps={kpis.data.gaps} machines={kpis.data.gap_machines} /></div>;
 }

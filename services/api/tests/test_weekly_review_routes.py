@@ -136,3 +136,29 @@ def test_needs_the_read_scope():
     c, who = make_client(routes.router)
     who.current = principal(scopes=frozenset({"ingest:write"}))
     assert c.get(f"/lines/{LINE}/weekly-review").status_code == 403
+
+
+def unread(hour):
+    a = WEEK.start + timedelta(hours=hour)
+    return {"gaps": [{"start": a.isoformat(), "end": (a + timedelta(hours=1)).isoformat(), "reason": "the link dropped"}],
+            "machines": ["Filler"]}
+
+
+def test_a_week_with_unread_time_says_so_and_is_not_trusted(env):
+    c, src = env
+    assert "not_read" not in c.get(f"/lines/{LINE}/weekly-review").json()["report"]
+    src.inp = inputs(not_read=unread(1))
+    rep = c.get(f"/lines/{LINE}/weekly-review").json()["report"]
+    assert rep["not_read"]["machines"] == ["Filler"] and rep["trust"]["state"] == "not_yet_trusted"
+    assert wr.NOT_READ_REASON in rep["trust"]["reasons"]
+
+
+def test_a_published_review_keeps_the_line_and_adds_what_became_known(env):
+    c, src = env
+    frozen = wr.from_store(inputs(not_read=unread(1)), WEEK, generated_at=NOW)
+    src.snapshot = {"report": frozen, "frozen_at": NOW}
+    src.inp = inputs()                                                 # nothing missing any more: the line stays
+    rep = c.get(f"/lines/{LINE}/weekly-review").json()["report"]
+    assert rep["not_read"] == unread(1) and rep["trust"]["reasons"].count(wr.NOT_READ_REASON) == 1
+    src.inp = inputs(not_read=unread(5))
+    assert len(c.get(f"/lines/{LINE}/weekly-review").json()["report"]["not_read"]["gaps"]) == 2

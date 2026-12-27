@@ -47,6 +47,7 @@ class KpiUnmatchedRow(BaseModel):
     machine_ref: Optional[str]
     line_ref: Optional[str]
     reason: str
+    waiting: bool = Field(default=False, description="Its machine name is a question a person has not answered")
 
 
 class KpiPreviewOut(BaseModel):
@@ -75,6 +76,7 @@ class KpiImportOut(BaseModel):
     rejected_rows: int
     matched_rows: int
     unmatched_rows: int
+    waiting_rows: int = Field(default=0, description="Rows waiting for an answer about a machine name")
     rejected: list[KpiRejectedRow]
     unmatched: list[KpiUnmatchedRow]
     warnings: list[dict[str, Any]] = []
@@ -183,6 +185,7 @@ class LineKpisOut(BaseModel):
     data: KpiDataCounts
     source: str
     gaps: list[KpiGap] = Field(default_factory=list, description="Stretches nothing could be read for, oldest first")
+    gap_machines: list[str] = Field(default_factory=list, description="The machines the unread source feeds")
 
 
 class KpiLineSummary(BaseModel):
@@ -243,7 +246,7 @@ def _import_out(i: Any) -> KpiImportOut:
     return KpiImportOut(
         id=i.id, filename=i.filename, kind=i.kind, file_type=i.file_type, total_rows=i.total_rows,
         imported_rows=i.imported_rows, rejected_rows=i.rejected_rows, matched_rows=i.matched_rows,
-        unmatched_rows=max(i.imported_rows - i.matched_rows, 0),
+        unmatched_rows=max(i.imported_rows - i.matched_rows, 0), waiting_rows=getattr(i, "waiting_rows", 0),
         rejected=[KpiRejectedRow(**r) for r in i.rejected[:MAX_SHOWN]],
         unmatched=[KpiUnmatchedRow(**u) for u in i.unmatched[:MAX_SHOWN]],
         warnings=list(getattr(i, "warnings", None) or [])[:MAX_SHOWN], created_at=i.created_at)
@@ -293,22 +296,6 @@ def _loss(p: Any, names: dict[str, str], risk: dict[str, Optional[int]]) -> KpiL
                    machine_href=f"/machines/{mid}" if mid else None, risk_score=risk.get(mid) if mid else None,
                    reason_code=p.reason_code, reason_text=p.reason_text, minutes=p.minutes, events=p.events,
                    share=p.share, cumulative_share=p.cumulative_share)
-
-
-def _gaps(kpi_store: Any, s: Any, line_id: UUID, start: datetime, stop: datetime) -> list[KpiGap]:
-    """The line's unread stretches inside the window, overlaps joined."""
-    out: list[KpiGap] = []
-    found = [(g.start, g.end, g.reason) for g in kpi_store.line_gaps(s, line_id, start, stop)]
-    # a source that is down right now: the collector posts its gap only when it answers again, which may be never
-    found += [(last, stop, f"{name} cannot be read since its last value")
-              for name, last in kpi_store.unread_now(s, line_id)]
-    for first, last, reason in sorted(found, key=lambda g: g[0]):
-        a, b = max(first, start), min(last, stop)
-        if out and a <= out[-1].end:
-            out[-1].end = max(out[-1].end, b)
-        elif b > a:
-            out.append(KpiGap(start=a, end=b, reason=reason))
-    return out
 
 
 def _machine_names(s: Any, events: list[Any]) -> dict[str, str]:
@@ -405,6 +392,7 @@ def line_kpis(line_id: UUID, days: int = Query(default=7, ge=1, le=MAX_DAYS),
     import store
     from store import kpis as kpi_store  # not re-exported by store/__init__ yet (see PR notes)
     from rules.kpi import line_report
+    from store.not_read import line_not_read
 
     start, stop = _window(end, days)
     prev_start = start - (stop - start)
@@ -415,7 +403,7 @@ def line_kpis(line_id: UUID, days: int = Query(default=7, ge=1, le=MAX_DAYS),
         if line is None:
             line = store.lines.get(s, line_id).name
         names = _machine_names(s, events)
-        gaps = _gaps(kpi_store, s, line_id, start, stop)
+        unread = line_not_read(s, line_id, start, stop, source=kpi_store) or {"gaps": [], "machines": []}
         rep = line_report(_periods(runs), _stops(events), start=start, end=stop, line_id=str(line_id))
         risk = _risk(s, sorted({p.machine_id for p in rep.top_losses if p.machine_id}))
     in_window = sum(1 for r in runs if start <= r.started_at < stop)
@@ -431,7 +419,8 @@ def line_kpis(line_id: UUID, days: int = Query(default=7, ge=1, le=MAX_DAYS),
         top_losses=[_loss(p, names, risk) for p in rep.top_losses],
         reliability=[KpiReliability(**r.model_dump(), machine_name=names.get(r.machine_id)) for r in rep.reliability],
         planned_downtime_minutes=rep.planned_downtime_minutes,
-        data=KpiDataCounts(runs=in_window, events=ev_window), source=rep.source, gaps=gaps)
+        data=KpiDataCounts(runs=in_window, events=ev_window), source=rep.source,
+        gaps=[KpiGap(**g) for g in unread["gaps"]], gap_machines=unread["machines"])
 
 
 @router.get("/kpis/summary", response_model=KpiSummaryOut)

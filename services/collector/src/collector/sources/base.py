@@ -133,6 +133,10 @@ class Source(ABC):
     @abstractmethod
     async def close(self) -> None: ...
 
+    def _waiting_nodes(self) -> list[str]:
+        """Publishers heard whose values cannot be read until they announce themselves again (MQTT Sparkplug)."""
+        return []
+
     @abstractmethod
     async def browse(self, path: Optional[str] = None) -> list[Node]: ...
 

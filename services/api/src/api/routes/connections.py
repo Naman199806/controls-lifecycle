@@ -27,7 +27,7 @@ from __future__ import annotations
 import contextlib
 import logging
 from datetime import datetime, timedelta, timezone
-from typing import Any, Literal, Mapping, Optional, Union
+from typing import Annotated, Any, Literal, Mapping, Optional, Union
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
@@ -276,6 +276,7 @@ class HealthIn(_In):
     sent_at: Optional[AwareDatetime] = None
     edge: Optional[EdgeHealthIn] = None
     resubscribed: Optional[ResubscribedIn] = None
+    waiting_nodes: list[Annotated[str, Field(max_length=300)]] = Field(default_factory=list, max_length=200)
 
 
 class LiveStatusIn(_In):
@@ -865,6 +866,8 @@ def collector_health(connection_id: UUID, body: HealthIn,
             health_["edge"] = {**body.edge.model_dump(), "reported_at": now.isoformat()}
         elif isinstance(conn.health.get("edge"), dict):
             health_["edge"] = conn.health["edge"]
+        if body.waiting_nodes:           # heard, but readable only once they announce themselves again (brief 358)
+            health_["waiting_nodes"] = body.waiting_nodes
         if body.status == "waiting":
             health_["waiting_for"] = body.waiting_for or "password"
         if body.status == "quiet" and body.quiet_for_s is not None:
