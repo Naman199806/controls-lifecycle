@@ -88,6 +88,8 @@ class Source(ABC):
     poll_seconds: float = 5.0
     #: ``read`` asks the source itself. False when it only repeats what was delivered (the quiet rule is used instead).
     _direct_read: ClassVar[bool] = True
+    #: ``browse`` only knows what has been heard so far, so it is asked again until something is mapped.
+    lists_by_listening: ClassVar[bool] = False
 
     def __init__(self) -> None:
         self._tasks: list[asyncio.Task] = []

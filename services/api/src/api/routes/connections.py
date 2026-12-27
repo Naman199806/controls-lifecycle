@@ -495,7 +495,29 @@ def _report(st: Any, s: Any, conn: Any, start: datetime, end: datetime):
     return rep, sigs, machines
 
 
-def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[datetime]) -> tuple[Rebuilt, list]:
+def _current_states(st: Any, events: list[Any], start: datetime, end: datetime) -> list[Any]:
+    """What each machine is doing at the end of the rebuilt window. A machine whose newest stretch ends before it (a
+    gap) is left as it was."""
+    by_machine: dict[str, list[Any]] = {}
+    for e in events:
+        by_machine.setdefault(e.machine_id, []).append(e)
+    out = []
+    for mid, mine in by_machine.items():
+        mine.sort(key=lambda e: e.start)
+        last = first = mine[-1]
+        if last.end < end:
+            continue
+        for e in reversed(mine[:-1]):
+            if e.state != last.state or e.end != first.start:
+                break
+            first = e
+        out.append(st.LiveStateIn(machine_id=UUID(mid), state=last.state, since=first.start,
+                                  reason_code=last.reason_code, reason_text=last.reason_text, clipped=first.start <= start))
+    return out
+
+
+def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[datetime], *,
+             live: bool = True) -> tuple[Rebuilt, list]:
     """Rebuild this connection's KPI rows from the hour of `first_ts` (pulled back to the start of a stop that
     was still running then) to now."""
     ws = _hour(first_ts)
@@ -504,7 +526,15 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
         if nxt == ws:
             break
         ws = nxt
-    end = max(_now(), (last_ts or first_ts) + timedelta(seconds=1))
+    from rules.data_quality import CLOCK_LIMIT_S
+
+    lag = st.source_lag(s, conn.id, ws)
+    behind = timedelta(seconds=lag) if lag is not None and lag > CLOCK_LIMIT_S else timedelta(0)
+    end = max(_now() - behind, (last_ts or first_ts) + timedelta(seconds=1))
+    clear_to = end
+    if (conn.health or {}).get("status") == "down":          # a source that cannot be read: nothing past its last value
+        newest = st.last_signal_at(s, conn.id)               # the window excludes its end, so end just after it
+        end = max(newest + timedelta(microseconds=1) if newest else end, ws + timedelta(seconds=1))
     rep, _sigs, _m = _report(st, s, conn, ws, end)
     stops = [st.DerivedStop(machine_id=UUID(e.machine_id), state=e.state, start=e.start, end=e.end,
                             reason_code=e.reason_code, reason_text=e.reason_text, planned=e.planned, trace=e.refs)
@@ -512,7 +542,9 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
     runs = [st.DerivedRun(machine_id=UUID(c.machine_id), shift=c.shift, start=c.start, end=c.end, good=c.good,
                           reject=c.reject, ideal_cycle_seconds=c.ideal_cycle_seconds, trace=c.refs + c.reject_refs)
             for c in rep.counts]
-    new = st.replace_derived(s, conn.id, ws, end, stops, runs)
+    new = st.replace_derived(s, conn.id, ws, clear_to, stops, runs)
+    if live:                                                  # not when told it is down: that is not news from it
+        st.set_live_states(s, conn.id, _current_states(st, rep.events, ws, end))
     return Rebuilt(start=ws, end=end, stops=len(stops), periods=len(runs)), new
 
 
@@ -856,6 +888,12 @@ def collector_health(connection_id: UUID, body: HealthIn,
             event = "degraded"
             health_["warnings"] = _delivery_words(health_, now)
         st.set_health(s, connection_id, health_, event=event)
+        if conn.status == "on" and event == "down":               # take back what was built past the last value
+            last = st.last_signal_at(s, connection_id)
+            if last is not None:
+                _rebuild(st, s, st.get(s, connection_id), last, last, live=False)
+        if conn.status == "on" and body.status in ("up", "quiet"):
+            st.touch_live(s, connection_id)
         return _out(st.get(s, connection_id))
 
 

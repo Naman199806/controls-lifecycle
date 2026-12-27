@@ -46,3 +46,7 @@ by that name (a deliberate break of "one entry file", noted here).
 Status lives on disk and in git: a brief with a merged PR is done.
 
 Skill for keeping this structure: [.claude/skills/icm-architect/SKILL.md](.claude/skills/icm-architect/SKILL.md).
+
+Read before you write (both text only, source and licence beside them):
+- a migration, an index or a slow query: [.claude/skills/supabase-postgres-best-practices/SKILL.md](.claude/skills/supabase-postgres-best-practices/SKILL.md)
+- a rule or parser whose result must always add up or come back the same: [.claude/skills/property-based-testing/SKILL.md](.claude/skills/property-based-testing/SKILL.md)

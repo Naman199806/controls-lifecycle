@@ -44,7 +44,7 @@ jobs:
       - name: pull the devcontainer images, with retries
         run: python3 scripts/ci/docker_images.py pull --compose .devcontainer/docker-compose.yml --compose scripts/dev/compose.yml
       - name: make dev (headless) in the devcontainer
-        uses: devcontainers/ci@v0.3
+        uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca  # v0.3
         with:
           configFile: .devcontainer/devcontainer.json
           push: never

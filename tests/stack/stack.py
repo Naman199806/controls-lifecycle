@@ -179,6 +179,8 @@ class Stack:
         self.procs.append(api)
         _wait(f"{self.api}/ready", "api", api, 90)
 
+        if getattr(self.args, "no_web", False):   # the rehearsal's numbers run (brief 345): the API and sign-in only
+            return {"web": None, "api": self.api, "auth": self.auth, "email": DEMO_EMAIL, **ids}
         web_env = {**os.environ, "NEXT_PUBLIC_INGEST_URL": self.api, "NEXT_PUBLIC_SUPABASE_URL": self.auth,
                    "NEXT_PUBLIC_SUPABASE_ANON_KEY": ANON_KEY, "NEXT_TELEMETRY_DISABLED": "1"}
         if not self.args.skip_build:

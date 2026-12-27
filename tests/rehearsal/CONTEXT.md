@@ -1,0 +1,30 @@
+# tests/rehearsal
+
+One job: everything a first plant will do, from nothing, on a **simulated** plant, and every number at the end compared
+with what the plant did (brief 345). It proves the software and the steps. It does not prove a real plant.
+
+## Reads
+- The real stack (`tests/stack/stack.py`), the certificates and proxy of the install rig
+  (`services/collector/packaging/rig/net.py`), the simulators of `services/plantsim`. Synthetic data only.
+
+## Does
+| File | What |
+|---|---|
+| `run.py` | starts it all; `--no-web` does the setup through the API (numbers only) |
+| `journey.py` | the steps of `docs/pilot` by clicking, counted and pictured |
+| `plant.py` | 14 machines over OPC UA and MQTT, scripted stops, dropped links, a PLC that goes away, a clock 7 minutes behind |
+| `truth.py` | what the plant did, from its own publish log (pure) |
+| `reconcile.py` | product against truth: exact counts, rounding-only tolerance; only a gap the product shows takes time out |
+| `collectorpc.py` | the collector as its own program behind a proxy that re-signs HTTPS |
+| `book.py` | the record: steps, seconds, clicks, pictures, the report |
+| `files.py` | the sample files the plant hands over |
+
+## Writes
+`--out`: `report.md`, `report.json`, `pictures/`, the collector's log. Nothing else; temporary folders are removed.
+
+## Rules
+A number that differs is a finding: fix the product or list it. Never widen a tolerance to pass.
+
+## Checked by
+`.github/workflows/rehearsal.yml`: weekly, by hand, and on a change here. Its Windows job is the collector installer's
+build and lifecycle. Locally: `pytest tests/rehearsal` (the pure parts). The whole run takes about half an hour.

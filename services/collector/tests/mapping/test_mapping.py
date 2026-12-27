@@ -344,3 +344,44 @@ def test_runner_follows_the_injected_clock_and_counts_this_runs_subscription(tmp
         await task
 
     asyncio.run(asyncio.wait_for(scenario(), 15))
+
+
+class ListeningSource(FakeSource):
+    """A source that only knows what it has heard: an MQTT node announces itself after the collector connected."""
+
+    lists_by_listening = True
+
+    def __init__(self):
+        super().__init__()
+        self.heard: list[Node] = []
+
+    async def browse(self, path=None):
+        return list(self.heard)
+
+
+def test_a_signal_heard_after_the_first_listing_is_listed_too(tmp_path):
+    """Brief 345: the list was taken once, so a node that announced itself late never appeared to be mapped."""
+    api = FakeApi()
+    cfg = ConnectionConfig(api_url="https://api.example.test", api_key_env="K", connection_id=CID, kind="mqtt",
+                           source={}, state_dir=tmp_path, flush_interval_s=0.05, health_interval_s=0.05,
+                           map_refresh_s=0.05, reconnect_max_s=0.05)
+    src = ListeningSource()
+
+    async def until(n):
+        for _ in range(200):
+            if len(api.posted("/collector/browse")) >= n:
+                return
+            await asyncio.sleep(0.02)
+
+    async def scenario():
+        stop = asyncio.Event()
+        task = asyncio.create_task(run_connection(cfg, source=src, http=client(api), stop=stop))
+        await until(1)
+        src.heard = [Node("spBv1.0/Line1/Filler/State", "Filler/State")]
+        await until(2)
+        await asyncio.sleep(0.3)                                      # several refreshes with nothing new
+        stop.set()
+        await task
+
+    asyncio.run(asyncio.wait_for(scenario(), 15))
+    assert [len(b["items"]) for b in api.posted("/collector/browse")] == [0, 1]   # again only when it changed

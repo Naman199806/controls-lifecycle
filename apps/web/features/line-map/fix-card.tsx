@@ -15,6 +15,7 @@ import { hhmm } from "../offline/snapshot";
 import { useDraft } from "../offline/use-draft";
 import { useSnapshot } from "../offline/use-snapshot";
 import { usePoll } from "../live/use-poll";
+import { FloorWork } from "../write-access/needs";
 import { getMachineQueue } from "../stop-reasons/api";
 import { useReasonOutbox } from "../stop-reasons/reason-outbox";
 import { useMe } from "../tickets/store";
@@ -167,7 +168,7 @@ export function FixCard({ machineId, lineId, hint, onStopped }: {
   }
 
   return (
-    <div data-fix-card={machineId} className="text-sm text-ink">
+    <FloorWork><div data-fix-card={machineId} className="text-sm text-ink">
       {!API_CONFIGURED && <Badge>{t("fixit.sample")}</Badge>}
       {!stopped && <p role="status" className="py-1 font-medium">{t("fixit.running_again")}</p>}
       {stopped && data.since && <p className="py-1">{t("fixit.since", { time: hhmm(data.since) })}</p>}
@@ -254,6 +255,6 @@ export function FixCard({ machineId, lineId, hint, onStopped }: {
           {i.status !== "waiting" && <Button className="min-h-11" onClick={() => void dismissOffline(i.id)}>{t("fixit.dismiss")}</Button>}
         </div>
       ))}
-    </div>
+    </div></FloorWork>
   );
 }

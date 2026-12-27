@@ -695,6 +695,7 @@ def _connection(args, paths: InstallPaths) -> int:
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
+    logging.getLogger("asyncua").setLevel(logging.WARNING)     # it logs every read at INFO
     paths = InstallPaths.default()
     try:
         if args.cmd == "doctor":

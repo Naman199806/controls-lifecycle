@@ -380,6 +380,8 @@ jobs:
         run: python scripts/ci/check_test_clock.py
       - name: Every Docker pull is retried
         run: python scripts/ci/check_docker_pulls.py
+      - name: Outside build steps are pinned to a commit
+        run: python scripts/ci/check_pinned_actions.py
       - run: pytest -q -p no:cacheprovider tests/ci tests/perf/test_gate_unit.py
 
   # Brief 320: the Python suites once with the clock set just before midnight UTC, so "today" changes while they run.

@@ -427,7 +427,17 @@ def report(signals: Sequence[Signal], machines: Sequence[MachineConfig], *, star
     events = [e.model_copy(update={"start": a, "end": b}) for e in events for a, b in without_gaps(e.start, e.end, gaps)]
     windows = [(x, y, label) for a, b, label in split_periods(start, end, shifts=shifts)
                for x, y in without_gaps(a, b, gaps)]
-    counts = count_periods(sigs, machines, windows, gaps)
+    first_read: dict[str, datetime] = {}
+    for s in sigs:                                  # nothing is known of a machine before its first reading
+        if s.role in ("run_state", "good_count", "reject_count"):
+            first_read.setdefault(s.machine_id, s.ts)
+
+    def known(mid: str) -> list[tuple[datetime, datetime, Optional[str]]]:
+        since = first_read.get(mid, start)
+        return [(max(a, since), b, label) for a, b, label in windows if b > since]
+
+    counts = [c for m in sorted(machines, key=lambda m: m.machine_id)
+              for c in count_periods(sigs, [m], known(m.machine_id), gaps)]
     counted = {c.machine_id for c in counts}
     stops = to_stops(events, machines)
     line_id = next((m.line_id for m in machines if m.line_id), None)
@@ -437,7 +447,7 @@ def report(signals: Sequence[Signal], machines: Sequence[MachineConfig], *, star
     periods = to_periods(counts) + [
         kpi.Period(line_id=m.line_id, machine_id=m.machine_id, shift=label, start=a, end=b, good=0, scrap=0,
                    ideal_cycle_seconds=0.0, ref="no counter mapped")
-        for m in machines if m.machine_id not in counted for a, b, label in windows]
+        for m in machines if m.machine_id not in counted for a, b, label in known(m.machine_id)]
     speeds = _by_machine(sigs, "speed")
     warnings: list[str] = []
     out: list[MachineKpi] = []
@@ -467,7 +477,8 @@ def report(signals: Sequence[Signal], machines: Sequence[MachineConfig], *, star
     line = kpi.oee(periods, stops, key="line")
     if not counted or any(not m.ideal_cycle_seconds for m in machines if m.machine_id in counted):
         line = _unknown_perf(line)        # a line OEE missing a machine's parts or ideal cycle would read low
-    by_period = [kpi.oee([p for p in periods if p.start == a], stops, key=a.isoformat()) for a, _b, _l in windows]
+    by_period = [kpi.oee([p for p in periods if a <= p.start < b], stops, key=a.isoformat())
+                 for a, b, _l in windows]
     return SignalReport(start=start, end=end, events=events, counts=counts, machines=out, line=line,
                         by_period=by_period, warnings=warnings)
 
