@@ -2,6 +2,7 @@
  *  in-memory mock in ./mock. */
 import { api, API_CONFIGURED, getActiveTenantId } from "@/lib/api";
 import * as M from "./mock";
+import { personOf } from "../line-hub/logic";
 import type { LineMainSource, LineMember, LineMemberIn, LineMemberRole, LineMembers, MyLineAccess, Person } from "./types";
 
 const enc = encodeURIComponent;
@@ -47,6 +48,6 @@ export async function listPeople(): Promise<Person[]> {
   if (!API_CONFIGURED) return M.PEOPLE;
   const tid = getActiveTenantId();
   if (!tid) return [];
-  const page = await api.get<{ items: { user_id: string; role: string }[] }>(`/tenants/${enc(tid)}/members`, { query: { limit: 200 } });
-  return page.items.map((m) => ({ user_id: m.user_id, name: `Member ${m.user_id.slice(0, 8)}`, role: m.role }));
+  const page = await api.get<{ items: Parameters<typeof personOf>[0][] }>(`/tenants/${enc(tid)}/members`, { query: { limit: 200 } });
+  return page.items.map(personOf);
 }

@@ -472,3 +472,89 @@ def test_a_gap_must_end_after_it_starts_and_stays_with_its_tenant(env):
     who.current = principal(tenant=TENANT_B, user=USER_B)
     good = {"items": [{"start": iso(t(7)), "end": iso(t(8)), "reason": "x"}]}
     assert c.post(f"/connections/{cid}/collector/gaps", json=good).status_code == 404
+
+
+def test_the_map_is_told_each_machine_state_of_a_connected_line(env):
+    """Brief 345: the rehearsal found that a connection wrote stops and counts but never the live state, so the map and
+    "fix it from the map" saw every connected machine as unknown."""
+    c, _who, conns, _kpis, _inc, ids = env
+    cid = wizard_to_mapped(c, ids)
+    upload(c, cid)
+    assert conns.live == {}                                            # not turned on: nothing is shown
+    c.post(f"/connections/{cid}/status", json={"on": True})
+    upload(c, cid, [("ns=2;s=Filler3.Fault", t(7, 49, 59), "F12"), ("ns=2;s=Filler3.State", t(7, 50), 3)])
+    got = conns.live[ids["filler"]]
+    assert (got.state, got.since, got.reason_code, got.reason_text) == ("faulted", t(7, 50), "F12", "Jam at infeed")
+    assert ids["capper"] not in conns.live                             # no run state mapped: nothing is claimed
+    upload(c, cid, [("ns=2;s=Filler3.Fault", t(7, 55), ""), ("ns=2;s=Filler3.State", t(7, 55), 1)])
+    assert (conns.live[ids["filler"]].state, conns.live[ids["filler"]].reason_code) == ("running", None)
+
+
+def test_a_heartbeat_keeps_the_state_fresh_and_a_source_that_is_down_does_not(env):
+    c, _who, conns, _kpis, _inc, ids = env
+    cid = wizard_to_mapped(c, ids)
+    upload(c, cid)
+    c.post(f"/connections/{cid}/status", json={"on": True})
+    for status, want in (("down", 0), ("up", 1), ("quiet", 2)):
+        r = c.post(f"/connections/{cid}/collector/health", json={"status": status, "sent_at": iso(NOW)})
+        assert r.status_code == 200, r.text
+        assert conns.touched == want, status
+
+
+def test_a_source_whose_clock_is_behind_is_not_credited_with_the_time_in_between(env, monkeypatch):
+    """Brief 345: a PLC 7 minutes behind was shown running 7 minutes longer than it did, because rows were built to
+    now. They are built only as far as the source's own time has reached."""
+    c, _who, _conns, _kpis, _inc, ids = env
+    cid = wizard_to_mapped(c, ids)
+    c.post(f"/connections/{cid}/status", json={"on": True})
+    for i in range(12):                                     # twelve uploads, every value 7 minutes old on arrival
+        now = t(7, 30 + i)
+        monkeypatch.setattr(routes, "_now", lambda now=now: now)
+        items = [("ns=2;s=Filler3.Good", now - timedelta(minutes=7), 100 + i)]
+        if i == 0:
+            items.append(("ns=2;s=Filler3.State", now - timedelta(minutes=7), 1))
+        upload(c, cid, items, sent_at=now)
+    r = c.get(f"/lines/{ids['line']}/kpis", params={"days": 1, "end": iso(t(8))})
+    (m,) = [x for x in r.json()["by_machine"] if x["key"] == str(ids["filler"])]
+    assert m["inputs"]["period_minutes"] == pytest.approx(11, abs=0.05)
+
+
+def test_a_source_that_is_down_is_shown_as_not_read_until_it_answers_again(env):
+    """Brief 345: a PLC that went away for good was never shown as a gap: a gap is posted only when it comes back."""
+    c, _who, _conns, _kpis, _inc, ids = env
+    cid = wizard_to_mapped(c, ids)
+    upload(c, cid)
+    c.post(f"/connections/{cid}/status", json={"on": True})
+
+    def gaps():
+        r = c.get(f"/lines/{ids['line']}/kpis", params={"days": 1, "end": iso(t(9))})
+        assert r.status_code == 200, r.text
+        return r.json()["gaps"]
+
+    for status in ("up", "quiet"):
+        c.post(f"/connections/{cid}/collector/health", json={"status": status, "sent_at": iso(NOW)})
+        assert gaps() == []
+    c.post(f"/connections/{cid}/collector/health", json={"status": "down", "sent_at": iso(NOW)})
+    (got,) = gaps()
+    assert (got["start"], got["end"]) == (iso(t(7, 59, 59)), iso(t(9)))
+    assert "Line 1 KepServer" in got["reason"]
+    c.post(f"/connections/{cid}/collector/health", json={"status": "up", "sent_at": iso(NOW)})
+    assert gaps() == []
+
+
+def test_a_source_that_is_down_is_not_counted_past_its_last_value(env, monkeypatch):
+    """Brief 345: the last upload built the rows to "now", so the seconds after the last value of a lost PLC were
+    counted as running while the same page said they could not be read."""
+    c, _who, _conns, kpis, _inc, ids = env
+    cid = wizard_to_mapped(c, ids)
+    monkeypatch.setattr(routes, "_now", lambda: t(8, 30))
+    upload(c, cid)
+    c.post(f"/connections/{cid}/status", json={"on": True})
+    built_to = lambda: max(r.ended_at for r in kpis.runs)                    # noqa: E731
+    assert built_to() == t(8, 30)
+    c.post(f"/connections/{cid}/collector/health", json={"status": "down", "sent_at": iso(t(8, 30))})
+    just_after_the_last = lambda: timedelta(0) < built_to() - t(7, 59, 59) < timedelta(seconds=1)   # noqa: E731
+    assert just_after_the_last()
+    assert sum(r.good for r in kpis.runs) == 1300                            # the last value itself still counts
+    upload(c, cid, [("ns=2;s=Filler3.Good", t(7, 59, 58), 2299)])            # what the collector still held
+    assert just_after_the_last() and sum(r.good for r in kpis.runs) == 1300

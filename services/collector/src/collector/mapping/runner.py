@@ -161,6 +161,7 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
             attempt = 0
             stats["connected"] = True
             kept = False
+            listed: Optional[set[str]] = None          # what the last listing sent to the API held
             try:
                 if resumed:
                     stats["resumed"] = stats.get("resumed", 0) + 1
@@ -168,6 +169,7 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
                 else:
                     current = []
                     nodes = await source.browse()
+                    listed = {n.address for n in nodes}
                     await asyncio.to_thread(_quiet, uplink.send_browse, nodes, ok=True)
                 next_map = clock() + cfg.map_refresh_s if resumed else 0.0
                 next_watch = clock() + watch_every
@@ -186,6 +188,11 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
                                 await source.subscribe(m.addresses, on_value, period_ms=cfg.period_ms)
                             current = m.addresses
                             stats["subscribed"] = len(current)
+                        if not current and listed is not None and source.lists_by_listening:
+                            nodes = await source.browse()
+                            if {n.address for n in nodes} != listed:
+                                listed = {n.address for n in nodes}
+                                await asyncio.to_thread(_quiet, uplink.send_browse, nodes, ok=True)
                     if current and lost is not None:
                         anchors = {a: t for a, t in lost[0].items() if a in current}
                         values, gaps = await source.catch_up(current, anchors, lost[1], resumed=resumed)

@@ -161,7 +161,7 @@ def list_sources(s: TenantSession, *, machine_id: UUID | None = None, cursor: st
     """Live sources of the tenant (optionally one machine), in id order (keyset on id)."""
     n = clamp_limit(limit)
     key = decode_cursor("live_source", cursor)
-    where, params = ["true"], {"lim": n + 1}
+    where, params = ["kind = any (:kinds)"], {"lim": n + 1, "kinds": list(KINDS)}   # not connections' states
     if machine_id is not None:
         where.append("machine_id = :m")
         params["m"] = machine_id

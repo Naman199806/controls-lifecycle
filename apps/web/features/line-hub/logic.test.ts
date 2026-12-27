@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   NO_BACKUP, NO_OWNER, diffSummary, getOffline, groupOwned, handoverSummary, isAway, lineDiff, putOffline,
-  readOfflineStore, routingLine, safetyWords, stewardErrors, stewardWarnings, whenLabel,
+  personOf, readOfflineStore, routingLine, safetyWords, stewardErrors, stewardWarnings, whenLabel,
 } from "./logic";
 import * as M from "./mock";
 
@@ -94,4 +94,11 @@ test("the steward warning text matches the rules module", () => {
   const src = readFileSync(new URL("../../../../packages/rules/src/rules/review_routing.py", import.meta.url), "utf8");
   assert.ok(src.includes(`NO_BACKUP = "${NO_BACKUP}"`));
   assert.ok(src.includes(`NO_OWNER = "${NO_OWNER}"`));
+});
+
+test("a company member is listed by name, then by email, never only by an id (brief 345)", () => {
+  const m = { user_id: "0193a0b0-1111-7000-8000-000000000001", role: "member" };
+  assert.equal(personOf({ ...m, name: "Sample Technician", email: "t@sample.example" }).name, "Sample Technician");
+  assert.equal(personOf({ ...m, name: "  ", email: "t@sample.example" }).name, "t@sample.example");
+  assert.deepEqual(personOf({ ...m, name: null }), { user_id: m.user_id, role: "member", name: "Member 0193a0b0" });
 });

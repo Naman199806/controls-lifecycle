@@ -205,3 +205,44 @@ def test_runs_without_an_ideal_cycle_are_not_written(a):
                             ideal_cycle_seconds=None, trace=[])
         cn.replace_derived(s, c.id, at(0), at(60), [], [run])
         assert kpis.runs_for_line(s, ln.id, at(0), at(60)) == []
+
+
+def test_the_state_of_a_connected_machine_reaches_the_live_view(a):
+    """Brief 345: what the map reads (store.live.machine_states), for any connection kind."""
+    from store import live
+
+    with a() as s:
+        _ln, m1, m2, c = connected(s, kind="plc")
+        ids = [m1.id, m2.id]
+        cn.set_live_states(s, c.id, [cn.LiveStateIn(ids[0], "faulted", at(5), "F12", "Jam")])
+        cn.set_live_states(s, c.id, [cn.LiveStateIn(ids[0], "faulted", at(60), "F12", "Jam", clipped=True)])   # from the hour
+        got = live.machine_states(s, ids)[ids[0]]
+        assert (got.state, got.since, got.reason_code) == ("faulted", at(5), "F12")
+        cn.set_live_states(s, c.id, [cn.LiveStateIn(ids[0], "faulted", at(90), "F12", "Jam")])     # a second, later stop
+        assert live.machine_states(s, ids)[ids[0]].since == at(90)
+        cn.touch_live(s, c.id)
+        assert not {x.machine_id for x in live.list_sources(s).items} & set(ids)        # not a tag source
+
+
+def test_how_old_values_are_when_they_arrive(a):
+    with a() as s:
+        c = connected(s)[3]
+        for i in range(9):
+            cn.save_signals(s, c.id, [cn.SignalIn("n", at(i), i)], received_at=at(i + 7))
+        assert cn.source_lag(s, c.id, at(0)) is None                  # too few uploads to say
+        cn.save_signals(s, c.id, [cn.SignalIn("n", at(9), 9)], received_at=at(16))
+        assert cn.source_lag(s, c.id, at(0)) == pytest.approx((at(7) - at(0)).total_seconds())
+        cn.save_signals(s, c.id, [cn.SignalIn("n", at(10), 10)], received_at=at(10))
+        assert cn.source_lag(s, c.id, at(0)) == 0                     # one fresh value disproves it
+
+
+def test_a_connection_that_is_down_says_since_when_it_is_not_read(a):
+    with a() as s:
+        ln, _m1, _m2, c = connected(s)
+        cn.save_signals(s, c.id, [cn.SignalIn("n", at(0), 1), cn.SignalIn("n", at(5), 2)], received_at=at(5))
+        cn.set_status(s, c.id, "on")
+        cn.set_health(s, c.id, {"status": "up"})
+        assert cn.unread_now(s, ln.id) == []
+        cn.set_health(s, c.id, {"status": "down"})
+        assert cn.unread_now(s, ln.id) == [("Line 1 PLC (KepServer)", at(5))]
+        assert cn.last_signal_at(s, c.id) == at(5)

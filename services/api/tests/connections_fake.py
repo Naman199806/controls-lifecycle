@@ -12,7 +12,7 @@ import store
 from kpis_fake import FakeEvent, FakeKpis, FakeRun
 from store import connections as real
 from store.connections import (  # noqa: F401  (the route reads these names from the module)
-    DEFAULT_AUTOMATION, ConnectionGap, GapIn, KINDS, ROLES, ConnEvent, Connection, DerivedRun, DerivedStop, MapIn, MapRow, RawSignal,
+    DEFAULT_AUTOMATION, ConnectionGap, GapIn, KINDS, ROLES, ConnEvent, Connection, DerivedRun, DerivedStop, LiveStateIn, MapIn, MapRow, RawSignal,
     SaveSignalsResult, SignalIn, check_label,
 )
 from store.errors import StoreInvalidInput, StoreNotFound
@@ -35,6 +35,7 @@ class _Conn:
 
 class FakeConnections:
     MapIn, SignalIn, DerivedStop, DerivedRun = MapIn, SignalIn, DerivedStop, DerivedRun
+    LiveStateIn = LiveStateIn
     GapIn = GapIn
     KINDS, ROLES = KINDS, ROLES
 
@@ -42,11 +43,15 @@ class FakeConnections:
         self.db = db
         self.kpis = kpis
         kpis.gap_source = self.line_gaps
+        kpis.unread_source = self.unread_now
         self.conns: dict[UUID, _Conn] = {}
         self.maps: dict[UUID, list[MapRow]] = {}
         self.events: dict[UUID, list[ConnEvent]] = {}
         self.signals: dict[UUID, dict[tuple[str, datetime], Any]] = {}
         self.gaps: dict[UUID, dict[datetime, ConnectionGap]] = {}
+        self.live: dict[UUID, LiveStateIn] = {}
+        self.touched = 0
+        self.arrived: dict[tuple, datetime] = {}
 
     # ---- connection
     def _c(self, s, cid) -> _Conn:
@@ -157,6 +162,7 @@ class FakeConnections:
             if key in bucket:
                 dup += 1
             else:
+                self.arrived[(c.id, *key)] = received_at
                 v = it.value
                 bucket[key] = float(v) if isinstance(v, (int, float)) and not isinstance(v, str) else v
                 acc += 1
@@ -171,6 +177,21 @@ class FakeConnections:
             c.last_seen = max([c.last_seen or min(ts), *ts])
         return SaveSignalsResult(received=len(items), accepted=acc, duplicates=dup, unmapped=un,
                                  first_ts=min(ts) if ts else None, last_ts=max(ts) if ts else None)
+
+    def source_lag(self, s, cid, since):
+        c = self._c(s, cid)
+        got = [(at_, (at_ - ts).total_seconds()) for (who, _a, ts), at_ in self.arrived.items()
+               if who == c.id and ts >= since]
+        return min(lag for _a, lag in got) if len({a for a, _l in got}) >= 10 else None
+
+    def last_signal_at(self, s, cid):
+        c = self._c(s, cid)
+        return max((ts for _a, ts in self.signals.get(c.id, {})), default=None)
+
+    def unread_now(self, s, line_id):
+        down = [c for c in self.conns.values() if c.tenant == s.tenant_id and c.line_id == line_id
+                and c.status == "on" and c.health.get("status") == "down"]
+        return [(c.endpoint_label, max(ts for _a, ts in self.signals[c.id])) for c in down if self.signals.get(c.id)]
 
     def signals_between(self, s, cid, start, end, *, addresses=None):
         self._c(s, cid)
@@ -191,6 +212,15 @@ class FakeConnections:
             if t >= since:
                 out.setdefault(a, []).append(t)
         return out
+
+    # ---- live state
+    def set_live_states(self, s, cid, states):
+        self._c(s, cid)
+        self.live.update({x.machine_id: x for x in states})
+
+    def touch_live(self, s, cid):
+        self._c(s, cid)
+        self.touched += 1
 
     # ---- derived rows
     def save_gaps(self, s, cid, gaps):

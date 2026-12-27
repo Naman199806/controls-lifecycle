@@ -20,6 +20,12 @@ on:
       - "services/collector/packaging/**"
       - "services/collector/pyproject.toml"
       - ".github/workflows/collector-installer.yml"
+  workflow_call:          # the pilot rehearsal (brief 345) runs build and lifecycle as its Windows job
+    inputs:
+      skip_soak:
+        type: boolean
+        required: false
+        default: false
   workflow_dispatch:
     inputs:
       version:
@@ -36,7 +42,8 @@ on:
         default: "1"
 
 concurrency:
-  group: collector-installer-${{ github.event.pull_request.number || github.ref }}
+  # the workflow's name keeps a call from the rehearsal from cancelling this workflow's own run
+  group: collector-installer-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -233,6 +240,7 @@ jobs:
 
   soak:
     needs: build
+    if: ${{ !inputs.skip_soak }}
     runs-on: windows-latest
     timeout-minutes: 120
     defaults:

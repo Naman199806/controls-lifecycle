@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, Input } from "@/components/ui/primitives";
 import { canRecognize, listen, type Listening } from "@/features/voice/speech";
+import { FloorWork } from "@/features/write-access/needs";
 import { ApiError } from "@/lib/api";
 import { useOnline } from "../offline";
 import { makeItem, queueOffline, useOfflineHandler, WaitingPanel } from "../offline/device";
@@ -181,7 +182,7 @@ export function HandoverEditor({ report, onChange, head, extra }: { report: Shif
       </Card>
 
       <WaitingPanel kinds={["handover_signature"]} />
-      <Card className="print:hidden">
+      <FloorWork><Card className="print:hidden">
         <CardHeader title="Send to the next shift" subtitle="Saves this as the handover notes and signs it. The incoming lead acknowledges with one tap." />
         <div className="flex flex-wrap items-end gap-3 px-4 py-3">
           <label className="text-sm text-ink">Your name
@@ -195,7 +196,7 @@ export function HandoverEditor({ report, onChange, head, extra }: { report: Shif
         {!fitsLeadNotes(text) && <p role="alert" className="px-4 pb-3 text-sm text-danger">This is over {MAX_LEAD_NOTES} characters. Strike some lines first.</p>}
         {!safetyOk && <p className="px-4 pb-3 text-xs text-ink-muted">Enter the safety events (0 if none): the shift cannot be signed without it.</p>}
         {error != null && <div className="px-4 pb-3"><ErrorNotice error={error} /></div>}
-      </Card>
+      </Card></FloorWork>
     </div>
   );
 }
