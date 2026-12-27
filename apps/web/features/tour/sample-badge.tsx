@@ -11,7 +11,7 @@ export function SamplePlantBadge() {
   if (API_CONFIGURED) return null;
   return (
     <p data-testid="sample-plant-badge"
-      className="pointer-events-none fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-3 z-20 md:bottom-2 md:left-auto md:right-3 rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-medium text-ink-muted shadow-pop">
+      className="pointer-events-none fixed bottom-28 left-3 z-20 md:bottom-2 md:left-auto md:right-3 rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-medium text-ink-muted shadow-pop">
       {SAMPLE_LABEL}
     </p>
   );
