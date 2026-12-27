@@ -68,7 +68,8 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
     stats: dict[str, Any] = stats_out if stats_out is not None else {}
     stats.update(connected=False, values=0, sent=0, dropped=0, buffered=0, last_error=None, subscribed=0, evicted=0,
                  resubscribes=0)
-    buffer = SignalBuffer(cfg.state_dir / f"connection-{cfg.connection_id}.sqlite", max_rows=cfg.buffer_max_rows)
+    buffer = SignalBuffer(cfg.state_dir / f"connection-{cfg.connection_id}.sqlite", max_rows=cfg.buffer_max_rows,
+                          max_bytes=cfg.buffer_max_mb * 1024**2, floor_bytes=cfg.buffer_free_floor_mb * 1024**2)
     evicted_before = buffer.dropped                      # the disk file keeps its count across restarts; stats count this run
     uplink = Uplink(http, cfg.connection_id, backoff_base=min(5.0, cfg.flush_interval_s), clock=clock)
     fatal: list[BaseException] = []
@@ -182,6 +183,8 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
                     if clock() >= next_map:
                         next_map = clock() + cfg.map_refresh_s
                         m = await asyncio.to_thread(_map_or_none, uplink, cfg)
+                        if m is not None:                     # the only values a full disk may thin
+                            buffer.set_thinnable(str(i["address"]) for i in m.items if i.get("role") == "speed")
                         if m is not None and m.addresses != current:
                             await source.unsubscribe()
                             if m.addresses:
@@ -241,7 +244,7 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
             stats["evicted"] = buffer.dropped - evicted_before                 # oldest values pushed out by a full disk buffer
             if stop.is_set():
                 return
-            await _sleep(stop, cfg.flush_interval_s)
+            await _sleep(stop, 0 if r.more else cfg.flush_interval_s)      # catching up: straight on
 
     async def health() -> None:
         while not stop.is_set():

@@ -43,6 +43,7 @@ from collector.config import Config, load_config, parse_config
 from collector.doctor import Check, check_folders, check_network
 from collector.errors import CollectorConfigError, CollectorError
 from collector.fleet_start import api_client, start_fleet
+from collector.space import holds_hours, holds_words
 from collector.keystore import (API_KEY_ENV, KEY_FILE_MAGIC, DpapiProtector, SecretProtector, check_key,
                                 load_api_key, resolve_key, save_api_key)
 from collector.live.cli import add_parser as add_connection_parser, connection_command
@@ -111,6 +112,9 @@ def render_config(paths: InstallPaths, *, api_url: str, folders: Sequence[str],
         f"api_key_env = {_toml_str(API_KEY_ENV)}",
         "folders = [" + ", ".join(_toml_str(str(f).strip()) for f in folders) + "]",
         f"state_dir = {_toml_str(str(paths.state_dir))}",
+        "# Values wait here while the server cannot be reached: at most 2 GB, always leaving 1 GB of the disk free.",
+        "# buffer_max_mb = 2048",
+        "# buffer_free_floor_mb = 1024",
     ]
     if proxy:
         lines.append(f"proxy = {_toml_str(proxy.strip())}")
@@ -186,6 +190,8 @@ def configure_interactive(paths: InstallPaths, protector: SecretProtector, *,
     path = first_run(paths, protector, api_url=url, api_key=key, folders=folders, proxy=proxy,
                      overwrite=overwrite)
     emit(f"Saved {path} and the encrypted key {paths.key_file}")
+    emit(f"While the server cannot be reached, values wait in {paths.state_dir}: at most 2 GB, "
+         "always leaving 1 GB of the disk free (buffer_max_mb in the config file).")
     return path
 
 
@@ -265,6 +271,14 @@ def _network_fix(c: Check) -> str:
             "install its root certificate in the Windows certificate store")
 
 
+def buffer_check(cfg: Config) -> Check:
+    """How long an outage the offline buffer lasts (brief 362). Informative: it never fails the doctor."""
+    hours = holds_hours(cfg.state_dir, max_bytes=cfg.buffer_max_mb * 1024**2,
+                        floor_bytes=cfg.buffer_free_floor_mb * 1024**2)
+    return Check("offline buffer", True, f"{holds_words(hours)} (at most {cfg.buffer_max_mb} MB of disk, "
+                                         f"leaving {cfg.buffer_free_floor_mb} MB free)")
+
+
 def doctor(cfg_path: Path, paths: InstallPaths, protector: SecretProtector | None, *,
            env: Mapping[str, str] | None = None, network: bool = True,
            http_factory: Callable[[Config, str], httpx.Client] = api_http,
@@ -297,6 +311,7 @@ def doctor(cfg_path: Path, paths: InstallPaths, protector: SecretProtector | Non
         findings.append(Finding(Check("API key", False, e.message), "run `collector configure --key-only` "
                                                                      "as an administrator"))
     findings += connection_findings(_key_file_for(cfg_path, paths).parent, protector)
+    findings.append(Finding(buffer_check(cfg)))
     if key:
         http = http_factory(cfg, key)
         try:
@@ -500,7 +515,9 @@ def start_live(cfg: Config, key: str, data_dir: Path, protector: SecretProtector
                secrets: list[str]) -> Callable[[], None]:
     """The live connections, beside the folders (brief 334). The returned function waits for them to stop."""
     supervisor = Supervisor(ConnectionStore(data_dir, protector), api_url=cfg.api_url, state_dir=cfg.state_dir,
-                            http=lambda: api_client(cfg, key, _transport()), secrets_seen=secrets, **LIVE_TIMING)
+                            http=lambda: api_client(cfg, key, _transport()), secrets_seen=secrets,
+                            buffer_max_mb=cfg.buffer_max_mb, buffer_free_floor_mb=cfg.buffer_free_floor_mb,
+                            **LIVE_TIMING)
     thread = threading.Thread(target=supervisor.run, args=(stop,), name="live-connections", daemon=True)
     thread.start()
     return lambda: thread.join(LIVE_STOP_WAIT_S)

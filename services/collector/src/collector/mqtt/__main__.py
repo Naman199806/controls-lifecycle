@@ -7,11 +7,13 @@ import os
 import signal
 import sys
 import threading
+from pathlib import Path
 
 from collector.errors import CollectorError
 from collector.mqtt.collector import MqttCollector
 from collector.mqtt.config import load_mqtt_config, subscriptions
 from collector.mqtt.upload import HttpLiveUploader
+from collector.upload import LiveBuffer
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -39,7 +41,8 @@ def main(argv: list[str] | None = None) -> int:
     signal.signal(signal.SIGINT, lambda *_: stop.set())
     uploader = HttpLiveUploader(cfg.api_url, api_key)
     try:
-        MqttCollector(cfg, uploader, password=password).run(stop)
+        buffer = LiveBuffer(Path(args.config).resolve().parent / "mqtt-state" / "live.sqlite3")
+        MqttCollector(cfg, uploader, password=password, buffer=buffer).run(stop)
     finally:
         uploader.close()
     return 0

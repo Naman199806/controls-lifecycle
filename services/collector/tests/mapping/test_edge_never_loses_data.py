@@ -118,9 +118,10 @@ def test_eviction_warns_only_when_it_breaks_the_seven_day_promise():
     assert b.dropped == 0
     b.add(later[1:], now=1_000_000 + 8 * day + 60)     # now one is lost; it was 8 days old: allowed
     assert b.dropped == 1 and b.early_evictions == 0
-    assert "older than 7 days" in b.eviction_warning
+    assert "evicted 1 old value(s)" in b.eviction_warning
     b.add([Value("A", 11 + i, T0 + timedelta(seconds=11 + i)) for i in range(3)], now=1_000_000 + 8 * day + 120)
-    assert b.early_evictions >= 1 and "younger than 7 days" in b.eviction_warning
+    assert b.early_evictions >= 1 and "dropped oldest-first" in b.eviction_warning
+    assert "7 days" not in b.eviction_warning          # brief 362: the measured hours, not a promise
 
 
 def test_an_old_buffer_file_without_the_new_columns_still_opens(tmp_path):

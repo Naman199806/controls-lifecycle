@@ -29139,6 +29139,8 @@ export interface components {
              * Format: date-time
              */
             start: string;
+            /** Thinned */
+            thinned?: number | null;
         };
         /** GapsIn */
         GapsIn: {
@@ -39924,6 +39926,8 @@ export interface components {
             buffer_depth: number;
             /** Clock Offset S */
             clock_offset_s?: number | null;
+            /** Holds Hours */
+            holds_hours?: number | null;
             /** Last Tag Time */
             last_tag_time?: string | null;
             /** Sent At */

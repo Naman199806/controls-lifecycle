@@ -19,6 +19,7 @@ with what the plant did (brief 345). It proves the software and the steps. It do
 | `book.py` | the record: steps, seconds, clicks, pictures, the report |
 | `files.py` | the sample files the plant hands over |
 | `test_short_numbers.py` | a really full collector buffer loses nothing without a gap (pure) |
+| `outage.py`, `test_long_outage.py` | a week with no server for 60 machines: every value back exactly, rows, bytes and speed measured (362) |
 
 ## Writes
 `--out`: `report.md`, `report.json`, `pictures/`, the collector's log. Nothing else; temporary folders are removed.

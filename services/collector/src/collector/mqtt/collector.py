@@ -10,16 +10,18 @@ from collector.mqtt.client import ReadOnlyMqttClient
 from collector.mqtt.config import MqttConfig, subscriptions
 from collector.mqtt.mapper import LiveMapper
 from collector.mqtt.upload import LiveBatcher, LiveUploader
+from collector.upload import LiveBuffer
 
 log = logging.getLogger("collector.mqtt")
 
 
 class MqttCollector:
     def __init__(self, cfg: MqttConfig, uploader: LiveUploader, *, password: Optional[str] = None,
-                 clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc)) -> None:
+                 clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
+                 buffer: Optional[LiveBuffer] = None) -> None:
         self.cfg = cfg
         self.mapper = LiveMapper(cfg, clock=clock)
-        self.batcher = LiveBatcher(uploader, max_batch=cfg.max_batch)
+        self.batcher = LiveBatcher(uploader, max_batch=cfg.max_batch, buffer=buffer)
         self.client = ReadOnlyMqttClient(cfg.broker, password)
         self._lock = threading.Lock()     # the mapper keeps session state; one message at a time
 

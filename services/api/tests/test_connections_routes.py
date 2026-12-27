@@ -558,3 +558,64 @@ def test_a_source_that_is_down_is_not_counted_past_its_last_value(env, monkeypat
     assert sum(r.good for r in kpis.runs) == 1300                            # the last value itself still counts
     upload(c, cid, [("ns=2;s=Filler3.Good", t(7, 59, 58), 2299)])            # what the collector still held
     assert just_after_the_last() and sum(r.good for r in kpis.runs) == 1300
+
+
+# ---- brief 362: a long outage ------------------------------------------------------------------------
+
+def _week(minutes=360):
+    """Six hours from 02:00: a count a minute, a stop every 47 minutes, a fault code with it."""
+    out = [("ns=2;s=Filler3.State", t(2), 1), ("ns=2;s=Filler3.Good", t(2), 0), ("ns=2;s=Filler3.Reject", t(2), 0)]
+    for m in range(1, minutes):
+        at = t(2 + m // 60, m % 60)
+        out.append(("ns=2;s=Filler3.Good", at, m * 20))
+        if m % 47 == 0:
+            out += [("ns=2;s=Filler3.Fault", at, "F12"), ("ns=2;s=Filler3.State", at, 3)]
+        if m % 47 == 9:
+            out += [("ns=2;s=Filler3.Fault", at, ""), ("ns=2;s=Filler3.State", at, 1)]
+    return out
+
+
+def _derived(kpis, cid):
+    tag = f"conn:{cid}"
+    return (sorted((e.started_at, e.ended_at, e.reason_code) for e in kpis.events if e.source_file == tag),
+            sorted((r.started_at, r.ended_at, r.good, r.scrap) for r in kpis.runs if r.source_file == tag))
+
+
+def _send(c, cid, items, size):
+    out = []
+    for i in range(0, len(items), size):
+        r = _batch(cid, c, items[i:i + size])
+        assert r.status_code == 200, r.text
+        out.append(r.json())
+    return out
+
+
+def test_live_values_sent_beside_a_backlog_give_the_same_stops_and_counts(env):
+    c, _who, _conns, kpis, _inc, ids = env
+    day = _week()
+    in_order, beside = wizard_to_mapped(c, ids), wizard_to_mapped(c, ids)
+    for cid in (in_order, beside):
+        assert c.post(f"/connections/{cid}/status", json={"on": True}).status_code == 200
+    _send(c, in_order, day, 40)
+    live = [x for x in day if x[1] >= t(7, 30)]                  # read after the link came back
+    _send(c, beside, live, 40)
+    old = _send(c, beside, [x for x in day if x[1] < t(7, 30)], 40)
+    ends = [datetime.fromisoformat(o["rebuilt"]["end"]) for o in old]
+    assert ends[0] <= t(5) and ends[-1] == NOW                   # bounded while far behind, to now once caught up
+    assert _derived(kpis, beside) == _derived(kpis, in_order) and _derived(kpis, beside)[0]
+
+
+def test_a_thinned_stretch_is_logged_and_takes_nothing_out_of_the_numbers(env):
+    c, _who, conns, kpis, _inc, ids = env
+    cid = wizard_to_mapped(c, ids)
+    assert c.post(f"/connections/{cid}/status", json={"on": True}).status_code == 200
+    _send(c, cid, _week(), 500)
+    before = _derived(kpis, cid)
+    body = {"items": [{"start": iso(t(3)), "end": iso(t(4)), "reason": "thinned", "addresses": ["ns=2;s=Speed"],
+                       "thinned": 3000}]}
+    for _ in range(2):                                           # an answer lost on the way: sent again
+        r = c.post(f"/connections/{cid}/collector/gaps", json=body)
+        assert r.status_code == 200 and r.json() == {"saved": 1, "rebuilt": None}, r.text
+    assert _derived(kpis, cid) == before and not any(conns.gaps.values())
+    said = [e for e in c.get(f"/connections/{cid}/events").json()["items"] if e["detail"].get("values_removed") == 3000]
+    assert len(said) == 1 and said[0]["kind"] == "degraded"

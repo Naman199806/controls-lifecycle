@@ -250,6 +250,21 @@ class FakeConnections:
         return [g for c in self.conns.values() if c.tenant == s.tenant_id and c.line_id == line_id and c.status == "on"
                 for g in self.gaps_between(s, c.id, start, end)]
 
+    def next_signal_at(self, s, cid, after):
+        c = self._c(s, cid)
+        return min((ts for _a, ts in self.signals.get(c.id, {}) if ts > after), default=None)
+
+    def derived_end(self, s, cid, at_):
+        tag = f"conn:{cid}"
+        rows = [x for x in [*self.kpis.events, *self.kpis.runs] if x.source_file == tag]
+        return max([at_, *[x.ended_at for x in rows if x.started_at < at_ < x.ended_at]])
+
+    def log_thinned(self, s, cid, start, end, removed, reason, addresses):
+        detail = {"thinned_from": start.isoformat(), "thinned_to": end.isoformat(), "values_removed": removed,
+                  "reason": reason, "addresses": list(addresses)}
+        if all(e.detail != detail for e in self.events.get(UUID(str(cid)), [])):
+            self.log_event(s, cid, "degraded", detail)
+
     def derived_start(self, s, cid, at_):
         starts = [e.started_at for e in self.kpis.events if getattr(e, "source_file", None) == f"conn:{cid}"
                   and e.started_at < at_ <= e.ended_at]

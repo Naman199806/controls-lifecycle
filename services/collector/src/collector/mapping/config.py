@@ -61,7 +61,9 @@ class ConnectionConfig:
     health_interval_s: float = 60.0
     map_refresh_s: float = 60.0
     reconnect_max_s: float = 60.0
-    buffer_max_rows: int = 2_000_000
+    buffer_max_rows: Optional[int] = None       # only when someone sets it: the limit is disk space (brief 362)
+    buffer_max_mb: int = 2048                    # all connections of the state folder together
+    buffer_free_floor_mb: int = 1024             # free disk the buffers never use
     period_ms: int = 1000
     signal_map_file: Optional[Path] = None
     watch_every_s: Optional[float] = None        # how often delivery is checked (brief 333); None = by source kind
@@ -113,7 +115,9 @@ def parse_connection_config(raw: Mapping[str, Any], *, base_dir: Path = Path("."
         health_interval_s=_num(raw, "health_interval_s", 60, 0.01, 3600),
         map_refresh_s=_num(raw, "map_refresh_s", 60, 0.01, 3600),
         reconnect_max_s=_num(raw, "reconnect_max_s", 60, 0.01, 3600),
-        buffer_max_rows=int(_num(raw, "buffer_max_rows", 2_000_000, 1000, 50_000_000)),
+        buffer_max_rows=(int(_num(raw, "buffer_max_rows", 0, 1000, 50_000_000)) if "buffer_max_rows" in raw else None),
+        buffer_max_mb=int(_num(raw, "buffer_max_mb", 2048, 100, 1_000_000)),
+        buffer_free_floor_mb=int(_num(raw, "buffer_free_floor_mb", 1024, 0, 1_000_000)),
         period_ms=int(_num(raw, "period_ms", 1000, 50, 600_000)), signal_map_file=smf_path)
 
 

@@ -18,7 +18,7 @@ import logging
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
@@ -56,7 +56,9 @@ class Supervisor:
                  http: Callable[[], httpx.Client], secrets_seen: Optional[list[str]] = None,
                  list_every_s: float = LIST_EVERY_S, check_every_s: float = CHECK_EVERY_S,
                  health_every_s: float = HEALTH_EVERY_S, run: Callable[..., Any] = run_connection,
-                 clock: Callable[[], float] = time.monotonic) -> None:
+                 clock: Callable[[], float] = time.monotonic,
+                 buffer_max_mb: int = 2048, buffer_free_floor_mb: int = 1024) -> None:
+        self.disk = {"buffer_max_mb": buffer_max_mb, "buffer_free_floor_mb": buffer_free_floor_mb}
         self.store, self.api_url, self.state_dir = store, api_url, Path(state_dir)
         self.http_factory = http
         self.run_connection = run
@@ -151,7 +153,8 @@ class Supervisor:
         secret = self.store.secret(local.id) if local.secret_name != "none" else None
         if secret and secret not in self.secrets:
             self.secrets.append(secret)                          # kept out of the diagnostics bundle
-        cfg = apply_settings(local.config(api_url=self.api_url, state_dir=self.state_dir), self.state_dir)
+        cfg = apply_settings(replace(local.config(api_url=self.api_url, state_dir=self.state_dir), **self.disk),
+                             self.state_dir)
         run = _Run(signature, self.clock())
         run.thread = threading.Thread(target=self._thread, args=(run, cfg, secret),
                                       name=f"connection-{local.id[-8:]}", daemon=True)

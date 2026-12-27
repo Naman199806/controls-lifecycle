@@ -543,6 +543,36 @@ def derived_start(s: TenantSession, connection_id: UUID, at_: datetime) -> datet
     return min(at_, r.a) if r is not None and r.a is not None else at_
 
 
+def next_signal_at(s: TenantSession, connection_id: UUID, after: datetime) -> Optional[datetime]:
+    """The time of the oldest value held that is newer than `after`."""
+    r = one_or_none(s, "select min(ts) as a from connection_signal where connection_id = :c and ts > :at",
+                    c=connection_id, at=after)
+    return r.a if r is not None else None
+
+
+def derived_end(s: TenantSession, connection_id: UUID, at_: datetime) -> datetime:
+    """`at_`, or the end of the derived stops and periods that start before it and run past it (so a rebuild that
+    stops at `at_` never cuts one in two)."""
+    r = one_or_none(s, "select max(ended_at) as b from (select ended_at from downtime_event where connection_id = :c "
+                       "and started_at < :at and ended_at > :at union all select ended_at from production_run where "
+                       "connection_id = :c and started_at < :at and ended_at > :at) x", c=connection_id, at=at_)
+    return max(at_, r.b) if r is not None and r.b is not None else at_
+
+
+def log_thinned(s: TenantSession, connection_id: UUID, start: datetime, end: datetime, removed: int, reason: str,
+                addresses: Sequence[str]) -> None:
+    """A stretch whose fast analog values the collector thinned (brief 362), once in the health log. Not a gap: the
+    counters and states in it are whole, so no number changes."""
+    require_visible(s, "connection", connection_id)
+    detail = {"thinned_from": start.isoformat(), "thinned_to": end.isoformat(), "values_removed": removed,
+              "reason": reason[:300], "addresses": [str(a)[:500] for a in addresses][:50]}
+    seen = one_or_none(s, "select 1 as x from connection_event where connection_id = :c and kind = 'degraded' and "
+                          "detail->>'thinned_from' = :a and detail->>'values_removed' = :n limit 1",
+                       c=connection_id, a=detail["thinned_from"], n=str(removed))
+    if seen is None:
+        log_event(s, connection_id, "degraded", detail)
+
+
 def last_signal_at(s: TenantSession, connection_id: UUID) -> Optional[datetime]:
     """The time of the newest value held from this connection."""
     r = one_or_none(s, "select max(ts) as a from connection_signal where connection_id = :c", c=connection_id)
@@ -661,7 +691,7 @@ def replace_derived(s: TenantSession, connection_id: UUID, start: datetime, end:
 
 
 __all__ = [
-    "Connection", "ConnectionGap", "ConnEvent", "DEFAULT_AUTOMATION", "GapIn", "gaps_between", "line_gaps",
+    "Connection", "ConnectionGap", "ConnEvent", "DEFAULT_AUTOMATION", "GapIn", "gaps_between", "line_gaps", "log_thinned", "next_signal_at", "derived_end",
     "save_gaps", "DerivedRun", "DerivedStop", "KINDS", "MapIn", "MapRow",
     "LiveStateIn", "RawSignal", "ROLES", "STATUSES", "SaveSignalsResult", "SignalIn", "check_label", "create", "derived_start",
     "get", "get_map", "last_before", "last_signal_at", "list_connections", "list_events", "log_event", "replace_derived",

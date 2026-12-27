@@ -234,7 +234,8 @@ def stored_signal_counts(api: ApiHarness, cid: str) -> tuple[int, int]:
 def count_rows(path: Path) -> int:
     con = sqlite3.connect(str(path))
     try:
-        return con.execute("select count(*) from signal").fetchone()[0]
+        return con.execute("select (select count(*) from signal) + "                 # a long backlog is packed (362)
+                           "(select coalesce(sum(n), 0) from chunk)").fetchone()[0]
     finally:
         con.close()
 

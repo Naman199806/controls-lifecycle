@@ -45,7 +45,8 @@ data-health page, and the plant's own page `/trust/status/<tenant id>` (up, degr
 
 1. You see: **site silent** after 5 min; the plant page says Down. The PC itself is fine.
 2. Ask plant IT to check outbound HTTPS from the plant PC: `collector doctor -c collector.toml`.
-3. Do not restart or reinstall while cut off; the buffer is filling and safe (up to `buffer_max_rows`).
+3. Do not restart or reinstall while cut off; the buffer is filling and safe. `collector doctor` says how many
+   hours it holds at the current rate (at most 2 GB of disk, `buffer_max_mb`, leaving 1 GB free).
 4. When the link is back the backlog uploads, flagged late. **After a long outage the collector can wait up to 15 min
    before its next try.** If it must be sooner, restart the collector service: the buffer survives and it sends at once.
 

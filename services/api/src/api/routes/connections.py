@@ -242,6 +242,7 @@ class GapReportIn(_In):
     end: AwareDatetime
     reason: str = Field(min_length=1, max_length=300)
     addresses: list[str] = Field(default_factory=list, max_length=2000)
+    thinned: Optional[int] = Field(default=None, ge=1)   # brief 362: not a gap, this many analog values were thinned
 
     @model_validator(mode="after")
     def _ordered(self):
@@ -517,8 +518,23 @@ def _current_states(st: Any, events: list[Any], start: datetime, end: datetime) 
     return out
 
 
+def _behind_newer(st: Any, s: Any, cid: UUID, last_ts: datetime) -> Optional[datetime]:
+    """Where to stop rebuilding for a backfill that has newer values far ahead of it (brief 362: a collector sends what
+    it reads now beside an old backlog). The end of the hour after the batch, never cutting a derived row; None when
+    nothing newer is beyond that, so the rebuild runs to now as usual. Without this every batch of a week's backlog
+    would work out the whole week again."""
+    newer = st.next_signal_at(s, cid, last_ts)
+    stop = _hour(last_ts) + timedelta(hours=2)
+    for _ in range(5):
+        further = _hour(st.derived_end(s, cid, stop) + timedelta(minutes=59, seconds=59, microseconds=999999))
+        if further <= stop:
+            break
+        stop = further
+    return stop if newer is not None and newer >= stop else None
+
+
 def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[datetime], *,
-             live: bool = True) -> tuple[Rebuilt, list]:
+             live: bool = True, until: Optional[datetime] = None) -> tuple[Rebuilt, list]:
     """Rebuild this connection's KPI rows from the hour of `first_ts` (pulled back to the start of a stop that
     was still running then) to now."""
     ws = _hour(first_ts)
@@ -532,6 +548,8 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
     lag = st.source_lag(s, conn.id, ws)
     behind = timedelta(seconds=lag) if lag is not None and lag > CLOCK_LIMIT_S else timedelta(0)
     end = max(_now() - behind, (last_ts or first_ts) + timedelta(seconds=1))
+    if until is not None and until < end:
+        end, live = until, False                             # old news: the current state stays what it is
     clear_to = end
     if (conn.health or {}).get("status") == "down":          # a source that cannot be read: nothing past its last value
         newest = st.last_signal_at(s, conn.id)               # the window excludes its end, so end just after it
@@ -819,7 +837,8 @@ def _signals_sync(principal: Any, connection_id: UUID, body: SignalsIn) -> Signa
         rebuilt = None
         opened: list[IncidentOpened] = []
         if conn.status == "on" and res.first_ts is not None and res.accepted:
-            rebuilt, new = _rebuild(st, s, conn, res.first_ts, res.last_ts)
+            rebuilt, new = _rebuild(st, s, conn, res.first_ts, res.last_ts,
+                                    until=_behind_newer(st, s, connection_id, res.last_ts))
             opened = _open_incidents(s, conn, new)
     replayed = bool(res.received) and res.accepted == 0 and res.duplicates == res.received
     return SignalsOut(received=res.received, accepted=res.accepted, duplicates=res.duplicates,
@@ -833,10 +852,15 @@ def collector_gaps(connection_id: UUID, body: GapsIn, principal=Depends(require(
     st = _store()
     with tenant_db(principal) as s:
         conn = st.get(s, connection_id)
-        saved = st.save_gaps(s, connection_id, [st.GapIn(g.start, g.end, g.reason, g.addresses) for g in body.items])
+        gaps = [g for g in body.items if g.thinned is None]
+        for g in body.items:
+            if g.thinned is not None:
+                st.log_thinned(s, connection_id, g.start, g.end, g.thinned, g.reason, g.addresses)
+        saved = st.save_gaps(s, connection_id, [st.GapIn(g.start, g.end, g.reason, g.addresses) for g in gaps])
+        saved += len(body.items) - len(gaps)
         rebuilt = None
-        if conn.status == "on":
-            rebuilt, _new = _rebuild(st, s, conn, min(g.start for g in body.items), max(g.end for g in body.items))
+        if gaps and conn.status == "on":
+            rebuilt, _new = _rebuild(st, s, conn, min(g.start for g in gaps), max(g.end for g in gaps))
     return GapsOut(saved=saved, rebuilt=rebuilt)
 
 

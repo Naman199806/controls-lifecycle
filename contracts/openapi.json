@@ -28833,6 +28833,18 @@
             "format": "date-time",
             "title": "Start",
             "type": "string"
+          },
+          "thinned": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thinned"
           }
         },
         "required": [
@@ -59345,6 +59357,19 @@
               }
             ],
             "title": "Clock Offset S"
+          },
+          "holds_hours": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holds Hours"
           },
           "last_tag_time": {
             "anyOf": [

@@ -67,6 +67,31 @@ jobs:
             tests/stack/out/web.log
           retention-days: 30
 
+  outage:
+    # brief 362: 7 days with no server for 60 machines on the real buffer, restarted part-way, every value checked
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e packages/parser -e services/collector
+      - name: A week offline
+        run: python -u tests/rehearsal/outage.py --days 7 --machines 60 --out out/outage | tee outage.md
+        shell: bash
+      - name: Put the numbers on the run page
+        if: always()
+        run: cat outage.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: outage
+          path: out/outage/
+          retention-days: 30
+
   windows:
     # install, run, update, roll back, restart, kill and uninstall on a Windows runner (brief 337), with its heartbeat
     uses: ./.github/workflows/collector-installer.yml

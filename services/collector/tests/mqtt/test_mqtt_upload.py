@@ -84,3 +84,19 @@ def test_buffer_is_bounded_oldest_dropped():
 def test_uploader_refuses_more_than_5000():
     with pytest.raises(ValueError):
         uploader(Recorder()).post_samples(M1, [Sample("T", TS, 1.0, None)] * 5001)
+
+
+def test_the_values_are_on_disk_and_a_drop_reaches_the_server(tmp_path):
+    """Brief 362: the same rule as the other buffers."""
+    from collector.upload import LiveBuffer
+
+    b = LiveBatcher(uploader(Recorder(fail=99)), buffer=LiveBuffer(tmp_path / "live.sqlite3", max_rows=10))
+    b.add([sample(i) for i in range(15)])
+    assert b.flush() == 0
+    b.buffer.close()                                             # the process is gone; a new one opens the file
+    rec = Recorder()
+    again = LiveBatcher(uploader(rec), buffer=LiveBuffer(tmp_path / "live.sqlite3"))
+    assert again.flush() == 10
+    mark, values = [body["samples"] for _, body in rec.calls]
+    assert [(m["tag"], m["value"]) for m in mark] == [("collector_dropped_values", 5.0)]
+    assert [v["value"] for v in values] == [float(i) for i in range(5, 15)]
