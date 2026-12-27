@@ -251,6 +251,8 @@ POST /lines/{line_id}/layout/versions/{version}/restore
 PUT /lines/{line_id}/layout/draft
 PUT /lines/{line_id}/layout/versions/{version}
 PUT /lines/{line_id}/areas
+POST /lines/{line_id}/named-views
+DELETE /lines/{line_id}/named-views/{view_id}
 POST /lines/{line_id}/layout-import/confirm
 PATCH /machines/{machine_id}/setup
 POST /lines/{line_id}/setup/finish
@@ -440,6 +442,8 @@ POST /machines/{machine_id}/on-it
 POST /machines/{machine_id}/on-it/release
 POST /machines/{machine_id}/fix
 POST /machines/{machine_id}/ask
+PUT /machines/{machine_id}/part-places
+DELETE /machines/{machine_id}/part-places
 PATCH /incident-actions/{action_id}
 POST /incident-actions/{action_id}/work-order
 POST /incidents
@@ -605,6 +609,8 @@ POST /answers/{answer_id}/feedback
 PUT /contribution/people/{person_id}/note
 POST /security/sign-in-events
 PUT /me/floor-settings
+POST /lines/{line_id}/views
+DELETE /lines/{line_id}/views/{view_id}
 DELETE /focus
 PUT /focus
 PATCH /workspace/items/{item_id}

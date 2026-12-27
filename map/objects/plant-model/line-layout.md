@@ -86,6 +86,14 @@ A machine starts at the best size known, chosen by `packages/rules/src/rules/mac
 - **If you change this:** a new field a drawing carries must be compared in `compare.ts`, or publishing will not mention it.
 - Proof: `tests/e2e/test_zz_see_before_publish.py:1`, `tests/browser/specs/layout-publish.spec.ts:1`.
 
+## From the plant to one machine (brief 342)
+
+- The 3D view fits its camera to the machines and their labels (`apps/web/features/line-3d/fit.ts`); walk height stops at machine footprints, conveyors, walls, columns and guarding (`walk.ts`).
+- A view can be saved for yourself or named for the line (`line_view`); a spare part has a place on a machine only when a person tapped it there (`machine_part_place`, shares of the machine's box, with who and when) — both in `db/migrations/0342_line_3d.sql`, read by `services/api/src/api/routes/line_3d.py`. A role that gets no spare parts on the machine card gets and places none.
+- `/floor?v=tv&l=<line>` turns between chosen views and jumps to a new stop. `/plants/{id}/map?view=3d` draws every line's published footprints on the plant plan (`apps/web/features/plant-map/scene3d.ts`); a line with no place on a plan stands beside the others and the page says so.
+- **If you change this:** what stands on a floor (a new item kind or part) must be added to `walk.ts`'s solids, or people walk through it.
+- Proof: `tests/e2e/test_zz_line_3d.py:1`, `tests/browser/specs/line-3d-plant.spec.ts:1`.
+
 ## Surfaces
 
 | Surface | Role |
@@ -100,6 +108,8 @@ A machine starts at the best size known, chosen by `packages/rules/src/rules/mac
 | Web `/lines/[id]/draft-layout` | put the machines in order, use the draft, confirm sizes and places, trace a photo |
 | API `draft-layout`, `layout-picture` | status and sizes, draw, confirm, replaced; keep and read the picture to trace |
 | API `replay` | one shift of stored stops, records and buffer levels |
+| Web `/plants/[id]/map?view=3d`, `/floor?v=tv` | read only: the plant in 3D, and a line on a floor TV (brief 342) |
+| API `views`, `named-views`, `part-places` | saved views of a line; where a person placed a part on a machine |
 | API `motion` | each machine's parts a minute from its mapped good counter, and buffer levels (brief 341) |
 
 ## Motion in 3D (brief 341)

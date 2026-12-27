@@ -22,6 +22,7 @@ One job: the only code that reads or writes Postgres; every tenant read goes thr
 - `src/store/draft_layout.py` (brief 343): whether a line's drawing is still a not-to-scale draft (`line_draft_layout`).
 - `src/store/motion.py` (brief 341): a line's mapped good counters and the last stored value of each minute.
 - `src/store/machine_shapes.py` (brief 338): the 3D shape chosen for a machine, with who and when; reads one line.
+- `src/store/line_3d.py` (brief 342): saved views of a line (a person's own, or named for the line) and where a person placed a spare part on a machine, with who and when.
 - `src/store/machine_models.py` (brief 314): one 3D model row per machine (latest upload, last good levels).
 - `src/store/tenants.py` (briefs 40, 330): members, invites and jobs. Names and emails come from `member_contacts()` (0330), because `service_role` cannot read `auth.users`; what a caller may see is decided here.
 - `src/store/ai_switch.py` (brief 321): the company "AI off" setting (`tenant_ai_setting`); a change writes an audit row.

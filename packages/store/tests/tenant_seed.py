@@ -56,6 +56,8 @@ OVERRIDES: dict[str, dict[str, Any]] = {
     "kpi_custom": {"definition": "A synthetic sample definition.", "key": lambda ctx, t: "custom_" + uuid.uuid4().hex[:10]},
     "layout_link": {"from_item": _parent("layout_item"), "to_item": _fresh},
     "line_area": {"areas": "[]"},
+    "line_view": {"position": "{0,1,2}", "target": "{0,0,0}"},
+    "machine_part_place": {"x": 0, "y": 0, "z": 0},
     "line_draft_layout": {"order_entries": "[]", "sizes": "[]"},
     "library_item": {"scope": "line", "scope_id": _parent("line"), "line_id": _parent("line"), "machine_id": None},
     "library_revision": {"sha256": _hex64},
