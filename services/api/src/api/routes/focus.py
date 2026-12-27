@@ -245,11 +245,15 @@ def numbers(history: Any, week: Window, base: Window,
     def repeats(d: Any, w: Window) -> float:
         return float(log_repeats(records, w) if d.source == "stop_log" else repeat_stops(_orders(records), w))
 
-    return [
+    out = [
         _number("downtime_minutes", "Downtime this week", "minutes", minutes(now), minutes(before, scale)),
         _number("mttr_minutes", "Mean time to repair", "minutes", now.mttr_minutes, before.mttr_minutes),
         _number("repeat_stops", "Repeat stops", "stops", repeats(now, week), repeats(before, base) * scale),
     ]
+    if "none" not in (now.source, before.source) and now.source != before.source:
+        # two records are not like for like (brief 357): both figures stand, and nothing says better or worse
+        out = [n.model_copy(update={"change": None, "better": None}) for n in out]
+    return out
 
 
 def fix_first(history: Any, today: date) -> list[FocusFixFirstOut]:

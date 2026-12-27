@@ -31,6 +31,7 @@ import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { useLoad } from "@/features/plants/use-load";
 import { LifecycleSourceNote } from "@/features/risk/lifecycle-source";
+import { DowntimeSource } from "@/components/metric/downtime-source";
 import { lineAnswer, liveSummary, lossAction, numberChange } from "./answer";
 import type { LineCtx } from "./line-frame";
 import { HandoverWaitingBanner } from "@/features/handover/waiting-banner";
@@ -71,7 +72,8 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
   }, [home.data]);
   const elsewhere = (home.data as { open_stops_elsewhere?: number } | null)?.open_stops_elsewhere ?? 0;
 
-  const answer = home.data ? lineAnswer(home.data.numbers, home.data.week.stops, home.data.week.days === 7 ? null : { week: home.data.week.label, baseline: home.data.baseline.label }) : null;
+  const answer = home.data ? lineAnswer(home.data.numbers, home.data.week.stops, home.data.week.days === 7 ? null : { week: home.data.week.label, baseline: home.data.baseline.label },
+    { week: home.data.downtime?.source, baseline: home.data.baseline_source }) : null;
   // The server sends every machine of the line: the area's own are picked here.
   const now = live.data ? liveSummary(scope ? live.data.machines.filter((m) => scope.holds(m.id)) : live.data.machines) : null;
   const links = lineHubLinks(line.id);
@@ -97,11 +99,12 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
       <div className={home.data || home.error != null ? "contents" : "hidden"}>
       {home.error != null ? <ErrorNotice error={home.error} /> : !answer ? <Skeleton className="mb-4 h-16" /> : (
         <Answer tone={answer.tone} source={home.data ? (isWeek(home.data.week)
-          ? <>Last 7 days ({home.data.week.stops} stops) against {home.data.baseline.label.toLowerCase()}, scaled to a week. From the plant&apos;s work orders.</>
+          ? <>Last 7 days ({home.data.week.stops} stops) against {home.data.baseline.label.toLowerCase()}, scaled to a week.</>
           : <>{home.data.week.label} ({home.data.week.stops} stops) against {home.data.baseline.label.toLowerCase()} ({home.data.baseline.stops} stops). The same windows as Results.</>) : null}>
           {only ? `${only}: ${answer.text}` : answer.text}
         </Answer>
       )}
+      {home.data?.downtime && <div className="-mt-2 mb-4"><DowntimeSource down={home.data.downtime} lineId={line.id} /></div>}
       <p className={`andon ${now?.state === "running" ? "andon-run" : now?.state === "stopped" ? "andon-stop" : now?.state === "idle" ? "andon-warn" : ""} mb-4 flex flex-wrap items-center gap-2 rounded-md border border-line bg-surface py-2 pl-5 pr-3 text-sm text-ink-muted`} aria-label="Status now">
         <span className="font-medium text-ink">Now{only ? ` (${only})` : ""}:</span>
         {now ? <Link href={`/lines/${enc(line.id)}/equipment`} className="hover:underline"><StatusDot state={now.state} label={now.text} /></Link>

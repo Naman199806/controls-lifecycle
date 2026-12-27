@@ -257,3 +257,23 @@ def test_focus_home_for_another_tenants_line_is_not_found(app, engine):
     who.current = principal(tenant=str(other), user=str(uid), scopes=SCOPES)
     assert c.get("/focus/home", params={"line_id": str(line.id)}).status_code == 404
     assert c.get("/focus").json()["source"] == "default"
+
+
+def test_a_baseline_from_another_record_is_not_compared():
+    """Brief 357: the week is on the stop log, the baseline only on work orders: no change, no better or worse."""
+    from types import SimpleNamespace
+
+    from rules import downtime as rule
+
+    day = lambda d, h: datetime(2026, 12, d, h, tzinfo=timezone.utc)  # noqa: E731
+    order = SimpleNamespace(id="w1", machine_id=None, machine="Filler", opened_at=day(2, 6), closed_at=None,
+                            failure_code="F1", downtime_minutes=40, type="corrective", description="")
+    stop = SimpleNamespace(id="s1", line_id="l", machine_id=None, started_at=day(20, 6), ended_at=day(20, 7),
+                           planned=False, reason_code="JAM", reason_text=None)
+    records = rule.LineRecords(events=[stop], log_first=day(19, 0), log_until=day(23, 0), orders=[order],
+                               orders_first=day(2, 6), orders_until=day(2, 6))
+    week = routes.Window(date(2026, 12, 17), date(2026, 12, 23), "This week")
+    base = routes.Window(date(2026, 12, 1), date(2026, 12, 14), "Baseline")
+    got = routes.numbers(records, week, base)
+    assert [(n.change, n.better) for n in got] == [(None, None)] * 3
+    assert got[0].this_week == 60 and got[0].baseline_week == 20          # both shown, neither converted
