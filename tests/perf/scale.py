@@ -8,14 +8,14 @@ from __future__ import annotations
 import re
 import sys
 
-_STORE = ("catalog", "cockpit", "kpis", "line_members", "pilot", "plc_versions", "risk_scores", "search_index",
-          "storeroom", "weekly_review", "_sql", "session")
+_STORE = ("catalog", "cockpit", "downtime", "kpis", "line_members", "pilot", "plc_versions", "risk_scores",
+          "search_index", "storeroom", "weekly_review", "_sql", "session")
 
 FULL = re.compile("|".join((
     r"services/api/src/api/routes/(cockpit|kpis|weekly_review\w*|what_changed)\.py",
     r"services/api/src/api/reports/line_health/",
     rf"packages/store/src/store/({'|'.join(_STORE)})\.py",
-    r"packages/rules/src/rules/(kpi|kpi_check|shift|today|what_changed|weekly_review|line_health|impact)\b",
+    r"packages/rules/src/rules/(kpi|kpi_check|downtime|shift|today|what_changed|weekly_review|line_health|impact)\b",
     r"db/migrations/",
     r"tests/perf/(load\w*|test_load\w*|bigperf|gate|scale)\.py",
     r"\.github/workflows/perf-load\.yml",

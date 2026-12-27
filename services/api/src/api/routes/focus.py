@@ -378,7 +378,8 @@ def focus_home(line_id: Optional[UUID] = Query(default=None, description="Defaul
         downtime=downtime_api.out(now), baseline_source=before.source,
         area_name=scope.name if scope else None, open_stops_elsewhere=elsewhere,
         line_id=line_id, line_name=line.name, as_of=today,
-        week=FocusWindowOut(since=week.since, until=week.until, days=week.days, label=week.label,
+        week=FocusWindowOut(since=week.since, until=week.until, days=WEEK_DAYS,   # seven times 24 h touch eight dates
+                            label=week.label,
                             stops=now.stops),
         baseline=FocusWindowOut(since=base.since, until=base.until, days=base.days, label=base.label,
                                 stops=before.stops),

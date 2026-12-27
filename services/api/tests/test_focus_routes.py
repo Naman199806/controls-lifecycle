@@ -233,6 +233,7 @@ def test_focus_home_for_the_pilot_line(app, engine):
     assert home["line_id"] == str(line.id) and home["as_of"] == TODAY.isoformat()
     assert (home["baseline"]["since"], home["baseline"]["until"], home["baseline"]["stops"]) == ("2026-11-01", "2026-11-30", 2)
     assert home["week"]["stops"] == 1
+    assert home["week"]["days"] == 7          # a rolling week touches eight dates; the page calls 7 "this week"
     n = {x["key"]: x for x in home["numbers"]}
     assert n["downtime_minutes"]["this_week"] == 30.0 and n["downtime_minutes"]["baseline_week"] == 42.0   # 180 * 7/30
     assert n["mttr_minutes"]["this_week"] == 30.0 and n["mttr_minutes"]["baseline_week"] == 90.0
