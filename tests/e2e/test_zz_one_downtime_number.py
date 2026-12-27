@@ -251,16 +251,31 @@ def test_the_rest_of_the_screens_show_it_too(engine, client):
                                            "from": (NOW - timedelta(days=7)).isoformat(), "to": NOW.isoformat()}))
         assert {r["source"] for r in v1["items"]} == {source}
 
+    from store import line_areas, tenant_session
+
+    with engine.begin() as conn:                # one more stop, on top of another on the same machine
+        conn.execute(text(
+            "insert into downtime_event (id, tenant_id, line_id, machine_id, natural_key, started_at, ended_at, planned) "
+            "select gen_random_uuid(), tenant_id, line_id, machine_id, natural_key || '-again', "
+            "started_at + interval '10 minutes', ended_at + interval '10 minutes', false "
+            "from downtime_event where line_id = :l order by started_at limit 1"), {"l": both.id})
+    start, lid = NOW - timedelta(days=7), str(both.id)
+    with tenant_session(engine, tid, uid) as s:        # the database adds up what the rule adds up
+        sql = line_areas.machine_totals(s, both.id, start, NOW)
+    params = {"start": start.isoformat(), "end": NOW.isoformat()}
+    ruled = ok(c.get(f"/lines/{lid}/downtime", params=params))["minutes"]
+    assert sum(v[1] for v in sql.values()) / 60 == ruled == LOG_MINUTES + 10
+
     facts = ok(c.get(f"/go-live/plants/{plant.id}/facts"))
-    assert facts["first_downtime_minutes"] == LOG_MINUTES + WO_MINUTES        # each line from its own record
+    assert facts["first_downtime_minutes"] == LOG_MINUTES + 10 + WO_MINUTES        # each line from its own record
     assert facts["downtime_source"]
 
     # the views of the stop log: the same total, or empty and saying why
     cov = {line.id: ok(c.get(f"/lines/{line.id}/stop-reasons/coverage")) for line in (both, orders_only)}
-    assert (cov[both.id]["downtime_minutes"], cov[both.id]["line_source"]) == (LOG_MINUTES, "stop_log")
+    assert (cov[both.id]["downtime_minutes"], cov[both.id]["line_source"]) == (LOG_MINUTES + 10, "stop_log")
     assert (cov[orders_only.id]["downtime_minutes"], cov[orders_only.id]["line_source"]) == (0, "work_orders")
     codes = ok(c.get(f"/plants/{plant.id}/loss-tree/fault-map/unmapped"))
-    assert (codes["stop_log_minutes"], codes["work_order_lines"]) == (LOG_MINUTES, [orders_only.name])
+    assert (codes["stop_log_minutes"], codes["work_order_lines"]) == (LOG_MINUTES + 10, [orders_only.name])
 
 
 def test_work_orders_alone_is_beside_the_stop_log_when_the_baseline_has_no_log(engine, client):

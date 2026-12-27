@@ -28,6 +28,7 @@ def areas(monkeypatch):
     monkeypatch.setattr(repo, "my_area", lambda s, line: mine.get(line))
     monkeypatch.setattr(repo, "set_my_area", lambda s, line, area: mine.__setitem__(line, area))
     monkeypatch.setattr(repo, "lines_with_areas", lambda s: [N(line_id=LINE, name="Sample line")])
+    monkeypatch.setattr(line_areas.downtime_read, "extents", lambda s, line, now=None: line_stops())
     monkeypatch.setattr(repo, "machine_totals", lambda s, line, a, b: {MACHINES[0]: (2, 600, 1), None: (0, 0, 4)})
     return state
 
