@@ -16,6 +16,7 @@ import json
 import os
 import secrets
 import shlex
+import shutil
 import statistics
 import subprocess
 import sys
@@ -174,14 +175,19 @@ class Server:
     def __init__(self, url: str, port: int, prefix: str, secret: str, out: Path, *, rate_limit: int = 0) -> None:
         self.phases = out / "phases.jsonl"
         self.log = open(out / "api.log", "w", encoding="utf-8")
-        env = {**os.environ, "APP_ENV": "test", "DATABASE_URL": _sqlalchemy_url(url), "SUPABASE_JWT_SECRET": secret,
-               "RATE_LIMIT_PER_MIN": str(rate_limit), "PHASES_OUT": str(self.phases), "LOG_LEVEL": "WARNING",
-               "DOCUMENT_STORE": "local", "DOCUMENT_ROOT": tempfile.mkdtemp(prefix="catch-up-docs-")}
+        self.docs = tempfile.mkdtemp(prefix="catch-up-docs-")
+        ours = {"APP_ENV": "test", "DATABASE_URL": _sqlalchemy_url(url), "SUPABASE_JWT_SECRET": secret,
+                "RATE_LIMIT_PER_MIN": str(rate_limit), "PHASES_OUT": str(self.phases.resolve()), "LOG_LEVEL": "WARNING",
+                "DOCUMENT_STORE": "local", "DOCUMENT_ROOT": self.docs}
+        env = {**os.environ, **ours}
         for k in ("REDIS_URL", "SUPABASE_JWKS_URL", "SUPABASE_JWT_ISS", "AI_PROVIDER", "LLM_PROVIDER",
                   "ANTHROPIC_API_KEY", "OPENAI_API_KEY"):
             env.pop(k, None)
-        self.proc = subprocess.Popen([*shlex.split(prefix), sys.executable, str(HERE / "catch_up_server.py"),
-                                      "--port", str(port)], env=env, stdout=self.log, stderr=subprocess.STDOUT)
+        box = shlex.split(prefix)
+        if box:                                    # sudo drops the environment: say what the API needs on the line
+            box += ["env", *(f"{k}={env[k]}" for k in (*ours, "PATH", "LD_LIBRARY_PATH") if k in env)]
+        self.proc = subprocess.Popen([*box, sys.executable, str(HERE / "catch_up_server.py"), "--port", str(port)],
+                                     env=env, stdout=self.log, stderr=subprocess.STDOUT)
         self.url = f"http://127.0.0.1:{port}"
         for _ in range(120):
             if self.proc.poll() is not None:
@@ -208,6 +214,7 @@ class Server:
         except subprocess.TimeoutExpired:
             self.proc.kill()
         self.log.close()
+        shutil.rmtree(self.docs, ignore_errors=True)
 
 
 def post(api: httpx.Client, server: Server, cid: str, items: list[dict], *, late: bool) -> dict:

@@ -54,7 +54,7 @@ jobs:
         run: >-
           python -u tests/rehearsal/catch_up.py --database-url "$DB" --machines ${{ matrix.machines }}
           --out out/catch_up
-          --server-prefix "sudo -E systemd-run --scope --quiet --uid=$(id -u) -p CPUQuota=100% -p MemoryMax=1G"
+          --server-prefix "sudo systemd-run --scope --quiet --uid=$(id -u) -p CPUQuota=100% -p MemoryMax=1G"
       - name: Put the numbers on the run page
         if: always()
         run: cat out/catch_up/measure.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
