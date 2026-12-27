@@ -1,4 +1,4 @@
--- 0342 The line in 3D (brief 342): saved views and where a person put a part on a machine. Additive only.
+-- 0360 The line in 3D (brief 342): saved views and where a person put a part on a machine. Additive only.
 --
 --  * line_view: a camera over a line, saved by a person for themselves ('mine') or named for the line ('line').
 --  * machine_part_place: a part shown at a point of a machine because a person tapped it there, with who and when.

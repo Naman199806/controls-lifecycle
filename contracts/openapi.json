@@ -62758,6 +62758,113 @@
         "title": "PartPatch",
         "type": "object"
       },
+      "PartPlaceIn": {
+        "additionalProperties": false,
+        "properties": {
+          "catalog_number": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "x": {
+            "description": "share of the machine's width, from its middle",
+            "maximum": 0.5,
+            "minimum": -0.5,
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "description": "share of the machine's height, from the floor",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Y",
+            "type": "number"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          },
+          "z": {
+            "description": "share of the machine's depth, from its middle",
+            "maximum": 0.5,
+            "minimum": -0.5,
+            "title": "Z",
+            "type": "number"
+          }
+        },
+        "required": [
+          "catalog_number",
+          "x",
+          "y",
+          "z",
+          "your_name"
+        ],
+        "title": "PartPlaceIn",
+        "type": "object"
+      },
+      "PartPlaceOut": {
+        "properties": {
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "placed_at": {
+            "format": "date-time",
+            "title": "Placed At",
+            "type": "string"
+          },
+          "placed_by": {
+            "title": "Placed By",
+            "type": "string"
+          },
+          "x": {
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          },
+          "z": {
+            "title": "Z",
+            "type": "number"
+          }
+        },
+        "required": [
+          "catalog_number",
+          "x",
+          "y",
+          "z",
+          "placed_by",
+          "placed_at"
+        ],
+        "title": "PartPlaceOut",
+        "type": "object"
+      },
+      "PartPlacesOut": {
+        "properties": {
+          "can_place": {
+            "title": "Can Place",
+            "type": "boolean"
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/PartPlaceOut"
+            },
+            "title": "Places",
+            "type": "array"
+          }
+        },
+        "required": [
+          "places",
+          "can_place"
+        ],
+        "title": "PartPlacesOut",
+        "type": "object"
+      },
       "PartPlan": {
         "additionalProperties": false,
         "properties": {
@@ -87629,6 +87736,154 @@
           "model"
         ],
         "title": "SaveIn",
+        "type": "object"
+      },
+      "SavedViewIn": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "position": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Position",
+            "type": "array"
+          },
+          "target": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Target",
+            "type": "array"
+          },
+          "view": {
+            "enum": [
+              "orbit",
+              "top",
+              "walk"
+            ],
+            "title": "View",
+            "type": "string"
+          },
+          "your_name": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "view",
+          "position",
+          "target"
+        ],
+        "title": "SavedViewIn",
+        "type": "object"
+      },
+      "SavedViewOut": {
+        "properties": {
+          "by": {
+            "title": "By",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "position": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Position",
+            "type": "array"
+          },
+          "scope": {
+            "enum": [
+              "mine",
+              "line"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "target": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Target",
+            "type": "array"
+          },
+          "view": {
+            "enum": [
+              "orbit",
+              "top",
+              "walk"
+            ],
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "scope",
+          "view",
+          "position",
+          "target",
+          "mine",
+          "by"
+        ],
+        "title": "SavedViewOut",
+        "type": "object"
+      },
+      "SavedViewsOut": {
+        "properties": {
+          "views": {
+            "items": {
+              "$ref": "#/components/schemas/SavedViewOut"
+            },
+            "title": "Views",
+            "type": "array"
+          }
+        },
+        "required": [
+          "views"
+        ],
+        "title": "SavedViewsOut",
         "type": "object"
       },
       "ScanIn": {
@@ -137767,6 +138022,105 @@
         ]
       }
     },
+    "/lines/{line_id}/named-views": {
+      "post": {
+        "operationId": "save_line_view_lines__line_id__named_views_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedViewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Line View",
+        "tags": [
+          "line 3D"
+        ]
+      }
+    },
+    "/lines/{line_id}/named-views/{view_id}": {
+      "delete": {
+        "operationId": "remove_line_view_lines__line_id__named_views__view_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Line View",
+        "tags": [
+          "line 3D"
+        ]
+      }
+    },
     "/lines/{line_id}/oem/bulletins": {
       "get": {
         "operationId": "line_oem_bulletins_lines__line_id__oem_bulletins_get",
@@ -142323,6 +142677,146 @@
         "summary": "Keep Try",
         "tags": [
           "line-sim"
+        ]
+      }
+    },
+    "/lines/{line_id}/views": {
+      "get": {
+        "operationId": "saved_views_lines__line_id__views_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedViewsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Saved Views",
+        "tags": [
+          "line 3D"
+        ]
+      },
+      "post": {
+        "operationId": "save_my_view_lines__line_id__views_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedViewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save My View",
+        "tags": [
+          "line 3D"
+        ]
+      }
+    },
+    "/lines/{line_id}/views/{view_id}": {
+      "delete": {
+        "operationId": "remove_my_view_lines__line_id__views__view_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove My View",
+        "tags": [
+          "line 3D"
         ]
       }
     },
@@ -147362,6 +147856,152 @@
         "summary": "Release",
         "tags": [
           "machine-help"
+        ]
+      }
+    },
+    "/machines/{machine_id}/part-places": {
+      "delete": {
+        "operationId": "remove_part_machines__machine_id__part_places_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "catalog_number",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Catalog Number",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartPlacesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Part",
+        "tags": [
+          "line 3D"
+        ]
+      },
+      "get": {
+        "operationId": "part_places_machines__machine_id__part_places_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartPlacesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Part Places",
+        "tags": [
+          "line 3D"
+        ]
+      },
+      "put": {
+        "operationId": "place_part_machines__machine_id__part_places_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartPlaceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartPlacesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Place Part",
+        "tags": [
+          "line 3D"
         ]
       }
     },
