@@ -48,6 +48,7 @@ const LineGapsCard = dynamic(() => import("@/features/kpis/line-gaps-card").then
 const LineMapCard = dynamic(() => import("@/features/line-setup/line-map-card").then((m) => m.LineMapCard), { loading: cardLoading });
 const StopReasonCoverageCard = dynamic(() => import("@/features/stop-reasons/coverage-card").then((m) => m.StopReasonCoverageCard), { loading: cardLoading });
 const LineProblemSolvingCard = dynamic(() => import("@/features/problem-reports/line-problem-solving-card").then((m) => m.LineProblemSolvingCard), { loading: cardLoading });
+const TemporaryRepairs = dynamic(() => import("@/features/carry/temporary-list").then((m) => m.TemporaryRepairs));
 const KeyFactsOnHome = dynamic(() => import("@/features/line-book/key-facts").then((m) => m.KeyFactsOnHome), { loading: cardLoading });
 
 const enc = encodeURIComponent;
@@ -128,6 +129,7 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
       {scope && <p className="mb-2 text-sm font-semibold text-ink-muted">{t("area.whole_caption")}</p>}
       <LineGapsCard lineId={line.id} lineName={line.name} />
       <LineMapCard lineId={line.id} />
+      <TemporaryRepairs lineId={line.id} />
 
       <div className="mb-5 grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section aria-labelledby="open-stops-h" className="min-w-0 rounded-lg border border-line bg-surface shadow-card">

@@ -1,6 +1,7 @@
 "use client";
 /** Everything about one machine (brief 309): the sections the server sent for this role, each with where it came from
  *  and how old it is. Also usable on its own, without the popover. */
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
@@ -9,6 +10,8 @@ import { API_CONFIGURED } from "@/lib/api";
 import { getSummary } from "./api";
 import { ageLabel, merge, pct, SECTION_TITLES, shown } from "./logic";
 import type { MachineSummary, SectionKey, Sections } from "./types";
+
+const TemporaryRepairs = dynamic(() => import("../carry/temporary-list").then((m) => m.TemporaryRepairs));
 
 const when = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "no date");
 
@@ -194,6 +197,7 @@ export function MachineCardBody({ machineId, name, omit }: {
         {!API_CONFIGURED && <Badge>Sample data</Badge>}
       </div>
       {error != null && <ErrorNotice error={error} />}
+      <TemporaryRepairs machineId={machineId} compact />
       {!summary && error == null && <div aria-label="Loading machine card" className="space-y-2"><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></div>}
       {summary && shown(summary).filter((key) => !omit?.includes(key)).map((key) => <Block key={key} name={key} sections={summary.sections} />)}
       {summary && summary.later.length > 0 && error == null && <p className="border-t border-line py-2 text-ink-muted" role="status">Loading OEE trend and losses…</p>}

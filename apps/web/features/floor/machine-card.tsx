@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Skeleton } from "@/components/ui/primitives";
 import { PartChip } from "@/components/parts/part-chip";
+import { TemporaryRepairs } from "@/features/carry/temporary-list";
 import { useLoad } from "@/features/plants/use-load";
 import { useT } from "@/lib/i18n/use-locale";
 import { formatDate, type Locale, type Translate } from "@/lib/i18n";
@@ -121,6 +122,8 @@ export function MachineCard({ machineId, onLog, onFault, onBack }: { machineId: 
           </form>
         </div>
       </section>
+
+      <TemporaryRepairs machineId={machineId} />
 
       <div className="grid gap-3 sm:grid-cols-2">
         {started ? (

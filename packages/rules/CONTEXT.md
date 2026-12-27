@@ -12,6 +12,8 @@ Deterministic verdicts (`engine.py`), OEE and line KPIs (`kpi.py`, `live_kpi.py`
 `downtime.py` (brief 357): which record a downtime figure comes from (stop log, else failure work orders, never added), the one meaning of downtime, and where the two records differ. Every screen uses it. The line health report's tables time work orders by it (brief 364).
 `machine_help.py` (brief 344): the earlier fixes of a stop as one line each with a count, and when "I'm on it" lets go (5 minutes of running).
 
+`carried.py` (brief 359): how many of the plant's shifts an item has been open (days with no calendar), the weekly-review limits, and the at-most-three first-hour suggestion (safety, stops the line, due).
+
 ## Writes
 Returns verdict and KPI objects that carry their citations. Writes nothing.
 

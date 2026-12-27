@@ -270,7 +270,7 @@ def collect(s: TenantSession, line_id: UUID, start_at: datetime, end_at: datetim
                         where i.line_id = :l and i.resolved_at >= :a and i.resolved_at < :b and i.fix_text is not null
                         order by i.resolved_at desc limit 20""", l=line_id, a=start_at, b=end_at):
         who = f"{r.machine}: " if r.machine else ""
-        f.fixes.append(Candidate("fix", f"Fixed {who}{r.title}: {r.fix_text[:200]}", "incident", str(r.id),
+        f.fixes.append(Candidate("fix", f"Repair: {who}{r.title}: {r.fix_text[:200]}", "incident", str(r.id),
                                  f"/incidents/{r.id}", None, r.resolved_at))
     return f
 

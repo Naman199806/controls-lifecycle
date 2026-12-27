@@ -27,6 +27,8 @@ Company export and two-person deletion (`routes/tenant_admin.py`) and photo and 
 
 `routes/machine_help.py` (brief 344) is fix-it-from-the-map: `/machines/{id}/help`, `on-it`, `fix`, `ask` and `/lines/{id}/on-it`. It joins tickets, fault fixes, stop reasons, routing, SOPs, manuals and spare stock. The `on-it` routes are left out of the audit log on purpose: who is helping is never listed per person.
 
+`routes/carry.py` (brief 359): `/repairs/*` (lasting or temporary, closing), `/lines|machines/{id}/repairs`, `/lines/{id}/carried-over`, `/handover-carry/{kind}/{id}`. Both handover sign routes call its `on_signed`.
+
 `routes/pilot_command.py` (brief 306) is Racklore staff's one page per pilot (admin scope): the risk, go / no-go and weekly-note rules live in that file; it reads across tenants through `store.pilot_command` and sends nothing.
 
 ## Writes

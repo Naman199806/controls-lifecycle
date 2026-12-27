@@ -109,8 +109,8 @@ def client(engine):
     from contextlib import contextmanager
 
     import api.db
-    from api.routes import (cockpit, focus, go_live, handover, kpis, loss_tree, my_lines, pilot, pilot_command,
-                            pilot_ready, pilot_week, rollup, shifts, stop_reasons, weekly_review, what_changed)
+    from api.routes import (carry, cockpit, focus, go_live, handover, kpis, loss_tree, my_lines, pilot,
+                            pilot_command, pilot_ready, pilot_week, rollup, shifts, stop_reasons, weekly_review, what_changed)
     from api.routes.v1 import common, reads
     from store import service_session
     from v3_harness import make_client
@@ -127,7 +127,7 @@ def client(engine):
         mp.setattr(admin, "admin_session", staff)
     mp.setattr(stop_reasons, "get_now", lambda: NOW)
     mp.setattr(loss_tree, "get_now", lambda: NOW)
-    routers = (kpis, cockpit, focus, go_live, handover, loss_tree, my_lines, pilot, pilot_command, pilot_ready,
+    routers = (carry, kpis, cockpit, focus, go_live, handover, loss_tree, my_lines, pilot, pilot_command, pilot_ready,
                pilot_week, reads, rollup, shifts, stop_reasons, weekly_review, what_changed)
     c, who = make_client(*[r.router for r in routers])
     over = c.app.dependency_overrides
@@ -348,6 +348,7 @@ def test_signed_numbers_stay_and_another_company_sees_nothing(engine, client):
     draft = ok(c.post(f"/lines/{line.id}/handovers", json=shift))
     assert (draft["numbers"]["downtime"]["minutes"], draft["numbers"]["downtime"]["source"]) == (
         WO_MINUTES, "work_orders")
+    ok(c.put(f"/handover-carry/handover/{draft['id']}", json={"safety": {"none": True}}))       # brief 359
     ok(c.post(f"/handovers/{draft['id']}/sign", json={"name": "Sample Lead"}))
 
     log = (f"Start Time,End Time,Machine,Line,Reason Code,Reason,Category\n"

@@ -142,6 +142,9 @@ for (const size of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, {
       const form = card.getByRole("form", { name: "Close it with the cause" });
       await form.getByRole("group", { name: "Pick the cause" }).getByRole("button").first().click();
       await form.getByLabel("What you did").fill("Threaded it and tightened the roller");
+      const temporary = form.getByRole("button", { name: "Temporary", exact: true });      // brief 359: one tap
+      await temporary.click();
+      await expect(temporary).toHaveAttribute("aria-pressed", "true");
       if (SHOTS) {
         await form.evaluate((el) => el.scrollIntoView({ block: "start" }));
         await page.screenshot({ path: `${SHOTS}/close-${size.width}.png` });

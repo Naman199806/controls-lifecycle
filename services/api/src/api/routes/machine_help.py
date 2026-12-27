@@ -43,6 +43,9 @@ class HelpHistoryOut(BaseModel):
     parts: list[str]
     ticket_number: Optional[int] = None
     href: Optional[str] = None
+    lasting: Optional[Literal["lasting", "temporary"]] = Field(
+        default=None, description="What the person said about that repair; null = not said (brief 359)")
+    closed: bool = Field(default=False, description="A temporary repair a person has since closed")
 
 
 class HelpPartOut(BaseModel):
@@ -123,6 +126,8 @@ class MapFixIn(BaseModel):
     cause: str = Field(default="", max_length=300)
     fix_text: str = Field(default="", max_length=1000)
     parts: list[str] = Field(default_factory=list, max_length=12)
+    lasting: Optional[Literal["lasting", "temporary"]] = Field(
+        default=None, description="One tap, not required; left out it shows as not said (brief 359)")
 
 
 class MapAskIn(BaseModel):
@@ -244,9 +249,18 @@ def _history(s: Any, at: _Now) -> list[HelpHistoryOut]:
         same = normalise_code(g.fault_code) == code if code else normalise_alarm(g.reason_text) == text
         if same:
             past.append(Past(f"{g.label}: {g.note}" if g.note else g.label, g.started_at, "stop_reason", str(g.stop_id)))
-    return [HelpHistoryOut(what=f.what, source=f.kind, times=f.times, last_at=f.last_at, dates=list(f.dates),
-                       parts=list(f.parts), ticket_number=f.number,
-                       href=f"/tickets/{f.ref}" if f.kind == "ticket" else None) for f in history(past)]
+    found_past = history(past)
+    from store import repairs
+
+    said = repairs.answers_for(s, [("ticket", f.ref) for f in found_past if f.kind == "ticket"])
+    out = []
+    for f in found_past:
+        r = said.get(("ticket", f.ref)) if f.kind == "ticket" else None
+        out.append(HelpHistoryOut(what=f.what, source=f.kind, times=f.times, last_at=f.last_at, dates=list(f.dates),
+                                  parts=list(f.parts), ticket_number=f.number,
+                                  href=f"/tickets/{f.ref}" if f.kind == "ticket" else None,
+                                  lasting=r.answer if r else None, closed=bool(r and r.closed_at)))
+    return out
 
 
 def _first_step(s: Any, at: _Now) -> tuple[Optional[HelpStepOut], Optional[HelpManualOut]]:
@@ -415,6 +429,10 @@ def close_with_cause(machine_id: UUID, body: MapFixIn, principal=Depends(require
                          label=text or "Stop closed from the map")
         closed = tickets.set_status(s, tid, by, "done", close_reason="fixed")
         fault_history.record_fix(s, tid, by, cause=body.cause, fix_text=body.fix_text, parts=body.parts)
+        if body.lasting is not None:
+            from store import repairs
+
+            repairs.answer(s, "ticket", tid, body.lasting, name=by[1])
         held = repo.on_it(s, machine_id)
         if held is not None and held.user_id == me:
             repo.release(s, machine_id)

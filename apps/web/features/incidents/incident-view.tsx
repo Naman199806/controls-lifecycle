@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Badge, ButtonLink } from "@/components/ui/primitives";
+import { RepairAnswer } from "@/features/carry/repair-answer";
 import { JobBriefCard, JobSummaryCard } from "@/features/job-notes";
 import { ActionsPanel } from "./actions-panel";
 import { similarIncidents } from "./api";
@@ -81,7 +82,7 @@ export function IncidentDetail({ view, reload }: { view: IncidentView; reload: (
         <Closeout view={view} onChanged={reload} />
         {view.status !== "resolved" && view.status !== "closed" && <BackUpTime query={{ incidentId: view.id }} />}
         {view.status === "resolved" || view.status === "closed" ? (
-          view.fix_text && <div className="rounded-lg border border-success/40 bg-success-soft px-4 py-3 text-sm text-ink"><span className="font-semibold">Fixed by: </span>{view.fix_text}</div>
+          view.fix_text && <div className="space-y-2 rounded-lg border border-line bg-surface px-4 py-3 text-sm text-ink"><p><span className="font-semibold">Repair: </span>{view.fix_text}</p><RepairAnswer kind="incident" id={view.id} /></div>
         ) : null}
         <JobSummaryCard incidentId={view.id} status={view.status} readOnly={readOnly} />
         <SummaryPanel incidentId={view.id} summary={view.current_summary} labels={labels} readOnly={readOnly} onChanged={reload} />

@@ -9955,6 +9955,526 @@
         "title": "CardParameter",
         "type": "object"
       },
+      "CarriedOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "since": {
+            "format": "date",
+            "title": "Since",
+            "type": "string"
+          },
+          "since_shift": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since Shift"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "shifts",
+              "days"
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "count",
+          "unit",
+          "since",
+          "text"
+        ],
+        "title": "CarriedOut",
+        "type": "object"
+      },
+      "CarriedOverOut": {
+        "properties": {
+          "calendar": {
+            "title": "Calendar",
+            "type": "boolean"
+          },
+          "open": {
+            "description": "Items carried more than five shifts (days with no calendar)",
+            "items": {
+              "$ref": "#/components/schemas/CarryItemOut"
+            },
+            "title": "Open",
+            "type": "array"
+          },
+          "temporary": {
+            "description": "Temporary repairs older than a week, oldest first",
+            "items": {
+              "$ref": "#/components/schemas/RepairOut"
+            },
+            "title": "Temporary",
+            "type": "array"
+          }
+        },
+        "required": [
+          "temporary",
+          "open",
+          "calendar"
+        ],
+        "title": "CarriedOverOut",
+        "type": "object"
+      },
+      "CarryFixOut": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "enum": [
+                  "lasting",
+                  "temporary"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_kind": {
+            "enum": [
+              "ticket",
+              "incident"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_kind",
+          "source_id",
+          "text",
+          "href"
+        ],
+        "title": "CarryFixOut",
+        "type": "object"
+      },
+      "CarryIn": {
+        "properties": {
+          "picks": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CarryPickIn"
+                },
+                "maxItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Picks"
+          },
+          "safety": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CarrySafetyIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "your_name": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "title": "CarryIn",
+        "type": "object"
+      },
+      "CarryItemOut": {
+        "properties": {
+          "carried": {
+            "$ref": "#/components/schemas/CarriedOut"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "incident",
+              "ticket",
+              "work_order",
+              "action",
+              "repair",
+              "alarm"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "repair_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repair Id"
+          },
+          "safety": {
+            "default": false,
+            "title": "Safety",
+            "type": "boolean"
+          },
+          "stops_line": {
+            "default": false,
+            "title": "Stops Line",
+            "type": "boolean"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "kind",
+          "text",
+          "href",
+          "carried"
+        ],
+        "title": "CarryItemOut",
+        "type": "object"
+      },
+      "CarryOut": {
+        "properties": {
+          "can_edit": {
+            "title": "Can Edit",
+            "type": "boolean"
+          },
+          "handover_id": {
+            "format": "uuid",
+            "title": "Handover Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "report",
+              "handover"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "open": {
+            "items": {
+              "$ref": "#/components/schemas/CarryItemOut"
+            },
+            "title": "Open",
+            "type": "array"
+          },
+          "picks": {
+            "items": {
+              "$ref": "#/components/schemas/CarryPickOut"
+            },
+            "title": "Picks",
+            "type": "array"
+          },
+          "recorded": {
+            "description": "false for a handover signed before this was kept",
+            "title": "Recorded",
+            "type": "boolean"
+          },
+          "repairs": {
+            "items": {
+              "$ref": "#/components/schemas/CarryFixOut"
+            },
+            "title": "Repairs",
+            "type": "array"
+          },
+          "rule": {
+            "default": "Suggested by a fixed rule: safety first, then what stops the line, then what is due. Oldest first. At most three.",
+            "title": "Rule",
+            "type": "string"
+          },
+          "safety": {
+            "$ref": "#/components/schemas/CarrySafetyOut"
+          },
+          "signed": {
+            "title": "Signed",
+            "type": "boolean"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/CarrySuggestionOut"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          },
+          "temporary": {
+            "items": {
+              "$ref": "#/components/schemas/CarryItemOut"
+            },
+            "title": "Temporary",
+            "type": "array"
+          },
+          "text": {
+            "description": "The same in plain words, for copying with the handover",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "handover_id",
+          "line_id",
+          "signed",
+          "recorded",
+          "can_edit",
+          "safety",
+          "picks",
+          "suggestions",
+          "temporary",
+          "open",
+          "repairs",
+          "text"
+        ],
+        "title": "CarryOut",
+        "type": "object"
+      },
+      "CarryPickIn": {
+        "properties": {
+          "ref": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Ref",
+            "type": "string"
+          },
+          "who": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Who",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "who"
+        ],
+        "title": "CarryPickIn",
+        "type": "object"
+      },
+      "CarryPickOut": {
+        "properties": {
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "who": {
+            "title": "Who",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "text",
+          "who"
+        ],
+        "title": "CarryPickOut",
+        "type": "object"
+      },
+      "CarrySafetyIn": {
+        "properties": {
+          "none": {
+            "title": "None",
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "none"
+        ],
+        "title": "CarrySafetyIn",
+        "type": "object"
+      },
+      "CarrySafetyOut": {
+        "properties": {
+          "answered": {
+            "description": "false until a person chose: the section is never blank",
+            "title": "Answered",
+            "type": "boolean"
+          },
+          "events": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Events"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CarryItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "none": {
+            "default": false,
+            "title": "None",
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "answered",
+          "items"
+        ],
+        "title": "CarrySafetyOut",
+        "type": "object"
+      },
+      "CarrySuggestionOut": {
+        "properties": {
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "why": {
+            "enum": [
+              "safety",
+              "stops",
+              "due"
+            ],
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "why"
+        ],
+        "title": "CarrySuggestionOut",
+        "type": "object"
+      },
       "CaseStudiesOut": {
         "properties": {
           "demo_data": {
@@ -30854,6 +31374,12 @@
       },
       "HelpHistoryOut": {
         "properties": {
+          "closed": {
+            "default": false,
+            "description": "A temporary repair a person has since closed",
+            "title": "Closed",
+            "type": "boolean"
+          },
           "dates": {
             "items": {
               "format": "date-time",
@@ -30877,6 +31403,22 @@
             "format": "date-time",
             "title": "Last At",
             "type": "string"
+          },
+          "lasting": {
+            "anyOf": [
+              {
+                "enum": [
+                  "lasting",
+                  "temporary"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the person said about that repair; null = not said (brief 359)",
+            "title": "Lasting"
           },
           "parts": {
             "items": {
@@ -50877,6 +51419,22 @@
             "maxLength": 1000,
             "title": "Fix Text",
             "type": "string"
+          },
+          "lasting": {
+            "anyOf": [
+              {
+                "enum": [
+                  "lasting",
+                  "temporary"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One tap, not required; left out it shows as not said (brief 359)",
+            "title": "Lasting"
           },
           "parts": {
             "items": {
@@ -80447,6 +81005,250 @@
           "submitted_at"
         ],
         "title": "ReminderOut",
+        "type": "object"
+      },
+      "RepairAnswerIn": {
+        "properties": {
+          "answer": {
+            "enum": [
+              "lasting",
+              "temporary"
+            ],
+            "title": "Answer",
+            "type": "string"
+          },
+          "your_name": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer"
+        ],
+        "title": "RepairAnswerIn",
+        "type": "object"
+      },
+      "RepairCloseIn": {
+        "properties": {
+          "how": {
+            "enum": [
+              "replaced",
+              "accepted"
+            ],
+            "title": "How",
+            "type": "string"
+          },
+          "reason": {
+            "description": "What lasting fix replaced it, or why it is accepted as it is",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "how",
+          "reason",
+          "your_name"
+        ],
+        "title": "RepairCloseIn",
+        "type": "object"
+      },
+      "RepairListOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RepairOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "RepairListOut",
+        "type": "object"
+      },
+      "RepairOut": {
+        "properties": {
+          "answer": {
+            "enum": [
+              "lasting",
+              "temporary"
+            ],
+            "title": "Answer",
+            "type": "string"
+          },
+          "answered_at": {
+            "format": "date-time",
+            "title": "Answered At",
+            "type": "string"
+          },
+          "answered_name": {
+            "title": "Answered Name",
+            "type": "string"
+          },
+          "carried": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CarriedOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "closed_how": {
+            "anyOf": [
+              {
+                "enum": [
+                  "replaced",
+                  "accepted"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed How"
+          },
+          "closed_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed Name"
+          },
+          "closed_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed Reason"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_kind": {
+            "enum": [
+              "ticket",
+              "incident"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "what": {
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source_kind",
+          "source_id",
+          "answer",
+          "what",
+          "href",
+          "answered_name",
+          "answered_at"
+        ],
+        "title": "RepairOut",
+        "type": "object"
+      },
+      "RepairStateOut": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "enum": [
+                  "lasting",
+                  "temporary"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null = not said; it is never shown as fixed",
+            "title": "Answer"
+          },
+          "repair": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RepairOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "RepairStateOut",
         "type": "object"
       },
       "RepeatFaultOut": {
@@ -129313,6 +130115,126 @@
         ]
       }
     },
+    "/handover-carry/{kind}/{handover_id}": {
+      "get": {
+        "operationId": "get_carry_handover_carry__kind___handover_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "report",
+                "handover"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "handover_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Handover Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Carry",
+        "tags": [
+          "carry"
+        ]
+      },
+      "put": {
+        "operationId": "put_carry_handover_carry__kind___handover_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "report",
+                "handover"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "handover_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Handover Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CarryIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Carry",
+        "tags": [
+          "carry"
+        ]
+      }
+    },
     "/handovers/{handover_id}": {
       "get": {
         "operationId": "get_handover_handovers__handover_id__get",
@@ -134153,6 +135075,49 @@
         "summary": "Bulk Pm Tasks",
         "tags": [
           "bulk"
+        ]
+      }
+    },
+    "/lines/{line_id}/carried-over": {
+      "get": {
+        "operationId": "carried_over_lines__line_id__carried_over_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarriedOverOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Carried Over",
+        "tags": [
+          "carry"
         ]
       }
     },
@@ -141106,6 +142071,49 @@
         "summary": "Line Readiness",
         "tags": [
           "readiness"
+        ]
+      }
+    },
+    "/lines/{line_id}/repairs": {
+      "get": {
+        "operationId": "line_repairs_lines__line_id__repairs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepairListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Repairs",
+        "tags": [
+          "carry"
         ]
       }
     },
@@ -150174,6 +151182,49 @@
         "summary": "Upsert Fault Codes",
         "tags": [
           "machine-record"
+        ]
+      }
+    },
+    "/machines/{machine_id}/repairs": {
+      "get": {
+        "operationId": "machine_repairs_machines__machine_id__repairs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepairListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Machine Repairs",
+        "tags": [
+          "carry"
         ]
       }
     },
@@ -169499,6 +170550,179 @@
         "summary": "Set Call Status",
         "tags": [
           "references"
+        ]
+      }
+    },
+    "/repairs/{repair_id}/close": {
+      "post": {
+        "operationId": "close_repair_repairs__repair_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "repair_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Repair Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepairCloseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepairOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Close Repair",
+        "tags": [
+          "carry"
+        ]
+      }
+    },
+    "/repairs/{source_kind}/{source_id}": {
+      "get": {
+        "operationId": "repair_state_repairs__source_kind___source_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ticket",
+                "incident"
+              ],
+              "title": "Source Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Source Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepairStateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Repair State",
+        "tags": [
+          "carry"
+        ]
+      },
+      "put": {
+        "operationId": "answer_repair_repairs__source_kind___source_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ticket",
+                "incident"
+              ],
+              "title": "Source Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Source Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepairAnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepairStateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer Repair",
+        "tags": [
+          "carry"
         ]
       }
     },

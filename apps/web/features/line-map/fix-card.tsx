@@ -8,6 +8,7 @@ import { Badge, Button, cx, Input } from "@/components/ui/primitives";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { API_CONFIGURED } from "@/lib/api";
 import { useT } from "@/lib/i18n/use-locale";
+import { answerKey } from "../carry/logic";
 import { useYourName } from "../machine-record/use-your-name";
 import { dismissOffline, queueOffline, useOfflineQueue } from "../offline/device-queue";
 import { ConflictError, isRetryable } from "../offline/queue";
@@ -44,6 +45,7 @@ function Past({ h }: { h: HelpHistory }) {
   return (
     <li data-testid="past-fix">
       <p className="font-medium">{h.what}</p>
+      {h.source === "ticket" && <p><Badge tone={h.lasting === "temporary" && !h.closed ? "danger" : "neutral"}>{t(answerKey(h.lasting, h.closed))}</Badge></p>}
       <p className="text-xs text-ink-muted">
         {t("fixit.times", { n: h.times })}, {t("fixit.last_on", { date: day(h.last_at, locale) })}
         {h.times > 1 ? ` (${h.dates.map((d) => day(d, locale)).join(", ")})` : ""}. {t(h.source === "ticket" ? "fixit.from_ticket" : "fixit.from_reason")}
@@ -157,7 +159,7 @@ export function FixCard({ machineId, lineId, hint, onStopped }: {
     if (!draft.cause.trim() && !draft.fix.trim()) { setSaid(t("fixit.need_words")); return; }
     const reason = draft.reasonId;
     const stopId = draft.stopId;
-    const sent = await run({ op: "fix", machineId, yourName: name, fix: { stop_id: stopId, cause: draft.cause.trim(), fix_text: draft.fix.trim(), parts: partsOf(draft.parts) } }, t("fixit.saved"));
+    const sent = await run({ op: "fix", machineId, yourName: name, fix: { stop_id: stopId, cause: draft.cause.trim(), fix_text: draft.fix.trim(), parts: partsOf(draft.parts), lasting: draft.lasting ?? null } }, t("fixit.saved"));
     // The same choice is the stop's reason (brief 211), through its own retry-safe outbox.
     if (sent && reason && stopId && !stopId.startsWith("sample-")) {
       await reasons.add({
@@ -243,6 +245,15 @@ export function FixCard({ machineId, lineId, hint, onStopped }: {
           <label className="block">{t("fixit.parts_used")}
             <input className={FIELD} maxLength={600} value={draft.parts} onChange={(e) => set({ parts: e.target.value })} />
           </label>
+          <fieldset>
+            <legend>{t("carry.ask")}</legend>
+            <div className="mt-1 flex gap-2">
+              {(["lasting", "temporary"] as const).map((a) => (
+                <Button type="button" key={a} className="min-h-14 flex-1 text-base" variant={draft.lasting === a ? "primary" : "secondary"}
+                  aria-pressed={draft.lasting === a} onClick={() => set({ lasting: draft.lasting === a ? null : a })}>{t(`carry.${a}`)}</Button>
+              ))}
+            </div>
+          </fieldset>
           <Button type="submit" variant="primary" className={BIG} disabled={busy}>{t("fixit.save")}</Button>
           <Button type="button" className={BIG} onClick={clearDraft}>{t("fixit.cancel")}</Button>
         </form>
