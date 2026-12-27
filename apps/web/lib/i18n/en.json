@@ -350,5 +350,10 @@
   "downtime.same_stops": "The same stops are in both; their times differ.",
   "downtime.no_machine": "Machine not named",
   "downtime.loading": "Loading…",
-  "downtime.failed": "The stops could not be loaded."
+  "downtime.failed": "The stops could not be loaded.",
+  "catch_up.line": "Catching up: values up to {when} are in.",
+  "catch_up.minute": "About 1 minute left.",
+  "catch_up.minutes": "About {n} minutes left.",
+  "catch_up.hour": "About 1 hour left.",
+  "catch_up.hours": "About {n} hours left."
 }

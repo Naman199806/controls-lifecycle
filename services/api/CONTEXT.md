@@ -5,6 +5,7 @@ One job: the HTTP edge (FastAPI): auth, permissions, one route file per resource
 ## Reads
 - Bearer JWT or `X-API-Key` (`src/api/core/auth.py`); settings (`core/settings.py`).
 - Packages `parser`, `rules`, `ai`, `jobqueue`, `store`, `cad`, `reports`, `integrations`.
+- Catch-up after an outage (brief 363): `catch_up.py` decides when a backlog is worked into the numbers, the time left and whose turn it is (one API process); `routes/catch_up.py` answers `GET /lines/{id}/catch-up`.
 
 ## Does
 `core/self_serve.py` (brief 325) finds the company of a token that carries none, from the person's memberships. It and `core/deprovision.py` remember nothing in production (brief 330): removal and role changes count on the next request.

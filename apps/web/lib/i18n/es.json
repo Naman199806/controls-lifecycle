@@ -350,5 +350,10 @@
   "downtime.same_stops": "Los mismos paros están en ambos; sus tiempos difieren.",
   "downtime.no_machine": "Máquina sin nombre",
   "downtime.loading": "Cargando…",
-  "downtime.failed": "No se pudieron cargar los paros."
+  "downtime.failed": "No se pudieron cargar los paros.",
+  "catch_up.line": "Poniéndose al día: ya están los valores hasta el {when}.",
+  "catch_up.minute": "Queda alrededor de 1 minuto.",
+  "catch_up.minutes": "Quedan unos {n} minutos.",
+  "catch_up.hour": "Queda alrededor de 1 hora.",
+  "catch_up.hours": "Quedan unas {n} horas."
 }

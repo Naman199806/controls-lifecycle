@@ -35,6 +35,8 @@ export interface LiveMachine {
   downtime_minutes_today: number | null;
   stops_today: number;
   parameters: LiveParameter[];
+  /** brief 363: the state is still on its way from the collector */
+  not_known?: boolean;
 }
 
 export interface LiveCounts { running: number; stopped: number; faulted: number; idle: number; unknown: number }

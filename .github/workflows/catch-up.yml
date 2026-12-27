@@ -14,6 +14,8 @@ on:
       - "services/api/src/api/catch_up.py"
       - "packages/store/src/store/connections.py"
       - "packages/store/src/store/catch_up.py"
+      - "services/collector/src/collector/mapping/uplink.py"
+      - "services/collector/src/collector/mapping/buffer.py"
 
 concurrency:
   group: catch-up-${{ github.event.pull_request.number || github.ref }}
@@ -63,4 +65,49 @@ jobs:
         with:
           name: catch-up-${{ matrix.machines }}
           path: out/catch_up/
+          retention-days: 30
+
+  # The whole thing really sent: the collector's own buffer and uplink, 60 machines, a day and then a week offline,
+  # with another company beside it and pages being read. Red when a stop or a part is wrong, or it does not finish.
+  week:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        days: [1, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"
+      - name: Room for a week of values
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tests/e2e/requirements.txt
+      - run: pip install -r tests/rehearsal/requirements.txt
+      - name: A small database, 1 ms away
+        run: |
+          python3 scripts/ci/docker_images.py postgres --shm-size 256m
+          docker update --cpus 2 --memory 2g --memory-swap 2g ci-postgres
+          ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' ci-postgres)
+          echo "DB=postgresql://postgres:postgres@$ip:5432/postgres" >> "$GITHUB_ENV"
+          sudo tc qdisc add dev docker0 root netem delay 1ms
+      - name: Send the backlog
+        run: >-
+          python -u tests/rehearsal/catch_up_week.py --database-url "$DB" --machines 60 --days ${{ matrix.days }}
+          --out out/week
+          --server-prefix "sudo systemd-run --scope --quiet --uid=$(id -u) -p CPUQuota=100% -p MemoryMax=1G"
+      - name: Put the numbers on the run page
+        if: always()
+        run: cat out/week/week.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true; df -h /
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: catch-up-week-${{ matrix.days }}
+          path: |
+            out/week/week.*
+            out/week/api.log
           retention-days: 30

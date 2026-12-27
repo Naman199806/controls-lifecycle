@@ -397,31 +397,39 @@ def save_signals(s: TenantSession, connection_id: UUID, items: Sequence[SignalIn
         _aware(it.ts, "ts")
     _aware(received_at, "received_at")
     mapped = {r.address for r in rows(s, "select address from signal_map where connection_id = :c", c=connection_id)}
-    accepted = dup = unmapped = 0
+    unmapped = 0
     newest: dict[str, SignalIn] = {}
+    ids, addresses, times, nums, texts = [], [], [], [], []
     for it in items:
+        addr = it.address.strip()
         num, txt = _split(it.value)
-        n = execute(s, "insert into connection_signal (id, tenant_id, connection_id, address, ts, value_num, "
-                       "value_text, received_at) values (:id, :t, :c, :a, :ts, :n, :x, :r) "
-                       "on conflict (connection_id, address, ts) do nothing",
-                    id=uuid7(), t=s.tenant_id, c=connection_id, a=it.address.strip(), ts=it.ts, n=num, x=txt,
-                    r=received_at)
-        if n:
-            accepted += 1
-        else:
-            dup += 1
-        if it.address.strip() not in mapped:
+        ids.append(uuid7())
+        addresses.append(addr)
+        times.append(it.ts)
+        nums.append(num)
+        texts.append(txt)
+        if addr not in mapped:
             unmapped += 1
-        cur = newest.get(it.address.strip())
+        cur = newest.get(addr)
         if cur is None or it.ts > cur.ts:
-            newest[it.address.strip()] = it
-    for addr, it in newest.items():
-        if addr in mapped:
-            num, txt = _split(it.value)
-            shown = txt if txt is not None else (None if num is None else f"{num:g}")
-            execute(s, "update signal_map set last_value = :v, last_seen = :ts where connection_id = :c and "
-                       "address = :a and (last_seen is null or last_seen <= :ts)",
-                    v=shown, ts=it.ts, c=connection_id, a=addr)
+            newest[addr] = it
+    # one statement for the whole upload: a round trip per value made a week's backlog take days (brief 363)
+    accepted = 0 if not items else execute(
+        s, "insert into connection_signal (id, tenant_id, connection_id, address, ts, value_num, value_text, "
+           "received_at) select u.id, :t, :c, u.address, u.ts, u.num, u.txt, :r from unnest(cast(:ids as uuid[]), "
+           "cast(:a as text[]), cast(:ts as timestamptz[]), cast(:n as double precision[]), cast(:x as text[])) "
+           "with ordinality as u(id, address, ts, num, txt, n_) order by u.n_ "
+           "on conflict (connection_id, address, ts) do nothing",
+        t=s.tenant_id, c=connection_id, r=received_at, ids=ids, a=addresses, ts=times, n=nums, x=texts)
+    dup = len(items) - accepted
+    latest = [(a, _split(it.value), it.ts) for a, it in newest.items() if a in mapped]
+    if latest:
+        execute(s, "update signal_map m set last_value = u.v, last_seen = u.ts from unnest(cast(:a as text[]), "
+                   "cast(:v as text[]), cast(:ts as timestamptz[])) as u(address, v, ts) "
+                   "where m.connection_id = :c and m.address = u.address and (m.last_seen is null or m.last_seen <= u.ts)",
+                c=connection_id, a=[a for a, _v, _t in latest],
+                v=[txt if txt is not None else (None if num is None else f"{num:g}") for _a, (num, txt), _t in latest],
+                ts=[ts for _a, _v, ts in latest])
     ts_all = [it.ts for it in items]
     if ts_all:
         _touch(s, connection_id, "last_seen = greatest(coalesce(last_seen, :ts), :ts)", ts=max(ts_all))
@@ -458,9 +466,12 @@ def last_before(s: TenantSession, connection_id: UUID, at_: datetime, addresses:
     """The newest raw value of each address strictly before `at_` (the state / counter at a window start)."""
     if not addresses:
         return []
-    got = rows(s, "select distinct on (address) address, ts, value_num, value_text from connection_signal "
-                  "where connection_id = :c and address = any(:addrs) and ts < :at "
-                  "order by address, ts desc", c=connection_id, addrs=list(addresses), at=at_)
+    # one index probe per address: `distinct on` read every older value, so each batch of a long backlog cost more
+    # than the one before (brief 363)
+    got = rows(s, "select a.address, x.ts, x.value_num, x.value_text from unnest(cast(:addrs as text[])) a(address) "
+                  "cross join lateral (select ts, value_num, value_text from connection_signal s where "
+                  "s.connection_id = :c and s.address = a.address and s.ts < :at order by s.ts desc limit 1) x",
+               c=connection_id, addrs=list(addresses), at=at_)
     return sorted((_raw(r) for r in got), key=lambda r: (r.ts, r.address))
 
 

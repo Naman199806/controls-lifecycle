@@ -53,6 +53,7 @@ RATE_EVERY_S = 60.0
 HOT_ROW_BYTES = 90                   # one unpacked value on disk, measured
 BACKLOG_AFTER_S = 2 * 3600.0         # waiting this long: new values get their own lane (less drains in minutes)
 LIVE_KEEPS_S = 60.0                  # how much of the newest reading starts that lane
+LIVE_MOVES_S = 90.0                  # once there is one, waiting longer than this moves it up: live stays live
 VACUUM_OVER = 64 * 1024**2           # an emptied file with more than this unused is given back to the disk
 EVERY = 2**62
 COLUMNS = "id, address, ts, value, ts_source, read_at, gap_at"
@@ -524,6 +525,8 @@ class SignalBuffer:
             if live is not None and not self._oldest(1, 0, int(live) - 1):
                 self._db.execute("DELETE FROM mark WHERE name = 'live_from'")
                 live = None
+            if live is not None:             # brief 363: two hours of values in the live lane are not "live"
+                after_s = min(after_s, LIVE_MOVES_S)
             first = self._oldest(1, int(live or 0), kept=False)
             if first and first[0].read_at is not None and now - first[0].read_at > after_s:
                 fresh = self._db.execute("SELECT MIN(id) FROM signal WHERE read_at >= ?", (now - LIVE_KEEPS_S,))

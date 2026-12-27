@@ -85,6 +85,7 @@ class LiveMachine(BaseModel):
     downtime_minutes_today: Optional[float]
     stops_today: int
     parameters: list[LiveParameter]
+    not_known: bool = False      # brief 363: its state is in the values the collector is still sending
 
 
 class LiveCounts(BaseModel):
@@ -165,6 +166,11 @@ def _parameters(s: Any, machine_id: UUID, n: int) -> list[LiveParameter]:
 
 # ---- route ----------------------------------------------------------------------------------
 
+NOT_KNOWN_LABEL = "Not known yet"                        # brief 363: the backlog has not arrived, the old state is not now
+
+
+
+
 @router.get("/lines/{line_id}/live", response_model=LiveLineOut)
 def line_live(line_id: UUID,
               params: int = Query(default=DEFAULT_PARAMS, ge=0, le=MAX_PARAMS,
@@ -184,6 +190,8 @@ def line_live(line_id: UUID,
         states = live.machine_states(s, ids) if live is not None and ids else {}
         downs = live.downtime_between(s, ids, start, now) if live is not None and ids else []
         params_by = {m.id: _parameters(s, m.id, params) for m in machines}
+        ask = getattr(live, "not_known", None)
+        not_known = ask(s, ids) if ask is not None and ids else set()
 
     by_machine: dict[str, list[tuple[datetime, Optional[datetime]]]] = {}
     for d in downs:
@@ -198,10 +206,11 @@ def line_live(line_id: UUID,
         if st is None:
             last = max((p.last_ts for p in params_out if p.last_ts), default=None)
             out.append(LiveMachine(id=m.id, name=m.name, href=f"/machines/{m.id}", state="unknown",
-                                   state_label=LABELS["unknown"], since=None, duration_seconds=None, reason_code=None,
+                                   state_label=NOT_KNOWN_LABEL if m.id in not_known else LABELS["unknown"], since=None, duration_seconds=None, reason_code=None,
                                    reason_text=None, source=None, last_seen=last,
                                    stale=last is None or now - last > STALE_AFTER, running_pct_today=None,
-                                   downtime_minutes_today=None, stops_today=0, parameters=params_out))
+                                   downtime_minutes_today=None, stops_today=0, parameters=params_out,
+                                   not_known=m.id in not_known))
             continue
         state = st.state if st.state in LABELS else "unknown"
         down, stops = downtime_minutes(by_machine.get(str(m.id), []), start, now)
