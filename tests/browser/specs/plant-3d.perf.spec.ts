@@ -50,7 +50,9 @@ test("the plant in 3D: first picture, frame times and memory of 10 lines and 600
   note(`memory at the start: ${start.toFixed(1)} MB of page heap`);
   let now = start;
   for (let passed = 0; passed < MINUTES; passed += Math.min(1, MINUTES)) {
-    await page.waitForTimeout(Math.min(1, MINUTES) * 60_000);
+    // The stay is what is measured: the page is left open this long before memory is read again.
+    const until = Date.now() + Math.min(1, MINUTES) * 60_000;
+    await expect.poll(() => Date.now() >= until, { timeout: 90_000, intervals: [1000] }).toBe(true);
     await plant.press("ArrowLeft");
     now = await megabytes();
     note(`minute ${(passed + Math.min(1, MINUTES)).toFixed(2)}: ${now.toFixed(1)} MB`);
