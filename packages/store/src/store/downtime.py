@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 from uuid import UUID
 
-from ._sql import require_visible, rows
+from ._sql import StoreNotFound, rows
 from .kpis import MAX_READ, StoredEvent, _EV_COLS, _EV_FROM, _event
 from .session import TenantSession
 
@@ -42,6 +42,7 @@ class LineStops:
     log_until: Optional[datetime] = None
     orders_first: Optional[datetime] = None
     orders_until: Optional[datetime] = None
+    open_ids: frozenset = frozenset()       # stops still open: they end at ``now`` here, not where they are stored
 
 
 # The stop log is being kept up to the latest of: its last stop, the last production row (the same MES export or
@@ -63,6 +64,20 @@ left join lateral (
   where m.line_id = l.id and o.opened_at is not null) w on true
 """
 
+# The extents and the window's work orders in one statement: one row per order, one row for a line with none.
+_WITH_ORDERS = f"""
+with ext as ({_EXTENT})
+select ext.*, w.id, w.machine_id, w.machine, w.opened_at, w.closed_at, w.failure_code, w.downtime_minutes, w.wo_type,
+       w.description
+from ext left join lateral (
+  select o.id, o.machine_id, m.name as machine, o.opened_at, o.closed_at, o.failure_code, o.downtime_minutes,
+         o.wo_type, o.description
+  from work_order o join machine m on m.id = o.machine_id
+  where m.line_id = ext.line_id and o.opened_at >= :a and o.opened_at < :b
+  order by o.opened_at, o.id limit :n) w on true
+order by w.opened_at, w.id
+"""
+
 
 def records(s: TenantSession, line_ids: Sequence[UUID], start: datetime, end: datetime, *,
             now: Optional[datetime] = None) -> dict[UUID, LineStops]:
@@ -71,9 +86,16 @@ def records(s: TenantSession, line_ids: Sequence[UUID], start: datetime, end: da
     if not ids:
         return {}
     now = now or datetime.now(timezone.utc)
-    out = {r.line_id: LineStops(log_first=r.log_first, log_until=r.log_until, orders_first=r.orders_first,
-                                orders_until=r.orders_until)
-           for r in rows(s, _EXTENT, ids=ids, now=now)}
+    out: dict[UUID, LineStops] = {}
+    for r in rows(s, _WITH_ORDERS, ids=ids, now=now, a=start - ORDER_LOOKBACK, b=end, n=MAX_READ):
+        line = out.get(r.line_id)
+        if line is None:
+            line = out[r.line_id] = LineStops(log_first=r.log_first, log_until=r.log_until,
+                                              orders_first=r.orders_first, orders_until=r.orders_until)
+        if r.id is not None:
+            line.orders.append(Order(r.id, r.machine_id, r.machine, r.opened_at, r.closed_at, r.failure_code,
+                                     r.downtime_minutes, r.wo_type, r.description))
+    opened: dict[UUID, set] = {}
     got = rows(s, f"select {_EV_COLS}, e.is_open {_EV_FROM} where e.line_id = any(:ids) and e.started_at < :b "
                   "and (e.ended_at > :a or (e.is_open and :now > :a)) order by e.started_at, e.id limit :n",
                ids=ids, a=start, b=end, now=now, n=MAX_READ)
@@ -81,25 +103,22 @@ def records(s: TenantSession, line_ids: Sequence[UUID], start: datetime, end: da
         e = _event(r)
         if r.is_open:
             e = replace(e, ended_at=max(now, e.started_at))
+            opened.setdefault(r.line_id, set()).add(e.id)
         if r.line_id in out:
             out[r.line_id].events.append(e)
-    got = rows(s, "select m.line_id, w.id, w.machine_id, m.name as machine, w.opened_at, w.closed_at, w.failure_code, "
-                  "w.downtime_minutes, w.wo_type, w.description from work_order w join machine m on m.id = w.machine_id "
-                  "where m.line_id = any(:ids) and w.opened_at >= :a and w.opened_at < :b "
-                  "order by w.opened_at, w.id limit :n", ids=ids, a=start - ORDER_LOOKBACK, b=end, n=MAX_READ)
-    for r in got:
-        if r.line_id in out:
-            out[r.line_id].orders.append(Order(r.id, r.machine_id, r.machine, r.opened_at, r.closed_at,
-                                               r.failure_code, r.downtime_minutes, r.wo_type,
-                                               r.description))
+    for line_id, open_ids in opened.items():
+        if line_id in out:
+            out[line_id] = replace(out[line_id], open_ids=frozenset(open_ids))
     return out
 
 
 def line_records(s: TenantSession, line_id: UUID, start: datetime, end: datetime, *,
                  now: Optional[datetime] = None) -> LineStops:
-    """``records`` for one line; 404 for another tenant's line."""
-    require_visible(s, "line", line_id)
-    return records(s, [line_id], start, end, now=now).get(line_id, LineStops())
+    """``records`` for one line; 404 for another tenant's line (RLS hides it, so it is simply not there)."""
+    got = records(s, [line_id], start, end, now=now).get(line_id)
+    if got is None:
+        raise StoreNotFound(f"line {line_id} not found", details={"table": "line", "id": str(line_id)})
+    return got
 
 
 __all__ = ["LineStops", "ORDER_LOOKBACK", "Order", "line_records", "records"]

@@ -192,6 +192,8 @@ def _line_tz(s: Any, line_id: UUID) -> str:
 
 def _kpis(s: Any, line_id: UUID, now: datetime, day_start: datetime, rate: float) -> tuple[CockpitHealthOut, CockpitLossesOut]:
     """OEE today and this week, the previous week, and the top losses of the week. Sources are the MES copies."""
+    from rules import downtime as downtime_rule
+    from store import downtime as downtime_read
     from store import kpis as kpi_store
     from rules.kpi import KPI_SOURCE, compare, oee, pareto
 
@@ -200,7 +202,9 @@ def _kpis(s: Any, line_id: UUID, now: datetime, day_start: datetime, rate: float
     start = now - timedelta(days=WEEK_DAYS)
     prev_start = now - timedelta(days=HISTORY_DAYS)
     runs = kpi_store.period_rows(s, line_id, prev_start, now)
-    events = kpi_store.events_for_line(s, line_id, prev_start, now)
+    # one read for both (brief 357): OEE takes the finished stops, as before; downtime takes the chosen record
+    records = downtime_read.line_records(s, line_id, prev_start, now)
+    events = [e for e in records.events if getattr(e, "id", None) not in records.open_ids]
     periods, stops = _periods(runs), _stops(events)
     week = [p for p in periods if start <= p.start < now]
     prev = [p for p in periods if prev_start <= p.start < start]
@@ -215,7 +219,7 @@ def _kpis(s: Any, line_id: UUID, now: datetime, day_start: datetime, rate: float
     pv = oee(prev, near(prev, prev_start), key="previous")
     tdy = oee(today_p, near(today_p, day_start), key="today")
     change = compare(wk, pv)
-    down = downtime_api.of_line(s, line_id, start, now)
+    down = downtime_rule.choose(records, start, now)
     wk_stops = downtime_api.kpi_stops(down)
     has_data = bool(week or wk_stops or any(x.end > start and x.start < now for x in stops))
     headline = wk.oee if wk.oee is not None else tdy.oee
