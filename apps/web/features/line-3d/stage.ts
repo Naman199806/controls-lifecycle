@@ -652,7 +652,7 @@ export async function createStage(host: HTMLElement, { layout, models, light, lo
   canvas.addEventListener("wheel", wheel, { passive: false });
 
   const ray = new THREE.Raycaster();
-  let shown = "";
+  let shown = "", filled = "";
   const hitAt = (clientX: number, clientY: number) => {
     const r = canvas.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1), camera);
@@ -723,9 +723,11 @@ export async function createStage(host: HTMLElement, { layout, models, light, lo
       const shares = links.map(({ link }) => (moving ? moving.belts.find((b) => b.linkId === link.id)?.share
         : bufferFill(link.buffer_units, liveOf(link.from_item), liveOf(link.to_item))?.share) ?? null);
       // Every poll brings new objects: draw only when the picture would differ.
-      const next = JSON.stringify([machines.map((m) => states.get(m.block.machineId!) ?? "nodata"), constraintId, shares]);
-      if (next === shown) return;
+      const next = JSON.stringify([machines.map((m) => states.get(m.block.machineId!) ?? "nodata"), constraintId]);
+      const levels = JSON.stringify(shares);
+      if (next === shown && levels === filled) return;
       shown = next;
+      filled = levels;
       paintMachines(states);
       const held = constraintId ? frames.get(constraintId) : undefined;
       halo.visible = !!held;
@@ -747,7 +749,10 @@ export async function createStage(host: HTMLElement, { layout, models, light, lo
       host.dataset.each = String(each);
       host.dataset.motion = beltsRun() ? "moving" : "still";
       if (!beltsRun()) movedAt = 0;
-      putFills(links.map(({ link }) => next?.belts.find((b) => b.linkId === link.id)?.share ?? null));
+      // Remembered, so the next poll does not draw these levels a second time.
+      const shares = links.map(({ link }) => next?.belts.find((b) => b.linkId === link.id)?.share ?? null);
+      filled = JSON.stringify(shares);
+      putFills(shares);
       putProduct();
       report(movedAt || performance.now());
       invalidate();
