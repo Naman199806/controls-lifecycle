@@ -2,8 +2,8 @@
  * Plant scorecard rules (brief 104), for managers: one card per line. Every number comes from the line KPI report
  * (rules.kpi on the API) and the machines' downtime cost per hour; nothing is estimated by AI. Pure: unit-tested.
  *
- * Abnormal downtime (stated on the page): today's unplanned downtime is more than 2× the line's median daily
- * unplanned downtime over the previous 30 days. Needs at least 7 earlier days with production to judge; a line
+ * Abnormal downtime (stated on the page): today's time with a machine stopped is more than 2× the line's median daily
+ * median day over the previous 30 days. Needs at least 7 earlier days with production to judge; a line
  * with no history is never flagged.
  */
 import type { KpiLoss, KpiOee, LineKpis } from "../kpis/types";
