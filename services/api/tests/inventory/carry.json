@@ -1,4 +1,11 @@
 {
+ "read": {
+  "/handover-carry/{kind}/{handover_id}": "shared",
+  "/lines/{line_id}/carried-over": "shared",
+  "/lines/{line_id}/repairs": "shared",
+  "/machines/{machine_id}/repairs": "shared",
+  "/repairs/{source_kind}/{source_id}": "shared"
+ },
  "write": {
   "POST /repairs/{repair_id}/close": {
    "group": "floor"

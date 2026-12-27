@@ -104,7 +104,9 @@ def open_items(s: TenantSession, line_id: UUID, as_of: datetime) -> list[OpenIte
     for r in rows(s, """select r.source_id as id, r.source_kind, r.what, r.machine_id, r.machine_name as machine,
                                r.answered_at as opened_at
                         from repair_answer r where r.line_id = :l and r.answer = 'temporary' and r.closed_at is null
-                          and r.answered_at < :a order by r.answered_at limit :n""", **p):
+                          and r.answered_at < :a
+                          and not exists (select 1 from ticket t where t.id = r.source_id and t.restricted)
+                        order by r.answered_at limit :n""", **p):
         out.append(_item("repair", r, r.what, f"/{r.source_kind}s/{r.id}"))
     return sorted(out, key=lambda i: (i.opened_at, i.ref))
 

@@ -42,6 +42,10 @@ create policy tenant_isolation on repair_answer for all to authenticated
   using (tenant_id in (select my_tenant_ids()))
   with check (tenant_id in (select my_tenant_ids()));
 
+-- The row copies the repair's words, so a restricted ticket's repair is hidden like the ticket (0074, 0220).
+create policy restricted_visibility on repair_answer as restrictive for select to authenticated
+  using (source_kind <> 'ticket' or source_id not in (select my_hidden_ticket_ids()));
+
 create or replace function repair_answer_keeps_temporary() returns trigger
 language plpgsql set search_path = '' as $$
 begin

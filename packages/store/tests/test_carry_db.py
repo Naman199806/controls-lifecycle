@@ -8,7 +8,7 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
-from store import carry, fault_history, incidents, lines, machines, plants, repairs, tickets
+from store import carry, fault_history, incidents, lines, machines, plants, repairs, tenant_session, tickets
 from store.errors import StoreInvalidInput, StoreInvalidTransition, StoreNotFound
 
 UTC = timezone.utc
@@ -118,3 +118,24 @@ def test_safety_and_picks_are_a_persons_and_signing_freezes_them(a):
     with pytest.raises(DBAPIError, match="signed"):
         with a() as s:
             s.conn.execute(text("update handover_carry set picks = '[]' where handover_id = :i"), {"i": hid})
+
+
+def test_a_restricted_tickets_repair_is_not_read_by_others_and_never_on_a_handover(engine, tenants, a):
+    other = uuid.uuid4()
+    with engine.begin() as conn:
+        conn.execute(text("insert into auth.users (id) values (:u)"), {"u": other})
+        conn.execute(text("insert into tenant_member (tenant_id, user_id, role) values (:t, :u, 'member')"),
+                     {"t": tenants[0].tenant_id, "u": other})
+    with a() as s:
+        plant, ln, m = a_line(s)
+        tid = a_ticket(s, plant, m, "Private matter", restricted=True)
+        held = repairs.answer(s, "ticket", tid, "temporary", name="Sample Sam")
+        later = datetime.now(UTC) + timedelta(hours=1)
+        assert [r.id for r in repairs.open_temporary(s, line_id=ln.id)] == [held.id]     # the owner reads it
+        assert carry.open_items(s, ln.id, later) == []                                  # a handover is read by everyone
+    with tenant_session(engine, tenants[0].tenant_id, other) as s:
+        assert repairs.open_temporary(s, line_id=ln.id) == [] and repairs.open_temporary(s, machine_id=m.id) == []
+        assert repairs.find(s, "ticket", tid) is None and repairs.answers_for(s, [("ticket", tid)]) == {}
+        assert carry.open_items(s, ln.id, later) == []
+        with pytest.raises(StoreNotFound):
+            repairs.get(s, held.id)
