@@ -383,12 +383,17 @@ def suggest(plant_id: UUID, fault_code: str = Query(min_length=1, max_length=60)
         return LossSuggestOut(**got) if got else None
 
 
+def get_now() -> datetime:
+    """Test seam: the end of the stop log total beside the unmapped codes."""
+    return datetime.now(timezone.utc)
+
+
 @router.get("/plants/{plant_id}/loss-tree/fault-map/unmapped", response_model=LossUnmappedOut)
 def unmapped(plant_id: UUID, days: int = Query(default=90, ge=1, le=365), principal=Depends(require("plant:read"))) -> LossUnmappedOut:
     with _db(principal, "plant:read") as s:
         got = _repo().unmapped(s, plant_id, days=days)
         lines = dict(_repo().plant_lines(s, plant_id))
-        end = datetime.now(timezone.utc)
+        end = get_now()
         down = downtime_api.of_lines(s, list(lines), end - timedelta(days=days), end)
         return LossUnmappedOut(
             **got, stop_log_minutes=round(sum(d.minutes for d in down.values() if d.source == "stop_log"), 1),
