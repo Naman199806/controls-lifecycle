@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, Field, Input } from "@/components/ui/primitives";
-import { API_CONFIGURED } from "@/lib/api";
 import { useT } from "@/lib/i18n/use-locale";
 import { useYourName } from "../machine-record/use-your-name";
 import { useSnapshot } from "../offline/use-snapshot";
@@ -44,7 +43,7 @@ export function CarryBlock({ kind, id, signed, version, onSafetyNone, onView }: 
   const fresh = changed && changed.handover_id === id && changed.signed === signed ? changed : got.data;
   const c = useSnapshot<Carry>(`carry:${kind}:${id}`, fresh).data;
   useEffect(() => { if (c) onView?.(c); }, [c, onView]);
-  const [name, setName] = useYourName();
+  const [name] = useYourName();
   const [note, setNote] = useState("");
   const [picking, setPicking] = useState<Record<string, string> | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -64,7 +63,6 @@ export function CarryBlock({ kind, id, signed, version, onSafetyNone, onView }: 
 
   return (
     <div className="space-y-4" data-testid="carry">
-      {!API_CONFIGURED && <Badge tone="info">{t("carry.sample")}</Badge>}
       {error != null && <ErrorNotice error={error} />}
       <Card aria-label={t("carry.safety")} className="break-inside-avoid">
         <CardHeader title={t("carry.safety")} />
@@ -145,9 +143,6 @@ export function CarryBlock({ kind, id, signed, version, onSafetyNone, onView }: 
             ))}
           </ul>
         </Card>
-      )}
-      {!name && c.can_edit && kind === "handover" && (
-        <div className="print:hidden"><Field label={t("run.name")}><Input className="h-11" value={name} maxLength={120} autoComplete="name" onChange={(e) => setName(e.target.value)} /></Field></div>
       )}
     </div>
   );

@@ -29,6 +29,8 @@ test("shift ends, draft, sign, acknowledge, find it in the history", async ({ pa
   const sign = card.getByRole("button", { name: "Sign handover" });
   await expect(sign).toBeDisabled();
   await card.getByLabel("Your name").fill("Ana");
+  await expect(sign).toBeDisabled();                                                  // safety is not answered yet (brief 359)
+  await card.getByRole("region", { name: "Safety", exact: true }).getByRole("button", { name: "None reported" }).click();
   await sign.click();
   await expect(page.getByRole("status").filter({ hasText: "not acknowledged yet" })).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "signed by Ana: Waiting 0 min" })).toBeVisible();
@@ -48,6 +50,7 @@ test("shift ends, draft, sign, acknowledge, find it in the history", async ({ pa
 test("a signed handover waiting for the incoming lead shows on the line page", async ({ page }) => {
   await page.goto(`${LINE}/handover`);
   await page.getByRole("button", { name: "Draft handover for the last shift" }).click();
+  await page.getByRole("article").getByRole("button", { name: "None reported" }).click();
   await page.getByRole("article").getByLabel("Your name").fill("Ana");
   await page.getByRole("article").getByRole("button", { name: "Sign handover" }).click();
   await page.getByRole("navigation", { name: "Line sections" }).getByRole("link", { name: "Overview" }).click();
