@@ -1515,6 +1515,18 @@
       },
       "V1StopOut": {
         "properties": {
+          "counted_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "With counted=true: this row's part of the line's downtime number for the window",
+            "title": "Counted Seconds"
+          },
           "duration_seconds": {
             "title": "Duration Seconds",
             "type": "integer"
@@ -1579,6 +1591,16 @@
               }
             ],
             "title": "Reason Text"
+          },
+          "source": {
+            "default": "stop_log",
+            "description": "The record the row comes from. Work-order rows appear only with counted=true",
+            "enum": [
+              "stop_log",
+              "work_orders"
+            ],
+            "title": "Source",
+            "type": "string"
           },
           "started_at": {
             "description": "ISO 8601, UTC",
@@ -2831,6 +2853,7 @@
     },
     "/v1/stops": {
       "get": {
+        "description": "Each row says its `source`. Without `counted` these are the stop log's rows as stored, planned stops included; adding up `duration_seconds` is **not** the downtime Racklore shows. To get that number, ask for `counted=true` with `line_id`, `from` and `to` (at most 366 days) and add up `counted_seconds` over every page. Those rows come from one record: the stop log when it covers the window, else failure work orders (`source: work_orders`), never both. Planned stops are left out, each stop counts only inside the window, and overlapping time on one machine counts once. See docs/impact-method.md.",
         "operationId": "v1_list_stops",
         "parameters": [
           {
@@ -2949,6 +2972,18 @@
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "description": "The rows behind the downtime number; see above.",
+            "in": "query",
+            "name": "counted",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "The rows behind the downtime number; see above.",
+              "title": "Counted",
+              "type": "boolean"
             }
           }
         ],

@@ -122,19 +122,22 @@ class Racklore(Client):
         """Every item of list_plants(), following next_cursor to the end."""
         return self._pages(self.list_plants, limit=limit)
 
-    def list_stops(self, *, line_id: Any = UNSET, machine_id: Any = UNSET, planned: Any = UNSET, from_: Any = UNSET, to: Any = UNSET, cursor: Any = UNSET, limit: Any = UNSET) -> Any:
+    def list_stops(self, *, line_id: Any = UNSET, machine_id: Any = UNSET, planned: Any = UNSET, from_: Any = UNSET, to: Any = UNSET, cursor: Any = UNSET, limit: Any = UNSET, counted: Any = UNSET) -> Any:
         """GET /v1/stops: List stops (downtime events), oldest first.
+
+        Each row says its `source`. Without `counted` these are the stop log's rows as stored, planned stops included; adding up `duration_seconds` is **not** the downtime Racklore shows. To get that number, ask for `counted=true` with `line_id`, `from` and `to` (at most 366 days) and add up `counted_seconds` over every page. Those rows come from one record: the stop log when it covers the window, else failure work orders (`source: work_orders`), never both. Planned stops are left out, each stop counts only inside the window, and overlapping time on one machine counts once. See docs/impact-method.md.
 
         Arguments:
         from_: Start (inclusive), ISO 8601, e.g. 2026-01-31T00:00:00Z.
         to: End (exclusive), ISO 8601.
         cursor: `next_cursor` of the previous page.
-        limit: Page size (1-200)."""
-        return self._call("GET", f"/v1/stops", query={"line_id": line_id, "machine_id": machine_id, "planned": planned, "from": from_, "to": to, "cursor": cursor, "limit": limit})
+        limit: Page size (1-200).
+        counted: The rows behind the downtime number; see above."""
+        return self._call("GET", f"/v1/stops", query={"line_id": line_id, "machine_id": machine_id, "planned": planned, "from": from_, "to": to, "cursor": cursor, "limit": limit, "counted": counted})
 
-    def iter_stops(self, *, line_id: Any = UNSET, machine_id: Any = UNSET, planned: Any = UNSET, from_: Any = UNSET, to: Any = UNSET, limit: Any = UNSET) -> Iterator[dict[str, Any]]:
+    def iter_stops(self, *, line_id: Any = UNSET, machine_id: Any = UNSET, planned: Any = UNSET, from_: Any = UNSET, to: Any = UNSET, counted: Any = UNSET, limit: Any = UNSET) -> Iterator[dict[str, Any]]:
         """Every item of list_stops(), following next_cursor to the end."""
-        return self._pages(self.list_stops, line_id=line_id, machine_id=machine_id, planned=planned, from_=from_, to=to, limit=limit)
+        return self._pages(self.list_stops, line_id=line_id, machine_id=machine_id, planned=planned, from_=from_, to=to, counted=counted, limit=limit)
 
     def list_webhooks(self, *, cursor: Any = UNSET, limit: Any = UNSET) -> Any:
         """GET /v1/webhooks: List subscriptions.
