@@ -36,6 +36,10 @@ Every downtime figure goes through one rule and one read (brief 357): `rules/dow
 failure work orders, `store/downtime.py` reads both, `services/api/src/api/downtime.py` serves it.
 `tests/e2e/test_zz_one_downtime_number.py` compares the screens. A new screen reads it the same way.
 
+Brief 364 added the machine pages (`GET /machines/{id}/downtime`), the pilot, go-live and report pages, and
+`GET /v1/stops?counted=true`. Stop reasons, the fault-code map and area numbers are views of the stop log: their total
+is the stop log's, and they say so when a line is counted from work orders. Nothing adds downtime in the browser.
+
 ## If you change this
 
 - **Hits:** OEE and availability, the loss tree, weekly review top stops, fault history matching, shift reports.
