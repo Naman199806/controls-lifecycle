@@ -364,6 +364,7 @@ PUT /storerooms/{storeroom_id}/items
 POST /lines/{line_id}/changeovers/projects
 POST /department-work/{ticket_id}/project
 POST /sim-runs/{run_id}/apply-to-proposal
+POST /lines/{line_id}/try-change/keep
 POST /migration/projects
 PUT /migration/projects/{project_id}/cutover
 PUT /migration/projects/{project_id}/phase
@@ -463,6 +464,7 @@ POST /book/acks/{ack_id}/ack
 POST /book/changes/{change_id}/decisions
 POST /line-main/{item_id}/suggest
 POST /lines/{line_id}/simulate
+POST /lines/{line_id}/try-change
 POST /loto/{record_id}/release
 POST /loto/{record_id}/verify
 POST /machines/{machine_id}/loto

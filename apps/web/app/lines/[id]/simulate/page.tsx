@@ -10,13 +10,19 @@ import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { getLineModel, listRuns } from "@/features/line-sim/api";
 import { SimulateView } from "@/features/line-sim/simulate-view";
+import { TryPanel } from "@/features/line-sim/try-panel";
+import { useT } from "@/lib/i18n/use-locale";
 import { listProposals } from "@/features/proposals/api";
 import { API_CONFIGURED } from "@/lib/api";
 
 /** /lines/{id}/simulate[?proposal={proposal id}]: simulate improvement proposals on this line's own model. */
 function LineSimulateInner() {
   const { id } = useParams<{ id: string }>();
-  const proposal = useSearchParams().get("proposal");
+  const query = useSearchParams();
+  const proposal = query.get("proposal");
+  const machine = query.get("machine");
+  const reason = query.get("reason");
+  const { t } = useT();
   const ctx = useLoad(async () => {
     const line = await getLine(id);
     return { line, plant: await getPlant(line.plant_id) };
@@ -48,8 +54,14 @@ function LineSimulateInner() {
       <LineTabs lineId={line.id} />
       {data.error != null ? <ErrorNotice error={data.error} />
         : !data.data ? <SkeletonRows rows={8} label="Loading the line model" />
-        : <SimulateView lineId={id} initial={data.data.model} runs={data.data.runs} proposals={data.data.options}
-            initialProposal={proposal} />}
+        : <div className="space-y-4">
+            <TryPanel key={`${machine}|${reason}`} lineId={id} model={data.data.model.model} initialMachine={machine} initialReason={reason} />
+            <details open={!machine} className="space-y-4">
+              <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-ink">{t("try_change.full")}</summary>
+              <SimulateView lineId={id} initial={data.data.model} runs={data.data.runs} proposals={data.data.options}
+                initialProposal={proposal} />
+            </details>
+          </div>}
     </div>
   );
 }

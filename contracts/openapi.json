@@ -36818,6 +36818,48 @@
         "title": "JobSummaryView",
         "type": "object"
       },
+      "KeepIn": {
+        "properties": {
+          "owner_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Owner Name",
+            "type": "string"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "title",
+          "owner_name"
+        ],
+        "title": "KeepIn",
+        "type": "object"
+      },
+      "KeepOut": {
+        "properties": {
+          "project_id": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "title": "KeepOut",
+        "type": "object"
+      },
       "KeyFacts": {
         "properties": {
           "facts": {
@@ -56492,6 +56534,37 @@
         "title": "NodeView",
         "type": "object"
       },
+      "Note": {
+        "description": "A fact for the screen to word in the reader's language.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "title": "Params",
+            "type": "object"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "Note",
+        "type": "object"
+      },
       "NoteIn": {
         "additionalProperties": false,
         "properties": {
@@ -74032,6 +74105,134 @@
           "downtime_cost_per_hour"
         ],
         "title": "ProjectDetailOut",
+        "type": "object"
+      },
+      "ProjectEstimateOut": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "assumed": {
+            "items": {
+              "$ref": "#/components/schemas/Note"
+            },
+            "title": "Assumed",
+            "type": "array"
+          },
+          "basis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TryBasis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TryEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "judged": {
+            "enum": [
+              "not_measured",
+              "other_kpi",
+              "inside",
+              "below",
+              "above"
+            ],
+            "title": "Judged",
+            "type": "string"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "fewer_stops",
+                  "shorter_stop",
+                  "more_buffer"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "made_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Made At"
+          },
+          "measured": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TryMeasured"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From the project's result check (rules.project_impact)"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "station_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Station Name"
+          }
+        },
+        "required": [
+          "made_at",
+          "station_name",
+          "reason",
+          "kind",
+          "amount",
+          "estimate",
+          "basis",
+          "assumed",
+          "measured",
+          "judged"
+        ],
+        "title": "ProjectEstimateOut",
         "type": "object"
       },
       "ProjectHealthListOut": {
@@ -103288,6 +103489,513 @@
           "minutes_affected"
         ],
         "title": "TrustOut",
+        "type": "object"
+      },
+      "TryBasis": {
+        "properties": {
+          "first_day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "First day with a reading",
+            "title": "First Day"
+          },
+          "last_day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Day"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "production_days": {
+            "title": "Production Days",
+            "type": "integer"
+          },
+          "production_rows": {
+            "title": "Production Rows",
+            "type": "integer"
+          },
+          "replications": {
+            "title": "Replications",
+            "type": "integer"
+          },
+          "saved_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saved Version"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "stop_days": {
+            "title": "Stop Days",
+            "type": "integer"
+          },
+          "stop_minutes": {
+            "title": "Stop Minutes",
+            "type": "number"
+          },
+          "stops": {
+            "description": "Stops of the kind asked about, on this machine",
+            "title": "Stops",
+            "type": "integer"
+          },
+          "window_end": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window End"
+          },
+          "window_start": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window Start"
+          }
+        },
+        "required": [
+          "window_start",
+          "window_end",
+          "first_day",
+          "last_day",
+          "production_days",
+          "production_rows",
+          "stops",
+          "stop_days",
+          "stop_minutes",
+          "saved_version",
+          "model_version",
+          "replications",
+          "seed"
+        ],
+        "title": "TryBasis",
+        "type": "object"
+      },
+      "TryCheck": {
+        "properties": {
+          "actual_oee": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Oee"
+          },
+          "simulated_oee": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Simulated Oee"
+          },
+          "status": {
+            "enum": [
+              "calibrated",
+              "not_calibrated",
+              "no_data"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "actual_oee",
+          "simulated_oee"
+        ],
+        "title": "TryCheck",
+        "type": "object"
+      },
+      "TryEstimate": {
+        "properties": {
+          "minutes_per_week": {
+            "$ref": "#/components/schemas/TryRange",
+            "description": "Extra production minutes a week (rules.line_sim)"
+          },
+          "oee_after": {
+            "title": "Oee After",
+            "type": "number"
+          },
+          "oee_now": {
+            "description": "Simulated median OEE as it is",
+            "title": "Oee Now",
+            "type": "number"
+          },
+          "oee_points": {
+            "$ref": "#/components/schemas/TryRange",
+            "description": "Line OEE change in points, P10 to P90 of paired runs"
+          },
+          "verdict": {
+            "enum": [
+              "gain",
+              "unclear",
+              "none",
+              "loss"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "oee_points",
+          "minutes_per_week",
+          "oee_now",
+          "oee_after",
+          "verdict"
+        ],
+        "title": "TryEstimate",
+        "type": "object"
+      },
+      "TryIn": {
+        "properties": {
+          "days": {
+            "default": 30,
+            "description": "Data window when no model is saved",
+            "maximum": 92.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Window end (UTC); default now",
+            "title": "End"
+          },
+          "kind": {
+            "enum": [
+              "fewer_stops",
+              "shorter_stop",
+              "more_buffer"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "parts": {
+            "default": 500,
+            "description": "more_buffer: parts of room added after it",
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Parts",
+            "type": "integer"
+          },
+          "percent": {
+            "default": 50,
+            "description": "fewer_stops and shorter_stop",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Percent",
+            "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Stop code or label; default the biggest",
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "machine_id",
+          "kind"
+        ],
+        "title": "TryIn",
+        "type": "object"
+      },
+      "TryMeasured": {
+        "properties": {
+          "after_end": {
+            "format": "date",
+            "title": "After End",
+            "type": "string"
+          },
+          "after_start": {
+            "format": "date",
+            "title": "After Start",
+            "type": "string"
+          },
+          "before_end": {
+            "format": "date",
+            "title": "Before End",
+            "type": "string"
+          },
+          "before_start": {
+            "format": "date",
+            "title": "Before Start",
+            "type": "string"
+          },
+          "delta_points": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta Points"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "label",
+          "delta_points",
+          "reason",
+          "before_start",
+          "before_end",
+          "after_start",
+          "after_end"
+        ],
+        "title": "TryMeasured",
+        "type": "object"
+      },
+      "TryOut": {
+        "properties": {
+          "amount": {
+            "description": "Percent, or parts for more_buffer",
+            "title": "Amount",
+            "type": "integer"
+          },
+          "assumed": {
+            "items": {
+              "$ref": "#/components/schemas/Note"
+            },
+            "title": "Assumed",
+            "type": "array"
+          },
+          "basis": {
+            "$ref": "#/components/schemas/TryBasis"
+          },
+          "calibration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TryCheck"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TryEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "holds_next": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TryStation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Another machine that would then limit the line"
+          },
+          "holds_now": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TryStation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "enum": [
+              "fewer_stops",
+              "shorter_stop",
+              "more_buffer"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/Note"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "ready": {
+            "description": "False: not enough data, so there is no number",
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "station_key": {
+            "title": "Station Key",
+            "type": "string"
+          },
+          "station_name": {
+            "title": "Station Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ready",
+          "missing",
+          "station_key",
+          "station_name",
+          "reason",
+          "kind",
+          "amount",
+          "run_id",
+          "estimate",
+          "holds_now",
+          "holds_next",
+          "basis",
+          "assumed",
+          "calibration",
+          "source"
+        ],
+        "title": "TryOut",
+        "type": "object"
+      },
+      "TryRange": {
+        "properties": {
+          "p10": {
+            "title": "P10",
+            "type": "number"
+          },
+          "p50": {
+            "title": "P50",
+            "type": "number"
+          },
+          "p90": {
+            "title": "P90",
+            "type": "number"
+          }
+        },
+        "required": [
+          "p10",
+          "p50",
+          "p90"
+        ],
+        "title": "TryRange",
+        "type": "object"
+      },
+      "TryStation": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "TryStation",
         "type": "object"
       },
       "TurnIn": {
@@ -141381,6 +142089,113 @@
         ]
       }
     },
+    "/lines/{line_id}/try-change": {
+      "post": {
+        "operationId": "try_change_lines__line_id__try_change_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TryIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Try Change",
+        "tags": [
+          "line-sim"
+        ]
+      }
+    },
+    "/lines/{line_id}/try-change/keep": {
+      "post": {
+        "description": "The try becomes an improvement project; its estimate is copied to the project and never edited.",
+        "operationId": "keep_try_lines__line_id__try_change_keep_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeepIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeepOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Keep Try",
+        "tags": [
+          "line-sim"
+        ]
+      }
+    },
     "/lines/{line_id}/voice": {
       "post": {
         "operationId": "voice_lines__line_id__voice_post",
@@ -163991,6 +164806,49 @@
         "summary": "Put Board",
         "tags": [
           "project-board"
+        ]
+      }
+    },
+    "/projects/{project_id}/estimate": {
+      "get": {
+        "operationId": "get_project_estimate_projects__project_id__estimate_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectEstimateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Project Estimate",
+        "tags": [
+          "line-sim"
         ]
       }
     },

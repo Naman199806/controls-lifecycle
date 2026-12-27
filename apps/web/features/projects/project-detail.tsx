@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
+import { ProjectEstimateCard } from "@/features/line-sim/project-estimate";
 import { Badge, Button, Card, CardHeader, Field, Input, Select, cx } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
@@ -234,6 +235,7 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
       {tab === "home" && <HealthAndUpdate p={p} />}
       {tab === "home" && <>
       {p.description && <p className="max-w-3xl text-sm text-ink-muted">{p.description}</p>}
+      <ProjectEstimateCard projectId={p.id} lineId={p.line_id} machineId={p.machine_ids[0] ?? null} status={p.status} />
       {p.result && <ResultCard r={p.result} busy={busy} onRecheck={() => change(() => recheckResult(p.id))} />}
       {!p.result && p.status === "done" && <p className="text-sm text-ink-muted">No result saved yet.</p>}
       <div className="grid gap-4 lg:grid-cols-2">

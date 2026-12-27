@@ -4,6 +4,7 @@ import { Answer, Details } from "@/components/ui/page-parts";
 import { Explain } from "@/components/ui/explain";
 import { whatToDo } from "@/lib/glossary";
 import { Badge, Card, CardHeader, EmptyState, Table, Td, Th } from "@/components/ui/primitives";
+import { WhatIfLink } from "@/features/line-sim/what-if-link";
 import { TrustBadge, TrustNote } from "@/features/data-quality/trust-badge";
 import type { DataQuality } from "@/features/data-quality/types";
 import { OeeTrendChart, ParetoChart } from "./charts";
@@ -40,6 +41,7 @@ export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: D
         {top ? <>Most time is lost to {top.reason_text ?? top.label}{top.machine_name ? <> on {top.machine_name}</> : null}: {minutesText(top.minutes)} in {top.events} stop{top.events === 1 ? "" : "s"}.</>
           : "No unplanned stops in this period."}
       </Answer>
+      {lineId && top?.machine_id && <div><WhatIfLink lineId={lineId} machineId={top.machine_id} reason={top.reason_code ?? top.reason_text} /></div>}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <MetricCard {...read("oee")} previous={null} change={{ text: changeText(data.change), tone: data.change.direction === "down" ? "danger" : "neutral" }}
           tone={data.change.direction === "down" ? "danger" : undefined} context={Boolean(lineId)}

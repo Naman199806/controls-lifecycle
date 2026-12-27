@@ -7745,6 +7745,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/try-change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Try Change */
+        post: operations["try_change_lines__line_id__try_change_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/try-change/keep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep Try
+         * @description The try becomes an improvement project; its estimate is copied to the project and never edited.
+         */
+        post: operations["keep_try_lines__line_id__try_change_keep_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/voice": {
         parameters: {
             query?: never;
@@ -14483,6 +14520,23 @@ export interface paths {
         get: operations["get_board_projects__project_id__board_get"];
         /** Put Board */
         put: operations["put_board_projects__project_id__board_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Project Estimate */
+        get: operations["get_project_estimate_projects__project_id__estimate_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -31806,6 +31860,26 @@ export interface components {
             stop_closed: boolean;
             summary: components["schemas"]["JobSummaryOut"] | null;
         };
+        /** KeepIn */
+        KeepIn: {
+            /** Owner Name */
+            owner_name: string;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Title */
+            title: string;
+        };
+        /** KeepOut */
+        KeepOut: {
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+        };
         /** KeyFacts */
         KeyFacts: {
             /** Facts */
@@ -38770,6 +38844,18 @@ export interface components {
              */
             role: "condition" | "target" | "output" | "other" | "branch";
         };
+        /**
+         * Note
+         * @description A fact for the screen to word in the reader's language.
+         */
+        Note: {
+            /** Code */
+            code: string;
+            /** Params */
+            params?: {
+                [key: string]: string | number;
+            };
+        };
         /** NoteIn */
         NoteIn: {
             /** Note */
@@ -44723,6 +44809,30 @@ export interface components {
             updated_at: string;
             /** Updates */
             updates: components["schemas"]["ProjectUpdateOut"][];
+        };
+        /** ProjectEstimateOut */
+        ProjectEstimateOut: {
+            /** Amount */
+            amount: number | null;
+            /** Assumed */
+            assumed: components["schemas"]["Note"][];
+            basis: components["schemas"]["TryBasis"] | null;
+            estimate: components["schemas"]["TryEstimate"] | null;
+            /**
+             * Judged
+             * @enum {string}
+             */
+            judged: "not_measured" | "other_kpi" | "inside" | "below" | "above";
+            /** Kind */
+            kind: ("fewer_stops" | "shorter_stop" | "more_buffer") | null;
+            /** Made At */
+            made_at: string | null;
+            /** @description From the project's result check (rules.project_impact) */
+            measured: components["schemas"]["TryMeasured"] | null;
+            /** Reason */
+            reason: string | null;
+            /** Station Name */
+            station_name: string | null;
         };
         /** ProjectHealthListOut */
         ProjectHealthListOut: {
@@ -54926,6 +55036,196 @@ export interface components {
              * @enum {string}
              */
             status: "trusted" | "check" | "not_enough_data";
+        };
+        /** TryBasis */
+        TryBasis: {
+            /**
+             * First Day
+             * @description First day with a reading
+             */
+            first_day: string | null;
+            /** Last Day */
+            last_day: string | null;
+            /** Model Version */
+            model_version: string;
+            /** Production Days */
+            production_days: number;
+            /** Production Rows */
+            production_rows: number;
+            /** Replications */
+            replications: number;
+            /** Saved Version */
+            saved_version: number | null;
+            /** Seed */
+            seed: number;
+            /** Stop Days */
+            stop_days: number;
+            /** Stop Minutes */
+            stop_minutes: number;
+            /**
+             * Stops
+             * @description Stops of the kind asked about, on this machine
+             */
+            stops: number;
+            /** Window End */
+            window_end: string | null;
+            /** Window Start */
+            window_start: string | null;
+        };
+        /** TryCheck */
+        TryCheck: {
+            /** Actual Oee */
+            actual_oee: number | null;
+            /** Simulated Oee */
+            simulated_oee: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "calibrated" | "not_calibrated" | "no_data";
+        };
+        /** TryEstimate */
+        TryEstimate: {
+            /** @description Extra production minutes a week (rules.line_sim) */
+            minutes_per_week: components["schemas"]["TryRange"];
+            /** Oee After */
+            oee_after: number;
+            /**
+             * Oee Now
+             * @description Simulated median OEE as it is
+             */
+            oee_now: number;
+            /** @description Line OEE change in points, P10 to P90 of paired runs */
+            oee_points: components["schemas"]["TryRange"];
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "gain" | "unclear" | "none" | "loss";
+        };
+        /** TryIn */
+        TryIn: {
+            /**
+             * Days
+             * @description Data window when no model is saved
+             * @default 30
+             */
+            days: number;
+            /**
+             * End
+             * @description Window end (UTC); default now
+             */
+            end?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "fewer_stops" | "shorter_stop" | "more_buffer";
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /**
+             * Parts
+             * @description more_buffer: parts of room added after it
+             * @default 500
+             */
+            parts: number;
+            /**
+             * Percent
+             * @description fewer_stops and shorter_stop
+             * @default 50
+             */
+            percent: number;
+            /**
+             * Reason
+             * @description Stop code or label; default the biggest
+             */
+            reason?: string | null;
+        };
+        /** TryMeasured */
+        TryMeasured: {
+            /**
+             * After End
+             * Format: date
+             */
+            after_end: string;
+            /**
+             * After Start
+             * Format: date
+             */
+            after_start: string;
+            /**
+             * Before End
+             * Format: date
+             */
+            before_end: string;
+            /**
+             * Before Start
+             * Format: date
+             */
+            before_start: string;
+            /** Delta Points */
+            delta_points: number | null;
+            /** Label */
+            label: string;
+            /** Reason */
+            reason: string | null;
+        };
+        /** TryOut */
+        TryOut: {
+            /**
+             * Amount
+             * @description Percent, or parts for more_buffer
+             */
+            amount: number;
+            /** Assumed */
+            assumed: components["schemas"]["Note"][];
+            basis: components["schemas"]["TryBasis"];
+            calibration: components["schemas"]["TryCheck"] | null;
+            estimate: components["schemas"]["TryEstimate"] | null;
+            /** @description Another machine that would then limit the line */
+            holds_next: components["schemas"]["TryStation"] | null;
+            holds_now: components["schemas"]["TryStation"] | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "fewer_stops" | "shorter_stop" | "more_buffer";
+            /** Missing */
+            missing: components["schemas"]["Note"][];
+            /**
+             * Ready
+             * @description False: not enough data, so there is no number
+             */
+            ready: boolean;
+            /** Reason */
+            reason: string | null;
+            /** Run Id */
+            run_id: string | null;
+            /** Source */
+            source: string;
+            /** Station Key */
+            station_key: string;
+            /** Station Name */
+            station_name: string;
+        };
+        /** TryRange */
+        TryRange: {
+            /** P10 */
+            p10: number;
+            /** P50 */
+            p50: number;
+            /** P90 */
+            p90: number;
+        };
+        /** TryStation */
+        TryStation: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
         };
         /** TurnIn */
         TurnIn: {
@@ -75582,6 +75882,76 @@ export interface operations {
             };
         };
     };
+    try_change_lines__line_id__try_change_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TryIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    keep_try_lines__line_id__try_change_keep_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KeepIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeepOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     voice_lines__line_id__voice_post: {
         parameters: {
             query?: never;
@@ -89860,6 +90230,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BoardOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_project_estimate_projects__project_id__estimate_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectEstimateOut"];
                 };
             };
             /** @description Validation Error */
