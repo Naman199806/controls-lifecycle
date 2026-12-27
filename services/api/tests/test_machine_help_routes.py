@@ -8,6 +8,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from store import access, fault_codes, fault_history, line_members, live, machine_help as repo, problem_reports, routing, tickets
+from store import repairs
 from v3_harness import USER_A, USER_B, install_fake_store, make_client, principal
 
 from api.core.audit import NOT_AUDITED
@@ -91,6 +92,8 @@ class World:
                 department="maintenance", level="individual", persona=None, org_configured=True, admin=False,
                 has_reports=False, contribution_off=False)},
             line_members: {"my_role": lambda s, line: None},
+            repairs: {"answers_for": lambda s, refs: {},
+                      "answer": lambda s, kind, tid, value, name: world.fixes.append((tid, {"lasting": value}))},
         }
         for module, things in fakes.items():
             for name, fn in things.items():
@@ -214,6 +217,15 @@ def test_closing_makes_one_ticket_with_its_fix_and_lets_go(world):
     assert world.fixes[0][1]["parts"] == ["BRG-6204"]
     assert world.links[0]["target"] == "alarm" and world.links[0]["label"] == world.text
     assert world.claims == {}
+
+
+def test_lasting_or_temporary_is_one_tap_and_left_out_says_nothing(world):
+    body = {"your_name": "Ana", "stop_id": str(STOP), "fix_text": "Cable tie"}
+    assert world.post("fix", client_id="client-0007", **body).status_code == 200
+    assert [kw for _, kw in world.fixes if "lasting" in kw] == []                  # not tapped: nothing is recorded
+    assert world.post("fix", client_id="client-0008", lasting="temporary", **body).status_code == 200
+    assert [kw for _, kw in world.fixes if "lasting" in kw] == [{"lasting": "temporary"}]
+    assert world.post("fix", client_id="client-0009", lasting="forever", **body).status_code == 422
 
 
 def test_closing_is_refused_without_words_for_a_foreign_stop_or_after_somebody_else(world):

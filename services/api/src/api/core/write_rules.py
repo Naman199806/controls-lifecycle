@@ -433,6 +433,9 @@ PUT /tickets/{ticket_id}/fault-fix
 POST /floor/logs/{log_id}/stock-decision
 POST /floor/photos
 POST /floor/sync
+PUT /handover-carry/{kind}/{handover_id}
+POST /repairs/{repair_id}/close
+PUT /repairs/{source_kind}/{source_id}
 PATCH /handovers/{handover_id}
 POST /handovers/{handover_id}/acknowledge
 POST /handovers/{handover_id}/sign

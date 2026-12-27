@@ -51,12 +51,12 @@ def engine():
     eng = make_engine(_url())
     with eng.begin() as conn:
         raw = conn.connection.driver_connection
-        if raw.execute("select to_regclass('public.shift_handover')").fetchone()[0] is None:
+        if raw.execute("select to_regclass('public.handover_carry')").fetchone()[0] is None:
             if raw.execute("select to_regclass('public.tenant')").fetchone()[0] is None:
                 raw.execute((REPO / "infra" / "migrate" / "supabase_shim.sql").read_text(encoding="utf-8"))
                 files = sorted((REPO / "db" / "migrations").glob("0*_*.sql"))
             else:
-                files = [REPO / "db" / "migrations" / "0289_shift_handover.sql"]
+                files = [f for f in sorted((REPO / "db" / "migrations").glob("0*_*.sql")) if f.name >= "0363"]
             for f in files:
                 raw.execute(f.read_text(encoding="utf-8"))
             raw.execute((REPO / "infra" / "migrate" / "grants.sql").read_text(encoding="utf-8"))
@@ -84,7 +84,9 @@ def client(engine, people, monkeypatch):
     from v3_harness import make_client, principal
 
     monkeypatch.setattr("api.db.get_engine", lambda: engine)
-    c, who = make_client(routes.router)
+    from api.routes import carry
+
+    c, who = make_client(routes.router, carry.router)
 
     def as_(name: str, scopes=WRITE):
         t, u = people[name]
@@ -121,6 +123,8 @@ def test_draft_sign_acknowledge_history_and_isolation(engine, client, people):
     hid = d["id"]
     p = as_("outgoing").patch(f"/handovers/{hid}", json={"lead_note": "Capper needs a look", "voice_note": "Belt slipping"})
     assert p.status_code == 200 and p.json()["voice_note"] == "Belt slipping"
+    assert as_("outgoing").post(f"/handovers/{hid}/sign", json={"name": "Ana"}).status_code == 422      # safety first
+    assert as_("outgoing").put(f"/handover-carry/handover/{hid}", json={"safety": {"none": True}}).status_code == 200
     assert as_("outgoing").post(f"/handovers/{hid}/sign", json={"name": "Ana"}).json()["status"] == "signed"
     assert as_("outgoing").patch(f"/handovers/{hid}", json={"lead_note": "x"}).status_code == 409
     assert as_("outgoing").post(f"/handovers/{hid}/acknowledge", json={"name": "Ana"}).status_code == 409  # the signer

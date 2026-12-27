@@ -32,6 +32,7 @@ export const FLOOR_FILES = [
   "capture/capture-view.tsx", "capture/quick-capture.tsx", "capture/quick.ts", "capture/logic.ts",
   // handover
   "handover/handover-page.tsx", "handover/handover-card.tsx", "handover/waiting-banner.tsx", "handover/logic.ts",
+  "carry/carry-block.tsx", "carry/repair-answer.tsx", "carry/close-form.tsx", "carry/temporary-list.tsx", "carry/review-section.tsx", "carry/logic.ts",
   // rounds
   "rounds/rounds-page.tsx", "rounds/run-view.tsx", "rounds/logic.ts",
   // this brief

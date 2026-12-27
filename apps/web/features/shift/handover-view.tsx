@@ -4,13 +4,17 @@
  *  The full shift report (SQDC, edit, sign) stays one click away under "Full shift report". */
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { useT } from "@/lib/i18n/use-locale";
+import { CarryBlock } from "../carry/carry-block";
+import { carrySections } from "../carry/logic";
+import type { Carry } from "../carry/types";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, Input } from "@/components/ui/primitives";
 import { useOnline } from "../offline";
 import { makeItem, queueOffline, useOfflineHandler, WaitingPanel } from "../offline/device";
 import { ApiError } from "@/lib/api";
 import { NotReadNotice } from "../kpis/gap-notice";
-import { acknowledgeShiftReport, getShiftReport } from "./api";
+import { acknowledgeShiftReport, editShiftReport, getShiftReport } from "./api";
 import { buildHandover, handoverText, type Handover } from "./handover";
 import { ComposedHandover, HandoverScreen } from "./handover-composed";
 import { parseComposed, type DraftLine } from "./handover-draft";
@@ -60,6 +64,9 @@ export function HandoverView({ report, onChange, extraWatch = [] }: { report: Sh
   const [tv, setTv] = useState(false);
   const extra = useMemo<DraftLine[]>(() => extraWatch.map((f) => ({ id: `process:${f.id}`, kind: "process", text: f.text, href: f.href, source: "What changed on this line since last week" })), [extraWatch]);
   const sent = parseComposed(report.lead_notes);
+  const { t, locale } = useT();
+  const [carry, setCarry] = useState<Carry | null>(null);
+  const copyText = () => [handoverText(report, h), carry?.text].filter(Boolean).join("\n\n");
   const head = h.stopped.minutes != null ? `${h.stopped.minutes} min unplanned in ${h.stopped.count} stops` : `${h.stopped.count} stops`;
 
   const online = useOnline();
@@ -95,7 +102,7 @@ export function HandoverView({ report, onChange, extraWatch = [] }: { report: Sh
     } catch (e) { setError(e); } finally { setBusy(false); }
   }
   async function copy() {
-    try { await navigator.clipboard.writeText(handoverText(report, h)); setCopied(true); setTimeout(() => setCopied(false), 2000); }
+    try { await navigator.clipboard.writeText(copyText()); setCopied(true); setTimeout(() => setCopied(false), 2000); }
     catch { /* the text is shown under "Copy as text" */ }
   }
 
@@ -121,6 +128,8 @@ export function HandoverView({ report, onChange, extraWatch = [] }: { report: Sh
       </Card>
       {error != null && <ErrorNotice error={error} />}
       <NotReadNotice value={report.not_read} />
+      <CarryBlock kind="report" id={report.id} signed={report.status !== "draft"} version={report.safety.events} onView={setCarry}
+        onSafetyNone={async () => onChange(await editShiftReport(report.id, { safety_events: 0 }))} />
 
       {report.status === "acknowledged" && (
         <p role="status" className="rounded-md border border-line bg-surface-sunken px-3 py-2 text-sm text-ink">
@@ -153,7 +162,7 @@ export function HandoverView({ report, onChange, extraWatch = [] }: { report: Sh
       )}
       {tv && <HandoverScreen title={`${report.line.name} · shift ${report.shift_name} handover`}
         subtitle={`${report.shift_day}${report.signed_name ? ` · from ${report.signed_name}` : ""}${report.acknowledged_name ? ` · taken over by ${report.acknowledged_name}` : ""}`}
-        sections={sent} onClose={() => setTv(false)} />}
+        sections={[...(carry ? carrySections(carry, t, locale) : []), ...sent]} onClose={() => setTv(false)} />}
 
       <details className="print:hidden">
         <summary className="cursor-pointer text-sm text-ink-muted">Shift facts by section</summary>
@@ -161,7 +170,7 @@ export function HandoverView({ report, onChange, extraWatch = [] }: { report: Sh
       </details>
       <details className="print:hidden">
         <summary className="cursor-pointer text-sm text-ink-muted">Copy as text</summary>
-        <textarea readOnly value={handoverText(report, h)} rows={14} aria-label="Handover as text" onFocus={(e) => e.currentTarget.select()}
+        <textarea readOnly value={copyText()} rows={14} aria-label="Handover as text" onFocus={(e) => e.currentTarget.select()}
           className="mt-2 w-full rounded-md border border-line-strong bg-surface px-3 py-2 font-mono text-xs text-ink" />
       </details>
       <details className="print:hidden">

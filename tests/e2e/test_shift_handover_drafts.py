@@ -48,7 +48,7 @@ def engine():
 
 
 def test_shift_ends_draft_sign_acknowledge_history(engine, monkeypatch):
-    from api.routes import handover, incidents, machines, plants
+    from api.routes import carry, handover, incidents, machines, plants
     from store import alarm_events as ae
     from store import tenant_session
     from v3_harness import make_client, principal
@@ -62,7 +62,7 @@ def test_shift_ends_draft_sign_acknowledge_history(engine, monkeypatch):
         for u, role in ((ana, "owner"), (raj, "member")):
             conn.execute(text("insert into tenant_member (tenant_id, user_id, role) values (:t, :u, :r)"),
                          {"t": tid, "u": u, "r": role})
-    c, who = make_client(plants.router, machines.router, incidents.router, handover.router)
+    c, who = make_client(plants.router, machines.router, incidents.router, handover.router, carry.router)
     as_ana = principal(tenant=str(tid), user=str(ana), scopes=SCOPES)
     as_raj = principal(tenant=str(tid), user=str(raj), scopes=SCOPES)
     who.current = as_ana
@@ -102,6 +102,7 @@ def test_shift_ends_draft_sign_acknowledge_history(engine, monkeypatch):
     # The outgoing lead adds a spoken note (transcript) and signs; the content is then frozen.
     hid = d["id"]
     assert c.patch(f"/handovers/{hid}", json={"voice_note": "Watch the infeed cam, it chatters"}).status_code == 200
+    assert c.put(f"/handover-carry/handover/{hid}", json={"safety": {"none": True}}).status_code == 200      # brief 359
     assert c.post(f"/handovers/{hid}/sign", json={"name": "Ana"}).json()["status"] == "signed"
     assert c.patch(f"/handovers/{hid}", json={"lead_note": "late edit"}).status_code == 409
 

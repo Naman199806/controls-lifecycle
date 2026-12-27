@@ -5,7 +5,7 @@ import type { Mark, Marks } from "../map-overlays/types";
 import { ConflictError, makeItem, type OfflineItem } from "../offline/queue";
 
 export interface Claim { machine_id: string; user_name: string; taken_at: string; mine: boolean }
-export interface FixBody { stop_id: string | null; cause: string; fix_text: string; parts: string[] }
+export interface FixBody { stop_id: string | null; cause: string; fix_text: string; parts: string[]; lasting?: "lasting" | "temporary" | null }
 export type HelpOp =
   | { op: "take"; machineId: string; yourName: string }
   | { op: "release"; machineId: string }
@@ -20,7 +20,7 @@ export interface HelpSender {
 }
 
 /** The close-with-the-cause form as typed, kept on the device until it is saved. */
-export interface Draft { open: boolean; stopId: string | null; cause: string; fix: string; parts: string; reasonId: string | null }
+export interface Draft { open: boolean; stopId: string | null; cause: string; fix: string; parts: string; reasonId: string | null; lasting?: "lasting" | "temporary" | null }
 export const EMPTY_DRAFT: Draft = { open: false, stopId: null, cause: "", fix: "", parts: "", reasonId: null };
 
 export const helpTarget = (machineId: string) => `machine:${machineId}`;

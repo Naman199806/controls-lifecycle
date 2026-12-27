@@ -107,14 +107,14 @@ def seed(engine, tid: str, uid: str):
 @pytest.fixture(scope="module")
 def client(engine):
     import api.db
-    from api.routes import (cockpit, focus, handover, kpis, my_lines, pilot, rollup, shifts, weekly_review,
+    from api.routes import (carry, cockpit, focus, handover, kpis, my_lines, pilot, rollup, shifts, weekly_review,
                             what_changed)
     from v3_harness import make_client
 
     mp = pytest.MonkeyPatch()
     mp.setattr(api.db, "get_engine", lambda: engine)
     mp.setattr(rollup, "_now", lambda: NOW + timedelta(days=7))      # its week is the last finished one
-    routers = (kpis, cockpit, focus, handover, my_lines, pilot, rollup, shifts, weekly_review, what_changed)
+    routers = (carry, kpis, cockpit, focus, handover, my_lines, pilot, rollup, shifts, weekly_review, what_changed)
     c, who = make_client(*[r.router for r in routers])
     over = c.app.dependency_overrides
     over[cockpit.get_cockpit_now] = lambda: NOW
@@ -212,6 +212,7 @@ def test_signed_numbers_stay_and_another_company_sees_nothing(engine, client):
     draft = ok(c.post(f"/lines/{line.id}/handovers", json=shift))
     assert (draft["numbers"]["downtime"]["minutes"], draft["numbers"]["downtime"]["source"]) == (
         WO_MINUTES, "work_orders")
+    ok(c.put(f"/handover-carry/handover/{draft['id']}", json={"safety": {"none": True}}))       # brief 359
     ok(c.post(f"/handovers/{draft['id']}/sign", json={"name": "Sample Lead"}))
 
     log = (f"Start Time,End Time,Machine,Line,Reason Code,Reason,Category\n"

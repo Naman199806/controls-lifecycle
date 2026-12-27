@@ -37,7 +37,7 @@ export const mockHelpSender: HelpSender = {
   async fix(id, body) {
     const what = body.fix_text || body.cause;
     const now = new Date().toISOString();
-    saved.set(id, [{ what, source: "ticket", times: 1, last_at: now, dates: [now], parts: body.parts, ticket_number: 1042, href: "/tickets" }, ...(saved.get(id) ?? [])]);
+    saved.set(id, [{ what, source: "ticket", times: 1, last_at: now, dates: [now], parts: body.parts, ticket_number: 1042, href: "/tickets", closed: false }, ...(saved.get(id) ?? [])]);
     await mockHelpSender.release(id, { at: now });
   },
   async ask() { /* sample: nobody is really asked */ },
@@ -47,10 +47,10 @@ const days = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
 
 const KNOWN: Record<string, { history: HelpHistory[]; step?: HelpStep }> = {
   "Film broke": {
-    history: [{ what: "Threaded the film again and reset the roller tension", source: "ticket", times: 3, last_at: days(4), dates: [days(4), days(12), days(31)], parts: ["FILM-ROLLER-60"], ticket_number: 1031, href: "/tickets" }],
+    history: [{ what: "Threaded the film again and reset the roller tension", source: "ticket", times: 3, last_at: days(4), dates: [days(4), days(12), days(31)], parts: ["FILM-ROLLER-60"], ticket_number: 1031, href: "/tickets", closed: false }],
   },
   "Bottle jam at infeed star wheel": {
-    history: [{ what: "Cleared the star wheel and reset the guide rail to the mark", source: "ticket", times: 2, last_at: days(5), dates: [days(5), days(19)], parts: ["BRG-6204"], ticket_number: 1027, href: "/tickets" }],
+    history: [{ what: "Cleared the star wheel and reset the guide rail to the mark", source: "ticket", times: 2, last_at: days(5), dates: [days(5), days(19)], parts: ["BRG-6204"], ticket_number: 1027, href: "/tickets", closed: false }],
     step: { text: "Stop the infeed, then clear the star wheel by hand with the guard open.", source: "sop", name: "Sample SOP: clearing the infeed", page: null, href: null },
   },
 };

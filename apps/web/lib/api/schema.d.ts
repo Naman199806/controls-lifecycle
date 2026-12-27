@@ -3962,6 +3962,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/handover-carry/{kind}/{handover_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Carry */
+        get: operations["get_carry_handover_carry__kind___handover_id__get"];
+        /** Put Carry */
+        put: operations["put_carry_handover_carry__kind___handover_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/handovers/{handover_id}": {
         parameters: {
             query?: never;
@@ -5442,6 +5460,23 @@ export interface paths {
         put?: never;
         /** Bulk Pm Tasks */
         post: operations["bulk_pm_tasks_lines__line_id__bulk_pm_tasks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/carried-over": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Carried Over */
+        get: operations["carried_over_lines__line_id__carried_over_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7157,6 +7192,23 @@ export interface paths {
         };
         /** Line Readiness */
         get: operations["line_readiness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/repairs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Repairs */
+        get: operations["line_repairs_lines__line_id__repairs_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9593,6 +9645,23 @@ export interface paths {
          * @description Add or update fault codes by code (one, or an import of up to 500 rows).
          */
         post: operations["upsert_fault_codes_machines__machine_id__record_fault_codes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/repairs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Machine Repairs */
+        get: operations["machine_repairs_machines__machine_id__repairs_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -15697,6 +15766,41 @@ export interface paths {
         put?: never;
         /** Set Call Status */
         post: operations["set_call_status_references_call_status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/repairs/{repair_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close Repair */
+        post: operations["close_repair_repairs__repair_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/repairs/{source_kind}/{source_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Repair State */
+        get: operations["repair_state_repairs__source_kind___source_id__get"];
+        /** Answer Repair */
+        put: operations["answer_repair_repairs__source_kind___source_id__put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -22466,6 +22570,207 @@ export interface components {
             usl?: number | null;
             /** Value */
             value?: number | null;
+        };
+        /** CarriedOut */
+        CarriedOut: {
+            /** Count */
+            count: number;
+            /**
+             * Since
+             * Format: date
+             */
+            since: string;
+            /** Since Shift */
+            since_shift?: string | null;
+            /** Text */
+            text: string;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "shifts" | "days";
+        };
+        /** CarriedOverOut */
+        CarriedOverOut: {
+            /** Calendar */
+            calendar: boolean;
+            /**
+             * Open
+             * @description Items carried more than five shifts (days with no calendar)
+             */
+            open: components["schemas"]["CarryItemOut"][];
+            /**
+             * Temporary
+             * @description Temporary repairs older than a week, oldest first
+             */
+            temporary: components["schemas"]["RepairOut"][];
+        };
+        /** CarryFixOut */
+        CarryFixOut: {
+            /** Answer */
+            answer?: ("lasting" | "temporary") | null;
+            /** Href */
+            href: string;
+            /** Machine Name */
+            machine_name?: string | null;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /**
+             * Source Kind
+             * @enum {string}
+             */
+            source_kind: "ticket" | "incident";
+            /** Text */
+            text: string;
+        };
+        /** CarryIn */
+        CarryIn: {
+            /** Picks */
+            picks?: components["schemas"]["CarryPickIn"][] | null;
+            safety?: components["schemas"]["CarrySafetyIn"] | null;
+            /**
+             * Your Name
+             * @default
+             */
+            your_name: string;
+        };
+        /** CarryItemOut */
+        CarryItemOut: {
+            carried: components["schemas"]["CarriedOut"];
+            /** Due On */
+            due_on?: string | null;
+            /** Href */
+            href: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "incident" | "ticket" | "work_order" | "action" | "repair" | "alarm";
+            /** Machine Id */
+            machine_id?: string | null;
+            /** Machine Name */
+            machine_name?: string | null;
+            /** Ref */
+            ref: string;
+            /** Repair Id */
+            repair_id?: string | null;
+            /**
+             * Safety
+             * @default false
+             */
+            safety: boolean;
+            /**
+             * Stops Line
+             * @default false
+             */
+            stops_line: boolean;
+            /** Text */
+            text: string;
+        };
+        /** CarryOut */
+        CarryOut: {
+            /** Can Edit */
+            can_edit: boolean;
+            /**
+             * Handover Id
+             * Format: uuid
+             */
+            handover_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "report" | "handover";
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Open */
+            open: components["schemas"]["CarryItemOut"][];
+            /** Picks */
+            picks: components["schemas"]["CarryPickOut"][];
+            /**
+             * Recorded
+             * @description false for a handover signed before this was kept
+             */
+            recorded: boolean;
+            /** Repairs */
+            repairs: components["schemas"]["CarryFixOut"][];
+            /**
+             * Rule
+             * @default Suggested by a fixed rule: safety first, then what stops the line, then what is due. Oldest first. At most three.
+             */
+            rule: string;
+            safety: components["schemas"]["CarrySafetyOut"];
+            /** Signed */
+            signed: boolean;
+            /** Suggestions */
+            suggestions: components["schemas"]["CarrySuggestionOut"][];
+            /** Temporary */
+            temporary: components["schemas"]["CarryItemOut"][];
+            /**
+             * Text
+             * @description The same in plain words, for copying with the handover
+             */
+            text: string;
+        };
+        /** CarryPickIn */
+        CarryPickIn: {
+            /** Ref */
+            ref: string;
+            /** Who */
+            who: string;
+        };
+        /** CarryPickOut */
+        CarryPickOut: {
+            /** Ref */
+            ref: string;
+            /** Text */
+            text: string;
+            /** Who */
+            who: string;
+        };
+        /** CarrySafetyIn */
+        CarrySafetyIn: {
+            /** None */
+            none: boolean;
+            /** Note */
+            note?: string | null;
+        };
+        /** CarrySafetyOut */
+        CarrySafetyOut: {
+            /**
+             * Answered
+             * @description false until a person chose: the section is never blank
+             */
+            answered: boolean;
+            /** Events */
+            events?: number | null;
+            /** Items */
+            items: components["schemas"]["CarryItemOut"][];
+            /** Name */
+            name?: string | null;
+            /**
+             * None
+             * @default false
+             */
+            none: boolean;
+            /** Note */
+            note?: string | null;
+        };
+        /** CarrySuggestionOut */
+        CarrySuggestionOut: {
+            /** Ref */
+            ref: string;
+            /**
+             * Why
+             * @enum {string}
+             */
+            why: "safety" | "stops" | "due";
         };
         /** CaseStudiesOut */
         CaseStudiesOut: {
@@ -29880,6 +30185,12 @@ export interface components {
         };
         /** HelpHistoryOut */
         HelpHistoryOut: {
+            /**
+             * Closed
+             * @description A temporary repair a person has since closed
+             * @default false
+             */
+            closed: boolean;
             /** Dates */
             dates: string[];
             /** Href */
@@ -29889,6 +30200,11 @@ export interface components {
              * Format: date-time
              */
             last_at: string;
+            /**
+             * Lasting
+             * @description What the person said about that repair; null = not said (brief 359)
+             */
+            lasting?: ("lasting" | "temporary") | null;
             /** Parts */
             parts: string[];
             /**
@@ -37023,6 +37339,11 @@ export interface components {
              * @default
              */
             fix_text: string;
+            /**
+             * Lasting
+             * @description One tap, not required; left out it shows as not said (brief 359)
+             */
+            lasting?: ("lasting" | "temporary") | null;
             /** Parts */
             parts?: string[];
             /** Stop Id */
@@ -47038,6 +47359,95 @@ export interface components {
             title: string;
             /** Waiting Teams */
             waiting_teams: string[];
+        };
+        /** RepairAnswerIn */
+        RepairAnswerIn: {
+            /**
+             * Answer
+             * @enum {string}
+             */
+            answer: "lasting" | "temporary";
+            /**
+             * Your Name
+             * @default
+             */
+            your_name: string;
+        };
+        /** RepairCloseIn */
+        RepairCloseIn: {
+            /**
+             * How
+             * @enum {string}
+             */
+            how: "replaced" | "accepted";
+            /**
+             * Reason
+             * @description What lasting fix replaced it, or why it is accepted as it is
+             */
+            reason: string;
+            /** Your Name */
+            your_name: string;
+        };
+        /** RepairListOut */
+        RepairListOut: {
+            /** Items */
+            items: components["schemas"]["RepairOut"][];
+        };
+        /** RepairOut */
+        RepairOut: {
+            /**
+             * Answer
+             * @enum {string}
+             */
+            answer: "lasting" | "temporary";
+            /**
+             * Answered At
+             * Format: date-time
+             */
+            answered_at: string;
+            /** Answered Name */
+            answered_name: string;
+            carried?: components["schemas"]["CarriedOut"] | null;
+            /** Closed At */
+            closed_at?: string | null;
+            /** Closed How */
+            closed_how?: ("replaced" | "accepted") | null;
+            /** Closed Name */
+            closed_name?: string | null;
+            /** Closed Reason */
+            closed_reason?: string | null;
+            /** Href */
+            href: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Machine Id */
+            machine_id?: string | null;
+            /** Machine Name */
+            machine_name?: string | null;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /**
+             * Source Kind
+             * @enum {string}
+             */
+            source_kind: "ticket" | "incident";
+            /** What */
+            what: string;
+        };
+        /** RepairStateOut */
+        RepairStateOut: {
+            /**
+             * Answer
+             * @description null = not said; it is never shown as fixed
+             */
+            answer?: ("lasting" | "temporary") | null;
+            repair?: components["schemas"]["RepairOut"] | null;
         };
         /** RepeatFaultOut */
         RepeatFaultOut: {
@@ -67992,6 +68402,74 @@ export interface operations {
             };
         };
     };
+    get_carry_handover_carry__kind___handover_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "report" | "handover";
+                handover_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_carry_handover_carry__kind___handover_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "report" | "handover";
+                handover_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarryIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_handover_handovers__handover_id__get: {
         parameters: {
             query?: never;
@@ -71061,6 +71539,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BulkEditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    carried_over_lines__line_id__carried_over_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarriedOverOut"];
                 };
             };
             /** @description Validation Error */
@@ -75004,6 +75513,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReadinessOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_repairs_lines__line_id__repairs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepairListOut"];
                 };
             };
             /** @description Validation Error */
@@ -80385,6 +80925,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FaultCodesResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    machine_repairs_machines__machine_id__repairs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepairListOut"];
                 };
             };
             /** @description Validation Error */
@@ -93119,6 +93690,109 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReferenceCallOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_repair_repairs__repair_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                repair_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RepairCloseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepairOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    repair_state_repairs__source_kind___source_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_kind: "ticket" | "incident";
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepairStateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_repair_repairs__source_kind___source_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_kind: "ticket" | "incident";
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RepairAnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepairStateOut"];
                 };
             };
             /** @description Validation Error */

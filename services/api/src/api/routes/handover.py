@@ -22,6 +22,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
 from .. import downtime as downtime_api
+from . import carry as carry_api
 from ..db import tenant_db
 from ..deps import require
 from ..schemas.not_read import NotReadOut
@@ -180,7 +181,9 @@ def sign_handover(handover_id: UUID, body: HandoverNameIn, principal=Depends(req
     from store import handover
 
     with tenant_db(principal) as s:
+        carry_api.require_safety(s, handover_id)
         h = handover.sign(s, handover_id, body.name)
+        carry_api.on_signed(s, "handover", handover_id)
         return _out(h, principal, _machines(s, [h]))
 
 
@@ -198,4 +201,5 @@ def handover_text(handover_id: UUID, principal=Depends(require("plant:read"))) -
     from store import handover
 
     with tenant_db(principal) as s:
-        return HandoverTextOut(text=handover.to_text(handover.get(s, handover_id)))
+        text = handover.to_text(handover.get(s, handover_id))
+        return HandoverTextOut(text=f"{text}\n{carry_api.view(s, 'handover', handover_id).text}")

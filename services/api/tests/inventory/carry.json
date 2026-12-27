@@ -1,0 +1,13 @@
+{
+ "write": {
+  "POST /repairs/{repair_id}/close": {
+   "group": "floor"
+  },
+  "PUT /handover-carry/{kind}/{handover_id}": {
+   "group": "floor"
+  },
+  "PUT /repairs/{source_kind}/{source_id}": {
+   "group": "floor"
+  }
+ }
+}

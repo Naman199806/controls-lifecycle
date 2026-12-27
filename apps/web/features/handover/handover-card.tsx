@@ -7,6 +7,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, Field, Input } from "@/components/ui/primitives";
+import { CarryBlock } from "@/features/carry/carry-block";
+import type { Carry } from "@/features/carry/types";
 import { NotReadNotice } from "@/features/kpis/gap-notice";
 import { canRecognize, listen, type Listening } from "@/features/voice/speech";
 import { useT } from "@/lib/i18n/use-locale";
@@ -24,6 +26,8 @@ export function HandoverCard({ h, onChange, only }: { h: Handover; onChange: (h:
   const [copied, setCopied] = useState(false);
   const [heard, setHeard] = useState<string | null>(null);
   const rec = useRef<Listening | null>(null);
+  const [carry, setCarry] = useState<Carry | null>(null);
+  const needsSafety = h.can_sign && !!carry && !carry.safety.answered;
   useEffect(() => () => rec.current?.abort(), []);
 
   async function run(f: () => Promise<Handover>) {
@@ -56,6 +60,7 @@ export function HandoverCard({ h, onChange, only }: { h: Handover; onChange: (h:
       </Card>
 
       <NotReadNotice value={h.not_read} />
+      <CarryBlock kind="handover" id={h.id} signed={h.status !== "draft"} onView={setCarry} />
 
       {only && <h2 className="px-1 text-base font-semibold text-ink" data-testid="handover-scope">{only}</h2>}
       {groups.length === 0 && <p className="rounded-md border border-line bg-surface px-4 py-3 text-sm text-ink-muted">{t(only ? "area.nothing" : "handover.nothing")}</p>}
@@ -110,8 +115,9 @@ export function HandoverCard({ h, onChange, only }: { h: Handover; onChange: (h:
           <CardHeader title={t(h.can_sign ? "handover.sign_title" : "handover.take_title")} subtitle={h.can_sign ? t("handover.sign_sub") : t("handover.signed_by", { name: h.signed_name ?? t("handover.outgoing") })} />
           <div className="space-y-3 px-4 py-3">
             <Field label={t("run.name")}><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} autoComplete="name" className="h-11" /></Field>
+            {needsSafety && <p className="text-sm font-semibold text-ink">{t("carry.sign_needs_safety")}</p>}
             {h.can_sign
-              ? <Button variant="primary" className="min-h-11 w-full" disabled={busy || !canSign(h, name)} onClick={() => run(() => signHandover(h.id, name.trim()))}>{t("handover.sign")}</Button>
+              ? <Button variant="primary" className="min-h-11 w-full" disabled={busy || needsSafety || !canSign(h, name)} onClick={() => run(() => signHandover(h.id, name.trim()))}>{t("handover.sign")}</Button>
               : <Button variant="primary" className="min-h-11 w-full" disabled={busy || !canAcknowledge(h, name)} onClick={() => run(() => acknowledgeHandover(h.id, name.trim()))}>{t("handover.ack")}</Button>}
           </div>
         </Card>
