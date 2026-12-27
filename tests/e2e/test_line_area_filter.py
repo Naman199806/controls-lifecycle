@@ -122,7 +122,10 @@ def test_areas_everywhere(engine, monkeypatch):
             {"id": "a1", "name": "All", "machine_ids": few}]}).status_code == 200
         assert client.get(f"/lines/{short}/area-filter").json()["offered"] is False
         whole_short = client.get(f"/focus/home?line_id={short}").json()
-        assert client.get(f"/focus/home?line_id={short}&area=a1").json() == whole_short
+        in_area = client.get(f"/focus/home?line_id={short}&area=a1").json()
+        for home in (whole_short, in_area):             # a rolling week: its edges move between the two reads
+            del home["downtime"]["start"], home["downtime"]["end"]
+        assert in_area == whole_short
 
         offered = client.get(f"/lines/{line}/area-filter").json()
         assert offered["offered"] and offered["total"] == 14 and offered["since"]
