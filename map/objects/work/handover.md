@@ -19,6 +19,7 @@ The tab groups what the next shift needs (stops, fixes, open items, the daily me
 ## Shape
 
 - A shift report (and the older `shift_handover` draft) says when part of its shift was not read; signing keeps that line (brief 358, `store/not_read.py`).
+- Top of a handover (brief 359, both kinds): safety (never blank), at most three first-hour picks (`rules/carried.py`), temporary repairs, open items with how long they were carried (`routes/carry.py`, `handover_carry` in `0363_repair_carry.sql`). Signing freezes it; a live-data handover cannot be signed with safety unanswered.
 - Tab: `{ key: "handover", ..., seg: "shift" }` (`tabs.ts:45`); routes `shifts.py:40`; `shift_report` and `line_shift_calendar` (`0028_shifts.sql:39`, `:19`).
 - Ownership: `handover` table (`0053_line_hub.sql:208`), endpoints in `line_hub.py:40`.
 - The old meeting URL redirects to the Handover daily view (`nav-items.test.ts:35`).
