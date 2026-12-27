@@ -167,6 +167,11 @@ class FakeKpis:
         return sorted((e for e in self.events if e.tenant == s.tenant_id and e.line_id is not None
                        and e.ended_at > start and e.started_at < end), key=lambda e: e.started_at)
 
+    def all_lines(self, s, limit=500):
+        from types import SimpleNamespace
+
+        return [SimpleNamespace(id=r.id) for r in self.db.visible(s, "line")][:limit]
+
     def line_names(self, s, ids):
         return {r.id: r.name for r in self.db.visible(s, "line") if r.id in set(ids)}
 

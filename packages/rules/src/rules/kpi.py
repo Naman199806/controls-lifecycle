@@ -547,16 +547,23 @@ def _in(p: Period, lo: datetime, hi: datetime) -> bool:
 
 
 def line_report(periods: Sequence[Period], stops: Sequence[Stop], *, start: datetime, end: datetime,
-                line_id: Optional[str] = None, top: int = TOP_LOSSES) -> LineReport:
+                line_id: Optional[str] = None, top: int = TOP_LOSSES,
+                downtime_stops: Optional[Sequence[Stop]] = None) -> LineReport:
     """KPIs for [start, end) and the same length just before it: OEE with inputs, daily trend, per shift
     and machine, loss Pareto by reason and machine, top (machine, reason) losses, MTBF / MTTR.
-    A production period belongs to the window its start falls in."""
+    A production period belongs to the window its start falls in.
+
+    ``downtime_stops`` are the stops the downtime breakdowns (Pareto, MTBF / MTTR) add up, chosen by
+    ``rules.downtime`` (brief 357); without them it is ``stops``. OEE always reads ``stops``, the stop log."""
     if end <= start:
         raise ValueError("the window end must be after its start")
     prev_start = start - (end - start)
     cur = [p for p in periods if _in(p, start, end)]
     prev = [p for p in periods if _in(p, prev_start, start)]
     cur_stops = [s for s in stops if s.end > start and s.start < end]
+    lost = cur_stops
+    if downtime_stops is not None:      # the planned stops stay: MTBF takes their time out of the basis
+        lost = [s for s in downtime_stops if s.end > start and s.start < end] + [s for s in cur_stops if s.planned]
     scans = _scan_all(cur + prev, stops)          # once per call, for every period and every grouping below
     normal = _median_ppt([scans[id(p)] for p in sorted(cur + prev, key=Period._key)])
     current = oee(cur, stops, key="current", normal_period_minutes=normal, _scans=scans)
@@ -570,10 +577,10 @@ def line_report(periods: Sequence[Period], stops: Sequence[Stop], *, start: date
         trend=oee_by(cur, stops, "day", normal_period_minutes=normal, _scans=scans),
         by_shift=oee_by(cur, stops, "shift", normal_period_minutes=normal, _scans=scans),
         by_machine=oee_by(cur, stops, "machine", normal_period_minutes=normal, _scans=scans),
-        pareto_reason=pareto(cur_stops, "reason", start=start, end=end),
-        pareto_machine=pareto(cur_stops, "machine", start=start, end=end),
-        top_losses=pareto(cur_stops, "machine_reason", start=start, end=end)[:top],
-        reliability=reliability(cur_stops, basis_minutes=basis, start=start, end=end),
+        pareto_reason=pareto(lost, "reason", start=start, end=end),
+        pareto_machine=pareto(lost, "machine", start=start, end=end),
+        top_losses=pareto(lost, "machine_reason", start=start, end=end)[:top],
+        reliability=reliability(lost, basis_minutes=basis, start=start, end=end),
         planned_downtime_minutes=_min(planned_s),
     )
 

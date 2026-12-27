@@ -68,7 +68,8 @@ def test_numbers_downtime_scaled_to_a_week_mttr_as_an_average_and_repeats():
     dt = got["downtime_minutes"]
     assert (dt.this_week, dt.baseline_week, dt.change, dt.better) == (50.0, 140.0, -90.0, True)   # 600 * 7/30
     mttr = got["mttr_minutes"]
-    assert (mttr.this_week, mttr.baseline_week, mttr.better) == (30.0, 60.0, True)
+    # downtime / stops, as everywhere (brief 357): 50 / 2 and 600 / 6, not opened -> closed
+    assert (mttr.this_week, mttr.baseline_week, mttr.better) == (25.0, 100.0, True)
     rep = got["repeat_stops"]
     assert rep.this_week == 1.0                       # "E-21" is the same code as "E21": one key
     assert rep.baseline_week == round(2 * 7 / 30, 1)  # Nov 6 after Nov 2, Nov 12 after Nov 6
@@ -88,7 +89,7 @@ def test_a_repeat_needs_the_same_machine_and_14_days_or_less():
 def test_empty_history_gives_zeros_and_no_mttr_never_errors():
     week, base = routes.windows(TODAY, PILOT)
     got = {n.key: n for n in routes.numbers([], week, base)}
-    assert got["downtime_minutes"].this_week == 0.0 and got["downtime_minutes"].better is None
+    assert got["downtime_minutes"].this_week is None and got["downtime_minutes"].better is None   # no source at all
     assert got["mttr_minutes"].this_week is None and got["mttr_minutes"].change is None
     assert routes.notes([], week, base)[0].startswith("No stops in the baseline")
     assert "compare with care" in routes.notes([wo(1, date(2026, 11, 3))], week, base)[0]
@@ -239,7 +240,7 @@ def test_focus_home_for_the_pilot_line(app, engine):
     assert [s["title"] for s in home["open_stops"]] == ["Filler stopped: F004"]
     assert home["fix_first"][0]["machine"] == "Filler" and home["fix_first"][0]["stops"] == 1
     assert "compare with care" in home["notes"][0]
-    assert "rules.repeat_faults" in home["method"]
+    assert "rules.downtime" in home["method"]
     assert c.get("/focus/home", params={"line_id": str(uuid.uuid4())}).status_code == 404
 
 

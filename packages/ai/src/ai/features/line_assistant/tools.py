@@ -14,6 +14,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from typing import Any, Callable, Optional
 from urllib.parse import quote
 
+from rules import downtime
 from rules.kpi import KPI_SOURCE, Period, Stop, line_report
 from rules.payback import PAYBACK_SOURCE
 
@@ -160,6 +161,14 @@ def _stops(ctx: LineContext) -> list[Stop]:
             for e in ctx.events]
 
 
+def _lost(ctx: LineContext, start: datetime, end: datetime) -> Optional[list[Stop]]:
+    """The window's downtime stops from the one source ``rules.downtime`` picks; None without the records."""
+    if ctx.records is None:
+        return None
+    return [Stop(ctx.line_id, x.machine_id, x.started_at, x.ended_at, False, x.reason_code, x.reason_text, x.id)
+            for x in downtime.choose(ctx.records, start, end).records]
+
+
 def _oee_dict(o: Any) -> dict[str, Any]:
     i = o.inputs
     return {"oee_pct": _pct(o.oee), "availability_pct": _pct(o.availability), "performance_pct": _pct(o.performance),
@@ -174,7 +183,8 @@ def line_kpis(ctx: LineContext, out: _Out, start: Any = None, end: Any = None, d
     s, e = window(ctx, start, end, days)
     if not ctx.runs and not ctx.events:
         return {"found": False, "missing": [missing("kpis"), missing("downtime")]}
-    rep = line_report(_periods(ctx), _stops(ctx), start=s, end=e, line_id=ctx.line_id)
+    rep = line_report(_periods(ctx), _stops(ctx), start=s, end=e, line_id=ctx.line_id,
+                      downtime_stops=_lost(ctx, s, e))
     sid = out.cite(Citation(f"kpi:{_iso(s)}/{_iso(e)}", "kpi", f"{ctx.line_name} KPIs {s.date()} to "
                             f"{(e - timedelta(seconds=1)).date()}", _kpi_href(ctx, s, e)))
     psid = out.cite(Citation(f"kpi:{_iso(rep.previous_window.start)}/{_iso(s)}", "kpi",
@@ -249,11 +259,19 @@ def downtime_events(ctx: LineContext, out: _Out, start: Any = None, end: Any = N
                      "minutes": mins, "planned": ev.planned, "reason_code": ev.reason_code,
                      "reason_text": ev.reason_text})
     unplanned = [x for x in got if not x[0].planned]
+    count, minutes = len(unplanned), round(sum(x[1] for x in unplanned), 1)
+    source = None
+    lost = _lost(ctx, s, e)
+    if lost is not None and not want:       # the totals every screen shows for this window
+        mine = [x for x in lost if not m or x.machine_id == m.id]
+        count = len(mine)
+        minutes = round(sum(_minutes(max(x.start, s), min(x.end, e)) for x in mine), 1)
+        source = downtime.source_words([downtime.choose(ctx.records, s, e).source])
     what = " ".join(x for x in ((m.name if m else ctx.line_name), str(reason or "").strip()) if x)
     qid = out.cite(Citation(f"events:{_iso(s)}/{_iso(e)}:{m.id if m else ''}:{want}", "events",
                             f"Stops {what} {s.date()} to {(e - timedelta(seconds=1)).date()}", _kpi_href(ctx, s, e)))
     return {"found": True, "source_id": qid, "window": {"start": _iso(s), "end": _iso(e)}, "count": len(got),
-            "unplanned_count": len(unplanned), "unplanned_minutes": round(sum(x[1] for x in unplanned), 1),
+            "unplanned_count": count, "unplanned_minutes": minutes, "downtime_source": source,
             "events": rows, "shown": len(rows)}
 
 

@@ -157,16 +157,18 @@ def _enc(v: Any) -> str:
 
 def _losses(s: Any, line_id: UUID, now: datetime, rate: float) -> tuple[Optional[float], list[dict[str, Any]]]:
     from rules import today as td
+    from rules import downtime as dt
     from rules.kpi import oee, pareto
+    from store import downtime as dt_read
     from store import kpis
 
-    from worker.schedules.jobs import to_periods, to_stops
+    from worker.schedules.jobs import downtime_stops, to_periods, to_stops
 
     start = now - WEEK
     periods = to_periods(kpis.runs_for_line(s, line_id, start, now))
     stops = to_stops(kpis.events_for_line(s, line_id, start, now))
     week = [p for p in periods if start <= p.start < now]
-    wk_stops = [x for x in stops if x.end > start and x.start < now]
+    wk_stops = downtime_stops(dt.choose(dt_read.line_records(s, line_id, start, now, now=now), start, now))
     day_start = datetime.combine(now.date(), datetime.min.time(), tzinfo=UTC)
     headline = oee(week, stops, key="week").oee
     if headline is None:

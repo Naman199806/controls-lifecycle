@@ -16,7 +16,7 @@ from datetime import date, datetime, timedelta
 from typing import Any, Mapping, Optional, Protocol, Sequence
 from uuid import UUID
 
-from . import kpis
+from . import downtime, kpis
 from ._sql import execute, one_or_none, require_visible, rows
 from .errors import StoreError, StoreInvalidInput, StoreInvalidTransition, StoreNotFound
 from .not_read import line_not_read
@@ -151,6 +151,7 @@ def read_inputs(s: TenantSession, line: LineRef, *, start: datetime, end: dateti
         "fixes": fixes, "teams": _teams(s, line.id, start, end, due_before), "projects": _projects(s, line.id),
         "book": _book(s, line.id, start, end), "not_read": line_not_read(s, line.id, start, end),
         "coverage": quality.reason_coverage(s, line.id, start, end), "badges": quality.trust_badges(s, line.id, start, end),
+        "downtime": downtime.line_records(s, line.id, start, end),
     }
 
 

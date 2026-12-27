@@ -128,6 +128,21 @@ class FakeFacts:
                            reason_code="BRK", reason_text="Break", ref="mes.csv row 5")]
         return periods, stops
 
+    def downtime(self, line_ids, start, end):
+        from types import SimpleNamespace as NS
+
+        from rules import downtime as dt
+
+        out = []
+        for line in line_ids:
+            events = [NS(id=x.ref, line_id=x.line_id, machine_id=x.machine_id, started_at=x.start, ended_at=x.end,
+                         planned=x.planned, reason_code=x.reason_code, reason_text=x.reason_text)
+                      for x in self.production([line], start, end)[1]]
+            records = dt.LineRecords(events=events, log_first=min((e.started_at for e in events), default=None),
+                                     log_until=max((e.ended_at for e in events), default=None))
+            out.append(dt.choose(records, start, end))
+        return out
+
     def incident_counts(self, line_ids, start, end):
         if LINE1 in line_ids:
             return n.IncidentCounts(opened=2, resolved=1, open_now=1, critical_opened=0)

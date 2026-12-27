@@ -11,7 +11,7 @@ from datetime import date, datetime, timedelta
 from typing import Any, Optional, Sequence
 from uuid import UUID
 
-from . import changeovers, data_quality, goals, kpi_values, kpis, line_book, org as org_store, rounds, shifts
+from . import changeovers, data_quality, downtime, goals, kpi_values, kpis, line_book, org as org_store, rounds, shifts
 from ._sql import execute, one_or_none, rows
 from .session import TenantSession
 
@@ -64,6 +64,7 @@ class LineFacts:
     owner_name: Optional[str] = None
     department: Optional[str] = None
     events: list = field(default_factory=list)
+    records: Any = None                 # both downtime records (brief 357), for rules.downtime
     data_days: set = field(default_factory=set)
     ever: bool = False
     connected: bool = False
@@ -140,6 +141,7 @@ def line_facts(s: TenantSession, org: Any, line: LineRef, *, now: datetime) -> L
     start = now - timedelta(days=HISTORY_DAYS)
     monday = now.date() - timedelta(days=now.date().weekday())
     events = kpis.events_for_line(s, lid, start, now)
+    records = downtime.line_records(s, lid, start, now, now=now)
     runs = kpis.runs_for_line(s, lid, start, now)
     ever = one_or_none(s, "select exists (select 1 from production_run x left join machine m on m.id = x.machine_id "
                           "where coalesce(x.line_id, m.line_id) = :l) or exists (select 1 from downtime_event x "
@@ -157,8 +159,9 @@ def line_facts(s: TenantSession, org: Any, line: LineRef, *, now: datetime) -> L
     waiting = line_book.list_changes(s, UUID(line.plant_id), status="in_review", line_id=lid, waiting_for_me=True)
     return LineFacts(
         line_id=line.id, name=line.name, plant_id=line.plant_id, plant_name=line.plant_name, owner_id=owner,
-        owner_name=name, department=dept, events=events,
-        data_days={x.started_at.date() for x in (*events, *runs)}, ever=bool(ever.ok),
+        owner_name=name, department=dept, events=events, records=records,
+        data_days=({x.started_at.date() for x in (*events, *runs)} | {o.opened_at.date() for o in records.orders}),
+        ever=bool(ever.ok) or bool(records.orders),
         connected=bool(inputs.connection_ids), machines={str(m.id): m.name for m in machines},
         first_machine=str(machines[0].id) if machines else None,
         oee=values[0].value if values else None, oee_goal=None if goal is None else float(goal.target),

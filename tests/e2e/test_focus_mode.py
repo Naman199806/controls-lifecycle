@@ -156,8 +156,8 @@ def test_pilot_focus_end_to_end(engine, monkeypatch):
     # downtime: this week 25 + 15 = 40; baseline 420 minutes over 30 days = 98 a week
     assert (n["downtime_minutes"]["this_week"], n["downtime_minutes"]["baseline_week"]) == (40.0, 98.0)
     assert n["downtime_minutes"]["better"] is True and n["downtime_minutes"]["change"] == -58.0
-    # MTTR: this week (20 + 10) / 2 = 15; baseline (80 + 110 + 50 + 40 + 30 + 70) / 6 = 63.3
-    assert (n["mttr_minutes"]["this_week"], n["mttr_minutes"]["baseline_week"]) == (15.0, 63.3)
+    # time to repair is downtime / stops, as on every screen (brief 357): 40 / 2 = 20; 420 / 6 = 70
+    assert (n["mttr_minutes"]["this_week"], n["mttr_minutes"]["baseline_week"]) == (20.0, 70.0)
     # repeats: this week 1 (Dec 10 after Dec 3); baseline 2 (Nov 9, Nov 20) scaled to a week
     assert (n["repeat_stops"]["this_week"], n["repeat_stops"]["baseline_week"]) == (1.0, round(2 * 7 / 30, 1))
     assert [x["title"] for x in home["open_stops"]] == ["Filler stopped: F004 drive fault"]

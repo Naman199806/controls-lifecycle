@@ -51,7 +51,8 @@ def test_focus_home_keeps_only_the_area(areas, monkeypatch):
                machine="Sample", fault_code=None) for m in (MACHINES[0], MACHINES[7])]
     monkeypatch.setattr(focus, "one_or_none", lambda *a, **kw: N(name="Sample line"))
     monkeypatch.setattr(focus.focus_store, "pilot_start", lambda s, line: None)
-    monkeypatch.setattr(focus, "_orders", lambda s, line, a, b: [])
+    from store.downtime import LineStops
+    monkeypatch.setattr(focus.downtime_read, "line_records", lambda s, line, a, b, **kw: LineStops())
     monkeypatch.setattr(focus.cockpit_store, "open_incidents", lambda s, line: stops)
     c, _ = client_for(focus.router, scopes=READ)
     c.app.dependency_overrides[focus.get_focus_today] = lambda: date(2026, 12, 20)

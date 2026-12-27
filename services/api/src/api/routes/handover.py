@@ -14,13 +14,14 @@ orders, fixes). Every item cites its source and links to it. No model writes any
 """
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Literal, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
+from .. import downtime as downtime_api
 from ..db import tenant_db
 from ..deps import require
 from ..schemas.not_read import NotReadOut
@@ -126,7 +127,10 @@ def build_handover(line_id: UUID, body: HandoverDraftIn, principal=Depends(requi
     from store import handover
 
     with tenant_db(principal) as s:
-        h = handover.build_draft(s, line_id, shift_name=body.shift_name, start_at=body.start_at, end_at=body.end_at)
+        start, end = (x if x.tzinfo else x.replace(tzinfo=timezone.utc) for x in (body.start_at, body.end_at))
+        down = downtime_api.of_line(s, line_id, start, end) if end > start else None
+        h = handover.build_draft(s, line_id, shift_name=body.shift_name, start_at=body.start_at, end_at=body.end_at,
+                                 downtime=down)
         return _out(h, principal, _machines(s, [h]))
 
 

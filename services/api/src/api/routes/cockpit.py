@@ -21,8 +21,10 @@ from rules import line_health as lh
 from rules import today as td
 from store import pilot as pilot_store
 
+from .. import downtime as downtime_api
 from ..db import tenant_db
 from ..deps import require
+from ..downtime import DowntimeOut
 from ..schemas.not_read import NotReadOut
 from ..reports.line_health import LineTooLarge, gather_line, line_context
 
@@ -84,6 +86,7 @@ class CockpitLossesOut(BaseModel):
     cost_per_hour: float
     cost_source: str
     empty: Optional[str] = None
+    downtime: Optional[DowntimeOut] = None
 
 
 class CockpitTodayItemOut(BaseModel):
@@ -212,8 +215,9 @@ def _kpis(s: Any, line_id: UUID, now: datetime, day_start: datetime, rate: float
     pv = oee(prev, near(prev, prev_start), key="previous")
     tdy = oee(today_p, near(today_p, day_start), key="today")
     change = compare(wk, pv)
-    wk_stops = [x for x in stops if x.end > start and x.start < now]
-    has_data = bool(week or wk_stops)
+    down = downtime_api.of_line(s, line_id, start, now)
+    wk_stops = downtime_api.kpi_stops(down)
+    has_data = bool(week or wk_stops or any(x.end > start and x.start < now for x in stops))
     headline = wk.oee if wk.oee is not None else tdy.oee
     state = td.health_state(headline, None)
     health = CockpitHealthOut(
@@ -224,6 +228,7 @@ def _kpis(s: Any, line_id: UUID, now: datetime, day_start: datetime, rate: float
     rows: list[dict[str, Any]] = []
     if wk_stops:
         names = _machine_names(s, [e for e in events if e.ended_at > start and e.started_at < now])
+        names.update({x.machine_id: x.machine_name for x in down.records if x.machine_name})
         for p in pareto(wk_stops, "machine_reason", start=start, end=now):
             mid = p.machine_id
             name = names.get(mid) if mid else None
@@ -235,7 +240,8 @@ def _kpis(s: Any, line_id: UUID, now: datetime, day_start: datetime, rate: float
                              machine_href=f"/machines/{_enc(r['machine_id'])}" if r["machine_id"] else None,
                              history_href=f"/machines/{_enc(r['machine_id'])}/history" if r["machine_id"] else None)
               for r in ranked]
-    return health, CockpitLossesOut(rows=losses, cost_per_hour=rate, cost_source="", empty=None if losses else EMPTY["kpi"])
+    return health, CockpitLossesOut(rows=losses, cost_per_hour=rate, cost_source="", empty=None if losses else EMPTY["kpi"],
+                                    downtime=downtime_api.out(down))
 
 
 def _candidates(s: Any, line_id: UUID, now: datetime, as_of: date, ctx: Any, notes: list[str]) -> list[td.Candidate]:

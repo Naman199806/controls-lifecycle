@@ -35,9 +35,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from ..area_scope import AREA_DESCRIPTION, scope_of, split_of
+from .. import downtime as downtime_api
 from ..db import tenant_db
 from ..deps import require
 from ..schemas.not_read import NotReadOut
+
+from rules import downtime as downtime_rule
 
 router = APIRouter(tags=["shifts"])
 log = logging.getLogger("api.shifts")
@@ -314,6 +317,7 @@ class IncidentActionOut(BaseModel):
 
 
 class MeetingBoardOut(BaseModel):
+    downtime: Optional[downtime_api.DowntimeOut] = Field(default=None, description="Last 24 h, with its source")
     line: RefOut
     today: date
     window_start: datetime
@@ -436,6 +440,8 @@ def _build_facts(s: Any, line_id: UUID, window: Any, cal: CalendarIn, scope: Any
     repo = _repo()
     start, end = window.start, window.end
     periods, stops, names, events = _kpi_inputs(s, line_id, start, end)
+    down = downtime_api.of_line(s, line_id, start, end)
+    names.update({x.machine_id: x.machine_name for x in down.records if x.machine_name})
     flags = repo.process_flags(s, line_id, start, end)
     whole = (periods, stops)
     keep, incident_ok = (lambda machine_id: True), (lambda incident_id: True)
@@ -477,14 +483,17 @@ def _build_facts(s: Any, line_id: UUID, window: Any, cal: CalendarIn, scope: Any
     else:
         add("output", "output", "No production counts imported for this shift", kpis_href)
     if not scope:
-        add("oee", "downtime", f"Unplanned downtime {_fmt_min(roll.unplanned_minutes)} in {roll.stops} stops; planned "
-                           f"stops {_fmt_min(roll.planned_minutes)}", kpis_href)
-    for i, p in enumerate(rs.top_problems(stops, start=start, end=end), 1):
+        add("oee", "downtime", f"Downtime {_fmt_min(down.minutes)} in {down.stops} stops, "
+                               f"{downtime_rule.source_words([down.source])}; time with a machine stopped "
+                               f"{_fmt_min(down.stopped_minutes)}; planned stops {_fmt_min(roll.planned_minutes)}",
+            kpis_href)
+    lost = [x for x in downtime_api.kpi_stops(down) if keep(x.machine_id)]
+    for i, p in enumerate(rs.top_problems(lost, start=start, end=end), 1):
         mname = names.get(p.machine_id or "", None) or ("Line" if not p.machine_id else p.machine_id)
         reason = p.reason_text or p.reason_code or "No reason given"
         add("oee", f"loss-{i}", f"Top loss {i}: {mname}, {reason}, {_fmt_min(p.minutes)} in {p.events} stops",
             f"/machines/{p.machine_id}" if p.machine_id else kpis_href)
-    unplanned = sorted((e for e in events if not e.planned and e.ended_at > start and e.started_at < end),
+    unplanned = sorted((x for x in down.records if keep(x.machine_id)),
                        key=lambda e: (-(min(e.ended_at, end) - max(e.started_at, start)).total_seconds(), str(e.id)))
     for e in unplanned[:MAX_STOPS_SHOWN]:
         mins = round((min(e.ended_at, end) - max(e.started_at, start)).total_seconds() / 60, 1)
@@ -523,7 +532,8 @@ def _build_facts(s: Any, line_id: UUID, window: Any, cal: CalendarIn, scope: Any
         owner = f", owner {m.owner_name}" if m.owner_name else ""
         add("actions", f"mact-{m.id}", f"Open meeting action: {m.title}{owner}{due}", f"/lines/{line_id}/meeting")
     sections = [{"key": k, "title": t, "facts": facts[k]} for k, t in SECTION_TITLES]
-    return {"window": {"name": window.name, "day": window.day.isoformat(), "start": start.isoformat(),
+    return {"downtime": downtime_api.out(down).model_dump(mode="json"),
+            "window": {"name": window.name, "day": window.day.isoformat(), "start": start.isoformat(),
                        "end": end.isoformat()},
             "numbers": _numbers(roll), "tiles": [asdict(t) for t in tiles], "sections": sections}
 
@@ -900,6 +910,8 @@ def meeting_board(line_id: UUID, now: Optional[str] = Query(default=None, descri
         rc, th = _rules_calendar(cal), _thresholds(cal)
         today = _today(cal, at)
         periods, stops, names, _ = _kpi_inputs(s, line_id, week_start, at)
+        down = downtime_api.of_line(s, line_id, start, at)
+        names.update({x.machine_id: x.machine_name for x in down.records if x.machine_name})
         flags = repo.process_flags(s, line_id, week_start, at)
         safety_days = repo.safety_by_day(s, line_id, week_start, at)
         safety_24 = repo.safety_by_day(s, line_id, start, at)
@@ -927,7 +939,7 @@ def meeting_board(line_id: UUID, now: Optional[str] = Query(default=None, descri
     acts = [_action_out(a, today) for a in actions]
     by_problem = {a.problem_key: a for a in acts if a.problem_key and a.status == "open"}
     problems = []
-    for p in rs.top_problems(stops, start=start, end=at):
+    for p in rs.top_problems(downtime_api.kpi_stops(down), start=start, end=at):
         mname = names.get(p.machine_id) if p.machine_id else None
         problems.append(ProblemOut(
             key=p.key, label=f"{mname or ('Line' if not p.machine_id else p.machine_id)} · "
@@ -937,7 +949,7 @@ def meeting_board(line_id: UUID, now: Optional[str] = Query(default=None, descri
             reason_text=p.reason_text, minutes=p.minutes, events=p.events, action=by_problem.get(p.key)))
     linked = {a.incident_action_id for a in acts if a.incident_action_id}
     return MeetingBoardOut(
-        line=RefOut(id=line_id, name=name), today=today, window_start=start, window_end=at,
+        downtime=downtime_api.out(down), line=RefOut(id=line_id, name=name), today=today, window_start=start, window_end=at,
         tiles=[_tile_out(t) for t in rs.sqdc_tiles(roll, th)], numbers=_numbers(roll),
         trend=[TrendDayOut(day=d.day, statuses=d.statuses) for d in trend], problems=problems, actions=acts,
         overdue=sum(1 for a in acts if a.state == "overdue"), carried=sum(1 for a in acts if a.carried),
