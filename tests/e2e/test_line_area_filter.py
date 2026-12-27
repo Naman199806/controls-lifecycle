@@ -107,6 +107,13 @@ def _rows(engine, tid, line, machines):
                           "b": now - timedelta(minutes=5)})
 
 
+def _home(client, url):
+    """The overview without its rolling week's edges, which move between two reads."""
+    got = client.get(url).json()
+    del got["downtime"]["start"], got["downtime"]["end"]
+    return got
+
+
 def test_areas_everywhere(engine, monkeypatch):
     now = datetime.now(timezone.utc).replace(microsecond=0)
     tid, uid = _company(engine, "Sample Juice Co.")
@@ -121,11 +128,8 @@ def test_areas_everywhere(engine, monkeypatch):
         assert client.put(f"/lines/{short}/areas", json={"areas": [
             {"id": "a1", "name": "All", "machine_ids": few}]}).status_code == 200
         assert client.get(f"/lines/{short}/area-filter").json()["offered"] is False
-        whole_short = client.get(f"/focus/home?line_id={short}").json()
-        in_area = client.get(f"/focus/home?line_id={short}&area=a1").json()
-        for home in (whole_short, in_area):             # a rolling week: its edges move between the two reads
-            del home["downtime"]["start"], home["downtime"]["end"]
-        assert in_area == whole_short
+        whole_short = _home(client, f"/focus/home?line_id={short}")
+        assert _home(client, f"/focus/home?line_id={short}&area=a1") == whole_short
 
         offered = client.get(f"/lines/{line}/area-filter").json()
         assert offered["offered"] and offered["total"] == 14 and offered["since"]
@@ -141,11 +145,11 @@ def test_areas_everywhere(engine, monkeypatch):
         assert numbers["areas"][-1]["scrap"] == 11 and numbers["areas"][2]["mttr_minutes"] == 50.0
 
         # overview: the area's numbers only, open stops elsewhere counted, whole line unchanged
-        packing = client.get(f"/focus/home?line_id={line}&area=a3").json()
-        whole = client.get(f"/focus/home?line_id={line}").json()
+        packing = _home(client, f"/focus/home?line_id={line}&area=a3")
+        whole = _home(client, f"/focus/home?line_id={line}")
         assert (packing["area_name"], packing["week"]["stops"], whole["week"]["stops"]) == ("Packing", 1, 4)
         assert whole["area_name"] is None
-        assert client.get(f"/focus/home?line_id={line}&area=gone").json() == whole
+        assert _home(client, f"/focus/home?line_id={line}&area=gone") == whole
 
         # stops with no reason, and coverage
         queue = client.get(f"/lines/{line}/stop-reasons/queue?area=none").json()
@@ -185,7 +189,7 @@ def test_areas_everywhere(engine, monkeypatch):
         assert saved.json()["persona_source"] == persona                        # nothing else changed
         assert [(x["line_name"], x["my_area"]) for x in client.get("/me/areas").json()["lines"]] == [("Bottling line", "a3")]
         assert client.get(f"/lines/{line}/area-filter").json()["my_area"] == "a3"
-        assert client.get(f"/focus/home?line_id={line}").json() == whole        # no read is filtered by it
+        assert _home(client, f"/focus/home?line_id={line}") == whole        # no read is filtered by it
 
         _alerts(engine, client, tid, uid, line, machines)
 
