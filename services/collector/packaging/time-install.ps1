@@ -16,6 +16,8 @@ $ErrorActionPreference = "Stop"
 $steps = New-Object System.Collections.Generic.List[object]
 $sw = [System.Diagnostics.Stopwatch]::new()
 function Step([string]$name, [scriptblock]$body) {
+  # Said before it starts: a step that hangs is then the last line of the log (issue #409).
+  Write-Host ("{0:HH:mm:ss} starting: {1}" -f (Get-Date), $name)
   $sw.Restart()
   $ok = $true; $note = ""
   try { $note = "$(& $body)" } catch { $ok = $false; $note = $_.Exception.Message }

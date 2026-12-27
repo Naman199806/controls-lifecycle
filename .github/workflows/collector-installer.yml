@@ -131,9 +131,11 @@ jobs:
           git checkout -- src
 
       - name: Timed install on this runner (install, configure, doctor, start, first export, uninstall)
+        timeout-minutes: 12                       # below the job's own limit, so the log is still uploaded
         run: ./packaging/time-install.ps1 -Msi (Resolve-Path dist/ControlsLifecycleCollector-${{ steps.ver.outputs.version }}.msi) -Out dist/install-timing.json
 
       - name: Upgrade keeps config, then silent uninstall with PURGE=1 removes it
+        timeout-minutes: 8
         run: |
           $msi = (Resolve-Path dist/ControlsLifecycleCollector-${{ steps.ver.outputs.version }}.msi).Path
           Start-Process msiexec.exe -ArgumentList '/i', "`"$msi`"", '/qn', '/norestart' -Wait
@@ -154,6 +156,7 @@ jobs:
           if (Get-Service ControlsLifecycleCollector -ErrorAction SilentlyContinue) { throw "service still registered" }
 
       - name: Smoke test the Inno Setup exe (silent install, service registered, silent uninstall keeps config)
+        timeout-minutes: 8
         run: |
           $setup = Get-ChildItem dist/ControlsLifecycleCollector-Setup-*.exe | Select-Object -First 1
           Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
