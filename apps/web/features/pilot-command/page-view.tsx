@@ -2,6 +2,9 @@
 /** Admin › Pilot command › one pilot (brief 306): risks, the go / no-go checklist, data health, use by role and team
  *  (never by person), value against the baseline, support, and the weekly note we edit and send ourselves. Every
  *  number and every verdict comes from the API's fixed rules. */
+import { DowntimeSource } from "@/components/metric/downtime-source";
+import { minutesText } from "@/features/metric-source/format";
+import { useT } from "@/lib/i18n/use-locale";
 import Link from "next/link";
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
@@ -120,12 +123,19 @@ function Adoption({ page }: { page: CommandPage }) {
 
 function Value({ page }: { page: CommandPage }) {
   const v = page.value;
+  const { t } = useT();
   return (
     <Card>
       <CardHeader title="Value: baseline against now"
         subtitle={`Baseline ${day(v.baseline_from)} to ${day(v.baseline_to)}${v.baseline_locked ? ", locked before go-live" : ", not locked"}. Now ${day(v.now_from)} to ${day(v.now_to)}.`}
         actions={<Badge tone={v.confidence === "none" ? "neutral" : "info"}>Confidence: {v.confidence}</Badge>} />
       <div className="space-y-3 p-4">
+        {v.downtime && (
+          <div data-testid="pilot-command-downtime">
+            <p className="text-sm text-ink">{t("downtime.period", { minutes: minutesText(v.downtime.minutes), stops: v.downtime.stops })}</p>
+            <DowntimeSource down={v.downtime} />
+          </div>
+        )}
         <p className="text-sm text-ink">{v.message}</p>
         <p className="text-xs text-ink-muted">{v.confidence_words}</p>
         {v.kpis.length > 0 && (

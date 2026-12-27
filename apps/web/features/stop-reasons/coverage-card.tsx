@@ -8,6 +8,7 @@ import Link from "next/link";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Card, Skeleton } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
+import { useT } from "@/lib/i18n/use-locale";
 import { getCoverage, isSampleMode } from "./api";
 import { coverageTone, minutesLabel, pctLabel } from "./logic";
 
@@ -16,6 +17,7 @@ const TONE = { good: "success", warn: "accent", bad: "danger", none: "neutral" }
 
 export function StopReasonCoverageCard({ lineId, area, scope }: { lineId: string; area?: string; scope?: string | null }) {
   const cov = useLoad(() => getCoverage(lineId, 7, area), [lineId, area]);
+  const { t } = useT();
   if (cov.error != null) return <ErrorNotice error={cov.error} />;
   if (!cov.data) return <Skeleton className="mb-4 h-52" />;
   const c = cov.data;
@@ -41,7 +43,8 @@ export function StopReasonCoverageCard({ lineId, area, scope }: { lineId: string
             {shown.map((s) => <li key={s.key} className="rounded border border-line px-2 py-1 text-ink-muted"><span className="text-ink">{s.label}</span> · {pctLabel(s.pct)}</li>)}
           </ul>
         )}
-        <p className="mt-2 text-xs text-ink-faint">{c.rule}</p>
+        {c.line_source === "work_orders" && <p className="mt-2 text-sm text-ink" data-testid="view-empty">{t("downtime.view_empty_orders")}</p>}
+        <p className="mt-2 text-xs text-ink-faint">{t("downtime.view_of_log")} {c.rule}</p>
       </section>
     </Card>
   );

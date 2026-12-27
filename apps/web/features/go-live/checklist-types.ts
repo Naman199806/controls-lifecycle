@@ -1,6 +1,7 @@
 /** Plant go-live checklist (brief 207). Mirrors GoLiveFactsOut in services/api/src/api/routes/go_live.py.
  *  The API sends counted facts only; every status below is decided by the fixed rules in ./checklist.ts. */
 export interface GoLiveFacts {
+  downtime_source?: string | null;
   plant_id: string;
   plant_name: string;
   /** The line the checklist sends people to (the first line set up, else the first line). */
@@ -80,6 +81,7 @@ export interface RehearsalReport {
 }
 
 export interface PilotHealthRow {
+  downtime_source?: string | null;
   plan_id: string;
   tenant: string;
   plant: string;

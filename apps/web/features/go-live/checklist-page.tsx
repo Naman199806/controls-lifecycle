@@ -155,7 +155,7 @@ export function GoLivePage() {
                 hint={list.allDone && !list.live ? "All green, but on simulated data" : list.next ? `Next: ${list.next.title}` : undefined} />
               <Stat label="Shifts of data" value={f.shifts_with_data} hint={list.trust.label} />
               <Stat label="First downtime" value={f.first_downtime_minutes == null ? "Not yet" : `${f.first_downtime_minutes} min`}
-                hint={f.first_downtime_minutes == null ? "Appears after a shift of data" : list.trust.label} tone={f.first_downtime_minutes != null && list.trust.level !== "trusted" ? "accent" : undefined} />
+                hint={f.first_downtime_minutes == null ? "Appears after a shift of data" : [f.downtime_source, list.trust.label].filter(Boolean).join(" · ")} tone={f.first_downtime_minutes != null && list.trust.level !== "trusted" ? "accent" : undefined} />
             </div>
             {f.first_downtime_minutes != null && list.trust.level !== "trusted" && (
               <p role="note" data-testid="trust-note" className="rounded-md border border-line bg-surface-sunken px-3 py-2 text-sm text-ink">

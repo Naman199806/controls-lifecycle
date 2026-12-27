@@ -46,7 +46,7 @@ export function PilotHealthPage() {
                     <p className="text-sm"><span className="block text-xs text-ink-muted">Open tickets</span>{r.open_tickets}</p>
                     <p className="text-sm"><span className="block text-xs text-ink-muted">People this week</span>{r.people_active_week}</p>
                     <p className="text-sm"><span className="block text-xs text-ink-muted">OEE · downtime this week</span>
-                      {r.oee_pct == null ? "no OEE yet" : `${r.oee_pct}%`} · {r.downtime_minutes_week == null ? "none" : `${r.downtime_minutes_week} min`}</p>
+                      {r.oee_pct == null ? "no OEE yet" : `${r.oee_pct}%`} · {r.downtime_minutes_week == null ? "none" : `${r.downtime_minutes_week} min ${r.downtime_source ?? ""}`}</p>
                   </li>
                 ))}
               </ul>
