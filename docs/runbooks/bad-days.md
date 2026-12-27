@@ -21,7 +21,7 @@ data-health page, and the plant's own page `/trust/status/<tenant id>` (up, degr
 
 1. You see: the synthetic checker e-mail; pages say "Cannot reach the server".
 2. Check `GET /health`, then the API logs. Restart or roll back the API ([deploy.md](deploy.md)).
-3. Do nothing on the plant PC: the collector keeps the readings and retries (waits double, up to 15 min).
+3. Do nothing on the plant PC: the collector keeps the readings and retries (waits double, up to 30 s).
 4. Confirm: the checker sends "recovered"; data health shows the newest values within 2 min.
 
 ## Database down or restarted
@@ -47,8 +47,8 @@ data-health page, and the plant's own page `/trust/status/<tenant id>` (up, degr
 2. Ask plant IT to check outbound HTTPS from the plant PC: `collector doctor -c collector.toml`.
 3. Do not restart or reinstall while cut off; the buffer is filling and safe. `collector doctor` says how many
    hours it holds at the current rate (at most 2 GB of disk, `buffer_max_mb`, leaving 1 GB free).
-4. When the link is back the backlog uploads, flagged late. **After a long outage the collector can wait up to 15 min
-   before its next try.** If it must be sooner, restart the collector service: the buffer survives and it sends at once.
+4. When the link is back the backlog uploads, flagged late. The collector tries at least every 30 s, so nobody needs to
+   restart it.
 
 ## Plant PC disk nearly full
 

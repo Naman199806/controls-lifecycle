@@ -40,6 +40,7 @@ log = logging.getLogger("collector.connection")
 MAX_BATCH = 5_000
 MAX_BATCHES_PER_FLUSH = 50
 PERMANENT = {400, 404, 413, 422}
+RETRY_AT_MOST_S = 30.0                    # one unlucky try after an outage used to cost 160 s, and up to 15 min
 LATE_AFTER_S = 300.0                     # a batch whose oldest value is older than this is a backfill
 LIVE_EVERY_S = 5.0                       # while a backlog drains, how often the values read since are sent beside it
 REFUSED_REASON = "the server refused these values, so they were dropped"
@@ -324,9 +325,9 @@ class Uplink:
     def _fail(self, sent: int, dropped: int, error: str, batches: int = 0, late: int = 0) -> FlushResult:
         self._attempts += 1
         self.last_error = error
-        wait = backoff_seconds(self._attempts, base=self.backoff_base)
+        wait = backoff_seconds(self._attempts, base=self.backoff_base, cap=RETRY_AT_MOST_S)
         self._next = self._clock() + wait
-        log.warning("connection upload failed; values kept", extra={"error": error, "retry_in_s": wait})
+        log.warning("connection upload failed (%s); values kept, next try in %.0f s", error, wait, extra={"error": error, "retry_in_s": wait})
         return FlushResult(sent=sent, dropped=dropped, error=error, batches=batches, late=late)
 
 
