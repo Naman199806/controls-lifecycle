@@ -268,7 +268,10 @@ def choose(records: LineRecords, start: datetime, end: datetime, *, prefer: Opti
                       STOP_LOG if has[STOP_LOG] else WORK_ORDERS if has[WORK_ORDERS] else NONE)
     if source == NONE:
         return Downtime(source=NONE, start=start, end=end)
-    built = {STOP_LOG: lambda: log_stops(records.events), WORK_ORDERS: lambda: order_stops(records.orders)}
+    # only what touches the window can count in it, or take time from something that does
+    built = {STOP_LOG: lambda: log_stops(e for e in records.events if e.ended_at > start and e.started_at < end),
+             WORK_ORDERS: lambda: order_stops(o for o in records.orders
+                                              if o.opened_at is not None and o.opened_at < end)}
     mine, totals = _count(source, built[source](), start, end)
     other_source = WORK_ORDERS if source == STOP_LOG else STOP_LOG
     other = theirs = None
