@@ -1,0 +1,2 @@
+From https://github.com/trailofbits/skills (plugins/property-based-testing) at c8b8821, by Trail of Bits, licence CC BY-SA 4.0, unchanged except that its evals, logo and agent sidecar files were left out. Read in full before it was added (Dec 26, 2026): text only, no scripts.
+Here: Hypothesis is already a test dependency of `packages/rules`, `parser` and `store`. Good targets are totals that must add up (areas to the line), rules that must not depend on row order, and parsers.
