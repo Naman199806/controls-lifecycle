@@ -33701,7 +33701,7 @@ export interface components {
              * Line Source
              * @description The record the line's downtime comes from; work_orders means the stop columns are empty
              */
-            line_source?: ("stop_log" | "work_orders" | "none") | null;
+            line_source?: ("stop_log" | "work_orders") | null;
             /** Offered */
             offered: boolean;
             /** Since */

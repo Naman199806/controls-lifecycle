@@ -41418,8 +41418,7 @@
               {
                 "enum": [
                   "stop_log",
-                  "work_orders",
-                  "none"
+                  "work_orders"
                 ],
                 "type": "string"
               },
