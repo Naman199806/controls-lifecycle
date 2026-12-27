@@ -65,7 +65,11 @@ def digest_text(report: dict[str, Any], app_url: str) -> tuple[str, str]:
         k = kp[key]
         change = "" if k["vs_last_points"] is None else f" ({k['vs_last_points']:+.1f} points vs last week)"
         out.append(f"{k['label']}: {_pct(k['value'])}{change}")
-    out += ["", f"Unplanned downtime: {report['unplanned_minutes']:g} min in {report['stops']} stops"]
+    if "downtime_minutes" in report:
+        out += ["", f"Downtime: {report['downtime_minutes']:g} min in {report['stops']} stops, "
+                    f"{report['downtime_words']}"]
+    else:       # published before brief 357: the number it was published with, under the name it then had
+        out += ["", f"Unplanned downtime: {report['unplanned_minutes']:g} min in {report['stops']} stops"]
     for it in report["losses"]["items"][:3]:
         out.append(f"  {it['rank']}. {it['label']}: {it['minutes']:g} min")
     fx = report["fixes"]

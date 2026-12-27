@@ -38,15 +38,17 @@ def plant_cost(cost_per_hour: Optional[float], cost_source: Optional[str]) -> tu
 def line_impact(s: Any, line_id: Any, *, baseline: impact.ImpactWindow, pilot: impact.ImpactWindow,
                 cost_per_hour: Optional[float] = None, cost_source: Optional[str] = None) -> impact.ImpactResult:
     """``rules.impact`` over the line's stop log (if any) and its work orders for the two windows."""
-    from store import kpis as kpi_store  # not re-exported by store/__init__
+    from store import downtime as downtime_read  # not re-exported by store/__init__
 
     lo, hi = day_bounds(baseline.start, pilot.end)
-    events = kpi_store.events_for_line(s, line_id, lo, hi)
+    records = downtime_read.line_records(s, line_id, lo, hi)
+    events = records.events
     orders = orders_in(s, line_id, baseline.start, pilot.end)
+    log = None if records.log_first is None else (records.log_first, records.log_until or records.log_first)
     cph, src = plant_cost(cost_per_hour, cost_source)
     return impact.compute(baseline=baseline, pilot=pilot, stops=stops_from_events(events),
                           work_orders=orders_from_work_orders(orders), plant_cost_per_hour=cph,
-                          plant_cost_source=src)
+                          plant_cost_source=src, log_extent=log)
 
 
 def pilot_impact(s: Any, line_id: Any, *, start: date, as_of: date, cost_per_hour: Optional[float],

@@ -93,7 +93,7 @@ def test_shift_end_report_delivered_to_email_and_teams(world):
     assert mail.to == "owner@plant.example" and mail.subject == "End of shift: Filler line 1, Early"
     assert post.subject == mail.subject
     for text in (mail.text, post.text):
-        for want in ("Output 3600 good units of 4000 planned (90.0%)", "Unplanned downtime 40 min in 2 stops",
+        for want in ("Output 3600 good units of 4000 planned (90.0%)", "Downtime 40 min in 2 stops",
                      "Incidents opened 2, resolved 1, open now 1", "Voice entries 3"):
             assert want in text, want
     assert sinks.configs[0][1]["host"] == "smtp.plant.example"                 # the tenant's SMTP settings

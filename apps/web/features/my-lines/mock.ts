@@ -8,7 +8,7 @@ const noTrust = { status: "not_enough_data" as const, label: "Not enough data", 
 const CARDS: LineCardData[] = [
   {
     line_id: "line-a1", name: "Filler line 1", plant_id: "plant-akron", plant_name: "Akron", owner, has_data: true, connect: null,
-    downtime: { today: 96, week: 240, normal_day: 45, week_normal: 135, today_over: true, week_over: true },
+    downtime: { today: 96, week: 240, normal_day: 45, week_normal: 135, today_over: true, week_over: true, source: "stop_log" },
     oee: { value: 61.4, goal: 75, below: true },
     biggest_loss: { label: "Jam at infeed", machine_id: "mach-filler", machine_name: "Filler PLC cell", minutes: 130 },
     stops_waiting: 4,
@@ -21,7 +21,7 @@ const CARDS: LineCardData[] = [
   },
   {
     line_id: "line-a2", name: "Packaging line 2", plant_id: "plant-akron", plant_name: "Akron", owner, has_data: true, connect: null,
-    downtime: { today: 12, week: 70, normal_day: 30, week_normal: 90, today_over: false, week_over: false },
+    downtime: { today: 12, week: 70, normal_day: 30, week_normal: 90, today_over: false, week_over: false, source: "stop_log" },
     oee: { value: 78.2, goal: 75, below: false },
     biggest_loss: { label: "Label roll empty", machine_id: "mach-wrap", machine_name: "Case wrapper", minutes: 28 },
     stops_waiting: 2, overdue_tickets: none, projects_at_risk: none, changes_waiting: none, trust: noTrust,

@@ -69,7 +69,7 @@ test.describe("the page @ 1440", () => {
     await expect(page.getByText(/^Frozen 2026-12-14/)).toBeVisible();
     const changed = page.getByTestId("changed");
     await expect(changed).toContainText("Changed since the snapshot");
-    await expect(changed).toContainText("Unplanned downtime (min)");
+    await expect(changed).toContainText("Downtime (min)");
     await expect(changed).toContainText("404 min");
     await expect(changed).toContainText("426 min");
     await page.getByRole("button", { name: "Earlier week" }).click();

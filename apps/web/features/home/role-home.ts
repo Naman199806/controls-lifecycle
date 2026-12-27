@@ -6,6 +6,7 @@
 import type { KpiOee } from "../kpis/types";
 import type { Role } from "../roles/logic";
 import { minutesText as minutes } from "../metric-source/format";
+import type { Downtime } from "@/components/metric/downtime-source";
 import { recentDowntime } from "./scorecard";
 
 export interface RoleCard {
@@ -26,10 +27,14 @@ const down = (d: KpiOee) => d.inputs?.unplanned_downtime_minutes ?? 0;
 export interface WeekVsBaseline { weekMinutes: number; baselineMinutes: number | null }
 
 /** Unplanned minutes in the last 7 days, and the weekly baseline: the average day before them x 7 (needs 7 earlier days). */
-export function weekVsBaseline(trend: KpiOee[]): WeekVsBaseline {
-  const weekMinutes = recentDowntime(trend, 7);
+export function weekVsBaseline(trend: KpiOee[], week?: Downtime | null, month?: Downtime | null): WeekVsBaseline {
+  const weekMinutes = week ? week.minutes : recentDowntime(trend, 7);
   const before = trend.slice(0, Math.max(0, trend.length - 7));
-  const baselineMinutes = before.length >= 7 ? (before.reduce((n, d) => n + down(d), 0) / before.length) * 7 : null;
+  // Brief 357: with the server's downtime, the baseline is the rest of the month from the same record; a changed
+  // record gives no baseline, never a converted one.
+  const rest = week && month ? (week.source === month.source ? Math.max(0, month.minutes - week.minutes) : null)
+    : before.reduce((n, d) => n + down(d), 0);
+  const baselineMinutes = before.length >= 7 && rest != null ? (rest / before.length) * 7 : null;
   return { weekMinutes, baselineMinutes };
 }
 

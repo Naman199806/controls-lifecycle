@@ -13,13 +13,25 @@ Both are whole days in UTC, first and last day included. A stop belongs to the w
 
 ## 2. Which records count as stops
 
-- If the line has a **stop log** (MES or PLC stop records with a start and an end), we use it.
-- If not, we use the line's **failure work orders** from the CMMS: corrective orders, and orders with a failure
-  code that are not preventive or inspection. The stop starts when the order was opened. It ends after the
-  order's recorded downtime minutes; if no downtime was recorded, it ends when the order was closed.
-- Never both at once, so nothing is counted twice. Every result says which source it used.
+This is one rule for every screen, report and export (`rules.downtime`, brief 357).
+
+- A line has two records: its **stop log** (MES, PLC or live stop records) and its **failure work orders** from the
+  CMMS (corrective orders, and orders with a failure code that are not preventive or inspection).
+- A record **covers** a period when it starts before the period ends and runs on to its start or later. The stop
+  log runs until the latest of its last stop, its last production count and the last time a live connection was seen.
+- The stop log is used when it covers the period. If it does not, failure work orders are used. The two are never
+  added together. When the other record covers the period and has a different total, the screen says by how much and
+  lists the stops that are in only one (the same machine and times within 30 minutes are the same stop).
+- A work order's stop starts when the order was opened. It ends after the order's recorded downtime minutes; if none
+  was recorded, when the order was closed, at most 8 hours later.
+- **Downtime** is unplanned stop minutes added up over machines; on one machine an overlap counts once. **Time with
+  a machine stopped** is the wall-clock time and is a different number with its own name. **Time to repair** is
+  downtime divided by stops.
+- A baseline and its pilot use the same record. If the baseline's record does not cover the pilot, the result says
+  the source changed and nothing is converted.
 - A stop with **no end time** (or an end before its start) is left out of every number, and the count left out is
   shown next to the result.
+- A signed handover and a published report keep the numbers they had.
 
 ## 3. The numbers
 

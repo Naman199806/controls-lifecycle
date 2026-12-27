@@ -197,6 +197,8 @@ def line_facts(s: Any, principal: Any, line: Any, plant_name: str, now: datetime
         if bad:
             reasons.append(f"Data health says check this: {', '.join(bad)}")
 
+    from rules import downtime as downtime_rule
+
     periods, stops = wr.periods_from(inputs["runs"]), wr.stops_from(inputs["events"])
     def parts_of(o: Any) -> dict[str, float]:
         i = o.inputs if o else None
@@ -219,7 +221,9 @@ def line_facts(s: Any, principal: Any, line: Any, plant_name: str, now: datetime
     models = st.machine_models(s, line.id)
     node_ids = {n["id"] for n in tree["nodes"]}
     loss_stops, by_reason = [], {}
-    for e in inputs["events"]:
+    chosen = downtime_rule.choose(inputs["downtime"], week.start, week.end) if "downtime" in inputs else None
+    counted = [*chosen.records, *(e for e in inputs["events"] if e.planned)] if chosen else inputs["events"]
+    for e in counted:
         if e.ended_at is None:
             continue
         minutes = (min(e.ended_at, week.end) - max(e.started_at, week.start)).total_seconds() / 60
@@ -238,7 +242,7 @@ def line_facts(s: Any, principal: Any, line: Any, plant_name: str, now: datetime
     return R.LineFacts(
         line_id=str(line.id), line_name=line.name, plant_id=str(line.plant_id), plant_name=plant_name, week=week.label,
         **values, ppt_minutes=cur.inputs.planned_production_minutes if cur else 0.0, weeks=tuple(weeks),
-        downtime_minutes=float(rep["unplanned_minutes"]), with_reason_minutes=cov.with_reason_minutes,
+        downtime_minutes=float(rep.get("downtime_minutes", rep["unplanned_minutes"])), with_reason_minutes=cov.with_reason_minutes,
         coverage_pct=cov.pct, recovered_minutes=float(rep["fixes"]["week_minutes"]), trust_reasons=tuple(reasons),
         has_data=bool(mine) or bool(loss_stops), sample=bool(line.sample), open_tickets=open_tickets,
         overdue_tickets=overdue, projects_at_risk=len(rep["projects"]["at_risk"]),

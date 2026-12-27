@@ -20,15 +20,14 @@ proves the software and the steps, not a real plant.
 | A Sparkplug node that announced itself before the collector connected listed nothing and the connect page did not say why (358) | Connect |
 | A full collector buffer dropped the oldest values without recording a gap (358; not part of the shift: `tests/rehearsal/test_short_numbers.py`) | A long outage |
 | One rebuild read at most 100,000 raw values and left the newest out (358; not part of the shift: a store test reads past it) | Numbers |
+| "Downtime" meant two things, and screens read different records; one rule now picks the record and both meanings have their own name (357) | Weekly review, numbers |
+| The KPI page said "from the line's MES exports" over live numbers (357) | Numbers |
 
 ## Open
 
 | Severity | What | Where | Step |
 |---|---|---|---|
-| Medium | "Downtime" is machine minutes added up on the KPI page and handover, and time with any machine stopped on the weekly review (now said on that page) | `packages/rules/src/rules/shift.py` | Weekly review |
 | Medium | A source whose clock is behind is not flagged on screen: its stops are shown at its own time, early by the difference. A warning was tried and removed, because a delayed upload looks the same | `packages/rules/src/rules/data_quality.py` | Numbers |
-| Low | The KPI page says its numbers come "from the line's MES exports" when they are live | `apps/web/features/kpis` | Numbers |
-| Low | A warning about the stop log's coverage appears over live numbers | `apps/web/features/kpis` | Numbers |
 | Low | A stop log headed "Start, End" is not recognised; the person has to choose what it is | `apps/web/features/add-files/detect.ts` | Add your files |
 
 ## Clicks and time by role

@@ -10,8 +10,15 @@ const whole = (v: number) => Math.round(v).toLocaleString("en-US");
 export type AnswerTone = "good" | "bad" | "neutral";
 
 /** "62 minutes lost to stops this week, down from 95 in the baseline week." */
-export function lineAnswer(numbers: FocusNumber[], stopsThisWeek: number, windows: { week: string; baseline: string } | null = null): { text: string; tone: AnswerTone } {
+export function lineAnswer(numbers: FocusNumber[], stopsThisWeek: number, windows: { week: string; baseline: string } | null = null,
+  sources: { week?: string | null; baseline?: string | null } = {}): { text: string; tone: AnswerTone } {
   const d = numbers.find((x) => x.key === "downtime_minutes");
+  const words: Record<string, string> = { stop_log: "the stop log", work_orders: "work orders" };
+  const from = words[sources.week ?? ""], was = words[sources.baseline ?? ""];
+  if (d?.this_week != null && from && was && from !== was) {
+    const m = Math.round(d.this_week);
+    return { text: `${whole(m)} ${m === 1 ? "minute" : "minutes"} lost to stops this week, counted from ${from}. The baseline was counted from ${was}, so the two are not compared.`, tone: "neutral" };
+  }
   if (!d || d.this_week == null) return { text: stopsThisWeek ? `${stopsThisWeek} stops this week.` : "No stop data for this line yet.", tone: "neutral" };
   // Brief 167: when the numbers are the pilot against its baseline (not a 7-day week), say both windows.
   if (windows && d.baseline_week != null && d.change != null) {
@@ -30,7 +37,8 @@ export function lineAnswer(numbers: FocusNumber[], stopsThisWeek: number, window
 
 /** The small line under a key number: "down from 95 min". Lower is better for all three. */
 export function numberChange(n: FocusNumber): string {
-  if (n.baseline_week == null || n.change == null) return "no baseline yet";
+  if (n.baseline_week == null) return "no baseline yet";
+  if (n.change == null) return "not compared";
   if (n.change === 0) return "same as baseline";
   return `${n.change < 0 ? "down" : "up"} from ${formatMetric(n.baseline_week, n.unit)}`;
 }

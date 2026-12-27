@@ -363,6 +363,15 @@ def events_between(s: TenantSession, start: datetime, end: datetime) -> list[Sto
     return [_event(r) for r in got]
 
 
+class LineId(NamedTuple):
+    id: UUID
+
+
+def all_lines(s: TenantSession, limit: int = 500) -> list[LineId]:
+    """Every line of the tenant (RLS), bounded."""
+    return [LineId(r.id) for r in rows(s, "select id from line order by id limit :n", n=limit)]
+
+
 def line_names(s: TenantSession, ids: Sequence[UUID]) -> dict[UUID, str]:
     if not ids:
         return {}
@@ -376,7 +385,7 @@ def machine_names(s: TenantSession, ids: Sequence[UUID]) -> dict[UUID, str]:
 
 
 __all__ = [
-    "MAX_READ", "MesImport", "StoredEvent", "StoredRun", "events_between", "events_for_line", "get_import",
+    "LineId", "all_lines", "MAX_READ", "MesImport", "StoredEvent", "StoredRun", "events_between", "events_for_line", "get_import",
     "import_file", "line_names", "machine_names", "match_candidates", "period_rows", "run_starts", "runs_between", "runs_for_line",
     "save_import",
 ]

@@ -30,6 +30,12 @@ Citations: `db/migrations/0019_production_events.sql:67`; `packages/rules/src/ru
 - **joins:** [oee](../numbers/oee.md), [fix](../work/fix.md), [ticket](../work/ticket.md)
 - **looks-like-but-is-not:** [alarm](../live-data/alarm.md)
 
+## Downtime numbers
+
+Every downtime figure goes through one rule and one read (brief 357): `rules/downtime.py` picks the stop log or
+failure work orders, `store/downtime.py` reads both, `services/api/src/api/downtime.py` serves it.
+`tests/e2e/test_zz_one_downtime_number.py` compares the screens. A new screen reads it the same way.
+
 ## If you change this
 
 - **Hits:** OEE and availability, the loss tree, weekly review top stops, fault history matching, shift reports.

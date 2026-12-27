@@ -15,6 +15,7 @@ One job: the only code that reads or writes Postgres; every tenant read goes thr
 - `src/store/floor_settings.py` (brief 319): a person's language, glove mode and glare mode (`user_locale`), own row only.
 - `src/store/plant_map.py` (brief 316): the plant's floor plan and where each line sits on it (`plant_plan`, `plant_line_place`); reads the published line layouts for the plant map.
 - `src/store/known_names.py` (brief 329): what files call a line or machine (`known_name`, a person's yes or no). `check` says exact, known, ask or none; `aliases` is what imports read. Nothing is matched by similarity alone. A name matching no machine is asked with the closest names and may be answered "none of them" (brief 358).
+- `src/store/downtime.py` (brief 357): the one read behind every downtime number, a line's stop log and failure work orders for a window and how far each record reaches. `rules.downtime` chooses between them. Writes nothing.
 - `src/store/not_read.py` (brief 358): what of a window was not read on a line; the one read behind the KPI page, handovers, weekly review and cockpit.
 - `src/store/manual_words.py` (brief 356): each manual's lines and words (`manual_words`), under RLS; `backlog` lists the manuals still to do, ids only, for the worker.
 - `src/store/manual_passages.py` (brief 355): a few lines of a manual page and their embedding (`manual_passage`); the nearest ones for the given documents, under RLS.

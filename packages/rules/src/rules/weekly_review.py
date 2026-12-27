@@ -15,11 +15,13 @@
 """
 from __future__ import annotations
 
+from types import SimpleNamespace
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Any, Mapping, Optional, Sequence
 from zoneinfo import ZoneInfo
 
+from . import downtime as dt
 from . import kpi, shift
 
 UTC = timezone.utc
@@ -136,7 +138,8 @@ KPI_KEYS = (("availability", "Availability"), ("performance", "Performance"), ("
 
 
 def week_kpis(periods: Sequence[kpi.Period], stops: Sequence[kpi.Stop], week: Week) -> dict[str, Any]:
-    """The four KPIs and the unplanned downtime of one week (ratios 0..1, None when there is no data)."""
+    """The four KPIs of one week (ratios 0..1, None when there is no data). ``unplanned_minutes`` is the time with a
+    machine stopped (brief 357): not the downtime, which ``build`` takes from ``rules.downtime``."""
     r = shift.rollup(periods, stops, start=week.start, end=week.end, planned_output=None, safety_events=0,
                      safety_reported=False, spec_flags=0, spc_flags=0)
     return {"availability": r.availability, "performance": r.performance, "quality": r.quality, "oee": r.oee,
@@ -315,8 +318,21 @@ def project_risk(status: str, due: Optional[date], last_update: Optional[date], 
 def build(*, line_id: str, line_name: str, week: Week, periods: Sequence[kpi.Period], stops: Sequence[kpi.Stop],
           fixes: Sequence[FixIn], teams: Sequence[Mapping[str, Any]], projects: Sequence[Mapping[str, Any]],
           book_changes: Sequence[Mapping[str, Any]], sample: bool, coverage: Optional[float] = None,
-          badges: Optional[Sequence[Mapping[str, Any]]] = None, generated_at: Optional[datetime] = None) -> dict[str, Any]:
-    """The whole review of one line for one week. ``periods``/``stops`` should span the 4 weeks before it too."""
+          badges: Optional[Sequence[Mapping[str, Any]]] = None, generated_at: Optional[datetime] = None,
+          records: Optional[dt.LineRecords] = None) -> dict[str, Any]:
+    """The whole review of one line for one week. ``periods``/``stops`` should span the 4 weeks before it too.
+    ``records`` are both downtime records of the week (brief 357); without them it is the stop log in ``stops``."""
+    if records is None:
+        records = dt.from_log([SimpleNamespace(id=s.ref, line_id=s.line_id, machine_id=s.machine_id,
+                                               started_at=s.start, ended_at=s.end, planned=s.planned,
+                                               reason_code=s.reason_code, reason_text=s.reason_text,
+                                               source_file=None, source_row=None) for s in stops])
+    down = dt.choose(records, week.start, week.end)
+    refs = {s.ref for s in stops}
+    lost = [kpi.Stop(line_id=x.line_id, machine_id=x.machine_id, start=x.started_at, end=x.ended_at, planned=False,
+                     reason_code=x.reason_code, reason_text=x.reason_text,
+                     ref=f"{x.source_file} row {x.source_row}" if x.source_file or x.id not in refs else x.id)
+            for x in down.records]
     base = f"/lines/{line_id}"
     kpi_href = f"{base}/kpis?from={week.monday.isoformat()}&to={week.sunday.isoformat()}"
     cur = week_kpis(periods, stops, week)
@@ -327,14 +343,15 @@ def build(*, line_id: str, line_name: str, week: Week, periods: Sequence[kpi.Per
     # month to date = the month that contains the week's last day, from its first day (or the week's start if later)
     month_start = max(_local_midnight(week.sunday.replace(day=1), week.tz), week.start - timedelta(days=366)) \
         if False else _local_midnight(week.sunday.replace(day=1), week.tz)
-    gaps = gap_days(periods, stops, week)
-    own_cov = reason_share(stops, week)
+    gaps = gap_days(periods, [*stops, *lost], week)
+    own_cov = reason_share(lost, week)
     return {
         "version": 1, "line_id": line_id, "line_name": line_name, "week": week.as_dict(), "sample": sample,
         "generated_at": (generated_at or datetime.now(UTC)).isoformat(), "reference": SOURCE,
         "kpis": kpi_rows(cur, trailing, rows=rows, href=kpi_href),
-        "has_counts": cur["has_counts"], "unplanned_minutes": cur["unplanned_minutes"], "stops": cur["stops"],
-        "losses": top_losses(stops, week, line_href=f"{base}/data?from={week.monday.isoformat()}&to={week.sunday.isoformat()}"),
+        "has_counts": cur["has_counts"], "unplanned_minutes": down.stopped_minutes, "stops": down.stops,
+        "downtime_minutes": down.minutes, "downtime_words": dt.source_words([down.source]), "downtime": dt.summary(down),
+        "losses": top_losses(lost, week, line_href=f"{base}/data?from={week.monday.isoformat()}&to={week.sunday.isoformat()}"),
         "fixes": fix_rows(fixes, stops, week, month_start, href=f"/tickets?line={line_id}&status=verified"),
         "tickets": {"teams": team_tickets(teams), "source": {"label": "Tickets of this line", "href": f"/tickets?line={line_id}", "rows": sum(int(t["opened"]) for t in teams)}},
         "projects": {"at_risk": list(projects), "source": {"label": "Projects of this line", "href": f"{base}/projects", "rows": len(projects)}},
@@ -375,7 +392,7 @@ def from_store(inputs: Mapping[str, Any], week: Week, *, generated_at: Optional[
     report = build(line_id=inputs["line_id"], line_name=inputs["line_name"], week=week, periods=periods_from(inputs["runs"]),
                  stops=stops, fixes=fixes, teams=inputs["teams"], projects=risky, book_changes=inputs["book"],
                  sample=bool(inputs["sample"]), coverage=inputs.get("coverage"), badges=inputs.get("badges"),
-                 generated_at=generated_at)
+                 generated_at=generated_at, records=inputs.get("downtime"))
     return with_not_read(report, inputs.get("not_read"))
 
 
@@ -387,7 +404,9 @@ def figures(report: Mapping[str, Any]) -> dict[str, float]:
     for k in report.get("kpis", []):
         if k.get("value") is not None:
             out[f"kpi.{k['key']}"] = float(k["value"])
-    out["downtime.minutes"] = float(report.get("unplanned_minutes") or 0)
+    out["downtime.stopped_minutes"] = float(report.get("unplanned_minutes") or 0)
+    if "downtime_minutes" in report:        # published since brief 357
+        out["downtime.minutes"] = float(report["downtime_minutes"])
     for item in report.get("losses", {}).get("items", []):
         out[f"loss.{item['key']}"] = float(item["minutes"])
     fx = report.get("fixes", {})
@@ -406,6 +425,8 @@ def changed_since_snapshot(frozen: Mapping[str, Any], live: Mapping[str, Any]) -
     a, b = figures(frozen), figures(live)
     out = []
     for key in sorted(set(a) | set(b)):
+        if key == "downtime.minutes" and key not in a:
+            continue        # published before the added-up figure existed: there is nothing it was signed with
         x, y = a.get(key), b.get(key)
         eps = CHANGE_EPS if key.startswith("kpi.") else CHANGE_MINUTES if "minutes" in key or key.startswith(("loss.", "fixes.")) else 0.5
         if x is None or y is None or abs(x - y) >= eps:

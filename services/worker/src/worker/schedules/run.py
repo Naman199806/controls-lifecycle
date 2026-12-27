@@ -57,6 +57,7 @@ class Facts(Protocol):
     def calendars(self) -> list[Any]: ...
     def lines(self) -> list[Any]: ...
     def production(self, line_ids: Sequence[UUID], start: datetime, end: datetime) -> tuple[list, list]: ...
+    def downtime(self, line_ids: Sequence[UUID], start: datetime, end: datetime) -> list: ...
     def incident_counts(self, line_ids: Sequence[UUID], start: datetime, end: datetime) -> Any: ...
     def voice_entries(self, line_ids: Sequence[UUID], start: datetime, end: datetime) -> int: ...
     def work_today(self, line_ids: Sequence[UUID], day: Any) -> Any: ...
@@ -195,7 +196,8 @@ def shift_end(t: Tick, recipients: Sequence[Any]) -> None:
                                     shift_day=w.day.isoformat(), start=w.start, end=w.end, periods=periods,
                                     stops=stops, planned=rs.planned_for(rcal, w.start, w.end),
                                     counts=t.facts.incident_counts(line, w.start, w.end),
-                                    voice=t.facts.voice_entries(line, w.start, w.end))
+                                    voice=t.facts.voice_entries(line, w.start, w.end),
+                                    down=t.facts.downtime(line, w.start, w.end))
         key = f"{cal.line_id}:{w.start.isoformat()}"
         report = _worded(t, f"shift_end:{key}", report)
         for r in audience:
@@ -247,7 +249,7 @@ def line_daily(t: Tick, recipients: Sequence[Any]) -> None:
         for i, ln in enumerate(mine, 1):
             periods, stops = t.facts.production([ln.id], start, end)
             figs = C.production_figures(periods, stops, start=start, end=end, planned=_planned(cals, [ln.id], start, end),
-                                        prefix=f"l{i}-")
+                                        down=t.facts.downtime([ln.id], start, end), prefix=f"l{i}-")
             figs += C.incident_figures(t.facts.incident_counts([ln.id], start, end),
                                        t.facts.voice_entries([ln.id], start, end), prefix=f"l{i}-")
             per_line.append((ln, figs))
@@ -274,16 +276,13 @@ def plant_weekly(t: Tick, recipients: Sequence[Any]) -> None:
         for plant_id, plines in sorted(plants.items(), key=lambda kv: kv[1][0].plant_name):
             ids = [x.id for x in plines]
             periods, stops = t.facts.production(ids, start, end)
-            figs = C.production_figures(periods, stops, start=start, end=end, planned=_planned(cals, ids, start, end))
+            figs = C.production_figures(periods, stops, start=start, end=end, planned=_planned(cals, ids, start, end),
+                                        down=t.facts.downtime(ids, start, end))
             figs += C.incident_figures(t.facts.incident_counts(ids, start, end), t.facts.voice_entries(ids, start, end))
             per_line = []
             for ln in plines:
-                from rules import shift as rs
-
-                lp, ls = t.facts.production([ln.id], start, end)
-                roll = rs.rollup(lp, ls, start=start, end=end, planned_output=None, safety_events=0,
-                                 safety_reported=False, spec_flags=0, spc_flags=0)
-                per_line.append((ln, roll.unplanned_minutes, t.facts.incident_counts([ln.id], start, end).opened))
+                minutes, _ = C.downtime_totals(t.facts.downtime([ln.id], start, end))
+                per_line.append((ln, minutes, t.facts.incident_counts([ln.id], start, end).opened))
             key = f"{plant_id}:{period}"
             report = _worded(t, f"plant_weekly:{key}", C.plant_weekly_report(
                 plant_name=plines[0].plant_name, plant_id=plant_id, plant_figs=figs, per_line=per_line,

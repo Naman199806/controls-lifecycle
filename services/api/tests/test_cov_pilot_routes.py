@@ -180,7 +180,8 @@ def test_unknown_line_is_404_everywhere(env):
 def test_start_pilot_captures_a_baseline_unless_told_not_to(env):
     c, _, fake = env
     p = _start(c, goals=["Cut MTTR"])
-    assert p["start_date"] == TODAY.isoformat() and p["baseline"]["source"] == "work_orders"
+    # brief 357: this line has no stop log and no work orders, so the baseline names no source
+    assert p["start_date"] == TODAY.isoformat() and p["baseline"]["source"] == "none"
     assert p["baseline"]["until"] == (TODAY - timedelta(days=1)).isoformat() and p["goals"] == ["Cut MTTR"]
     dup = c.post(f"/lines/{LINE}/pilot", json={})
     assert dup.status_code == 422

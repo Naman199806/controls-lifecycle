@@ -9,6 +9,7 @@ import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, Field, Input, cx } from "@/components/ui/primitives";
 import { acknowledgeShiftReport, editShiftReport, rebuildShiftReport, signShiftReport } from "./api";
 import { citeText, reportStatusText, windowText } from "./logic";
+import { DowntimeSource } from "@/components/metric/downtime-source";
 import { SqdcTiles } from "./sqdc-tiles";
 import type { ShiftReport } from "./types";
 
@@ -62,6 +63,7 @@ export function ReportView({ report, onChange, hideAck = false }: { report: Shif
       {error != null && <ErrorNotice error={error} />}
 
       <SqdcTiles tiles={report.tiles} />
+      <DowntimeSource down={report.downtime} lineId={report.line.id} />
 
       <Card>
         <CardHeader title="Shift summary" subtitle={

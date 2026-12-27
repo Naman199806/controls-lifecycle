@@ -13,6 +13,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime, time
 from typing import Any, Optional, Sequence
 
+SRC_DOWNTIME = "rules.downtime: unplanned stop minutes added up over machines; docs/impact-method.md"
 SRC_ROLLUP = "rules.shift.rollup: MES counts and stops; OEE per ISO 22400-2 (rules.kpi)"
 SRC_PLAN = "rules.shift.planned_for: planned output per shift x share of the shift in the window"
 SRC_INCIDENTS = "incident log (brief 88): incidents by start and resolve time"
@@ -87,8 +88,9 @@ def rules_calendar(cal: Any):
 # ---- figures ------------------------------------------------------------------------------------------------
 
 def production_figures(periods: Sequence[Any], stops: Sequence[Any], *, start: datetime, end: datetime,
-                       planned: Optional[int], prefix: str = "") -> list[Fig]:
-    """Output vs plan, OEE, unplanned downtime and stops over [start, end), all from rules.shift.rollup."""
+                       planned: Optional[int], down: Sequence[Any], prefix: str = "") -> list[Fig]:
+    """Output vs plan and OEE over [start, end) from rules.shift.rollup; downtime and stops from ``down``, the
+    ``rules.downtime`` choice of each line (brief 357)."""
     from rules import shift as rs
 
     r = rs.rollup(periods, stops, start=start, end=end, planned_output=planned, safety_events=0,
@@ -106,10 +108,18 @@ def production_figures(periods: Sequence[Any], stops: Sequence[Any], *, start: d
                            round(r.oee, 4), SRC_ROLLUP))
     else:
         out.append(Fig(f"{prefix}output", "Output", "No production counts imported for this period", None, SRC_ROLLUP))
-    out.append(Fig(f"{prefix}downtime", "Unplanned downtime",
-                   f"Unplanned downtime {mins(r.unplanned_minutes)} min in {r.stops} stops",
-                   r.unplanned_minutes, SRC_ROLLUP))
+    minutes, count = downtime_totals(down)
+    from rules.downtime import source_words
+
+    out.append(Fig(f"{prefix}downtime", "Downtime",
+                   f"Downtime {mins(minutes)} min in {count} stops, {source_words(d.source for d in down)}",
+                   minutes, SRC_DOWNTIME))
     return out
+
+
+def downtime_totals(down: Sequence[Any]) -> tuple[float, int]:
+    """Lines added up: each line was counted from one source."""
+    return round(sum(d.minutes for d in down), 1), sum(d.stops for d in down)
 
 
 def incident_figures(counts: Any, voice: int, *, prefix: str = "") -> list[Fig]:
@@ -126,8 +136,9 @@ def incident_figures(counts: Any, voice: int, *, prefix: str = "") -> list[Fig]:
 
 def shift_end_report(*, line_id: Any, line_name: str, shift_name: str, shift_day: str, start: datetime,
                      end: datetime, periods: Sequence[Any], stops: Sequence[Any], planned: Optional[int],
-                     counts: Any, voice: int) -> Report:
-    figs = production_figures(periods, stops, start=start, end=end, planned=planned) + incident_figures(counts, voice)
+                     counts: Any, voice: int, down: Sequence[Any]) -> Report:
+    figs = (production_figures(periods, stops, start=start, end=end, planned=planned, down=down)
+            + incident_figures(counts, voice))
     return Report(kind="shift_end", title=f"End of shift: {line_name}, {shift_name}",
                   period=f"{shift_day} {shift_name} ({start.strftime('%H:%M')}-{end.strftime('%H:%M')} UTC)",
                   figures=tuple(figs), link=f"/lines/{line_id}/shifts",
@@ -151,14 +162,14 @@ def line_daily_report(*, per_line: Sequence[tuple[Any, list[Fig]]], start: datet
 def plant_weekly_report(*, plant_name: str, plant_id: Any, plant_figs: list[Fig],
                         per_line: Sequence[tuple[Any, float, int]], period: str, start: datetime,
                         end: datetime) -> Report:
-    """KPIs for the plant plus the story behind them: the line with the most unplanned downtime and the line
+    """KPIs for the plant plus the story behind them: the line with the most downtime and the line
     with the most incidents (fixed rules pick them; ties go to the line name)."""
     figs = list(plant_figs)
     if per_line:
         worst = sorted(per_line, key=lambda x: (-x[1], x[0].name))[0]
         if worst[1] > 0:
-            figs.append(Fig("worst-downtime", "Most downtime", f"Most unplanned downtime: {worst[0].name}, "
-                                                              f"{mins(worst[1])} min", worst[1], SRC_ROLLUP))
+            figs.append(Fig("worst-downtime", "Most downtime", f"Most downtime: {worst[0].name}, "
+                                                              f"{mins(worst[1])} min", worst[1], SRC_DOWNTIME))
         most = sorted(per_line, key=lambda x: (-x[2], x[0].name))[0]
         if most[2] > 0:
             figs.append(Fig("most-incidents", "Most incidents", f"Most incidents opened: {most[0].name}, {most[2]}",

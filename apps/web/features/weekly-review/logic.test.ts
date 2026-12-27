@@ -65,7 +65,8 @@ test("typing in a field is not navigation", () => {
 test("changed figures are named in plain words", () => {
   assert.equal(changedLabel("kpi.oee"), "OEE");
   assert.equal(changedLabel("kpi.availability"), "Availability");
-  assert.equal(changedLabel("downtime.minutes"), "Unplanned downtime (min)");
+  assert.equal(changedLabel("downtime.minutes"), "Downtime (min)");
+  assert.equal(changedLabel("downtime.stopped_minutes"), "Time with a machine stopped (min)");
   assert.equal(changedLabel("loss.E-STOP"), "Loss: E-STOP");
   assert.equal(changedLabel("fixes.week"), "Minutes recovered this week");
   assert.equal(changedLabel("tickets.Controls.overdue"), "Controls: tickets overdue");

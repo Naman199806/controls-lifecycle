@@ -8,7 +8,8 @@ it starts on. The roll-up for any window (a shift, the last 24 h, one day) reads
     plan       = planned output per shift x the share of each shift that falls in the window
     attainment = output / plan
     scrap rate = scrap / (good + scrap)
-    unplanned  = minutes of unplanned stops in the window (time union across machines, planned stops win)
+    unplanned  = time with a machine stopped: the union of unplanned stops across machines, planned stops win.
+                 Not the downtime, which adds machine minutes up (rules.downtime, brief 357)
     OEE        = rules.kpi.oee (ISO 22400-2)
     safety     = safety events the shift leads reported on their signed reports (none reported: no data)
     flags      = out-of-spec events and SPC rule flags (rules.spc) that started in the window
@@ -351,16 +352,16 @@ def sqdc_tiles(r: Rollup, th: Thresholds) -> list[Tile]:
     # Cost
     limit = th.max_unplanned_minutes * r.shifts
     limit_txt = f"{limit:g} min"
-    c_rule = (f"Red when unplanned downtime is above {th.max_unplanned_minutes:g} min per shift"
+    c_rule = (f"Red when the time with a machine stopped is above {th.max_unplanned_minutes:g} min per shift"
               + (f" ({limit_txt} for this period)" if r.shifts != 1 else ""))
     if not r.has_counts and not r.stops:
-        tiles.append(Tile("cost", "Cost", "no_data", None, "min unplanned", "—",
+        tiles.append(Tile("cost", "Cost", "no_data", None, "min stopped", "—",
                           ("No production or downtime data for this period",), c_rule))
     else:
         red = r.unplanned_minutes > limit
-        tiles.append(Tile("cost", "Cost", "red" if red else "green", r.unplanned_minutes, "min unplanned",
+        tiles.append(Tile("cost", "Cost", "red" if red else "green", r.unplanned_minutes, "min stopped",
                           f"{r.unplanned_minutes:g} min",
-                          (f"{r.unplanned_minutes:g} min unplanned downtime, limit {limit_txt}",) if red else (),
+                          (f"A machine was stopped for {r.unplanned_minutes:g} min, limit {limit_txt}",) if red else (),
                           c_rule))
     return tiles
 

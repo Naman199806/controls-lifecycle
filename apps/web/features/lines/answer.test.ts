@@ -38,3 +38,11 @@ test("what is being done about the biggest loss: open work on that machine, else
   assert.deepEqual(lossAction(loss, [{ title: "x", machine_id: "m2", href: "/i/2" }]), { text: "Nothing open on Filler for this yet.", href: null });
   assert.equal(lossAction(null, []), null);
 });
+
+test("a baseline from another record is said, never compared (brief 357)", () => {
+  const got = lineAnswer([n({ this_week: 39, baseline_week: 153, change: null, better: null })], 3, null, { week: "stop_log", baseline: "work_orders" });
+  assert.deepEqual(got, { text: "39 minutes lost to stops this week, counted from the stop log. The baseline was counted from work orders, so the two are not compared.", tone: "neutral" });
+  const same = { week: "stop_log", baseline: "stop_log" };
+  assert.equal(lineAnswer([n({})], 4, null, same).text, lineAnswer([n({})], 4).text);
+  assert.equal(numberChange(n({ change: null, better: null })), "not compared");
+});
