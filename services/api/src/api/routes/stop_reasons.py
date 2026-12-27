@@ -220,8 +220,7 @@ class StopCoverageOut(BaseModel):
     downtime_minutes: float
     with_reason_minutes: float
     shifts: list[StopCoverageShift]
-    rule: str = ("A view of the stop log. The total is the stop log's downtime for these days (rules.downtime); the share "
-                 "is the minutes of stops that have a reason, over that total.")
+    rule: str = "The share is the minutes of finished stops that have a reason, over the minutes of all finished stops."
     running_minutes: float = Field(
         default=0, description="Part of downtime_minutes from a stop still running; the share is of finished stops")
     line_source: Optional[downtime_api.SourceName] = Field(

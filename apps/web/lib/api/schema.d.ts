@@ -52682,7 +52682,7 @@ export interface components {
             pct: number | null;
             /**
              * Rule
-             * @default A view of the stop log. The total is the stop log's downtime for these days (rules.downtime); the share is the minutes of stops that have a reason, over that total.
+             * @default The share is the minutes of finished stops that have a reason, over the minutes of all finished stops.
              */
             rule: string;
             /**
