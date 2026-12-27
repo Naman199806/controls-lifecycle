@@ -33,3 +33,6 @@ def _fresh_database_per_module(request):
             yield
         finally:
             os.environ["STORE_TEST_DATABASE_URL"] = _BASE_URL
+
+# brief 357: the dry run drives the API over a fake store, so the downtime read is faked from it too
+from downtime_fake import _downtime_reads_the_faked_stop_log  # noqa: E402,F401 - autouse

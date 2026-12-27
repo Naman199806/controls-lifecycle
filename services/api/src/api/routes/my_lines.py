@@ -17,6 +17,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from rules import my_lines as R
 
+from .. import downtime as downtime_api
 from ..db import tenant_db
 from ..deps import require
 
@@ -41,6 +42,10 @@ class MyLineDowntime(BaseModel):
     week_normal: Optional[float]
     today_over: bool
     week_over: bool
+    source: downtime_api.SourceName = "none"
+    week_start: Optional[datetime] = None
+    until: Optional[datetime] = None
+    other: Optional[downtime_api.DowntimeOtherOut] = None
 
 
 class MyLineOee(BaseModel):

@@ -2,6 +2,7 @@
  "read": {
   "/kpis/imports/{import_id}": "shared",
   "/kpis/summary": "shared",
+  "/lines/{line_id}/downtime": "shared",
   "/lines/{line_id}/kpis": "shared"
  },
  "write": {

@@ -187,10 +187,22 @@ def numbers_of(f: Facts) -> dict[str, Any]:
             "open_work_orders": len(f.work_orders), "fixes": len(f.fixes)}
 
 
+def _downtime_kept(d: Any) -> dict[str, Any]:
+    """What the handover is signed with: the number's source and the other source's total at the time."""
+    other = d.other
+    return {"source": d.source, "minutes": d.minutes, "stops": d.stops, "stopped_minutes": d.stopped_minutes,
+            "start": d.start.isoformat(), "end": d.end.isoformat(),
+            "other": None if other is None else
+            {"source": other.source, "minutes": other.minutes, "stops": other.stops},
+            "difference_minutes": d.difference_minutes, "log_from": d.log_from.isoformat() if d.log_from else None}
+
+
 def summary_of(shift_name: str, n: dict[str, Any], items: Sequence[Item]) -> str:
     """One fixed sentence set from the numbers: what a person reads first. Not model-written."""
     parts = [f"Shift {shift_name}: {n['stop_count']} unplanned stop{'s' if n['stop_count'] != 1 else ''}, "
-             f"{round(n['stop_minutes'])} min lost."]
+             f"{round(n['stop_minutes'])} min of downtime."]
+    if (n.get("downtime") or {}).get("source") == "work_orders":
+        parts.append("Counted from work orders: there is no stop log for this shift.")
     if n["still_down"]:
         parts.append(f"{n['still_down']} still down.")
     if n["safety_alarms"]:
@@ -205,12 +217,22 @@ def summary_of(shift_name: str, n: dict[str, Any], items: Sequence[Item]) -> str
 
 # ---- reading the shift's records ----------------------------------------------------------------------
 
-def collect(s: TenantSession, line_id: UUID, start_at: datetime, end_at: datetime) -> Facts:
-    """The shift's own records for one line. Bounded; every candidate carries its source id and app link."""
+def collect(s: TenantSession, line_id: UUID, start_at: datetime, end_at: datetime, *,
+            downtime: Any = None) -> Facts:
+    """The shift's own records for one line. Bounded; every candidate carries its source id and app link.
+    ``downtime`` is the shift's ``rules.downtime`` choice (the services pass it: this package cannot import rules);
+    without it the stops are the stop log's."""
     require_visible(s, "line", line_id)
     lid = str(line_id)
     f = Facts()
-    for r in rows(s, """select d.id, coalesce(nullif(d.reason_text, ''), nullif(d.reason_code, ''), 'Unreasoned stop') as why,
+    if downtime is not None:
+        for x in downtime.records:
+            wo = x.source == "work_orders"
+            f.stops.append(Candidate(
+                "loss", str(x.reason_text or x.reason_code or "Unreasoned stop"), "work_order" if wo else "stop", x.id,
+                f"/work-orders?wo={x.id}" if wo else f"/lines/{lid}/live",
+                max((min(x.ended_at, end_at) - max(x.started_at, start_at)).total_seconds() / 60.0, 0.0), x.started_at))
+    for r in [] if downtime is not None else rows(s, """select d.id, coalesce(nullif(d.reason_text, ''), nullif(d.reason_code, ''), 'Unreasoned stop') as why,
                                extract(epoch from (least(d.ended_at, :b) - greatest(d.started_at, :a))) / 60.0 as mins,
                                d.started_at
                         from downtime_event d
@@ -293,7 +315,8 @@ def find(s: TenantSession, line_id: UUID, start_at: datetime) -> Optional[Handov
     return _map(r) if r else None
 
 
-def build_draft(s: TenantSession, line_id: UUID, *, shift_name: str, start_at: datetime, end_at: datetime) -> Handover:
+def build_draft(s: TenantSession, line_id: UUID, *, shift_name: str, start_at: datetime, end_at: datetime,
+                downtime: Any = None) -> Handover:
     """Create the draft for this line and shift, or rebuild it from the records as they are now. The lead's note and
     voice note survive a rebuild. A signed handover is never rebuilt."""
     start_at, end_at = _aware(start_at, "start_at"), _aware(end_at, "end_at")
@@ -306,9 +329,11 @@ def build_draft(s: TenantSession, line_id: UUID, *, shift_name: str, start_at: d
     if cur is not None and cur.status != "draft":
         raise StoreInvalidTransition("this handover is signed: it can no longer be rebuilt",
                                      details={"status": cur.status, "allowed": ["draft"]})
-    facts = collect(s, line_id, start_at, end_at)
+    facts = collect(s, line_id, start_at, end_at, downtime=downtime)
     items = select_items(facts)
     nums = numbers_of(facts)
+    if downtime is not None:
+        nums["downtime"] = _downtime_kept(downtime)
     unread = line_not_read(s, line_id, start_at, end_at)
     if unread:
         nums["not_read"] = unread

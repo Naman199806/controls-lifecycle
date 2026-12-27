@@ -5663,6 +5663,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/downtime": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Line Downtime
+         * @description One line's downtime in a window, and the stops that are in only one of its two records (brief 357).
+         */
+        get: operations["line_downtime_lines__line_id__downtime_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/draft-layout": {
         parameters: {
             query?: never;
@@ -24023,6 +24043,7 @@ export interface components {
             cost_per_hour: number;
             /** Cost Source */
             cost_source: string;
+            downtime?: components["schemas"]["DowntimeOut"] | null;
             /** Empty */
             empty?: string | null;
             /** Rows */
@@ -26430,6 +26451,149 @@ export interface components {
                     [key: string]: (number | null)[];
                 };
             };
+        };
+        /** DowntimeDetailOut */
+        DowntimeDetailOut: {
+            /**
+             * Difference Minutes
+             * @description The other source's minutes less these
+             */
+            difference_minutes?: number | null;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /**
+             * Log From
+             * @description The stop log begins here, inside the window
+             */
+            log_from?: string | null;
+            /**
+             * Minutes
+             * @description Downtime: unplanned stop minutes added up over machines
+             */
+            minutes: number;
+            /** Mttr Minutes */
+            mttr_minutes?: number | null;
+            /**
+             * Only Here
+             * @description Stops the chosen source has and the other does not
+             */
+            only_here: components["schemas"]["DowntimeStopOut"][];
+            /**
+             * Only There
+             * @description Stops only the other source has
+             */
+            only_there: components["schemas"]["DowntimeStopOut"][];
+            /** @description The other source's totals, never added */
+            other?: components["schemas"]["DowntimeOtherOut"] | null;
+            /**
+             * Source
+             * @description The stop log when it covers the window, else failure work orders
+             * @enum {string}
+             */
+            source: "stop_log" | "work_orders" | "none";
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /**
+             * Stopped Minutes
+             * @description Time with a machine stopped (wall clock); not the downtime
+             */
+            stopped_minutes: number;
+            /** Stops */
+            stops: number;
+        };
+        /** DowntimeOtherOut */
+        DowntimeOtherOut: {
+            /** Minutes */
+            minutes: number;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "stop_log" | "work_orders" | "none";
+            /** Stops */
+            stops: number;
+        };
+        /**
+         * DowntimeOut
+         * @description A line's downtime in one window, with the source it was counted from.
+         */
+        DowntimeOut: {
+            /**
+             * Difference Minutes
+             * @description The other source's minutes less these
+             */
+            difference_minutes?: number | null;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /**
+             * Log From
+             * @description The stop log begins here, inside the window
+             */
+            log_from?: string | null;
+            /**
+             * Minutes
+             * @description Downtime: unplanned stop minutes added up over machines
+             */
+            minutes: number;
+            /** Mttr Minutes */
+            mttr_minutes?: number | null;
+            /** @description The other source's totals, never added */
+            other?: components["schemas"]["DowntimeOtherOut"] | null;
+            /**
+             * Source
+             * @description The stop log when it covers the window, else failure work orders
+             * @enum {string}
+             */
+            source: "stop_log" | "work_orders" | "none";
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /**
+             * Stopped Minutes
+             * @description Time with a machine stopped (wall clock); not the downtime
+             */
+            stopped_minutes: number;
+            /** Stops */
+            stops: number;
+        };
+        /** DowntimeStopOut */
+        DowntimeStopOut: {
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Id */
+            id: string;
+            /** Machine Id */
+            machine_id?: string | null;
+            /** Machine Name */
+            machine_name?: string | null;
+            /** Minutes */
+            minutes: number;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "stop_log" | "work_orders" | "none";
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
         };
         /** DraftCreatedOut */
         DraftCreatedOut: {
@@ -28911,6 +29075,10 @@ export interface components {
              */
             as_of: string;
             baseline: components["schemas"]["FocusWindowOut"];
+            /** Baseline Source */
+            baseline_source?: ("stop_log" | "work_orders" | "none") | null;
+            /** @description This week's downtime and source */
+            downtime?: components["schemas"]["DowntimeOut"] | null;
             /** Fix First */
             fix_first: components["schemas"]["FocusFixFirstOut"][];
             /**
@@ -28927,7 +29095,7 @@ export interface components {
             line_name: string;
             /**
              * Method
-             * @default A stop is a corrective work order (or one with a failure code) on a machine of this line, from the plant's CMMS. Downtime minutes: the sum of the stops' recorded downtime. MTTR: mean minutes from a stop's work order opening to closing (closed stops only). Repeat stop: a stop with the same fault on the same machine as one in the 14 days before it (rules.repeat_faults). This week is the last 7 days; the baseline week is the 30 days before the pilot started (or before this week when there is no pilot), scaled to 7 days. MTTR is an average, so it is not scaled.
+             * @default Downtime is unplanned stop minutes added up over the line's machines, from the stop log when it covers the window and from failure work orders when there is no stop log; the two are never added together (rules.downtime). Time to repair: downtime divided by the number of stops. Repeat stop: a stop with the same fault on the same machine as one in the 14 days before it. This week is the last 7 days; the baseline week is the 30 days before the pilot started (or before this week when there is no pilot), scaled to 7 days, from the same source when it covers them. Time to repair is an average, so it is not scaled.
              */
             method: string;
             /** Notes */
@@ -29139,6 +29307,8 @@ export interface components {
              * Format: date-time
              */
             start: string;
+            /** Thinned */
+            thinned?: number | null;
         };
         /** GapsIn */
         GapsIn: {
@@ -32866,6 +33036,13 @@ export interface components {
         KpiSummaryOut: {
             change: components["schemas"]["KpiChange"];
             current: components["schemas"]["KpiOee"];
+            /**
+             * Downtime Sources
+             * @description Lines counted from each source
+             */
+            downtime_sources?: {
+                [key: string]: number;
+            };
             /** Has Data */
             has_data: boolean;
             /** Lines */
@@ -33666,6 +33843,8 @@ export interface components {
             change: components["schemas"]["KpiChange"];
             current: components["schemas"]["KpiOee"];
             data: components["schemas"]["KpiDataCounts"];
+            /** @description The window's downtime and the source the losses and MTTR are counted from */
+            downtime?: components["schemas"]["DowntimeOut"] | null;
             /**
              * Gap Machines
              * @description The machines the unread source feeds
@@ -37264,6 +37443,8 @@ export interface components {
             calendar_is_default: boolean;
             /** Carried */
             carried: number;
+            /** @description Last 24 h, with its source */
+            downtime?: components["schemas"]["DowntimeOut"] | null;
             /**
              * Incident Actions
              * @description Open incident action items on this line not yet on the meeting list
@@ -38582,16 +38763,27 @@ export interface components {
         MyLineDowntime: {
             /** Normal Day */
             normal_day: number | null;
+            other?: components["schemas"]["DowntimeOtherOut"] | null;
+            /**
+             * Source
+             * @default none
+             * @enum {string}
+             */
+            source: "stop_log" | "work_orders" | "none";
             /** Today */
             today: number | null;
             /** Today Over */
             today_over: boolean;
+            /** Until */
+            until?: string | null;
             /** Week */
             week: number | null;
             /** Week Normal */
             week_normal: number | null;
             /** Week Over */
             week_over: boolean;
+            /** Week Start */
+            week_start?: string | null;
         };
         /** MyLineGap */
         MyLineGap: {
@@ -39924,6 +40116,8 @@ export interface components {
             buffer_depth: number;
             /** Clock Offset S */
             clock_offset_s?: number | null;
+            /** Holds Hours */
+            holds_hours?: number | null;
             /** Last Tag Time */
             last_tag_time?: string | null;
             /** Sent At */
@@ -50618,6 +50812,8 @@ export interface components {
             can_edit: boolean;
             /** Can Sign */
             can_sign: boolean;
+            /** @description The shift's downtime and its source; null on reports built before brief 357 */
+            downtime?: components["schemas"]["DowntimeOut"] | null;
             /** Edits */
             edits: components["schemas"]["EditOut"][];
             /**
@@ -55123,6 +55319,11 @@ export interface components {
             /** Line */
             line: string;
             now: components["schemas"]["KpiOut"];
+            /**
+             * Now Source
+             * @description stop_log | work_orders | none
+             */
+            now_source?: string | null;
             pilot: components["schemas"]["PilotOut"];
             /** Plant */
             plant: string;
@@ -55130,6 +55331,8 @@ export interface components {
             report_filename: string;
             /** Results */
             results: components["schemas"]["ResultOut"][];
+            /** Source Note */
+            source_note?: string | null;
             /** Waiting */
             waiting: number;
         };
@@ -71330,6 +71533,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DoeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_downtime_lines__line_id__downtime_get: {
+        parameters: {
+            query: {
+                /** @description Window start (ISO 8601, UTC) */
+                start: string;
+                /** @description Window end (ISO 8601, UTC) */
+                end: string;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DowntimeDetailOut"];
                 };
             };
             /** @description Validation Error */

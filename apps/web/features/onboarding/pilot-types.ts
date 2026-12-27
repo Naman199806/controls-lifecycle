@@ -73,6 +73,8 @@ export interface Tracker {
   pilot: Pilot; line: string; plant: string; as_of: string; now: Kpis; compare: KpiCompare[];
   /** rules.impact (brief 140): windows, every number with its formula, and the comparability checks. */
   impact: ImpactResult;
+  /** Brief 357: where "now" was counted from, and a sentence when the baseline used the other record. */
+  now_source?: string | null; source_note?: string | null;
   downtime_cost_change: number | null; results: PilotResult[]; confirmed: number; waiting: number; report_filename: string;
 }
 

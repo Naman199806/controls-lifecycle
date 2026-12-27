@@ -118,9 +118,10 @@ def test_eviction_warns_only_when_it_breaks_the_seven_day_promise():
     assert b.dropped == 0
     b.add(later[1:], now=1_000_000 + 8 * day + 60)     # now one is lost; it was 8 days old: allowed
     assert b.dropped == 1 and b.early_evictions == 0
-    assert "older than 7 days" in b.eviction_warning
+    assert "evicted 1 old value(s)" in b.eviction_warning
     b.add([Value("A", 11 + i, T0 + timedelta(seconds=11 + i)) for i in range(3)], now=1_000_000 + 8 * day + 120)
-    assert b.early_evictions >= 1 and "younger than 7 days" in b.eviction_warning
+    assert b.early_evictions >= 1 and "dropped oldest-first" in b.eviction_warning
+    assert "7 days" not in b.eviction_warning          # brief 362: the measured hours, not a promise
 
 
 def test_an_old_buffer_file_without_the_new_columns_still_opens(tmp_path):
@@ -286,6 +287,24 @@ def test_a_server_error_halfway_through_a_flush_keeps_order(tmp_path):
     assert len(api.order) == 8000 == len(set(api.order))
     keys = [k for k in api.order if k[0] == "A"]
     assert [k[1] for k in keys] == sorted(k[1] for k in keys)
+
+
+def test_after_a_long_outage_the_next_try_is_at_most_half_a_minute_away():
+    sim = Sim()
+    api = ChaosApi(sim)
+    b = SignalBuffer(":memory:")
+    up = make_uplink(api, sim)
+    run_plant(sim, b, up, 5, flush=False)
+    api.down = True
+    for _ in range(3600):                       # an hour without the server, asked every second
+        sim.now += 1
+        up.flush(b)
+    api.down = False
+    for waited in range(1, 32):
+        sim.now += 1
+        if up.flush(b).sent:
+            break
+    assert waited <= 30 and b.count() == 0
 
 
 def test_health_is_sent_with_each_batch_rate_per_machine_lag_depth_and_last_error(tmp_path):

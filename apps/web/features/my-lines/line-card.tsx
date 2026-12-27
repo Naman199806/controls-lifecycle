@@ -8,6 +8,7 @@ import { TrustBadge } from "@/features/data-quality/trust-badge";
 import { goalLine } from "@/features/metric-source/reading";
 import { actions, normalText, ownerText } from "./logic";
 import type { LineCardData } from "./types";
+import { DowntimeSource } from "@/components/metric/downtime-source";
 
 function Figure({ label, value, hint, bad }: { label: string; value: ReactNode; hint?: ReactNode; bad?: boolean }) {
   return (
@@ -50,6 +51,13 @@ export function LineCard({ card, readOnly = false }: { card: LineCardData; readO
           <Figure label="Biggest loss this week" value={loss ? loss.label : "None"}
             hint={loss ? <>{loss.machine_name && `${loss.machine_name} · `}<MetricValue kpi="downtime_minutes" value={loss.minutes} period="this week so far" /></> : undefined} />
         </dl>
+      )}
+      {!card.connect && d?.source && (
+        <div className="px-4 pt-2">
+          <DowntimeSource lineId={card.line_id} down={{ source: d.source, start: d.week_start ?? "", end: d.until ?? "",
+            minutes: d.week ?? 0, stops: 0, other: d.other,
+            difference_minutes: d.other && d.week != null ? d.other.minutes - d.week : null }} />
+        </div>
       )}
       <dl className="grid grid-cols-2 gap-3 px-4 py-3 lg:grid-cols-4">
         <Figure label="Stops waiting for a reason" value={card.stops_waiting} />

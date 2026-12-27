@@ -64,7 +64,7 @@ def test_summary_is_a_fixed_sentence_from_the_numbers():
     f = h.Facts(stops=[c("loss", "Jam", "s1", 20)], still_down=[c("down", "x", "i1")])
     n = h.numbers_of(f)
     assert n["stop_count"] == 1 and n["stop_minutes"] == 20 and n["still_down"] == 1
-    assert h.summary_of("B", n, h.select_items(f)) == "Shift B: 1 unplanned stop, 20 min lost. 1 still down. Biggest loss: Jam: 20 min in 1 stop."
+    assert h.summary_of("B", n, h.select_items(f)) == "Shift B: 1 unplanned stop, 20 min of downtime. 1 still down. Biggest loss: Jam: 20 min in 1 stop."
 
 
 def test_unacknowledged_is_overdue_after_thirty_minutes():

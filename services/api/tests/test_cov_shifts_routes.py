@@ -200,6 +200,9 @@ def env(monkeypatch):
     fake.line_names[line.id] = "Line 1"
     runs, events = [], []
     monkeypatch.setattr(routes, "_kpi_inputs", lambda sess, lid, a, b: _kpi(runs, events, a, b))
+    # brief 357: downtime is read through store.downtime, faked (conftest) from this stop log
+    monkeypatch.setattr(store.kpis, "events_for_line", lambda sess, lid, a, b: _kpi(runs, events, a, b)[3],
+                        raising=False)
     return c, who, fake, line, runs, events
 
 

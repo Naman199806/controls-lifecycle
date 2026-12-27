@@ -28,12 +28,13 @@ from typing import Optional
 
 import httpx
 
-from collector import __version__
+from collector import __version__, space
 
 log = logging.getLogger("collector.heartbeat")
 
 INTERVAL_S = 60.0
-DEFAULT_CAPACITY = 2_000_000          # rows one connection buffer holds before it evicts (mapping.buffer default)
+DEFAULT_CAPACITY = 2_000_000          # reported while there is too little waiting to size the buffer from
+EMPTY_DEPTH = 10_000                  # below this the database's own pages outweigh the values
 PATH = "/collector/heartbeat"
 
 
@@ -42,6 +43,7 @@ class Snapshot:
     buffer_depth: int
     buffer_capacity: int
     last_tag_time: Optional[datetime]
+    holds_hours: Optional[float] = None       # how long an outage the buffers last at the measured rate (brief 362)
 
 
 class TagClock:
@@ -74,9 +76,25 @@ def _parse(ts: datetime | str | None) -> Optional[datetime]:
     return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
 
 
-def read_buffers(state_dir: Path, *, capacity_per_buffer: int = DEFAULT_CAPACITY) -> Snapshot:
-    """Depth, capacity and newest value time over every ``connection-*.sqlite`` buffer, opened read-only."""
-    depth = cap = 0
+def _waiting(db: sqlite3.Connection) -> tuple[int, Optional[str], int]:
+    """(values waiting, newest value time, bytes in use) of one buffer, also one an older version wrote."""
+    n, top = db.execute("SELECT COUNT(*), MAX(ts) FROM signal").fetchone()
+    try:
+        packed = db.execute("SELECT COALESCE(SUM(n), 0) FROM chunk").fetchone()[0]
+        newest = db.execute("SELECT ts FROM seen ORDER BY ts DESC LIMIT 1").fetchone() if packed else None
+    except sqlite3.Error:
+        packed, newest = 0, None
+    if newest and (top is None or newest[0] > top):
+        top = newest[0]
+    return int(n) + int(packed), top, space.live_bytes(db)
+
+
+def read_buffers(state_dir: Path, *, capacity_per_buffer: Optional[int] = None, max_bytes: int = space.MAX_BYTES,
+                 floor_bytes: int = space.FLOOR_BYTES) -> Snapshot:
+    """Depth, capacity and newest value time over every ``connection-*.sqlite`` buffer, opened read-only. The limit is
+    disk space, so the capacity is the depth plus what still fits at the size the waiting values have (or, with
+    `capacity_per_buffer`, the row limit someone set)."""
+    depth = used = buffers = 0
     newest: Optional[datetime] = None
     for path in sorted(Path(state_dir).glob("connection-*.sqlite")):
         try:
@@ -84,17 +102,23 @@ def read_buffers(state_dir: Path, *, capacity_per_buffer: int = DEFAULT_CAPACITY
         except sqlite3.Error:
             continue
         try:
-            n, top = db.execute("SELECT COUNT(*), MAX(ts) FROM signal").fetchone()
+            n, top, size = _waiting(db)
         except sqlite3.Error:
             continue
         finally:
             db.close()
-        depth += int(n)
-        cap += capacity_per_buffer
+        depth, used, buffers = depth + n, used + size, buffers + 1
         t = _parse(top)
         if t and (newest is None or t > newest):
             newest = t
-    return Snapshot(depth, cap or capacity_per_buffer, newest)
+    hours = space.holds_hours(state_dir, max_bytes=max_bytes, floor_bytes=floor_bytes)
+    if capacity_per_buffer:
+        cap = capacity_per_buffer * max(1, buffers)
+    else:
+        room = space.allowance(used, space.free_disk(Path(state_dir)), max_bytes=max_bytes, floor_bytes=floor_bytes)
+        fill = min(1.0, used / room) if depth > EMPTY_DEPTH else 0.0      # an empty database still has pages
+        cap = max(depth + 1, int(depth / fill)) if fill else DEFAULT_CAPACITY
+    return Snapshot(depth, cap, newest, hours)
 
 
 class Heartbeat:
@@ -108,9 +132,10 @@ class Heartbeat:
 
     @classmethod
     def from_config(cls, cfg, http: httpx.Client, *, site: str, tag_clock: Optional[TagClock] = None,
-                    capacity_per_buffer: int = DEFAULT_CAPACITY, **kw) -> "Heartbeat":
+                    capacity_per_buffer: Optional[int] = None, **kw) -> "Heartbeat":
         return cls(http, site=site, tag_clock=tag_clock, snapshot=lambda: read_buffers(
-            cfg.state_dir, capacity_per_buffer=capacity_per_buffer), **kw)
+            cfg.state_dir, capacity_per_buffer=capacity_per_buffer, max_bytes=cfg.buffer_max_mb * 1024**2,
+            floor_bytes=cfg.buffer_free_floor_mb * 1024**2), **kw)
 
     def payload(self) -> dict:
         snap = self._snapshot()
@@ -122,13 +147,18 @@ class Heartbeat:
             body["last_tag_time"] = max(seen).isoformat()
         if self.offset_s is not None:
             body["clock_offset_s"] = self.offset_s
+        if snap.holds_hours is not None:
+            body["holds_hours"] = round(min(snap.holds_hours, 1e6), 1)
         return body
 
     def send(self) -> bool:
         """One heartbeat. Never raises: a missed beat is what the other side alerts on, and the next one retries."""
         t0 = self._wall()
         try:
-            r = self.http.post(PATH, json=self.payload())
+            body = self.payload()
+            r = self.http.post(PATH, json=body)
+            if r.status_code == 422 and body.pop("holds_hours", None) is not None:    # an API older than this collector
+                r = self.http.post(PATH, json=body)
             self._note_server_time(r, t0, self._wall())
             r.raise_for_status()
         except httpx.HTTPError as e:
@@ -166,7 +196,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="collector.heartbeat", description="Send a heartbeat to the API every 60 s.")
     ap.add_argument("--config", required=True)
     ap.add_argument("--site", required=True, help="a name the on-call person recognises, e.g. 'Plant 1 / Line 3'")
-    ap.add_argument("--buffer-max-rows", type=int, default=DEFAULT_CAPACITY)
+    ap.add_argument("--buffer-max-rows", type=int, default=None, help="only if the connections set buffer_max_rows")
     ap.add_argument("--once", action="store_true")
     a = ap.parse_args(argv)
     cfg = load_config(a.config, check_folders=False)

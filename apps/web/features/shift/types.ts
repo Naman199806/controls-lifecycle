@@ -63,6 +63,7 @@ export interface Edit { at: string; by?: string | null; by_name?: string | null;
 export interface Ref { id: string; name: string }
 
 export interface ShiftReport {
+  downtime?: import("@/components/metric/downtime-source").Downtime | null;
   id: string;
   href: string;
   line: Ref;
@@ -173,6 +174,7 @@ export interface IncidentActionRef {
 }
 
 export interface MeetingBoard {
+  downtime?: import("@/components/metric/downtime-source").Downtime | null;
   line: Ref;
   today: string;
   window_start: string;

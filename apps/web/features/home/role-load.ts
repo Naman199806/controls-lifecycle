@@ -25,10 +25,10 @@ const lite = (i: Awaited<ReturnType<typeof listIncidents>>["items"][number]): St
 async function manager(): Promise<RoleCard[]> {
   const [lines, pilots] = await Promise.all([loadAllLines(), soft(listLivePilots())]);
   const weeks: LineWeek[] = await Promise.all(lines.slice(0, MAX_LINES).map(async (l) => {
-    const month = await lineKpis(l.id, l.name, 30);
+    const [month, week] = await Promise.all([lineKpis(l.id, l.name, 30), lineKpis(l.id, l.name, 7)]);
     const trend = month?.trend ?? [];
     const hasData = (month?.data?.runs ?? 0) + (month?.data?.events ?? 0) > 0 || trend.some((d) => (d.inputs?.planned_production_minutes ?? 0) > 0);
-    return { lineId: l.id, lineName: l.name, hasData, ...weekVsBaseline(trend) };
+    return { lineId: l.id, lineName: l.name, hasData, ...weekVsBaseline(trend, week?.downtime, month?.downtime) };
   }));
   const worst = (pilots ?? []).sort((a, b) => ({ red: 0, amber: 1, green: 2 })[a.status] - ({ red: 0, amber: 1, green: 2 })[b.status])[0] ?? null;
   return managerCards(weeks, worst);
@@ -58,7 +58,7 @@ async function lineOwner(lineId: string | null): Promise<RoleCard[]> {
     lineId: line.id, lineName: line.name,
     hasData: (month?.data?.runs ?? 0) + (month?.data?.events ?? 0) > 0 || trend.some((d) => (d.inputs?.planned_production_minutes ?? 0) > 0),
     todayMinutes: trend.length ? trend[trend.length - 1].inputs?.unplanned_downtime_minutes ?? 0 : 0,
-    weekMinutes: weekVsBaseline(trend).weekMinutes,
+    weekMinutes: weekVsBaseline(trend, week?.downtime, month?.downtime).weekMinutes,
     topLoss: top ? { label: top.reason_text ?? top.label, minutes: Math.round(top.minutes) } : null,
     nextStep: proposals ? topImprovement(proposals.items) : null,
     openStops: (page?.items ?? []).filter((i) => i.line_id === line.id).map(lite),

@@ -72,6 +72,7 @@ class SiteBeat:
     clock_offset_s: Optional[float]
     received_at: datetime
     first_seen: datetime = field(default_factory=utcnow)
+    holds_hours: Optional[float] = None
 
     @property
     def buffer_fraction(self) -> float:
@@ -90,7 +91,9 @@ def site_alerts(beat: SiteBeat, now: datetime) -> list[Alert]:
     if beat.buffer_fraction > BUFFER_FRACTION:
         out.append(Alert(f"buffer_high:{beat.tenant_id}:{beat.site}", "buffer_high", PAGE,
                          f"Site {beat.site} buffer is {beat.buffer_fraction:.0%} full "
-                         f"({beat.buffer_depth} of {beat.buffer_capacity} values): the uplink is not keeping up.",
+                         f"({beat.buffer_depth} of {beat.buffer_capacity} values): the uplink is not keeping up."
+                         + ("" if beat.holds_hours is None else
+                            f" It holds about {beat.holds_hours:.0f} hours at the current rate."),
                          since=beat.received_at, **where))
     if beat.clock_offset_s is not None and abs(beat.clock_offset_s) > CLOCK_OFFSET_S:
         out.append(Alert(f"clock_drift:{beat.tenant_id}:{beat.site}", "clock_drift", WARN,

@@ -9,6 +9,7 @@ import { Badge, Button, Card, CardHeader, EmptyState, Field, Input, Select, cx }
 import { addMeetingAction, updateMeetingAction } from "./api";
 import { CATEGORY_LABELS, STATE_LABELS, dueText, shiftHref, sortActions } from "./logic";
 import { SqdcTiles, TrendGrid } from "./sqdc-tiles";
+import { DowntimeSource } from "@/components/metric/downtime-source";
 import type { Category, MeetingBoard, NewMeetingAction, Problem } from "./types";
 
 const STATE_TONE = { overdue: "danger", open: "neutral", done: "success", cancelled: "neutral" } as const;
@@ -47,8 +48,9 @@ export function MeetingBoardView({ board, big = false, onReload }: { board: Meet
         </Card>
         <Card>
           <CardHeader title={<span className={big ? "text-xl" : undefined}>Top problems</span>} subtitle="Biggest unplanned losses, last 24 h (rules.kpi)" />
+          <div className="px-4 pt-2"><DowntimeSource down={board.downtime} lineId={board.line.id} /></div>
           {board.problems.length === 0 ? (
-            <div className="px-4 py-3"><EmptyState title="No unplanned stops in the last 24 h" body="Import the MES downtime log to see the losses here." /></div>
+            <div className="px-4 py-3"><EmptyState title="No unplanned stops in the last 24 h" body="Import a stop log or work orders to see the losses here." /></div>
           ) : (
             <ol className="divide-y divide-line">
               {board.problems.map((p, i) => <ProblemRow key={p.key} p={p} n={i + 1} big={big} today={board.today}

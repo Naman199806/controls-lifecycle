@@ -95,13 +95,13 @@ def test_shift_end_report_reaches_owner_and_next_shift_with_rule_numbers():
     [mail] = w.sent("email")
     assert mail.to == OWNER.hex[-4:] + "@example.com" or mail.to.endswith("@example.com")
     assert mail.subject == "End of shift: Filler line 1, Early"
-    for want in ("Output 3600 good units of 4000 planned (90.0%)", "Unplanned downtime 40 min in 2 stops",
+    for want in ("Output 3600 good units of 4000 planned (90.0%)", "Downtime 40 min in 2 stops, from the stop log",
                  "Incidents opened 2, resolved 1, open now 1", "Voice entries 3", "2026-12-08 Early (06:00-14:00 UTC)",
                  "https://app.example/lines/" + str(LINE1) + "/shifts"):
         assert want in mail.text, want
     figs = {f["id"]: f for f in owner_rows[0].data["figures"]}
     assert figs["output"]["value"] == 3600 and figs["voice"]["value"] == 3
-    assert "rules.shift.rollup" in figs["downtime"]["source"] and "voice" in figs["voice"]["source"]
+    assert "rules.downtime" in figs["downtime"]["source"] and "voice" in figs["voice"]["source"]
     assert all(r.status == "sent" for r in w.repo.rows)
     # an overlapping tick sends nothing new; a tick past the catch-up window neither
     before = len(w.repo.rows)
@@ -185,7 +185,7 @@ def test_weekly_plant_story_for_the_manager_on_monday():
     r = rows[0]
     assert r.subject == "Weekly plant story: Plant North" and r.data["period"] == "2026-W51"
     figs = {f["id"]: f["text"] for f in r.data["figures"]}
-    assert figs["worst-downtime"] == "Most unplanned downtime: Filler line 1, 40 min"
+    assert figs["worst-downtime"] == "Most downtime: Filler line 1, 40 min"
     assert figs["most-incidents"] == "Most incidents opened: Filler line 1, 2"
     assert figs["incidents"] == "Incidents opened 2, resolved 1, open now 1"
 

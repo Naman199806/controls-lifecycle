@@ -72,6 +72,8 @@ export interface KpiReliability {
 }
 
 export interface LineKpis {
+  /** Brief 357: the window's downtime and the record the losses and MTTR are counted from. */
+  downtime?: import("@/components/metric/downtime-source").Downtime | null;
   line: { id: string; name: string };
   window: KpiWindow;
   previous_window: KpiWindow;

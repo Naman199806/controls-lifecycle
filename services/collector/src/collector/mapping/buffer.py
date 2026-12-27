@@ -9,13 +9,18 @@ Exactly once, in order:
     The API dedupes on (connection, address, ts), so a batch whose answer was lost in the network is safe to resend.
   * only one batch is open at a time and rows go out oldest first, so per machine the order is the order they were read.
 
-Retention: nothing is evicted by age. Rows are only dropped, oldest first, when the disk cap (`max_rows`) is hit.
-Nothing is dropped silently (brief 358): the dropped stretch is written to the `gap` table in the same transaction, so
-it survives a restart and reaches the server before the values. The newest dropped value of each address is kept
-(`kept = 1`, outside the cap), because it is what the source still showed when the stretch ended.
-`min_retention_s` (default 7 days) is the promise: if an eviction removes a row younger than that, `eviction_warning`
-says so, and the health report carries it to the data-health page. This file is the collector's own local state,
-never a plant system.
+Disk (brief 362): a long backlog is packed (`pack.py`: every value comes back exactly) and the limit is disk space,
+`max_bytes` over all buffers of the folder, leaving `floor_bytes` of the disk free (`collector/space.py`). At the limit the oldest
+stretch of fast analog values (the addresses the map calls "speed") is thinned first: one minute keeps its first, last,
+lowest and highest value, untouched. Counters, states and faults are never thinned. Only then is the oldest stretch of
+everything dropped. Nothing is averaged, and nothing leaves silently: a thinned stretch is written to the `thinned`
+table and a dropped one to the `gap` table in the same transaction, so both survive a restart and reach the server
+before the values. The newest dropped value of each address is kept (`kept = 1`, outside the limit), because it is what
+the source still showed when the stretch ended.
+
+Catching up: once the oldest waiting value is two hours old, the queue splits. Values read from then on are the live lane, sent
+beside the backlog, so a long outage never holds back what the line does now. Each lane goes oldest first.
+This file is the collector's own local state, never a plant system.
 """
 from __future__ import annotations
 
@@ -30,11 +35,27 @@ from pathlib import Path
 from typing import Any, Iterable, Optional
 from zoneinfo import ZoneInfo
 
+from collector import space
+from collector.mapping import pack
+from collector.mapping.pack import Row
 from collector.sources.base import Value
 
 MIN_RETENTION_S = 7 * 24 * 3600
 DROPPED_REASON = "the collector's buffer was full: the oldest values were dropped before they could be sent"
 MAX_GAP_ADDRESSES = 2_000
+THINNED_REASON = ("the collector's buffer was full: fast analog values were thinned to the first, last, lowest and "
+                  "highest of each minute")
+THIN_BUCKET_S = 60
+PACK_AT = 10_000                     # unpacked values before a stretch is packed: a link that works never gets there
+PACK_ROWS = 5_000                    # values in one packed stretch (one upload batch)
+CHECK_SPACE_EVERY = 1_000            # values between two looks at the disk
+RATE_EVERY_S = 60.0
+HOT_ROW_BYTES = 90                   # one unpacked value on disk, measured
+BACKLOG_AFTER_S = 2 * 3600.0         # waiting this long: new values get their own lane (less drains in minutes)
+LIVE_KEEPS_S = 60.0                  # how much of the newest reading starts that lane
+VACUUM_OVER = 64 * 1024**2           # an emptied file with more than this unused is given back to the disk
+EVERY = 2**62
+COLUMNS = "id, address, ts, value, ts_source, read_at, gap_at"
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS signal (
@@ -50,8 +71,15 @@ CREATE TABLE IF NOT EXISTS seen (address TEXT PRIMARY KEY, ts TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS mark (name TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS gap (start TEXT PRIMARY KEY, stop TEXT NOT NULL, reason TEXT NOT NULL, addresses TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS batch (
-    batch_id TEXT PRIMARY KEY, seq INTEGER NOT NULL, first_id INTEGER NOT NULL, last_id INTEGER NOT NULL
+    batch_id TEXT PRIMARY KEY, seq INTEGER NOT NULL, first_id INTEGER NOT NULL, last_id INTEGER NOT NULL,
+    lane INTEGER NOT NULL DEFAULT 0            -- 1: live values sent ahead of a backlog
 );
+CREATE TABLE IF NOT EXISTS chunk (
+    first_id INTEGER PRIMARY KEY, last_id INTEGER NOT NULL, n INTEGER NOT NULL, read_at REAL, ts TEXT NOT NULL,
+    thinned INTEGER NOT NULL DEFAULT 0, data BLOB NOT NULL
+);
+CREATE TABLE IF NOT EXISTS thinned (start TEXT PRIMARY KEY, stop TEXT NOT NULL, addresses TEXT NOT NULL,
+                                    removed INTEGER NOT NULL);
 """
 
 
@@ -71,27 +99,36 @@ def plant_local_to_utc(local: datetime, tz_name: str) -> datetime:
 
 
 class SignalBuffer:
-    def __init__(self, path: Path | str, *, max_rows: int = 2_000_000, min_retention_s: float = MIN_RETENTION_S) -> None:
-        if str(path) != ":memory:":
-            Path(path).parent.mkdir(parents=True, exist_ok=True)
-        self.max_rows = max_rows
+    def __init__(self, path: Path | str, *, max_rows: Optional[int] = None, min_retention_s: float = MIN_RETENTION_S,
+                 max_bytes: int = space.MAX_BYTES, floor_bytes: int = space.FLOOR_BYTES,
+                 min_bytes: int = space.MIN_BYTES, pack_at: int = PACK_AT, pack_rows: int = PACK_ROWS) -> None:
+        self.path = None if str(path) == ":memory:" else Path(path)
+        if self.path is not None:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.max_rows = max_rows                  # a second limit, only when someone sets it
+        self.max_bytes, self.floor_bytes, self.min_bytes = max_bytes, floor_bytes, min_bytes
+        self.pack_at, self.pack_rows = max(pack_at, pack_rows), pack_rows
         self.min_retention_s = min_retention_s
         self._lock = threading.Lock()
         self._db = sqlite3.connect(str(path), check_same_thread=False)
         self._db.execute("PRAGMA journal_mode=WAL")
+        self._db.execute("PRAGMA journal_size_limit=16777216")
         self._db.executescript(SCHEMA)
-        cols = {r[1] for r in self._db.execute("PRAGMA table_info(signal)")}      # buffers written by an older version
-        if "ts_source" not in cols:
-            self._db.execute("ALTER TABLE signal ADD COLUMN ts_source TEXT NOT NULL DEFAULT 'source'")
-        if "read_at" not in cols:
-            self._db.execute("ALTER TABLE signal ADD COLUMN read_at REAL")
-        if "kept" not in cols:
-            self._db.execute("ALTER TABLE signal ADD COLUMN kept INTEGER NOT NULL DEFAULT 0")
-        if "gap_at" not in cols:
-            self._db.execute("ALTER TABLE signal ADD COLUMN gap_at TEXT")
+        for table, name, declared in (                                   # buffers written by an older version
+                ("signal", "ts_source", "TEXT NOT NULL DEFAULT 'source'"), ("signal", "read_at", "REAL"),
+                ("signal", "kept", "INTEGER NOT NULL DEFAULT 0"), ("signal", "gap_at", "TEXT"),
+                ("batch", "lane", "INTEGER NOT NULL DEFAULT 0")):
+            if name not in {r[1] for r in self._db.execute(f"PRAGMA table_info({table})")}:
+                self._db.execute(f"ALTER TABLE {table} ADD COLUMN {name} {declared}")
         self._db.execute("CREATE INDEX IF NOT EXISTS signal_kept ON signal(address) WHERE kept = 1")
         self._db.commit()
-        self._rows: Optional[int] = None          # rows that count toward the cap; None = count again
+        self._rows: Optional[int] = None          # rows that count toward the limit; None = count again
+        self._hot = 0                             # of those, the ones not packed yet
+        self._unchecked = CHECK_SPACE_EVERY       # look at the disk on the first write
+        self._last_packed: Optional[tuple[int, list[Row]]] = None
+        self._since: Optional[float] = None       # start of the current rate measurement
+        self._counted = 0
+        self._recent: list[Row] = []              # a sample of what is being read, to size a value before any packing
         self._rate: dict[int, dict[str, int]] = defaultdict(dict)       # second -> address -> values read (last minute)
 
     # ---- counters -------------------------------------------------------------------------------
@@ -122,11 +159,22 @@ class SignalBuffer:
             total = self._stat("dropped")
         if not total:
             return None
-        days = self.min_retention_s / 86400
         if early:
-            return (f"the disk buffer is full: {early} value(s) younger than {days:g} days were dropped oldest-first. "
-                    f"Raise buffer_max_rows or fix the uplink")
-        return f"the disk buffer evicted {total} old value(s) (all older than {days:g} days)"
+            return (f"the disk buffer is full: {total} value(s) were dropped oldest-first. It "
+                    f"{space.holds_words(self.holds_hours())}. Raise buffer_max_mb, free disk space or fix the uplink")
+        return f"the disk buffer evicted {total} old value(s)"
+
+    @property
+    def thinned(self) -> int:
+        """Fast analog values removed to make room; every stretch of them is told to the server."""
+        with self._lock:
+            return self._stat("thinned")
+
+    def holds_hours(self) -> Optional[float]:
+        if self.path is None:
+            return None
+        return space.holds_hours(self.path.parent, max_bytes=self.max_bytes, floor_bytes=self.floor_bytes,
+                                 min_bytes=self.min_bytes)
 
     # ---- writing --------------------------------------------------------------------------------
 
@@ -139,18 +187,25 @@ class SignalBuffer:
         if not rows:
             return 0
         with self._lock:
-            if self._rows is None:
-                self._rows = self._db.execute("SELECT COUNT(*) FROM signal WHERE kept = 0").fetchone()[0]
+            self._count_rows()
             marks = self._gap_marks(values, rows, read_at)
             self._db.executemany("INSERT INTO signal (address, ts, value, ts_source, read_at, gap_at) "
                                  "VALUES (?, ?, ?, ?, ?, ?)", [r + (m,) for r, m in zip(rows, marks)])
             self._db.executemany("INSERT INTO seen(address, ts) VALUES (?, ?) ON CONFLICT(address) "
                                  "DO UPDATE SET ts = max(ts, excluded.ts)", [(r[0], r[1]) for r in rows])
             self._rows += len(rows)
-            over = self._rows - self.max_rows
-            if over > 0:
-                self._evict(over, read_at)
-            self._db.commit()
+            self._hot += len(rows)
+            if self.max_rows is not None:
+                while self._rows > self.max_rows:
+                    self._thin_one() or self._evict(self._rows - self.max_rows, read_at)
+            while self._hot >= self.pack_at and self._pack():
+                pass
+            self._measure(rows, read_at)
+            self._unchecked += len(rows)
+            if self._unchecked >= CHECK_SPACE_EVERY:
+                self._unchecked = 0
+                self._keep_within_disk(read_at)
+            self._db.commit()                      # the values, the packing and every mark of them: all or nothing
             sec = self._rate[int(read_at)]
             for r in rows:
                 sec[r[0]] = sec.get(r[0], 0) + 1
@@ -179,38 +234,231 @@ class SignalBuffer:
             seen[address] = ts if before is None else max(before, ts)
         return out
 
-    def _evict(self, over: int, now: float) -> None:
-        victims = self._db.execute("SELECT id, address, ts, read_at, gap_at FROM signal WHERE kept = 0 "
-                                   "ORDER BY id LIMIT ?", (over,)).fetchall()
-        self._rows -= len(victims)
-        by_address: dict[str, list[tuple]] = defaultdict(list)
+    # ---- packed stretches (brief 362) ------------------------------------------------------------
+
+    def _count_rows(self) -> None:
+        if self._rows is None:
+            self._hot = self._db.execute("SELECT COUNT(*) FROM signal WHERE kept = 0").fetchone()[0]
+            self._rows = self._hot + self._db.execute("SELECT COALESCE(SUM(n), 0) FROM chunk").fetchone()[0]
+
+    def _unpack(self, first_id: int) -> list[Row]:
+        if self._last_packed is None or self._last_packed[0] != first_id:
+            data = self._db.execute("SELECT data FROM chunk WHERE first_id = ?", (first_id,)).fetchone()[0]
+            self._last_packed = (first_id, pack.decode(data))
+        return self._last_packed[1]
+
+    def _write_chunk(self, rows: list[Row], thinned: int) -> None:
+        self._db.execute("INSERT INTO chunk(first_id, last_id, n, read_at, ts, thinned, data) VALUES (?,?,?,?,?,?,?)",
+                         (rows[0].id, rows[-1].id, len(rows), rows[0].read_at, rows[0].ts, thinned, pack.encode(rows)))
+
+    def _rewrite(self, first_id: int, rows: list[Row], thinned: Optional[int] = None) -> None:
+        if thinned is None:
+            thinned = self._db.execute("SELECT thinned FROM chunk WHERE first_id = ?", (first_id,)).fetchone()[0]
+        self._db.execute("DELETE FROM chunk WHERE first_id = ?", (first_id,))
+        self._last_packed = None
+        if rows:
+            self._write_chunk(rows, thinned)
+
+    def _pack(self) -> bool:
+        """The oldest unpacked values become one stretch. Same transaction as the delete: never both, never neither."""
+        got = [Row(*r) for r in self._db.execute(f"SELECT {COLUMNS} FROM signal WHERE kept = 0 ORDER BY id LIMIT ?",
+                                                 (self.pack_rows,))]
+        if not got:
+            return False
+        self._write_chunk(got, 0)
+        self._db.execute("DELETE FROM signal WHERE kept = 0 AND id <= ?", (got[-1].id,))
+        self._hot -= len(got)
+        return True
+
+    def _chunks(self, lo: int = 0, hi: int = EVERY) -> list[tuple[int, int]]:
+        return self._db.execute("SELECT first_id, last_id FROM chunk WHERE last_id >= ? AND first_id <= ? "
+                                "ORDER BY first_id", (lo, hi)).fetchall()
+
+    def _oldest(self, n: int, lo: int = 0, hi: int = EVERY, *, kept: bool = True) -> list[Row]:
+        """The `n` oldest rows with lo <= id <= hi, packed or not."""
+        only = "" if kept else " AND kept = 0"
+        got = [Row(*r) for r in self._db.execute(
+            f"SELECT {COLUMNS} FROM signal WHERE id BETWEEN ? AND ?{only} ORDER BY id LIMIT ?", (lo, hi, n))]
+        for first_id, _ in self._chunks(lo, hi):
+            if len(got) >= n and first_id > got[n - 1].id:
+                break
+            got += [r for r in self._unpack(first_id) if lo <= r.id <= hi]
+            got.sort(key=lambda r: r.id)
+        return got[:n]
+
+    def _delete_range(self, lo: int, hi: int) -> None:
+        self._db.execute("DELETE FROM signal WHERE id BETWEEN ? AND ?", (lo, hi))
+        for first_id, last_id in self._chunks(lo, hi):
+            keep = [] if lo <= first_id and last_id <= hi else [r for r in self._unpack(first_id)
+                                                                if not lo <= r.id <= hi]
+            self._rewrite(first_id, keep)
+        self._rows = None
+
+    def _delete_ids(self, ids: Iterable[int]) -> None:
+        drop = set(ids)
+        if not drop:
+            return
+        self._db.executemany("DELETE FROM signal WHERE id = ?", [(i,) for i in drop])
+        for first_id, _ in self._chunks(min(drop), max(drop)):
+            rows = self._unpack(first_id)
+            keep = [r for r in rows if r.id not in drop]
+            if len(keep) != len(rows):
+                self._rewrite(first_id, keep)
+        self._rows = None
+
+    # ---- making room ------------------------------------------------------------------------------
+
+    def _keep_within_disk(self, now: float) -> None:
+        if self.path is None:
+            return
+        others = [p for p in space.buffer_files(self.path.parent) if p.name != self.path.name]
+        theirs = space.bytes_of(others)
+        mine = space.live_bytes(self._db)
+        room = space.allowance(mine + theirs, space.free_disk(self.path.parent), max_bytes=self.max_bytes,
+                               floor_bytes=self.floor_bytes, min_bytes=self.min_bytes)
+        total = mine + theirs
+        share = room // (len(others) + 1)
+        if total <= room or (mine <= share and total <= room * 1.02):
+            return                                 # someone else is over their share: they make the room
+        target = max(int(share * 0.95), mine - (total - int(room * 0.95))) if mine > share else int(mine * 0.9)
+        self._count_rows()
+        while self._pack():                      # first the step that loses nothing
+            pass
+        need = space.live_bytes(self._db) - target
+        while need > 0 and self._rows:           # counted by what is removed: a page freed in part frees later
+            before = self._held_bytes()
+            if not self._thin_one():
+                self._evict(min(self.pack_rows, self._rows), now)
+            self._count_rows()
+            need -= max(1, before - self._held_bytes())
+
+    def _held_bytes(self) -> int:
+        """About what the waiting values take: the packed stretches, and each unpacked row."""
+        return (self._db.execute("SELECT COALESCE(SUM(length(data)), 0) FROM chunk").fetchone()[0]
+                + HOT_ROW_BYTES * self._db.execute("SELECT COUNT(*) FROM signal").fetchone()[0])
+
+    def set_thinnable(self, addresses: Iterable[str]) -> None:
+        """The addresses that are fast analog values (the map's "speed"): the only ones ever thinned."""
+        value = json.dumps(sorted(set(addresses)))
+        with self._lock:
+            self._db.execute("INSERT INTO mark(name, value) VALUES ('thinnable', ?) "
+                             "ON CONFLICT(name) DO UPDATE SET value = excluded.value", (value,))
+            self._db.commit()
+
+    def _mark(self, name: str) -> Optional[str]:
+        r = self._db.execute("SELECT value FROM mark WHERE name = ?", (name,)).fetchone()
+        return r[0] if r else None
+
+    def _thin_one(self) -> bool:
+        """Thin the oldest stretch not looked at yet that has something to thin. False when there is none left."""
+        addresses = set(json.loads(self._mark("thinnable") or "[]"))
+        if not addresses:
+            return False
+        for (first_id,) in self._db.execute("SELECT first_id FROM chunk WHERE thinned = 0 ORDER BY first_id").fetchall():
+            rows = self._unpack(first_id)
+            keep, gone = _thin(rows, addresses)
+            if not gone:
+                self._db.execute("UPDATE chunk SET thinned = 1 WHERE first_id = ?", (first_id,))
+                continue
+            self._rewrite(first_id, keep, thinned=1)
+            self._mark_thinned(gone)
+            self._bump("thinned", len(gone))
+            self._count_rows_again()
+            return True
+        return False
+
+    def _count_rows_again(self) -> None:
+        self._rows = None
+        self._count_rows()
+
+    def _mark_thinned(self, gone: list[Row]) -> None:
+        start = min(datetime.fromisoformat(r.ts) for r in gone)
+        end = max(datetime.fromisoformat(r.ts) for r in gone) + timedelta(microseconds=1)
+        addresses, removed = {r.address for r in gone}, len(gone)
+        for row in self._db.execute("SELECT start, stop, addresses, removed FROM thinned").fetchall():
+            start = min(start, datetime.fromisoformat(row[0]))
+            end = max(end, datetime.fromisoformat(row[1]))
+            addresses |= set(json.loads(row[2]))
+            removed += row[3]
+        self._db.execute("DELETE FROM thinned")
+        self._db.execute("INSERT INTO thinned(start, stop, addresses, removed) VALUES (?, ?, ?, ?)",
+                         (start.isoformat(), end.isoformat(), json.dumps(sorted(addresses)[:MAX_GAP_ADDRESSES]),
+                          removed))
+
+    def thinned_stretches(self) -> list[dict[str, Any]]:
+        with self._lock:
+            got = self._db.execute("SELECT start, stop, addresses, removed FROM thinned ORDER BY start").fetchall()
+        return [{"start": a, "end": b, "reason": THINNED_REASON, "addresses": json.loads(x), "removed": n}
+                for a, b, x, n in got]
+
+    def thinned_sent(self, sent: Iterable[dict[str, Any]]) -> None:
+        """Forget the marks the server took. One that grew meanwhile stays and is sent again."""
+        with self._lock:
+            self._db.executemany("DELETE FROM thinned WHERE start = ? AND stop = ? AND removed = ?",
+                                 [(g["start"], g["end"], g["removed"]) for g in sent])
+            self._db.commit()
+
+    def _evict(self, over: int, now: float) -> bool:
+        self._count_rows()
+        victims = self._oldest(over, kept=False)
+        by_address: dict[str, list[Row]] = defaultdict(list)
         for row in victims:
-            by_address[row[1]].append(row)
-        gone: list[tuple] = []                   # rows deleted for good
-        lost: list[tuple] = []                   # of those, the ones nothing else holds
+            by_address[row.address].append(row)
+        gone: list[Row] = []                     # rows deleted for good
+        lost: list[Row] = []                     # of those, the ones nothing else holds
+        carry: list[Row] = []                    # rows that become the carried value
         for address, mine in by_address.items():
-            held = self._db.execute("SELECT id, address, ts, read_at, gap_at FROM signal WHERE kept = 1 AND address = ?",
-                                    (address,)).fetchall()
-            newest = max(held + mine, key=lambda r: (datetime.fromisoformat(r[2]), -r[0]))   # a tie: the older row
+            held = [Row(*r) for r in self._db.execute(
+                f"SELECT {COLUMNS} FROM signal WHERE kept = 1 AND address = ?", (address,))]
+            newest = max(held + mine, key=lambda r: (datetime.fromisoformat(r.ts), -r.id))   # a tie: the older row
+            if all(r.id != newest.id for r in held):
+                carry.append(newest)
             for r in held + mine:
-                if r is not newest:
+                if r.id != newest.id:
                     gone.append(r)
-                    if r[2] != newest[2]:
+                    if r.ts != newest.ts:
                         lost.append(r)
-            self._db.execute("UPDATE signal SET kept = 1 WHERE id = ?", (newest[0],))
-        self._db.executemany("DELETE FROM signal WHERE id = ?", [(r[0],) for r in gone])
+        self._delete_ids([r.id for r in gone] + [r.id for r in carry])
+        self._db.executemany(f"INSERT INTO signal ({COLUMNS}, kept) VALUES (?, ?, ?, ?, ?, ?, ?, 1)", carry)
+        self._count_rows_again()
         if gone:        # every row taken in and never to be sent is counted, so sent + dropped accounts for all of them
             self._bump("dropped", len(gone))
         if not lost:
-            return
-        young = sum(1 for r in lost if r[3] is not None and now - r[3] < self.min_retention_s)
+            return True
+        young = sum(1 for r in lost if r.read_at is not None and now - r.read_at < self.min_retention_s)
         if young:
             self._bump("early_evicted", young)
-        starts = [datetime.fromisoformat(r[2] if r[4] is None else r[4]) for r in lost if r[4] != ""]
+        starts = [datetime.fromisoformat(r.ts if r.gap_at is None else r.gap_at) for r in lost if r.gap_at != ""]
         if starts:
             start = min(starts)
-            end = max(max(datetime.fromisoformat(r[2]) for r in victims), start + timedelta(microseconds=1))
-            self._grow_drop_gap(start, end, {r[1] for r in lost})
+            end = max(max(datetime.fromisoformat(r.ts) for r in victims), start + timedelta(microseconds=1))
+            self._grow_drop_gap(start, end, {r.address for r in lost})
+        return True
+
+    # ---- how fast it fills --------------------------------------------------------------------------
+
+    def _measure(self, rows: list[tuple], read_at: float) -> None:
+        self._counted += len(rows)
+        if len(self._recent) < 1_000:
+            self._recent += [Row(len(self._recent) + i + 1, *r, None) for i, r in enumerate(rows)]
+        if self._since is None:
+            self._since, self._counted = read_at, 0
+            return
+        elapsed = read_at - self._since
+        if elapsed < RATE_EVERY_S:
+            return
+        size, n = self._db.execute("SELECT COALESCE(SUM(length(data)), 0), COALESCE(SUM(n), 0) FROM "
+                                   "(SELECT data, n FROM chunk ORDER BY first_id DESC LIMIT 20)").fetchone()
+        if not n:
+            size, n = len(pack.encode(self._recent)), len(self._recent)
+        per_s = self._counted / elapsed
+        before = json.loads(self._mark("rate") or "null")
+        if before and read_at - before["at"] < 10 * RATE_EVERY_S:
+            per_s = (per_s + before["per_s"]) / 2
+        value = json.dumps({"per_s": per_s, "bytes": round(size / n * 1.1, 2), "at": read_at})   # 1.1: page overhead
+        self._db.execute("INSERT INTO mark(name, value) VALUES ('rate', ?) "
+                         "ON CONFLICT(name) DO UPDATE SET value = excluded.value", (value,))
+        self._since, self._counted, self._recent = read_at, 0, []
 
     def _grow_drop_gap(self, start: datetime, end: datetime, addresses: set[str]) -> None:
         """One stretch for one run of drops: it grows until an upload is accepted again (`ack` ends the run)."""
@@ -268,77 +516,125 @@ class SignalBuffer:
 
     # ---- frozen batches ---------------------------------------------------------------------------
 
-    def next_batch(self, limit: int) -> Optional[dict[str, Any]]:
-        """The open batch (same id and rows as before, even after a restart), else a new one of up to `limit` rows.
-        Returns {batch_id, seq, ids, items} or None when the buffer is empty. Items carry `ts_source`."""
+    def split_lanes(self, now: Optional[float] = None, *, after_s: float = BACKLOG_AFTER_S) -> None:
+        """Start (or move, or end) the live lane: see the module text."""
+        now = time.time() if now is None else now
         with self._lock:
-            b = self._db.execute("SELECT batch_id, seq, first_id, last_id FROM batch LIMIT 1").fetchone()
+            live = self._mark("live_from")
+            if live is not None and not self._oldest(1, 0, int(live) - 1):
+                self._db.execute("DELETE FROM mark WHERE name = 'live_from'")
+                live = None
+            first = self._oldest(1, int(live or 0), kept=False)
+            if first and first[0].read_at is not None and now - first[0].read_at > after_s:
+                fresh = self._db.execute("SELECT MIN(id) FROM signal WHERE read_at >= ?", (now - LIVE_KEEPS_S,))
+                start = fresh.fetchone()[0]
+                if start is None:
+                    got = self._db.execute("SELECT seq FROM sqlite_sequence WHERE name = 'signal'").fetchone()
+                    start = (got[0] if got else 0) + 1
+                if start > int(live or 0):
+                    self._db.execute("INSERT INTO mark(name, value) VALUES ('live_from', ?) "
+                                     "ON CONFLICT(name) DO UPDATE SET value = excluded.value", (str(start),))
+            self._db.commit()
+
+    def next_batch(self, limit: int, *, live: bool = False) -> Optional[dict[str, Any]]:
+        """The lane's open batch (same id and rows as before, even after a restart), else a new one of up to `limit`
+        rows. Returns {batch_id, seq, ids, items} or None when the lane is empty. Items carry `ts_source`."""
+        lane = int(live)
+        with self._lock:
+            b = self._db.execute("SELECT batch_id, seq, first_id, last_id FROM batch WHERE lane = ?",
+                                 (lane,)).fetchone()
             if b is None:
-                got = self._db.execute("SELECT MIN(id), MAX(id) FROM (SELECT id FROM signal ORDER BY id LIMIT ?)",
-                                       (limit,)).fetchone()
-                if got[0] is None:
+                split = self._mark("live_from")
+                other = self._db.execute("SELECT first_id, last_id FROM batch WHERE lane = ?", (1 - lane,)).fetchone()
+                if live:
+                    if split is None:
+                        return None
+                    lo, hi = max(int(split), other[1] + 1 if other else 0), EVERY
+                else:
+                    lo, hi = 0, EVERY if split is None else int(split) - 1
+                    if other:
+                        hi = min(hi, other[0] - 1)
+                got = self._oldest(limit, lo, hi)
+                if not got:
                     return None
                 seq = self._stat("seq") + 1
                 self._db.execute("INSERT INTO stats(name, value) VALUES ('seq', ?) "
                                  "ON CONFLICT(name) DO UPDATE SET value = excluded.value", (seq,))
-                b = (uuid.uuid4().hex, seq, got[0], got[1])
-                self._db.execute("INSERT INTO batch(batch_id, seq, first_id, last_id) VALUES (?, ?, ?, ?)", b)
+                b = (uuid.uuid4().hex, seq, got[0].id, got[-1].id)
+                self._db.execute("INSERT INTO batch(batch_id, seq, first_id, last_id, lane) VALUES (?, ?, ?, ?, ?)",
+                                 (*b, lane))
                 self._db.commit()
-            rows = self._db.execute("SELECT id, address, ts, value, ts_source FROM signal "
-                                    "WHERE id BETWEEN ? AND ? ORDER BY id", (b[2], b[3])).fetchall()
-        return {"batch_id": b[0], "seq": b[1], "ids": [r[0] for r in rows],
-                "items": [{"address": r[1], "ts": r[2], "value": json.loads(r[3]), "ts_source": r[4]} for r in rows]}
+            rows = self._oldest(EVERY, b[2], b[3])
+        return {"batch_id": b[0], "seq": b[1], "ids": [r.id for r in rows],
+                "items": [{"address": r.address, "ts": r.ts, "value": json.loads(r.value), "ts_source": r.ts_source}
+                          for r in rows]}
 
     def ack(self, batch_id: str) -> None:
         """The API accepted (or permanently rejected) this batch: drop its rows and the frozen record."""
         with self._lock:
-            b = self._db.execute("SELECT first_id, last_id FROM batch WHERE batch_id = ?", (batch_id,)).fetchone()
-            if b:
-                self._db.execute("DELETE FROM signal WHERE id BETWEEN ? AND ?", b)
-                self._db.execute("DELETE FROM batch WHERE batch_id = ?", (batch_id,))
+            b = self._db.execute("SELECT first_id, last_id, lane FROM batch WHERE batch_id = ?", (batch_id,)).fetchone()
+            if not b:
+                return
+            self._delete_range(b[0], b[1])
+            self._db.execute("DELETE FROM batch WHERE batch_id = ?", (batch_id,))
+            if not b[2]:                                     # the oldest got through: this run of drops is over
                 self._db.execute("DELETE FROM mark WHERE name = 'drop_gap'")
-                self._db.commit()
-                self._rows = None
+            self._db.commit()
+            self._give_back()
+
+    def _give_back(self) -> None:
+        """After a long outage the file is large and empty: return the space."""
+        free, size = (self._db.execute(f"PRAGMA {p}").fetchone()[0] for p in ("freelist_count", "page_size"))
+        if free * size > VACUUM_OVER:
+            self._count_rows()
+            if not self._rows:
+                self._db.execute("VACUUM")
 
     def shrink(self, batch_id: str, drop_ids: list[int]) -> None:
         """Remove rows that can never be sent (not JSON) from the open batch; the id stays, the rows are gone."""
         with self._lock:
-            self._db.executemany("DELETE FROM signal WHERE id = ?", [(i,) for i in drop_ids])
+            self._delete_ids(drop_ids)
             self._db.commit()
-            self._rows = None
 
     # ---- older API, kept (no frozen batch) ---------------------------------------------------------
 
     def batch(self, limit: int) -> tuple[list[int], list[dict[str, Any]]]:
         with self._lock:
-            got = self._db.execute("SELECT id, address, ts, value FROM signal ORDER BY id LIMIT ?", (limit,)).fetchall()
-        return [r[0] for r in got], [{"address": r[1], "ts": r[2], "value": json.loads(r[3])} for r in got]
+            got = self._oldest(limit)
+        return [r.id for r in got], [{"address": r.address, "ts": r.ts, "value": json.loads(r.value)} for r in got]
 
     def delete(self, ids: list[int]) -> None:
         if not ids:
             return
         with self._lock:
-            self._db.executemany("DELETE FROM signal WHERE id = ?", [(i,) for i in ids])
+            self._delete_ids(ids)
             self._db.commit()
-            self._rows = None
 
     # ---- health ---------------------------------------------------------------------------------
 
     def count(self) -> int:
         with self._lock:
-            return int(self._db.execute("SELECT COUNT(*) FROM signal").fetchone()[0])
+            return int(self._db.execute("SELECT (SELECT COUNT(*) FROM signal) + "
+                                        "(SELECT COALESCE(SUM(n), 0) FROM chunk)").fetchone()[0])
+
+    def _first(self, column: str) -> Any:
+        """`column` (ts or read_at) of the oldest row waiting."""
+        found = [r for r in (
+            self._db.execute(f"SELECT id, {column} FROM signal WHERE {column} IS NOT NULL ORDER BY id LIMIT 1").fetchone(),
+            self._db.execute(f"SELECT first_id, {column} FROM chunk WHERE {column} IS NOT NULL "
+                             "ORDER BY first_id LIMIT 1").fetchone()) if r]
+        return min(found)[1] if found else None
 
     def oldest_ts(self) -> Optional[str]:
         with self._lock:
-            r = self._db.execute("SELECT ts FROM signal ORDER BY id LIMIT 1").fetchone()
-        return r[0] if r else None
+            return self._first("ts")
 
     def lag_seconds(self, now: Optional[float] = None) -> float:
         """Age of the oldest value still waiting to go out (0 when the buffer is empty)."""
         now = time.time() if now is None else now
         with self._lock:
-            r = self._db.execute("SELECT read_at FROM signal WHERE read_at IS NOT NULL ORDER BY id LIMIT 1").fetchone()
-        return max(0.0, now - r[0]) if r else 0.0
+            read_at = self._first("read_at")
+        return max(0.0, now - read_at) if read_at is not None else 0.0
 
     def read_per_minute(self, now: Optional[float] = None) -> dict[str, int]:
         """Values read per address in the last 60 s (counted when read, so sending them on does not hide the rate)."""
@@ -356,4 +652,25 @@ class SignalBuffer:
             self._db.close()
 
 
-__all__ = ["DROPPED_REASON", "MIN_RETENTION_S", "SignalBuffer", "plant_local_to_utc"]
+def _thin(rows: list[Row], addresses: set[str]) -> tuple[list[Row], list[Row]]:
+    """(kept, removed): of each thinnable address and minute, the first, last, lowest and highest value stay as they
+    were. Anything that is not a plain number stays."""
+    groups: dict[tuple[str, int], list[tuple[float, Row]]] = defaultdict(list)
+    for r in rows:
+        if r.address not in addresses:
+            continue
+        try:
+            value = json.loads(r.value)
+            minute = int(datetime.fromisoformat(r.ts).timestamp() // THIN_BUCKET_S)
+        except (ValueError, OverflowError, OSError):
+            continue
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            groups[r.address, minute].append((value, r))
+    gone: set[int] = set()
+    for mine in groups.values():
+        stay = {mine[0][1].id, mine[-1][1].id, min(mine, key=lambda x: x[0])[1].id, max(mine, key=lambda x: x[0])[1].id}
+        gone |= {r.id for _, r in mine if r.id not in stay}
+    return [r for r in rows if r.id not in gone], [r for r in rows if r.id in gone]
+
+
+__all__ = ["DROPPED_REASON", "MIN_RETENTION_S", "SignalBuffer", "THINNED_REASON", "plant_local_to_utc"]

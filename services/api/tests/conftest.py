@@ -1,6 +1,8 @@
 from pathlib import Path
 
 import pytest
+
+from downtime_fake import _downtime_reads_the_faked_stop_log  # noqa: F401 - autouse fixture
 from fastapi.testclient import TestClient
 
 from api.main import app

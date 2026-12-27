@@ -30,6 +30,7 @@ from typing import Any, Callable, Optional, Sequence
 
 import httpx
 
+from collector import space
 from collector.mapping.buffer import SignalBuffer
 from collector.outbox import backoff_seconds
 from collector.sources.base import Node
@@ -39,7 +40,10 @@ log = logging.getLogger("collector.connection")
 MAX_BATCH = 5_000
 MAX_BATCHES_PER_FLUSH = 50
 PERMANENT = {400, 404, 413, 422}
+RETRY_AT_MOST_S = 30.0                    # one unlucky try after an outage used to cost 160 s, and up to 15 min
 LATE_AFTER_S = 300.0                     # a batch whose oldest value is older than this is a backfill
+LIVE_EVERY_S = 5.0                       # while a backlog drains, how often the values read since are sent beside it
+REFUSED_REASON = "the server refused these values, so they were dropped"
 SKEW_APPLY_S = 5.0                       # the Date header has 1 s resolution: smaller skews are noise
 SKEW_WARN_S = 60.0
 NTP_EVERY_S = 600.0
@@ -81,6 +85,7 @@ class FlushResult:
     skipped: bool = False
     batches: int = 0
     late: int = 0                        # values sent in a batch flagged late (backfill after an outage)
+    more: bool = False                   # stopped at MAX_BATCHES_PER_FLUSH with values still waiting
 
 
 def _now_iso() -> str:
@@ -169,6 +174,12 @@ class Uplink:
                      early_evicted=buf.early_evictions)
             if buf.eviction_warning:
                 warnings.append(buf.eviction_warning)
+            if buf.thinned:
+                warnings.append(f"the disk buffer was full: {buf.thinned} fast analog value(s) were thinned to make "
+                                f"room; every counter, state and fault is kept")
+            lag, hours = h["lag_seconds"], buf.holds_hours()
+            if hours is not None and lag > self.late_after_s and lag / 3600 > hours / 2:
+                warnings.append(f"values have waited {lag / 3600:.0f} hours; the buffer {space.holds_words(hours)}")
         if self.skew_s is not None and abs(self.skew_s) > SKEW_WARN_S:
             warnings.append(f"this PC's clock is {abs(self.skew_s):.0f} s {'behind' if self.skew_s > 0 else 'ahead of'} "
                             f"the server: values it stamps are corrected, but fix the clock (NTP)")
@@ -206,11 +217,22 @@ class Uplink:
         if self._clock() < self._next:
             return FlushResult(skipped=True)
         sent = dropped = batches = late = 0
-        error = self._send_gaps(buffer)                  # first, so the rebuild of these values already knows them
+        buffer.split_lanes(self._wall())
+        error = self._send_marks(buffer)                 # first, so the rebuild of these values already knows them
         if error:
             return self._fail(0, 0, error)
-        for _ in range(MAX_BATCHES_PER_FLUSH):
-            b = buffer.next_batch(MAX_BATCH)
+        live_at: Optional[float] = None
+        more = False
+        for n in range(MAX_BATCHES_PER_FLUSH):
+            if n:                                        # a long catch-up: values dropped or thinned meanwhile
+                error = self._send_marks(buffer)
+                if error:
+                    return self._fail(sent, dropped, error, batches, late)
+            b = None
+            if live_at is None or self._clock() - live_at >= LIVE_EVERY_S:
+                b = buffer.next_batch(MAX_BATCH, live=True)
+                live_at = self._clock()
+            b = b or buffer.next_batch(MAX_BATCH) or buffer.next_batch(MAX_BATCH, live=True)
             if b is None:
                 break
             ids, items = b["ids"], b["items"]
@@ -241,6 +263,9 @@ class Uplink:
                 return self._fail(sent, dropped, f"{type(e).__name__}", batches, late)
             self._note_server_time(r, t0, self._wall())
             if r.status_code in PERMANENT:
+                times = [datetime.fromisoformat(i["ts"]) for i in body_items]
+                buffer.add_gap(min(times), max(times) + timedelta(microseconds=1), REFUSED_REASON,
+                               sorted({i["address"] for i in body_items}))
                 buffer.ack(b["batch_id"])
                 dropped += len(ids)
                 self.last_error = f"HTTP {r.status_code}: a batch of {len(ids)} was rejected and dropped"
@@ -252,10 +277,33 @@ class Uplink:
             sent += len(ids)
             batches += 1
             late += len(ids) if is_late else 0
+        else:
+            more = True
         self._attempts = 0
         self._next = 0.0
         self.last_error = None
-        return FlushResult(sent=sent, dropped=dropped, batches=batches, late=late)
+        return FlushResult(sent=sent, dropped=dropped, batches=batches, late=late, more=more)
+
+    def _send_marks(self, buffer: SignalBuffer) -> Optional[str]:
+        return self._send_gaps(buffer) or self._send_thinned(buffer)
+
+    def _send_thinned(self, buffer: SignalBuffer) -> Optional[str]:
+        """Stretches whose fast analog values were thinned (brief 362). Not gaps: the counters and states in them are
+        whole. Kept until the server says it has them, so an older API (404 / 422) gets them after its update."""
+        items = buffer.thinned_stretches()
+        if not items:
+            return None
+        body = [{"start": i["start"], "end": i["end"], "reason": i["reason"], "addresses": i["addresses"],
+                 "thinned": i["removed"]} for i in items]
+        try:
+            r = self._http.post(self._path("gaps"), json={"items": body})
+        except httpx.HTTPError as e:
+            return type(e).__name__
+        if r.status_code < 300:
+            buffer.thinned_sent(items)
+        elif r.status_code not in PERMANENT:
+            return f"HTTP {r.status_code}"
+        return None
 
     def _send_gaps(self, buffer: SignalBuffer) -> Optional[str]:
         items = buffer.gaps()
@@ -277,9 +325,9 @@ class Uplink:
     def _fail(self, sent: int, dropped: int, error: str, batches: int = 0, late: int = 0) -> FlushResult:
         self._attempts += 1
         self.last_error = error
-        wait = backoff_seconds(self._attempts, base=self.backoff_base)
+        wait = backoff_seconds(self._attempts, base=self.backoff_base, cap=RETRY_AT_MOST_S)
         self._next = self._clock() + wait
-        log.warning("connection upload failed; values kept", extra={"error": error, "retry_in_s": wait})
+        log.warning("connection upload failed (%s); values kept, next try in %.0f s", error, wait, extra={"error": error, "retry_in_s": wait})
         return FlushResult(sent=sent, dropped=dropped, error=error, batches=batches, late=late)
 
 

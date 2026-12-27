@@ -154,6 +154,7 @@ class OpsHeartbeatIn(BaseModel):
     last_tag_time: Optional[AwareDatetime] = None
     clock_offset_s: Optional[float] = Field(None, allow_inf_nan=False, ge=-10**7, le=10**7)   # our clock minus the collector's
     sent_at: Optional[AwareDatetime] = None
+    holds_hours: Optional[float] = Field(None, allow_inf_nan=False, ge=0, le=10**6)   # how long an outage it can buffer
 
 
 class OpsHeartbeatOut(BaseModel):
@@ -239,7 +240,8 @@ def collector_heartbeat(body: OpsHeartbeatIn, principal=INGEST, now: datetime = 
         offset = round((now - body.sent_at).total_seconds(), 1)
     OPS.heartbeats.record(SiteBeat(
         tenant_id=str(principal.tenant_id), site=body.site, version=body.version, buffer_depth=body.buffer_depth,
-        buffer_capacity=body.buffer_capacity, last_tag_time=body.last_tag_time, clock_offset_s=offset, received_at=now))
+        buffer_capacity=body.buffer_capacity, last_tag_time=body.last_tag_time, clock_offset_s=offset, received_at=now,
+        holds_hours=body.holds_hours))
     OPS.ensure_monitor()
     OPS.evaluate(now)           # the beat that fixes a problem clears its alert at once
     return OpsHeartbeatOut(server_time=now)

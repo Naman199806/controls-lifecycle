@@ -15,5 +15,8 @@ max_file_mb = 50
 stable_seconds = 10        # file must be unchanged this long before upload
 scan_interval_s = 15
 state_dir = 'C:\ProgramData\ControlsLifecycle\Collector\state'   # queue.sqlite3 + audit.jsonl
+# While the server cannot be reached, values wait in state_dir: at most 2 GB, always leaving 1 GB of the disk free.
+# buffer_max_mb = 2048
+# buffer_free_floor_mb = 1024
 poll_jobs = true
 # site = "Plant 1 / Line 3"   # the name on Admin > Collectors; default: the computer's name

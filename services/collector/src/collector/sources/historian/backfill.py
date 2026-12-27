@@ -129,7 +129,7 @@ class Backfill:
         self.window = window
         self.min_gap_s = 1.0 / requests_per_second
         # Live values must never be evicted by history: pause at half the disk cap (the uplink drains it, then we go on).
-        self.high_water = high_water if high_water is not None else max(1, buffer.max_rows // 2)
+        self.high_water = high_water if high_water is not None else max(1, (buffer.max_rows or 2_000_000) // 2)
         self.drain = drain
         self._clock, self._sleep = clock, sleep
         self._last_request: Optional[float] = None

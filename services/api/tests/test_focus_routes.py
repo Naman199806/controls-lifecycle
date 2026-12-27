@@ -68,7 +68,8 @@ def test_numbers_downtime_scaled_to_a_week_mttr_as_an_average_and_repeats():
     dt = got["downtime_minutes"]
     assert (dt.this_week, dt.baseline_week, dt.change, dt.better) == (50.0, 140.0, -90.0, True)   # 600 * 7/30
     mttr = got["mttr_minutes"]
-    assert (mttr.this_week, mttr.baseline_week, mttr.better) == (30.0, 60.0, True)
+    # downtime / stops, as everywhere (brief 357): 50 / 2 and 600 / 6, not opened -> closed
+    assert (mttr.this_week, mttr.baseline_week, mttr.better) == (25.0, 100.0, True)
     rep = got["repeat_stops"]
     assert rep.this_week == 1.0                       # "E-21" is the same code as "E21": one key
     assert rep.baseline_week == round(2 * 7 / 30, 1)  # Nov 6 after Nov 2, Nov 12 after Nov 6
@@ -88,7 +89,7 @@ def test_a_repeat_needs_the_same_machine_and_14_days_or_less():
 def test_empty_history_gives_zeros_and_no_mttr_never_errors():
     week, base = routes.windows(TODAY, PILOT)
     got = {n.key: n for n in routes.numbers([], week, base)}
-    assert got["downtime_minutes"].this_week == 0.0 and got["downtime_minutes"].better is None
+    assert got["downtime_minutes"].this_week is None and got["downtime_minutes"].better is None   # no source at all
     assert got["mttr_minutes"].this_week is None and got["mttr_minutes"].change is None
     assert routes.notes([], week, base)[0].startswith("No stops in the baseline")
     assert "compare with care" in routes.notes([wo(1, date(2026, 11, 3))], week, base)[0]
@@ -232,6 +233,7 @@ def test_focus_home_for_the_pilot_line(app, engine):
     assert home["line_id"] == str(line.id) and home["as_of"] == TODAY.isoformat()
     assert (home["baseline"]["since"], home["baseline"]["until"], home["baseline"]["stops"]) == ("2026-11-01", "2026-11-30", 2)
     assert home["week"]["stops"] == 1
+    assert home["week"]["days"] == 7          # a rolling week touches eight dates; the page calls 7 "this week"
     n = {x["key"]: x for x in home["numbers"]}
     assert n["downtime_minutes"]["this_week"] == 30.0 and n["downtime_minutes"]["baseline_week"] == 42.0   # 180 * 7/30
     assert n["mttr_minutes"]["this_week"] == 30.0 and n["mttr_minutes"]["baseline_week"] == 90.0
@@ -239,7 +241,7 @@ def test_focus_home_for_the_pilot_line(app, engine):
     assert [s["title"] for s in home["open_stops"]] == ["Filler stopped: F004"]
     assert home["fix_first"][0]["machine"] == "Filler" and home["fix_first"][0]["stops"] == 1
     assert "compare with care" in home["notes"][0]
-    assert "rules.repeat_faults" in home["method"]
+    assert "rules.downtime" in home["method"]
     assert c.get("/focus/home", params={"line_id": str(uuid.uuid4())}).status_code == 404
 
 
@@ -256,3 +258,23 @@ def test_focus_home_for_another_tenants_line_is_not_found(app, engine):
     who.current = principal(tenant=str(other), user=str(uid), scopes=SCOPES)
     assert c.get("/focus/home", params={"line_id": str(line.id)}).status_code == 404
     assert c.get("/focus").json()["source"] == "default"
+
+
+def test_a_baseline_from_another_record_is_not_compared():
+    """Brief 357: the week is on the stop log, the baseline only on work orders: no change, no better or worse."""
+    from types import SimpleNamespace
+
+    from rules import downtime as rule
+
+    day = lambda d, h: datetime(2026, 12, d, h, tzinfo=timezone.utc)  # noqa: E731
+    order = SimpleNamespace(id="w1", machine_id=None, machine="Filler", opened_at=day(2, 6), closed_at=None,
+                            failure_code="F1", downtime_minutes=40, type="corrective", description="")
+    stop = SimpleNamespace(id="s1", line_id="l", machine_id=None, started_at=day(20, 6), ended_at=day(20, 7),
+                           planned=False, reason_code="JAM", reason_text=None)
+    records = rule.LineRecords(events=[stop], log_first=day(19, 0), log_until=day(23, 0), orders=[order],
+                               orders_first=day(2, 6), orders_until=day(2, 6))
+    week = routes.Window(date(2026, 12, 17), date(2026, 12, 23), "This week")
+    base = routes.Window(date(2026, 12, 1), date(2026, 12, 14), "Baseline")
+    got = routes.numbers(records, week, base)
+    assert [(n.change, n.better) for n in got] == [(None, None)] * 3
+    assert got[0].this_week == 60 and got[0].baseline_week == 20          # both shown, neither converted

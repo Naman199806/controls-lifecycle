@@ -28,7 +28,9 @@ and project impact use. Headlines are fixed sentences, never written by an AI. R
 """
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone, time
+from collections import Counter
+from dataclasses import replace
 from typing import Any, Literal, Optional
 from uuid import UUID
 
@@ -366,6 +368,8 @@ class KpiCompareOut(BaseModel):
 
 
 class TrackerOut(BaseModel):
+    now_source: Optional[str] = Field(default=None, description="stop_log | work_orders | none")
+    source_note: Optional[str] = None
     pilot: PilotOut
     line: str
     plant: str
@@ -401,14 +405,36 @@ def _kpi_out(k: lh.Kpis) -> KpiOut:
                   mttr_hours=k.mttr_hours, repeat_faults=k.repeat_faults)
 
 
+def _kpis_of(s: Any, line_id: UUID, since: date, until: date, prefer: Optional[str] = None) -> tuple[lh.Kpis, str]:
+    """A pilot's KPIs for [since, until] (whole UTC days), counted from the source ``rules.downtime`` picks;
+    ``prefer`` keeps the baseline's. Returns the KPIs and that source."""
+    from rules import downtime as rule
+    from store import downtime as read
+
+    start = datetime.combine(since, time.min, timezone.utc)
+    end = datetime.combine(until + timedelta(days=1), time.min, timezone.utc)
+    records = read.line_records(s, line_id, start, end)
+    d = rule.choose(records, start, end, prefer=prefer)
+    k = lh.compute_kpis(orders_in(s, line_id, since, until), since=since, until=until)
+    repeat = k.repeat_faults
+    if d.source == rule.STOP_LOG:
+        # the same meaning as on work orders: (machine, reason) pairs that happened REPEAT_MIN times or more
+        pairs = Counter((x.machine_id, (x.reason_code or x.reason_text or "").strip().upper())
+                        for x in d.records if x.machine_id and (x.reason_code or x.reason_text))
+        repeat = sum(1 for n in pairs.values() if n >= lh.REPEAT_MIN)
+    return replace(k, failures=d.stops, downtime_hours=round(d.minutes / 60, 2),
+                   mttr_hours=None if d.mttr_minutes is None else round(d.mttr_minutes / 60, 2),
+                   repeat_faults=repeat, evidence=k.evidence if d.source == rule.WORK_ORDERS else ()), d.source
+
+
 def _baseline_from(s: Any, line_id: UUID, start: date, captured: date) -> dict[str, Any]:
-    """KPIs of the 30 days before the pilot started (``BASELINE_DAYS``), from the line's work orders."""
+    """KPIs of the 30 days before the pilot started (``BASELINE_DAYS``), with the source they were counted from."""
     until = start - timedelta(days=1)
     since = start - timedelta(days=BASELINE_DAYS)
-    k = lh.compute_kpis(orders_in(s, line_id, since, until), since=since, until=until)
+    k, source = _kpis_of(s, line_id, since, until)
     return {"downtime_hours": k.downtime_hours, "mttr_hours": k.mttr_hours, "repeat_faults": k.repeat_faults,
             "failures": k.failures, "since": since.isoformat(), "until": until.isoformat(),
-            "captured_at": captured.isoformat(), "source": "work_orders"}
+            "captured_at": captured.isoformat(), "source": source}
 
 
 def _detail(key: str, c: Any) -> tuple[int, str]:
@@ -554,16 +580,26 @@ def line_health(line_id: UUID, format: Literal["json", "pdf", "xlsx"] = "json", 
                          pdf_filename=pdf_name, xlsx_filename=xlsx_name)
 
 
+def _source_note(baseline: dict[str, Any], now_source: str) -> Optional[str]:
+    from rules.downtime import source_words
+
+    was = (baseline or {}).get("source")
+    if not was or "none" in (was, now_source) or was == now_source:
+        return None
+    return (f"The source changed: the baseline was counted {source_words([was])}, now {source_words([now_source])}. "
+            "Nothing is converted.")
+
+
 def _tracker(s: Any, pilot_id: UUID, today: date) -> tuple[Any, Any, list, lh.Kpis, ImpactResult]:
     st = _store()
     p = st.get_pilot(s, pilot_id)
     ctx = line_context(s, p.line_id)
     # "now" is the pilot's own days (at most the window): it must not overlap the baseline before the start
     since = max(today - timedelta(days=lh.WINDOW_DAYS), p.start_date)
-    now = lh.compute_kpis(orders_in(s, p.line_id, since, today), since=since, until=today)
+    now, now_source = _kpis_of(s, p.line_id, since, today, prefer=(getattr(p, "baseline", None) or {}).get("source"))
     imp = pilot_impact(s, p.line_id, start=p.start_date, as_of=today, cost_per_hour=p.cost_per_hour,
                        cost_source=p.cost_source)
-    return p, ctx, st.list_results(s, p.id), now, imp
+    return p, ctx, st.list_results(s, p.id), now, imp, now_source
 
 
 def _rows(results: list) -> tuple[ResultRow, ...]:
@@ -576,13 +612,14 @@ def _rows(results: list) -> tuple[ResultRow, ...]:
 def tracker(pilot_id: UUID, principal=Depends(require("plant:read")),
             today: date = Depends(get_pilot_today)) -> TrackerOut:
     with tenant_db(principal) as s:
-        p, ctx, results, now, imp = _tracker(s, pilot_id, today)
+        p, ctx, results, now, imp, now_source = _tracker(s, pilot_id, today)
     rep = build_pilot_report(line=ctx.line, plant=ctx.plant, company="", start_date=p.start_date, goals=p.goals,
                              cost_per_hour=p.cost_per_hour, cost_source=p.cost_source, baseline=p.baseline, now=now,
                              results=_rows(results), headline="", report_date=today, impact=imp)
     confirmed = sum(1 for r in results if r.confirmed)
     return TrackerOut(
         pilot=_pilot_out(p), line=ctx.line, plant=ctx.plant, as_of=today, now=_kpi_out(now),
+        now_source=now_source, source_note=_source_note(p.baseline, now_source),
         compare=[KpiCompareOut(key=k.key, label=k.label, baseline=k.baseline, now=k.now, change=k.change)
                  for k in rep.kpis],
         downtime_cost_change=rep.downtime_cost_change, impact=imp, results=[_result_out(r) for r in results],
@@ -617,7 +654,7 @@ def withdraw_result(result_id: UUID, principal=Depends(require("plant:write"))) 
 def pilot_report(pilot_id: UUID, principal=Depends(require("plant:read")),
                  today: date = Depends(get_pilot_today), namer=Depends(get_company_namer)) -> Response:
     with tenant_db(principal) as s:
-        p, ctx, results, now, imp = _tracker(s, pilot_id, today)
+        p, ctx, results, now, imp, _ = _tracker(s, pilot_id, today)
         try:
             g = gather_line(s, p.line_id, as_of=today)
         except LineTooLarge as exc:

@@ -208,6 +208,14 @@ def to_periods(runs: Sequence[Any]):
                    ideal_cycle_seconds=r.ideal_cycle_seconds, ref=f"{r.source_file} row {r.source_row}") for r in runs]
 
 
+def downtime_stops(chosen: Any):
+    """A ``rules.downtime`` choice's counted stops, as ``rules.kpi`` takes them (the API's ``downtime.kpi_stops``)."""
+    from rules.kpi import Stop
+
+    return [Stop(line_id=x.line_id, machine_id=x.machine_id, start=x.started_at, end=x.ended_at, planned=False,
+                 reason_code=x.reason_code, reason_text=x.reason_text, ref=x.id) for x in chosen.records]
+
+
 def to_stops(events: Sequence[Any]):
     from rules.kpi import Stop
 
@@ -289,6 +297,13 @@ class StoreFacts:
                 runs += kpis.runs_for_line(s, lid, start, end)
                 events += kpis.events_for_line(s, lid, start, end)
         return to_periods(runs), to_stops(events)
+
+    def downtime(self, line_ids, start, end):
+        from rules import downtime as dt
+        from store import downtime as read
+        with self._s() as s:
+            got = read.records(s, line_ids, start, end)
+        return [dt.choose(recs, start, end) for recs in got.values()]
 
     def incident_counts(self, line_ids, start, end):
         import store.notifications as n

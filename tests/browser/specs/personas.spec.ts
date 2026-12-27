@@ -86,7 +86,7 @@ test.describe("personas", () => {
     await expect(page.locator('[data-nav-section="area"] a').first()).toHaveText("Plant");
     const banner = page.getByRole("alert").filter({ hasText: "Abnormal downtime today" });
     await expect(banner).toContainText("Packaging line 2");
-    await expect(banner).toContainText("more than 2× the line's median daily downtime");
+    await expect(banner).toContainText("more than 2× the line's median day over the previous 30 days");
     const cards = page.locator("[data-line-card]");
     await expect(cards).toHaveCount(4);
     await expect(cards.first()).toHaveAttribute("data-line-card", LINE.id);        // most expensive downtime first

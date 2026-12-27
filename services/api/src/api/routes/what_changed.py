@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import logging
 import time as clock
+from dataclasses import replace
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Any, Literal, Optional
 from uuid import UUID
@@ -133,23 +134,18 @@ def gather(s: Any, line_id: UUID, as_of: date) -> tuple[WhatChangedOut, wc.WhatC
     mids = list(names)
     sources: list[WhatChangedSourceOut] = []
 
-    # stops: the stop log, else failure work orders (brief 140)
-    stops = []
-    for e in kpi_store.events_for_line(s, line_id, a, b):
-        if e.planned or not (a <= _utc(e.started_at) < b):
-            continue
-        machine = names.get(e.machine_id) if e.machine_id else None
-        stops.append(impact.ImpactStop(start=e.started_at, end=e.ended_at,
-                                       machine=machine or e.machine_name or e.machine_ref,
-                                       fault_code=e.reason_code or e.reason_text, ref=f"downtime_event:{e.id}"))
-    stops_from = "stops" if stops else "none"
-    if not stops:
-        orders = [impact.ImpactWorkOrder(id=str(o.id), machine=o.machine, opened_at=o.opened_at, closed_at=o.closed_at,
-                                         failure_code=o.failure_code, downtime_minutes=o.downtime_minutes,
-                                         type=o.type or "other")
-                  for o in pilot_store.line_work_orders(s, line_id, since=a, until=b) if o.opened_at is not None]
-        stops = impact.stops_from_work_orders(orders)
-        stops_from = "work_orders" if stops else "none"
+    # stops: the line's one source for these weeks (brief 357)
+    from .. import downtime as downtime_api
+
+    down = downtime_api.of_line(s, line_id, a, b)
+    stops = [impact.ImpactStop(start=x.started_at, end=x.ended_at,
+                               machine=names.get(UUID(x.machine_id)) if x.machine_id else None,
+                               fault_code=x.reason_code or (x.reason_text if x.source == "stop_log" else None),
+                               ref=f"{'downtime_event' if x.source == 'stop_log' else 'work_order'}:{x.id}")
+             for x in down.records if x.started_at >= a]
+    stops = [replace(x, machine=x.machine or next((r.machine_name for r in down.records if x.ref.endswith(r.id)), None))
+             for x in stops]
+    stops_from = {"stop_log": "stops", "work_orders": "work_orders", "none": "none"}[down.source] if stops else "none"
     sources.append(WhatChangedSourceOut(key="stops", label=f"Stops from {SOURCE_LABEL[stops_from]}", rows=len(stops)))
 
     # who imported a PLC version, as the line names them

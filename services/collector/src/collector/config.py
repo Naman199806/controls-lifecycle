@@ -16,6 +16,7 @@ DEFAULT_INCLUDE = ["*.L5X", "*.l5x", "*.aml", "*.AML", "*.csv", "*.CSV"]
 _KNOWN_KEYS = {
     "api_url", "api_key_env", "credential_target", "folders", "include", "proxy", "max_file_mb",
     "stable_seconds", "scan_interval_s", "state_dir", "allow_insecure_http", "poll_jobs", "plc", "site",
+    "buffer_max_mb", "buffer_free_floor_mb",
 }
 _SECRET_KEYS = {"api_key", "key", "token", "password", "secret"}
 _SITE = re.compile(r"^[\w .\-/]{1,80}$")          # what the API accepts as a site name
@@ -44,6 +45,8 @@ class Config:
     poll_jobs: bool = True
     plcs: tuple[dict, ...] = ()          # [[plc]] tables: native PLC reads (brief 280), read-only
     site: str = ""                       # the name on the fleet page (brief 331); empty: the computer's name
+    buffer_max_mb: int = 2048            # disk the offline buffer may use, all connections together (brief 362)
+    buffer_free_floor_mb: int = 1024     # free disk it never uses
 
     @property
     def max_file_bytes(self) -> int:
@@ -148,6 +151,9 @@ def parse_config(raw: Mapping, *, base_dir: Path = Path("."), check_folders: boo
     stable = _num("stable_seconds", 10.0, 0)
     interval = _num("scan_interval_s", 15.0, 1)
 
+    buffer_mb = _num("buffer_max_mb", 2048, 100)
+    floor_mb = _num("buffer_free_floor_mb", 1024, 0)
+
     plcs = _parse_plcs(raw.get("plc", []), errors)
 
     state_dir = Path(str(raw.get("state_dir", "collector-state")))
@@ -165,7 +171,8 @@ def parse_config(raw: Mapping, *, base_dir: Path = Path("."), check_folders: boo
                   proxy=str(proxy) if proxy else None, max_file_mb=max_mb, stable_seconds=stable,
                   scan_interval_s=interval, state_dir=state_dir,
                   credential_target=raw.get("credential_target"), poll_jobs=bool(raw.get("poll_jobs", True)),
-                  plcs=tuple(plcs), site=site)
+                  plcs=tuple(plcs), site=site,
+                  buffer_max_mb=int(buffer_mb), buffer_free_floor_mb=int(floor_mb))
 
 
 def _credential_manager(target: str) -> str | None:  # pragma: no cover - Windows only

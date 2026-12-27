@@ -119,7 +119,7 @@ def test_owner_gets_the_digest_by_email_with_the_figures_and_a_link():
     assert len(mine) == 1 and mine[0].kind == "plant_weekly" and mine[0].data["variant"] == "weekly_review"
     assert mine[0].subject.startswith("Weekly line review 2026-W50: Filler line 1, OEE ")
     assert f"https://app.example/lines/{LINE1}/review?week=2026-12-07" in mine[0].body
-    assert "Unplanned downtime: 40 min in 1 stops" in mine[0].body and "1. JAM: 40 min" in mine[0].body
+    assert "Downtime: 40 min in 1 stops, from the stop log" in mine[0].body and "1. JAM: 40 min" in mine[0].body
     assert "aaaa@example.com" in [m.to for m in sinks.by_channel["email"].sent]
     assert not [r for r in repo.rows if r.user_id in (TECH, MANAGER)]          # only the line's owners
 

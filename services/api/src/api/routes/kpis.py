@@ -20,6 +20,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
+from .. import downtime as downtime_api
 from ..db import tenant_db
 from ..deps import read_upload, require
 
@@ -186,6 +187,8 @@ class LineKpisOut(BaseModel):
     source: str
     gaps: list[KpiGap] = Field(default_factory=list, description="Stretches nothing could be read for, oldest first")
     gap_machines: list[str] = Field(default_factory=list, description="The machines the unread source feeds")
+    downtime: Optional[downtime_api.DowntimeOut] = Field(
+        default=None, description="The window's downtime and the source the losses and MTTR are counted from")
 
 
 class KpiLineSummary(BaseModel):
@@ -212,6 +215,7 @@ class KpiSummaryOut(BaseModel):
     top_loss: Optional[KpiTopLoss]
     lines: list[KpiLineSummary]
     source: str
+    downtime_sources: dict[str, int] = Field(default_factory=dict, description="Lines counted from each source")
 
 
 # ---- helpers ------------------------------------------------------------------------------
@@ -404,7 +408,11 @@ def line_kpis(line_id: UUID, days: int = Query(default=7, ge=1, le=MAX_DAYS),
             line = store.lines.get(s, line_id).name
         names = _machine_names(s, events)
         unread = line_not_read(s, line_id, start, stop, source=kpi_store) or {"gaps": [], "machines": []}
-        rep = line_report(_periods(runs), _stops(events), start=start, end=stop, line_id=str(line_id))
+        down = downtime_api.of_line(s, line_id, start, stop)
+        if down.source == "work_orders":
+            names.update({x.machine_id: x.machine_name for x in down.records if x.machine_name})
+        rep = line_report(_periods(runs), _stops(events), start=start, end=stop, line_id=str(line_id),
+                          downtime_stops=downtime_api.kpi_stops(down))
         risk = _risk(s, sorted({p.machine_id for p in rep.top_losses if p.machine_id}))
     in_window = sum(1 for r in runs if start <= r.started_at < stop)
     ev_window = sum(1 for e in events if e.ended_at > start and e.started_at < stop)
@@ -420,7 +428,20 @@ def line_kpis(line_id: UUID, days: int = Query(default=7, ge=1, le=MAX_DAYS),
         reliability=[KpiReliability(**r.model_dump(), machine_name=names.get(r.machine_id)) for r in rep.reliability],
         planned_downtime_minutes=rep.planned_downtime_minutes,
         data=KpiDataCounts(runs=in_window, events=ev_window), source=rep.source,
-        gaps=[KpiGap(**g) for g in unread["gaps"]], gap_machines=unread["machines"])
+        gaps=[KpiGap(**g) for g in unread["gaps"]], gap_machines=unread["machines"],
+        downtime=downtime_api.out(down))
+
+
+@router.get("/lines/{line_id}/downtime", response_model=downtime_api.DowntimeDetailOut)
+def line_downtime(line_id: UUID, start: datetime = Query(description="Window start (ISO 8601, UTC)"),
+                  end: datetime = Query(description="Window end (ISO 8601, UTC)"),
+                  principal=Depends(require("plant:read"))) -> downtime_api.DowntimeDetailOut:
+    """One line's downtime in a window, and the stops that are in only one of its two records (brief 357)."""
+    start, end = (x.replace(tzinfo=timezone.utc) if x.tzinfo is None else x for x in (start, end))
+    if not timedelta(0) < end - start <= timedelta(days=MAX_DAYS + 1):
+        raise HTTPException(422, f"end must be after start, at most {MAX_DAYS} days")
+    with tenant_db(principal) as s:
+        return downtime_api.detail(downtime_api.of_line(s, line_id, start, end))
 
 
 @router.get("/kpis/summary", response_model=KpiSummaryOut)
@@ -442,20 +463,25 @@ def kpi_summary(days: int = Query(default=7, ge=1, le=MAX_DAYS),
         cur_stops = [x for x in stops if x.end > start and x.start < stop]
         current, previous = oee(cur, stops, key="current"), oee(prev, stops, key="previous")
         per_line = oee_by(cur, stops, "line")
-        losses = pareto(cur_stops, "machine_reason", start=start, end=stop)[:1]
-        line_ids = sorted({UUID(o.key) for o in per_line} | {UUID(x.line_id) for x in cur_stops if x.line_id}, key=str)
+        line_ids = sorted({p.id for p in kpi_store.all_lines(s)}, key=str)
+        down = downtime_api.of_lines(s, line_ids, start, stop)
+        lost = [x for d in down.values() for x in downtime_api.kpi_stops(d)]
+        losses = pareto(lost, "machine_reason", start=start, end=stop)[:1]
         line_names = kpi_store.line_names(s, line_ids)
         names = _machine_names(s, [e for e in events if e.ended_at > start and e.started_at < stop])
+        names.update({x.machine_id: x.machine_name for d in down.values() for x in d.records if x.machine_name})
         risk = _risk(s, [losses[0].machine_id] if losses and losses[0].machine_id else [])
     top = None
     if losses:
         loss = _loss(losses[0], names, risk)
-        line_of = next((x.line_id for x in cur_stops if x.machine_id == loss.machine_id), None)
+        line_of = next((x.line_id for x in lost if x.machine_id == loss.machine_id), None)
         top = KpiTopLoss(**loss.model_dump(), line_id=line_of,
                          line_name=line_names.get(UUID(line_of)) if line_of else None)
     window = Window(start=start, end=stop)
     return KpiSummaryOut(
-        has_data=bool(cur or cur_stops), window=_w(window), current=_oee_out(current, "This period"),
+        has_data=bool(cur or cur_stops or lost),
+        downtime_sources={name: sum(1 for d in down.values() if d.source == name)
+                          for name in ("stop_log", "work_orders")}, window=_w(window), current=_oee_out(current, "This period"),
         previous=_oee_out(previous, "Previous period"), change=KpiChange(**compare(current, previous).model_dump()),
         top_loss=top,
         lines=[KpiLineSummary(id=UUID(o.key), name=line_names.get(UUID(o.key), o.key), href=f"/lines/{o.key}/kpis",

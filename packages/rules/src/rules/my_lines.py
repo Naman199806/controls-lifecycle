@@ -9,6 +9,7 @@ from datetime import date, datetime, timedelta
 from typing import Any, Callable, Iterable, Optional, Sequence
 
 from rules import data_quality as dq
+from rules import downtime as dt
 from rules import kpi
 from rules.my_team import overdue, project_health, result_facts
 
@@ -24,7 +25,7 @@ RULE = (f"Needs me most = points, highest first; equal points go by line name. {
         f"downtime today or this week is more than {round((OVER_RATIO - 1) * 100)}% and {OVER_MINUTES} minutes over "
         f"normal, {OEE_PTS} when OEE is under goal, {STOP_PTS} for each stop waiting for a reason (at most {STOPS_CAP}), "
         f"{TRUST_PTS} when the data says check this.")
-NORMAL_RULE = (f"Normal is the average unplanned downtime a day over the {NORMAL_DAYS} days before this week, counting "
+NORMAL_RULE = (f"Normal is the average downtime a day over the {NORMAL_DAYS} days before this week, counting "
                f"only days with data (at least {MIN_NORMAL_DAYS}). Days are UTC.")
 
 
@@ -32,42 +33,57 @@ def week_start(today: date) -> date:
     return today - timedelta(days=today.weekday())
 
 
-def _minutes(events: Sequence[Any], first: date, last: date) -> float:
-    """Unplanned stop minutes that started on first..last (UTC days)."""
-    return round(sum(max((e.ended_at - e.started_at).total_seconds(), 0) / 60 for e in events
-                     if not e.planned and first <= e.started_at.date() <= last), 1)
+def _at(day: date, now: datetime) -> datetime:
+    return datetime.combine(day, datetime.min.time(), tzinfo=now.tzinfo)
 
 
 def _over(value: Optional[float], normal: Optional[float]) -> bool:
     return value is not None and normal is not None and value > normal * OVER_RATIO and value - normal >= OVER_MINUTES
 
 
-def downtime(events: Sequence[Any], data_days: set[date], today: date) -> dict[str, Any]:
+def downtime(records: Any, data_days: set[date], now: datetime) -> dict[str, Any]:
+    """Today, the week since Monday and a normal day, all from ``rules.downtime`` and all from the source that counts
+    the week (UTC days)."""
+    today = now.date()
     monday = week_start(today)
+    this_week = [d for d in data_days if monday <= d <= today]
+    week_choice = dt.choose(records, _at(monday, now), now)
+    source = week_choice.source if week_choice.source != dt.NONE else None
     before = [d for d in data_days if monday - timedelta(days=NORMAL_DAYS) <= d < monday]
     normal = None
     if len(before) >= MIN_NORMAL_DAYS:
-        normal = round(_minutes(events, monday - timedelta(days=NORMAL_DAYS), monday - timedelta(days=1)) / len(before), 1)
-    this_week = [d for d in data_days if monday <= d <= today]
-    now_day = _minutes(events, today, today) if today in data_days else None
-    week = _minutes(events, monday, today) if this_week else None
+        past = dt.choose(records, _at(monday - timedelta(days=NORMAL_DAYS), now), _at(monday, now), prefer=source)
+        if source is None or past.source == source:     # a changed source is not a normal to compare with
+            normal = round(past.minutes / len(before), 1)
+    now_day = None
+    if today in data_days:
+        now_day = dt.choose(records, _at(today, now), now, prefer=source).minutes if now > _at(today, now) else 0.0
+    week = week_choice.minutes if this_week else None
     week_normal = None if normal is None or not this_week else round(normal * len(this_week), 1)
     return {"today": now_day, "week": week, "normal_day": normal, "week_normal": week_normal,
-            "today_over": _over(now_day, normal), "week_over": _over(week, week_normal)}
+            "today_over": _over(now_day, normal), "week_over": _over(week, week_normal),
+            "source": week_choice.source, "week_start": _at(monday, now), "until": now,
+            "other": None if week_choice.other is None else
+            {"source": week_choice.other.source, "minutes": week_choice.other.minutes,
+             "stops": week_choice.other.stops}}
 
 
-def biggest_loss(events: Sequence[Any], names: dict[str, str], now: datetime) -> Optional[dict[str, Any]]:
-    """The (machine, reason) with the most unplanned minutes this week (``rules.kpi.pareto``)."""
-    start = datetime.combine(week_start(now.date()), datetime.min.time(), tzinfo=now.tzinfo)
-    stops = [kpi.Stop(line_id=None, machine_id=str(e.machine_id) if e.machine_id else None, start=e.started_at,
-                      end=e.ended_at, planned=e.planned, reason_code=e.reason_code, reason_text=e.reason_text)
-             for e in events if e.ended_at > start]
+def biggest_loss(records: Any, names: dict[str, str], now: datetime) -> Optional[dict[str, Any]]:
+    """The (machine, reason) with the most downtime this week (``rules.kpi.pareto``)."""
+    start = _at(week_start(now.date()), now)
+    if now <= start:
+        return None
+    chosen = dt.choose(records, start, now)
+    stops = [kpi.Stop(line_id=None, machine_id=x.machine_id, start=x.started_at, end=x.ended_at, planned=False,
+                      reason_code=x.reason_code, reason_text=x.reason_text) for x in chosen.records]
     top = kpi.pareto(stops, "machine_reason", start=start, end=now)
     if not top:
         return None
     p = top[0]
+    named = names.get(p.machine_id) if p.machine_id else None
+    named = named or next((x.machine_name for x in chosen.records if x.machine_id == p.machine_id), None)
     return {"label": p.reason_text or p.reason_code or p.label, "machine_id": p.machine_id,
-            "machine_name": names.get(p.machine_id) if p.machine_id else None, "minutes": round(float(p.minutes), 1)}
+            "machine_name": named, "minutes": round(float(p.minutes), 1)}
 
 
 def trust(inputs: Any, now: datetime) -> dict[str, Any]:
@@ -91,10 +107,11 @@ def card(f: Any, now: datetime) -> dict[str, Any]:
     line = str(f.line_id)
     down = oee = loss = connect = None
     if f.ever:
-        down = downtime(f.events, f.data_days, today)
+        records = getattr(f, "records", None) or dt.from_log(f.events)
+        down = downtime(records, f.data_days, now)
         oee = {"value": f.oee, "goal": f.oee_goal,
                "below": f.oee is not None and f.oee_goal is not None and f.oee < f.oee_goal}
-        loss = biggest_loss(f.events, f.machines, now)
+        loss = biggest_loss(records, f.machines, now)
     else:
         what = ("The connection is on but no production or stop data has arrived yet." if f.connected else
                 "Connect this line's data: a live connection or a MES production and downtime export.")

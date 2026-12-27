@@ -9,7 +9,7 @@ to the Controls Lifecycle API over HTTPS. That is all it does.
 | Direction | Outbound HTTPS (TCP 443) to the API only. No inbound port, no listening socket, no VPN. |
 | Plant systems | Read-only: browse, read, subscribe. There is no write, publish, call, insert or update in the code; a test (`services/collector/tests/sources/test_no_writes.py`) proves it on every build. |
 | Secrets | Stay on the collector host, in environment variables. The config file holds only their **names**; the cloud never sees a plant password or token. |
-| Outages | Store-and-forward: values go to a local SQLite buffer first and are sent oldest first when the API is reachable again (default cap 2 million values; past it the oldest are dropped and counted). |
+| Outages | Store-and-forward: values go to a local SQLite buffer first and are sent when the API is reachable again. See [A long time offline](#a-long-time-offline). |
 | Footprint | One process, ~60 MB RAM, a few MB of disk per day per line. |
 
 One collector can run several connections (one `.toml` per line or source).
@@ -110,3 +110,22 @@ values waiting to send. A collector that reports "down" (or sends nothing for 10
 codes, counter differences into good and reject counts per hour and shift, then computes OEE, downtime by
 reason and MTBF / MTTR with the same definitions as file imports (ISO 22400-2). Every number traces back to
 the raw values it came from.
+
+## A long time offline
+
+While the server cannot be reached, values wait on the plant PC's disk.
+
+| What | How it works |
+|---|---|
+| Limit | Disk space, not a count: at most **2 GB** for all connections together (`buffer_max_mb`), always leaving **1 GB** of the disk free (`buffer_free_floor_mb`). Both are in `collector.toml`. |
+| How long it lasts | A packed value takes about 4 to 6 bytes. 60 machines with a part count a second and one analog value a second each fit 7 days several times over. |
+| What it says | The heartbeat, `collector doctor` and the warnings say "holds about N hours at the current rate", from the measured rate. |
+| At the limit | First, the oldest **speed** values (the signals mapped as speed) are thinned: each minute keeps its first, last, lowest and highest value, unchanged. Nothing is averaged. Counters, states and fault codes are never thinned. Only when that is not enough is the oldest stretch of everything dropped. |
+| What the server is told | A thinned stretch appears in the connection's health log. A dropped stretch is a gap, and the numbers are worked out without it. |
+| Catching up | After more than two hours offline, values read now are sent beside the backlog, so the live picture does not wait for it. |
+
+Update the server before the collector: an older server cannot take the thinned marks (the collector keeps them until it can).
+
+The `python -m collector.opcua` and `python -m collector.mqtt` commands use the same disk limit. They do not know which
+tags are analog, so they thin nothing; dropped values are told to the server as the tag `collector_dropped_values` on the
+machine. Their machine states are never dropped.

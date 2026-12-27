@@ -335,5 +335,20 @@
   "try_change.judged.inside": "The measured change is inside the estimate.",
   "try_change.judged.below": "The estimate was too high: the line gained less than estimated.",
   "try_change.judged.above": "The estimate was too low: the line gained more than estimated.",
-  "try_change.judged.other_kpi": "The result check measured a different KPI, so the two cannot be compared."
+  "try_change.judged.other_kpi": "The result check measured a different KPI, so the two cannot be compared.",
+  "downtime.from_stop_log": "Downtime counted from the stop log.",
+  "downtime.from_work_orders": "Downtime counted from work orders: there is no stop log for this period.",
+  "downtime.from_none": "No stop log or work orders for this period.",
+  "downtime.log_from": "The stop log starts {when}.",
+  "downtime.more_work_orders": "Work orders show {diff} more.",
+  "downtime.less_work_orders": "Work orders show {diff} less.",
+  "downtime.more_stop_log": "The stop log shows {diff} more.",
+  "downtime.less_stop_log": "The stop log shows {diff} less.",
+  "downtime.see_only": "See the stops in only one.",
+  "downtime.only_stop_log": "Only in the stop log",
+  "downtime.only_work_orders": "Only in work orders",
+  "downtime.same_stops": "The same stops are in both; their times differ.",
+  "downtime.no_machine": "Machine not named",
+  "downtime.loading": "Loading…",
+  "downtime.failed": "The stops could not be loaded."
 }

@@ -40,6 +40,8 @@ export interface Report {
   version: number; line_id: string; line_name: string; sample: boolean; generated_at: string; reference: string;
   week: { monday: string; sunday: string; label: string; tz: string; start: string; end: string; hours: number };
   kpis: KpiRow[]; has_counts: boolean; unplanned_minutes: number; stops: number;
+  /** Brief 357: absent in reports published before it, which keep the numbers they were published with. */
+  downtime_minutes?: number; downtime?: import("@/components/metric/downtime-source").Downtime | null;
   losses: { total_minutes: number; items: LossItem[]; others_minutes: number; reference: string };
   fixes: { week_minutes: number; month_minutes: number; count: number; items: FixItem[]; reference: string; source: SourceLink };
   tickets: { teams: TeamRow[]; source: SourceLink };

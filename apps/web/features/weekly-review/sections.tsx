@@ -9,6 +9,7 @@ import { fromRatio, minutesText, ratioText, signedMetric } from "@/features/metr
 import { barWidths, changedLabel, changedValue, compareText, points, tone } from "./logic";
 import { HBar } from "@/components/charts";
 import type { Review, SourceLink } from "./types";
+import { DowntimeSource } from "@/components/metric/downtime-source";
 
 const TONE_CLASS = { success: "text-success", danger: "text-danger", neutral: "text-ink-muted" } as const;
 
@@ -70,7 +71,14 @@ export function SummarySection({ r }: { r: Review }) {
         ))}
       </ul>
       {!rep.has_counts && <p className="text-sm text-ink-muted">No production counts were imported for this week, so there are no KPIs to show.</p>}
-      <p className="text-sm text-ink-muted">Unplanned downtime: <MetricValue kpi="downtime_minutes" value={rep.unplanned_minutes} owner={{ id: r.line_id, name: rep.line_name }} period={rep.week.label} className="font-medium tabular-nums text-ink" /> in {rep.stops} stops. Stops at the same time count once. Weeks run Monday to Monday in plant time ({rep.week.tz}).</p>
+      {rep.downtime ? (
+        <>
+          <p className="text-sm text-ink-muted">Downtime: <MetricValue kpi="downtime_minutes" value={rep.downtime_minutes} owner={{ id: r.line_id, name: rep.line_name }} period={rep.week.label} className="font-medium tabular-nums text-ink" /> in {rep.stops} stops. Time with a machine stopped: {minutesText(rep.unplanned_minutes)}. Weeks run Monday to Monday in plant time ({rep.week.tz}).</p>
+          <DowntimeSource down={rep.downtime} lineId={r.line_id} />
+        </>
+      ) : (
+        <p className="text-sm text-ink-muted">Unplanned downtime: <MetricValue kpi="downtime_minutes" value={rep.unplanned_minutes} owner={{ id: r.line_id, name: rep.line_name }} period={rep.week.label} className="font-medium tabular-nums text-ink" /> in {rep.stops} stops. Stops at the same time count once. Weeks run Monday to Monday in plant time ({rep.week.tz}).</p>
+      )}
     </div>
   );
 }

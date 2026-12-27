@@ -34,19 +34,29 @@ def _install(monkeypatch, start: date):
     monkeypatch.setattr(pilot, "orders_in", lambda s, line_id, since, until: [
         o for o in ORDERS if since <= o.opened_at.date() <= until])
     monkeypatch.setattr(pilot, "pilot_impact", lambda *a, **k: None)   # brief 140's numbers have their own tests
+    _records(monkeypatch)
     return p
+
+
+def _records(monkeypatch):
+    """The downtime read (brief 357) on the same work orders: this line has no stop log."""
+    from store import downtime as read
+
+    monkeypatch.setattr(read, "line_records", lambda s, line_id, start, end, **kw: read.LineStops(
+        events=[], log_first=None, log_until=None, orders=[o for o in ORDERS if start <= o.opened_at < end],
+        orders_first=ORDERS[0].opened_at, orders_until=ORDERS[-1].opened_at))
 
 
 def test_now_starts_on_the_pilot_start_date(monkeypatch):
     p = _install(monkeypatch, START)
-    _, _, _, now, _ = pilot._tracker(object(), p.id, START + timedelta(days=24))
+    _, _, _, now, _, _ = pilot._tracker(object(), p.id, START + timedelta(days=24))
     assert (now.since, now.failures, now.mttr_hours, now.repeat_faults) == (START, 2, 0.75, 0)
 
 
 def test_a_long_pilot_still_looks_back_at_most_the_window(monkeypatch):
     p = _install(monkeypatch, START - timedelta(days=400))
     today = START + timedelta(days=24)
-    _, _, _, now, _ = pilot._tracker(object(), p.id, today)
+    _, _, _, now, _, _ = pilot._tracker(object(), p.id, today)
     assert now.since == today - timedelta(days=lh.WINDOW_DAYS) and now.failures == 4
 
 
@@ -58,6 +68,7 @@ def test_baseline_is_the_30_days_before_the_start(monkeypatch):
         return [o for o in ORDERS if since <= o.opened_at.date() <= until]
 
     monkeypatch.setattr(pilot, "orders_in", orders_in)
+    _records(monkeypatch)
     b = pilot._baseline_from(object(), uuid4(), START, START)
     assert seen["window"] == (START - timedelta(days=30), START - timedelta(days=1))
     assert (b["since"], b["until"], b["failures"], b["mttr_hours"], b["repeat_faults"]) == (

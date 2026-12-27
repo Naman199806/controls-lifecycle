@@ -22,6 +22,7 @@ import { listProposals } from "@/features/proposals/api";
 import { getLineRoadmap } from "@/features/roadmap/api";
 import { API_CONFIGURED } from "@/lib/api";
 import { lineKpis } from "./load";
+import { DowntimeSource } from "@/components/metric/downtime-source";
 import { abnormalDowntime, ABNORMAL_RULE, downtimeCost, recentDowntime } from "./scorecard";
 import { topImprovement, weekStory } from "./story";
 
@@ -46,7 +47,7 @@ export function LineStory({ lineId, lineName }: { lineId: string; lineName: stri
   if (!data.data) return <SkeletonRows rows={6} label="Loading the line story" />;
   const { month, week, open, cost, proposal, roadmap } = data.data;
   const trend = month?.trend ?? [];
-  const downtime = trend.length ? recentDowntime(trend, 7) : null;
+  const downtime = week?.downtime?.minutes ?? (trend.length ? recentDowntime(trend, 7) : null);
   const story = weekStory({ week, cost, downtimeMinutes: downtime, proposal, openIncidents: open });
   const abnormal = abnormalDowntime(trend);
   const approved = roadmap?.scenarios.find((s) => s.status === "approved") ?? null;
@@ -71,6 +72,7 @@ export function LineStory({ lineId, lineName }: { lineId: string; lineName: stri
         <Stat label="Downtime cost" value={costText(cost?.cost ?? null)} hint={cost && cost.cost != null && cost.costedMinutes < cost.totalMinutes ? "Some machines have no rate set" : undefined} />
         <Stat label="Open incidents" value={open ?? "—"} tone={open ? "danger" : undefined} />
       </div>
+      <DowntimeSource down={week?.downtime} lineId={lineId} />
 
       <Card>
         <CardHeader title="This week" subtitle="Every number comes from a fixed calculation; the source is named after each line." />

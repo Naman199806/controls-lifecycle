@@ -69,7 +69,7 @@ export function changedLabel(key: string): string {
   const tail = rest.join(".");
   switch (head) {
     case "kpi": return tail === "oee" ? "OEE" : tail.charAt(0).toUpperCase() + tail.slice(1);
-    case "downtime": return "Unplanned downtime (min)";
+    case "downtime": return key === "downtime.stopped_minutes" ? "Time with a machine stopped (min)" : "Downtime (min)";
     case "loss": return `Loss: ${tail}`;
     case "fixes": return tail === "week" ? "Minutes recovered this week" : "Minutes recovered this month";
     case "projects": return "Projects at risk";

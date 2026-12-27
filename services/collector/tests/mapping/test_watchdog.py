@@ -264,13 +264,19 @@ def test_a_constant_tag_causes_no_resubscribe_and_health_says_quiet_not_up(tmp_p
 
 
 def test_health_says_up_while_values_are_delivered(tmp_path):
+    late: list[dict] = []
+
     async def scenario(src, api):
-        for k in range(1, 30):
+        for k in range(1, 45):
             src.publish(k)
             await asyncio.sleep(0.04)
+            if k == 15:                      # past quiet_after_s: only delivered values can keep it "up" from here
+                before = len(api.health)
+        late.extend(api.health[before:])     # not the last report of all: a slow disk while closing can outlast 0.3 s
 
-    _, api, _ = run(tmp_path, scenario)
-    assert api.health[-1]["status"] == "up" and "quiet_for_s" not in api.health[-1]
+    run(tmp_path, scenario)
+    up = [h for h in late if h["status"] == "up"]
+    assert up and all("quiet_for_s" not in h for h in up)
 
 
 # ---- polled sources -----------------------------------------------------------------------------

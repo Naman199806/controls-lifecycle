@@ -41,6 +41,8 @@ from typing import Any, Literal, Optional, Sequence
 
 from pydantic import BaseModel, ConfigDict
 
+from . import downtime as dt
+
 METHOD_VERSION = "impact-1"
 MIN_STOPS = 10
 REPEAT_DAYS = 14
@@ -216,11 +218,7 @@ def stops_from_work_orders(orders: Sequence[ImpactWorkOrder]) -> list[ImpactStop
     for o in orders:
         if not o.is_failure:
             continue
-        if o.downtime_minutes is not None and o.downtime_minutes >= 0:
-            end: Optional[datetime] = o.opened_at + timedelta(minutes=float(o.downtime_minutes))
-        else:
-            end = o.closed_at
-        out.append(ImpactStop(start=o.opened_at, end=end, machine=o.machine, fault_code=o.failure_code,
+        out.append(ImpactStop(start=o.opened_at, end=dt.order_end(o), machine=o.machine, fault_code=o.failure_code,
                               ref=f"work_order:{o.id}"))
     return out
 
@@ -247,9 +245,22 @@ def _repeats(stops: Sequence[ImpactStop]) -> int:
     return n
 
 
+def _bounds(w: ImpactWindow) -> tuple[datetime, datetime]:
+    a = datetime.combine(w.start, datetime.min.time(), tzinfo=timezone.utc)
+    return a, a + timedelta(days=w.days)
+
+
 def _side(label: str, w: ImpactWindow, stops: Sequence[ImpactStop]) -> ImpactSide:
-    mine = sorted((s for s in stops if w.holds(s.start)), key=lambda x: (_utc(x.start), x.ref))
-    counted = [(s, m) for s in mine if (m := _minutes(s)) is not None]
+    """Counted as every screen counts (``rules.downtime``): each machine's time once, cut to the window."""
+    lo, hi = _bounds(w)
+    timed = sorted((s for s in stops if _minutes(s) is not None), key=lambda x: (_utc(x.start), x.ref))
+    once = dt._once_per_machine(dt.Stop(
+        id=str(i), line_id=None, machine_id=_key(s.machine), machine_name=s.machine, started_at=_utc(s.start),
+        ended_at=_utc(s.end), reason_code=s.fault_code, reason_text=None, source=dt.STOP_LOG)
+        for i, s in enumerate(timed))
+    counted = [(timed[int(x.id)], m) for x in once if (m := dt.minutes_in(x, lo, hi)) > 0]
+    open_ = [s for s in stops if _minutes(s) is None and w.holds(s.start)]
+    mine = [s for s, _ in counted] + open_
     total = 0.0
     for _, m in counted:
         total += m
@@ -286,25 +297,38 @@ def _load_check(key: str, what: str, unit: str, before: Optional[float], after: 
 
 # ---- the rule ---------------------------------------------------------------------------------------
 
+def _extent(stops: Sequence[ImpactStop]) -> tuple[Optional[datetime], Optional[datetime]]:
+    return (min((_utc(s.start) for s in stops), default=None),
+            max((_utc(s.end or s.start) for s in stops), default=None))
+
+
 def compute(*, baseline: ImpactWindow, pilot: ImpactWindow, stops: Sequence[ImpactStop] = (),
             work_orders: Sequence[ImpactWorkOrder] = (), plant_cost_per_hour: Optional[float] = None,
             plant_cost_source: Optional[str] = None, baseline_run_hours: Optional[float] = None,
             pilot_run_hours: Optional[float] = None, baseline_volume: Optional[float] = None,
-            pilot_volume: Optional[float] = None) -> ImpactResult:
+            pilot_volume: Optional[float] = None, log_extent: Optional[tuple[datetime, datetime]] = None,
+            orders_extent: Optional[tuple[datetime, datetime]] = None) -> ImpactResult:
     """MTTR, repeat stops, downtime minutes recovered per month and dollars, baseline window against pilot window."""
     if plant_cost_per_hour is not None and not (math.isfinite(plant_cost_per_hour) and plant_cost_per_hour > 0):
         raise ImpactInputError("the plant's cost per hour must be a number above 0")
     if not (baseline.end < pilot.start or pilot.end < baseline.start):
         raise ImpactInputError("the baseline and pilot windows overlap")
 
-    in_any = [s for s in stops if baseline.holds(s.start) or pilot.holds(s.start)]
-    if in_any:
-        source: Literal["stops", "work_orders", "none"] = "stops"
-        used = list(stops)
-    else:
-        used = stops_from_work_orders(work_orders)
-        source = "work_orders" if any(baseline.holds(s.start) or pilot.holds(s.start) for s in used) else "none"
-    b, p = _side("Baseline", baseline, used), _side("Pilot", pilot, used)
+    from_orders = stops_from_work_orders(work_orders)
+    used = {"stops": list(stops), "work_orders": from_orders}
+    extents = {"stops": log_extent or _extent(stops), "work_orders": orders_extent or _extent(from_orders)}
+
+    def covering(w: ImpactWindow) -> list[str]:
+        return [k for k, (first, until) in extents.items() if dt.covers(first, until, *_bounds(w))]
+
+    before, during = covering(baseline), covering(pilot)
+    source: Literal["stops", "work_orders", "none"] = before[0] if before else "none"
+    pilot_source = source if source in during else during[0] if during else "none"
+    changed = "none" not in (source, pilot_source) and source != pilot_source
+    if source == "none":
+        source = pilot_source
+    b = _side("Baseline", baseline, used.get(before[0] if before else "none", []))
+    p = _side("Pilot", pilot, used.get(pilot_source, []))
 
     if plant_cost_per_hour is not None:
         cost = ImpactCost(basis="plant", cost_per_hour=float(plant_cost_per_hour),
@@ -315,7 +339,9 @@ def compute(*, baseline: ImpactWindow, pilot: ImpactWindow, stops: Sequence[Impa
                           cost_per_minute=BENCHMARK.cost_per_hour / 60.0, citation=BENCHMARK.citation,
                           url=BENCHMARK.url)
 
-    what = "stops from the line's stop log" if source == "stops" else "failure work orders (no stop log)"
+    names = {"stops": "stops from the line's stop log", "work_orders": "failure work orders (no stop log)",
+             "none": "no records"}
+    what = names[source]
     checks = [
         ImpactCheck(key="min_sample", ok=b.stops >= MIN_STOPS and p.stops >= MIN_STOPS, blocking=True,
                     message=(f"{b.stops} stops in the baseline and {p.stops} in the pilot ({what}); "
@@ -327,6 +353,10 @@ def compute(*, baseline: ImpactWindow, pilot: ImpactWindow, stops: Sequence[Impa
                              + (" Same length." if b.days == p.days else
                                 f" Not the same length: totals are compared per {DAYS_PER_MONTH} days, "
                                 "repeat-stop counts are raw counts."))),
+        *([ImpactCheck(key="same_source", ok=False, blocking=True,
+                       message=(f"The source changed: the baseline is counted from {names[source]}, the pilot from "
+                                f"{names[pilot_source]}. Nothing is converted, so there is no recovered number."))]
+          if changed else []),
         _load_check("run_hours", "Run hours", "h", baseline_run_hours, pilot_run_hours, baseline, pilot),
         _load_check("volume", "Production volume", "units", baseline_volume, pilot_volume, baseline, pilot),
         ImpactCheck(key="missing_end", ok=b.excluded_missing_end + p.excluded_missing_end == 0, blocking=False,
