@@ -89,6 +89,14 @@ def test_a_value_the_source_only_repeats_does_not_stretch_the_gap_back(tmp_path)
     assert dt(g["start"]) >= at(11)
 
 
+def test_every_value_taken_in_is_sent_or_counted_as_dropped(tmp_path):
+    """Also a repeat (same address and time) pushed out of a full buffer: the plant rig adds sent + dropped up."""
+    b = SignalBuffer(tmp_path / "b.sqlite", max_rows=3)
+    b.add([Value("A", 1, at(1))] * 2, now=at(1).timestamp())
+    feed(b, ["B"], 5, start=2)
+    assert b.count() + b.dropped == 7
+
+
 def test_the_first_snapshot_of_a_stale_tag_counts_from_when_it_was_read(tmp_path):
     b = SignalBuffer(tmp_path / "b.sqlite", max_rows=4)
     b.add([Value("fault", 0, at(-7 * 86400))], now=at(0).timestamp())

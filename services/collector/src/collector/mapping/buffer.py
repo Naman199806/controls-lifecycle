@@ -199,9 +199,10 @@ class SignalBuffer:
                         lost.append(r)
             self._db.execute("UPDATE signal SET kept = 1 WHERE id = ?", (newest[0],))
         self._db.executemany("DELETE FROM signal WHERE id = ?", [(r[0],) for r in gone])
+        if gone:        # every row taken in and never to be sent is counted, so sent + dropped accounts for all of them
+            self._bump("dropped", len(gone))
         if not lost:
             return
-        self._bump("dropped", len(lost))
         young = sum(1 for r in lost if r[3] is not None and now - r[3] < self.min_retention_s)
         if young:
             self._bump("early_evicted", young)

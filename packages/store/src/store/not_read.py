@@ -41,9 +41,14 @@ def line_not_read(s: TenantSession, line_id: UUID, start: datetime, end: datetim
     """What of [start, end) was not read on this line. ``source`` gives line_gaps, unread_now and unread_machines
     (default: this database)."""
     src = source or connections
-    found = [(g.start, g.end, g.reason) for g in src.line_gaps(s, line_id, start, end)]
-    # a source that is down right now: the collector posts its gap only when it answers again, which may be never
-    found += [(last, end, f"{name} cannot be read since its last value") for name, last in src.unread_now(s, line_id)]
+    if source is None:                                  # one query (the cockpit's are capped)
+        read = connections.line_unread(s, line_id, start, end)
+    else:
+        read = [(g.start, g.end, g.reason) for g in src.line_gaps(s, line_id, start, end)]
+        read += [(last, None, name) for name, last in src.unread_now(s, line_id)]
+    # a source that is down right now (no end): the collector posts its gap only when it answers again, which may be never
+    found = [(a, b, what) if b is not None else (a, end, f"{what} cannot be read since its last value")
+             for a, b, what in read]
     gaps = _joined((max(a, start), min(b, end), r) for a, b, r in found)
     return _value(gaps, src.unread_machines(s, line_id, start, end)) if gaps else None
 

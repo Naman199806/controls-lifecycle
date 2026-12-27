@@ -508,6 +508,19 @@ def line_gaps(s: TenantSession, line_id: UUID, start: datetime, end: datetime) -
     return [ConnectionGap(r.connection_id, r.started_at, r.ended_at, r.reason) for r in reversed(got)]
 
 
+def line_unread(s: TenantSession, line_id: UUID, start: datetime, end: datetime) -> list[tuple[datetime, Optional[datetime], str]]:
+    """``line_gaps`` and ``unread_now`` in one read: (start, end, reason) for a gap, (last value, None, endpoint name)
+    for a source that cannot be read now. For pages that count their queries (the cockpit)."""
+    got = rows(s, "(select g.started_at as a, g.ended_at as b, g.reason as what from connection_gap g "
+                  "join connection c on c.id = g.connection_id where c.line_id = :l and c.status = 'on' "
+                  "and g.ended_at > :a and g.started_at < :b order by g.started_at desc limit :n) union all "
+                  "(select max(x.ts), cast(null as timestamptz), c.endpoint_label from connection c "
+                  "join connection_signal x on x.connection_id = c.id where c.line_id = :l and c.status = 'on' "
+                  "and c.health->>'status' = 'down' group by c.id, c.endpoint_label)",
+               l=line_id, a=start, b=end, n=MAX_GAPS_READ)
+    return [(r.a, r.b, r.what) for r in got]
+
+
 def unread_machines(s: TenantSession, line_id: UUID, start: datetime, end: datetime) -> list[str]:
     """The machines fed by a connection of the line that has a gap in [start, end) or cannot be read now."""
     return [r.name for r in rows(s, """
