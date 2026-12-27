@@ -36,12 +36,15 @@ function Legend() {
 
 /** The line with its drawing (2D unless `drawing` is given), strip and list (brief 340), and the rule. A phone gets no
  *  2D drawing, only the strip and the list. */
-export function LineBody({ layout, live, constraintId, kiosk, startedAt, drawing, marks: overlayMarks, at }: {
+export function LineBody({ layout, live, constraintId, kiosk, startedAt, drawing, marks: overlayMarks, at, id }: {
+  id?: string;
   layout: Layout | null; live: LineLive; constraintId: string | null; kiosk: boolean; startedAt?: number;
   drawing?: (props: PictureProps) => ReactNode; marks?: Marks; at?: number;
 }) {
   const phone = usePhone() && !kiosk;
-  const lineId = useParams<{ id: string }>().id;
+  // The floor TV (/floor, brief 342) has no line in its address, so it names it.
+  const param = useParams<{ id: string }>().id;
+  const lineId = id ?? param;
   const marks = useOnIt(lineId, overlayMarks);
   const plan = useFloorPlan(lineId, drawing ? null : layout?.background);
   const byId = new Map(live.machines.map((m) => [m.id, m]));

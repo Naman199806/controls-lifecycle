@@ -63,3 +63,25 @@ export function samplePreview(w: SampleWorld): PlanPreview {
 }
 
 export const sampleSave = (plantId: string, places: Place[]) => { saved.set(plantId, places); };
+
+/** Offline only, ?sample=600: a made-up plant of lines of 60 machines, for the speed and memory checks (brief 342). */
+export function bigSampleMap(machines: number): PlantMap {
+  const count = Math.max(1, Math.min(20, Math.round(machines / 60)));
+  const layout = sampleLayout(Array.from({ length: 60 }, (_, i) => ({ id: `sample-${i + 1}`, name: `Sample machine ${i + 1}` })));
+  const w = layout.width_mm, d = layout.depth_mm, gap = 6000;
+  const shapes = layout.items.filter((x) => x.kind === "machine" || x.kind === "conveyor").map((x) => ({ kind: x.kind, footprint: x.footprint }));
+  return {
+    plant_id: "sample-plant", plant_name: "Sample plant", plants: [{ id: "sample-plant", name: "Sample plant" }], week: null, can_edit: false,
+    state_rule: "A line shows its worst machine: faulted, then stopped, then running, then idle. No machine reporting: no data.",
+    oee_source: "Sample data.",
+    plan: {
+      width_mm: 2 * w + 3 * gap, depth_mm: Math.ceil(count / 2) * (d + gap) + gap, background_svg: "", source_name: "sample",
+      updated_at: "2026-12-14T08:00:00Z",
+    },
+    lines: Array.from({ length: count }, (_, i) => ({
+      line_id: `sample-line-${i + 1}`, name: `Sample line ${i + 1}`, sample: true,
+      footprint: box(gap + (i % 2) * (w + gap), gap + Math.floor(i / 2) * (d + gap), w, d),
+      drawing: { width_mm: w, depth_mm: d, shapes }, oee: null, oee_band: "none", marks: [],
+    })),
+  };
+}

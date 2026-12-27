@@ -15,7 +15,9 @@ import type { Shape } from "../machine-models/shape";
 import { getLineShapes } from "../machine-models/shape-api";
 import { paintFloor } from "./floor";
 import { advance, itemsOn, MAX_ITEMS, perItem, spacingFor, type BeltFlow } from "./motion";
-import { blocks, cameraFor, EYE_M, fitModel, floorOf, FOV_DEG, modelYaw, quarter, pixelRatio, walkStep, type Block, type Pose, type ViewName } from "./scene";
+import { blocks, cameraFor, EYE_M, fitModel, floorOf, FOV_DEG, modelYaw, quarter, pixelRatio, walkStep, type Block, type Pose, type Vec3, type ViewName } from "./scene";
+import { fitLine, fitPoints, fitPose, frameMax, PITCH, topOfBlock } from "./fit";
+import { solidsOf, walkClear } from "./walk";
 import { frameOf, PARTS, placeShape, type Frame } from "./shapes";
 import { beltPieces, belts, blocksSight, layoutSurrounds, LOOKS, surroundPieces, type Box, type LookName, type Material, type Piece, type Surround } from "./surroundings";
 
@@ -51,6 +53,10 @@ export interface Stage {
   key(key: string): boolean;
   /** The machine under a screen point, or null. */
   pick(clientX: number, clientY: number): string | null;
+  /** Where on a machine a screen point is, in the scene's metres, or null. */
+  pickPoint(clientX: number, clientY: number): { machineId: string; point: Vec3 } | null;
+  /** The camera that has these machines and their labels in the picture, at the line's angle (brief 342). */
+  fitting(machineIds: ReadonlyArray<string>): Pose;
   /** The machines the person is looking at (none: the middle of the picture); what stands in the way fades. */
   lookAt(machineIds: ReadonlyArray<string>): void;
   /** Bring a machine into view (keyboard focus on one that is off screen or behind the camera). */
@@ -569,8 +575,9 @@ export async function createStage(host: HTMLElement, { layout, models, light, lo
     // Only the belts moved: the labels stay where they are.
     if (moved) onFrame(new Map(machines.map(({ block }) => {
       const [x, z] = block.centre;
-      const top = project(x, block.height + 0.25, z), body = project(x, block.height / 2, z);
-      return [block.machineId!, { x: top.x, y: top.y, bodyX: body.x, bodyY: body.y, inView: top.inView || body.inView }];
+      // The label hangs above everything of the machine that is on screen, stack light included.
+      const top = topOfBlock(block, (p) => project(...p), 0.45), body = project(x, block.height / 2, z);
+      return [block.machineId!, { x: top.x, y: top.y, bodyX: body.x, bodyY: body.y, inView: project(x, block.height, z).inView || body.inView }];
     })), pose(), renderer.info.render.calls);
   };
   const invalidate = () => { dirty = true; if (!frame) frame = requestAnimationFrame(draw); };
@@ -592,8 +599,15 @@ export async function createStage(host: HTMLElement, { layout, models, light, lo
     controls.enabled = next !== "walk";
     // Never under the floor; walking looks level, which that limit would tip.
     controls.maxPolarAngle = next === "walk" ? Math.PI : Math.PI / 2 - 0.03;
-    place(cameraFor(next, floor, size.width / size.height));
+    place(next === "walk" ? cameraFor(next, floor, size.width / size.height) : fitted(next, drawnBlocks));
   };
+  // The line and its labels fill the picture (brief 342); a narrow upright frame sees a long line end on.
+  const drawnBlocks = blocks(layout);
+  const fitted = (kind: "orbit" | "top", part: ReadonlyArray<Block>): Pose => {
+    const { yawDeg } = fitLine(drawnBlocks, size.width, Math.max(size.height, frameMax()), kind);
+    return fitPose(fitPoints(part), size, { yawDeg, pitchDeg: PITCH[kind] });
+  };
+  const solids = solidsOf(layout);
 
   let touched = false;
   controls.addEventListener("start", () => { touched = true; });
@@ -612,9 +626,9 @@ export async function createStage(host: HTMLElement, { layout, models, light, lo
   resize();
 
   const walk = (key: string) => {
-    const next = walkStep(pose(), key);
-    if (next) place(next);
-    return next != null;
+    const known = walkStep(pose(), key) != null;
+    if (known) place(walkClear(pose(), key, solids)); // never through a machine or a wall
+    return known;
   };
   // Walk view: drag sideways to turn, up and down to step; the wheel steps too.
   let drag: [number, number] | null = null;
@@ -639,6 +653,13 @@ export async function createStage(host: HTMLElement, { layout, models, light, lo
 
   const ray = new THREE.Raycaster();
   let shown = "";
+  const hitAt = (clientX: number, clientY: number) => {
+    const r = canvas.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1), camera);
+    // What has faded is looked through, so a tap goes to what is seen.
+    const hidden = new Set([...gone].map((f) => f.machineId));
+    return ray.intersectObjects(machines.filter((m) => !hidden.has(m.block.machineId!)).map((m) => m.box), false)[0];
+  };
   return {
     setView(next) { touched = false; setView(next); },
     goTo(next) { touched = true; place(next); },
@@ -670,13 +691,14 @@ export async function createStage(host: HTMLElement, { layout, models, light, lo
       invalidate();
       return true;
     },
-    pick(clientX, clientY) {
-      const r = canvas.getBoundingClientRect();
-      ray.setFromCamera(new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1), camera);
-      // What has faded is looked through, so a tap goes to what is seen.
-      const hidden = new Set([...gone].map((f) => f.machineId));
-      const hit = ray.intersectObjects(machines.filter((m) => !hidden.has(m.block.machineId!)).map((m) => m.box), false)[0];
-      return (hit?.object.userData.machineId as string | undefined) ?? null;
+    pick: (clientX, clientY) => (hitAt(clientX, clientY)?.object.userData.machineId as string | undefined) ?? null,
+    pickPoint(clientX, clientY) {
+      const hit = hitAt(clientX, clientY);
+      return hit ? { machineId: hit.object.userData.machineId as string, point: hit.point.toArray() } : null;
+    },
+    fitting(machineIds) {
+      const part = drawnBlocks.filter((b) => b.machineId && machineIds.includes(b.machineId));
+      return fitted(view === "top" ? "top" : "orbit", part.length ? part : drawnBlocks);
     },
     lookAt(machineIds) {
       watched = machineIds;

@@ -1,0 +1,28 @@
+{
+ "read": {
+  "/lines/{line_id}/views": "shared",
+  "/machines/{machine_id}/part-places": "shared"
+ },
+ "write": {
+  "DELETE /lines/{line_id}/named-views/{view_id}": {
+   "group": "plant",
+   "action": "plant_settings.lines"
+  },
+  "DELETE /lines/{line_id}/views/{view_id}": {
+   "group": "own"
+  },
+  "DELETE /machines/{machine_id}/part-places": {
+   "group": "floor"
+  },
+  "POST /lines/{line_id}/named-views": {
+   "group": "plant",
+   "action": "plant_settings.lines"
+  },
+  "POST /lines/{line_id}/views": {
+   "group": "own"
+  },
+  "PUT /machines/{machine_id}/part-places": {
+   "group": "floor"
+  }
+ }
+}

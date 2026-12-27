@@ -3,7 +3,7 @@
  *  and tapped. Only the machines and areas that matter are labelled, no label covers another, and the camera flies to the
  *  area or machine chosen (at once with reduced motion) (brief 340). The look is light, dark or high contrast (a floor
  *  TV), and the walls of the floor plan behind the layout stand in the picture (brief 339). */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { Button, cx, Select } from "@/components/ui/primitives";
 import { getBackground } from "../layout-import/api";
 import { arrange } from "../line-map/arrange";
@@ -18,7 +18,8 @@ import type { LiveMachine } from "../live/types";
 import { MarkChips } from "../map-overlays/controls";
 import type { Marks } from "../map-overlays/types";
 import { getMachineModels } from "./models";
-import { blocks, cameraFor, floorOf, focusPose, projectPoint, tween, type Pose, type ViewName } from "./scene";
+import { fitLine, frameMax } from "./fit";
+import { blocks, projectPoint, tween, type Pose, type ViewName } from "./scene";
 import { createStage, type Moving, type Spot, type Stage } from "./stage";
 import { isLook, lookOf, planSurrounds, type LookName, type Surround } from "./surroundings";
 
@@ -38,9 +39,24 @@ const FLIGHT_MS = 900;
  *  as soon as the view rests. */
 const SLOW_MS = 25;
 const REST_MS = 150;
+/** A label only ever moves up: below its spot it would cover the machine it names (brief 342). One with no room is left
+ *  out, and the list has it. */
+const ABOVE_ONLY = [0, -1, -2, -3, -4];
 const LABEL = "invisible absolute left-0 top-0 w-max will-change-transform";
 
-export function Line3D({ lineId, layout, machines, constraintId, marks, moving, light, startedAt, onFail, labels, areaLabels, focus, selected, minutes, onSelect, onArea }: PictureProps & {
+/** A camera a person saved, or the floor TV chose (brief 342). */
+export type Shot = Pose & { view: ViewName };
+/** A view's kind alone: that view's own camera over the line. */
+export type ShotOrKind = Shot | { view: ViewName };
+export interface ViewHandle { shot: () => Shot | null; show: (shot: Shot) => void }
+
+export function Line3D({ lineId, layout, machines, constraintId, marks, moving, light, startedAt, onFail, labels, areaLabels, focus, selected, minutes, onSelect, onArea, tools, ref, shot, fill }: PictureProps & {
+  /** More controls beside the view buttons: saved views. */
+  tools?: ReactNode;
+  /** Where the camera is, and a way to send it somewhere. */
+  ref?: Ref<ViewHandle>;
+  /** The floor TV: show this camera, and fill the screen. */
+  shot?: ShotOrKind | null; fill?: boolean;
   lineId: string; layout: Layout; marks?: Marks;
   /** Product on the belts (brief 341). */
   moving: Moving | null; machines: ReadonlyArray<LiveMachine>; constraintId: string | null;
@@ -51,6 +67,14 @@ export function Line3D({ lineId, layout, machines, constraintId, marks, moving, 
   onFail: () => void;
 }) {
   const region = useRef<HTMLDivElement>(null);
+  // The frame is as tall as the line needs at this width (brief 342).
+  const [tall, setTall] = useState<number | null>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const watch = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)));
+    watch.observe(region.current!);
+    return () => watch.disconnect();
+  }, []);
   const host = useRef<HTMLDivElement>(null);
   const words = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
@@ -84,15 +108,21 @@ export function Line3D({ lineId, layout, machines, constraintId, marks, moving, 
   const latest = useRef({ layout, ids, startedAt, light, look, lineId });
   useEffect(() => { latest.current = { layout, ids, startedAt, light, look, lineId }; });
 
-  // Where each area's name hangs: at the left edge of its machines, so it covers none of them. Worked out once a render, not every frame.
-  const hooks = useRef(new Map<string, [number, number, number]>());
+  useEffect(() => {
+    if (!width || fill) return;
+    setTall(fitLine(blocks(latest.current.layout), width, frameMax(), view === "top" ? "top" : "orbit").height);
+  }, [width, view, drawing, fill]);
+
+  // Where each area's name hangs: at the left edge of its machines on screen, so it covers none of them.
+  const hooks = useRef(new Map<string, [number, number, number][]>());
   const hang = () => {
     const all = blocks(layout);
     hooks.current = new Map(areaLabels.flatMap((a) => {
       const own = all.filter((b) => b.machineId && a.machineIds.includes(b.machineId));
       if (!own.length) return [];
-      const across = own.reduce((sum, b) => sum + b.centre[1], 0) / own.length;
-      return [[a.id, [Math.min(...own.map((b) => b.centre[0] - b.size[0] / 2)), 0, across] as [number, number, number]] as const];
+      const xs = own.flatMap((b) => b.ring.map((point) => point[0])), zs = own.flatMap((b) => b.ring.map((point) => point[1]));
+      const x = [Math.min(...xs), Math.max(...xs)], z = [Math.min(...zs), Math.max(...zs)];
+      return [[a.id, x.flatMap((px) => z.map((pz): [number, number, number] => [px, 0, pz]))] as const];
     }));
   };
 
@@ -106,11 +136,14 @@ export function Line3D({ lineId, layout, machines, constraintId, marks, moving, 
         const spot = frame.spots.get(id);
         return spot?.inView ? { x: spot.x, y: spot.y } : null;
       }
-      const hook = hooks.current.get(id);
-      const at = hook && projectPoint(frame.camera, size, hook);
+      const corners = hooks.current.get(id)?.map((c) => projectPoint(frame.camera, size, c));
+      const at = corners && {
+        x: Math.min(...corners.map((c) => c.x)), y: corners.reduce((sum, c) => sum + c.y, 0) / corners.length,
+        ahead: corners.every((c) => c.ahead),
+      };
       // a wide row starts outside the picture: its name stays at the picture's edge
       return at?.ahead && at.y > 0 && at.y < size.height && Math.abs(at.x - size.width / 2) < size.width ? { x: Math.min(size.width, Math.max(0, at.x)), y: at.y, centred: true } : null;
-    }, sizes.current, size);
+    }, sizes.current, size, ABOVE_ONLY);
   }, []);
   // A render can change a label's words or which labels there are: measure and place again.
   useLayoutEffect(() => { sizes.current.clear(); room.current = null; hang(); place(); });
@@ -187,11 +220,11 @@ export function Line3D({ lineId, layout, machines, constraintId, marks, moving, 
     const before = was.current;
     was.current = { ready, view, focusKey };
     const flying = before.ready === ready && before.focusKey !== focusKey && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const aspect = el.clientWidth / Math.max(1, el.clientHeight);
-    const part = blocks(latest.current.layout).filter((b) => b.machineId && focusKey.split(",").includes(b.machineId));
-    const to = part.length ? focusPose(part, aspect) : cameraFor(view, floorOf(latest.current.layout), aspect);
+    const part = focusKey ? focusKey.split(",") : [];
+    const to = at.fitting(part);
     stop();
-    const land = () => (part.length ? at.goTo(to) : at.setView(view));
+    if (!part.length && shot) return;
+    const land = () => (part.length ? at.goTo(at.fitting(part)) : at.setView(view));
     if (!flying) return land();
     const from = at.pose();
     let start = 0;
@@ -203,25 +236,34 @@ export function Line3D({ lineId, layout, machines, constraintId, marks, moving, 
       flight.current = requestAnimationFrame(step);
     };
     flight.current = requestAnimationFrame(step);
-  }, [ready, view, focusKey]);
+  }, [ready, view, focusKey, shot]);
   useEffect(() => stop, []);
 
+  // A saved or chosen camera: the view's kind first, then the camera itself.
+  const wanted = useRef<Shot | null>(null);
+  const show = useCallback((next: Shot) => {
+    wanted.current = next;
+    setView(next.view);
+    stage.current?.setView(next.view);
+    stage.current?.goTo(next);
+  }, []);
+  // After the flight effect above, so a new view's own camera does not win.
+  useEffect(() => { if (wanted.current?.view === view) stage.current?.goTo(wanted.current); wanted.current = null; }, [view]);
+  // The floor TV's camera: the view's kind is taken while drawing, the camera is moved after.
+  const [applied, setApplied] = useState<ShotOrKind | null>(null);
+  if (shot && shot !== applied) {
+    setApplied(shot);
+    setView(shot.view);
+  }
+  useEffect(() => {
+    if (!shot) return;
+    stage.current?.setView(shot.view);
+    if ("position" in shot) stage.current?.goTo(shot);
+  }, [ready, shot, view]);
+  useImperativeHandle(ref, () => ({ shot: () => (stage.current ? { view, ...stage.current.pose() } : null), show }), [view, show]);
+
   return (
-    <div>
-      <div className="mb-2 flex flex-wrap gap-1">
-        {VIEWS.map(([key, label]) => (
-          <Button key={key} size="sm" aria-pressed={view === key} variant={view === key ? "primary" : "secondary"}
-            onClick={() => setView(key)}>{label}</Button>
-        ))}
-        <Button size="sm" aria-label="Zoom in" disabled={view === "walk"} onClick={() => stage.current?.key("+")}>+</Button>
-        <Button size="sm" aria-label="Zoom out" disabled={view === "walk"} onClick={() => stage.current?.key("-")}>−</Button>
-        <Button size="sm" onClick={() => stage.current?.key("0")}>Reset view</Button>
-        <Select aria-label="Look of the 3D view" value={look} onChange={(e) => { if (isLook(e.target.value)) choose(e.target.value); }} className="w-auto">
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
-          <option value="contrast">High contrast (floor TV)</option>
-        </Select>
-      </div>
+    <div className={fill ? "flex h-full flex-col" : undefined}>
       {planMissing && <p className="mb-2 text-sm text-ink-muted">The floor plan drawing could not be loaded, so its walls are not shown.</p>}
       <div ref={region} tabIndex={0} role="region" data-line-3d data-view={view} data-look={look} data-theme={look}
         aria-label="Line in 3D. Arrow keys move, plus and minus zoom, 0 resets the view. The list beside it has every machine."
@@ -230,8 +272,8 @@ export function Line3D({ lineId, layout, machines, constraintId, marks, moving, 
         }}
         // The browser scrolls a clipped box to show a focused child; the camera turns instead.
         onScroll={(e) => { e.currentTarget.scrollTop = 0; e.currentTarget.scrollLeft = 0; }}
-        className="relative touch-none select-none overflow-hidden rounded-lg border border-line bg-surface-sunken"
-        style={{ height: "min(70vh, 44rem, 105vw)" }}>
+        className={cx("relative touch-none select-none overflow-hidden rounded-lg border border-line bg-surface-sunken", fill && "min-h-0 flex-1")}
+        style={fill ? undefined : { height: tall ?? "min(70vh, 44rem, 105vw)" }}>
         <div ref={host} className="absolute inset-0 cursor-grab"
           onPointerDown={(e) => { stop(); press.current = { x: e.clientX, y: e.clientY }; }}
           onClick={(e) => {
@@ -271,6 +313,25 @@ export function Line3D({ lineId, layout, machines, constraintId, marks, moving, 
         </div>
         {!ready && <p role="status" className="pointer-events-none absolute inset-x-0 top-1/2 text-center text-sm text-ink-muted">Loading the 3D view</p>}
       </div>
+      {!fill && (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {VIEWS.map(([key, label]) => (
+            <Button key={key} size="sm" aria-pressed={view === key} variant={view === key ? "primary" : "secondary"}
+              onClick={() => setView(key)}>{label}</Button>
+          ))}
+          <Button size="sm" aria-label="Zoom in" disabled={view === "walk"} onClick={() => stage.current?.key("+")}>+</Button>
+          <Button size="sm" aria-label="Zoom out" disabled={view === "walk"} onClick={() => stage.current?.key("-")}>−</Button>
+          <Button size="sm" onClick={() => stage.current?.key("0")}>Reset view</Button>
+          <div className="w-56">
+            <Select aria-label="Look of the 3D view" value={look} onChange={(e) => { if (isLook(e.target.value)) choose(e.target.value); }}>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="contrast">High contrast (floor TV)</option>
+            </Select>
+          </div>
+          {tools}
+        </div>
+      )}
       {view === "walk" && (
         <div className="mt-2 flex flex-wrap gap-1">
           {WALK.map(([key, label]) => <Button key={key} size="sm" onClick={() => stage.current?.key(key)}>{label}</Button>)}
