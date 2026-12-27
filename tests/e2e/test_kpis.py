@@ -43,9 +43,10 @@ def test_mes_exports_to_line_oee_pareto_and_dashboard(client):
     assert pv["kind"] == "downtime" and pv["valid_rows"] == 4 and len(pv["rejected"]) == 3
     imp = c.post("/kpis/import", files={"file": ("stops.csv", stops, "text/csv")}).json()
     assert (imp["imported_rows"], imp["rejected_rows"]) == (4, 3)
-    # The bakery oven is on no line here: reported, not guessed. CAP-PRESS-01 is not a machine here but
-    # its line is, so that stop counts as line downtime without a machine.
-    assert [u["machine_ref"] for u in imp["unmatched"]] == ["Bakery oven"]
+    # The bakery oven is on no line here: reported, not guessed. CAP-PRESS-01 is not a machine here but its line
+    # is: the stop stays on the line, and the name waits for a person (brief 358).
+    assert [(u["machine_ref"], u["waiting"]) for u in imp["unmatched"]] == [("CAP-PRESS-01", True), ("Bakery oven", True)]
+    assert imp["waiting_rows"] == 2
 
     # Production counts in a generic export with unfamiliar headers: map the columns.
     counts = ("Day;Crew;Area;From;Until;OK parts;NOK;Std cycle\n"

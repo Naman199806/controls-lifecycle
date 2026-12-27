@@ -198,16 +198,20 @@ class Journey:
                 self.book.click(yes.first)
                 expect(yes).to_have_count(left - 1)
                 asked += 1
-            # "Filer" has no word in common with "Filler": it is asked, with the closest names (brief 358)
-            unsure = self.main(page).get_by_role("combobox", name="Which machine is Filer")
-            expect(unsure).to_be_visible()
-            expect(self.main(page)).to_contain_text("Closest names: Filler")
-            self.book.picture(page, "a name nobody knows")
-            self.book.choose(unsure, label=f"Filler ({files.LINE})")
-            self.book.click(self.main(page).get_by_role("button", name="It is this one"))
-            expect(unsure).to_have_count(0)
-            self.book.now.note += f"{asked + 1} differently spelled names asked about"
             self.book.click(self.main(page).get_by_role("button", name="Import file"))
+            # "Filer" for "Filler" and "Palletiser" for "Palletizer" match nothing with certainty: their rows wait, and each is
+            # asked with the closest names (brief 358). An answer imports the file again.
+            for wrote, ours in (("Filer", "Filler"), ("Palletiser", "Palletizer")):
+                unsure = self.main(page).get_by_role("combobox", name=f"Which machine is {wrote}")
+                expect(unsure).to_be_visible(timeout=60_000)
+                expect(self.main(page)).to_contain_text(f"Closest names: {ours}")
+                if not asked:
+                    self.book.picture(page, "a name nobody knows")
+                self.book.choose(unsure, label=f"{ours} ({files.LINE})")
+                self.book.click(self.main(page).locator("button:enabled", has_text="It is this one"))
+                expect(unsure).to_have_count(0)
+                asked += 1
+            self.book.now.note += f"{asked} differently spelled names asked about"
             expect(self.main(page)).to_contain_text(re.compile(r"4 of 4 rows · 4 matched"), timeout=60_000)
 
         self.step("admin", "Choose the files on Add your files", choose_all)
