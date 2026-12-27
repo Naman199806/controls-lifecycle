@@ -145,7 +145,21 @@ class Rehearsal:
                               "role": role, "params": params})
         return items
 
+    def wait_waiting(self) -> None:
+        """The node announced itself before the collector connected: the connect page is told it is waiting."""
+        cid = self.connections["B"]
+        if self.api.call("GET", f"/connections/{cid}/browse")["items"]:  # type: ignore[union-attr]
+            return                                            # it has announced itself again since: nothing to wait for
+
+        def told() -> bool:
+            self.plant.nudge()
+            return bool(self.api.call("GET", f"/connections/{cid}")["health"].get("waiting_nodes"))  # type: ignore[union-attr]
+
+        until(told, 150, "nothing says the node is waited for", every=5)
+
     def wait_browsed(self) -> None:
+        self.wait_waiting()
+
         def seen() -> bool:
             got = self.api.call("GET", f"/connections/{self.connections['B']}/browse")  # type: ignore[union-attr]
             if len(got["items"]) < len(self.map_items("B")):

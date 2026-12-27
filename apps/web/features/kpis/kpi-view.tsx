@@ -4,6 +4,7 @@ import { Answer, Details } from "@/components/ui/page-parts";
 import { Explain } from "@/components/ui/explain";
 import { whatToDo } from "@/lib/glossary";
 import { Badge, Card, CardHeader, EmptyState, Table, Td, Th } from "@/components/ui/primitives";
+import { WhatIfLink } from "@/features/line-sim/what-if-link";
 import { TrustBadge, TrustNote } from "@/features/data-quality/trust-badge";
 import type { DataQuality } from "@/features/data-quality/types";
 import { OeeTrendChart, ParetoChart } from "./charts";
@@ -24,7 +25,7 @@ export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: D
   const empty = data.data.runs === 0 && data.data.events === 0;
   const gaps = data.gaps ?? [];
   if (empty) {
-    return <div className="space-y-4"><GapNotice gaps={gaps} /><EmptyState {...emptyKpiText(data.window)} /></div>;
+    return <div className="space-y-4"><GapNotice gaps={gaps} machines={data.gap_machines} /><EmptyState {...emptyKpiText(data.window)} /></div>;
   }
   const i = c.inputs;
   const owner = { id: data.line.id, name: data.line.name };
@@ -40,6 +41,7 @@ export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: D
         {top ? <>Most time is lost to {top.reason_text ?? top.label}{top.machine_name ? <> on {top.machine_name}</> : null}: {minutesText(top.minutes)} in {top.events} stop{top.events === 1 ? "" : "s"}.</>
           : "No unplanned stops in this period."}
       </Answer>
+      {lineId && top?.machine_id && <div><WhatIfLink lineId={lineId} machineId={top.machine_id} reason={top.reason_code ?? top.reason_text} /></div>}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <MetricCard {...read("oee")} previous={null} change={{ text: changeText(data.change), tone: data.change.direction === "down" ? "danger" : "neutral" }}
           tone={data.change.direction === "down" ? "danger" : undefined} context={Boolean(lineId)}
@@ -59,7 +61,7 @@ export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: D
           <TrustNote trust={trust.kpis.oee.status === "check" ? trust.kpis.oee : (["availability", "performance", "quality"] as const).map((k) => trust.kpis[k]).find((x) => x.status === "check")} lineId={lineId} kpi="OEE" />
         </div>
       )}
-      <GapNotice gaps={gaps} />
+      <GapNotice gaps={gaps} machines={data.gap_machines} />
       {c.warnings.length > 0 && (
         <ul className="rounded-lg border border-line bg-accent-soft px-4 py-2 text-sm text-ink">
           {c.warnings.map((w, n) => <li key={w}>{n === 0 && <><Explain term="coverage_warning" />: </>}{w}</li>)}

@@ -251,6 +251,8 @@ POST /lines/{line_id}/layout/versions/{version}/restore
 PUT /lines/{line_id}/layout/draft
 PUT /lines/{line_id}/layout/versions/{version}
 PUT /lines/{line_id}/areas
+POST /lines/{line_id}/named-views
+DELETE /lines/{line_id}/named-views/{view_id}
 POST /lines/{line_id}/layout-import/confirm
 PATCH /machines/{machine_id}/setup
 POST /lines/{line_id}/setup/finish
@@ -364,6 +366,7 @@ PUT /storerooms/{storeroom_id}/items
 POST /lines/{line_id}/changeovers/projects
 POST /department-work/{ticket_id}/project
 POST /sim-runs/{run_id}/apply-to-proposal
+POST /lines/{line_id}/try-change/keep
 POST /migration/projects
 PUT /migration/projects/{project_id}/cutover
 PUT /migration/projects/{project_id}/phase
@@ -439,6 +442,8 @@ POST /machines/{machine_id}/on-it
 POST /machines/{machine_id}/on-it/release
 POST /machines/{machine_id}/fix
 POST /machines/{machine_id}/ask
+PUT /machines/{machine_id}/part-places
+DELETE /machines/{machine_id}/part-places
 PATCH /incident-actions/{action_id}
 POST /incident-actions/{action_id}/work-order
 POST /incidents
@@ -463,6 +468,7 @@ POST /book/acks/{ack_id}/ack
 POST /book/changes/{change_id}/decisions
 POST /line-main/{item_id}/suggest
 POST /lines/{line_id}/simulate
+POST /lines/{line_id}/try-change
 POST /loto/{record_id}/release
 POST /loto/{record_id}/verify
 POST /machines/{machine_id}/loto
@@ -603,6 +609,8 @@ POST /answers/{answer_id}/feedback
 PUT /contribution/people/{person_id}/note
 POST /security/sign-in-events
 PUT /me/floor-settings
+POST /lines/{line_id}/views
+DELETE /lines/{line_id}/views/{view_id}
 DELETE /focus
 PUT /focus
 PATCH /workspace/items/{item_id}

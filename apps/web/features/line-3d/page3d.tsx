@@ -2,7 +2,7 @@
 /** Line › Equipment › 3D view (brief 312): the published layout raised to its heights, with the 2D map's live states,
  *  constraint mark and machine card. A device that cannot draw it gets the 2D map (the list on a phone). */
 import { useParams, useSearchParams } from "next/navigation";
-import { Suspense, useMemo, useState, useSyncExternalStore } from "react";
+import { Suspense, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, ButtonLink, Card, PageHeader } from "@/components/ui/primitives";
@@ -18,7 +18,10 @@ import { MotionPanel, ReplayStops } from "./motion-panel";
 import { withSampleSurroundings } from "./sample-surroundings";
 import { detectSupport, type Support } from "./support";
 import { useMotion } from "./use-motion";
-import { Line3D } from "./view3d";
+import { CloseUp } from "./close-up";
+import { SavedViews } from "./saved-views";
+import { lookOf } from "./surroundings";
+import { Line3D, type ViewHandle } from "./view3d";
 
 let detected: Support | undefined;
 const never = () => () => {};
@@ -31,6 +34,7 @@ function Inner() {
   const { ctx, mock, layout, live, error } = useLineMap(id, sampleCount(query.get("sample")));
   const overlays = useMapOverlays(id, live.data?.data.machines.map((m) => m.id) ?? [], mock);
   const support = useSupport();
+  const view3d = useRef<ViewHandle>(null);
   const [anyway, setAnyway] = useState(false);
   const [failed, setFailed] = useState(false);
   const stored = layout.data?.layout ?? null;
@@ -59,14 +63,15 @@ function Inner() {
             {!API_CONFIGURED && <Badge tone="info">Sample data</Badge>}
             {overlays.frame && <Badge tone="info">Replay, not live</Badge>}
             {live.paused && <Badge tone="neutral">Paused while this tab is hidden</Badge>}
+            <ButtonLink size="sm" href={`/plants/${encodeURIComponent(plant.id)}/map?view=3d`}>Whole plant</ButtonLink>
+            <ButtonLink size="sm" href={`/floor?v=tv&l=${encodeURIComponent(line.id)}`}>Floor TV</ButtonLink>
             <ButtonLink size="sm" href={`/lines/${encodeURIComponent(line.id)}/map`}>2D map</ButtonLink>
           </div>
         } />
       <LineTabs lineId={line.id} />
       {error != null && <div className="mb-4"><ErrorNotice error={error} /></div>}
-      <OverlayControls o={overlays} />
-      {in3d && <ReplayStops o={overlays} />}
-      {in3d && published && <MotionPanel motion={motion} />}
+      {/* In 3D the drawing comes first; the replay and belt panels are under it (brief 342). */}
+      {!in3d && <OverlayControls o={overlays} />}
       {published && support && !in3d && (
         <Card className="mb-3 flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm text-ink" data-no-3d>
           <p>
@@ -82,7 +87,21 @@ function Inner() {
             live={shown}
             constraintId={constraintId}
             drawing={in3d && published
-              ? (props) => <Line3D {...props} lineId={line.id} layout={published} machines={shown.machines} constraintId={constraintId} marks={overlays.marks} moving={motion.moving} light={support === "weak"} startedAt={layout.data!.at} onFail={() => setFailed(true)} />
+              ? (props) => {
+                const chosen = props.selected ? shown.machines.find((m) => m.id === props.selected) : undefined;
+                return (
+                  <>
+                    <Line3D {...props} lineId={line.id} layout={published} machines={shown.machines} constraintId={constraintId} marks={overlays.marks} moving={motion.moving} light={support === "weak"} startedAt={layout.data!.at} onFail={() => setFailed(true)}
+                      ref={view3d} tools={<SavedViews lineId={line.id} handle={view3d} />} />
+                    {chosen && <CloseUp machineId={chosen.id} name={chosen.name} layout={published} live={chosen} light={support === "weak"} look={lookOf(query.get("look"), null, false)} />}
+                    <div className="mt-3">
+                      <OverlayControls o={overlays} />
+                      <ReplayStops o={overlays} />
+                      <MotionPanel motion={motion} />
+                    </div>
+                  </>
+                );
+              }
               : undefined} />
         : error == null ? <SkeletonRows rows={6} label="Loading line in 3D" /> : null}
       {live.data && <LineModels machines={live.data.data.machines} />}

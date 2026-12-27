@@ -18,6 +18,7 @@ The tab groups what the next shift needs (stops, fixes, open items, the daily me
 
 ## Shape
 
+- A shift report (and the older `shift_handover` draft) says when part of its shift was not read; signing keeps that line (brief 358, `store/not_read.py`).
 - Tab: `{ key: "handover", ..., seg: "shift" }` (`tabs.ts:45`); routes `shifts.py:40`; `shift_report` and `line_shift_calendar` (`0028_shifts.sql:39`, `:19`).
 - Ownership: `handover` table (`0053_line_hub.sql:208`), endpoints in `line_hub.py:40`.
 - The old meeting URL redirects to the Handover daily view (`nav-items.test.ts:35`).

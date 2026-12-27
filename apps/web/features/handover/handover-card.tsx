@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, Field, Input } from "@/components/ui/primitives";
+import { NotReadNotice } from "@/features/kpis/gap-notice";
 import { canRecognize, listen, type Listening } from "@/features/voice/speech";
 import { useT } from "@/lib/i18n/use-locale";
 import { acknowledgeHandover, getHandoverText, saveNotes, signHandover } from "./api";
@@ -53,6 +54,8 @@ export function HandoverCard({ h, onChange, only }: { h: Handover; onChange: (h:
         {only && <p className="px-4 pt-3 text-sm font-semibold text-ink-muted">{t("area.handover_summary")}</p>}
         <p className="px-4 py-3 text-base text-ink">{h.summary}</p>
       </Card>
+
+      <NotReadNotice value={h.not_read} />
 
       {only && <h2 className="px-1 text-base font-semibold text-ink" data-testid="handover-scope">{only}</h2>}
       {groups.length === 0 && <p className="rounded-md border border-line bg-surface px-4 py-3 text-sm text-ink-muted">{t(only ? "area.nothing" : "handover.nothing")}</p>}

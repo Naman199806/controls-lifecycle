@@ -23,6 +23,7 @@ from store import pilot as pilot_store
 
 from ..db import tenant_db
 from ..deps import require
+from ..schemas.not_read import NotReadOut
 from ..reports.line_health import LineTooLarge, gather_line, line_context
 
 router = APIRouter(tags=["cockpit"])
@@ -150,6 +151,7 @@ class CockpitOut(BaseModel):
     health: CockpitHealthOut
     losses: CockpitLossesOut
     do_today: CockpitTodayOut
+    not_read: Optional[NotReadOut] = Field(default=None, description="What of the last 7 days was not read; null = nothing")
     projects: Optional[CockpitProjectsOut] = Field(default=None, description="Null when projects are not set up: hide the card")
     changed: CockpitChangedOut
 
@@ -340,7 +342,10 @@ def build_cockpit(s: Any, line_id: UUID, now: datetime) -> tuple[CockpitOut, td.
                for i in ranked.items],
         total=ranked.total, hidden=ranked.hidden, method_version=ranked.method_version, notes=notes,
         empty=None if ranked.items else EMPTY["today"])
-    out = CockpitOut(line_id=ctx.line_id, line=ctx.line, plant=ctx.plant, as_of=now, health=health, losses=losses,
+    from store.not_read import line_not_read
+
+    unread = line_not_read(s, line_id, now - timedelta(days=WEEK_DAYS), now)
+    out = CockpitOut(not_read=unread, line_id=ctx.line_id, line=ctx.line, plant=ctx.plant, as_of=now, health=health, losses=losses,
                      do_today=today, projects=_projects(s, line_id), changed=_changed(s, line_id, now))
     return out, ranked
 
@@ -368,7 +373,10 @@ def line_cockpit_digest(line_id: UUID, base_url: str = Query("", max_length=300,
     d = td.digest(line=out.line, as_of=now.date(), oee=out.health.week.oee, target=out.health.target, items=ranked,
                   losses=[{"label": x.label, "minutes": x.minutes, "dollars": x.dollars} for x in out.losses.rows],
                   link=link)
-    return CockpitDigestOut(subject=d.subject, text=d.text, link=link, as_of=now)
+    from store.not_read import not_read_sentence
+
+    unread = not_read_sentence(out.not_read.model_dump(mode="json") if out.not_read else None, "the last 7 days")
+    return CockpitDigestOut(subject=d.subject, text=f"{unread}\n\n{d.text}" if unread else d.text, link=link, as_of=now)
 
 
 __all__ = ["router", "get_cockpit_now", "build_cockpit"]

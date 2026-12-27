@@ -9,6 +9,6 @@ A temporary repair that the next shift takes for a real one, and an issue that h
 5. Safety is always the first section and never blank: "none reported" is a choice a person makes.
 6. The weekly review lists temporary repairs older than a week and items carried more than five shifts. About machines, never a ranking of people or shifts.
 
-Owns: the lasting/temporary answer and its store, the handover's sections and carried count. Migration 0359. Starts after 358 (both change the handover). Not how downtime is counted (357).
+Owns: the lasting/temporary answer and its store, the handover's sections and carried count. Migration 0363 (0360 and 0361 are taken; it must come after them). Starts after 358 (both change the handover). Not how downtime is counted (357).
 
 Done means: tests first, an e2e over several shifts, tenants stay apart, works offline as the fix card does, 390, 768 and 1440 pictures, English and Spanish, tsc, lint (the design ratchet in `eslint/allowlist.json` may only go down). New API routes need `services/api/tests/inventory/<module>.json`. Synthetic data only, labelled as sample. No key-shaped literals, even in tests. Update the matching `map/` card and `CONTEXT.md`. Normal PR; then read CI with gh, fix and push until green. Report under 200 words.

@@ -100,7 +100,8 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
                                              "reason": recovered["reason"][:500], "count": stats["resubscribes"]}
         await asyncio.to_thread(uplink.send_health, status, buffered=buffer.count(),
                                 error=None if stats["connected"] else stats["last_error"], quiet_for_s=quiet,
-                                resubscribed=again)
+                                resubscribed=again,
+                                waiting_nodes=source._waiting_nodes() if stats["connected"] else ())
 
     async def current_values(addresses: list[str]) -> Optional[list[Value]]:
         try:

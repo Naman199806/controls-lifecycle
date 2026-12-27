@@ -10,6 +10,10 @@ Addresses:
 Browse lists every address seen since connect (listen a few seconds after connecting so retained and birth
 messages arrive). Read returns the newest value of each address seen.
 
+A Sparkplug node that announced itself before we connected sends data that carries numbers instead of names, so its
+values cannot be read until it announces itself again (brief 358). ``waiting_nodes`` says which. We only read: we
+never ask it to (that would be an NCMD).
+
 Nothing lost on a reconnect (brief 336): the client keeps a persistent QoS 1 session, so the broker holds what was
 published while we were away; values that arrive before the runner has subscribed are held and handed over then. A
 Sparkplug metric flagged historical is delivered with its own time and never becomes the current value. When the
@@ -37,6 +41,7 @@ SEQ_MISSING = "a Sparkplug message is missing (its sequence number was skipped)"
 # or this many seconds, have passed without it.
 REORDER_MESSAGES = 16
 REORDER_SECONDS = 10.0
+MAX_WAITING = 200
 
 
 def _dig(obj: Any, path: Optional[str]) -> Any:
@@ -81,6 +86,7 @@ class MqttSource(Source):
         # node -> skipped sequence number -> (gap start, gap end, message count when skipped, give up at)
         self._missing: dict[tuple[str, str], dict[int, tuple[datetime, datetime, int, float]]] = {}
         self._count: dict[tuple[str, str], int] = {}
+        self._unnamed: set[tuple[str, str, str]] = set()     # heard, with values we cannot name yet
 
     @property
     def connected(self) -> bool:
@@ -123,10 +129,13 @@ class MqttSource(Source):
         self._check_seq(t, p)
         if t.message_type == "DDEATH":
             return [], []
+        key = (t.group_id, t.edge_node_id, t.device_id or "")
         if t.message_type == "NBIRTH":                  # a new session of the node: earlier aliases mean nothing
             for k in [k for k in self._aliases if k[:2] == t.node_key]:
                 del self._aliases[k]
-        key = (t.group_id, t.edge_node_id, t.device_id or "")
+        if t.message_type in ("NBIRTH", "DBIRTH"):
+            with self._lock:
+                self._unnamed.discard(key)
         aliases = self._aliases.setdefault(key, {})
         out: list[Value] = []
         old: list[Value] = []
@@ -134,6 +143,10 @@ class MqttSource(Source):
             if m.name and m.alias is not None:
                 aliases[m.alias] = m.name
             name = m.name or (aliases.get(m.alias) if m.alias is not None else None)
+            if not name and m.alias is not None:
+                with self._lock:
+                    if len(self._unnamed) < MAX_WAITING:
+                        self._unnamed.add(key)
             if not name or name.startswith(("Node Control/", "bdSeq")):
                 continue
             if m.is_historical and m.timestamp is None:          # a past value with no time of its own: unusable
@@ -142,6 +155,10 @@ class MqttSource(Source):
             (old if m.is_historical else out).append(Value(address=f"{t.group_id}/{t.edge_node_id}/{t.device_id or ''}/{name}",
                              value=None if m.is_null else m.value, ts=ts, good=not m.is_null))
         return out, old
+
+    def _waiting_nodes(self) -> list[str]:
+        with self._lock:
+            return sorted("/".join(p for p in key if p) for key in self._unnamed)
 
     def _check_seq(self, t: Any, p: Any) -> None:
         if p.seq is None or not any(s.endswith("#") for s in self.topics):

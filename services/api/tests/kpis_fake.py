@@ -9,6 +9,7 @@ from uuid import UUID, uuid4
 
 import store
 from parser.mes import LineRef, MachineRef, MesMatcher, import_mes
+from store.known_names import waits
 
 
 @dataclass(frozen=True)
@@ -26,6 +27,7 @@ class FakeImport:
     unmatched: list
     column_map: dict
     created_at: datetime | None = None
+    waiting_rows: int = 0
 
 
 @dataclass(frozen=True)
@@ -78,9 +80,13 @@ class FakeKpis:
         self.events: list[FakeEvent] = []
         self.gap_source = None                  # FakeConnections sets this: its line_gaps (brief 336)
         self.unread_source = None               # and its unread_now (brief 345)
+        self.machines_source = None             # and its unread_machines (brief 358)
 
     def unread_now(self, s, line_id):
         return self.unread_source(s, line_id) if self.unread_source else []
+
+    def unread_machines(self, s, line_id, start, end):
+        return self.machines_source(s, line_id, start, end) if self.machines_source else []
 
     def line_gaps(self, s, line_id, start, end):
         return self.gap_source(s, line_id, start, end) if self.gap_source else []
@@ -91,14 +97,17 @@ class FakeKpis:
         matcher = MesMatcher(
             [MachineRef(str(m.id), m.name, m.data.get("external_id"), str(m.line_id)) for m in ms],
             [LineRef(str(ln.id), ln.name) for ln in self.db.visible(s, "line")])
-        imp_id, matched, unmatched = uuid4(), 0, []
+        imp_id, matched, waiting, unmatched = uuid4(), 0, 0, []
+        with_machines = {str(m.line_id) for m in ms}
         for item in (result.events if result.kind == "downtime" else result.runs):
             m = matcher.match(item.machine_ref, item.line_ref)
-            if m.matched:
-                matched += 1
-            else:
+            hit = m.machine_id is not None or (m.matched and not item.machine_ref)
+            asks = waits(item.machine_ref, m.machine_id, m.line_id, set(), with_machines)
+            matched += hit
+            waiting += asks
+            if not hit:
                 unmatched.append({"row": item.source_row, "machine_ref": item.machine_ref,
-                                  "line_ref": item.line_ref, "reason": m.reason})
+                                  "line_ref": item.line_ref, "reason": m.reason, "waiting": asks})
             common = dict(id=uuid4(), tenant=s.tenant_id, line_id=_uuid(m.line_id), machine_id=_uuid(m.machine_id),
                           line_ref=item.line_ref, machine_ref=item.machine_ref, started_at=item.start,
                           ended_at=item.end, source_file=filename, source_row=item.source_row)
@@ -118,7 +127,7 @@ class FakeKpis:
         imp = FakeImport(imp_id, s.tenant_id, filename, result.kind, result.file_type, result.total_rows,
                          result.valid_rows, len(result.rejected), matched,
                          [{"row": r.row_number, "reason": r.reason} for r in result.rejected], unmatched,
-                         result.column_map)
+                         result.column_map, waiting_rows=waiting)
         self.imports.append(imp)
         return imp
 

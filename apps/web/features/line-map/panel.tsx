@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { cx, Input } from "@/components/ui/primitives";
 import { API_CONFIGURED } from "@/lib/api";
+import { WhatIfLink } from "../line-sim/what-if-link";
 import { MachineCardBody } from "../machine-card";
 import type { Marks } from "../map-overlays/types";
 import type { Area } from "./areas";
@@ -77,6 +78,7 @@ function MachinePanel({ m, holding, area, nowMs }: { m: LineMachine; holding: bo
       <Link href={`/machines/${encodeURIComponent(m.id)}`} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-ink underline underline-offset-2">
         Open the machine page
       </Link>
+      {!sample && <div><WhatIfLink lineId={lineId} machineId={m.id} /></div>}
     </section>
   );
 }

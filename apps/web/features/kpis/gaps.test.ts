@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { gapLines, trendDays, trustWithGaps } from "./gaps";
+import { gapLines, gapMinutes, lengthText, trendDays, trustWithGaps } from "./gaps";
+import { translator } from "../../lib/i18n/all";
 
 const gap = { start: "2026-12-02T00:00:00Z", end: "2026-12-04T00:00:00Z", reason: "the link dropped" };
 
@@ -28,4 +29,13 @@ test("a trusted KPI over a gap says check, and names the stretch", () => {
 
 test("each gap reads as a stretch that is neither running nor stopped", () => {
   assert.match(gapLines([gap])[0], /Dec 2.*Dec 4/);
+});
+
+test("says how long was not read, in either language (brief 358)", () => {
+  const es = translator("es");
+  const two = [{ start: "2026-12-02T06:00:00Z", end: "2026-12-02T07:00:00Z", reason: "x" },
+    { start: "2026-12-02T09:00:00Z", end: "2026-12-02T09:30:00Z", reason: "y" }];
+  assert.equal(lengthText(gapMinutes(two), translator("en")), "1.5 h");
+  assert.equal(lengthText(0.5, es), "menos de un minuto");
+  assert.match(gapLines(two, es, "es")[0], /06:00 a .*07:00 UTC \(60 min\): x/);
 });

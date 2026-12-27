@@ -16,6 +16,6 @@ Starts after 358: both change the handover and the weekly review.
 
 Owns: the source rule, its store read, and the number (not the layout) on the pages in 1. Not `features/line-3d` (342).
 
-Measure: a year of stops on 60 machines stays inside the budgets of the perf tests. Migration 0357 only if an index is needed.
+Measure: a year of stops on 60 machines stays inside the budgets of the perf tests. Migration 0362 only if an index is needed.
 
 Done means: tests first, an e2e, tenants stay apart, 390, 768 and 1440 pictures, English and Spanish, tsc, lint (the design ratchet in `eslint/allowlist.json` may only go down). New API routes need `services/api/tests/inventory/<module>.json`. Synthetic data only, labelled as sample. No key-shaped literals, even in tests. Update the matching `map/` card and `CONTEXT.md`. Normal PR; then read CI with gh, fix and push until green. Report under 200 words.

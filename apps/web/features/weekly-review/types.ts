@@ -47,6 +47,8 @@ export interface Report {
   book: { changes: BookChange[]; source: SourceLink };
   reason_share: number | null;
   trust: Trust;
+  /** What of the week was not read (brief 358); absent when nothing is missing. */
+  not_read?: import("@/features/kpis/gap-notice").NotRead | null;
 }
 
 export type Review = Omit<ReviewEnvelope, "report"> & { report: Report };

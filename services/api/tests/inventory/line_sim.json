@@ -2,6 +2,7 @@
  "read": {
   "/lines/{line_id}/sim-model": "shared",
   "/lines/{line_id}/sim-runs": "shared",
+  "/projects/{project_id}/estimate": "shared",
   "/sim-runs/{run_id}": "shared"
  },
  "write": {
@@ -15,6 +16,13 @@
   },
   "POST /lines/{line_id}/simulate": {
    "group": "floor"
+  },
+  "POST /lines/{line_id}/try-change": {
+   "group": "floor"
+  },
+  "POST /lines/{line_id}/try-change/keep": {
+   "group": "plant",
+   "action": "projects.edit"
   },
   "POST /sim-runs/{run_id}/apply-to-proposal": {
    "group": "plant",

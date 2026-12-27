@@ -66,7 +66,9 @@ const EDGE = 4;
 /** Places labels so that none covers another or anything in `keepClear`: the most urgent first, each at its spot or a
  *  step or two above or below it. One that fits nowhere is left out (the list still has it). */
 export function placeLabels(items: ReadonlyArray<LabelItem>, frame: { width: number; height: number },
-  keepClear: ReadonlyArray<Box> = []): Map<string, { left: number; top: number }> {
+  keepClear: ReadonlyArray<Box> = [],
+  /** The places tried, in label heights from the spot: the 3D view tries every one above before going below. */
+  rungs: ReadonlyArray<number> = [0, -1, 1, -2]): Map<string, { left: number; top: number }> {
   const taken: Box[] = [...keepClear];
   const out = new Map<string, { left: number; top: number }>();
   for (const item of [...items].sort((a, b) => a.priority - b.priority || b.y - a.y || a.x - b.x)) {
@@ -74,7 +76,7 @@ export function placeLabels(items: ReadonlyArray<LabelItem>, frame: { width: num
     if (item.x < -w / 2 || item.x > frame.width + w / 2 || item.y < 0 || item.y - h > frame.height) continue;
     const left = Math.round(Math.max(EDGE, Math.min(frame.width - w - EDGE, item.x - w / 2)));
     const step = h + GAP + 1;
-    for (const dy of [0, -step, step, -2 * step]) {
+    for (const dy of rungs.map((r) => r * step)) {
       const top = Math.round(Math.max(EDGE, Math.min(frame.height - h - EDGE, item.y - h + dy)));
       const free = taken.every((o) => left + w + GAP <= o.left || o.left + o.w + GAP <= left || top + h + GAP <= o.top || o.top + o.h + GAP <= top);
       if (!free || left < 0 || top < 0) continue;

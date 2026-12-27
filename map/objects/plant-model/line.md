@@ -33,6 +33,7 @@ Citations: `db/migrations/0001_core_schema.sql:100`; `db/migrations/0057_line_me
 ## If you change this
 
 - **Hits:** line tabs and the line hub, line roles and access, shifts and the live page, the weekly review, every per-line KPI.
+- **Also hits:** what-ifs (`packages/rules/src/rules/line_sim.py`), the try-a-change gate (`packages/rules/src/rules/try_change.py`) and the estimate kept with a project (`db/migrations/0361_project_estimate.sql`): a change to machine order, stop reasons or production rows changes what they answer.
 - **Does not hit:** tenant-wide settings; the shared parts catalog.
 
 ## Surfaces

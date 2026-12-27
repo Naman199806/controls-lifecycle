@@ -66,11 +66,11 @@ export function MesImportCard({ onImported }: { onImported: () => void }) {
 
 /** Rows that matched nothing: what was expected, and the choice, here (brief 329). Answering imports the file again. */
 function Unmatched({ r, onAgain }: { r: KpiImport; onAgain: () => void }) {
-  const names = (pick: "line_ref" | "machine_ref") => [...new Set(r.unmatched.map((x) => x[pick]).filter((v): v is string => !!v))];
+  const names = (pick: "line_ref" | "machine_ref", rows = r.unmatched) => [...new Set(rows.map((x) => x[pick]).filter((v): v is string => !!v))];
   return (
     <div className="space-y-2 px-4 pb-3">
       <NameQuestions kind="line" names={names("line_ref")} onAnswered={onAgain} />
-      <NameQuestions kind="machine" names={names("machine_ref")} onAnswered={onAgain} />
+      <NameQuestions kind="machine" names={names("machine_ref", r.unmatched.filter((x) => x.waiting))} onAnswered={onAgain} allowNone />
     </div>
   );
 }
@@ -83,6 +83,7 @@ function ImportResult({ r }: { r: KpiImport }) {
         <span className="text-ink">{r.filename}</span>
         <span className="text-ink-muted tabular-nums">
           {r.kind === "downtime" ? "downtime log" : "production counts"} · {r.imported_rows} of {r.total_rows} rows · {r.matched_rows} matched
+          {r.waiting_rows ? ` · ${r.waiting_rows} waiting for a machine name` : ""}
         </span>
       </div>
       {r.rejected.length > 0 && (
@@ -103,7 +104,7 @@ function ImportResult({ r }: { r: KpiImport }) {
       )}
       {r.unmatched.length > 0 && (
         <details>
-          <summary className="cursor-pointer text-ink-muted">{r.unmatched_rows} row{r.unmatched_rows === 1 ? "" : "s"} matched no machine or line</summary>
+          <summary className="cursor-pointer text-ink-muted">{r.unmatched_rows} row{r.unmatched_rows === 1 ? "" : "s"} matched no machine</summary>
           <ul className="mt-1 space-y-0.5 text-xs text-ink-muted">
             {r.unmatched.map((x) => <li key={x.row}><span className="tabular-nums">Row {x.row}</span>: {x.reason}</li>)}
           </ul>

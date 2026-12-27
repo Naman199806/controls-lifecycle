@@ -3,6 +3,7 @@
  *  Every figure names its source and links to the rows behind it. Nothing here decides anything: the API sends the numbers. */
 import Link from "next/link";
 import { Badge } from "@/components/ui/primitives";
+import { NotReadNotice } from "@/features/kpis/gap-notice";
 import { MetricValue } from "@/components/metric/metric-value";
 import { fromRatio, minutesText, ratioText, signedMetric } from "@/features/metric-source/format";
 import { barWidths, changedLabel, changedValue, compareText, points, tone } from "./logic";
@@ -55,6 +56,7 @@ export function SummarySection({ r }: { r: Review }) {
   const rep = r.report;
   return (
     <div className="space-y-3">
+      <NotReadNotice value={rep.not_read} />
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="KPIs">
         {rep.kpis.map((k) => (
           <li key={k.key} data-kpi={k.key} className="rounded-lg border border-line bg-surface p-3">

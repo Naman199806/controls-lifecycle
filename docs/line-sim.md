@@ -74,6 +74,21 @@ Results: OEE, good units per hour and the bottleneck before and after (P10/P50/P
 planned minutes per week. `POST /sim-runs/{id}/apply-to-proposal` feeds that range into the proposal's
 `rules.payback` inputs (`loss = P90`, `reduction = P10/P90 .. 1`), replacing "loss × guessed reduction".
 
+## Try a change from a machine (brief 347)
+
+"What if this stopped less?" (line map machine card, the KPI page's biggest loss, a project) opens the Simulate page
+with that machine and stop chosen. Three choices: fewer stops of the kind, a shorter stop, more room for parts after
+the machine. `POST /lines/{id}/try-change` answers with the OEE change (P10 to P90, the same paired runs as above),
+extra minutes a week, which machine would then limit the line, the readings and days used and every assumed value.
+
+No number is given (`rules.try_change`) without measured OEE, at least 5 production days, at least 5 stops of the
+kind at that machine, a data-based cycle time for every station and, for the buffer choice, a machine after it.
+When the model does not reproduce the measured OEE within the calibration tolerance, the answer says so.
+
+A try can be kept as an improvement project (`project_estimate`, insert-only). Once the project is marked done, its
+result check (`rules.project_impact`, at least 10 production days each side) is shown beside the estimate. It is the
+whole line's change, so other things done in those days count too.
+
 ## Limits
 
 At most 30 stations, 30 stop reasons each, 200 replications, a horizon of 31 days, and a work budget per request

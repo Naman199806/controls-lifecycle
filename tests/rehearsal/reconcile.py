@@ -101,6 +101,7 @@ def check(database_url: str, api: Any, line_id: str, plant: PlantSim, connection
     facts = {"since": since, "until": {m.key: until[m.conn] for m in MACHINES if m.key in since},
              "gaps": {m.key: per_conn_gaps[m.conn] for m in MACHINES}}
     checks += _weekly_review(api, line_id, log, facts) + _handovers(api, line_id, log, facts)
+    checks += _not_read(api, line_id, per_conn_gaps)
     return {"checks": [c.to_json() for c in checks], "gaps": {c: [(a.isoformat(), b.isoformat()) for a, b in g]
                                                               for c, g in per_conn_gaps.items()},
             "published": len(log), "connections": {c: CONNECTIONS[c][1] for c in connections}}
@@ -129,6 +130,32 @@ def _handovers(api: Any, line_id: str, log: list, facts: dict) -> list[T.Check]:
     n = got["numbers"]
     return [T.Check("handover stops", n["stop_count"] == stops, stops, n["stop_count"]),
             _minutes("handover stop minutes", minutes, n["stop_minutes"])]
+
+
+def _not_read(api: Any, line_id: str, per_conn_gaps: Mapping[str, list]) -> list[T.Check]:
+    """Brief 358: every page that shows numbers over a stretch that was not read says so, with the machines."""
+    now = datetime.now(timezone.utc)
+    start = now - timedelta(hours=2)
+    handover = api.call("POST", f"/lines/{line_id}/handovers", json={
+        "shift_name": "Rehearsal", "start_at": start.isoformat(), "end_at": now.isoformat()})
+    pages = {
+        "handover": handover.get("not_read"),
+        "cockpit": api.call("GET", f"/lines/{line_id}/cockpit").get("not_read"),
+        "weekly review": api.call("GET", f"/lines/{line_id}/weekly-review",
+                                  params={"week": now.date().isoformat()})["report"].get("not_read"),
+    }
+    gone = {m.name for m in MACHINES if m.conn == GONE[0]}
+    checks: list[T.Check] = []
+    for page, said in pages.items():
+        shown = [(_ts(g["start"]), _ts(g["end"])) for g in (said or {}).get("gaps", [])]
+        left = [(a, b) for gaps_ in per_conn_gaps.values() for a, b in gaps_
+                if a >= start and T.outside(a, min(b, now), shown)]
+        checks.append(T.Check(f"{page}: says every stretch that was not read", not left, "every gap",
+                              f"{len(left)} not said"))
+        missing = gone - set((said or {}).get("machines", []))
+        checks.append(T.Check(f"{page}: names the machines that were not read", not missing, sorted(gone),
+                              sorted((said or {}).get("machines", []))))
+    return checks
 
 
 def _ts(text: str) -> datetime:

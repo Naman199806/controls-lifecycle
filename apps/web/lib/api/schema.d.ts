@@ -6600,6 +6600,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/named-views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save Line View */
+        post: operations["save_line_view_lines__line_id__named_views_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/named-views/{view_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Line View */
+        delete: operations["remove_line_view_lines__line_id__named_views__view_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/oem/bulletins": {
         parameters: {
             query?: never;
@@ -7740,6 +7774,78 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/try-change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Try Change */
+        post: operations["try_change_lines__line_id__try_change_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/try-change/keep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep Try
+         * @description The try becomes an improvement project; its estimate is copied to the project and never edited.
+         */
+        post: operations["keep_try_lines__line_id__try_change_keep_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Saved Views */
+        get: operations["saved_views_lines__line_id__views_get"];
+        put?: never;
+        /** Save My View */
+        post: operations["save_my_view_lines__line_id__views_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/views/{view_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove My View */
+        delete: operations["remove_my_view_lines__line_id__views__view_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -9148,6 +9254,25 @@ export interface paths {
         /** Release */
         post: operations["release_machines__machine_id__on_it_release_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/part-places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Part Places */
+        get: operations["part_places_machines__machine_id__part_places_get"];
+        /** Place Part */
+        put: operations["place_part_machines__machine_id__part_places_put"];
+        post?: never;
+        /** Remove Part */
+        delete: operations["remove_part_machines__machine_id__part_places_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -14483,6 +14608,23 @@ export interface paths {
         get: operations["get_board_projects__project_id__board_get"];
         /** Put Board */
         put: operations["put_board_projects__project_id__board_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Project Estimate */
+        get: operations["get_project_estimate_projects__project_id__estimate_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -23915,6 +24057,8 @@ export interface components {
              */
             line_id: string;
             losses: components["schemas"]["CockpitLossesOut"];
+            /** @description What of the last 7 days was not read; null = nothing */
+            not_read?: components["schemas"]["NotReadOut"] | null;
             /** Plant */
             plant: string;
             /** @description Null when projects are not set up: hide the card */
@@ -29500,6 +29644,8 @@ export interface components {
             status: "up" | "quiet" | "down" | "waiting";
             /** Waiting For */
             waiting_for?: ("setup" | "password") | null;
+            /** Waiting Nodes */
+            waiting_nodes?: string[];
         };
         /** HealthKpiOut */
         HealthKpiOut: {
@@ -31806,6 +31952,26 @@ export interface components {
             stop_closed: boolean;
             summary: components["schemas"]["JobSummaryOut"] | null;
         };
+        /** KeepIn */
+        KeepIn: {
+            /** Owner Name */
+            owner_name: string;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Title */
+            title: string;
+        };
+        /** KeepOut */
+        KeepOut: {
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+        };
         /** KeyFacts */
         KeyFacts: {
             /** Facts */
@@ -31923,9 +32089,9 @@ export interface components {
             same: boolean;
             /**
              * Target Id
-             * Format: uuid
+             * @description Null with same=false: none of our machines
              */
-            target_id: string;
+            target_id?: string | null;
         };
         /** KnownAnswerOut */
         KnownAnswerOut: {
@@ -31937,13 +32103,19 @@ export interface components {
         };
         /** KnownNameOut */
         KnownNameOut: {
+            /**
+             * Closest
+             * @description For none: the most alike, to choose from
+             */
+            closest?: components["schemas"]["KnownOptionOut"][];
             /** Name */
             name: string;
             /**
              * Status
+             * @description other: a person said none of ours
              * @enum {string}
              */
-            status: "exact" | "known" | "ask" | "none";
+            status: "exact" | "known" | "ask" | "none" | "other";
             /** @description The one it is (exact, known) or might be (ask) */
             target: components["schemas"]["KnownOptionOut"] | null;
         };
@@ -32405,6 +32577,12 @@ export interface components {
             /** Unmatched Rows */
             unmatched_rows: number;
             /**
+             * Waiting Rows
+             * @description Rows waiting for an answer about a machine name
+             * @default 0
+             */
+            waiting_rows: number;
+            /**
              * Warnings
              * @default []
              */
@@ -32745,6 +32923,12 @@ export interface components {
             reason: string;
             /** Row */
             row: number;
+            /**
+             * Waiting
+             * @description Its machine name is a question a person has not answered
+             * @default false
+             */
+            waiting: boolean;
         };
         /** KpiValueOut */
         KpiValueOut: {
@@ -33482,6 +33666,11 @@ export interface components {
             change: components["schemas"]["KpiChange"];
             current: components["schemas"]["KpiOee"];
             data: components["schemas"]["KpiDataCounts"];
+            /**
+             * Gap Machines
+             * @description The machines the unread source feeds
+             */
+            gap_machines?: string[];
             /**
              * Gaps
              * @description Stretches nothing could be read for, oldest first
@@ -38770,6 +38959,46 @@ export interface components {
              */
             role: "condition" | "target" | "output" | "other" | "branch";
         };
+        /** NotReadGap */
+        NotReadGap: {
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+        };
+        /** NotReadOut */
+        NotReadOut: {
+            /**
+             * Gaps
+             * @description Stretches nothing could be read for, oldest first, cut to the window
+             */
+            gaps: components["schemas"]["NotReadGap"][];
+            /**
+             * Machines
+             * @description The machines the unread source feeds; the numbers are from the rest
+             */
+            machines: string[];
+        };
+        /**
+         * Note
+         * @description A fact for the screen to word in the reader's language.
+         */
+        Note: {
+            /** Code */
+            code: string;
+            /** Params */
+            params?: {
+                [key: string]: string | number;
+            };
+        };
         /** NoteIn */
         NoteIn: {
             /** Note */
@@ -40789,6 +41018,53 @@ export interface components {
             qty_installed?: number | null;
             /** Vendor */
             vendor?: string | null;
+        };
+        /** PartPlaceIn */
+        PartPlaceIn: {
+            /** Catalog Number */
+            catalog_number: string;
+            /**
+             * X
+             * @description share of the machine's width, from its middle
+             */
+            x: number;
+            /**
+             * Y
+             * @description share of the machine's height, from the floor
+             */
+            y: number;
+            /** Your Name */
+            your_name: string;
+            /**
+             * Z
+             * @description share of the machine's depth, from its middle
+             */
+            z: number;
+        };
+        /** PartPlaceOut */
+        PartPlaceOut: {
+            /** Catalog Number */
+            catalog_number: string;
+            /**
+             * Placed At
+             * Format: date-time
+             */
+            placed_at: string;
+            /** Placed By */
+            placed_by: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Z */
+            z: number;
+        };
+        /** PartPlacesOut */
+        PartPlacesOut: {
+            /** Can Place */
+            can_place: boolean;
+            /** Places */
+            places: components["schemas"]["PartPlaceOut"][];
         };
         /** PartPlan */
         PartPlan: {
@@ -44723,6 +44999,30 @@ export interface components {
             updated_at: string;
             /** Updates */
             updates: components["schemas"]["ProjectUpdateOut"][];
+        };
+        /** ProjectEstimateOut */
+        ProjectEstimateOut: {
+            /** Amount */
+            amount: number | null;
+            /** Assumed */
+            assumed: components["schemas"]["Note"][];
+            basis: components["schemas"]["TryBasis"] | null;
+            estimate: components["schemas"]["TryEstimate"] | null;
+            /**
+             * Judged
+             * @enum {string}
+             */
+            judged: "not_measured" | "other_kpi" | "inside" | "below" | "above";
+            /** Kind */
+            kind: ("fewer_stops" | "shorter_stop" | "more_buffer") | null;
+            /** Made At */
+            made_at: string | null;
+            /** @description From the project's result check (rules.project_impact) */
+            measured: components["schemas"]["TryMeasured"] | null;
+            /** Reason */
+            reason: string | null;
+            /** Station Name */
+            station_name: string | null;
         };
         /** ProjectHealthListOut */
         ProjectHealthListOut: {
@@ -49392,6 +49692,66 @@ export interface components {
             expected_version?: number | null;
             model: components["schemas"]["LineModel"];
         };
+        /** SavedViewIn */
+        SavedViewIn: {
+            /** Name */
+            name: string;
+            /** Position */
+            position: [
+                number,
+                number,
+                number
+            ];
+            /** Target */
+            target: [
+                number,
+                number,
+                number
+            ];
+            /**
+             * View
+             * @enum {string}
+             */
+            view: "orbit" | "top" | "walk";
+            /**
+             * Your Name
+             * @default
+             */
+            your_name: string;
+        };
+        /** SavedViewOut */
+        SavedViewOut: {
+            /** By */
+            by: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mine */
+            mine: boolean;
+            /** Name */
+            name: string;
+            /** Position */
+            position: number[];
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "mine" | "line";
+            /** Target */
+            target: number[];
+            /**
+             * View
+             * @enum {string}
+             */
+            view: "orbit" | "top" | "walk";
+        };
+        /** SavedViewsOut */
+        SavedViewsOut: {
+            /** Views */
+            views: components["schemas"]["SavedViewOut"][];
+        };
         /** ScanIn */
         ScanIn: {
             /**
@@ -50171,6 +50531,8 @@ export interface components {
              * Format: uuid
              */
             line_id: string;
+            /** @description What of the shift was not read; null = nothing */
+            not_read?: components["schemas"]["NotReadOut"] | null;
             /** Numbers */
             numbers: {
                 [key: string]: unknown;
@@ -50274,6 +50636,8 @@ export interface components {
             lead_notes: string | null;
             line: components["schemas"]["RefOut"];
             narrative: components["schemas"]["NarrativeOut"];
+            /** @description What of the shift was not read, or null */
+            not_read?: components["schemas"]["NotReadOut"] | null;
             /**
              * Numbers
              * @description The roll-up the tiles judge (rules.shift)
@@ -54926,6 +55290,196 @@ export interface components {
              * @enum {string}
              */
             status: "trusted" | "check" | "not_enough_data";
+        };
+        /** TryBasis */
+        TryBasis: {
+            /**
+             * First Day
+             * @description First day with a reading
+             */
+            first_day: string | null;
+            /** Last Day */
+            last_day: string | null;
+            /** Model Version */
+            model_version: string;
+            /** Production Days */
+            production_days: number;
+            /** Production Rows */
+            production_rows: number;
+            /** Replications */
+            replications: number;
+            /** Saved Version */
+            saved_version: number | null;
+            /** Seed */
+            seed: number;
+            /** Stop Days */
+            stop_days: number;
+            /** Stop Minutes */
+            stop_minutes: number;
+            /**
+             * Stops
+             * @description Stops of the kind asked about, on this machine
+             */
+            stops: number;
+            /** Window End */
+            window_end: string | null;
+            /** Window Start */
+            window_start: string | null;
+        };
+        /** TryCheck */
+        TryCheck: {
+            /** Actual Oee */
+            actual_oee: number | null;
+            /** Simulated Oee */
+            simulated_oee: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "calibrated" | "not_calibrated" | "no_data";
+        };
+        /** TryEstimate */
+        TryEstimate: {
+            /** @description Extra production minutes a week (rules.line_sim) */
+            minutes_per_week: components["schemas"]["TryRange"];
+            /** Oee After */
+            oee_after: number;
+            /**
+             * Oee Now
+             * @description Simulated median OEE as it is
+             */
+            oee_now: number;
+            /** @description Line OEE change in points, P10 to P90 of paired runs */
+            oee_points: components["schemas"]["TryRange"];
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "gain" | "unclear" | "none" | "loss";
+        };
+        /** TryIn */
+        TryIn: {
+            /**
+             * Days
+             * @description Data window when no model is saved
+             * @default 30
+             */
+            days: number;
+            /**
+             * End
+             * @description Window end (UTC); default now
+             */
+            end?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "fewer_stops" | "shorter_stop" | "more_buffer";
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /**
+             * Parts
+             * @description more_buffer: parts of room added after it
+             * @default 500
+             */
+            parts: number;
+            /**
+             * Percent
+             * @description fewer_stops and shorter_stop
+             * @default 50
+             */
+            percent: number;
+            /**
+             * Reason
+             * @description Stop code or label; default the biggest
+             */
+            reason?: string | null;
+        };
+        /** TryMeasured */
+        TryMeasured: {
+            /**
+             * After End
+             * Format: date
+             */
+            after_end: string;
+            /**
+             * After Start
+             * Format: date
+             */
+            after_start: string;
+            /**
+             * Before End
+             * Format: date
+             */
+            before_end: string;
+            /**
+             * Before Start
+             * Format: date
+             */
+            before_start: string;
+            /** Delta Points */
+            delta_points: number | null;
+            /** Label */
+            label: string;
+            /** Reason */
+            reason: string | null;
+        };
+        /** TryOut */
+        TryOut: {
+            /**
+             * Amount
+             * @description Percent, or parts for more_buffer
+             */
+            amount: number;
+            /** Assumed */
+            assumed: components["schemas"]["Note"][];
+            basis: components["schemas"]["TryBasis"];
+            calibration: components["schemas"]["TryCheck"] | null;
+            estimate: components["schemas"]["TryEstimate"] | null;
+            /** @description Another machine that would then limit the line */
+            holds_next: components["schemas"]["TryStation"] | null;
+            holds_now: components["schemas"]["TryStation"] | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "fewer_stops" | "shorter_stop" | "more_buffer";
+            /** Missing */
+            missing: components["schemas"]["Note"][];
+            /**
+             * Ready
+             * @description False: not enough data, so there is no number
+             */
+            ready: boolean;
+            /** Reason */
+            reason: string | null;
+            /** Run Id */
+            run_id: string | null;
+            /** Source */
+            source: string;
+            /** Station Key */
+            station_key: string;
+            /** Station Name */
+            station_name: string;
+        };
+        /** TryRange */
+        TryRange: {
+            /** P10 */
+            p10: number;
+            /** P50 */
+            p50: number;
+            /** P90 */
+            p90: number;
+        };
+        /** TryStation */
+        TryStation: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
         };
         /** TurnIn */
         TurnIn: {
@@ -72964,6 +73518,71 @@ export interface operations {
             };
         };
     };
+    save_line_view_lines__line_id__named_views_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavedViewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_line_view_lines__line_id__named_views__view_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     line_oem_bulletins_lines__line_id__oem_bulletins_get: {
         parameters: {
             query?: never;
@@ -75570,6 +76189,172 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TableImportMappingPage"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    try_change_lines__line_id__try_change_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TryIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    keep_try_lines__line_id__try_change_keep_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KeepIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeepOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    saved_views_lines__line_id__views_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedViewsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_my_view_lines__line_id__views_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavedViewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_my_view_lines__line_id__views__view_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -78589,6 +79374,105 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    part_places_machines__machine_id__part_places_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartPlacesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    place_part_machines__machine_id__part_places_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartPlaceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartPlacesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_part_machines__machine_id__part_places_delete: {
+        parameters: {
+            query: {
+                catalog_number: string;
+            };
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartPlacesOut"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -89860,6 +90744,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BoardOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_project_estimate_projects__project_id__estimate_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectEstimateOut"];
                 };
             };
             /** @description Validation Error */

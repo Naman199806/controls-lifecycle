@@ -1,5 +1,7 @@
 /** The shift handover (brief 180): one view of one shift handing the line over. Pure and unit-tested. Everything is
  *  taken from the report's own cited facts and the line's stored items; nothing is computed or invented here. */
+import { translator } from "../../lib/i18n/index";
+import { gapMinutes, lengthText } from "../kpis/gaps";
 import type { Fact, ReportListItem, ShiftReport } from "./types";
 
 export interface Handover {
@@ -29,6 +31,10 @@ const list = (title: string, items: string[]) => [title, ...(items.length ? item
 /** Plain text for a whiteboard or a chat message. */
 export function handoverText(r: ShiftReport, h: Handover): string {
   const out = [`Handover: ${r.line.name}, shift ${r.shift_name} (${r.shift_day})`, ""];
+  if (r.not_read) {
+    const who = r.not_read.machines.length ? ` (${r.not_read.machines.join(", ")})` : "";
+    out.push(`Part of this shift was not read: ${lengthText(gapMinutes(r.not_read.gaps), translator("en"))}${who}. The numbers are from the rest.`, "");
+  }
   out.push(...list(`What stopped${h.stopped.minutes != null ? ` (${h.stopped.minutes} min unplanned, ${h.stopped.count} stops)` : ""}`, h.stopped.causes.map((f) => f.text)));
   out.push(...list("What was fixed and how", h.fixed.map((f) => f.text)));
   out.push(...list("Still open", h.open.map((f) => f.text)));
