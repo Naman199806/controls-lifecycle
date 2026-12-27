@@ -7,6 +7,7 @@ import { Badge, Card, CardHeader, EmptyState, Table, Td, Th } from "@/components
 import { WhatIfLink } from "@/features/line-sim/what-if-link";
 import { TrustBadge, TrustNote } from "@/features/data-quality/trust-badge";
 import type { DataQuality } from "@/features/data-quality/types";
+import { DowntimeSource } from "@/components/metric/downtime-source";
 import { OeeTrendChart, ParetoChart } from "./charts";
 import { MetricCard } from "@/components/metric/metric-card";
 import { MetricValue } from "@/components/metric/metric-value";
@@ -37,10 +38,11 @@ export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: D
   const oeeAction = whatToDo("oee", c.oee, data.previous.oee, top ? `${top.reason_text ?? top.label}${top.machine_name ? ` on ${top.machine_name}` : ""}` : null);
   return (
     <div className="space-y-4">
-      <Answer tone={top ? "bad" : "good"} source={`${windowText(data.window)} · from the line's MES exports, read-only.`}>
+      <Answer tone={top ? "bad" : "good"} source={`${windowText(data.window)} · from the line's records, read-only.`}>
         {top ? <>Most time is lost to {top.reason_text ?? top.label}{top.machine_name ? <> on {top.machine_name}</> : null}: {minutesText(top.minutes)} in {top.events} stop{top.events === 1 ? "" : "s"}.</>
           : "No unplanned stops in this period."}
       </Answer>
+      <DowntimeSource down={data.downtime} lineId={lineId} />
       {lineId && top?.machine_id && <div><WhatIfLink lineId={lineId} machineId={top.machine_id} reason={top.reason_code ?? top.reason_text} /></div>}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <MetricCard {...read("oee")} previous={null} change={{ text: changeText(data.change), tone: data.change.direction === "down" ? "danger" : "neutral" }}

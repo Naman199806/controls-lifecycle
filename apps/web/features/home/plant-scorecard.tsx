@@ -137,7 +137,7 @@ export function PlantScorecard() {
             {shown.map((c) => <Card key={c.lineId} c={c} />)}
           </div>
         )}
-      <p className="text-xs text-ink-faint">OEE and downtime from the lines&apos; MES exports (rules.kpi). Cost = stop minutes × each machine&apos;s downtime cost per hour; * means some machines have no rate set. {ABNORMAL_RULE}</p>
+      <p className="text-xs text-ink-faint">OEE from the lines&apos; MES exports (rules.kpi). Downtime from each line&apos;s stop log, or its work orders when there is no stop log. Cost = stop minutes × each machine&apos;s downtime cost per hour; * means some machines have no rate set. {ABNORMAL_RULE}</p>
     </div>
   );
 }

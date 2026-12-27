@@ -53,6 +53,8 @@ export interface FocusFixFirst {
 }
 
 export interface FocusHome {
+  downtime?: import("@/components/metric/downtime-source").Downtime | null;
+  baseline_source?: string | null;
   line_id: string;
   line_name: string;
   as_of: string;

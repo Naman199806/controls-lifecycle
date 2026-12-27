@@ -264,6 +264,7 @@ export function TrackerStep({ t, h, onAdd, onConfirm }: { t: Tracker; h: LineHea
         actions={<Button size="sm" variant="primary" onClick={() => run("pdf", () => download(pilotPdfPath(t.pilot.id), t.report_filename))}>Download pilot report</Button>} />
       <div className="space-y-4 p-4">
         {error != null && <ErrorNotice error={error} />}
+        {t.source_note && <p role="note" className="text-sm text-ink" data-source-changed>{t.source_note}</p>}
         <ImpactTiles impact={t.impact} />
         <Table>
           <thead><tr><Th>Measure</Th><Th>Baseline</Th><Th>Pilot</Th><Th>Change</Th></tr></thead>

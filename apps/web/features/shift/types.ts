@@ -173,6 +173,7 @@ export interface IncidentActionRef {
 }
 
 export interface MeetingBoard {
+  downtime?: import("@/components/metric/downtime-source").Downtime | null;
   line: Ref;
   today: string;
   window_start: string;

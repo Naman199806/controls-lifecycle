@@ -11,7 +11,7 @@ import type { KpiLoss, KpiOee, LineKpis } from "../kpis/types";
 export const ABNORMAL_FACTOR = 2;
 export const ABNORMAL_MIN_HISTORY_DAYS = 7;
 export const ABNORMAL_RULE =
-  "Abnormal downtime: today's unplanned downtime is more than 2× the line's median daily downtime over the previous 30 days (at least 7 days of history).";
+  "Abnormal downtime: today's time with a machine stopped (stop log) is more than 2× the line's median day over the previous 30 days (at least 7 days of history).";
 
 export function median(xs: number[]): number | null {
   if (!xs.length) return null;
@@ -86,7 +86,8 @@ export function lineCard(o: {
     lineId: o.lineId, lineName: o.lineName, plantName: o.plantName ?? null, hasData,
     oeeToday: trend.length ? trend[trend.length - 1].oee : null,
     oeeTrend: trend.slice(-30).map((d) => d.oee),
-    downtimeMinutesWeek: recentDowntime(trend, 7),
+    // Brief 357: the week's downtime is the server's figure, the same as the KPI page's.
+    downtimeMinutesWeek: o.week?.downtime?.minutes ?? recentDowntime(trend, 7),
     costWeek: downtimeCost(o.week?.pareto_machine ?? [], o.rates),
     // The reason only: manager pages name what went wrong, not device or controller detail.
     topLoss: top ? { label: top.reason_text ?? top.label, minutes: Math.round(top.minutes) } : null,

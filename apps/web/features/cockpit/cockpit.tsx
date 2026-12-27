@@ -16,6 +16,7 @@ import { fromRatio, minutesText, ratioText } from "@/features/metric-source/form
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { getCockpit, getCockpitDigest } from "./api";
+import { DowntimeSource } from "@/components/metric/downtime-source";
 import { KIND_LABEL, STATE_DOT, STATE_TEXT, STATE_TONE, dayLabel, money, todayCount, trendLabel } from "./logic";
 import type { Cockpit, CockpitChange } from "./types";
 import { WhatChangedCard } from "@/features/what-changed/what-changed-card";
@@ -56,6 +57,7 @@ function Losses({ c }: { c: Cockpit }) {
   return (
     <Card aria-label="Top losses this week">
       <CardHeader title="Top 3 losses this week" subtitle={`${l.window ? `${l.window}. ` : ""}Downtime minutes × ${money(l.cost_per_hour)} an hour. ${l.cost_source}`} />
+      {l.downtime && <div className="px-4 pt-2"><DowntimeSource down={l.downtime} lineId={c.line_id} /></div>}
       {l.rows.length === 0 ? <p className="px-4 py-3 text-sm text-ink-muted">{l.empty}</p> : (
         <ol className="divide-y divide-line">
           {l.rows.map((r, n) => (

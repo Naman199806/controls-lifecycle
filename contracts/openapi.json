@@ -14572,6 +14572,16 @@
             "title": "Cost Source",
             "type": "string"
           },
+          "downtime": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DowntimeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "empty": {
             "anyOf": [
               {
@@ -21354,6 +21364,316 @@
           "results"
         ],
         "title": "DoeResultsIn",
+        "type": "object"
+      },
+      "DowntimeDetailOut": {
+        "properties": {
+          "difference_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The other source's minutes less these",
+            "title": "Difference Minutes"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "log_from": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The stop log begins here, inside the window",
+            "title": "Log From"
+          },
+          "minutes": {
+            "description": "Downtime: unplanned stop minutes added up over machines",
+            "title": "Minutes",
+            "type": "number"
+          },
+          "mttr_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mttr Minutes"
+          },
+          "only_here": {
+            "description": "Stops the chosen source has and the other does not",
+            "items": {
+              "$ref": "#/components/schemas/DowntimeStopOut"
+            },
+            "title": "Only Here",
+            "type": "array"
+          },
+          "only_there": {
+            "description": "Stops only the other source has",
+            "items": {
+              "$ref": "#/components/schemas/DowntimeStopOut"
+            },
+            "title": "Only There",
+            "type": "array"
+          },
+          "other": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DowntimeOtherOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The other source's totals, never added"
+          },
+          "source": {
+            "description": "The stop log when it covers the window, else failure work orders",
+            "enum": [
+              "stop_log",
+              "work_orders",
+              "none"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "stopped_minutes": {
+            "description": "Time with a machine stopped (wall clock); not the downtime",
+            "title": "Stopped Minutes",
+            "type": "number"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source",
+          "start",
+          "end",
+          "minutes",
+          "stops",
+          "stopped_minutes",
+          "only_here",
+          "only_there"
+        ],
+        "title": "DowntimeDetailOut",
+        "type": "object"
+      },
+      "DowntimeOtherOut": {
+        "properties": {
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "source": {
+            "enum": [
+              "stop_log",
+              "work_orders",
+              "none"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source",
+          "minutes",
+          "stops"
+        ],
+        "title": "DowntimeOtherOut",
+        "type": "object"
+      },
+      "DowntimeOut": {
+        "description": "A line's downtime in one window, with the source it was counted from.",
+        "properties": {
+          "difference_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The other source's minutes less these",
+            "title": "Difference Minutes"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "log_from": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The stop log begins here, inside the window",
+            "title": "Log From"
+          },
+          "minutes": {
+            "description": "Downtime: unplanned stop minutes added up over machines",
+            "title": "Minutes",
+            "type": "number"
+          },
+          "mttr_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mttr Minutes"
+          },
+          "other": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DowntimeOtherOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The other source's totals, never added"
+          },
+          "source": {
+            "description": "The stop log when it covers the window, else failure work orders",
+            "enum": [
+              "stop_log",
+              "work_orders",
+              "none"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "stopped_minutes": {
+            "description": "Time with a machine stopped (wall clock); not the downtime",
+            "title": "Stopped Minutes",
+            "type": "number"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source",
+          "start",
+          "end",
+          "minutes",
+          "stops",
+          "stopped_minutes"
+        ],
+        "title": "DowntimeOut",
+        "type": "object"
+      },
+      "DowntimeStopOut": {
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "source": {
+            "enum": [
+              "stop_log",
+              "work_orders",
+              "none"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "start",
+          "end",
+          "minutes"
+        ],
+        "title": "DowntimeStopOut",
         "type": "object"
       },
       "DraftCreatedOut": {
@@ -28254,6 +28574,33 @@
           "baseline": {
             "$ref": "#/components/schemas/FocusWindowOut"
           },
+          "baseline_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "stop_log",
+                  "work_orders",
+                  "none"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Source"
+          },
+          "downtime": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DowntimeOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "This week's downtime and source"
+          },
           "fix_first": {
             "items": {
               "$ref": "#/components/schemas/FocusFixFirstOut"
@@ -28276,7 +28623,7 @@
             "type": "string"
           },
           "method": {
-            "default": "A stop is a corrective work order (or one with a failure code) on a machine of this line, from the plant's CMMS. Downtime minutes: the sum of the stops' recorded downtime. MTTR: mean minutes from a stop's work order opening to closing (closed stops only). Repeat stop: a stop with the same fault on the same machine as one in the 14 days before it (rules.repeat_faults). This week is the last 7 days; the baseline week is the 30 days before the pilot started (or before this week when there is no pilot), scaled to 7 days. MTTR is an average, so it is not scaled.",
+            "default": "Downtime is unplanned stop minutes added up over the line's machines, from the stop log when it covers the window and from failure work orders when there is no stop log; the two are never added together (rules.downtime). Time to repair: downtime divided by the number of stops. Repeat stop: a stop with the same fault on the same machine as one in the 14 days before it. This week is the last 7 days; the baseline week is the 30 days before the pilot started (or before this week when there is no pilot), scaled to 7 days, from the same source when it covers them. Time to repair is an average, so it is not scaled.",
             "title": "Method",
             "type": "string"
           },
@@ -39182,6 +39529,14 @@
           "current": {
             "$ref": "#/components/schemas/KpiOee"
           },
+          "downtime_sources": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Lines counted from each source",
+            "title": "Downtime Sources",
+            "type": "object"
+          },
           "has_data": {
             "title": "Has Data",
             "type": "boolean"
@@ -41496,6 +41851,17 @@
           },
           "data": {
             "$ref": "#/components/schemas/KpiDataCounts"
+          },
+          "downtime": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DowntimeOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The window's downtime and the source the losses and MTTR are counted from"
           },
           "gap_machines": {
             "description": "The machines the unread source feeds",
@@ -51530,6 +51896,17 @@
             "title": "Carried",
             "type": "integer"
           },
+          "downtime": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DowntimeOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last 24 h, with its source"
+          },
           "incident_actions": {
             "description": "Open incident action items on this line not yet on the meeting list",
             "items": {
@@ -55392,6 +55769,26 @@
             ],
             "title": "Normal Day"
           },
+          "other": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DowntimeOtherOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "default": "none",
+            "enum": [
+              "stop_log",
+              "work_orders",
+              "none"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
           "today": {
             "anyOf": [
               {
@@ -55406,6 +55803,18 @@
           "today_over": {
             "title": "Today Over",
             "type": "boolean"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
           },
           "week": {
             "anyOf": [
@@ -55432,6 +55841,18 @@
           "week_over": {
             "title": "Week Over",
             "type": "boolean"
+          },
+          "week_start": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Week Start"
           }
         },
         "required": [
@@ -103459,6 +103880,18 @@
           "now": {
             "$ref": "#/components/schemas/KpiOut"
           },
+          "now_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "stop_log | work_orders | none",
+            "title": "Now Source"
+          },
           "pilot": {
             "$ref": "#/components/schemas/PilotOut"
           },
@@ -103476,6 +103909,17 @@
             },
             "title": "Results",
             "type": "array"
+          },
+          "source_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Note"
           },
           "waiting": {
             "title": "Waiting",
@@ -134067,6 +134511,74 @@
         "summary": "Create Doe",
         "tags": [
           "library"
+        ]
+      }
+    },
+    "/lines/{line_id}/downtime": {
+      "get": {
+        "description": "One line's downtime in a window, and the stops that are in only one of its two records (brief 357).",
+        "operationId": "line_downtime_lines__line_id__downtime_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Window start (ISO 8601, UTC)",
+            "in": "query",
+            "name": "start",
+            "required": true,
+            "schema": {
+              "description": "Window start (ISO 8601, UTC)",
+              "format": "date-time",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Window end (ISO 8601, UTC)",
+            "in": "query",
+            "name": "end",
+            "required": true,
+            "schema": {
+              "description": "Window end (ISO 8601, UTC)",
+              "format": "date-time",
+              "title": "End",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DowntimeDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Downtime",
+        "tags": [
+          "kpis"
         ]
       }
     },

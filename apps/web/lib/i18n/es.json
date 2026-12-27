@@ -335,5 +335,20 @@
   "try_change.judged.inside": "El cambio medido está dentro de la estimación.",
   "try_change.judged.below": "La estimación fue demasiado alta: la línea ganó menos de lo estimado.",
   "try_change.judged.above": "La estimación fue demasiado baja: la línea ganó más de lo estimado.",
-  "try_change.judged.other_kpi": "La revisión de resultados midió otro KPI, así que no se pueden comparar."
+  "try_change.judged.other_kpi": "La revisión de resultados midió otro KPI, así que no se pueden comparar.",
+  "downtime.from_stop_log": "Tiempo de paro contado a partir del registro de paros.",
+  "downtime.from_work_orders": "Tiempo de paro contado a partir de las órdenes de trabajo: no hay registro de paros para este periodo.",
+  "downtime.from_none": "No hay registro de paros ni órdenes de trabajo para este periodo.",
+  "downtime.log_from": "El registro de paros empieza el {when}.",
+  "downtime.more_work_orders": "Las órdenes de trabajo muestran {diff} más.",
+  "downtime.less_work_orders": "Las órdenes de trabajo muestran {diff} menos.",
+  "downtime.more_stop_log": "El registro de paros muestra {diff} más.",
+  "downtime.less_stop_log": "El registro de paros muestra {diff} menos.",
+  "downtime.see_only": "Ver los paros que están solo en uno.",
+  "downtime.only_stop_log": "Solo en el registro de paros",
+  "downtime.only_work_orders": "Solo en las órdenes de trabajo",
+  "downtime.same_stops": "Los mismos paros están en ambos; sus tiempos difieren.",
+  "downtime.no_machine": "Máquina sin nombre",
+  "downtime.loading": "Cargando…",
+  "downtime.failed": "No se pudieron cargar los paros."
 }
