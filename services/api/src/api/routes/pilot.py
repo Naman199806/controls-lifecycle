@@ -39,6 +39,7 @@ from pydantic import BaseModel, Field
 from rules import line_health as lh
 from rules.impact import ImpactResult
 
+from .. import downtime as downtime_api
 from ..db import tenant_db
 from ..deps import require
 from .reports import get_company_namer
@@ -328,6 +329,8 @@ class LineHealthOut(BaseModel):
     pm_gaps: list[PmGapOut]
     knowledge_gaps: list[KnowledgeGapOut]
     kpis: KpiOut
+    downtime: Optional[downtime_api.DowntimeOut] = Field(
+        default=None, description="The line's downtime over the report's days (rules.downtime). The tables count work orders alone")
     headline: HeadlineOut
     missing: list[CardKey]
     method: list[str]
@@ -563,21 +566,36 @@ def line_health(line_id: UUID, format: Literal["json", "pdf", "xlsx"] = "json", 
         except LineTooLarge as exc:
             raise HTTPException(413, str(exc)) from None
         integrator = _integrator(s, g.ctx.plant_id) if format != "json" else None
+        since = today - timedelta(days=lh.WINDOW_DAYS)
+        down = downtime_api.of_line(s, line_id, datetime.combine(since, time.min, timezone.utc),
+                                    datetime.combine(today + timedelta(days=1), time.min, timezone.utc))
     report = lh.line_health(g.inputs)
+    note = _downtime_note(down, since, today)
     pdf_name = health_filename(g.ctx.plant, g.ctx.line, today, "pdf")
     xlsx_name = health_filename(g.ctx.plant, g.ctx.line, today, "xlsx")
     if format == "pdf":
         body = render_health_pdf(report, plant=g.ctx.plant, company=namer(principal), labels=g.labels,
-                                 integrator=integrator)
+                                 integrator=integrator, downtime_note=note)
         return Response(body, media_type=PDF, headers={"Content-Disposition": f'attachment; filename="{pdf_name}"'})
     if format == "xlsx":
         body = render_health_xlsx(report, plant=g.ctx.plant, company=namer(principal), labels=g.labels,
-                                  integrator=integrator)
+                                  integrator=integrator, downtime_note=note)
         return Response(body, media_type=XLSX, headers={"Content-Disposition": f'attachment; filename="{xlsx_name}"'})
     cited = sorted(_cited(report))[:MAX_LABELS]
     return LineHealthOut(line_id=g.ctx.line_id, plant=g.ctx.plant, **report.to_dict(),
                          labels={e: g.labels[e] for e in cited if e in g.labels},
-                         pdf_filename=pdf_name, xlsx_filename=xlsx_name)
+                         pdf_filename=pdf_name, xlsx_filename=xlsx_name,
+                         downtime=None if down.source == "none" else downtime_api.out(down))
+
+
+def _downtime_note(down: Any, since: date, until: date) -> Optional[str]:
+    """The line health report's headline downtime, beside tables that count work orders alone."""
+    from rules.downtime import source_words
+
+    if down.source == "none":
+        return None
+    return (f"Line downtime, {since.isoformat()} to {until.isoformat()}: {lh.format_hours(round(down.minutes / 60, 2))} "
+            f"hours in {down.stops} stops, {source_words([down.source])}. The tables below count work orders alone.")
 
 
 def _source_note(baseline: dict[str, Any], now_source: str) -> Optional[str]:

@@ -91,6 +91,7 @@ class WeekStop:
     machine: Optional[str] = None
     fault_code: Optional[str] = None
     ai_events: int = 0                            # AI suggestions on the stop's timeline
+    ref: Optional[str] = None                     # the record behind the stop; "incident:<id>" when not given
 
 
 @dataclass(frozen=True)
@@ -99,6 +100,10 @@ class WeekAnswer:
     shown_at: datetime
     machine: Optional[str] = None
     verdict: Optional[Verdict] = None             # the latest verdict on the answer, None when nobody answered
+
+
+def _ref(s: WeekStop) -> str:
+    return s.ref or f"incident:{s.id}"
 
 
 class _Frozen(BaseModel):
@@ -322,8 +327,8 @@ def _stops(inp: PilotWeekInput, w: PilotWeekWindow, as_of: date) -> PilotWeekSto
     open_at_end = sum(1 for s in week if s.end is None or s.end >= cut)
     seen = [s.start for s in inp.stops if inp.start <= _utc_day(s.start) <= as_of]
     return PilotWeekStops(logged=len(week), handled_with_racklore=len(handled), open_at_end=open_at_end,
-                     last_stop_at=max(seen) if seen else None, handled_refs=[f"incident:{i}" for i in handled],
-                     not_handled_refs=[f"incident:{s.id}" for s in week if s.id not in set(handled)])
+                     last_stop_at=max(seen) if seen else None, handled_refs=[_ref(s) for s in week if s.id in set(handled)],
+                     not_handled_refs=[_ref(s) for s in week if s.id not in set(handled)])
 
 
 def _answers_in(inp: PilotWeekInput, w: PilotWeekWindow, as_of: date) -> list[WeekAnswer]:
@@ -353,7 +358,7 @@ def _gaps(inp: PilotWeekInput, as_of: date, crits: Sequence[PilotWeekCriterion],
         last = _utc_day(stops.last_stop_at)
         days = (as_of - last).days
         if days >= STOP_GAP_DAYS:
-            ref = next((f"incident:{s.id}" for s in inp.stops if s.start == stops.last_stop_at), f"line:{inp.line_id}")
+            ref = next((_ref(s) for s in inp.stops if s.start == stops.last_stop_at), f"line:{inp.line_id}")
             gaps.append(PilotWeekGap(key="stop_log", ref=ref, days=days,
                                 message=f"No stop log since {_day_name(last)} ({days} days)."))
     for c in crits:

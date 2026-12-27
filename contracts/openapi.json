@@ -28656,6 +28656,17 @@
           },
           "week": {
             "$ref": "#/components/schemas/FocusWindowOut"
+          },
+          "work_orders_only": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkOrdersAloneOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when the baseline is from work orders and this week is from the stop log: both windows by work orders alone, the baseline scaled to a week. The stop log stays the number"
           }
         },
         "required": [
@@ -29329,6 +29340,18 @@
           "data_simulated": {
             "title": "Data Simulated",
             "type": "boolean"
+          },
+          "downtime_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where those minutes came from (rules.downtime)",
+            "title": "Downtime Source"
           },
           "first_downtime_minutes": {
             "anyOf": [
@@ -41390,6 +41413,23 @@
             "title": "Line Id",
             "type": "string"
           },
+          "line_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "stop_log",
+                  "work_orders",
+                  "none"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The record the line's downtime comes from; work_orders means the stop columns are empty",
+            "title": "Line Source"
+          },
           "offered": {
             "title": "Offered",
             "type": "boolean"
@@ -41645,6 +41685,17 @@
           "cost_source": {
             "title": "Cost Source",
             "type": "string"
+          },
+          "downtime": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DowntimeOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The line's downtime over the report's days (rules.downtime). The tables count work orders alone"
           },
           "faults": {
             "$ref": "#/components/schemas/FaultsOut"
@@ -47878,6 +47929,26 @@
             "format": "uuid",
             "title": "Plant Id",
             "type": "string"
+          },
+          "stop_log_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The stop log's whole downtime for these lines and days; `minutes` is part of it",
+            "title": "Stop Log Minutes"
+          },
+          "work_order_lines": {
+            "description": "Lines whose downtime comes from work orders: they are not in this view",
+            "items": {
+              "type": "string"
+            },
+            "title": "Work Order Lines",
+            "type": "array"
           }
         },
         "required": [
@@ -48638,6 +48709,159 @@
         "title": "MachineCreate",
         "type": "object"
       },
+      "MachineDayOut": {
+        "properties": {
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "day",
+          "stops",
+          "minutes"
+        ],
+        "title": "MachineDayOut",
+        "type": "object"
+      },
+      "MachineDowntimeOut": {
+        "description": "One machine's part of its line's downtime, counted from the line's source.",
+        "properties": {
+          "days": {
+            "description": "UTC days in the window, oldest first; a stop counts on the day it starts",
+            "items": {
+              "$ref": "#/components/schemas/MachineDayOut"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "difference_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The other source's minutes less these",
+            "title": "Difference Minutes"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_minutes": {
+            "description": "The whole line's downtime in the same window",
+            "title": "Line Minutes",
+            "type": "number"
+          },
+          "log_from": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The stop log begins here, inside the window",
+            "title": "Log From"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "minutes": {
+            "description": "Downtime: unplanned stop minutes added up over machines",
+            "title": "Minutes",
+            "type": "number"
+          },
+          "mttr_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mttr Minutes"
+          },
+          "other": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DowntimeOtherOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The other source's totals, never added"
+          },
+          "reasons": {
+            "description": "Most minutes first",
+            "items": {
+              "$ref": "#/components/schemas/MachineReasonOut"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "source": {
+            "description": "The stop log when it covers the window, else failure work orders",
+            "enum": [
+              "stop_log",
+              "work_orders",
+              "none"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "stopped_minutes": {
+            "description": "Time with a machine stopped (wall clock); not the downtime",
+            "title": "Stopped Minutes",
+            "type": "number"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source",
+          "start",
+          "end",
+          "minutes",
+          "stops",
+          "stopped_minutes",
+          "machine_id",
+          "line_id",
+          "line_minutes",
+          "days",
+          "reasons"
+        ],
+        "title": "MachineDowntimeOut",
+        "type": "object"
+      },
       "MachineFaults": {
         "properties": {
           "items": {
@@ -49134,6 +49358,41 @@
           "recommendations"
         ],
         "title": "MachinePmOut",
+        "type": "object"
+      },
+      "MachineReasonOut": {
+        "properties": {
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "share": {
+            "description": "Of this machine's downtime, 0 to 1",
+            "title": "Share",
+            "type": "number"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "stops",
+          "minutes",
+          "share"
+        ],
+        "title": "MachineReasonOut",
         "type": "object"
       },
       "MachineRef": {
@@ -66645,6 +66904,22 @@
             "title": "Baseline Locked",
             "type": "boolean"
           },
+          "baseline_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "stop_log",
+                  "work_orders",
+                  "none"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Source"
+          },
           "baseline_to": {
             "format": "date",
             "title": "Baseline To",
@@ -66670,6 +66945,17 @@
             },
             "title": "Criteria",
             "type": "array"
+          },
+          "downtime": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DowntimeOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Downtime of the current window, from the record rules.downtime picks"
           },
           "kpis": {
             "items": {
@@ -66962,6 +67248,17 @@
               }
             ],
             "title": "Downtime Minutes Week"
+          },
+          "downtime_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Downtime Source"
           },
           "line": {
             "title": "Line",
@@ -67391,6 +67688,17 @@
             ],
             "title": "Days Since First Data"
           },
+          "downtime": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DowntimeOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Downtime of the stops counted here (the last year), and their source"
+          },
           "first_data": {
             "anyOf": [
               {
@@ -67575,145 +67883,6 @@
           "criteria"
         ],
         "title": "PilotStartIn",
-        "type": "object"
-      },
-      "PilotWeek": {
-        "properties": {
-          "answers": {
-            "$ref": "#/components/schemas/PilotWeekAnswers"
-          },
-          "as_of": {
-            "format": "date",
-            "title": "As Of",
-            "type": "string"
-          },
-          "criteria": {
-            "items": {
-              "$ref": "#/components/schemas/PilotWeekCriterion"
-            },
-            "title": "Criteria",
-            "type": "array"
-          },
-          "flags": {
-            "items": {
-              "$ref": "#/components/schemas/PilotWeekFlag"
-            },
-            "title": "Flags",
-            "type": "array"
-          },
-          "gaps": {
-            "items": {
-              "$ref": "#/components/schemas/PilotWeekGap"
-            },
-            "title": "Gaps",
-            "type": "array"
-          },
-          "impact": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PilotWeekImpact"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "is_current": {
-            "title": "Is Current",
-            "type": "boolean"
-          },
-          "line": {
-            "title": "Line",
-            "type": "string"
-          },
-          "line_id": {
-            "title": "Line Id",
-            "type": "string"
-          },
-          "method_version": {
-            "default": "pilot-week-1",
-            "title": "Method Version",
-            "type": "string"
-          },
-          "pilot_day": {
-            "title": "Pilot Day",
-            "type": "integer"
-          },
-          "pilot_days": {
-            "title": "Pilot Days",
-            "type": "integer"
-          },
-          "plan_id": {
-            "title": "Plan Id",
-            "type": "string"
-          },
-          "plant": {
-            "title": "Plant",
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "green",
-              "amber",
-              "red"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "status_reason": {
-            "title": "Status Reason",
-            "type": "string"
-          },
-          "stops": {
-            "$ref": "#/components/schemas/PilotWeekStops"
-          },
-          "tenant": {
-            "title": "Tenant",
-            "type": "string"
-          },
-          "to_raise": {
-            "items": {
-              "$ref": "#/components/schemas/PilotWeekFlag"
-            },
-            "title": "To Raise",
-            "type": "array"
-          },
-          "week": {
-            "title": "Week",
-            "type": "integer"
-          },
-          "weeks_total": {
-            "title": "Weeks Total",
-            "type": "integer"
-          },
-          "window": {
-            "$ref": "#/components/schemas/PilotWeekWindow"
-          }
-        },
-        "required": [
-          "plan_id",
-          "line_id",
-          "tenant",
-          "plant",
-          "line",
-          "week",
-          "weeks_total",
-          "window",
-          "as_of",
-          "is_current",
-          "pilot_day",
-          "pilot_days",
-          "criteria",
-          "impact",
-          "stops",
-          "answers",
-          "gaps",
-          "flags",
-          "to_raise",
-          "status",
-          "status_reason"
-        ],
-        "title": "PilotWeek",
         "type": "object"
       },
       "PilotWeekAnswers": {
@@ -68137,6 +68306,156 @@
           "next_cursor"
         ],
         "title": "PilotWeekListOut",
+        "type": "object"
+      },
+      "PilotWeekOut": {
+        "properties": {
+          "answers": {
+            "$ref": "#/components/schemas/PilotWeekAnswers"
+          },
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/PilotWeekCriterion"
+            },
+            "title": "Criteria",
+            "type": "array"
+          },
+          "downtime": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DowntimeOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The pilot week's downtime, from the record rules.downtime picks"
+          },
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/PilotWeekFlag"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/PilotWeekGap"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "impact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PilotWeekImpact"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_current": {
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "method_version": {
+            "default": "pilot-week-1",
+            "title": "Method Version",
+            "type": "string"
+          },
+          "pilot_day": {
+            "title": "Pilot Day",
+            "type": "integer"
+          },
+          "pilot_days": {
+            "title": "Pilot Days",
+            "type": "integer"
+          },
+          "plan_id": {
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "plant": {
+            "title": "Plant",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "green",
+              "amber",
+              "red"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "status_reason": {
+            "title": "Status Reason",
+            "type": "string"
+          },
+          "stops": {
+            "$ref": "#/components/schemas/PilotWeekStops"
+          },
+          "tenant": {
+            "title": "Tenant",
+            "type": "string"
+          },
+          "to_raise": {
+            "items": {
+              "$ref": "#/components/schemas/PilotWeekFlag"
+            },
+            "title": "To Raise",
+            "type": "array"
+          },
+          "week": {
+            "title": "Week",
+            "type": "integer"
+          },
+          "weeks_total": {
+            "title": "Weeks Total",
+            "type": "integer"
+          },
+          "window": {
+            "$ref": "#/components/schemas/PilotWeekWindow"
+          }
+        },
+        "required": [
+          "plan_id",
+          "line_id",
+          "tenant",
+          "plant",
+          "line",
+          "week",
+          "weeks_total",
+          "window",
+          "as_of",
+          "is_current",
+          "pilot_day",
+          "pilot_days",
+          "criteria",
+          "impact",
+          "stops",
+          "answers",
+          "gaps",
+          "flags",
+          "to_raise",
+          "status",
+          "status_reason"
+        ],
+        "title": "PilotWeekOut",
         "type": "object"
       },
       "PilotWeekStops": {
@@ -95678,6 +95997,23 @@
             "title": "Line Id",
             "type": "string"
           },
+          "line_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "stop_log",
+                  "work_orders",
+                  "none"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The record the line's downtime comes from; work_orders means this view is empty",
+            "title": "Line Source"
+          },
           "pct": {
             "anyOf": [
               {
@@ -95690,7 +96026,7 @@
             "title": "Pct"
           },
           "rule": {
-            "default": "Unplanned downtime minutes of finished stops that have a reason, divided by all unplanned downtime minutes.",
+            "default": "A view of the stop log. The total is the stop log's downtime for these days (rules.downtime); the share is the minutes of stops that have a reason, over that total.",
             "title": "Rule",
             "type": "string"
           },
@@ -106694,6 +107030,18 @@
       },
       "V1StopOut": {
         "properties": {
+          "counted_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "With counted=true: this row's part of the line's downtime number for the window",
+            "title": "Counted Seconds"
+          },
           "duration_seconds": {
             "title": "Duration Seconds",
             "type": "integer"
@@ -106758,6 +107106,16 @@
               }
             ],
             "title": "Reason Text"
+          },
+          "source": {
+            "default": "stop_log",
+            "description": "The record the row comes from. Work-order rows appear only with counted=true",
+            "enum": [
+              "stop_log",
+              "work_orders"
+            ],
+            "title": "Source",
+            "type": "string"
           },
           "started_at": {
             "description": "ISO 8601, UTC",
@@ -110205,6 +110563,25 @@
           "items"
         ],
         "title": "WorkOrderPage",
+        "type": "object"
+      },
+      "WorkOrdersAloneOut": {
+        "description": "Like for like when the two windows would otherwise be counted from different records. Never the headline.",
+        "properties": {
+          "baseline_week": {
+            "title": "Baseline Week",
+            "type": "number"
+          },
+          "this_week": {
+            "title": "This Week",
+            "type": "number"
+          }
+        },
+        "required": [
+          "this_week",
+          "baseline_week"
+        ],
+        "title": "WorkOrdersAloneOut",
         "type": "object"
       },
       "WrongBeforeOut": {
@@ -117405,7 +117782,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PilotWeek"
+                  "$ref": "#/components/schemas/PilotWeekOut"
                 }
               }
             },
@@ -144832,6 +145209,80 @@
         "summary": "List Devices",
         "tags": [
           "machines"
+        ]
+      }
+    },
+    "/machines/{machine_id}/downtime": {
+      "get": {
+        "description": "One machine's downtime by day and reason, from the same record as its line's number (brief 364).",
+        "operationId": "machine_downtime_machines__machine_id__downtime_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 92,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Window end (ISO 8601, UTC); default now",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Window end (ISO 8601, UTC); default now",
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineDowntimeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Machine Downtime",
+        "tags": [
+          "kpis"
         ]
       }
     },
@@ -177751,6 +178202,7 @@
     },
     "/v1/stops": {
       "get": {
+        "description": "Each row says its `source`. Without `counted` these are the stop log's rows as stored, planned stops included; adding up `duration_seconds` is **not** the downtime Racklore shows. To get that number, ask for `counted=true` with `line_id`, `from` and `to` (at most 366 days) and add up `counted_seconds` over every page. Those rows come from one record: the stop log when it covers the window, else failure work orders (`source: work_orders`), never both. Planned stops are left out, each stop counts only inside the window, and overlapping time on one machine counts once. See docs/impact-method.md.",
         "operationId": "v1_list_stops",
         "parameters": [
           {
@@ -177869,6 +178321,18 @@
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "description": "The rows behind the downtime number; see above.",
+            "in": "query",
+            "name": "counted",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "The rows behind the downtime number; see above.",
+              "title": "Counted",
+              "type": "boolean"
             }
           }
         ],

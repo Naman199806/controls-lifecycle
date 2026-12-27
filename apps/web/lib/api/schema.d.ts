@@ -8310,6 +8310,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/machines/{machine_id}/downtime": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Machine Downtime
+         * @description One machine's downtime by day and reason, from the same record as its line's number (brief 364).
+         */
+        get: operations["machine_downtime_machines__machine_id__downtime_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/machines/{machine_id}/fault-codes": {
         parameters: {
             query?: never;
@@ -18378,7 +18398,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List stops (downtime events), oldest first */
+        /**
+         * List stops (downtime events), oldest first
+         * @description Each row says its `source`. Without `counted` these are the stop log's rows as stored, planned stops included; adding up `duration_seconds` is **not** the downtime Racklore shows. To get that number, ask for `counted=true` with `line_id`, `from` and `to` (at most 366 days) and add up `counted_seconds` over every page. Those rows come from one record: the stop log when it covers the window, else failure work orders (`source: work_orders`), never both. Planned stops are left out, each stop counts only inside the window, and overlapping time on one machine counts once. See docs/impact-method.md.
+         */
         get: operations["v1_list_stops"];
         put?: never;
         post?: never;
@@ -29111,6 +29134,8 @@ export interface components {
              */
             open_stops_elsewhere: number;
             week: components["schemas"]["FocusWindowOut"];
+            /** @description Set when the baseline is from work orders and this week is from the stop log: both windows by work orders alone, the baseline scaled to a week. The stop log stays the number */
+            work_orders_only?: components["schemas"]["WorkOrdersAloneOut"] | null;
         };
         /** FocusNumberOut */
         FocusNumberOut: {
@@ -29365,6 +29390,11 @@ export interface components {
             connections_mapped: number;
             /** Data Simulated */
             data_simulated: boolean;
+            /**
+             * Downtime Source
+             * @description Where those minutes came from (rules.downtime)
+             */
+            downtime_source?: string | null;
             /** First Downtime Minutes */
             first_downtime_minutes: number | null;
             /** Line Id */
@@ -33667,6 +33697,11 @@ export interface components {
              * Format: uuid
              */
             line_id: string;
+            /**
+             * Line Source
+             * @description The record the line's downtime comes from; work_orders means the stop columns are empty
+             */
+            line_source?: ("stop_log" | "work_orders" | "none") | null;
             /** Offered */
             offered: boolean;
             /** Since */
@@ -33771,6 +33806,8 @@ export interface components {
             cost_per_hour: number;
             /** Cost Source */
             cost_source: string;
+            /** @description The line's downtime over the report's days (rules.downtime). The tables count work orders alone */
+            downtime?: components["schemas"]["DowntimeOut"] | null;
             faults: components["schemas"]["FaultsOut"];
             headline: components["schemas"]["HeadlineOut"];
             /** Knowledge Gaps */
@@ -36070,6 +36107,16 @@ export interface components {
              * Format: uuid
              */
             plant_id: string;
+            /**
+             * Stop Log Minutes
+             * @description The stop log's whole downtime for these lines and days; `minutes` is part of it
+             */
+            stop_log_minutes?: number | null;
+            /**
+             * Work Order Lines
+             * @description Lines whose downtime comes from work orders: they are not in this view
+             */
+            work_order_lines?: string[];
         };
         /** LossesSection */
         LossesSection: {
@@ -36304,6 +36351,82 @@ export interface components {
              */
             oem?: string | null;
         };
+        /** MachineDayOut */
+        MachineDayOut: {
+            /** Day */
+            day: string;
+            /** Minutes */
+            minutes: number;
+            /** Stops */
+            stops: number;
+        };
+        /**
+         * MachineDowntimeOut
+         * @description One machine's part of its line's downtime, counted from the line's source.
+         */
+        MachineDowntimeOut: {
+            /**
+             * Days
+             * @description UTC days in the window, oldest first; a stop counts on the day it starts
+             */
+            days: components["schemas"]["MachineDayOut"][];
+            /**
+             * Difference Minutes
+             * @description The other source's minutes less these
+             */
+            difference_minutes?: number | null;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Line Id */
+            line_id: string;
+            /**
+             * Line Minutes
+             * @description The whole line's downtime in the same window
+             */
+            line_minutes: number;
+            /**
+             * Log From
+             * @description The stop log begins here, inside the window
+             */
+            log_from?: string | null;
+            /** Machine Id */
+            machine_id: string;
+            /**
+             * Minutes
+             * @description Downtime: unplanned stop minutes added up over machines
+             */
+            minutes: number;
+            /** Mttr Minutes */
+            mttr_minutes?: number | null;
+            /** @description The other source's totals, never added */
+            other?: components["schemas"]["DowntimeOtherOut"] | null;
+            /**
+             * Reasons
+             * @description Most minutes first
+             */
+            reasons: components["schemas"]["MachineReasonOut"][];
+            /**
+             * Source
+             * @description The stop log when it covers the window, else failure work orders
+             * @enum {string}
+             */
+            source: "stop_log" | "work_orders" | "none";
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /**
+             * Stopped Minutes
+             * @description Time with a machine stopped (wall clock); not the downtime
+             */
+            stopped_minutes: number;
+            /** Stops */
+            stops: number;
+        };
         /** MachineFaults */
         MachineFaults: {
             /** Items */
@@ -36460,6 +36583,20 @@ export interface components {
             reliability: components["schemas"]["MachineReliabilityOut"];
             /** Tasks */
             tasks: components["schemas"]["TaskOut"][];
+        };
+        /** MachineReasonOut */
+        MachineReasonOut: {
+            /** Minutes */
+            minutes: number;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Share
+             * @description Of this machine's downtime, 0 to 1
+             */
+            share: number;
+            /** Stops */
+            stops: number;
         };
         /** MachineRef */
         MachineRef: {
@@ -42390,6 +42527,8 @@ export interface components {
             baseline_from: string;
             /** Baseline Locked */
             baseline_locked: boolean;
+            /** Baseline Source */
+            baseline_source?: ("stop_log" | "work_orders" | "none") | null;
             /**
              * Baseline To
              * Format: date
@@ -42404,6 +42543,8 @@ export interface components {
             confidence_words: string;
             /** Criteria */
             criteria: components["schemas"]["PilotCommandCriterion"][];
+            /** @description Downtime of the current window, from the record rules.downtime picks */
+            downtime?: components["schemas"]["DowntimeOut"] | null;
             /** Kpis */
             kpis: components["schemas"]["PilotCommandKpi"][];
             /** Message */
@@ -42502,6 +42643,8 @@ export interface components {
             days_since_data: number | null;
             /** Downtime Minutes Week */
             downtime_minutes_week: number | null;
+            /** Downtime Source */
+            downtime_source?: string | null;
             /** Line */
             line: string;
             /** Oee Pct */
@@ -42650,6 +42793,8 @@ export interface components {
         PilotReadyOut: {
             /** Days Since First Data */
             days_since_first_data: number | null;
+            /** @description Downtime of the stops counted here (the last year), and their source */
+            downtime?: components["schemas"]["DowntimeOut"] | null;
             /** First Data */
             first_data: string | null;
             /** Items */
@@ -42721,58 +42866,6 @@ export interface components {
              * @description Day 1 of the pilot; today when empty
              */
             start_date?: string | null;
-        };
-        /** PilotWeek */
-        PilotWeek: {
-            answers: components["schemas"]["PilotWeekAnswers"];
-            /**
-             * As Of
-             * Format: date
-             */
-            as_of: string;
-            /** Criteria */
-            criteria: components["schemas"]["PilotWeekCriterion"][];
-            /** Flags */
-            flags: components["schemas"]["PilotWeekFlag"][];
-            /** Gaps */
-            gaps: components["schemas"]["PilotWeekGap"][];
-            impact: components["schemas"]["PilotWeekImpact"] | null;
-            /** Is Current */
-            is_current: boolean;
-            /** Line */
-            line: string;
-            /** Line Id */
-            line_id: string;
-            /**
-             * Method Version
-             * @default pilot-week-1
-             */
-            method_version: string;
-            /** Pilot Day */
-            pilot_day: number;
-            /** Pilot Days */
-            pilot_days: number;
-            /** Plan Id */
-            plan_id: string;
-            /** Plant */
-            plant: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "green" | "amber" | "red";
-            /** Status Reason */
-            status_reason: string;
-            stops: components["schemas"]["PilotWeekStops"];
-            /** Tenant */
-            tenant: string;
-            /** To Raise */
-            to_raise: components["schemas"]["PilotWeekFlag"][];
-            /** Week */
-            week: number;
-            /** Weeks Total */
-            weeks_total: number;
-            window: components["schemas"]["PilotWeekWindow"];
         };
         /** PilotWeekAnswers */
         PilotWeekAnswers: {
@@ -42918,6 +43011,60 @@ export interface components {
             items: components["schemas"]["PilotWeekListItem"][];
             /** Next Cursor */
             next_cursor: string | null;
+        };
+        /** PilotWeekOut */
+        PilotWeekOut: {
+            answers: components["schemas"]["PilotWeekAnswers"];
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Criteria */
+            criteria: components["schemas"]["PilotWeekCriterion"][];
+            /** @description The pilot week's downtime, from the record rules.downtime picks */
+            downtime?: components["schemas"]["DowntimeOut"] | null;
+            /** Flags */
+            flags: components["schemas"]["PilotWeekFlag"][];
+            /** Gaps */
+            gaps: components["schemas"]["PilotWeekGap"][];
+            impact: components["schemas"]["PilotWeekImpact"] | null;
+            /** Is Current */
+            is_current: boolean;
+            /** Line */
+            line: string;
+            /** Line Id */
+            line_id: string;
+            /**
+             * Method Version
+             * @default pilot-week-1
+             */
+            method_version: string;
+            /** Pilot Day */
+            pilot_day: number;
+            /** Pilot Days */
+            pilot_days: number;
+            /** Plan Id */
+            plan_id: string;
+            /** Plant */
+            plant: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "green" | "amber" | "red";
+            /** Status Reason */
+            status_reason: string;
+            stops: components["schemas"]["PilotWeekStops"];
+            /** Tenant */
+            tenant: string;
+            /** To Raise */
+            to_raise: components["schemas"]["PilotWeekFlag"][];
+            /** Week */
+            week: number;
+            /** Weeks Total */
+            weeks_total: number;
+            window: components["schemas"]["PilotWeekWindow"];
         };
         /** PilotWeekStops */
         PilotWeekStops: {
@@ -52526,11 +52673,16 @@ export interface components {
             downtime_minutes: number;
             /** Line Id */
             line_id: string;
+            /**
+             * Line Source
+             * @description The record the line's downtime comes from; work_orders means this view is empty
+             */
+            line_source?: ("stop_log" | "work_orders" | "none") | null;
             /** Pct */
             pct: number | null;
             /**
              * Rule
-             * @default Unplanned downtime minutes of finished stops that have a reason, divided by all unplanned downtime minutes.
+             * @default A view of the stop log. The total is the stop log's downtime for these days (rules.downtime); the share is the minutes of stops that have a reason, over that total.
              */
             rule: string;
             /** Shifts */
@@ -56331,6 +56483,11 @@ export interface components {
         };
         /** V1StopOut */
         V1StopOut: {
+            /**
+             * Counted Seconds
+             * @description With counted=true: this row's part of the line's downtime number for the window
+             */
+            counted_seconds?: number | null;
             /** Duration Seconds */
             duration_seconds: number;
             /**
@@ -56354,6 +56511,13 @@ export interface components {
             reason_code?: string | null;
             /** Reason Text */
             reason_text?: string | null;
+            /**
+             * Source
+             * @description The record the row comes from. Work-order rows appear only with counted=true
+             * @default stop_log
+             * @enum {string}
+             */
+            source: "stop_log" | "work_orders";
             /**
              * Started At
              * Format: date-time
@@ -57647,6 +57811,16 @@ export interface components {
             items: components["schemas"]["WorkOrderOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /**
+         * WorkOrdersAloneOut
+         * @description Like for like when the two windows would otherwise be counted from different records. Never the headline.
+         */
+        WorkOrdersAloneOut: {
+            /** Baseline Week */
+            baseline_week: number;
+            /** This Week */
+            this_week: number;
         };
         /** WrongBeforeOut */
         WrongBeforeOut: {
@@ -60685,7 +60859,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PilotWeek"];
+                    "application/json": components["schemas"]["PilotWeekOut"];
                 };
             };
             /** @description Validation Error */
@@ -77477,6 +77651,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DevicePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    machine_downtime_machines__machine_id__downtime_get: {
+        parameters: {
+            query?: {
+                days?: number;
+                /** @description Window end (ISO 8601, UTC); default now */
+                end?: string | null;
+            };
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineDowntimeOut"];
                 };
             };
             /** @description Validation Error */
@@ -98832,6 +99041,8 @@ export interface operations {
                 cursor?: string | null;
                 /** @description Page size (1-200). */
                 limit?: number;
+                /** @description The rows behind the downtime number; see above. */
+                counted?: boolean;
             };
             header?: never;
             path?: never;

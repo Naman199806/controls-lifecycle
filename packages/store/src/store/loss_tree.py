@@ -150,6 +150,11 @@ def stops(s: TenantSession, plant_id: UUID, *, days: int = HISTORY_DAYS, now: Op
     return out
 
 
+def plant_lines(s: TenantSession, plant_id: UUID) -> list[tuple[UUID, str]]:
+    """(id, name) of the plant's lines."""
+    return [(r.id, r.name) for r in rows(s, "select id, name from line where plant_id = :p order by name, id limit 500", p=plant_id)]
+
+
 def unmapped(s: TenantSession, plant_id: UUID, *, days: int = HISTORY_DAYS, limit: int = 100) -> dict[str, Any]:
     """Fault codes with stop minutes and no reason: the biggest first, so the largest get mapped first."""
     _plant(s, plant_id)

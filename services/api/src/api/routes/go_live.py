@@ -14,13 +14,14 @@ from __future__ import annotations
 
 import json
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from typing import Any, Iterator, Optional, Protocol
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Path
 from pydantic import BaseModel, Field
 
+from .. import downtime as downtime_api
 from ..db import get_engine, tenant_db
 from ..deps import require
 
@@ -54,6 +55,7 @@ class GoLiveFacts(BaseModel):
     signals_live: int
     shifts_with_data: int
     first_downtime_minutes: Optional[int]
+    downtime_source: Optional[str] = Field(default=None, description="Where those minutes came from (rules.downtime)")
     tickets_routed: int
     tickets_accepted: int
     book_owner_set: bool
@@ -128,6 +130,7 @@ class PilotHealthRow(BaseModel):
     people_active_week: int
     oee_pct: Optional[float]
     downtime_minutes_week: Optional[int]
+    downtime_source: Optional[str] = None
     shifts_with_data: int
     quiet: bool
     quiet_reason: Optional[str]
@@ -212,6 +215,19 @@ class Source(Protocol):
     def pilots(self, s: Any, now: datetime) -> list[PilotHealthRow]: ...
 
 
+DOWNTIME_DAYS = 365      # "the first downtime number": every stop of the last year
+
+
+def _downtime(s: Any, line_ids: list, start: datetime, end: datetime) -> tuple[Optional[int], Optional[str]]:
+    """Downtime minutes of these lines added up and their source in words (rules.downtime); (None, None) with no stop."""
+    from rules.downtime import source_words
+
+    got = [d for d in downtime_api.of_lines(s, line_ids, start, end).values() if d.stops]
+    if not got:
+        return None, None
+    return round(sum(d.minutes for d in got)), source_words(d.source for d in got)
+
+
 class SqlSource:
     """Read-only SQL, always naming the tenant (RLS also applies on the tenant session)."""
 
@@ -232,8 +248,9 @@ class SqlSource:
                   "and c.status in ('mapped', 'on')")
         sig = "from signal_map sm join connection c on c.id = sm.connection_id and c.tenant_id = sm.tenant_id join line l on l.id = c.line_id where l.plant_id = :p and sm.tenant_id = :t"
         hrs = shift_seconds(shifts) // 3600
-        downtime = _one(s, "select count(*), coalesce(round(sum(extract(epoch from (d.ended_at - d.started_at))) / 60), 0) from downtime_event d "
-                           "join line l on l.id = d.line_id where l.plant_id = :p and d.tenant_id = :t and not d.planned", p=p, t=t)
+        now = datetime.now(timezone.utc)
+        lines = [r[0] for r in _rows(s, "select id from line where plant_id = :p and tenant_id = :t", p=p, t=t)]
+        downtime, source = _downtime(s, lines, now - timedelta(days=DOWNTIME_DAYS), now)
         simulated = bool(n("select (select count(*) from line_setup ls join line l on l.id = ls.line_id where l.plant_id = :p and ls.tenant_id = :t and ls.sample)"
                            " + (select count(*) from connection c join line l on l.id = c.line_id where l.plant_id = :p and c.tenant_id = :t "
                            "and c.status in ('mapped','on') and (c.endpoint_label ilike '%simulat%' or c.endpoint_label ilike '%plantsim%' or c.endpoint_label ilike '%plant in a box%'))"))
@@ -250,7 +267,7 @@ class SqlSource:
             shifts_with_data=n("select (count(distinct floor(extract(epoch from s.ts) / 3600)))::int / :hrs from connection_signal s join connection c "
                                "on c.id = s.connection_id and c.tenant_id = s.tenant_id join line l on l.id = c.line_id "
                                "where l.plant_id = :p and s.tenant_id = :t and s.ts > now() - interval '60 days'", hrs=hrs),
-            first_downtime_minutes=int(downtime[1]) if downtime and downtime[0] else None,
+            first_downtime_minutes=downtime, downtime_source=source,
             tickets_routed=n("select count(*) from ticket where plant_id = :p and tenant_id = :t and (team_id is not null or routing is not null)"),
             tickets_accepted=n("select count(*) from ticket k where k.plant_id = :p and k.tenant_id = :t and (k.team_id is not null or k.routing is not null) "
                                "and (k.status <> 'new' or exists (select 1 from ticket_assignee a where a.ticket_id = k.id))"),
@@ -307,15 +324,14 @@ class SqlSource:
             tickets = int(one("select count(*) from ticket where tenant_id = :t and plant_id = :pl and status not in ('done','verified')")[0] or 0)
             people = int(one("select count(distinct user_id) from audit_log where tenant_id = :t and user_id is not null and at > now() - interval '7 days'")[0] or 0)
             oee = one("select avg(plant_oee) from production_run where tenant_id = :t and line_id = :l and plant_oee is not null and started_at > now() - interval '7 days'")[0]
-            dt = one("select count(*), coalesce(round(sum(extract(epoch from (ended_at - started_at))) / 60), 0) from downtime_event where tenant_id = :t and line_id = :l "
-                     "and not planned and started_at > now() - interval '7 days'")
+            week_minutes, week_source = _downtime(s, [r.line_id], now - timedelta(days=7), now)
             sim = bool(one("select (select count(*) from line_setup where tenant_id = :t and line_id = :l and sample) + (select count(*) from connection c where c.tenant_id = :t "
                            "and c.line_id = :l and (c.endpoint_label ilike '%simulat%' or c.endpoint_label ilike '%plantsim%' or c.endpoint_label ilike '%plant in a box%'))")[0])
             age = max(0, (now.date() - r.start_date).days)
             why = quiet_reason(days, age)
             out.append(PilotHealthRow(plan_id=str(r.id), tenant=r.tenant, plant=r.plant, line=r.line, days_since_data=days, open_tickets=tickets,
                                       people_active_week=people, oee_pct=None if oee is None else round(float(oee) * 100, 1),
-                                      downtime_minutes_week=int(dt[1]) if dt and dt[0] else None, shifts_with_data=data_shifts,
+                                      downtime_minutes_week=week_minutes, downtime_source=week_source, shifts_with_data=data_shifts,
                                       quiet=why is not None and not sim, quiet_reason=None if sim else why, simulated=sim))
         return out
 

@@ -9,6 +9,7 @@ from uuid import UUID, uuid4
 import pytest
 
 from api import stop_reasons_rules as r
+from downtime_fake import line_stops
 from api.routes import stop_reasons as routes
 from v3_harness import make_client, principal
 
@@ -95,6 +96,9 @@ class FakeSource:
             if y["client_id"] == f"{client_id}#0":
                 return str(y["merge_group"])
         return None
+
+    def records(self, s, line_id, start, end):
+        return line_stops()          # no stop log read here: the faked rows stand
 
     def calendar(self, s, t, line_id):
         return self.cal

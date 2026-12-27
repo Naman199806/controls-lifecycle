@@ -6,6 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Any, Optional
 from uuid import UUID, uuid4
 
+from downtime_fake import line_stops
 from api.routes.pilot_week import LivePilot
 from rules.pilot_week import EvidencePoint, WeekAnswer, WeekCriterion, WeekStop
 
@@ -50,6 +51,9 @@ class FakePilotWeeks:
 
     def stops(self, s: Any, p: LivePilot, *, since: date, until: date) -> list[WeekStop]:
         return [x for x in self.stop_rows[p.plan_id] if since <= x.start.date() <= until]
+
+    def records(self, s: Any, p: LivePilot, *, since: date, until: date):
+        return line_stops()      # no stop log or work orders: the stops logged in Racklore stand
 
     def answers(self, s: Any, p: LivePilot, *, since: date, until: date) -> list[WeekAnswer]:
         return [x for x in self.answer_rows[p.plan_id] if since <= x.shown_at.date() <= until]

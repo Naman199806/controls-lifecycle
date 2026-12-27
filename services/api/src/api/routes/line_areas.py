@@ -14,10 +14,12 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
+from rules import downtime as downtime_rule
 from rules import line_areas as la
 from store import line_areas as repo
 
 from ..area_scope import split_of
+from .. import downtime as downtime_api
 from ..db import tenant_db
 from ..deps import require
 
@@ -70,6 +72,8 @@ class LineAreaNumbersOut(BaseModel):
     line: Optional[AreaNumbersOut] = None
     areas: list[AreaNumbersOut] = Field(default_factory=list, description="Flow order, 'not in an area' last")
     source: str = la.SOURCE
+    line_source: Optional[downtime_api.SourceName] = Field(
+        default=None, description="The record the line's downtime comes from; work_orders means the stop columns are empty")
 
 
 def _choices(split: la.LineSplit) -> list[AreaChoice]:
@@ -123,7 +127,19 @@ def area_numbers(line_id: UUID, days: int = Query(default=7, ge=1, le=366),
         if split is None:
             return LineAreaNumbersOut(line_id=line_id, offered=False, days=days)
         totals = repo.machine_totals(s, line_id, start, end)
+        down = downtime_api.of_line(s, line_id, start, end)
+    if down.source != "none":
+        # stops and time as the line's number counts them (brief 364); scrap stays from the production counts
+        totals = {k: (0, 0, v[2]) for k, v in totals.items()}
+        if down.source == "stop_log":
+            seconds: dict[Optional[str], list[float]] = {}
+            for x in down.records:
+                seconds.setdefault(x.machine_id, []).append(downtime_rule.minutes_in(x, start, end) * 60)
+            for machine_id, got_ in seconds.items():
+                scrap = totals.get(machine_id, (0, 0, 0))[2]
+                totals[machine_id] = (len(got_), round(sum(got_)), scrap)
     got = la.from_machine_totals(split, totals)
     return LineAreaNumbersOut(line_id=line_id, offered=True, days=days, since=saved.approved_at,
+                              line_source=None if down.source == "none" else down.source,
                               line=AreaNumbersOut(**got.line.__dict__),
                               areas=[AreaNumbersOut(**a.__dict__) for a in got.areas])

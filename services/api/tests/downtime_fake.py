@@ -4,6 +4,24 @@ from __future__ import annotations
 import pytest
 
 
+def line_stops(events=(), orders=()):
+    """``store.downtime.LineStops`` of these stops and orders, for a fake source that reads none itself."""
+    from types import SimpleNamespace
+
+    from store import downtime as read
+
+    got = [SimpleNamespace(id=getattr(e, "ref", None) or getattr(e, "id", None), line_id="line",
+                           machine_id=e.machine_id, machine_name=getattr(e, "machine_name", None),
+                           started_at=getattr(e, "started_at", None) or e.start,
+                           ended_at=getattr(e, "ended_at", None) or e.end,
+                           reason_code=getattr(e, "reason_code", None) or getattr(e, "reason", None),
+                           reason_text=getattr(e, "reason_text", None), planned=e.planned) for e in events]
+    opened = [o.opened_at for o in orders]
+    return read.LineStops(events=got, log_first=min((e.started_at for e in got), default=None),
+                          log_until=max((e.ended_at for e in got), default=None), orders=list(orders),
+                          orders_first=min(opened, default=None), orders_until=max(opened, default=None))
+
+
 @pytest.fixture(autouse=True)
 def _downtime_reads_the_faked_stop_log(monkeypatch):
     """Brief 357: every downtime number comes through ``store.downtime``. Where a test runs on a fake session (no
