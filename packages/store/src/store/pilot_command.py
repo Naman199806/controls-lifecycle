@@ -232,6 +232,13 @@ def stops(s: ServiceSession, p: PilotRef, *, since: datetime, until: datetime) -
                     planned=r.planned) for r in got]
 
 
+def records(s: ServiceSession, p: PilotRef, *, since: datetime, until: datetime) -> Any:
+    """Both records of the pilot's line (``store.downtime``), for ``rules.downtime`` to choose from (brief 364)."""
+    from . import downtime
+
+    return downtime.line_records(s, p.line_id, since, until)
+
+
 def criteria(s: ServiceSession, p: PilotRef) -> list[CriterionRec]:
     out = []
     for r in rows(s, "select criterion, target, evidence, met, confirmed_at from pilot_criteria "

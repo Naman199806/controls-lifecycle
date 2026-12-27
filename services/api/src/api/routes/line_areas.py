@@ -9,12 +9,14 @@ Fixed rules (rules.line_areas); no LLM. Reads only toward the plant.
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from typing import Optional
+from typing import Literal, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
+from rules import downtime as downtime_rule
 from rules import line_areas as la
+from store import downtime as downtime_read
 from store import line_areas as repo
 
 from ..area_scope import split_of
@@ -70,6 +72,8 @@ class LineAreaNumbersOut(BaseModel):
     line: Optional[AreaNumbersOut] = None
     areas: list[AreaNumbersOut] = Field(default_factory=list, description="Flow order, 'not in an area' last")
     source: str = la.SOURCE
+    line_source: Optional[Literal["stop_log", "work_orders"]] = Field(
+        default=None, description="The record the line's downtime comes from; work_orders means the stop columns are empty")
 
 
 def _choices(split: la.LineSplit) -> list[AreaChoice]:
@@ -123,7 +127,12 @@ def area_numbers(line_id: UUID, days: int = Query(default=7, ge=1, le=366),
         if split is None:
             return LineAreaNumbersOut(line_id=line_id, offered=False, days=days)
         totals = repo.machine_totals(s, line_id, start, end)
+        # which record the line's number comes from (brief 364); the adding up stays in the database
+        source = downtime_rule.choose(downtime_read.extents(s, line_id, now=end), start, end).source
+    if source == downtime_rule.WORK_ORDERS:       # a view of the stop log: empty, and it says why; scrap stays
+        totals = {k: (0, 0, v[2]) for k, v in totals.items()}
     got = la.from_machine_totals(split, totals)
     return LineAreaNumbersOut(line_id=line_id, offered=True, days=days, since=saved.approved_at,
+                              line_source=None if source == downtime_rule.NONE else source,
                               line=AreaNumbersOut(**got.line.__dict__),
                               areas=[AreaNumbersOut(**a.__dict__) for a in got.areas])

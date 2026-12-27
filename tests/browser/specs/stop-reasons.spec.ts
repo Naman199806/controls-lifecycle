@@ -110,7 +110,7 @@ test.describe("stop reasons at the machine", () => {
     const cov = page.getByTestId("stop-coverage");
     await expect(cov).toBeVisible();
     await expect(page.getByTestId("stop-coverage-pct")).toHaveText("75%");
-    await expect(cov).toContainText("Unplanned downtime minutes");
+    await expect(cov).toContainText("minutes of finished stops");
   });
 
   test("tablet: tiles sit three to a row and nothing scrolls sideways", async ({ page }) => {

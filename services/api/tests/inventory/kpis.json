@@ -3,7 +3,8 @@
   "/kpis/imports/{import_id}": "shared",
   "/kpis/summary": "shared",
   "/lines/{line_id}/downtime": "shared",
-  "/lines/{line_id}/kpis": "shared"
+  "/lines/{line_id}/kpis": "shared",
+  "/machines/{machine_id}/downtime": "shared"
  },
  "write": {
   "POST /kpis/import": {

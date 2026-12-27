@@ -137,6 +137,9 @@ class FocusHomeOut(BaseModel):
     fix_first_rule: str = FIX_FIRST_RULE
     downtime: Optional[downtime_api.DowntimeOut] = Field(default=None, description="This week's downtime and source")
     baseline_source: Optional[downtime_api.SourceName] = None
+    work_orders_only: Optional[downtime_api.WorkOrdersAloneOut] = Field(
+        default=None, description="Set when the baseline is from work orders and this week is from the stop log: both "
+        "windows by work orders alone, the baseline scaled to a week. The stop log stays the number")
     area_name: Optional[str] = Field(default=None, description="Set when the numbers are of one area only")
     open_stops_elsewhere: int = Field(default=0, description="Open stops outside that area: never silently hidden")
 
@@ -374,8 +377,11 @@ def focus_home(line_id: Optional[UUID] = Query(default=None, description="Defaul
     bounds = (at - timedelta(days=WEEK_DAYS), at)
     week = Window(bounds[0].date(), today, week.label)
     now, before = week_and_baseline(records, week, base, bounds)
+    alone = None
+    if now.source == downtime_rule.STOP_LOG and before.source == downtime_rule.WORK_ORDERS:
+        alone = downtime_api.work_orders_alone(records, bounds, _bounds(base), WEEK_DAYS / base.days)
     return FocusHomeOut(
-        downtime=downtime_api.out(now), baseline_source=before.source,
+        downtime=downtime_api.out(now), baseline_source=before.source, work_orders_only=alone,
         area_name=scope.name if scope else None, open_stops_elsewhere=elsewhere,
         line_id=line_id, line_name=line.name, as_of=today,
         week=FocusWindowOut(since=week.since, until=week.until, days=WEEK_DAYS,   # seven times 24 h touch eight dates

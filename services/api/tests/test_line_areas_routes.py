@@ -8,6 +8,7 @@ from types import SimpleNamespace as N
 import pytest
 from store import line_areas as repo
 
+from downtime_fake import line_stops
 from api.routes import focus, line_areas, personas, rounds, shifts, stop_reasons
 from cov267_api_helpers import READ, client_for, install_session
 
@@ -27,6 +28,7 @@ def areas(monkeypatch):
     monkeypatch.setattr(repo, "my_area", lambda s, line: mine.get(line))
     monkeypatch.setattr(repo, "set_my_area", lambda s, line, area: mine.__setitem__(line, area))
     monkeypatch.setattr(repo, "lines_with_areas", lambda s: [N(line_id=LINE, name="Sample line")])
+    monkeypatch.setattr(line_areas.downtime_read, "extents", lambda s, line, now=None: line_stops())
     monkeypatch.setattr(repo, "machine_totals", lambda s, line, a, b: {MACHINES[0]: (2, 600, 1), None: (0, 0, 4)})
     return state
 
@@ -74,7 +76,7 @@ def test_rounds_take_the_area(areas, monkeypatch):
 
 def test_stop_queue_and_coverage_take_the_area(areas, monkeypatch):
     source = N(line=lambda s, t, line: (PLANT,), stops=lambda s, t, **kw: [], usage=lambda *a: [],
-               calendar=lambda s, t, line: None)
+               calendar=lambda s, t, line: None, records=lambda s, line, a, b: line_stops())
     tree = N(reasons=lambda s, t, plant: [], fault_map=lambda *a: {}, is_sample=lambda: True)
     monkeypatch.setattr(stop_reasons, "_source", lambda: source)
     monkeypatch.setattr(stop_reasons, "_loss_tree", lambda: tree)

@@ -100,6 +100,10 @@ class V1StopOut(BaseModel):
     planned: bool
     reason_code: Optional[str] = None
     reason_text: Optional[str] = None
+    source: Literal["stop_log", "work_orders"] = Field(
+        default="stop_log", description="The record the row comes from. Work-order rows appear only with counted=true")
+    counted_seconds: Optional[float] = Field(
+        default=None, description="With counted=true: this row's part of the line's downtime number for the window")
 
 
 class V1OeeOut(BaseModel):

@@ -16,16 +16,25 @@ import { fromRatio, ratioText } from "@/features/metric-source/format";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import type { Line, Machine } from "@/lib/types";
+import { DowntimeSource } from "@/components/metric/downtime-source";
+import { getMachineDowntime, reasonLosses } from "./downtime";
 import { machinePerformance } from "./performance";
 import { machineMore } from "./tabs";
 
 export function MachinePerformanceView({ machine, line }: { machine: Machine; line: Line }) {
   const [days, setDays] = useState(30);
-  const kpis = useLoad(() => getLineKpis(line.id, line.name, days), [line.id, line.name, days]);
+  const kpis = useLoad(async () => {
+    const got = await getLineKpis(line.id, line.name, days);
+    return { ...got, machineDown: await getMachineDowntime(machine.id, days, got.window.end) };
+  }, [machine.id, line.id, line.name, days]);
   const href = Object.fromEntries(machineMore(machine.id, line.id).flatMap((g) => g.items).map((p) => [p.key, p.href]));
   if (kpis.error != null) return <ErrorNotice error={kpis.error} />;
   if (!kpis.data) return <SkeletonRows rows={5} label="Loading KPIs" />;
-  const p = machinePerformance(kpis.data, machine.id, machine.name);
+  const down = kpis.data.machineDown;
+  const logged = machinePerformance(kpis.data, machine.id, machine.name);
+  const p = down
+    ? { ...logged, reasons: reasonLosses(down, machine.name), downtimeMinutes: down.minutes, lineShare: down.line_minutes > 0 ? down.minutes / down.line_minutes : null }
+    : logged;
   const rel = p.reliability;
   const empty = !p.oee && !rel && p.reasons.length === 0;
   const owner = { id: machine.id, name: machine.name };
@@ -55,7 +64,8 @@ export function MachinePerformanceView({ machine, line }: { machine: Machine; li
             </MetricCard>
             <MetricCard kpi="downtime_minutes" label="Unplanned downtime" value={p.downtimeMinutes} owner={owner} period={period}
               tone={p.lineShare != null && p.lineShare > 0.4 ? "danger" : undefined}>
-              {p.lineShare != null && `${ratioText(p.lineShare)} of the line's stops`}
+              {p.lineShare != null && `${ratioText(p.lineShare)} of the line's downtime`}
+              {down && <DowntimeSource down={down} />}
             </MetricCard>
             <MetricCard kpi="mtbf_minutes" label="MTBF" value={rel?.mtbf_minutes} owner={owner} period={period} hint="Not enough data">
               {rel && `${rel.failures} failures`}

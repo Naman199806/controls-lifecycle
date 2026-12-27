@@ -106,15 +106,29 @@ def seed(engine, tid: str, uid: str):
 
 @pytest.fixture(scope="module")
 def client(engine):
+    from contextlib import contextmanager
+
     import api.db
-    from api.routes import (cockpit, focus, handover, kpis, my_lines, pilot, rollup, shifts, weekly_review,
-                            what_changed)
+    from api.routes import (cockpit, focus, go_live, handover, kpis, loss_tree, my_lines, pilot, pilot_command,
+                            pilot_ready, pilot_week, rollup, shifts, stop_reasons, weekly_review, what_changed)
+    from api.routes.v1 import common, reads
+    from store import service_session
     from v3_harness import make_client
+
+    @contextmanager
+    def staff():                                  # Racklore staff pages read across companies
+        with service_session(engine) as s:
+            yield s
 
     mp = pytest.MonkeyPatch()
     mp.setattr(api.db, "get_engine", lambda: engine)
     mp.setattr(rollup, "_now", lambda: NOW + timedelta(days=7))      # its week is the last finished one
-    routers = (kpis, cockpit, focus, handover, my_lines, pilot, rollup, shifts, weekly_review, what_changed)
+    for admin in (go_live, pilot_command, pilot_week):
+        mp.setattr(admin, "admin_session", staff)
+    mp.setattr(stop_reasons, "get_now", lambda: NOW)
+    mp.setattr(loss_tree, "get_now", lambda: NOW)
+    routers = (kpis, cockpit, focus, go_live, handover, loss_tree, my_lines, pilot, pilot_command, pilot_ready,
+               pilot_week, reads, rollup, shifts, stop_reasons, weekly_review, what_changed)
     c, who = make_client(*[r.router for r in routers])
     over = c.app.dependency_overrides
     over[cockpit.get_cockpit_now] = lambda: NOW
@@ -123,6 +137,12 @@ def client(engine):
     over[pilot.get_pilot_today] = lambda: DAY
     over[what_changed.get_what_changed_today] = lambda: DAY
     over[shifts.get_shift_llm] = lambda: None
+    over[go_live.get_now] = lambda: NOW
+    over[pilot_ready.get_now] = lambda: NOW
+    over[pilot_command.get_command_now] = lambda: NOW
+    over[pilot_week.get_pilot_week_today] = lambda: DAY
+    over[common.read_scope.dependency] = lambda: who.current
+    over[common.session_for] = lambda: (lambda: common._real_session(who.current))
     yield c, who
     mp.undo()
 
@@ -167,6 +187,122 @@ def screens(c, plant, line) -> dict[str, float]:
         "plant overview": row["downtime_minutes"],
         "pilot tracker": round(tracker["now"]["downtime_hours"] * 60),
     }
+
+
+def pilot_plan(engine, tid: str, plant, line) -> str:
+    """A sample pilot whose first week holds DAY, for the Racklore staff pages."""
+    plan = str(uuid.uuid4())
+    with engine.begin() as conn:
+        conn.execute(text(
+            "insert into plan (id, tenant_id, plant_id, line_id, kind, lines, start_date, end_date, status, amount, "
+            "calculator_version) values (:id, :t, :p, :l, 'pilot', 1, :sd, :ed, 'active', 0, 'sample')"),
+            {"id": plan, "t": tid, "p": plant.id, "l": line.id, "sd": date(2026, 12, 21), "ed": date(2027, 1, 24)})
+    return plan
+
+
+def rest(c, who, engine, tid: str, plant, line) -> dict[str, float]:
+    """Brief 364: the places that moved to the one rule after 357."""
+    lid = str(line.id)
+    window = {"from": (NOW - timedelta(days=7)).isoformat(), "to": NOW.isoformat()}
+    with engine.begin() as conn:
+        machine_ids = [str(r[0]) for r in conn.execute(text("select id from machine where line_id = :l"), {"l": lid})]
+    machine = [ok(c.get(f"/machines/{m}/downtime", params={"end": NOW.isoformat()})) for m in machine_ids]
+    rows, cursor = [], None
+    while True:
+        page = ok(c.get("/v1/stops", params={"line_id": lid, "counted": True, "limit": 2, **window,
+                                             **({"cursor": cursor} if cursor else {})}))
+        rows += page["items"]
+        cursor = page["next_cursor"]
+        if not cursor:
+            break
+    plan = pilot_plan(engine, tid, plant, line)
+    ready = ok(c.get(f"/lines/{lid}/pilot-ready"))["downtime"]
+    health = ok(c.get(f"/lines/{lid}/health"))["downtime"]
+    command = ok(c.get(f"/admin/pilot-command/{plan}"))["value"]["downtime"]
+    week = ok(c.get(f"/admin/pilots/{plan}"))["downtime"]
+    admin_row = next(r for r in ok(c.get("/admin/pilot-health"))["pilots"] if r["plan_id"] == plan)
+    return {
+        "machine pages": sum(m["minutes"] for m in machine),
+        "machine pages, by day": sum(d["minutes"] for m in machine for d in m["days"]),
+        "/v1 stops": sum(r["counted_seconds"] for r in rows) / 60,
+        "pilot ready": ready["minutes"],
+        "line health report": health["minutes"],
+        "pilot command": command["minutes"],
+        "pilot week": week["minutes"],
+        "admin pilot health": admin_row["downtime_minutes_week"],
+    }
+
+
+def test_the_rest_of_the_screens_show_it_too(engine, client):
+    c, who = client
+    from v3_harness import principal
+
+    tid, uid = company(engine, "The rest")
+    who.current = principal(tenant=tid, user=uid, scopes=SCOPES | {"admin"})
+    plant, both, orders_only = seed(engine, tid, uid)
+    rows = "\n".join(f"{DAY} {a},{DAY} {b},{m},{both.name},{r},{r} stop,Unplanned" for a, b, m, r in STOPS)
+    log = "Start Time,End Time,Machine,Line,Reason Code,Reason,Category\n" + rows + "\n"
+    ok(c.post("/kpis/import", files={"file": ("stops.csv", log.encode(), "text/csv")}))
+
+    for line, minutes, source in ((both, LOG_MINUTES, "stop_log"), (orders_only, WO_MINUTES, "work_orders")):
+        seen = rest(c, who, engine, tid, plant, line)
+        assert seen == {name: minutes for name in seen}
+        v1 = ok(c.get("/v1/stops", params={"line_id": str(line.id), "counted": True,
+                                           "from": (NOW - timedelta(days=7)).isoformat(), "to": NOW.isoformat()}))
+        assert {r["source"] for r in v1["items"]} == {source}
+
+    from store import line_areas, tenant_session
+
+    with engine.begin() as conn:                # one more stop, on top of another on the same machine
+        conn.execute(text(
+            "insert into downtime_event (id, tenant_id, line_id, machine_id, natural_key, started_at, ended_at, planned) "
+            "select gen_random_uuid(), tenant_id, line_id, machine_id, natural_key || '-again', "
+            "started_at + interval '10 minutes', ended_at + interval '10 minutes', false "
+            "from downtime_event where line_id = :l order by started_at limit 1"), {"l": both.id})
+    start, lid = NOW - timedelta(days=7), str(both.id)
+    with tenant_session(engine, tid, uid) as s:        # the database adds up what the rule adds up
+        sql = line_areas.machine_totals(s, both.id, start, NOW)
+    params = {"start": start.isoformat(), "end": NOW.isoformat()}
+    ruled = ok(c.get(f"/lines/{lid}/downtime", params=params))["minutes"]
+    assert sum(v[1] for v in sql.values()) / 60 == ruled == LOG_MINUTES + 10
+
+    facts = ok(c.get(f"/go-live/plants/{plant.id}/facts"))
+    assert facts["first_downtime_minutes"] == LOG_MINUTES + 10 + WO_MINUTES        # each line from its own record
+    assert facts["downtime_source"]
+
+    # the views of the stop log: the same total, or empty and saying why
+    cov = {line.id: ok(c.get(f"/lines/{line.id}/stop-reasons/coverage")) for line in (both, orders_only)}
+    assert (cov[both.id]["downtime_minutes"], cov[both.id]["line_source"]) == (LOG_MINUTES + 10, "stop_log")
+    assert (cov[orders_only.id]["downtime_minutes"], cov[orders_only.id]["line_source"]) == (0, "work_orders")
+    codes = ok(c.get(f"/plants/{plant.id}/loss-tree/fault-map/unmapped"))
+    assert (codes["stop_log_minutes"], codes["work_order_lines"]) == (LOG_MINUTES + 10, [orders_only.name])
+
+
+def test_work_orders_alone_is_beside_the_stop_log_when_the_baseline_has_no_log(engine, client):
+    c, who = client
+    from v3_harness import principal
+
+    tid, uid = company(engine, "Like for like")
+    who.current = principal(tenant=tid, user=uid, scopes=SCOPES)
+    _, line, _ = seed(engine, tid, uid)
+    with engine.begin() as conn:
+        machine = conn.execute(text("select id from machine where line_id = :l limit 1"), {"l": line.id}).scalar_one()
+        for days_back in (33, 20, 12):
+            opened = NOW - timedelta(days=days_back)
+            conn.execute(text(
+                "insert into work_order (id, tenant_id, machine_id, external_id, opened_at, closed_at, failure_code, "
+                "description, downtime_minutes, wo_type, match_status) values (:id, :t, :m, :x, :o, :c, 'F1', "
+                "'Sample stop', 200, 'corrective', 'matched')"),
+                {"id": uuid.uuid4(), "t": tid, "m": machine, "x": f"OLD-{days_back}", "o": opened,
+                 "c": opened + timedelta(minutes=200)})
+    rows = "\n".join(f"2026-12-{d} 07:00,2026-12-{d} 07:10,Filler,{line.name},JAM,Jam,Unplanned" for d in (22, 23))
+    log = "Start Time,End Time,Machine,Line,Reason Code,Reason,Category\n" + rows + "\n"
+    ok(c.post("/kpis/import", files={"file": ("week.csv", log.encode(), "text/csv")}))
+
+    home = ok(c.get("/focus/home", params={"line_id": str(line.id)}))
+    assert home["downtime"]["source"] == "stop_log"
+    assert home["work_orders_only"]["this_week"] == WO_MINUTES
+    assert home["work_orders_only"]["baseline_week"] > 0
 
 
 def test_every_screen_shows_the_same_downtime(engine, client):

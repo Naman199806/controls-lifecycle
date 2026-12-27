@@ -40,6 +40,7 @@ export function AreaNumbers({ lineId, days, scope }: { lineId: string; days: num
       )}
       <Card>
         <CardHeader title={t("area.numbers_title")} subtitle={t("area.numbers_sub", { days: data.days })} />
+        {data.line_source === "work_orders" && <p className="px-4 py-2 text-sm text-ink" data-testid="view-empty">{t("downtime.view_empty_orders")}</p>}
         <ul className="divide-y divide-line">
           {rows.map((r) => (
             <li key={r.area_id || "line"} aria-current={scope?.id === r.area_id ? "true" : undefined}

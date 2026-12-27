@@ -97,7 +97,30 @@ def stops(s, line_id, machine_id, planned, start, end, cursor, limit):
                   cursor=cursor, limit=limit, mapper=lambda r: dict(
                       id=r.id, line_id=r.line_id, machine_id=r.machine_id, started_at=r.started_at, ended_at=r.ended_at,
                       duration_seconds=r.duration_seconds, planned=r.planned, reason_code=r.reason_code,
-                      reason_text=r.reason_text))
+                      reason_text=r.reason_text, source="stop_log"))
+
+
+def counted_stops(s, line_id, machine_id, start, end, cursor, limit):
+    """The stops behind the line's downtime number (``rules.downtime``), from the record it picks, so that
+    ``counted_seconds`` added up over every page is that number."""
+    from rules.downtime import minutes_in
+
+    from ... import downtime as downtime_api
+
+    d = downtime_api.of_line(s, line_id, start, end)
+    got = sorted((x for x in d.records if machine_id is None or x.machine_id == str(machine_id)),
+                 key=lambda x: (x.started_at, x.id))
+    after = decode_cursor("stops_counted", cursor)
+    if after is not None:
+        at, ident = datetime.fromisoformat(after[0]), after[1]
+        got = [x for x in got if (x.started_at, x.id) > (at, ident)]
+    size = limit or DEFAULT_LIMIT
+    page = got[:size]
+    nxt = encode_cursor("stops_counted", page[-1].started_at, page[-1].id) if len(got) > size else None
+    return [dict(id=x.id, line_id=line_id, machine_id=x.machine_id, started_at=x.started_at, ended_at=x.ended_at,
+                 duration_seconds=int((x.ended_at - x.started_at).total_seconds()), planned=False,
+                 reason_code=x.reason_code, reason_text=x.reason_text, source=x.source,
+                 counted_seconds=round(minutes_in(x, start, end) * 60, 1)) for x in page], nxt
 
 
 def _num(v):

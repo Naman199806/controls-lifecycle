@@ -1,3 +1,4 @@
+import type { components } from "@/lib/api/schema";
 /** GET/PUT/DELETE /focus and GET /focus/home (services/api/src/api/routes/focus.py, brief 141). Hand-mirrored until
  *  the lead registers the router and regenerates contracts/openapi.json (see PR integration notes). */
 
@@ -55,6 +56,7 @@ export interface FocusFixFirst {
 export interface FocusHome {
   downtime?: import("@/components/metric/downtime-source").Downtime | null;
   baseline_source?: string | null;
+  work_orders_only?: components["schemas"]["WorkOrdersAloneOut"] | null;
   line_id: string;
   line_name: string;
   as_of: string;

@@ -15,6 +15,7 @@ import { useLoad } from "@/features/plants/use-load";
 import { API_CONFIGURED } from "@/lib/api";
 import { getFocusHome } from "./api";
 import { DowntimeSource } from "@/components/metric/downtime-source";
+import { WorkOrdersAlone } from "@/components/metric/work-orders-alone";
 import { RESULTS_HREF, lineMainHref } from "./items";
 import { changeLabel, changeTone, dayLabel, isWeek, percentChange, severityLabel, windowLabel } from "./logic";
 import type { FocusFixFirst, FocusHome as Home, FocusNumber, FocusOpenStop } from "./types";
@@ -47,7 +48,8 @@ function OneNumber({ home }: { home: Home }) {
             {weekly ? "Baseline week" : "Baseline"} <span className="tabular-nums text-ink">{read(downtime, downtime.baseline_week)}</span>
           </p>
           <div className="mt-2"><Change n={downtime} base={baseWord} /></div>
-          <div className="mt-2"><DowntimeSource down={home.downtime} lineId={home.line_id} /></div>
+          <div className="mt-2"><DowntimeSource down={home.downtime} lineId={home.line_id} />
+<WorkOrdersAlone figures={home.work_orders_only} /></div>
         </div>
         {rest.map((n, i) => (
           <div key={n.key} className={i === 0 ? "border-b border-line px-4 py-4 lg:border-b-0 lg:border-r" : "px-4 py-4"}>

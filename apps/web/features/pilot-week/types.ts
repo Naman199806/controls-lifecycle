@@ -5,6 +5,8 @@ export type CriterionState = "met" | "moving" | "off_track" | "not_started";
 export type Trend = "up" | "down" | "flat" | "new" | "none";
 export type FlagRule = "criterion_off_track" | "data_gap" | "rejected_answers" | "usage_dropped";
 
+import type { Downtime } from "@/components/metric/downtime-source";
+
 export interface PilotWeekListItem {
   plan_id: string;
   tenant: string;
@@ -73,6 +75,7 @@ export interface PilotWeekGap { key: string; message: string; ref: string; days:
 export interface PilotWeekFlag { rule: FlagRule; severity: "red" | "amber"; message: string; ref: string }
 
 export interface PilotWeek {
+  downtime?: Downtime | null;
   plan_id: string;
   line_id: string;
   tenant: string;

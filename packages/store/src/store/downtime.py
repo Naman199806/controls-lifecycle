@@ -112,6 +112,15 @@ def records(s: TenantSession, line_ids: Sequence[UUID], start: datetime, end: da
     return out
 
 
+def extents(s: TenantSession, line_id: UUID, *, now: Optional[datetime] = None) -> LineStops:
+    """How far each of a line's records reaches, with no stops loaded: enough for ``rules.downtime`` to say which
+    record a window is counted from, when the adding up is done in the database. 404 for another tenant's line."""
+    for r in rows(s, _EXTENT, ids=[line_id], now=now or datetime.now(timezone.utc)):
+        return LineStops(log_first=r.log_first, log_until=r.log_until, orders_first=r.orders_first,
+                         orders_until=r.orders_until)
+    raise StoreNotFound(f"line {line_id} not found", details={"table": "line", "id": str(line_id)})
+
+
 def line_records(s: TenantSession, line_id: UUID, start: datetime, end: datetime, *,
                  now: Optional[datetime] = None) -> LineStops:
     """``records`` for one line; 404 for another tenant's line (RLS hides it, so it is simply not there)."""
@@ -121,4 +130,4 @@ def line_records(s: TenantSession, line_id: UUID, start: datetime, end: datetime
     return got
 
 
-__all__ = ["LineStops", "ORDER_LOOKBACK", "Order", "line_records", "records"]
+__all__ = ["LineStops", "ORDER_LOOKBACK", "Order", "extents", "line_records", "records"]

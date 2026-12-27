@@ -25,13 +25,14 @@ plant systems: nothing here writes to a PLC, MES or CMMS.
 from __future__ import annotations
 
 from contextlib import contextmanager
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Iterator, Literal, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from .. import downtime as downtime_api
 from ..db import tenant_db
 from ..deps import require
 
@@ -195,6 +196,10 @@ class LossUnmappedOut(BaseModel):
     days: int
     items: list[LossUnmappedItem]
     minutes: float
+    stop_log_minutes: Optional[float] = Field(
+        default=None, description="The stop log's whole downtime for these lines and days; `minutes` is part of it")
+    work_order_lines: list[str] = Field(
+        default_factory=list, description="Lines whose downtime comes from work orders: they are not in this view")
 
 
 class LossCandidateOut(BaseModel):
@@ -378,10 +383,21 @@ def suggest(plant_id: UUID, fault_code: str = Query(min_length=1, max_length=60)
         return LossSuggestOut(**got) if got else None
 
 
+def get_now() -> datetime:
+    """Test seam: the end of the stop log total beside the unmapped codes."""
+    return datetime.now(timezone.utc)
+
+
 @router.get("/plants/{plant_id}/loss-tree/fault-map/unmapped", response_model=LossUnmappedOut)
 def unmapped(plant_id: UUID, days: int = Query(default=90, ge=1, le=365), principal=Depends(require("plant:read"))) -> LossUnmappedOut:
     with _db(principal, "plant:read") as s:
-        return LossUnmappedOut(**_repo().unmapped(s, plant_id, days=days))
+        got = _repo().unmapped(s, plant_id, days=days)
+        lines = dict(_repo().plant_lines(s, plant_id))
+        end = get_now()
+        down = downtime_api.of_lines(s, list(lines), end - timedelta(days=days), end)
+        return LossUnmappedOut(
+            **got, stop_log_minutes=round(sum(d.minutes for d in down.values() if d.source == "stop_log"), 1),
+            work_order_lines=sorted(lines[k] for k, d in down.items() if d.source == "work_orders"))
 
 
 @router.get("/plants/{plant_id}/loss-tree/fault-map/candidates", response_model=list[LossCandidateOut])

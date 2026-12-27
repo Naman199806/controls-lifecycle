@@ -14,12 +14,14 @@ Reads only: nothing is written to a PLC, MES or CMMS, and no LLM is called.
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 from typing import Any, Literal, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from rules import back_up_time as bt
+from rules import downtime
 from store._sql import one_or_none, rows
 
 from ..db import tenant_db
@@ -114,6 +116,18 @@ def _conds(alias: str, fault_col: str, machine_id: Optional[UUID], fault: Option
     return got
 
 
+def _once(stops: list[bt.PastStop], build: Any) -> list[bt.PastStop]:
+    """One breakdown counts once, as ``rules.downtime`` counts it (brief 364): a record that falls wholly inside an
+    earlier one on the same machine is not a second past stop. The others keep their own times."""
+    timed = [x for x in stops if x.minutes is not None]
+    keep = {d.id for d in build([SimpleNamespace(
+        id=x.ref, line_id=None, machine_id=x.machine_id, machine=x.machine, planned=False, type="corrective",
+        started_at=x.started_at, ended_at=x.started_at + timedelta(minutes=x.minutes), opened_at=x.started_at,
+        closed_at=None, downtime_minutes=x.minutes, failure_code=x.fault_code, reason_code=x.fault_code,
+        reason_text=None) for x in timed])}
+    return [x for x in stops if x.minutes is None or x.ref in keep]
+
+
 def _stop_log(s: Any, line_id: UUID, machine_id: Optional[UUID], fault: Optional[str],
               at: datetime) -> list[bt.PastStop]:
     seen: dict[str, bt.PastStop] = {}
@@ -132,7 +146,7 @@ def _stop_log(s: Any, line_id: UUID, machine_id: Optional[UUID], fault: Optional
             seen.setdefault(str(r.id), bt.stop_log_stop(
                 id=str(r.id), machine_id=_id(r.machine_id), machine=r.machine, started_at=r.started_at,
                 ended_at=r.ended_at, fault_code=r.reason_code, fixed_by=r.fix_text, link=link))
-    return list(seen.values())
+    return _once(list(seen.values()), downtime.log_stops)
 
 
 def _work_order_stops(s: Any, line_id: UUID, machine_id: Optional[UUID], fault: Optional[str],
@@ -154,7 +168,7 @@ def _work_order_stops(s: Any, line_id: UUID, machine_id: Optional[UUID], fault: 
                 failure_code=r.failure_code, description=r.description, link=f"/machines/{r.machine_id}/work-orders")
             if stop is not None:
                 seen.setdefault(str(r.id), stop)
-    return list(seen.values())
+    return _once(list(seen.values()), downtime.order_stops)
 
 
 def _out(e: bt.EstimateV2, *, line_id: UUID, machine_id: Optional[UUID], machine: Optional[str],

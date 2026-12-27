@@ -122,7 +122,7 @@ def _cobrand(integrator: Optional[str]) -> list:
 
 
 def render_health_pdf(r: lh.LineHealth, *, plant: str, company: str, labels: Mapping[str, str],
-                      integrator: Optional[str] = None) -> bytes:
+                      integrator: Optional[str] = None, downtime_note: Optional[str] = None) -> bytes:
     size = landscape(A4)
     width = size[0] - 2 * MARGIN
     buf = io.BytesIO()
@@ -142,6 +142,7 @@ def render_health_pdf(r: lh.LineHealth, *, plant: str, company: str, labels: Map
         Spacer(1, 1 * mm),
         _p(f"Missing inputs: {_missing(r)}. Read-only: nothing is ever written back to a PLC, robot, HMI or CMMS.",
            MUTED),
+        *([_p(downtime_note, BODY)] if downtime_note else []),
     ]
 
     story.append(Paragraph("Discontinued and end-of-life parts installed", H2))
@@ -171,7 +172,7 @@ def render_health_pdf(r: lh.LineHealth, *, plant: str, company: str, labels: Map
     if f.rows:
         data = [[_p(h, HEAD) for h in ("Machine", "Fault", "Times", "Hours lost", "Cost", "First / last", "Rows")]]
         for x in f.rows[:lh.MAX_ROWS]:
-            note = f"\n{x.without_downtime} without downtime recorded" if x.without_downtime else ""
+            note = f"\n{x.without_downtime} with no downtime recorded: open to close" if x.without_downtime else ""
             data.append([_p(x.machine), _p(x.fault, MONO), _p(x.occurrences), _p(lh.format_hours(x.hours_lost) + note),
                          _p(lh.format_money(x.cost)), _p(f"{x.first_opened.isoformat()}\n{x.last_opened.isoformat()}"),
                          _p(_rows(x.evidence, labels))])
@@ -246,7 +247,7 @@ def _fixed_zip(data: bytes) -> bytes:
 
 
 def render_health_xlsx(r: lh.LineHealth, *, plant: str, company: str, labels: Mapping[str, str],
-                       integrator: Optional[str] = None) -> bytes:
+                       integrator: Optional[str] = None, downtime_note: Optional[str] = None) -> bytes:
     wb = Workbook()
     ws = wb.active
     ws.title = "Summary"
@@ -265,6 +266,8 @@ def render_health_xlsx(r: lh.LineHealth, *, plant: str, company: str, labels: Ma
         ("PM gaps", len(r.pm_gaps)), ("Knowledge gaps", len(r.knowledge_gaps)),
         ("Missing inputs", _missing(r)), ("Method version", r.method_version),
     ]
+    if downtime_note:
+        pairs.insert(5, ("Line downtime", downtime_note))
     if integrator:
         pairs.insert(3, ("System integrator", integrator))
     for i, (k, v) in enumerate(pairs, start=1):

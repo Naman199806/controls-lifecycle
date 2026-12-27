@@ -23,6 +23,7 @@ from pydantic import BaseModel
 
 from ..core.auth import DEV_USER_ID, Principal, require
 from ..core.settings import get_settings
+from .. import downtime as downtime_api
 from ..db import check_owner, tenant_db
 from .access import viewer_of
 from .live import LABELS, STALE_AFTER
@@ -529,14 +530,18 @@ class _Build:
                          performance=o.performance, quality=o.quality) for o in oee_by(periods, stops, "day")])
 
     def losses(self) -> LossesSection:
-        from rules.kpi import pareto
+        from store import downtime as downtime_read
 
-        _, _, stops = self.week()
-        rows = pareto(stops, "reason", start=self.now - timedelta(days=TREND_DAYS), end=self.now)[:5]
+        # this machine's part of the line's downtime, from the line's record (brief 364)
+        start = self.now - timedelta(days=TREND_DAYS)
+        line_id = self.who.line_id
+        d = downtime_api.machine_out(downtime_read.line_records(self.s, line_id, start, self.now), self.id, line_id,
+                                     start, self.now)
+        source = "Work orders, failures" if d.source == "work_orders" else "Stop log, unplanned stops"
         return LossesSection(
-            **_head("Stop log, unplanned stops", _newest(min(x.end, self.now) for x in stops), self.now),
+            **_head(source, self.now if d.stops else None, self.now),
             days=TREND_DAYS,
-            items=[Loss(reason=r.label or r.key or "No reason given", minutes=r.minutes, stops=r.events) for r in rows])
+            items=[Loss(reason=r.reason or "No reason given", minutes=r.minutes, stops=r.stops) for r in d.reasons[:5]])
 
 
 def _timestamp(value: str) -> Optional[datetime]:

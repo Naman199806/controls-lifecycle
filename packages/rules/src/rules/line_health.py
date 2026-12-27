@@ -28,11 +28,12 @@ from collections import defaultdict
 from dataclasses import dataclass, field, fields, is_dataclass
 from datetime import date, datetime, time, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal
-from typing import Any, Optional, Sequence
+from typing import Any, Mapping, Optional, Sequence
 
+from . import downtime
 from . import repeat_faults as rf
 
-METHOD_VERSION = "line-health-2026-12b"
+METHOD_VERSION = "line-health-2026-12c"
 WINDOW_DAYS = 90
 REPEAT_MIN = 2
 OBSOLETE = ("discontinued", "end_of_life")
@@ -314,8 +315,18 @@ def _groups(fails: Sequence[WorkOrderIn],
     return [(g, [by_id[i] for i in g.order_ids]) for g in rf.group_orders(fails, code_map=fault_map)]
 
 
-def _hours(orders: Sequence[WorkOrderIn]) -> float:
-    return _round(sum(o.downtime_minutes or 0 for o in orders) / 60.0, 2)
+def _order_minutes(orders: Sequence[WorkOrderIn]) -> dict[str, float]:
+    """Minutes of each failure work order as ``rules.downtime`` counts them (brief 364): recorded downtime, else open
+    to close at most 8 hours, and one machine's overlapping orders once. An order that cannot be timed is absent."""
+    by_machine: dict[str, list[WorkOrderIn]] = {}
+    for o in orders:                       # an unmatched order has no machine to share time with
+        by_machine.setdefault(o.machine_id or f"order:{o.id}", []).append(o)
+    return {x.id: (x.ended_at - x.started_at).total_seconds() / 60.0
+            for group in by_machine.values() for x in downtime.order_stops(group)}
+
+
+def _hours(orders: Sequence[WorkOrderIn], minutes: Mapping[str, float]) -> float:
+    return _round(sum(minutes.get(o.id, 0.0) for o in orders) / 60.0, 2)
 
 
 def _wo_ev(orders: Sequence[WorkOrderIn]) -> tuple[str, ...]:
@@ -326,13 +337,13 @@ def _wo_ev(orders: Sequence[WorkOrderIn]) -> tuple[str, ...]:
 
 def compute_kpis(orders: Sequence[WorkOrderIn], *, since: date, until: date,
                  fault_map: Sequence[rf.CodeMapEntry] = ()) -> Kpis:
-    """Downtime hours, MTTR (opened to closed, failures with a close time) and repeat faults."""
+    """Downtime hours, time to repair (downtime divided by stops, ``rules.downtime``) and repeat faults, by work
+    orders alone."""
     fails = _failures(orders, since, until)
-    repairs = [(o.closed_at - o.opened_at).total_seconds() / 3600.0 for o in fails
-               if o.closed_at is not None and o.closed_at >= o.opened_at]
-    mttr = _round(sum(sorted(repairs)) / len(repairs), 2) if repairs else None
+    minutes = _order_minutes(fails)
+    mttr = _round(sum(sorted(minutes.values())) / len(minutes) / 60.0, 2) if minutes else None
     repeats = sum(1 for _, v in _groups(fails, fault_map) if len(v) >= REPEAT_MIN)
-    return Kpis(since=since, until=until, failures=len(fails), downtime_hours=_hours(fails), mttr_hours=mttr,
+    return Kpis(since=since, until=until, failures=len(fails), downtime_hours=_hours(fails, minutes), mttr_hours=mttr,
                 repeat_faults=repeats, evidence=_wo_ev(fails))
 
 
@@ -359,11 +370,12 @@ def _faults(orders: Sequence[WorkOrderIn], rate: float, as_of: date,
             fault_map: Sequence[rf.CodeMapEntry] = ()) -> FaultSection:
     since, until = _window(as_of)
     fails = _failures(orders, since, until)
+    minutes = _order_minutes(fails)
     rows: list[RepeatFault] = []
     for g, group in _groups(fails, fault_map):
         if len(group) < REPEAT_MIN:
             continue
-        hours = _hours(group)
+        hours = _hours(group, minutes)
         rows.append(RepeatFault(
             machine_id=g.machine_id, machine=g.machine, fault=g.key, by=g.by, occurrences=len(group),
             hours_lost=hours, cost=int(_round(hours * rate, 0)),
@@ -384,7 +396,8 @@ def _pm_gaps(machines: Sequence[MachineIn], orders: Sequence[WorkOrderIn], as_of
     for o in _failures(orders, since, until):
         if o.machine_id is not None:
             by_machine[o.machine_id].append(o)
-    out = [PmGap(machine_id=m.id, machine=m.name, failures=len(by_machine[m.id]), hours_lost=_hours(by_machine[m.id]),
+    minutes = _order_minutes([o for group in by_machine.values() for o in group])
+    out = [PmGap(machine_id=m.id, machine=m.name, failures=len(by_machine[m.id]), hours_lost=_hours(by_machine[m.id], minutes),
                  evidence=(f"machine:{m.id}", *_wo_ev(by_machine[m.id])))
            for m in machines if m.pm_tasks <= 0 and by_machine.get(m.id)]
     return tuple(sorted(out, key=lambda g: (-g.hours_lost, -g.failures, g.machine, g.machine_id)))
@@ -429,8 +442,9 @@ def _method(rate: float, source: str) -> tuple[str, ...]:
         "their failure code, else a fault code written in the description (SRVO-062, F004), else the plant's "
         "confirmed failure-code map, else the description (synonyms folded, similar wording joined); "
         f"{REPEAT_MIN} or more is a repeat. Preventive and inspection orders never count as failures.",
-        "Hours lost are the downtime minutes recorded on those work orders; orders without downtime count 0 "
-        f"hours. Cost is hours x the line's cost of downtime ({format_money(rate)} an hour; source: {source}).",
+        "Hours lost count work orders alone, as the downtime rule times them: the recorded downtime minutes, else "
+        "open to close (at most 8 hours), and one machine's overlapping orders once. "
+        f"Cost is hours x the line's cost of downtime ({format_money(rate)} an hour; source: {source}).",
         "PM gaps are machines with failures in the window and no active PM task. Knowledge gaps are machines "
         "with no manual or no confirmed fault codes.",
         "The headline is one of a fixed set of sentences filled with the numbers above. It is never written "
