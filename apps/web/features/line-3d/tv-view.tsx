@@ -88,7 +88,8 @@ export function TvView({ lineId, sample }: { lineId: string; sample: string | nu
   return (
     <main data-bare-page data-tv data-tv-showing={jump ? `stop:${jump}` : current.key} className="fixed inset-0 z-40 flex flex-col gap-2 overflow-hidden bg-canvas p-4 text-ink">
       <BarePage />
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
+      {/* Sample data carries a badge in the top corner: keep the view's name clear of it. */}
+      <div className={API_CONFIGURED ? "flex flex-wrap items-baseline justify-between gap-2" : "flex flex-wrap items-baseline justify-between gap-2 pr-28"}>
         <h1 className="text-2xl font-semibold">{lineName || "Loading line"}{!API_CONFIGURED && " · sample data"}</h1>
         <p role="status" className="text-xl font-semibold">{jumped ? `New stop: ${jumped.name}` : current.name}</p>
       </div>
