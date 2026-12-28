@@ -46,7 +46,7 @@ def install(out: str) -> None:
     _timed(store, "save_signals", "insert")
     for name in ("last_before", "signals_between"):
         _timed(store, name, "read")
-    for name in ("derived_start", "derived_end", "next_signal_at", "source_lag"):
+    for name in ("newest_stops", "periods_until", "stops_crossing", "next_signal_at", "source_lag"):
         _timed(store, name, "window")
     _timed(rules_signals, "report", "rules")
     for name in ("replace_derived", "set_live_states"):

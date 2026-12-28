@@ -29,7 +29,7 @@ from fastapi import Depends, HTTPException, Request
 from starlette.responses import JSONResponse
 
 from .errors import error_body
-from .rate_limit import EXEMPT_PATHS, InMemoryTokenBucket, RateLimitStore
+from .rate_limit import EXEMPT_PATHS, UPLOAD_FACTOR, UPLOAD_SUFFIX, InMemoryTokenBucket, RateLimitStore
 
 MUTATING = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 SIGN_IN_PATHS = ("/security/sign-in-events", "/auth/")
@@ -122,6 +122,8 @@ class SecurityRateLimitMiddleware:
         if path.startswith(SIGN_IN_PATHS) and self.sign_in_per_min > 0:
             return "signin:" + _address(scope), self.sign_in_per_min
         if self.write_per_min > 0:
+            if path.endswith(UPLOAD_SUFFIX):          # one collector, four connections, an upload a second each
+                return f"upload:{credential_key(scope)}", self.write_per_min * UPLOAD_FACTOR
             return credential_key(scope), self.write_per_min
         return None
 

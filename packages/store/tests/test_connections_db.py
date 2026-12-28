@@ -7,6 +7,7 @@ KPI reads pick them up with no file import.
 from __future__ import annotations
 
 import uuid
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -193,9 +194,18 @@ def test_derived_rows_feed_the_kpi_reads_and_replace_cleanly(a):
         assert cn.replace_derived(s, c.id, at(0), at(60), [stop], [run]) == []
         assert len(kpis.events_for_line(s, ln.id, at(0), at(60))) == 1
         assert len(kpis.runs_for_line(s, ln.id, at(0), at(60))) == 1
-        # a stop that started before a rebuild window pulls the window back to its start
-        assert cn.derived_start(s, c.id, at(35)) == at(30)
-        assert cn.derived_start(s, c.id, at(45)) == at(45)
+        cn.save_map(s, c.id, [cn.MapIn("State", m1.id, "run_state", {})])
+        # a stop running where a rebuild opens is replaced from its own start: once, and not as news
+        assert cn.newest_stops(s, c.id, at(35)) == {m1.id: (at(30), at(40))} == cn.newest_stops(s, c.id, at(59))
+        assert cn.newest_stops(s, c.id, at(30)) == {}
+        assert cn.periods_until(s, c.id, at(90)) == at(60) and cn.periods_until(s, c.id, at(0)) is None
+        assert cn.periods_until(s, c.id, at(60 * 14)) is None                    # too long ago to say nothing changed
+        assert cn.stops_crossing(s, c.id, at(35)) == {m1.id: at(40)} and cn.stops_crossing(s, c.id, at(40)) == {}
+        longer = replace(stop, end=at(50))
+        assert cn.replace_derived(s, c.id, at(35), at(60), [longer], [], {m1.id: at(30)}) == []
+        assert [(e.started_at, e.ended_at) for e in kpis.events_for_line(s, ln.id, at(0), at(60))] == [(at(30), at(50))]
+        assert cn.replace_derived(s, c.id, at(35), at(60), [], [], {m1.id: at(30)}) == []      # it was no stop after all
+        assert kpis.events_for_line(s, ln.id, at(0), at(60)) == []
 
 
 def test_runs_without_an_ideal_cycle_are_not_written(a):

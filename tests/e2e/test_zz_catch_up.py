@@ -160,3 +160,35 @@ def test_a_backlog_gives_the_same_rows_and_says_so_meanwhile(engine, app):
         assert s.conn.execute(text("select count(*) from connection_catch_up")).scalar_one() == 0
     who.current = principal(tenant=other, user=other_user, scopes=SCOPES)
     assert c.get(f"/lines/{after_line}/catch-up").status_code == 404
+
+
+def test_a_quiet_stopped_machine_is_one_stop_and_a_stop_at_every_hour_stays_whole(engine, app):
+    """A stopped machine may send nothing for hours (only heartbeats come); and a line may be stopped at every full
+    hour for longer than five hours. Both used to be cut into pieces, the first losing hours of downtime."""
+    c, who, now = app
+    from v3_harness import principal
+
+    tid, uid = company(engine, "Quiet stops")
+    who.current = principal(tenant=tid, user=uid, scopes=SCOPES)
+    _line, cid = build(engine, c, tid, uid, "quiet")
+
+    def until(t):
+        while now[0] < t:
+            now[0] = min(now[0] + timedelta(minutes=4), t)
+            ok(c.post(f"/connections/{cid}/collector/health", json={"status": "up", "buffered": 0}))
+
+    first = START + timedelta(minutes=50)
+    changes = [(START, 1), (first, 3), (first + timedelta(hours=3), 1)]
+    want = [(first, first + timedelta(hours=3))]
+    for h in range(5, 13):                                          # stopped over every full hour, eight in a row
+        a, b = START + timedelta(hours=h, minutes=-10), START + timedelta(hours=h, minutes=10)
+        changes += [(a, 3), (b, 1)]
+        want.append((a, b))
+    now[0] = START
+    for n, (ts, state) in enumerate(changes):
+        until(ts + timedelta(seconds=1))
+        post(c, cid, [("State", ts, state), ("Good", ts, n)])
+    stops, runs = derived(engine, cid)
+    assert [(a, b) for a, b, *_rest in stops] == want
+    assert [a for a, *_rest in runs] == [START + timedelta(hours=h) for h in range(13)]
+    assert all(b == a + timedelta(hours=1) for a, b, *_rest in runs[:-1])

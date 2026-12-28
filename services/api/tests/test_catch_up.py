@@ -224,3 +224,113 @@ def test_two_hours_of_newer_values_sent_first_do_not_stretch_a_rebuild_over_the_
     assert [e for e in got[0] if e[1] <= cut] == [e for e in want[0] if e[1] <= cut]
     assert [r for r in got[1] if r[1] <= cut] == [r for r in want[1] if r[1] <= cut]
     assert conns.catch_up.rows[0].ahead_from == at(10)
+
+
+# ---- a stop running where the window opens -----------------------------------------------------------------------
+
+STATE, FAULT, GOOD = (f"ns=2;s=Filler3.{x}" for x in ("State", "Fault", "Good"))
+
+
+def stopped_at_every_hour(hours: int):
+    """Stopped from ten to the hour until ten past, every hour: the code comes two seconds after the state."""
+    out = [(STATE, at(0), 1), (GOOD, at(0), 0)]
+    for h in range(1, hours + 1):
+        out += [(STATE, at(h) - timedelta(minutes=10), 3), (FAULT, at(h) - timedelta(minutes=10, seconds=-2), f"F{h}"),
+                (GOOD, at(h), h * 100), (STATE, at(h) + timedelta(minutes=10), 1), (FAULT, at(h) + timedelta(minutes=11), "")]
+    return sorted(out, key=lambda x: x[1])
+
+
+def stops_held(kpis, cid):
+    return sorted((e.started_at, e.ended_at, e.reason_code) for e in kpis.events if e.source_file == f"conn:{cid}")
+
+
+@pytest.mark.parametrize("late", [False, True])
+@pytest.mark.parametrize("size", [1, 3, 7])
+def test_a_stop_over_every_hour_is_never_cut_in_two(env, clock, late, size):
+    """Before 363's fix the window moved back over at most five such stops, then cut the sixth in two."""
+    c, _who, _conns, kpis, _inc, ids = env
+    cid, hours = on(c, ids), 14
+    values = stopped_at_every_hour(hours)
+    want = [(at(h) - timedelta(minutes=10), at(h) + timedelta(minutes=10), f"F{h}") for h in range(1, hours + 1)]
+    if late:
+        backlog(c, cid, values, size)
+    else:
+        clock[0] = values[0][1]
+        for i in range(0, len(values), size):
+            heartbeats(c, cid, clock, values[min(i + size, len(values)) - 1][1] + timedelta(seconds=1))
+            post(c, cid, values[i:i + size], late=False)
+    assert stops_held(kpis, cid) == want
+
+
+def test_an_upload_works_out_its_own_hour_however_many_stops_came_before(env, clock):
+    c, _who, _conns, _kpis, _inc, ids = env
+    cid = on(c, ids)
+    values = stopped_at_every_hour(9)
+    clock[0] = values[0][1]
+    for v in values[:-3]:
+        heartbeats(c, cid, clock, v[1] + timedelta(seconds=1))
+        got = post(c, cid, [v], late=False)
+        if got["rebuilt"]:
+            # at most the hour before too, when it was not finished yet
+            back = v[1].replace(minute=0, second=0) - datetime.fromisoformat(got["rebuilt"]["start"])
+            assert back <= timedelta(hours=1), (v, got["rebuilt"])
+
+
+def test_any_states_in_any_batches_end_as_one_upload_would(env, clock):
+    import random
+
+    c, _who, _conns, kpis, _inc, ids = env
+    rnd = random.Random(363)
+    for _ in range(12):
+        whole, parts = on(c, ids), on(c, ids)
+        t, values = at(0), [(STATE, at(0), 1), (GOOD, at(0), 0)]
+        for n in range(rnd.randint(5, 40)):
+            t += timedelta(seconds=rnd.choice([1, 4, 30, 600, 1800, 3600, 9000]))
+            values.append((STATE, t, rnd.choice([1, 2, 3])))
+            if rnd.random() < 0.6:
+                t += timedelta(seconds=rnd.choice([1, 4, 6]))
+                values.append((FAULT, t, rnd.choice(["", "F1", "F2"])))
+            values.append((GOOD, t, n * 10))
+        clock[0] = t + timedelta(seconds=1)
+        post(c, whole, values, late=False)
+        i, clock[0] = 0, at(0)
+        while i < len(values):
+            n = rnd.randint(1, 9)
+            heartbeats(c, parts, clock, values[min(i + n, len(values)) - 1][1] + timedelta(seconds=1))
+            post(c, parts, values[i:i + n], late=False)
+            i += n
+        assert stops_held(kpis, parts) == stops_held(kpis, whole)
+
+
+def heartbeats(c, cid, clock, until):
+    while clock[0] < until:
+        clock[0] = min(clock[0] + timedelta(minutes=4), until)
+        assert c.post(f"/connections/{cid}/collector/health", json={"status": "up", "buffered": 0}).status_code == 200
+
+
+def test_a_stopped_line_that_sends_nothing_for_hours_is_one_long_stop(env, clock):
+    """A stopped machine often sends nothing until it runs again. This was held as one second and fifty minutes."""
+    c, _who, conns, kpis, _inc, ids = env
+    cid = on(c, ids)
+    stopped = at(0) + timedelta(minutes=50)
+    for a, ts, v in ((GOOD, stopped, 1), (STATE, stopped, 3), (STATE, stopped + timedelta(hours=3), 1)):
+        heartbeats(c, cid, clock, ts) if v != 1 or a == STATE else None
+        clock[0] = ts + timedelta(seconds=1)
+        post(c, cid, [(a, ts, v)], late=False)
+    assert stops_held(kpis, cid) == [(stopped, stopped + timedelta(hours=3), None)]
+    end = stopped + timedelta(hours=3, seconds=1)
+    hours = sorted((r.started_at, r.ended_at) for r in kpis.runs if r.source_file == f"conn:{cid}")
+    assert hours == [(stopped, at(1)), (at(1), at(2)), (at(2), at(3)), (at(3), end)]
+
+
+def test_hours_the_plant_pc_was_off_are_not_called_a_stop(env, clock):
+    c, _who, _conns, kpis, _inc, ids = env
+    cid = on(c, ids)
+    stopped, back = at(0) + timedelta(minutes=50), at(3) + timedelta(minutes=50)
+    clock[0] = stopped
+    heartbeats(c, cid, clock, stopped + timedelta(minutes=1))
+    post(c, cid, [(GOOD, stopped, 1), (STATE, stopped, 3)], late=False)
+    clock[0] = back + timedelta(seconds=1)                                     # no heartbeat in between
+    post(c, cid, [(STATE, back, 1)], late=False)
+    assert stops_held(kpis, cid)[0] == (stopped, stopped + timedelta(minutes=1), None)
+    assert not [r for r in kpis.runs if r.source_file == f"conn:{cid}" and at(1) <= r.started_at < at(3)]

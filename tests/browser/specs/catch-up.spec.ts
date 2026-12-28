@@ -29,7 +29,7 @@ for (const [name, path] of PAGES) {
       await expect(note(page)).toHaveText("Catching up: values up to Saturday 14:00 are in. About 2 hours left.");
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
       if (process.env.PICTURES) {
-        await page.waitForTimeout(2500); // the numbers under the line, loaded
+        await page.waitForLoadState("networkidle"); // the numbers under the line, loaded
         await page.screenshot({ path: `${process.env.PICTURES}/${name}-${width}.jpg`, type: "jpeg", quality: 80 });
       }
     });

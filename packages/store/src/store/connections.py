@@ -20,7 +20,7 @@ import math
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Optional
 from uuid import UUID
 
@@ -547,11 +547,32 @@ def unread_machines(s: TenantSession, line_id: UUID, start: datetime, end: datet
 
 # ---- derived KPI rows -------------------------------------------------------------------------------
 
-def derived_start(s: TenantSession, connection_id: UUID, at_: datetime) -> datetime:
-    """`at_`, or the start of a derived stop that was still running at `at_` (so a rebuild never splits it)."""
-    r = one_or_none(s, "select min(started_at) as a from downtime_event where connection_id = :c and "
-                       "started_at < :at and ended_at >= :at", c=connection_id, at=at_)
-    return min(at_, r.a) if r is not None and r.a is not None else at_
+def newest_stops(s: TenantSession, connection_id: UUID, at_: datetime) -> dict[UUID, tuple[datetime, datetime]]:
+    """Machine -> (start, end) of its newest derived stop that starts before `at_`. The end is only how far the numbers
+    had got when it was written: whether the stop was still running at `at_` is for the values to say."""
+    got = rows(s, "select m.machine_id, d.started_at, d.ended_at from (select distinct machine_id from signal_map where "
+                  "connection_id = :c and role = 'run_state') m cross join lateral (select started_at, ended_at from "
+                  "downtime_event x where x.connection_id = :c and x.machine_id = m.machine_id and x.started_at < :at "
+                  "order by x.started_at desc limit 1) d", c=connection_id, at=at_)
+    return {r.machine_id: (r.started_at, r.ended_at) for r in got}
+
+
+QUIET_UP_TO = timedelta(hours=13)
+
+
+def periods_until(s: TenantSession, connection_id: UUID, at_: datetime) -> Optional[datetime]:
+    """How far the derived periods before `at_` reach, when one began in the last hours; None when there is none."""
+    r = one_or_none(s, "select max(ended_at) as b from production_run where connection_id = :c and started_at < :at "
+                       "and started_at >= :a", c=connection_id, at=at_, a=at_ - QUIET_UP_TO)
+    return r.b if r is not None else None
+
+
+def stops_crossing(s: TenantSession, connection_id: UUID, at_: datetime) -> dict[UUID, datetime]:
+    """Machine -> end of its derived stop that starts before `at_` and runs past it (for a rebuild that stops there)."""
+    got = rows(s, "select machine_id, max(ended_at) as b from downtime_event where connection_id = :c and "
+                  "started_at < :at and ended_at > :at and machine_id is not null group by machine_id",
+               c=connection_id, at=at_)
+    return {r.machine_id: r.b for r in got}
 
 
 def next_signal_at(s: TenantSession, connection_id: UUID, after: datetime) -> Optional[datetime]:
@@ -559,15 +580,6 @@ def next_signal_at(s: TenantSession, connection_id: UUID, after: datetime) -> Op
     r = one_or_none(s, "select min(ts) as a from connection_signal where connection_id = :c and ts > :at",
                     c=connection_id, at=after)
     return r.a if r is not None else None
-
-
-def derived_end(s: TenantSession, connection_id: UUID, at_: datetime) -> datetime:
-    """`at_`, or the end of the derived stops and periods that start before it and run past it (so a rebuild that
-    stops at `at_` never cuts one in two)."""
-    r = one_or_none(s, "select max(ended_at) as b from (select ended_at from downtime_event where connection_id = :c "
-                       "and started_at < :at and ended_at > :at union all select ended_at from production_run where "
-                       "connection_id = :c and started_at < :at and ended_at > :at) x", c=connection_id, at=at_)
-    return max(at_, r.b) if r is not None and r.b is not None else at_
 
 
 def log_thinned(s: TenantSession, connection_id: UUID, start: datetime, end: datetime, removed: int, reason: str,
@@ -651,9 +663,10 @@ def touch_live(s: TenantSession, connection_id: UUID) -> None:
 
 
 def replace_derived(s: TenantSession, connection_id: UUID, start: datetime, end: datetime,
-                    stops: Sequence[DerivedStop], runs: Sequence[DerivedRun]) -> list[DerivedStop]:
-    """Replace this connection's derived rows starting in [start, end). Returns the faulted stops that were not
-    there before (for automation hooks)."""
+                    stops: Sequence[DerivedStop], runs: Sequence[DerivedRun],
+                    running: Optional[Mapping[UUID, datetime]] = None) -> list[DerivedStop]:
+    """Replace this connection's derived rows starting in [start, end), and for each machine in `running` its stops
+    from that earlier time on. Returns the faulted stops that were not there before (for automation hooks)."""
     c = get(s, connection_id)
     on_line = {r.id for r in rows(s, "select id from machine where line_id = :l", l=c.line_id)}
     before = {r.natural_key for r in rows(
@@ -661,11 +674,17 @@ def replace_derived(s: TenantSession, connection_id: UUID, start: datetime, end:
         c=connection_id, a=start, b=end)}
     execute(s, "delete from downtime_event where connection_id = :c and started_at >= :a and started_at < :b",
             c=connection_id, a=start, b=end)
+    since = dict(running or {})
+    for machine_id, a in since.items():
+        before |= {r.natural_key for r in rows(
+            s, "delete from downtime_event where connection_id = :c and machine_id = :m and started_at >= :a and "
+               "started_at < :b returning natural_key", c=connection_id, m=machine_id, a=a, b=start)}
     execute(s, "delete from production_run where connection_id = :c and started_at >= :a and started_at < :b",
             c=connection_id, a=start, b=end)
     new: list[DerivedStop] = []
     for st in stops:
-        if st.machine_id not in on_line or not (start <= st.start < end) or st.end < st.start:
+        if (st.machine_id not in on_line or not since.get(st.machine_id, start) <= st.start < end
+                or st.end < st.start):
             continue
         key = f"conn:{connection_id}:{st.machine_id}:{st.start.isoformat()}"
         execute(s, "insert into downtime_event (id, tenant_id, line_id, machine_id, natural_key, started_at, "
@@ -702,9 +721,9 @@ def replace_derived(s: TenantSession, connection_id: UUID, start: datetime, end:
 
 
 __all__ = [
-    "Connection", "ConnectionGap", "ConnEvent", "DEFAULT_AUTOMATION", "GapIn", "gaps_between", "line_gaps", "log_thinned", "next_signal_at", "derived_end",
+    "Connection", "ConnectionGap", "ConnEvent", "DEFAULT_AUTOMATION", "GapIn", "gaps_between", "line_gaps", "log_thinned", "next_signal_at", "stops_crossing",
     "save_gaps", "DerivedRun", "DerivedStop", "KINDS", "MapIn", "MapRow",
-    "LiveStateIn", "RawSignal", "ROLES", "STATUSES", "SaveSignalsResult", "SignalIn", "check_label", "create", "derived_start",
+    "LiveStateIn", "RawSignal", "ROLES", "STATUSES", "SaveSignalsResult", "SignalIn", "check_label", "create", "newest_stops", "periods_until",
     "get", "get_map", "last_before", "last_signal_at", "list_connections", "list_events", "log_event", "replace_derived",
     "save_browse", "save_map", "save_signals", "set_automation", "set_health", "set_live_states", "set_status", "source_lag",
     "signals_between", "touch_live", "unread_now",

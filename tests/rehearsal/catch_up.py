@@ -169,6 +169,15 @@ def seed_history(url: str, tenant: str, conns: list[dict], origin: datetime, fro
     return total
 
 
+def worked_in(url: str, upto: datetime) -> None:
+    """The seeded stretch is already in the numbers: without this the next batch would work out days at once."""
+    import psycopg
+
+    with psycopg.connect(_psycopg_dsn(url), autocommit=True) as db:
+        db.execute("update connection_catch_up set pending_from = null, pending_to = null, upto = %(u)s, last_pos = %(u)s "
+                   "where done_at is null", {"u": upto})
+
+
 # ---- the server ---------------------------------------------------------------------------------
 
 class Server:
@@ -266,6 +275,7 @@ def measure(url: str, out: Path, *, machines: int, positions: list[float], sampl
             if at > seeded_to:
                 started = time.perf_counter()
                 n = seed_history(url, tenant, conns, origin, seeded_to, at)
+                worked_in(url, origin + timedelta(seconds=at))
                 print(f"history to {days:g} days: {n:,} values in {time.perf_counter() - started:.0f} s", flush=True)
             got: list[dict] = []
             c = conns[0]

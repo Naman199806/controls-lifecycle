@@ -12,6 +12,7 @@ import store
 from kpis_fake import FakeEvent, FakeKpis, FakeRun
 from store import connections as real
 from store.catch_up import CatchUp
+from store.connections import QUIET_UP_TO
 from store.connections import (  # noqa: F401  (the route reads these names from the module)
     DEFAULT_AUTOMATION, ConnectionGap, GapIn, KINDS, ROLES, ConnEvent, Connection, DerivedRun, DerivedStop, LiveStateIn, MapIn, MapRow, RawSignal,
     SaveSignalsResult, SignalIn, check_label,
@@ -255,10 +256,26 @@ class FakeConnections:
         c = self._c(s, cid)
         return min((ts for _a, ts in self.signals.get(c.id, {}) if ts > after), default=None)
 
-    def derived_end(self, s, cid, at_):
-        tag = f"conn:{cid}"
-        rows = [x for x in [*self.kpis.events, *self.kpis.runs] if x.source_file == tag]
-        return max([at_, *[x.ended_at for x in rows if x.started_at < at_ < x.ended_at]])
+    def _stops(self, cid):
+        return [e for e in self.kpis.events if getattr(e, "source_file", None) == f"conn:{cid}" and e.machine_id]
+
+    def newest_stops(self, s, cid, at_):
+        out = {}
+        for e in sorted(self._stops(cid), key=lambda e: e.started_at):
+            if e.started_at < at_:
+                out[e.machine_id] = (e.started_at, e.ended_at)
+        return out
+
+    def periods_until(self, s, cid, at_):
+        return max((r.ended_at for r in self.kpis.runs if r.source_file == f"conn:{cid}"
+                    and at_ - QUIET_UP_TO <= r.started_at < at_), default=None)
+
+    def stops_crossing(self, s, cid, at_):
+        out = {}
+        for e in self._stops(cid):
+            if e.started_at < at_ < e.ended_at:
+                out[e.machine_id] = max(out.get(e.machine_id, e.ended_at), e.ended_at)
+        return out
 
     def log_thinned(self, s, cid, start, end, removed, reason, addresses):
         detail = {"thinned_from": start.isoformat(), "thinned_to": end.isoformat(), "values_removed": removed,
@@ -266,17 +283,16 @@ class FakeConnections:
         if all(e.detail != detail for e in self.events.get(UUID(str(cid)), [])):
             self.log_event(s, cid, "degraded", detail)
 
-    def derived_start(self, s, cid, at_):
-        starts = [e.started_at for e in self.kpis.events if getattr(e, "source_file", None) == f"conn:{cid}"
-                  and e.started_at < at_ <= e.ended_at]
-        return min([at_, *starts])
-
-    def replace_derived(self, s, cid, start, end, stops, runs):
+    def replace_derived(self, s, cid, start, end, stops, runs, running=None):
         c = self._c(s, cid)
         tag = f"conn:{cid}"
-        before = {(e.machine_id, e.started_at) for e in self.kpis.events if e.source_file == tag
-                  and start <= e.started_at < end}
-        self.kpis.events = [e for e in self.kpis.events if not (e.source_file == tag and start <= e.started_at < end)]
+        since = running or {}
+
+        def replaced(e):
+            return e.source_file == tag and since.get(e.machine_id, start) <= e.started_at < end
+
+        before = {(e.machine_id, e.started_at) for e in self.kpis.events if replaced(e)}
+        self.kpis.events = [e for e in self.kpis.events if not replaced(e)]
         self.kpis.runs = [r for r in self.kpis.runs if not (r.source_file == tag and start <= r.started_at < end)]
         names = {m.id: m.name for m in self.db.visible(s, "machine")}
         new = []

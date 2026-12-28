@@ -127,6 +127,23 @@ def test_health_is_never_limited():
     assert all(c.get("/health").status_code == 200 for _ in range(20))
 
 
+def test_a_collectors_uploads_have_their_own_larger_allowance():
+    """Four connections with an upload a second each are 240 a minute from one login; the general limit is 120."""
+    app = FastAPI()
+    app.add_middleware(SecurityRateLimitMiddleware, write_per_min=5, sign_in_per_min=5,
+                       store=InMemoryTokenBucket(clock=lambda: 0.0))
+
+    @app.post("/connections/{cid}/collector/signals")
+    def upload(cid: str): return {}
+
+    @app.post("/things")
+    def things(): return {}
+    c, who = TestClient(app), {"Authorization": "Bearer t"}
+    said = [c.post(f"/connections/{n % 4}/collector/signals", headers=who).status_code for n in range(51)]
+    assert said == [200] * 50 + [429]
+    assert [c.post("/things", headers=who).status_code for _ in range(6)] == [200] * 5 + [429]    # untouched by them
+
+
 def test_raw_credentials_are_not_used_as_bucket_keys():
     store = InMemoryTokenBucket()
     app = FastAPI()
