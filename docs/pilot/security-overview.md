@@ -203,7 +203,7 @@ one guard on every request (`services/api/tests/test_write_rules_roles.py`). A r
 | Company setting: change company settings | yes | no | no | no | no | no | no | no | 84: ai switch, ai usage, api keys, audit, case studies, chat, contribution, data lifecycle, data retention, embed, integrations, it review, kpi library, line book, line hub, line members, moc, notifications, oem, papercuts, partners, person onboarding, personas, plans, references, report schedules, sandbox, sidebar, tenant admin, v1 webhooks |
 | Company setting: manage links that need no login | yes | no | no | no | no | no | no | no | 2: permissions |
 | Company setting: change who can do what | yes | no | no | no | no | no | no | no | 23: access, collector fleet, org, permissions, rollup, security routes |
-| Plant setup: edit live connections | yes | yes | no | no | no | yes | no | no | 7: connections, source clock |
+| Plant setup: edit live connections | yes | yes | no | no | no | yes | no | no | 10: connections, signal groups, source clock |
 | Plant setup: edit plant settings | yes | yes | no | no | no | no | no | no | 20: go live, loss tree, pilot, pilot ready, plans, plants |
 | Plant setup: import plant data files | yes | yes | yes | yes | yes | yes | no | no | 17: assets, day one, hmi, ingest, jobs, known names, kpis, machine ingest, migration, process, table import, work orders |
 | Plant setup: set quality limits and baselines | yes | yes | no | yes | yes | yes | no | no | 3: process |
