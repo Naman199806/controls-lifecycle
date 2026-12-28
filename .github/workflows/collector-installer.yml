@@ -134,6 +134,32 @@ jobs:
         timeout-minutes: 12                       # below the job's own limit, so the log is still uploaded
         run: ./packaging/time-install.ps1 -Msi (Resolve-Path dist/ControlsLifecycleCollector-${{ steps.ver.outputs.version }}.msi) -Out dist/install-timing.json
 
+      # Brief 367: what the heartbeat says about the start setting is checked against a real service, not a fake.
+      - name: The start setting the heartbeat reports is the service's real one
+        timeout-minutes: 8
+        run: |
+          $msi = (Resolve-Path dist/ControlsLifecycleCollector-${{ steps.ver.outputs.version }}.msi).Path
+          Start-Process msiexec.exe -ArgumentList '/i', "`"$msi`"", '/qn', '/norestart' -Wait
+          $exe = "$env:ProgramFiles\ControlsLifecycle\Collector\collector.exe"
+          function Expect($setting) {
+            $got = (& $exe pc | Out-String | ConvertFrom-Json)
+            if ($got.service_start -ne $setting) { throw "collector pc says '$($got.service_start)', expected '$setting'" }
+            if (-not $got.disk_free_bytes -or -not $got.windows_up_s -or -not $got.memory_bytes) { throw "a PC fact was not measured: $($got | ConvertTo-Json)" }
+            if ($null -eq $got.restart_pending) { throw "the pending restart was not read" }
+            "start setting: $setting"
+          }
+          Expect "delayed"
+          sc.exe config ControlsLifecycleCollector start= demand | Out-Null
+          Expect "manual"
+          sc.exe config ControlsLifecycleCollector start= disabled | Out-Null
+          Expect "disabled"
+          sc.exe config ControlsLifecycleCollector start= auto | Out-Null
+          Expect "automatic"
+          sc.exe delete ControlsLifecycleCollector | Out-Null
+          Expect "not_installed"
+          Start-Process msiexec.exe -ArgumentList '/x', "`"$msi`"", '/qn', '/norestart', 'PURGE=1' -Wait
+          $global:LASTEXITCODE = 0
+
       - name: Upgrade keeps config, then silent uninstall with PURGE=1 removes it
         timeout-minutes: 8
         run: |

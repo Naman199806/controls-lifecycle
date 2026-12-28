@@ -4,6 +4,7 @@
  *  and no setting here can make it write to a plant system. */
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { ErrorNotice } from "@/components/ui/error-notice";
+import { PlantPcLines } from "@/features/plant-pc/plant-pc-lines";
 import { Badge, Button, Card, CardHeader, EmptyState, Field, Input, PageHeader, Select, Table, Td, Th } from "@/components/ui/primitives";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
@@ -195,6 +196,9 @@ export function FleetView() {
           <thead><tr><Th>{data.staff ? "Plant · site" : "Site"}</Th><Th>Version</Th><Th>Ring</Th><Th>Last heartbeat</Th><Th>Config</Th><Th><span className="sr-only">Manage</span></Th></tr></thead>
           <tbody>{data.items.map((c) => <Row key={c.id} c={c} staff={data.staff} now={now} open={open === c.id} onOpen={() => setOpen(open === c.id ? null : c.id)} />)}</tbody>
         </Table>
+      )}
+      {data && data.items.length > 0 && (
+        <PlantPcLines entries={data.items.map((c) => ({ key: c.id, label: data.staff ? `${c.tenant} · ${c.site}` : c.site, pc: c.pc }))} />
       )}
       {open && data && <Detail key={open} id={open} staff={data.staff} onChanged={reload} />}
       {data?.staff && <Releases />}

@@ -14,6 +14,8 @@ Deterministic verdicts (`engine.py`), OEE and line KPIs (`kpi.py`, `live_kpi.py`
 
 `carried.py` (brief 359): how many of the plant's shifts an item has been open (days with no calendar), the weekly-review limits, and the at-most-three first-hour suggestion (safety, stops the line, due).
 
+`plant_pc.py` (brief 367): when the plant PC's disk, restarts or service setting are a problem, the written limits, the three steps to fix each, and when a notice may go out.
+
 ## Writes
 Returns verdict and KPI objects that carry their citations. Writes nothing.
 

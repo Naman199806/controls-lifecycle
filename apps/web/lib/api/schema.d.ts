@@ -12878,6 +12878,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/plant-pc": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Plant Pcs */
+        get: operations["list_plant_pcs_plant_pc_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/plants": {
         parameters: {
             query?: never;
@@ -28753,6 +28770,7 @@ export interface components {
             latest_config_version: number;
             /** Offered Version */
             offered_version: string | null;
+            pc?: components["schemas"]["PlantPcOut"] | null;
             /** Pending Config */
             pending_config: boolean;
             /**
@@ -40609,6 +40627,7 @@ export interface components {
             holds_hours?: number | null;
             /** Last Tag Time */
             last_tag_time?: string | null;
+            pc?: components["schemas"]["PlantPcIn"] | null;
             /** Sent At */
             sent_at?: string | null;
             /**
@@ -44443,6 +44462,91 @@ export interface components {
             items: components["schemas"]["PlantOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /**
+         * PlantPcIn
+         * @description About the PC and our collector only. Every field is listed in docs/security/data-flow.md, with why.
+         */
+        PlantPcIn: {
+            /** Disk Free Bytes */
+            disk_free_bytes?: number | null;
+            /** Disk Shrink Bytes Per Day */
+            disk_shrink_bytes_per_day?: number | null;
+            /** Memory Bytes */
+            memory_bytes?: number | null;
+            /** Restart Pending */
+            restart_pending?: boolean | null;
+            /** Service Start */
+            service_start?: ("automatic" | "delayed" | "manual" | "disabled" | "not_installed") | null;
+            /** Starts */
+            starts?: components["schemas"]["PlantPcStartIn"][] | null;
+            /**
+             * Utc Offset Min
+             * @default 0
+             */
+            utc_offset_min: number;
+            /** Windows Up S */
+            windows_up_s?: number | null;
+        };
+        /** PlantPcList */
+        PlantPcList: {
+            /** Items */
+            items: components["schemas"]["PlantPcOut"][];
+            /**
+             * Tenant Id
+             * Format: uuid
+             */
+            tenant_id: string;
+        };
+        /** PlantPcOut */
+        PlantPcOut: {
+            /** Problems */
+            problems: components["schemas"]["PlantPcProblemOut"][];
+            /** Reported At */
+            reported_at: string | null;
+            /** Site */
+            site: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "not_reported" | "ok" | "problem";
+        };
+        /** PlantPcProblemOut */
+        PlantPcProblemOut: {
+            /** Code */
+            code: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "disk" | "restarts" | "service";
+            /** Message */
+            message: string;
+            /**
+             * Since
+             * Format: date-time
+             */
+            since: string;
+            /** Urgent */
+            urgent: boolean;
+            /** Values */
+            values: {
+                [key: string]: unknown;
+            };
+        };
+        /** PlantPcStartIn */
+        PlantPcStartIn: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Why
+             * @enum {string}
+             */
+            why: "update" | "power" | "crash" | "restart" | "first";
         };
         /** PlantPlanOut */
         PlantPlanOut: {
@@ -87574,6 +87678,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_plant_pcs_plant_pc_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantPcList"];
                 };
             };
         };

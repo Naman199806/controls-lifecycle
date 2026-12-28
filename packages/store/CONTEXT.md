@@ -31,6 +31,7 @@ One job: the only code that reads or writes Postgres; every tenant read goes thr
 - `src/store/timeseries/` (briefs 293, 322): tag readings by day, minute and hour roll-ups, backfill, and retention. `retention.apply_retention(engine)` drops expired day partitions, then deletes every other expired raw row (default partition included) tag by tag in batches, each its own transaction, after building the roll-ups; `retention_health` is what `/admin/health` shows. Imported history files are not removed.
 - Callers pass a `TenantSession` from `tenant_session(engine, tenant_id, user_id)` (`src/store/session.py:47`).
 - `src/store/catch_up.py` (brief 363): one row per outage being caught up (`connection_catch_up`); machines whose state is not known until their value arrives.
+- `src/store/collector_pc.py` (brief 367): one row per plant site with its collector PC's facts and open problems (`collector_pc`).
 
 ## Does
 Runs SQL with the caller's tenant set so RLS applies; shapes rows into typed records; raises `Store*` errors from `errors.py`.

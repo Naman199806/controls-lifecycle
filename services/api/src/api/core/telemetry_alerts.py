@@ -102,6 +102,11 @@ class AlertManager:
             self._deliver(e)
         return events
 
+    def send_once(self, alert: Alert, state: str, at: datetime) -> None:
+        """One notice the caller keeps track of itself (brief 367: the plant PC's problems live in the database, so a
+        restart of the API cannot send them again)."""
+        self._deliver(_event(alert, state, at))
+
     def _deliver(self, event: dict) -> None:
         self.deliveries = [*self.deliveries[-99:], event]
         for sink in self.sinks:

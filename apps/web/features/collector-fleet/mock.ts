@@ -1,4 +1,5 @@
 /** Offline sample for the fleet page: fictional plants. Used only with no API configured; changes last until reload. */
+import { samplePc } from "../plant-pc/mock";
 import type { Collector, CollectorDetail, CollectorPage, ReleaseList } from "./types";
 
 const at = (s: number) => new Date(Date.now() - s * 1000).toISOString();
@@ -6,7 +7,7 @@ const at = (s: number) => new Date(Date.now() - s * 1000).toISOString();
 const make = (over: Partial<Collector> & Pick<Collector, "id" | "site">): Collector => ({
   tenant_id: "t-a", tenant: "Sample Plant A", version: "1.3.0", ring: "stable", last_heartbeat: at(20), applied_config_version: 2,
   latest_config_version: 2, pending_config: false, config_error: null, update_status: null, update_version: null, update_detail: null,
-  updates_paused: false, offered_version: null, ...over,
+  updates_paused: false, offered_version: null, pc: samplePc(over.site), ...over,
 });
 
 let details: Record<string, CollectorDetail> | null = null;

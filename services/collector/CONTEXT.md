@@ -45,5 +45,8 @@ The `opcua` and `mqtt` commands (not in the installed service) keep `upload.Live
 
 A Sparkplug node that sends values by number before this collector heard it announce them is listed in health (`waiting_nodes`) for the connect page. The collector does not ask it to announce itself.
 
+## The plant PC's own facts (brief 367)
+`pc_health.py` puts a `pc` block in the heartbeat: free disk and its shrink rate, own memory, starts in 7 days and why, Windows uptime, pending restart, our service's start setting. Read only outside the state folder; `pc-starts.json` and `pc-disk.json` are its files. `collector pc` prints it. The fields are listed in `docs/security/data-flow.md`; add one there when you add one.
+
 ## A dropped link (brief 336)
 OPC UA: the runner calls `suspend()` (socket closed, session left open), then `resume()` (TransferSubscriptions) and `catch_up()` (HistoryRead from the last delivered value). MQTT: persistent session, QoS 1. What cannot be got back becomes a `SourceGap`, kept in the buffer and posted to `.../collector/gaps` before the values. The buffer also remembers the newest time per address and the last good check, so a restart catches up too. Vendor support: [OPC UA](../../docs/connect/opcua.md), [MQTT](../../docs/connect/mqtt.md). Update the API before the collector; an older API answers 404 and the gaps wait.

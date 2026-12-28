@@ -5,6 +5,7 @@
 | Plants, lines, machines, devices (from L5X / AML / GX exports) | Postgres | members of your company (RLS) | you delete it or the company |
 | Original export files, manuals, photos | object storage under your company's prefix | members, through the API | you delete it or the company |
 | Live tag samples, machine states, alarms | Postgres | members | the company is deleted |
+| The plant PC's own facts (free disk, collector starts, service start setting; [list](data-flow.md)) and open problems | Postgres (`collector_pc`), newest only | members of your company (RLS) | the company is deleted |
 | Work orders, spares, incidents, 8D reports, SOPs, PM plans | Postgres | members | the company is deleted |
 | LOTO records | Postgres | members; never deleted by members | retention setting, at least 1 year |
 | Audit trail | Postgres (`audit_log`, append-only) | members read; nobody edits | retention setting (default 7 years, minimum 1) |

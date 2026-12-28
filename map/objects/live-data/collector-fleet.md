@@ -24,6 +24,8 @@ The plant may be hours away, and we never connect into it. The collector asks (o
 - A release or one collector (`updates_paused`) can be paused. The installed service starts the agent and heartbeat (`collector/fleet_start.py`). A pushed tag map or read setting restarts the live connection it applies to (`collector/live/supervisor.py`).
 - Server: `store/collector_fleet.py`, `api/routes/collector_fleet.py`. Plant PC: `collector/updates/`, `collector/signing.py`, `collector/updater.py`, `collector/diagnostics/`.
 
+- The plant PC (brief 367): the heartbeat's `pc` block (`collector/pc_health.py`) is judged by `rules/plant_pc.py`, kept in `collector_pc` with the open problems (`api/plant_pc.py`, `store/collector_pc.py`), shown on the fleet page and the plant's status page, and told to admins by the worker (`worker/schedules/jobs.py`). A new field also goes in `docs/security/data-flow.md`.
+
 ## Connected to
 
 - **joins:** [connection](../live-data/connection.md), [signal map](../live-data/signal-map.md) (a pushed tag map is also saved there)
