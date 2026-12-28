@@ -23,7 +23,7 @@ Numbers are never produced by a model. The explain feature may use only numbers 
 
 1. `rules.kpi` computes `Oee` and `LineReport` from frozen inputs (`rules/kpi.py:101`, `:115`, `:168`); a current-shift version exists in `rules/live_kpi.py:116` but is not called by a route yet.
 2. Library KPIs: catalog and formulas in `rules/kpi_library/`, recomputed by the worker (`worker/jobs_kpi_library.py:19`), saved as `kpi_value` with `parts` (`db/migrations/0224_kpi_library.sql:9`).
-3. The API serves them (`routes/kpis.py:377` (`GET /lines/{line_id}/kpis`), `routes/kpi_library.py:28`); `kpi_check` compares sources.
+3. The API serves them (`routes/kpis.py:377` (`GET /lines/{line_id}/kpis`), `routes/kpi_library.py:28`); `kpi_check` compares sources: the export check (brief 161), and our live number beside the plant's per shift, each difference split by fixed rules with the rest left "not explained" (`rules/kpi_check.py` `compare_shift`, `GET /lines/{id}/kpi-check/shifts`, brief 369). Typed numbers, agreed limits and notes are append-only (`db/migrations/0369_kpi_check_live.sql`, `store/kpi_check.py`); the pilot report has one section of it.
 4. The weekly review freezes a week into `weekly_review_snapshot` (`rules/weekly_review.py:48`, `routes/weekly_review.py:22`).
 5. Explain: `phrase_explanation(llm, facts)` rewrites the rule's text (`ai/features/explain_number.py:101`); numbers not in the facts are rejected (`:83`, `:87`).
 

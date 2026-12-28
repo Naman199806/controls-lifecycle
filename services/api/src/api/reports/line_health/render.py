@@ -359,6 +359,9 @@ def render_pilot_pdf(rep: PilotReport) -> bytes:
         verb = "saved" if rep.downtime_cost_change < 0 else "added"
         story.append(_p(f"Downtime cost {verb}: {lh.format_money(abs(rep.downtime_cost_change))} "
                         f"(change in downtime hours x {lh.format_money(rep.cost_per_hour)} an hour).", MUTED))
+    if rep.live_check:
+        story.append(Paragraph("Our live numbers beside the plant's", H2))
+        story += [_p(line, BODY) for line in rep.live_check]
     story.append(Paragraph("Results confirmed by the plant", H2))
     if rep.results:
         data = [[_p(h, HEAD) for h in ("Result", "Value", "Confirmed", "Evidence rows")]]
