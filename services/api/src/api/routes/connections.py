@@ -159,7 +159,7 @@ class MapOut(BaseModel):
 
 class CollectorMapItem(BaseModel):
     address: str
-    machine_id: UUID
+    machine_id: Optional[UUID]            # none: waiting for approval, read so its value shows (brief 365)
     role: str
     params: dict[str, Any]
 
@@ -926,8 +926,15 @@ def collector_map(connection_id: UUID, principal=Depends(require("ingest:write")
     with tenant_db(principal) as s:
         conn = st.get(s, connection_id)
         rows = st.get_map(s, connection_id)
-    return CollectorMapOut(status=conn.status, items=[CollectorMapItem(address=r.address, machine_id=r.machine_id,
-                                                                      role=r.role, params=r.params) for r in rows])
+    items = [CollectorMapItem(address=r.address, machine_id=r.machine_id, role=r.role, params=r.params) for r in rows]
+    if conn.candidates_until and conn.candidates_until > _now():      # someone is looking at the approval screen
+        from rules import signal_groups as sg
+
+        have = {r.address for r in rows}
+        tags = [sg.Tag(str(conn.id), b["address"], b.get("name") or b["address"]) for b in conn.browse]
+        items += [CollectorMapItem(address=t.address, machine_id=None, role=role, params={})
+                  for t, role in sg.candidates(tags) if t.address not in have]
+    return CollectorMapOut(status=conn.status, items=items)
 
 
 @router.post("/connections/{connection_id}/collector/browse", response_model=LiveConnectionOut)

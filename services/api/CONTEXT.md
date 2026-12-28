@@ -26,6 +26,8 @@ Company export and two-person deletion (`routes/tenant_admin.py`) and photo and 
 
 `routes/machine_summary.py` (brief 309) is the one-call machine card: it decides the caller's card role from the access matrix, never queries a section that role does not get, and caches the answer 5 s per machine.
 
+`routes/signal_groups.py` (brief 365) approves a line's signals in groups and undoes them; the server works the groups out again on every approval, and the collector's map also lists waiting tags while someone looks.
+
 `routes/machine_help.py` (brief 344) is fix-it-from-the-map: `/machines/{id}/help`, `on-it`, `fix`, `ask` and `/lines/{id}/on-it`. It joins tickets, fault fixes, stop reasons, routing, SOPs, manuals and spare stock. The `on-it` routes are left out of the audit log on purpose: who is helping is never listed per person.
 
 `routes/carry.py` (brief 359): `/repairs/*` (lasting or temporary, closing), `/lines|machines/{id}/repairs`, `/lines/{id}/carried-over`, `/handover-carry/{kind}/{id}`. Both handover sign routes call its `on_signed`.

@@ -33,6 +33,7 @@ class _Conn:
     browse: list = field(default_factory=list)
     automation: dict = field(default_factory=lambda: dict(DEFAULT_AUTOMATION))
     created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    candidates_until: datetime | None = None
 
 
 class FakeConnections:
@@ -69,7 +70,8 @@ class FakeConnections:
         return Connection(id=c.id, line_id=c.line_id, line_name=line.name if line else None, kind=c.kind,
                           endpoint_label=c.endpoint_label, status=c.status, last_seen=c.last_seen, health=c.health,
                           browse=c.browse, automation={**DEFAULT_AUTOMATION, **c.automation},
-                          mapped=len(self.maps.get(c.id, [])), created_at=c.created_at, updated_at=c.created_at)
+                          mapped=len(self.maps.get(c.id, [])), created_at=c.created_at, updated_at=c.created_at,
+                          candidates_until=c.candidates_until)
 
     def log_event(self, s, cid, kind, detail=None):
         self.events.setdefault(UUID(str(cid)), []).insert(
@@ -151,6 +153,54 @@ class FakeConnections:
             c.status = "mapped"
         self.log_event(s, cid, "mapped", {"signals": len(rows)})
         return self.get_map(s, cid)
+
+    # ---- approving in groups (brief 365)
+    def approve_signals(self, s, cid, approval_id, items):
+        c = self._c(s, cid)
+        old = self.maps.get(c.id, [])
+        names = {m.id: m.name for m in self.db.visible(s, "machine")}
+        new = []
+        for it in items:
+            if it.role == "good_count" and not (it.params or {}).get("ideal_cycle_seconds"):
+                raise StoreInvalidInput("a good-count signal needs the machine's ideal cycle time")
+            if any(r.address == it.address or (r.machine_id, r.role) == (it.machine_id, it.role) for r in old + new):
+                raise StoreInvalidInput("already approved")
+            new.append(MapRow(id=uuid4(), address=it.address, machine_id=it.machine_id,
+                              machine_name=names.get(it.machine_id), role=it.role, params=dict(it.params or {}),
+                              confirmed_by=s.user_id, confirmed_at=datetime.now(timezone.utc), last_value=None,
+                              last_seen=None, approval_id=approval_id))
+        self.maps[c.id] = old + new
+        if c.status in ("draft", "tested") and new:
+            c.status = "mapped"
+        return new
+
+    def remove_approved(self, s, cid, approval_id, machine_id=None):
+        c = self._c(s, cid)
+        old = self.maps.get(c.id, [])
+        gone = [r for r in old if r.approval_id == approval_id and (machine_id is None or r.machine_id == machine_id)]
+        self.maps[c.id] = [r for r in old if r not in gone]
+        if gone and not self.maps[c.id] and c.status == "mapped":
+            c.status = "tested"
+        return gone
+
+    def read_candidates(self, s, cid, until):
+        self._c(s, cid).candidates_until = until
+
+    def latest_values(self, s, cid, addresses):
+        c = self._c(s, cid)
+        out = {}
+        for address in addresses:
+            seen = sorted((ts, v) for (a, ts), v in self.signals.get(c.id, {}).items() if a == address)
+            if not seen:
+                continue
+            came = [self.arrived[(c.id, address, ts)] for ts, _v in seen]
+            start = len(seen) - 1
+            while start and seen[start - 1][1] == seen[-1][1]:
+                start -= 1
+            v = seen[-1][1]
+            text = None if v is None else f"{v:.15g}" if isinstance(v, float) else str(v)
+            out[address] = real.LatestValue(text, came[-1], came[start], came[0])
+        return out
 
     # ---- signals
     def save_signals(self, s, cid, items, *, received_at):
