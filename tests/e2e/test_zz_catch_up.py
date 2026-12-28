@@ -9,6 +9,7 @@ Real Postgres via STORE_TEST_DATABASE_URL or a testcontainer (skips otherwise). 
 """
 from __future__ import annotations
 
+import uuid
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -44,7 +45,7 @@ def values():
 @pytest.fixture(scope="module")
 def app(engine):
     import api.db
-    from api.routes import catch_up, connections, live
+    from api.routes import catch_up, connections, live, stop_reasons
     from v3_harness import make_client
 
     now = [END]
@@ -52,7 +53,7 @@ def app(engine):
     mp.setattr(api.db, "get_engine", lambda: engine)
     for route in (connections, catch_up, live):
         mp.setattr(route, "_now", lambda: now[0])
-    client, who = make_client(connections.router, catch_up.router, live.router)
+    client, who = make_client(connections.router, catch_up.router, live.router, stop_reasons.router)
     yield client, who, now
     mp.undo()
 
@@ -192,3 +193,41 @@ def test_a_quiet_stopped_machine_is_one_stop_and_a_stop_at_every_hour_stays_whol
     assert [(a, b) for a, b, *_rest in stops] == want
     assert [a for a, *_rest in runs] == [START + timedelta(hours=h) for h in range(13)]
     assert all(b == a + timedelta(hours=1) for a, b, *_rest in runs[:-1])
+
+
+def test_what_people_put_on_a_stop_survives_the_next_uploads(engine, app):
+    """An upload works out its hour again. The stop must stay the same record: the reason an operator gave hangs
+    on its id, and was gone a second later when the stop was deleted and made again. Nor is it a new fault each time."""
+    c, who, now = app
+    from v3_harness import principal
+
+    tid, uid = company(engine, "Reasons stay")
+    who.current = principal(tenant=tid, user=uid, scopes=SCOPES)
+    _line, cid = build(engine, c, tid, uid, "reasons")
+
+    def held():
+        with engine.connect() as k:
+            return k.execute(text(
+                "select d.id, d.started_at, d.ended_at, r.reason_label from downtime_event d "
+                "left join stop_reason r on r.stop_id = d.id "
+                "where d.connection_id = :c order by d.started_at"), {"c": cid}).all()
+
+    down = START + timedelta(minutes=57)
+    now[0] = down + timedelta(seconds=1)
+    post(c, cid, [("State", START, 1), ("Good", START, 0), ("Fault", down, "F12"), ("State", down, 3)])
+    [stop] = held()
+    [said] = ok(c.post("/stop-reasons/sync", json={"items": [
+        {"client_id": str(uuid.uuid4()), "stop_id": str(stop.id), "reason_id": "jam_infeed"}]}))["results"]
+    [given] = held()
+    assert given.reason_label, (said, given)
+    for minutes in (1, 2, 4, 30, 70):                                   # in the same hour, and in the next ones
+        until = down + timedelta(minutes=minutes, seconds=1)
+        while now[0] < until:                                           # the plant PC is heard all the time
+            now[0] = min(now[0] + timedelta(minutes=2), until)
+            ok(c.post(f"/connections/{cid}/collector/health", json={"status": "up", "buffered": 0}))
+        post(c, cid, [("Good", down + timedelta(minutes=minutes), 0)])
+        [after] = held()
+        assert (after.id, after.started_at, after.reason_label) == (given.id, down, given.reason_label), minutes
+        assert after.ended_at == now[0]
+    with engine.connect() as k:
+        assert k.execute(text("select count(*) from incident where tenant_id = :t"), {"t": tid}).scalar() == 1
