@@ -402,6 +402,6 @@
   "plant_pc.step.service_manual.1": "Inicie sesión en la PC de planta como administrador.",
   "plant_pc.step.service_disabled.1": "Pregunte quién deshabilitó el servicio; una política de seguridad puede volver a apagarlo.",
   "plant_pc.step.service_missing.1": "Ejecute de nuevo el instalador del recolector como administrador; se conservan la configuración y las lecturas sin enviar.",
-  "plant_pc.step.service.2": "Abra Servicios, busque Controls Lifecycle Collector, ponga el tipo de inicio en Automático (inicio retrasado) y pulse Iniciar.",
+  "plant_pc.step.service.2": "Abra Servicios, busque {name}, ponga el tipo de inicio en Automático (inicio retrasado) y pulse Iniciar.",
   "plant_pc.step.service.3": "Ejecute \"collector doctor\" y compruebe que esta línea desaparezca en unos minutos."
 }

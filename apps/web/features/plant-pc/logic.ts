@@ -25,9 +25,12 @@ export function message(p: Pick<Problem, "code" | "values">, t: Translate): stri
   return v.restart_pending ? `${said} ${t("plant_pc.msg.restart_waiting")}` : said;
 }
 
+/** The name Windows shows in Services; never translated. */
+const SERVICE = "Controls Lifecycle Collector";
+
 /** Three steps a plant's IT can follow. */
 export function steps(code: string, t: Translate): string[] {
   const first = code.startsWith("disk") ? "disk" : code;
   const rest = code.startsWith("service") ? "service" : first;
-  return [t(`plant_pc.step.${first}.1`), t(`plant_pc.step.${rest}.2`), t(`plant_pc.step.${rest}.3`)];
+  return [t(`plant_pc.step.${first}.1`), t(`plant_pc.step.${rest}.2`, { name: SERVICE }), t(`plant_pc.step.${rest}.3`)];
 }

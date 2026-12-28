@@ -369,7 +369,7 @@
   "plant_pc.help": "The computer at the plant that runs the collector.",
   "plant_pc.ok": "Nothing to fix on this PC.",
   "plant_pc.not_reported": "Not reported: we do not know how this PC is doing.",
-  "plant_pc.failed": "The plant PC lines could not be loaded.",
+  "plant_pc.failed": "The plant PC status could not be loaded.",
   "plant_pc.urgent": "Urgent",
   "plant_pc.warning": "Warning",
   "plant_pc.todo": "What to do",
@@ -402,6 +402,6 @@
   "plant_pc.step.service_manual.1": "Sign in to the plant PC as an administrator.",
   "plant_pc.step.service_disabled.1": "Ask who disabled the service; a hardening policy may turn it off again.",
   "plant_pc.step.service_missing.1": "Run the collector installer again as an administrator; the settings and the unsent readings are kept.",
-  "plant_pc.step.service.2": "Open Services, find Controls Lifecycle Collector, set Startup type to Automatic (Delayed Start) and press Start.",
+  "plant_pc.step.service.2": "Open Services, find {name}, set Startup type to Automatic (Delayed Start) and press Start.",
   "plant_pc.step.service.3": "Run \"collector doctor\", then check that this line clears within a few minutes."
 }
