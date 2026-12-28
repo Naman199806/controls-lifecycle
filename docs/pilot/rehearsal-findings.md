@@ -22,12 +22,12 @@ proves the software and the steps, not a real plant.
 | One rebuild read at most 100,000 raw values and left the newest out (358; not part of the shift: a store test reads past it) | Numbers |
 | "Downtime" meant two things, and screens read different records; one rule now picks the record and both meanings have their own name (357) | Weekly review, numbers |
 | The KPI page said "from the line's MES exports" over live numbers (357) | Numbers |
+| A source whose clock is wrong was not flagged. The difference is now measured on live values only, so a late upload is not taken for a wrong clock (366) | Numbers |
 
 ## Open
 
 | Severity | What | Where | Step |
 |---|---|---|---|
-| Medium | A source whose clock is behind is not flagged on screen: its stops are shown at its own time, early by the difference. A warning was tried and removed, because a delayed upload looks the same | `packages/rules/src/rules/data_quality.py` | Numbers |
 | Low | A stop log headed "Start, End" is not recognised; the person has to choose what it is | `apps/web/features/add-files/detect.ts` | Add your files |
 
 ## Clicks and time by role

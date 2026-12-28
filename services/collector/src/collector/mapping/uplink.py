@@ -135,6 +135,10 @@ class Uplink:
             return
         self.skew_s = round(server - (t0 + t1) / 2, 1)
 
+    def server_time(self) -> Optional[float]:
+        """Now on the server's clock (epoch seconds), or None until an answer has said how far this PC's clock is off."""
+        return None if self.skew_s is None else self._wall() + self.skew_s
+
     def _correct(self, ts: str) -> str:
         """A collector-clock timestamp moved onto the server's clock."""
         if self.skew_s is None or abs(self.skew_s) < SKEW_APPLY_S:
@@ -199,7 +203,8 @@ class Uplink:
 
     def send_health(self, status: str, *, buffered: int, error: Optional[str] = None,
                     buffer: Optional[SignalBuffer] = None, quiet_for_s: Optional[float] = None,
-                    resubscribed: Optional[dict[str, Any]] = None, waiting_nodes: Sequence[str] = ()) -> None:
+                    resubscribed: Optional[dict[str, Any]] = None, waiting_nodes: Sequence[str] = (),
+                    source_clock: Optional[dict[str, Any]] = None) -> None:
         """``quiet_for_s`` goes with status "quiet". ``resubscribed`` = {ago_s, reason, count}: durations, not times,
         so a wrong clock on this PC cannot misdate them."""
         t0 = self._wall()
@@ -211,8 +216,12 @@ class Uplink:
             body["resubscribed"] = resubscribed
         if waiting_nodes:                       # only when there is something to say: an older API still takes it
             body["waiting_nodes"] = list(waiting_nodes)[:200]
+        if source_clock is not None:
+            body["source_clock"] = source_clock
         try:
             r = self._http.post(self._path("health"), json=body)
+            if r.status_code == 422 and body.pop("source_clock", None) is not None:    # an API older than this collector
+                r = self._http.post(self._path("health"), json=body)
             self._note_server_time(r, t0, self._wall())
             r.raise_for_status()
         except httpx.HTTPError:

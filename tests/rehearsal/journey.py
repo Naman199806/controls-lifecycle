@@ -550,7 +550,7 @@ def run(rehearsal: Any) -> dict[str, Any]:
             j.bring_files()
             j.connect()
             j.draw()
-            rehearsal.plant.begin()
+            rehearsal.begin_shift()
             j.fix_from_the_map()
             j.ask()
             rehearsal.book.step("plant", "A shift with scripted stops and three dropped links", rehearsal.after_shift)

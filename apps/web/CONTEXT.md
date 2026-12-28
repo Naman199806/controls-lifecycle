@@ -7,6 +7,7 @@ One job: the Next.js product: pages, line tabs and the generated API client.
 - Nav and tab tables: `components/shell/nav-items.ts`, `features/lines/tabs.ts`.
 
 ## Does
+- Source clocks (brief 366): `features/source-clock/` words the server's verdict, warns above numbers (data health, line pages, weekly review, machine card), offers the correction on the connect page; `line-map/state.ts` `orderInDoubt` names no machine when clocks differ by more than the gap.
 Renders screens per `app/<route>` with feature code under `features/<name>/`. Product words differ from route names: see [map/CONTEXT.md](../../map/CONTEXT.md).
 
 `features/write-access/` (brief 328): `<Needs action="…">` switches off what the signed-in person may not change and says who can; pages that are all setup are listed in `logic.ts` `PAGE_GATES`, mixed pages wrap their setup forms. Never wrap floor work.

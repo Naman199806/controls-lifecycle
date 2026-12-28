@@ -13,6 +13,7 @@ with what the plant did (brief 345). It proves the software and the steps. It do
 | `run.py` | starts it all; `--no-web` does the setup through the API (numbers only) |
 | `journey.py` | the steps of `docs/pilot` by clicking, counted and pictured |
 | `plant.py` | 14 machines over OPC UA and MQTT, scripted stops, dropped links, a PLC that goes away, a clock 7 minutes behind |
+| `clocks.py` | one more source an hour behind (on its own line), and that only the wrong clocks are flagged (366) |
 | `truth.py` | what the plant did, from its own publish log (pure) |
 | `reconcile.py` | product against truth: exact counts, rounding-only tolerance; only a gap the product shows takes time out |
 | `collectorpc.py` | the collector as its own program behind a proxy that re-signs HTTPS |

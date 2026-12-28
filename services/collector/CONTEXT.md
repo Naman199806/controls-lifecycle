@@ -47,3 +47,6 @@ A Sparkplug node that sends values by number before this collector heard it anno
 
 ## A dropped link (brief 336)
 OPC UA: the runner calls `suspend()` (socket closed, session left open), then `resume()` (TransferSubscriptions) and `catch_up()` (HistoryRead from the last delivered value). MQTT: persistent session, QoS 1. What cannot be got back becomes a `SourceGap`, kept in the buffer and posted to `.../collector/gaps` before the values. The buffer also remembers the newest time per address and the last good check, so a restart catches up too. Vendor support: [OPC UA](../../docs/connect/opcua.md), [MQTT](../../docs/connect/mqtt.md). Update the API before the collector; an older API answers 404 and the gaps wait.
+
+## Source clock (brief 366)
+`mapping/clock.py`: for each live source, how far the time a fresh value carries is from when it arrived (server time), sent as `source_clock` in the connection health. Only subscription or query values count: the first value of a subscription, the settle time after (re)subscribing, catch-up and historical values do not. No value is changed. `collector doctor` checks this PC's own clock, in the fleet page's words.

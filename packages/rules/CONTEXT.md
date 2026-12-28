@@ -25,3 +25,6 @@ Layer `rules | jobqueue | store | cad | integrations | reports` (independent sib
 CI job `rules` in `.github/workflows/ci.yml` (`pytest -q`). Coverage floor 97 (`--cov-fail-under=97`).
 
 See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
+
+## Source clock (brief 366)
+`source_clock.py`: fixed limits (behind, ahead, jumping, cannot tell), the warning's words, when the order of two starts is uncertain, and the bounds of a correction. `data_quality.py` shows it as `source_clock` on the machine's state signal.

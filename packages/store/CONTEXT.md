@@ -30,6 +30,7 @@ One job: the only code that reads or writes Postgres; every tenant read goes thr
 - `src/store/ai_switch.py` (brief 321): the company "AI off" setting (`tenant_ai_setting`); a change writes an audit row.
 - `src/store/timeseries/` (briefs 293, 322): tag readings by day, minute and hour roll-ups, backfill, and retention. `retention.apply_retention(engine)` drops expired day partitions, then deletes every other expired raw row (default partition included) tag by tag in batches, each its own transaction, after building the roll-ups; `retention_health` is what `/admin/health` shows. Imported history files are not removed.
 - Callers pass a `TenantSession` from `tenant_session(engine, tenant_id, user_id)` (`src/store/session.py:47`).
+- `src/store/source_clock.py` (brief 366): the accepted clock correction per connection (audited; one active; undo keeps the row) and what is known about a line's or machine's clocks. `connections.move_stops` and `replace_derived(keep_ids=True)` move stops without recreating them. Migration `0366`.
 - `src/store/catch_up.py` (brief 363): one row per outage being caught up (`connection_catch_up`); machines whose state is not known until their value arrives.
 
 ## Does

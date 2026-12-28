@@ -1,6 +1,6 @@
 /** Pure: what each machine was doing at one moment of a stored shift, and which one held the line back. No I/O.
  *  The frames are the live line's own shape, so the map draws a past moment the same way it draws now. */
-import { constraintOf, trackActive } from "../line-map/state";
+import { constraintOf, orderInDoubt, trackActive } from "../line-map/state";
 import type { LiveMachine } from "../live/types";
 import type { Replay, ReplayMachine, ReplayStop } from "./types";
 
@@ -55,14 +55,14 @@ export function frameAt(replay: Replay, t: number): LiveMachine[] {
 export interface ConstraintStep { at: number; id: string | null }
 
 /** The machine holding the line back at each minute of the replay, by the same active-period rule as the live map. */
-export function constraintTimeline(replay: Replay): ConstraintStep[] {
+export function constraintTimeline(replay: Replay, off: ReadonlyMap<string, number> = new Map()): ConstraintStep[] {
   if (!replay.shift) return [];
   const out: ConstraintStep[] = [];
   let active = new Map<string, number>();
   for (let at = Date.parse(replay.shift.start); at < replayEnd(replay); at += STEP_MS) {
     const frame = frameAt(replay, at);
     active = trackActive(active, frame);
-    out.push({ at, id: constraintOf(active, frame) });
+    out.push({ at, id: orderInDoubt(active, off) ? null : constraintOf(active, frame) });
   }
   return out;
 }

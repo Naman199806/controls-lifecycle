@@ -4,6 +4,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { usePoll } from "../live/use-poll";
 import { getPmTasks, getReplay, getSignals } from "./api";
+import { machineOffsets } from "../source-clock/logic";
+import { useClocks } from "../source-clock/use-clocks";
 import { combine, constraintMarks, healthMarks, heatMarks, pmMarks } from "./overlays";
 import { constraintAt, constraintTimeline, frameAt, replayEnd, type SPEEDS } from "./replay";
 import type { OverlayId } from "./types";
@@ -47,7 +49,8 @@ export function useMapOverlays(lineId: string, machineIds: ReadonlyArray<string>
     return () => clearInterval(timer);
   }, [playing, replaying, speed, shiftStart, end]);
 
-  const timeline = useMemo(() => (replay ? constraintTimeline(replay) : []), [replay]);
+  const { clocks } = useClocks({ lineId });
+  const timeline = useMemo(() => (replay ? constraintTimeline(replay, machineOffsets(clocks)) : []), [replay, clocks]);
   const frame = replaying && replay?.shift ? { machines: frameAt(replay, t), constraintId: constraintAt(timeline, t) } : null;
 
   const time = (iso: string) => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: replay?.tz }).format(new Date(iso));

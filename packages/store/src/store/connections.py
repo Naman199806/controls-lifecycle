@@ -575,6 +575,21 @@ def stops_crossing(s: TenantSession, connection_id: UUID, at_: datetime) -> dict
     return {r.machine_id: r.b for r in got}
 
 
+def move_stops(s: TenantSession, connection_id: UUID, since: datetime, moved) -> int:
+    """Move this connection's derived stops from `since` on to new times (a clock correction, brief 366): in place, so
+    the reasons, incidents and tags on them stay. ``moved(time)`` gives a time's new value."""
+    got = rows(s, "select id, machine_id, started_at, ended_at from downtime_event where connection_id = :c and "
+                  "ended_at >= :a and machine_id is not null", c=connection_id, a=since)
+    new = [(r, moved(r.started_at), moved(r.ended_at)) for r in got]
+    new = [(r, a, max(a, b)) for r, a, b in new if (a, b) != (r.started_at, r.ended_at)]
+    for r, _a, _b in new:                     # two steps: one stop may move onto the time another is leaving
+        execute(s, "update downtime_event set natural_key = :k where id = :id", k=f"moving:{r.id}", id=r.id)
+    for r, a, b in new:
+        execute(s, "update downtime_event set started_at = :a, ended_at = :b, natural_key = :k where id = :id",
+                a=a, b=b, k=f"conn:{connection_id}:{r.machine_id}:{a.isoformat()}", id=r.id)
+    return len(new)
+
+
 def next_signal_at(s: TenantSession, connection_id: UUID, after: datetime) -> Optional[datetime]:
     """The time of the oldest value held that is newer than `after`."""
     r = one_or_none(s, "select min(ts) as a from connection_signal where connection_id = :c and ts > :at",
@@ -664,7 +679,7 @@ def touch_live(s: TenantSession, connection_id: UUID) -> None:
 
 def replace_derived(s: TenantSession, connection_id: UUID, start: datetime, end: datetime,
                     stops: Sequence[DerivedStop], runs: Sequence[DerivedRun],
-                    running: Optional[Mapping[UUID, datetime]] = None) -> list[DerivedStop]:
+                    running: Optional[Mapping[UUID, datetime]] = None, *, keep_ids: bool = False) -> list[DerivedStop]:
     """Replace this connection's derived rows starting in [start, end), and for each machine in `running` its stops
     from that earlier time on. Returns the faulted stops that were not there before (for automation hooks)."""
     c = get(s, connection_id)
@@ -672,13 +687,16 @@ def replace_derived(s: TenantSession, connection_id: UUID, start: datetime, end:
     before = {r.natural_key for r in rows(
         s, "select natural_key from downtime_event where connection_id = :c and started_at >= :a and started_at < :b",
         c=connection_id, a=start, b=end)}
-    execute(s, "delete from downtime_event where connection_id = :c and started_at >= :a and started_at < :b",
-            c=connection_id, a=start, b=end)
+    # keep_ids: a stop that is still there is updated, not recreated, so what people put on it stays (brief 366)
+    kept = [f"conn:{connection_id}:{x.machine_id}:{x.start.isoformat()}" for x in stops] if keep_ids else []
+    execute(s, "delete from downtime_event where connection_id = :c and started_at >= :a and started_at < :b "
+               "and natural_key <> all(cast(:kept as text[]))", c=connection_id, a=start, b=end, kept=kept)
     since = dict(running or {})
     for machine_id, a in since.items():
         before |= {r.natural_key for r in rows(
             s, "delete from downtime_event where connection_id = :c and machine_id = :m and started_at >= :a and "
-               "started_at < :b returning natural_key", c=connection_id, m=machine_id, a=a, b=start)}
+               "started_at < :b and natural_key <> all(cast(:kept as text[])) returning natural_key",
+            c=connection_id, m=machine_id, a=a, b=start, kept=kept)}
     execute(s, "delete from production_run where connection_id = :c and started_at >= :a and started_at < :b",
             c=connection_id, a=start, b=end)
     new: list[DerivedStop] = []
@@ -693,6 +711,7 @@ def replace_derived(s: TenantSession, connection_id: UUID, start: datetime, end:
                    ":why, 'connection', :ls, :c, cast(:tr as jsonb)) "
                    "on conflict (tenant_id, natural_key) do update set ended_at = excluded.ended_at, "
                    "reason_code = excluded.reason_code, reason_text = excluded.reason_text, "
+                   "live_state = excluded.live_state, "
                    "planned = excluded.planned, trace = excluded.trace",
                 id=uuid7(), t=s.tenant_id, l=c.line_id, m=st.machine_id, k=key, a=st.start, b=st.end,
                 code=(st.reason_code or None) and st.reason_code[:100], txt=(st.reason_text or None)
@@ -721,7 +740,7 @@ def replace_derived(s: TenantSession, connection_id: UUID, start: datetime, end:
 
 
 __all__ = [
-    "Connection", "ConnectionGap", "ConnEvent", "DEFAULT_AUTOMATION", "GapIn", "gaps_between", "line_gaps", "log_thinned", "next_signal_at", "stops_crossing",
+    "Connection", "ConnectionGap", "ConnEvent", "DEFAULT_AUTOMATION", "GapIn", "gaps_between", "line_gaps", "log_thinned", "move_stops", "next_signal_at", "stops_crossing",
     "save_gaps", "DerivedRun", "DerivedStop", "KINDS", "MapIn", "MapRow",
     "LiveStateIn", "RawSignal", "ROLES", "STATUSES", "SaveSignalsResult", "SignalIn", "check_label", "create", "newest_stops", "periods_until",
     "get", "get_map", "last_before", "last_signal_at", "list_connections", "list_events", "log_event", "replace_derived",
