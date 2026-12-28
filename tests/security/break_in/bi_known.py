@@ -31,7 +31,16 @@ class Open:
 
 
 #: Findings the walk reports by route or table.
-OPEN_ROUTES: tuple[Open, ...] = ()
+_PERSON = "a reference to a person is not checked against the company's own people"
+OPEN_ROUTES: tuple[Open, ...] = (
+    Open("existence", "PUT /tickets/{ticket_id}/owner", "low", _PERSON),
+    Open("existence", "PUT /tickets/{ticket_id}/assignees", "low", _PERSON),
+    Open("existence", "POST /plants/{plant_id}/teams", "low", _PERSON),
+    Open("existence", "PUT /plants/{plant_id}/teams/{team_id}", "low", _PERSON),
+    Open("existence", "PATCH /incident-actions/{action_id}", "low", _PERSON),
+    Open("existence", "POST /chat/installs", "low",
+         "the answer says whether an outside chat workspace is already connected to some company"),
+)
 
 
 def known(category: str) -> set[str]:

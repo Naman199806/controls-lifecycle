@@ -215,6 +215,8 @@ def run_batch(s: TenantSession, plant_id: UUID, by: tickets.Person, ticket_ids: 
         raise _bad("TICKET_BATCH_DUPLICATE", "Close duplicates one at a time: each names its own original.")
     if action == "project" and not value.get("project_id"):
         raise _bad("TICKET_BATCH_PROJECT_REQUIRED", "Pick a project.")
+    if one_or_none(s, "select 1 as x from plant where id = :p", p=plant_id) is None:
+        raise StoreNotFound(f"plant {plant_id} not found")      # brief 370: another company's plant took an empty batch
     items: list[dict[str, Any]] = []
     skipped: list[dict[str, Any]] = []
     for tid in ids:

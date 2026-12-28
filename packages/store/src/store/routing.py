@@ -441,7 +441,7 @@ def create_link(s: TenantSession, plant_id: UUID, *, kind: str, by: Person, labe
     expires = guest_expiry(now, days) if kind == "guest" else None
     execute(s, "insert into access_link (id, tenant_id, plant_id, kind, ticket_id, label, token_hash, created_by, created_at, expires_at) "
                "values (:id, :t, :p, :k, :tk, :l, :h, :u, :at, :ex)",
-            id=lid, t=s.tenant_id, p=plant_id, k=kind, tk=ticket_id,
+            id=lid, t=s.tenant_id, p=plant_id, k=kind, tk=ticket_id if kind == "guest" else None,   # a board has no ticket
             l=(label.strip() or ("Shift board" if kind == "board" else "Guest"))[:60], h=hash_token(token), u=by[0], at=now, ex=expires)
     return {"id": lid, "kind": kind, "token": token, "expires_at": expires}
 

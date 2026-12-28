@@ -24,6 +24,7 @@ REPORT = Path(__file__).resolve().parents[2] / "stack" / "out" / "break_in_repor
 PUBLIC = {
     "/health": "is the process up",
     "/ready": "are its dependencies up",
+    "/tenant/exports/{export_id}/download": "a signed, expiring download link: the signature is the credential",
     "/public/": "public pages: the token in the link, or nothing secret (the link tests cover the tokens)",
     "/auth/sso/discover": "the sign-in page asks whether an email domain uses single sign-on",
     "/chat/teams/messages": "Microsoft Teams calls it; the request's own signature is the credential",
@@ -34,7 +35,9 @@ REFUSED = {401, 403, 404, 405}
 #: there. Every other route that asks for "admin" is a company's feature and is attacked a second time holding it.
 STAFF = ("/admin/", "/collector-fleet", "/go-live/", "/oem/orgs", "/doctor")
 #: Rows that may hold another company's id because it is only text the caller chose, never followed.
-FREE_TEXT = {"inbox_item_state": "the id of an inbox entry is the caller's own note of what they read"}
+FREE_TEXT = {"inbox_item_state": "the id of an inbox entry is the caller's own note of what they read",
+             "failure_code_map": "evidence_ids is the caller's own list of references",
+             "pilot_result": "evidence_ids is the caller's own list of references"}
 
 
 def _public(path: str) -> bool:

@@ -136,3 +136,26 @@ def test_a_collector_key_is_tied_to_its_own_connections(rig, owner):
     with rig.client({"X-API-Key": key}) as c:
         r = c.post(f"/connections/{other['id']}/collector/health", json={"status": "up", "buffered": 0})
     assert r.status_code in (403, 404)
+
+
+def test_a_ticket_cannot_name_another_companys_line_plant_or_file(rig, owner):
+    """Company A, with company B's ids: not found, and nothing is stored."""
+    a, b = rig.world.ids_a, rig.world.ids_b
+    who = {"name": "Sample A", "user_id": rig.world.a.user_id}
+    with rig.client(rig.token(rig.world.a)) as c:
+        base = f"/plants/{a['plant_id']}/tickets"
+        ticket = {"title": "Sample ticket", "your_name": "Sample A", "owner": who}
+        for extra in ({"line_id": b["line_id"]}, {"machine_id": b["machine_id"]}):
+            assert c.post(base, json={**ticket, **extra}).status_code == 404
+        mine = _made(c.post(base, json=ticket))
+        assert c.patch(f"/tickets/{mine['id']}", json={"your_name": "Sample A", "line_id": b["line_id"]}).status_code == 404
+        assert c.post(f"/tickets/{mine['id']}/comments", json={"your_name": "Sample A",
+                                                              "attachment_ids": [str(uuid.uuid4())]}).status_code == 404
+        batch = {"your_name": "Sample A", "ticket_ids": [mine["id"]], "action": "priority", "priority": "high"}
+        assert c.post(f"/plants/{b['plant_id']}/ticket-batches", json=batch).status_code == 404
+
+
+def test_a_board_link_given_a_ticket_is_still_a_board_link(rig, owner):
+    r = owner.post(f"/plants/{rig.world.ids_b['plant_id']}/access-links",
+                   json={"kind": "board", "your_name": "Sample Owner", "ticket_id": str(uuid.uuid4())})
+    assert r.status_code == 201, r.text[:200]
