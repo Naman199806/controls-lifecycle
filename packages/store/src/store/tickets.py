@@ -390,6 +390,7 @@ _FIELDS = {"title", "description", "kind", "priority", "due_on", "team", "labels
 def update_fields(s: TenantSession, ticket_id: UUID, by: Person, **changes: Any) -> dict[str, Any]:
     """Change plain fields. Each changed field adds one line to the timeline (who and when)."""
     cur = get(s, ticket_id)
+    _require_own(s, changes.get("line_id"), changes.get("machine_id"))
     sets: list[str] = []
     params: dict[str, Any] = {"id": ticket_id}
     lines: list[str] = []

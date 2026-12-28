@@ -426,6 +426,7 @@ def create_link(s: TenantSession, plant_id: UUID, *, kind: str, by: Person, labe
     if kind not in ("board", "guest"):
         raise _bad("ACCESS_LINK_KIND", "kind must be board or guest")
     now = now or datetime.now(timezone.utc)
+    _plant_exists(s, plant_id)          # brief 370: a board link took another company's plant
     if kind == "guest":
         if ticket_id is None:
             raise _bad("ACCESS_LINK_TICKET_REQUIRED", "A guest link is for one ticket.")

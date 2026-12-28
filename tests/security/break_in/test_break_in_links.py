@@ -147,12 +147,14 @@ def test_a_ticket_cannot_name_another_companys_line_plant_or_file(rig, owner):
         ticket = {"title": "Sample ticket", "your_name": "Sample A", "owner": who}
         for extra in ({"line_id": b["line_id"]}, {"machine_id": b["machine_id"]}):
             assert c.post(base, json={**ticket, **extra}).status_code == 404
-        mine = _made(c.post(base, json=ticket))
-        assert c.patch(f"/tickets/{mine['id']}", json={"your_name": "Sample A", "line_id": b["line_id"]}).status_code == 404
-        assert c.post(f"/tickets/{mine['id']}/comments", json={"your_name": "Sample A",
+        mine = a["ticket_id"]
+        assert c.patch(f"/tickets/{mine}", json={"your_name": "Sample A", "line_id": b["line_id"]}).status_code == 404
+        assert c.post(f"/tickets/{mine}/comments", json={"your_name": "Sample A",
                                                               "attachment_ids": [str(uuid.uuid4())]}).status_code == 404
-        batch = {"your_name": "Sample A", "ticket_ids": [mine["id"]], "action": "priority", "priority": "high"}
+        batch = {"your_name": "Sample A", "ticket_ids": [mine], "action": "priority", "priority": "high"}
         assert c.post(f"/plants/{b['plant_id']}/ticket-batches", json=batch).status_code == 404
+        link = {"kind": "board", "your_name": "Sample A"}
+        assert c.post(f"/plants/{b['plant_id']}/access-links", json=link).status_code == 404
 
 
 def test_a_board_link_given_a_ticket_is_still_a_board_link(rig, owner):
