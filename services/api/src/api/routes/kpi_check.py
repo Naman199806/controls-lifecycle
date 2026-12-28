@@ -5,16 +5,28 @@ GET /lines/{id}/kpi-check?from=&to=     one entry per production period starting
                                         stops logged, coverage warning, inputs and formulas; a summary per KPI;
                                         and plain words on what is independent for this import.
 
-Read-only: it reads imported MES exports (store.kpis) and computes with fixed rules (rules.kpi_check). No LLM.
+Our live number next to theirs (brief 369), a shift at a time:
+
+GET  /lines/{id}/kpi-check/shifts?from=&to=   each ended shift of the line's calendar: our numbers from the live
+                                              connection beside the plant's (export or typed), the difference split
+                                              into causes, the verdict against the agreed limits, notes
+POST /lines/{id}/kpi-check/theirs             a named person types the plant's numbers for one shift
+POST /lines/{id}/kpi-check/limits             the limits agreed with the plant (kept with the line's pilot)
+POST /lines/{id}/kpi-check/method             how the plant says it counts
+POST /lines/{id}/kpi-check/notes              why a difference is right or wrong (changes no number)
+
+Read-only toward plant systems: it reads imported MES exports and live-connection rows (store) and computes with fixed
+rules (rules.kpi_check). No LLM.
 """
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 from typing import Any, Literal, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+from rules.kpi_check import ShiftComparison, ShiftSummary
 
 from ..db import tenant_db
 from ..deps import require
@@ -229,4 +241,468 @@ def line_kpi_check(line_id: UUID,
         notes=notes, data=KpiCheckData(runs=len(runs), events=len(events)), source=chk.source)
 
 
-__all__ = ["check_line", "router"]
+# ---- our live number next to theirs (brief 369) --------------------------------------------------------------
+
+LIVE_DAYS = 14
+LIVE_MAX_DAYS = 92
+Metric = Literal["good", "rejects", "downtime_minutes", "stops", "availability", "oee"]
+
+
+def get_now() -> datetime:          # overridden in tests
+    return datetime.now(timezone.utc)
+
+
+class LiveCheckNote(BaseModel):
+    metric: Metric
+    stance: Literal["right", "wrong"]
+    reason: str
+    name: str
+    at: datetime
+
+
+class LiveCheckShift(ShiftComparison):
+    notes: list[LiveCheckNote] = Field(default_factory=list)
+
+
+class LiveCheckLimitValues(BaseModel):
+    """The largest difference that still counts as agreeing; availability and OEE in percentage points."""
+    model_config = ConfigDict(extra="forbid")
+
+    good: Optional[float] = Field(default=None, ge=0, le=1e9)
+    rejects: Optional[float] = Field(default=None, ge=0, le=1e9)
+    downtime_minutes: Optional[float] = Field(default=None, ge=0, le=1440)
+    stops: Optional[float] = Field(default=None, ge=0, le=100_000)
+    availability: Optional[float] = Field(default=None, ge=0, le=100)
+    oee: Optional[float] = Field(default=None, ge=0, le=100)
+
+
+class LiveCheckLimits(BaseModel):
+    values: LiveCheckLimitValues
+    agreed_by: str
+    at: datetime
+
+
+class LiveCheckMethodValues(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    planned_counted_as_downtime: bool = False
+    short_stop_minutes: Optional[float] = Field(default=None, gt=0, le=120)
+    count_machine_id: Optional[UUID] = None
+
+
+class LiveCheckMethod(BaseModel):
+    values: LiveCheckMethodValues
+    agreed_by: str
+    at: datetime
+
+
+class LiveCheckMachine(BaseModel):
+    id: UUID
+    name: str
+
+
+class LiveCheckOut(BaseModel):
+    line: KpiCheckRef
+    window: KpiCheckWindow
+    time_zone: str
+    shifts: list[LiveCheckShift] = Field(description="Ended shifts, newest first")
+    summary: ShiftSummary
+    limits: Optional[LiveCheckLimits] = Field(description="The limits that apply; null: none agreed, no verdict")
+    earlier_limits: list[LiveCheckLimits] = Field(description="What they replaced, newest first")
+    limits_agreed_after_start: bool = Field(description="The limits in force were entered after the pilot started")
+    method: Optional[LiveCheckMethod]
+    count_machine_id: Optional[UUID] = Field(description="The machine whose counter is the line's good and rejects")
+    count_machines: list[LiveCheckMachine]
+    has_pilot: bool
+    missing: list[Literal["calendar", "live_data", "count_machine", "plant_numbers"]]
+
+
+class LiveCheckTypedIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    shift_start: datetime = Field(description="Start of our shift these numbers are for")
+    name: str = Field(min_length=1, max_length=120)
+    good: Optional[int] = Field(default=None, ge=0, le=10_000_000)
+    rejects: Optional[int] = Field(default=None, ge=0, le=10_000_000)
+    downtime_minutes: Optional[float] = Field(default=None, ge=0, le=1440)
+    stops: Optional[int] = Field(default=None, ge=0, le=100_000)
+    availability: Optional[float] = Field(default=None, ge=0, le=100, description="Percent")
+    oee: Optional[float] = Field(default=None, ge=0, le=200, description="Percent")
+    ideal_cycle_seconds: Optional[float] = Field(default=None, gt=0, le=86_400)
+    their_start: Optional[datetime] = None
+    their_end: Optional[datetime] = None
+
+    @model_validator(mode="after")
+    def _something(self) -> "LiveCheckTypedIn":
+        if all(getattr(self, k) is None for k in ("good", "rejects", "downtime_minutes", "stops", "availability", "oee")):
+            raise ValueError("enter at least one of their numbers")
+        a, b = self.their_start, self.their_end
+        if (a is None) != (b is None) or (a is not None and not timedelta(0) < _utc(b) - _utc(a) <= timedelta(hours=24)):
+            raise ValueError("their shift needs a start and an end after it, at most 24 hours later")
+        return self
+
+
+class LiveCheckLimitsIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(min_length=1, max_length=120, description="Who agreed them at the plant")
+    values: LiveCheckLimitValues
+
+    @model_validator(mode="after")
+    def _something(self) -> "LiveCheckLimitsIn":
+        if not self.values.model_dump(exclude_none=True):
+            raise ValueError("set at least one limit")
+        return self
+
+
+class LiveCheckMethodIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(min_length=1, max_length=120)
+    values: LiveCheckMethodValues
+
+
+class LiveCheckNoteIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    shift_start: datetime
+    metric: Metric
+    stance: Literal["right", "wrong"]
+    reason: str = Field(min_length=1, max_length=1000)
+    name: str = Field(min_length=1, max_length=120)
+
+
+def _utc(t: datetime) -> datetime:
+    return t.replace(tzinfo=timezone.utc) if t.tzinfo is None else t.astimezone(timezone.utc)
+
+
+def _calendar(s: Any, line_id: UUID):
+    """The line's shift calendar as rules.shift takes it, or None."""
+    import store
+    from rules import shift as rs
+
+    cal = store.shifts.get_calendar(s, line_id)
+    if cal is None or not cal.shifts:
+        return None
+
+    def hm(v: Any) -> time:
+        h, m = str(v).split(":")[:2]
+        return time(int(h), int(m))
+
+    c = rs.Calendar(tz=cal.tz, shifts=tuple(rs.ShiftDef(name=str(x["name"]), start=hm(x["start"]), end=hm(x["end"]))
+                                            for x in cal.shifts))
+    try:
+        rs.validate_calendar(c)
+    except rs.ShiftCalendarError:
+        return None
+    return c
+
+
+def _recount(s: Any, line_id: UUID, machine_id: str, start: datetime, end: datetime) -> Optional[tuple[int, int]]:
+    """Good and rejects the live connection counted on one machine in (start, end], from its raw counter readings.
+    None when no reading of it is kept."""
+    import store
+    from rules import signals as sg
+
+    from .connections import _configs, _corrected, _signals
+
+    st = store.connections
+    total = None
+    for conn in st.list_connections(s, line_id=line_id, limit=200).items:
+        cs = _corrected(st, s, conn.id)
+        machines, addr = _configs(cs.get_map(s, conn.id), conn.line_id)
+        mine = {a: m for a, m in addr.items() if m[0] == machine_id and m[1] in ("good_count", "reject_count")}
+        if not mine:
+            continue
+        sigs = _signals(cs, s, conn.id, mine, start, end + timedelta(microseconds=1))
+        if not sigs:
+            continue
+        gaps = [(g.start, g.end) for g in cs.gaps_between(s, conn.id, start, end)]
+        got = sg.count_periods(sigs, [m for m in machines if m.machine_id == machine_id], [(start, end, None)], gaps)
+        good, rejects = sum(c.good for c in got), sum(c.reject for c in got)
+        total = (good, rejects) if total is None else (total[0] + good, total[1] + rejects)
+    return total
+
+
+def _ours_in(s: Any, line_id: UUID, machine_id: str, ours: tuple[int, int], w: Any,
+             theirs: tuple[datetime, datetime]) -> Optional[tuple[int, int]]:
+    """Our count over their window: ours over our window, less or plus the two edges that differ."""
+    good, rejects = ours
+    for a, b, sign in ((w.start, theirs[0], -1), (w.end, theirs[1], +1)):
+        if abs((b - a).total_seconds()) < 60:
+            continue
+        got = _recount(s, line_id, machine_id, min(a, b), max(a, b))
+        if got is None:
+            return None
+        direction = sign if b > a else -sign
+        good, rejects = good + direction * got[0], rejects + direction * got[1]
+    return max(good, 0), max(rejects, 0)
+
+
+def _overlap(a: datetime, b: datetime, c: datetime, d: datetime) -> float:
+    return max((min(b, d) - max(a, c)).total_seconds(), 0.0)
+
+
+def _unread(s: Any, line_id: UUID, start: datetime, end: datetime) -> list[tuple[datetime, datetime]]:
+    from store.not_read import line_not_read
+
+    got = line_not_read(s, line_id, start, end)
+    return [(datetime.fromisoformat(g["start"]), datetime.fromisoformat(g["end"])) for g in (got or {}).get("gaps", [])]
+
+
+def _pilot_of(s: Any, line_id: UUID) -> Any:
+    from store import pilot
+
+    return pilot.pilot_for_line(s, line_id)
+
+
+def compare_line(s: Any, line_id: UUID, start: datetime, end: datetime, *, now: datetime) -> LiveCheckOut:
+    """Every ended shift starting in [start, end): each side read from its own rows, compared by rules.kpi_check."""
+    import store
+    from rules import shift as rs
+    from rules.kpi_check import (CmpStop, CountRow, OurShift, ShiftInput, TheirMethod, TheirShift, compare_shift,
+                                 log_totals, summarize_shifts)
+    from store import kpi_check as db
+
+    name = store.lines.get(s, line_id).name                                      # 404 for another tenant's line
+    pilot = _pilot_of(s, line_id)
+    cal = _calendar(s, line_id)
+    pad = timedelta(days=1)
+    windows: list[Any] = []
+    if cal is not None:
+        windows = [w for w in rs.shift_windows(cal, start - pad, end + pad)]
+    mine = [w for w in windows if start <= w.start < end and w.end <= now]
+    lo, hi = start - pad, end + pad
+    live = db.live_counts(s, line_id, lo, hi) if mine else []
+    export = db.export_counts(s, line_id, lo, hi) if mine else []
+    live_stops = db.live_stops(s, line_id, lo, hi) if mine else []
+    log = db.export_stops(s, line_id, start - timedelta(days=7), end + timedelta(days=7)) if mine else []
+    typed = {t.shift_start: t for t in db.typed_between(s, line_id, start, end)}
+    notes = db.notes_between(s, line_id, start, end)
+    limit_rows = [t for t in db.terms(s, line_id, "limits")]
+    method_rows = db.terms(s, line_id, "method")
+    method_values = LiveCheckMethodValues(**method_rows[0].body) if method_rows else LiveCheckMethodValues()
+    method = TheirMethod(planned_counted_as_downtime=method_values.planned_counted_as_downtime,
+                         short_stop_minutes=method_values.short_stop_minutes)
+    limits = limit_rows[0].body if limit_rows else {}
+    machines = {r.machine_id: r.machine_name or r.machine_id for r in live if r.machine_id}
+    chosen = str(method_values.count_machine_id) if method_values.count_machine_id else None
+    counting = chosen if chosen in machines else (next(iter(machines)) if len(machines) == 1 else None)
+    source = "live connection" + "".join(
+        f" · {c.endpoint_label}" for c in store.connections.list_connections(s, line_id=line_id, limit=5).items)
+    unread = _unread(s, line_id, mine[0].start, max(w.end for w in mine)) if mine else []
+
+    # the plant's export rows, each in the shift it overlaps most (a row over half outside every shift is in none)
+    line_rows = [r for r in export if r.machine_id is None]
+    theirs_rows = line_rows or [r for r in export if r.machine_id == counting]
+    by_shift: dict[datetime, list[Any]] = {}
+    for r in theirs_rows:
+        best = max(windows, key=lambda w: _overlap(w.start, w.end, r.started_at, r.ended_at), default=None)
+        if best and _overlap(best.start, best.end, r.started_at, r.ended_at) > (r.ended_at - r.started_at).total_seconds() / 2:
+            by_shift.setdefault(best.start, []).append(r)
+
+    out: list[LiveCheckShift] = []
+    for w in mine:
+        counts = [r for r in live if w.start <= r.started_at < w.end]
+        counted = [r for r in counts if r.machine_id == counting]
+        stops = tuple(CmpStop(start=e.started_at, end=e.ended_at, planned=e.planned, machine_id=e.machine_id,
+                              reason=e.reason) for e in live_stops if e.ended_at > w.start and e.started_at < w.end)
+        ours = OurShift(
+            present=bool(counts or stops),
+            good=sum(r.good for r in counted) if counted else None,
+            rejects=sum(r.scrap for r in counted) if counted else None,
+            ideal_cycle_seconds=counted[0].ideal_cycle_seconds if counted else None,
+            stops=stops, unread=tuple((max(a, w.start), min(b, w.end)) for a, b in unread
+                                      if b > w.start and a < w.end), source=source)
+        rows = by_shift.get(w.start, [])
+        entry = typed.get(w.start)
+        values: dict[str, float] = {}
+        sources: dict[str, str] = {}
+
+        def put(metric: str, value: Optional[float], where: str) -> None:
+            if value is not None:
+                values[metric], sources[metric] = float(value), where
+
+        window = (min(r.started_at for r in rows), max(r.ended_at for r in rows)) if rows else None
+        cycle = None
+        if rows:
+            where = "export: " + ", ".join(sorted({f"{r.source_file} row {r.source_row}" for r in rows})[:4])
+            put("good", sum(r.good for r in rows), where)
+            put("rejects", sum(r.scrap for r in rows), where)
+            cycles = {r.ideal_cycle_seconds for r in rows}
+            cycle = next(iter(cycles)) if len(cycles) == 1 else None
+            for metric, attr in (("availability", "plant_availability"), ("oee", "plant_oee")):
+                got = [(getattr(r, attr), (r.ended_at - r.started_at).total_seconds()) for r in rows]
+                if all(v is not None for v, _ in got):
+                    put(metric, sum(v * d for v, d in got) / sum(d for _, d in got) * 100, where)
+        their_window = window or (w.start, w.end)
+        if entry and entry.typed.get("their_start"):
+            their_window = (datetime.fromisoformat(entry.typed["their_start"]),
+                            datetime.fromisoformat(entry.typed["their_end"]))
+        near = [CmpStop(start=e.started_at, end=e.ended_at, planned=e.planned, machine_id=e.machine_id,
+                        reason=e.reason) for e in log
+                if e.ended_at > their_window[0] and e.started_at < their_window[1]]
+        # their stop log covers this shift when it has a stop in it, or they gave this shift and it runs around it
+        covered = bool(near) or (bool(rows or entry) and any(e.started_at < their_window[1] for e in log)
+                                 and any(e.ended_at > their_window[0] for e in log))
+        if covered and (rows or entry):
+            where = "export: stop log" + "".join(f" {f}" for f in sorted({e.source_file for e in log if e.source_file})[:2])
+            down, n = log_totals(near, *their_window)
+            put("downtime_minutes", down, where)
+            put("stops", n, where)
+        if entry:
+            where = f"typed by {entry.typed_by}, {entry.created_at.date().isoformat()}"
+            for metric in ("good", "rejects", "downtime_minutes", "stops", "availability", "oee"):
+                put(metric, entry.typed.get(metric), where)
+            cycle = entry.typed.get("ideal_cycle_seconds") or cycle
+        theirs = None
+        if values:
+            theirs = TheirShift(values=values, sources=sources, window=their_window,
+                                stops=tuple(near) if covered else None, ideal_cycle_seconds=cycle,
+                                rows=tuple(CountRow(r.started_at, r.ended_at, r.good, r.scrap) for r in rows))
+        recount = None
+        if theirs and ours.good is not None:
+            recount = _ours_in(s, line_id, counting, (ours.good, ours.rejects or 0), w, their_window)
+        got = compare_shift(ShiftInput(key=w.start.isoformat(), label=w.key, start=w.start, end=w.end, ours=ours,
+                                       theirs=theirs, ours_in_their_window=recount), method=method, limits=limits)
+        out.append(LiveCheckShift(**got.model_dump(), notes=[
+            LiveCheckNote(metric=n.metric, stance=n.stance, reason=n.reason, name=n.noted_by, at=n.created_at)
+            for n in notes if n.shift_start == w.start]))
+    out.sort(key=lambda x: x.start, reverse=True)
+
+    def shown(t: Any) -> LiveCheckLimits:
+        return LiveCheckLimits(values=LiveCheckLimitValues(**t.body), agreed_by=t.agreed_by, at=t.created_at)
+
+    missing: list[str] = []
+    if cal is None:
+        missing.append("calendar")
+    elif mine and not (live or live_stops):
+        missing.append("live_data")
+    if len(machines) > 1 and counting is None:
+        missing.append("count_machine")
+    if mine and all(x.not_compared_reason == "no_plant_number" for x in out):
+        missing.append("plant_numbers")
+    return LiveCheckOut(
+        line=KpiCheckRef(id=line_id, name=name), window=KpiCheckWindow(start=start, end=end),
+        time_zone=cal.tz if cal else "UTC", shifts=out, summary=summarize_shifts(out),
+        limits=shown(limit_rows[0]) if limit_rows else None, earlier_limits=[shown(t) for t in limit_rows[1:]],
+        limits_agreed_after_start=bool(limit_rows and pilot and limit_rows[0].created_at.date() > pilot.start_date),
+        method=LiveCheckMethod(values=method_values, agreed_by=method_rows[0].agreed_by, at=method_rows[0].created_at)
+        if method_rows else None,
+        count_machine_id=counting, count_machines=[LiveCheckMachine(id=k, name=v) for k, v in
+                                                   sorted(machines.items(), key=lambda x: (x[1], x[0]))],
+        has_pilot=pilot is not None, missing=missing)  # type: ignore[arg-type]
+
+
+REPORT_METRICS = {"good": ("Good parts", "parts"), "rejects": ("Rejects", "parts"),
+                  "downtime_minutes": ("Downtime", "min"), "stops": ("Stops", "stops"),
+                  "availability": ("Availability", "points"), "oee": ("OEE", "points")}
+REPORT_CAUSES = {"shift_start": "another shift start", "time_not_read": "time not read",
+                 "planned": "planned stops counted differently", "short_stops": "short stops they leave out",
+                 "ideal_cycle": "another ideal cycle time", "only_ours": "stops only we have",
+                 "only_theirs": "stops only they have"}
+REPORT_REASONS = {"no_plant_number": "no number from the plant", "no_live_data": "no live data",
+                  "limited_number_missing": "a number with a limit is missing"}
+
+
+def report_lines(check: LiveCheckOut) -> tuple[str, ...]:
+    """The pilot report's section, in fixed sentences: shifts compared, how many were inside the limits, what the
+    rest was. None when the line has no shift calendar (there are no shifts to speak of)."""
+    s = check.summary
+    if not s.shifts:
+        return ()
+    out = [f"{check.window.start.date().isoformat()} to {check.window.end.date().isoformat()}: {s.shifts} shifts, "
+           f"{s.compared} compared, {s.not_compared} not compared."]
+    if check.limits:
+        v = check.limits.values.model_dump(exclude_none=True)
+        agreed = ", ".join(f"{REPORT_METRICS[k][0]} {x:g} {REPORT_METRICS[k][1]}" for k, x in v.items())
+        out.append(f"Limits agreed by {check.limits.agreed_by}, {check.limits.at.date().isoformat()}: {agreed}.")
+        for old in check.earlier_limits[:3]:
+            was = ", ".join(f"{REPORT_METRICS[k][0]} {x:g}" for k, x in
+                            old.values.model_dump(exclude_none=True).items())
+            out.append(f"The limits were changed. Before ({old.agreed_by}, {old.at.date().isoformat()}): {was}.")
+        if check.limits_agreed_after_start:
+            out.append("The limits in force were entered after the pilot started.")
+        out.append(f"Inside the limits: {s.inside}. Outside: {s.outside}.")
+    else:
+        out.append("No limits were agreed with the plant, so no shift is called agreeing or not.")
+    for reason, n in sorted(s.not_compared_reasons.items()):
+        out.append(f"Not compared, {REPORT_REASONS[reason]}: {n}.")
+    for metric in sorted(set(s.causes) | set(s.not_explained), key=list(REPORT_METRICS).index):
+        label, unit = REPORT_METRICS[metric]
+        bits = [f"{REPORT_CAUSES[c]} {x:g} {unit}" for c, x in sorted(s.causes.get(metric, {}).items())]
+        if metric in s.not_explained:
+            bits.append(f"not explained {s.not_explained[metric]:g} {unit}")
+        if bits:
+            out.append(f"{label} differences were: " + "; ".join(bits) + ".")
+    return tuple(out)
+
+
+def _live_window(frm: Optional[str], to: Optional[str], now: datetime) -> tuple[datetime, datetime]:
+    end = _when(to, "to") or now
+    start = _when(frm, "from") or end - timedelta(days=LIVE_DAYS)
+    if end <= start:
+        raise HTTPException(422, "to must be after from")
+    if end - start > timedelta(days=LIVE_MAX_DAYS):
+        raise HTTPException(422, f"at most {LIVE_MAX_DAYS} days at a time")
+    return start, end
+
+
+@router.get("/lines/{line_id}/kpi-check/shifts", response_model=LiveCheckOut)
+def live_check(line_id: UUID,
+               frm: Optional[str] = Query(default=None, alias="from",
+                                          description="Start (ISO 8601, UTC); default 14 days before to"),
+               to: Optional[str] = Query(default=None, description="End (ISO 8601, UTC); default now"),
+               principal=Depends(require("plant:read")), now: datetime = Depends(get_now)) -> LiveCheckOut:
+    start, end = _live_window(frm, to, now)
+    with tenant_db(principal) as s:
+        return compare_line(s, line_id, start, end, now=now)
+
+
+@router.post("/lines/{line_id}/kpi-check/theirs", status_code=204, response_class=Response)
+def type_theirs(line_id: UUID, body: LiveCheckTypedIn, principal=Depends(require("plant:write"))) -> Response:
+    from store import kpi_check as db
+
+    values = body.model_dump(exclude={"shift_start", "name"}, exclude_none=True)
+    for k in ("their_start", "their_end"):
+        if k in values:
+            values[k] = _utc(values[k]).isoformat()
+    with tenant_db(principal) as s:
+        db.add_typed(s, line_id, _utc(body.shift_start), values, body.name.strip())
+    return Response(status_code=204)
+
+
+@router.post("/lines/{line_id}/kpi-check/limits", status_code=204, response_class=Response)
+def set_limits(line_id: UUID, body: LiveCheckLimitsIn, principal=Depends(require("plant:write"))) -> Response:
+    import store
+    from store import kpi_check as db
+
+    with tenant_db(principal) as s:
+        store.lines.get(s, line_id)                                             # 404 for another tenant's line
+        pilot = _pilot_of(s, line_id)
+        if pilot is None:
+            raise HTTPException(409, "The limits are kept with the line's pilot: start the pilot first")
+        db.add_terms(s, line_id, "limits", body.values.model_dump(exclude_none=True), body.name.strip(), pilot.id)
+    return Response(status_code=204)
+
+
+@router.post("/lines/{line_id}/kpi-check/method", status_code=204, response_class=Response)
+def set_method(line_id: UUID, body: LiveCheckMethodIn, principal=Depends(require("plant:write"))) -> Response:
+    from store import kpi_check as db
+
+    with tenant_db(principal) as s:
+        db.add_terms(s, line_id, "method", body.values.model_dump(mode="json", exclude_none=True), body.name.strip())
+    return Response(status_code=204)
+
+
+@router.post("/lines/{line_id}/kpi-check/notes", status_code=204, response_class=Response)
+def add_note(line_id: UUID, body: LiveCheckNoteIn, principal=Depends(require("plant:write"))) -> Response:
+    from store import kpi_check as db
+
+    with tenant_db(principal) as s:
+        db.add_note(s, line_id, shift_start=_utc(body.shift_start), metric=body.metric, stance=body.stance,
+                    reason=body.reason.strip(), noted_by=body.name.strip())
+    return Response(status_code=204)
+
+
+__all__ = ["LiveCheck", "check_line", "compare_line", "router"]

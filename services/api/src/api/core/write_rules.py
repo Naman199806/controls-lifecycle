@@ -193,6 +193,8 @@ DELETE /pilot-results/{result_id}
 PATCH /pilots/{pilot_id}
 POST /lines/{line_id}/pilot
 POST /pilot-results/{result_id}/confirm
+POST /lines/{line_id}/kpi-check/limits
+POST /lines/{line_id}/kpi-check/method
 POST /pilots/{pilot_id}/baseline
 DELETE /lines/{line_id}/pilot-ready/baseline-lock
 POST /lines/{line_id}/pilot-ready/baseline-lock
@@ -494,6 +496,8 @@ POST /moc/{moc_id}/verify
 POST /partner-links/{link_id}/confirm
 POST /partner-links/{link_id}/reject
 POST /pilots/{pilot_id}/results
+POST /lines/{line_id}/kpi-check/notes
+POST /lines/{line_id}/kpi-check/theirs
 POST /plans/{plan_id}/criteria/{key}/evidence
 PATCH /plc-versions/{version_id}
 POST /plc-changes/{change_id}/attach

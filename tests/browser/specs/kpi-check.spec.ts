@@ -47,3 +47,41 @@ test.describe("kpi check", () => {
     await expect(table.getByRole("button", { name: "2026-12-03" })).toHaveAttribute("aria-expanded", "true");
   });
 });
+
+/** Brief 369: our live number beside the plant's, on the synthetic sample: verdict, causes, stops to walk to, a note. */
+test.describe("live against theirs", () => {
+  test("shifts side by side, what is left unexplained, and a note that changes no number", async ({ page }) => {
+    await page.goto(PAGE);
+    await page.getByRole("link", { name: "Live against theirs" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Does our live OEE match the plant's? If not, why?" })).toBeVisible();
+    await expect(page.locator("[data-answer]").filter(visible)).toContainText("1 of 3 shifts are inside the agreed limits. Outside: 1. Not compared: 1.");
+    await expect(page.getByRole("main").getByText("Sample data")).toBeVisible();
+
+    const largest = page.getByRole("region", { name: "Largest unexplained stops" });
+    await expect(largest.getByRole("listitem").first()).toContainText("Infeed jam");
+    await expect(largest.getByRole("listitem").first()).toContainText("No stop here");
+
+    // The shift outside the limits is open: both numbers, their sources, the causes and the rest.
+    const good = page.locator('[data-metric="good"]').filter(visible).first();
+    await expect(good).toContainText("Their export: sample-counts.csv row 2");
+    await expect(good).toContainText("Live connection · Sample PLC");
+    await expect(good).toContainText("Another shift start");
+    await expect(good).toContainText("Not explained");
+    await expect(good).toContainText("Over the limit of 10");
+
+    const oee = await page.locator('[data-metric="oee"]').filter(visible).first().innerText();
+    await page.getByText("Note why a difference is right or wrong").filter(visible).first().click();
+    await page.getByLabel("Reason").filter(visible).fill("Their sheet was filled in the next morning.");
+    await page.getByLabel("Your name").filter(visible).fill("Sample supervisor");
+    await page.getByRole("button", { name: "Save the note" }).click();
+    await expect(page.getByText("Their sheet was filled in the next morning.")).toBeVisible();
+    expect(await page.locator('[data-metric="oee"]').filter(visible).first().innerText()).toBe(oee);
+  });
+
+  test("in Spanish", async ({ page }) => {
+    await page.addInitScript(() => window.localStorage.setItem("rl.locale", "es"));
+    await page.goto(`${PAGE}?view=live`);
+    await expect(page.getByRole("heading", { level: 1, name: "¿Coincide nuestro OEE en vivo con el de la planta? Si no, ¿por qué?" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Paros más largos sin explicar" })).toBeVisible();
+  });
+});
