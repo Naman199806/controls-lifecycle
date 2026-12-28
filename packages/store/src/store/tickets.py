@@ -23,7 +23,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Any, Mapping, Optional, Sequence
 from uuid import UUID
 
-from ._sql import execute, one_or_none, rows
+from ._sql import execute, one_or_none, require_visible, rows
 from .errors import StoreInvalidInput, StoreInvalidTransition, StoreNotFound
 from .pagination import Page, clamp_limit, decode_cursor, encode_cursor
 from .session import TenantSession
@@ -332,6 +332,7 @@ def create(s: TenantSession, plant_id: UUID, *, title: str, by: Person, owner: O
         raise _bad("TICKET_PRIORITY_UNKNOWN", "unknown priority", priority=priority)
     if one_or_none(s, "select 1 as x from plant where id = :p", p=plant_id) is None:
         raise StoreNotFound(f"plant {plant_id} not found")      # a plant of another tenant is invisible (RLS), so it is a 404, not a ticket
+    _require_own(s, line_id, machine_id)
     number = one_or_none(s, "insert into ticket_counter (tenant_id, plant_id, last_number) values (:t, :p, 1001) "
                             "on conflict (tenant_id, plant_id) do update set last_number = ticket_counter.last_number + 1 "
                             "returning last_number", t=s.tenant_id, p=plant_id).last_number
@@ -349,6 +350,14 @@ def create(s: TenantSession, plant_id: UUID, *, title: str, by: Person, owner: O
     _follow(s, tid, [owner, by, *assignees])
     _event(s, tid, "created", f"Created from {source_label}" if source_label else "Created", by)
     return get(s, tid)
+
+
+def _require_own(s: TenantSession, line_id: Optional[UUID], machine_id: Optional[UUID]) -> None:
+    """A foreign key check skips row security, so another company's line or machine would be stored (brief 370)."""
+    if line_id is not None:
+        require_visible(s, "line", line_id)
+    if machine_id is not None:
+        require_visible(s, "machine", machine_id)
 
 
 def _field_line(key: str, val: Any) -> str:
@@ -381,6 +390,7 @@ _FIELDS = {"title", "description", "kind", "priority", "due_on", "team", "labels
 def update_fields(s: TenantSession, ticket_id: UUID, by: Person, **changes: Any) -> dict[str, Any]:
     """Change plain fields. Each changed field adds one line to the timeline (who and when)."""
     cur = get(s, ticket_id)
+    _require_own(s, changes.get("line_id"), changes.get("machine_id"))
     sets: list[str] = []
     params: dict[str, Any] = {"id": ticket_id}
     lines: list[str] = []
@@ -478,6 +488,11 @@ def add_comment(s: TenantSession, ticket_id: UUID, by: Person, text: str, *, att
     if len(text) > MAX_COMMENT:
         raise _bad("TICKET_COMMENT_TOO_LONG", f"A comment can be up to {MAX_COMMENT} characters.")
     get(s, ticket_id)
+    if attachment_ids:
+        n = one_or_none(s, "select count(*) as n from ticket_attachment where ticket_id = :tk and id = any(:ids)",
+                        tk=ticket_id, ids=list(attachment_ids)).n
+        if n != len(set(attachment_ids)):
+            raise StoreNotFound("That file is not on this ticket.")
     mentioned = set(mention_names(text, [n for _, n in people]))
     eid = _event(s, ticket_id, "comment", "Comment", by, body=text or None, attachment_ids=attachment_ids)
     if attachment_ids:

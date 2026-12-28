@@ -11486,6 +11486,35 @@
         "title": "Cause",
         "type": "object"
       },
+      "CausePart": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "number"
+          },
+          "cause": {
+            "title": "Cause",
+            "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          }
+        },
+        "required": [
+          "cause",
+          "amount"
+        ],
+        "title": "CausePart",
+        "type": "object"
+      },
       "CellOut": {
         "properties": {
           "confirmed_at": {
@@ -31478,6 +31507,21 @@
             ],
             "title": "Quiet For S"
           },
+          "reading": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ReadStretchIn"
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reading"
+          },
           "resubscribed": {
             "anyOf": [
               {
@@ -45425,6 +45469,692 @@
         "title": "Links",
         "type": "object"
       },
+      "LiveCheckLimitValues": {
+        "additionalProperties": false,
+        "description": "The largest difference that still counts as agreeing; availability and OEE in percentage points.",
+        "properties": {
+          "availability": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability"
+          },
+          "downtime_minutes": {
+            "anyOf": [
+              {
+                "maximum": 1440.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Downtime Minutes"
+          },
+          "good": {
+            "anyOf": [
+              {
+                "maximum": 1000000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Good"
+          },
+          "oee": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oee"
+          },
+          "rejects": {
+            "anyOf": [
+              {
+                "maximum": 1000000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejects"
+          },
+          "stops": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stops"
+          }
+        },
+        "title": "LiveCheckLimitValues",
+        "type": "object"
+      },
+      "LiveCheckLimits": {
+        "properties": {
+          "agreed_by": {
+            "title": "Agreed By",
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "values": {
+            "$ref": "#/components/schemas/LiveCheckLimitValues"
+          }
+        },
+        "required": [
+          "values",
+          "agreed_by",
+          "at"
+        ],
+        "title": "LiveCheckLimits",
+        "type": "object"
+      },
+      "LiveCheckLimitsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "description": "Who agreed them at the plant",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "values": {
+            "$ref": "#/components/schemas/LiveCheckLimitValues"
+          }
+        },
+        "required": [
+          "name",
+          "values"
+        ],
+        "title": "LiveCheckLimitsIn",
+        "type": "object"
+      },
+      "LiveCheckMachine": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "LiveCheckMachine",
+        "type": "object"
+      },
+      "LiveCheckMethod": {
+        "properties": {
+          "agreed_by": {
+            "title": "Agreed By",
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "values": {
+            "$ref": "#/components/schemas/LiveCheckMethodValues"
+          }
+        },
+        "required": [
+          "values",
+          "agreed_by",
+          "at"
+        ],
+        "title": "LiveCheckMethod",
+        "type": "object"
+      },
+      "LiveCheckMethodIn": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "values": {
+            "$ref": "#/components/schemas/LiveCheckMethodValues"
+          }
+        },
+        "required": [
+          "name",
+          "values"
+        ],
+        "title": "LiveCheckMethodIn",
+        "type": "object"
+      },
+      "LiveCheckMethodValues": {
+        "additionalProperties": false,
+        "properties": {
+          "count_machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count Machine Id"
+          },
+          "planned_counted_as_downtime": {
+            "default": false,
+            "title": "Planned Counted As Downtime",
+            "type": "boolean"
+          },
+          "short_stop_minutes": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 120.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Short Stop Minutes"
+          }
+        },
+        "title": "LiveCheckMethodValues",
+        "type": "object"
+      },
+      "LiveCheckNote": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "metric": {
+            "enum": [
+              "good",
+              "rejects",
+              "downtime_minutes",
+              "stops",
+              "availability",
+              "oee"
+            ],
+            "title": "Metric",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "stance": {
+            "enum": [
+              "right",
+              "wrong"
+            ],
+            "title": "Stance",
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric",
+          "stance",
+          "reason",
+          "name",
+          "at"
+        ],
+        "title": "LiveCheckNote",
+        "type": "object"
+      },
+      "LiveCheckNoteIn": {
+        "additionalProperties": false,
+        "properties": {
+          "metric": {
+            "enum": [
+              "good",
+              "rejects",
+              "downtime_minutes",
+              "stops",
+              "availability",
+              "oee"
+            ],
+            "title": "Metric",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "shift_start": {
+            "format": "date-time",
+            "title": "Shift Start",
+            "type": "string"
+          },
+          "stance": {
+            "enum": [
+              "right",
+              "wrong"
+            ],
+            "title": "Stance",
+            "type": "string"
+          }
+        },
+        "required": [
+          "shift_start",
+          "metric",
+          "stance",
+          "reason",
+          "name"
+        ],
+        "title": "LiveCheckNoteIn",
+        "type": "object"
+      },
+      "LiveCheckOut": {
+        "properties": {
+          "count_machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The machine whose counter is the line's good and rejects",
+            "title": "Count Machine Id"
+          },
+          "count_machines": {
+            "items": {
+              "$ref": "#/components/schemas/LiveCheckMachine"
+            },
+            "title": "Count Machines",
+            "type": "array"
+          },
+          "earlier_limits": {
+            "description": "What they replaced, newest first",
+            "items": {
+              "$ref": "#/components/schemas/LiveCheckLimits"
+            },
+            "title": "Earlier Limits",
+            "type": "array"
+          },
+          "has_pilot": {
+            "title": "Has Pilot",
+            "type": "boolean"
+          },
+          "limits": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LiveCheckLimits"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The limits that apply; null: none agreed, no verdict"
+          },
+          "limits_agreed_after_start": {
+            "description": "The limits in force were entered after the pilot started",
+            "title": "Limits Agreed After Start",
+            "type": "boolean"
+          },
+          "line": {
+            "$ref": "#/components/schemas/KpiCheckRef"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LiveCheckMethod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing": {
+            "items": {
+              "enum": [
+                "calendar",
+                "live_data",
+                "count_machine",
+                "plant_numbers"
+              ],
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "shifts": {
+            "description": "Ended shifts, newest first",
+            "items": {
+              "$ref": "#/components/schemas/LiveCheckShift"
+            },
+            "title": "Shifts",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ShiftSummary"
+          },
+          "time_zone": {
+            "title": "Time Zone",
+            "type": "string"
+          },
+          "window": {
+            "$ref": "#/components/schemas/KpiCheckWindow"
+          }
+        },
+        "required": [
+          "line",
+          "window",
+          "time_zone",
+          "shifts",
+          "summary",
+          "limits",
+          "earlier_limits",
+          "limits_agreed_after_start",
+          "method",
+          "count_machine_id",
+          "count_machines",
+          "has_pilot",
+          "missing"
+        ],
+        "title": "LiveCheckOut",
+        "type": "object"
+      },
+      "LiveCheckShift": {
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/MetricRow"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "not_compared_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Not Compared Reason"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/LiveCheckNote"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "inside",
+              "outside",
+              "not_compared",
+              "no_limits"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "their_end": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Their End"
+          },
+          "their_start": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Their Start"
+          },
+          "unexplained_stops": {
+            "items": {
+              "$ref": "#/components/schemas/StopPair"
+            },
+            "title": "Unexplained Stops",
+            "type": "array"
+          },
+          "unread_minutes": {
+            "title": "Unread Minutes",
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "start",
+          "end",
+          "their_start",
+          "their_end",
+          "status",
+          "not_compared_reason",
+          "unread_minutes",
+          "metrics",
+          "unexplained_stops"
+        ],
+        "title": "LiveCheckShift",
+        "type": "object"
+      },
+      "LiveCheckTypedIn": {
+        "additionalProperties": false,
+        "properties": {
+          "availability": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Percent",
+            "title": "Availability"
+          },
+          "downtime_minutes": {
+            "anyOf": [
+              {
+                "maximum": 1440.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Downtime Minutes"
+          },
+          "good": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Good"
+          },
+          "ideal_cycle_seconds": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 86400.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ideal Cycle Seconds"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "oee": {
+            "anyOf": [
+              {
+                "maximum": 200.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Percent",
+            "title": "Oee"
+          },
+          "rejects": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejects"
+          },
+          "shift_start": {
+            "description": "Start of our shift these numbers are for",
+            "format": "date-time",
+            "title": "Shift Start",
+            "type": "string"
+          },
+          "stops": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stops"
+          },
+          "their_end": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Their End"
+          },
+          "their_start": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Their Start"
+          }
+        },
+        "required": [
+          "shift_start",
+          "name"
+        ],
+        "title": "LiveCheckTypedIn",
+        "type": "object"
+      },
       "LiveConnectionOut": {
         "properties": {
           "automation": {
@@ -53533,6 +54263,126 @@
           "readings"
         ],
         "title": "MeterOut",
+        "type": "object"
+      },
+      "MetricRow": {
+        "properties": {
+          "difference": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difference"
+          },
+          "inside": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inside"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "not_explained": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Not Explained"
+          },
+          "ours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ours"
+          },
+          "ours_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ours Source"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/CausePart"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "parts_cancel": {
+            "default": false,
+            "title": "Parts Cancel",
+            "type": "boolean"
+          },
+          "theirs": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Theirs"
+          },
+          "theirs_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Theirs Source"
+          }
+        },
+        "required": [
+          "metric",
+          "theirs",
+          "theirs_source",
+          "ours",
+          "ours_source",
+          "difference",
+          "parts",
+          "not_explained"
+        ],
+        "title": "MetricRow",
         "type": "object"
       },
       "MigrationCutoverIn": {
@@ -79587,6 +80437,50 @@
         "title": "ReadOnlyProofRead",
         "type": "object"
       },
+      "ReadStretchIn": {
+        "additionalProperties": false,
+        "description": "A stretch in which the collector was really reading this source (brief 368), by the server's clock.",
+        "properties": {
+          "ended": {
+            "anyOf": [
+              {
+                "enum": [
+                  "stopped",
+                  "source_down",
+                  "power_off"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "until": {
+            "format": "date-time",
+            "title": "Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "start",
+          "until"
+        ],
+        "title": "ReadStretchIn",
+        "type": "object"
+      },
       "ReadinessCapabilityOut": {
         "properties": {
           "fix_kind": {
@@ -92764,6 +93658,71 @@
         "title": "ShiftSafetyOut",
         "type": "object"
       },
+      "ShiftSummary": {
+        "properties": {
+          "causes": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            "title": "Causes",
+            "type": "object"
+          },
+          "compared": {
+            "title": "Compared",
+            "type": "integer"
+          },
+          "inside": {
+            "title": "Inside",
+            "type": "integer"
+          },
+          "no_limits": {
+            "title": "No Limits",
+            "type": "integer"
+          },
+          "not_compared": {
+            "title": "Not Compared",
+            "type": "integer"
+          },
+          "not_compared_reasons": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Not Compared Reasons",
+            "type": "object"
+          },
+          "not_explained": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Not Explained",
+            "type": "object"
+          },
+          "outside": {
+            "title": "Outside",
+            "type": "integer"
+          },
+          "shifts": {
+            "title": "Shifts",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "shifts",
+          "compared",
+          "inside",
+          "outside",
+          "not_compared",
+          "no_limits",
+          "not_compared_reasons",
+          "causes",
+          "not_explained"
+        ],
+        "title": "ShiftSummary",
+        "type": "object"
+      },
       "SidebarPrefs": {
         "properties": {
           "groups": {
@@ -93467,6 +94426,21 @@
             "default": false,
             "title": "Late",
             "type": "boolean"
+          },
+          "reading": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ReadStretchIn"
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reading"
           },
           "sent_at": {
             "anyOf": [
@@ -98273,6 +99247,41 @@
         "title": "StopMode",
         "type": "object"
       },
+      "StopPair": {
+        "properties": {
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "ours": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StopSide"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theirs": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StopSide"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ours",
+          "theirs",
+          "minutes"
+        ],
+        "title": "StopPair",
+        "type": "object"
+      },
       "StopPartOut": {
         "properties": {
           "department_key": {
@@ -98417,6 +99426,12 @@
             ],
             "description": "None while the stop is still running",
             "title": "Minutes"
+          },
+          "not_read_after": {
+            "default": false,
+            "description": "Reading ended when this stop did: what the machine did next is not known (brief 368)",
+            "title": "Not Read After",
+            "type": "boolean"
           },
           "running": {
             "title": "Running",
@@ -98931,6 +99946,43 @@
           "state"
         ],
         "title": "StopSection",
+        "type": "object"
+      },
+      "StopSide": {
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "minutes",
+          "reason"
+        ],
+        "title": "StopSide",
         "type": "object"
       },
       "StopSplitIn": {
@@ -138597,6 +139649,269 @@
           }
         },
         "summary": "Line Kpi Check",
+        "tags": [
+          "kpis"
+        ]
+      }
+    },
+    "/lines/{line_id}/kpi-check/limits": {
+      "post": {
+        "operationId": "set_limits_lines__line_id__kpi_check_limits_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveCheckLimitsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Limits",
+        "tags": [
+          "kpis"
+        ]
+      }
+    },
+    "/lines/{line_id}/kpi-check/method": {
+      "post": {
+        "operationId": "set_method_lines__line_id__kpi_check_method_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveCheckMethodIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Method",
+        "tags": [
+          "kpis"
+        ]
+      }
+    },
+    "/lines/{line_id}/kpi-check/notes": {
+      "post": {
+        "operationId": "add_note_lines__line_id__kpi_check_notes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveCheckNoteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Note",
+        "tags": [
+          "kpis"
+        ]
+      }
+    },
+    "/lines/{line_id}/kpi-check/shifts": {
+      "get": {
+        "operationId": "live_check_lines__line_id__kpi_check_shifts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start (ISO 8601, UTC); default 14 days before to",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Start (ISO 8601, UTC); default 14 days before to",
+              "title": "From"
+            }
+          },
+          {
+            "description": "End (ISO 8601, UTC); default now",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "End (ISO 8601, UTC); default now",
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveCheckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Live Check",
+        "tags": [
+          "kpis"
+        ]
+      }
+    },
+    "/lines/{line_id}/kpi-check/theirs": {
+      "post": {
+        "operationId": "type_theirs_lines__line_id__kpi_check_theirs_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveCheckTypedIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Type Theirs",
         "tags": [
           "kpis"
         ]

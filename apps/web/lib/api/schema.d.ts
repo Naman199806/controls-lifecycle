@@ -6116,6 +6116,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/kpi-check/limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Limits */
+        post: operations["set_limits_lines__line_id__kpi_check_limits_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/kpi-check/method": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Method */
+        post: operations["set_method_lines__line_id__kpi_check_method_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/kpi-check/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Note */
+        post: operations["add_note_lines__line_id__kpi_check_notes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/kpi-check/shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Live Check */
+        get: operations["live_check_lines__line_id__kpi_check_shifts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/kpi-check/theirs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Type Theirs */
+        post: operations["type_theirs_lines__line_id__kpi_check_theirs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/kpis": {
         parameters: {
             query?: never;
@@ -23320,6 +23405,15 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** CausePart */
+        CausePart: {
+            /** Amount */
+            amount: number;
+            /** Cause */
+            cause: string;
+            /** Minutes */
+            minutes?: number | null;
+        };
         /** CellOut */
         CellOut: {
             /** Confirmed At */
@@ -30436,6 +30530,8 @@ export interface components {
             error?: string | null;
             /** Quiet For S */
             quiet_for_s?: number | null;
+            /** Reading */
+            reading?: components["schemas"]["ReadStretchIn"][] | null;
             resubscribed?: components["schemas"]["ResubscribedIn"] | null;
             /** Sent At */
             sent_at?: string | null;
@@ -35510,6 +35606,235 @@ export interface components {
             /** Machine */
             machine?: string | null;
         };
+        /**
+         * LiveCheckLimitValues
+         * @description The largest difference that still counts as agreeing; availability and OEE in percentage points.
+         */
+        LiveCheckLimitValues: {
+            /** Availability */
+            availability?: number | null;
+            /** Downtime Minutes */
+            downtime_minutes?: number | null;
+            /** Good */
+            good?: number | null;
+            /** Oee */
+            oee?: number | null;
+            /** Rejects */
+            rejects?: number | null;
+            /** Stops */
+            stops?: number | null;
+        };
+        /** LiveCheckLimits */
+        LiveCheckLimits: {
+            /** Agreed By */
+            agreed_by: string;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            values: components["schemas"]["LiveCheckLimitValues"];
+        };
+        /** LiveCheckLimitsIn */
+        LiveCheckLimitsIn: {
+            /**
+             * Name
+             * @description Who agreed them at the plant
+             */
+            name: string;
+            values: components["schemas"]["LiveCheckLimitValues"];
+        };
+        /** LiveCheckMachine */
+        LiveCheckMachine: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** LiveCheckMethod */
+        LiveCheckMethod: {
+            /** Agreed By */
+            agreed_by: string;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            values: components["schemas"]["LiveCheckMethodValues"];
+        };
+        /** LiveCheckMethodIn */
+        LiveCheckMethodIn: {
+            /** Name */
+            name: string;
+            values: components["schemas"]["LiveCheckMethodValues"];
+        };
+        /** LiveCheckMethodValues */
+        LiveCheckMethodValues: {
+            /** Count Machine Id */
+            count_machine_id?: string | null;
+            /**
+             * Planned Counted As Downtime
+             * @default false
+             */
+            planned_counted_as_downtime: boolean;
+            /** Short Stop Minutes */
+            short_stop_minutes?: number | null;
+        };
+        /** LiveCheckNote */
+        LiveCheckNote: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Metric
+             * @enum {string}
+             */
+            metric: "good" | "rejects" | "downtime_minutes" | "stops" | "availability" | "oee";
+            /** Name */
+            name: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Stance
+             * @enum {string}
+             */
+            stance: "right" | "wrong";
+        };
+        /** LiveCheckNoteIn */
+        LiveCheckNoteIn: {
+            /**
+             * Metric
+             * @enum {string}
+             */
+            metric: "good" | "rejects" | "downtime_minutes" | "stops" | "availability" | "oee";
+            /** Name */
+            name: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Shift Start
+             * Format: date-time
+             */
+            shift_start: string;
+            /**
+             * Stance
+             * @enum {string}
+             */
+            stance: "right" | "wrong";
+        };
+        /** LiveCheckOut */
+        LiveCheckOut: {
+            /**
+             * Count Machine Id
+             * @description The machine whose counter is the line's good and rejects
+             */
+            count_machine_id: string | null;
+            /** Count Machines */
+            count_machines: components["schemas"]["LiveCheckMachine"][];
+            /**
+             * Earlier Limits
+             * @description What they replaced, newest first
+             */
+            earlier_limits: components["schemas"]["LiveCheckLimits"][];
+            /** Has Pilot */
+            has_pilot: boolean;
+            /** @description The limits that apply; null: none agreed, no verdict */
+            limits: components["schemas"]["LiveCheckLimits"] | null;
+            /**
+             * Limits Agreed After Start
+             * @description The limits in force were entered after the pilot started
+             */
+            limits_agreed_after_start: boolean;
+            line: components["schemas"]["KpiCheckRef"];
+            method: components["schemas"]["LiveCheckMethod"] | null;
+            /** Missing */
+            missing: ("calendar" | "live_data" | "count_machine" | "plant_numbers")[];
+            /**
+             * Shifts
+             * @description Ended shifts, newest first
+             */
+            shifts: components["schemas"]["LiveCheckShift"][];
+            summary: components["schemas"]["ShiftSummary"];
+            /** Time Zone */
+            time_zone: string;
+            window: components["schemas"]["KpiCheckWindow"];
+        };
+        /** LiveCheckShift */
+        LiveCheckShift: {
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Metrics */
+            metrics: components["schemas"]["MetricRow"][];
+            /** Not Compared Reason */
+            not_compared_reason: string | null;
+            /** Notes */
+            notes?: components["schemas"]["LiveCheckNote"][];
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "inside" | "outside" | "not_compared" | "no_limits";
+            /** Their End */
+            their_end: string | null;
+            /** Their Start */
+            their_start: string | null;
+            /** Unexplained Stops */
+            unexplained_stops: components["schemas"]["StopPair"][];
+            /** Unread Minutes */
+            unread_minutes: number;
+        };
+        /** LiveCheckTypedIn */
+        LiveCheckTypedIn: {
+            /**
+             * Availability
+             * @description Percent
+             */
+            availability?: number | null;
+            /** Downtime Minutes */
+            downtime_minutes?: number | null;
+            /** Good */
+            good?: number | null;
+            /** Ideal Cycle Seconds */
+            ideal_cycle_seconds?: number | null;
+            /** Name */
+            name: string;
+            /**
+             * Oee
+             * @description Percent
+             */
+            oee?: number | null;
+            /** Rejects */
+            rejects?: number | null;
+            /**
+             * Shift Start
+             * Format: date-time
+             * @description Start of our shift these numbers are for
+             */
+            shift_start: string;
+            /** Stops */
+            stops?: number | null;
+            /** Their End */
+            their_end?: string | null;
+            /** Their Start */
+            their_start?: string | null;
+        };
         /** LiveConnectionOut */
         LiveConnectionOut: {
             /** Automation */
@@ -38347,6 +38672,34 @@ export interface components {
              * @description Everything counted since the meter started
              */
             total: number;
+        };
+        /** MetricRow */
+        MetricRow: {
+            /** Difference */
+            difference: number | null;
+            /** Inside */
+            inside?: boolean | null;
+            /** Limit */
+            limit?: number | null;
+            /** Metric */
+            metric: string;
+            /** Not Explained */
+            not_explained: number | null;
+            /** Ours */
+            ours: number | null;
+            /** Ours Source */
+            ours_source: string | null;
+            /** Parts */
+            parts: components["schemas"]["CausePart"][];
+            /**
+             * Parts Cancel
+             * @default false
+             */
+            parts_cancel: boolean;
+            /** Theirs */
+            theirs: number | null;
+            /** Theirs Source */
+            theirs_source: string | null;
         };
         /** MigrationCutoverIn */
         MigrationCutoverIn: {
@@ -47142,6 +47495,29 @@ export interface components {
             /** Role */
             role: string;
         };
+        /**
+         * ReadStretchIn
+         * @description A stretch in which the collector was really reading this source (brief 368), by the server's clock.
+         */
+        ReadStretchIn: {
+            /** Ended */
+            ended?: ("stopped" | "source_down" | "power_off") | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /**
+             * Until
+             * Format: date-time
+             */
+            until: string;
+        };
         /** ReadinessCapabilityOut */
         ReadinessCapabilityOut: {
             /** Fix Kind */
@@ -51835,6 +52211,35 @@ export interface components {
             /** Notes */
             notes?: string | null;
         };
+        /** ShiftSummary */
+        ShiftSummary: {
+            /** Causes */
+            causes: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
+            /** Compared */
+            compared: number;
+            /** Inside */
+            inside: number;
+            /** No Limits */
+            no_limits: number;
+            /** Not Compared */
+            not_compared: number;
+            /** Not Compared Reasons */
+            not_compared_reasons: {
+                [key: string]: number;
+            };
+            /** Not Explained */
+            not_explained: {
+                [key: string]: number;
+            };
+            /** Outside */
+            outside: number;
+            /** Shifts */
+            shifts: number;
+        };
         /** SidebarPrefs */
         SidebarPrefs: {
             /** Groups */
@@ -52066,6 +52471,8 @@ export interface components {
              * @default false
              */
             late: boolean;
+            /** Reading */
+            reading?: components["schemas"]["ReadStretchIn"][] | null;
             /** Sent At */
             sent_at?: string | null;
             /** Seq */
@@ -53778,6 +54185,13 @@ export interface components {
             /** Reason Code */
             reason_code?: string | null;
         };
+        /** StopPair */
+        StopPair: {
+            /** Minutes */
+            minutes: number;
+            ours: components["schemas"]["StopSide"] | null;
+            theirs: components["schemas"]["StopSide"] | null;
+        };
         /** StopPartOut */
         StopPartOut: {
             /** Department Key */
@@ -53827,6 +54241,12 @@ export interface components {
              * @description None while the stop is still running
              */
             minutes: number | null;
+            /**
+             * Not Read After
+             * @description Reading ended when this stop did: what the machine did next is not known (brief 368)
+             * @default false
+             */
+            not_read_after: boolean;
             /** Running */
             running: boolean;
             /**
@@ -53996,6 +54416,23 @@ export interface components {
             source: string;
             /** State */
             state: string;
+        };
+        /** StopSide */
+        StopSide: {
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Minutes */
+            minutes: number;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
         };
         /** StopSplitIn */
         StopSplitIn: {
@@ -73721,6 +74158,174 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["KpiCheckOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_limits_lines__line_id__kpi_check_limits_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiveCheckLimitsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_method_lines__line_id__kpi_check_method_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiveCheckMethodIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_note_lines__line_id__kpi_check_notes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiveCheckNoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    live_check_lines__line_id__kpi_check_shifts_get: {
+        parameters: {
+            query?: {
+                /** @description Start (ISO 8601, UTC); default 14 days before to */
+                from?: string | null;
+                /** @description End (ISO 8601, UTC); default now */
+                to?: string | null;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveCheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    type_theirs_lines__line_id__kpi_check_theirs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiveCheckTypedIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

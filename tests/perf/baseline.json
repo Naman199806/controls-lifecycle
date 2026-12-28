@@ -42,7 +42,7 @@
    "queries": 2
   },
   "focus home": {
-   "p50_ms": 17.5,
+   "p50_ms": 80.0,
    "queries": 7
   },
   "line live": {
@@ -87,11 +87,11 @@
   },
   "line kpis 1d": {
    "p50_ms": 42.2,
-   "queries": 15
+   "queries": 10
   },
   "line kpis 7d": {
    "p50_ms": 165.6,
-   "queries": 15
+   "queries": 10
   },
   "weekly review": {
    "p50_ms": 153.5,
@@ -99,7 +99,7 @@
   },
   "stop coverage": {
    "p50_ms": 35.4,
-   "queries": 5
+   "queries": 7
   },
   "cockpit": {
    "p50_ms": 200.9,

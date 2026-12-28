@@ -62,6 +62,7 @@ class PilotReport:
     baseline_window: Optional[tuple[str, str]] = None   # ISO dates the baseline covers, when captured with them
     now_window: Optional[tuple[str, str]] = None        # ISO dates "now" covers
     impact: Optional[im.ImpactResult] = None
+    live_check: Optional[tuple[str, ...]] = None    # our live numbers beside the plant's (brief 369), as sentences
 
 
 _KPIS = (("downtime_hours", "Downtime hours"), ("mttr_hours", "MTTR (hours)"),

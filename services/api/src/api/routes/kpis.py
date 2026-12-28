@@ -315,16 +315,9 @@ def _machine_names(s: Any, events: list[Any]) -> dict[str, str]:
 def _risk(s: Any, machine_ids: list[str]) -> dict[str, Optional[int]]:
     """Last saved risk score of each top-loss machine (links losses to lifecycle / spares risk)."""
     import store
-    from store import StoreNotFound
 
-    out: dict[str, Optional[int]] = {}
-    for mid in machine_ids:
-        try:
-            saved = store.risk_scores.latest(s, UUID(mid))
-        except StoreNotFound:
-            saved = None
-        out[mid] = saved.score if saved is not None else None
-    return out
+    saved = store.risk_scores.latest_scores(s, [UUID(m) for m in machine_ids])
+    return {m: saved.get(UUID(m)) for m in machine_ids}
 
 
 def _w(w: Any) -> KpiWindow:

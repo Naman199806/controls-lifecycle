@@ -204,7 +204,7 @@ one guard on every request (`services/api/tests/test_write_rules_roles.py`). A r
 | Company setting: manage links that need no login | yes | no | no | no | no | no | no | no | 2: permissions |
 | Company setting: change who can do what | yes | no | no | no | no | no | no | no | 23: access, collector fleet, org, permissions, rollup, security routes |
 | Plant setup: edit live connections | yes | yes | no | no | no | yes | no | no | 10: connections, signal groups, source clock |
-| Plant setup: edit plant settings | yes | yes | no | no | no | no | no | no | 20: go live, loss tree, pilot, pilot ready, plans, plants |
+| Plant setup: edit plant settings | yes | yes | no | no | no | no | no | no | 22: go live, kpi check, loss tree, pilot, pilot ready, plans, plants |
 | Plant setup: import plant data files | yes | yes | yes | yes | yes | yes | no | no | 17: assets, day one, hmi, ingest, jobs, known names, kpis, machine ingest, migration, process, table import, work orders |
 | Plant setup: set quality limits and baselines | yes | yes | no | yes | yes | yes | no | no | 3: process |
 | Plant setup: set up lines, stations and machines | yes | yes | yes | yes | no | yes | no | no | 61: alerts quality, bulk, changeovers, day one, draft layout, floor, hmi, layout, layout import, line 3d, line setup, line sim, machine models, machine sizes, machines, plant map, plants, shifts, sops, v1 assets |
@@ -213,7 +213,7 @@ one guard on every request (`services/api/tests/test_write_rules_roles.py`). A r
 | Plant setup: manage spares, stock and buying | yes | yes | yes | yes | no | yes | no | no | 20: sourcing, spares book, storeroom, storerooms v3 |
 | Plant setup: edit projects | yes | yes | no | yes | no | yes | no | no | 40: changeovers, department work, line sim, migration, person onboarding, project board, project health, projects, proposals, roadmaps |
 | Plant setup: edit teams, routing rules and owners | yes | yes | no | no | no | no | no | no | 8: routing |
-| Floor work | yes | yes | yes | yes | yes | yes | yes | no | 131: alerts, alerts quality, alerts rules, carry, changeovers, day one, derived stops, fault history, floor, handover, hmi, incidents, input checks, job notes, jobs, kpi library, library, line 3d, line book, line hub, line sim, loto, machine help, manuals, moc, partners, pilot, plans, plc versions, problem reports, review, risk, rounds, routing, shifts, sop from fix, sops, spares book, stop reasons, suggestions, ticket views, tickets, troubleshoot, usage meters, voice, walkdowns, weekly review meeting, work orders |
+| Floor work | yes | yes | yes | yes | yes | yes | yes | no | 133: alerts, alerts quality, alerts rules, carry, changeovers, day one, derived stops, fault history, floor, handover, hmi, incidents, input checks, job notes, jobs, kpi check, kpi library, library, line 3d, line book, line hub, line sim, loto, machine help, manuals, moc, partners, pilot, plans, plc versions, problem reports, review, risk, rounds, routing, shifts, sop from fix, sops, spares book, stop reasons, suggestions, ticket views, tickets, troubleshoot, usage meters, voice, walkdowns, weekly review meeting, work orders |
 | Floor work: edit general line-book sections | yes | yes | yes | yes | yes | yes | yes | no | 6: line book |
 | Floor work: propose a change to a controlled section | yes | yes | yes | yes | yes | yes | yes | no | 5: line book |
 | Floor work: post a project status | yes | yes | yes | yes | yes | yes | yes | no | 2: project board, projects |
@@ -278,3 +278,5 @@ Teams, or your identity provider. We name them in writing before they receive yo
 | Untrusted XML is parsed with `defusedxml` only; PDFs are read as text. | `tests/security/test_xml_entities.py`, `packages/parser/src/parser/documents/pdf.py` |
 
 No external penetration test has been done; one is planned and not yet scheduled.
+
+**What we tried ourselves.** In December 2026 we attacked our own platform, started on our own test machines, as a stranger, an operator, another company's admin, and someone holding a stolen, expired or revoked key or a shared link. Every route is walked on each code change; uploads, links, sign-in and the plant PC collector are attacked weekly (`tests/security/break_in/`). We found and fixed: records that could name another company's plant, line, machine or file; a collector key that reached more than a collector uses; spreadsheet formulas in one export; and several requests that made the server fail instead of refusing. Still open and tracked: a collector key is not tied to its own connections or line (medium), and two low findings on references to people and to outside chat workspaces. No outside company has tested it yet.

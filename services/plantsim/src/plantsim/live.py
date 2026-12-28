@@ -138,7 +138,8 @@ class LiveChannel:
     async def _run(self, stop: asyncio.Event) -> None:
         try:
             await run_connection(self.config(), source=self._source(), http=self.api.http, stop=stop, stats_out=self.stats,
-                                 **({"clock": lambda: self._clock() + self.bump} if self._clock else {}))
+                                 **({"clock": lambda: self._clock() + self.bump, "keeps_reading": False}
+                                    if self._clock else {}))          # no time of day in a compressed shift (368)
         except asyncio.CancelledError:
             raise
         except BaseException as e:                               # the collector must never die

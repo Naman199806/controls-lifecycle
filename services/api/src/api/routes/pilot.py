@@ -668,6 +668,17 @@ def withdraw_result(result_id: UUID, principal=Depends(require("plant:write"))) 
     return Response(status_code=204)
 
 
+def _live_check_lines(s: Any, line_id: UUID, started: date, today: date) -> tuple[str, ...]:
+    """The report's "our live numbers beside theirs" sentences (brief 369): the pilot's shifts, the last 92 days."""
+    from .kpi_check import LIVE_MAX_DAYS, compare_line, report_lines
+
+    end = datetime.combine(today + timedelta(days=1), time.min, timezone.utc)
+    start = max(datetime.combine(started, time.min, timezone.utc), end - timedelta(days=LIVE_MAX_DAYS))
+    if start >= end:
+        return ()
+    return report_lines(compare_line(s, line_id, start, end, now=min(end, datetime.now(timezone.utc))))
+
+
 @router.get("/pilots/{pilot_id}/report.pdf", response_class=Response, responses={200: {"content": {PDF: {}}}})
 def pilot_report(pilot_id: UUID, principal=Depends(require("plant:read")),
                  today: date = Depends(get_pilot_today), namer=Depends(get_company_namer)) -> Response:
@@ -677,12 +688,14 @@ def pilot_report(pilot_id: UUID, principal=Depends(require("plant:read")),
             g = gather_line(s, p.line_id, as_of=today)
         except LineTooLarge as exc:
             raise HTTPException(413, str(exc)) from None
+        live = _live_check_lines(s, p.line_id, p.start_date, today)
     headline = lh.line_health(g.inputs).headline.text
     rep = build_pilot_report(line=ctx.line, plant=ctx.plant, company=namer(principal), start_date=p.start_date,
                              goals=p.goals, cost_per_hour=p.cost_per_hour, cost_source=p.cost_source,
                              baseline=p.baseline, now=now, results=_rows(results), headline=headline,
                              report_date=today, impact=imp)
     name = health_filename(ctx.plant, ctx.line, today, "pdf", kind="pilot")
+    rep = replace(rep, live_check=live or None)
     return Response(render_pilot_pdf(rep), media_type=PDF,
                     headers={"Content-Disposition": f'attachment; filename="{name}"'})
 

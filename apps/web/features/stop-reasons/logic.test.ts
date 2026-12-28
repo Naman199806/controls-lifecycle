@@ -12,7 +12,7 @@ const iso = (min: number) => new Date(T0 + min * 60000).toISOString();
 function stop(id: string, startMin: number, dur: number | null, over: Partial<StopQueueItem> = {}): StopQueueItem {
   return {
     stop_id: id, segment: 0, machine_id: "m1", machine_name: "Filler", started_at: iso(startMin), ended_at: dur == null ? null : iso(startMin + dur),
-    minutes: dur, running: dur == null, fault_code: null, ask_now: false, split: false, suggestion: null, ...over,
+    minutes: dur, running: dur == null, fault_code: null, ask_now: false, split: false, not_read_after: false, suggestion: null, ...over,
   };
 }
 const queued = (id: string, over: Partial<QueuedReason> = {}): QueuedReason => ({

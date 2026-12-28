@@ -145,6 +145,14 @@ class Uplink:
             return ts
         return (datetime.fromisoformat(ts) + timedelta(seconds=self.skew_s)).isoformat()
 
+    def _reading(self, buffer: Optional[SignalBuffer]) -> tuple[Optional[list[dict[str, Any]]], list[dict[str, Any]]]:
+        """(as sent, as kept) of the reading stretches the server lacks (brief 368). The times are this PC's, so they
+        are moved onto the server's clock like every time this PC stamps."""
+        if buffer is None:
+            return None, []
+        kept = buffer.reading_unsent()
+        return [{**r, "start": self._correct(r["start"]), "until": self._correct(r["until"])} for r in kept], kept
+
     def fetch_map(self) -> SignalMap:
         r = self._http.get(self._path("map"))
         r.raise_for_status()
@@ -218,12 +226,19 @@ class Uplink:
             body["waiting_nodes"] = list(waiting_nodes)[:200]
         if source_clock is not None:
             body["source_clock"] = source_clock
+        buf = buffer or self._buffer
+        reading, kept = self._reading(buf)
+        if reading is not None:
+            body["reading"] = reading
         try:
             r = self._http.post(self._path("health"), json=body)
-            if r.status_code == 422 and body.pop("source_clock", None) is not None:    # an API older than this collector
-                r = self._http.post(self._path("health"), json=body)
+            for newer in ("reading", "source_clock"):                          # an API older than this collector
+                if r.status_code == 422 and body.pop(newer, None) is not None:
+                    r = self._http.post(self._path("health"), json=body)
             self._note_server_time(r, t0, self._wall())
             r.raise_for_status()
+            if "reading" in body:
+                buf.reading_sent(kept)
         except httpx.HTTPError:
             log.warning("connection health report failed", extra={"connection_id": self.connection_id})
 
@@ -274,9 +289,13 @@ class Uplink:
             is_late = now - oldest > self.late_after_s
             body = {"items": body_items, "sent_at": _now_iso(), "batch_id": b["batch_id"], "seq": b["seq"],
                     "late": is_late, "edge": self.edge_health(buffer)}
+            body["reading"], kept = self._reading(buffer)
             t0 = self._wall()
             try:
                 r = self._http.post(self._path("signals"), json=body, headers={"Idempotency-Key": b["batch_id"]})
+                if r.status_code == 422:                 # an API older than this collector has no "reading"
+                    body.pop("reading")
+                    r = self._http.post(self._path("signals"), json=body, headers={"Idempotency-Key": b["batch_id"]})
             except httpx.HTTPError as e:
                 return self._fail(sent, dropped, f"{type(e).__name__}", batches, late)
             self._note_server_time(r, t0, self._wall())
@@ -295,6 +314,8 @@ class Uplink:
             if r.status_code >= 300:
                 return self._fail(sent, dropped, f"HTTP {r.status_code}", batches, late)
             buffer.ack(b["batch_id"])
+            if "reading" in body:
+                buffer.reading_sent(kept)
             sent += len(ids)
             batches += 1
             late += len(ids) if is_late else 0

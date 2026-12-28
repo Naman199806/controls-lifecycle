@@ -1,5 +1,22 @@
 {
  "read": {
-  "/lines/{line_id}/kpi-check": "shared"
+  "/lines/{line_id}/kpi-check": "shared",
+  "/lines/{line_id}/kpi-check/shifts": "shared"
+ },
+ "write": {
+  "POST /lines/{line_id}/kpi-check/limits": {
+   "group": "plant",
+   "action": "plant_settings.edit"
+  },
+  "POST /lines/{line_id}/kpi-check/method": {
+   "group": "plant",
+   "action": "plant_settings.edit"
+  },
+  "POST /lines/{line_id}/kpi-check/notes": {
+   "group": "floor"
+  },
+  "POST /lines/{line_id}/kpi-check/theirs": {
+   "group": "floor"
+  }
  }
 }

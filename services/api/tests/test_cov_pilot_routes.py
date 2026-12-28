@@ -128,6 +128,7 @@ def env(monkeypatch):
         return impact.compute(baseline=b, pilot=p)
 
     monkeypatch.setattr(routes, "pilot_impact", fake_impact)
+    monkeypatch.setattr(routes, "_live_check_lines", lambda *a: ())   # brief 369: test_kpi_check_live_routes
     c, who = make_client(routes.router)
     c.app.dependency_overrides[routes.get_pilot_today] = lambda: TODAY
     c.app.dependency_overrides[reports.get_company_namer] = lambda: (lambda p: "Pilot Plastics")

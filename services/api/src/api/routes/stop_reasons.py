@@ -113,6 +113,8 @@ class StopQueueItem(BaseModel):
     ask_now: bool = Field(description="A stop longer than the plant threshold that has ended: ask for the reason now")
     split: bool
     suggestion: Optional[StopSuggestionOut]
+    not_read_after: bool = Field(default=False, description="Reading ended when this stop did: what the machine did "
+                                                            "next is not known (brief 368)")
 
 
 class StopQueueOut(BaseModel):
@@ -254,6 +256,7 @@ class StopRow:
     line_id: str
     split_at: Optional[datetime] = None
     reasons: list[rules.Given] = field(default_factory=list)       # in force: newest per segment
+    not_read_after: bool = False
 
 
 class Source(Protocol):
@@ -281,7 +284,13 @@ def _rows(s: Any, sql: str, **params: Any) -> list[Any]:
 
 
 _STOP_COLS = ("d.id, d.machine_id, d.line_id, d.started_at, d.ended_at, d.is_open, d.planned, d.reason_code, "
-              "coalesce(m.name, d.machine_ref, 'Unknown machine') as machine_name")
+              "coalesce(m.name, d.machine_ref, 'Unknown machine') as machine_name, "
+              # brief 368: a gap begins where the stop ends, or the last stretch read was closed there
+              "(d.connection_id is not null and (exists (select 1 from connection_gap g where g.connection_id = "
+              "d.connection_id and g.started_at = d.ended_at) or exists (select 1 from connection_reading r where "
+              "r.connection_id = d.connection_id and r.ended is not null and r.until_at = d.ended_at and not exists "
+              "(select 1 from connection_reading n where n.connection_id = r.connection_id and n.until_at > r.until_at))))"
+              " as not_read_after")
 
 
 class SqlSource:
@@ -335,7 +344,8 @@ class SqlSource:
         for r in found:
             open_ = bool(r.is_open)
             rec = rules.StopRec(str(r.id), str(r.machine_id), r.started_at, None if open_ else r.ended_at, r.reason_code, bool(r.planned))
-            out.append(StopRow(rec, r.machine_name, str(r.line_id), splits.get(r.id), given.get(r.id, [])))
+            out.append(StopRow(rec, r.machine_name, str(r.line_id), splits.get(r.id), given.get(r.id, []),
+                               bool(r.not_read_after)))
         return out
 
     def usage(self, s: Any, tenant_id: UUID, plant_id: UUID, since: datetime) -> list[str]:
@@ -430,7 +440,7 @@ def build_queue(rows: list[StopRow], *, reasons: dict[str, rules.Reason], fault_
                 minutes=None if m is None else round(m, 1), running=b is None, fault_code=rules.norm_fault(st.fault_code),
                 ask_now=rules.needs_reason_now(rules.StopRec(st.id, st.machine_id, a, b, st.fault_code, st.planned), has_reason=False,
                                                threshold_min=threshold),
-                split=row.split_at is not None,
+                split=row.split_at is not None, not_read_after=row.not_read_after and b == st.ended_at,
                 suggestion=None if sug is None else StopSuggestionOut(reason_id=sug.reason_id, text=sug.text, rule=sug.rule, basis=sug.basis)))
     out.sort(key=lambda q: q.started_at, reverse=True)
     return out
