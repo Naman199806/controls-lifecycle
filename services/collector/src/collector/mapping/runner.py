@@ -64,9 +64,12 @@ async def _sleep(stop: asyncio.Event, seconds: float) -> None:
 async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.Client, stop: asyncio.Event,
                          stats_out: Optional[dict[str, Any]] = None,
                          clock: Callable[[], float] = time.monotonic,
-                         scrub: Callable[[str], str] = str) -> None:
+                         scrub: Callable[[str], str] = str, keeps_reading: bool = True) -> None:
     """`clock` is the one source of time for the map refresh and the upload back-off. Production uses the monotonic clock; the
-    plant rig passes a simulated clock so a slow machine and a fast one take the same decisions."""
+    plant rig passes a simulated clock so a slow machine and a fast one take the same decisions.
+
+    `keeps_reading` False: no reading stretches are recorded (brief 368). They are times of day, which a time-compressed
+    simulation does not have: there they would say how fast the machine ran."""
     stats: dict[str, Any] = stats_out if stats_out is not None else {}
     stats.update(connected=False, values=0, sent=0, dropped=0, buffered=0, last_error=None, subscribed=0, evicted=0,
                  resubscribes=0)
@@ -250,7 +253,7 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
                         buffer.reading_end("stopped")             # nothing is mapped: nothing is read
                     elif source._poll_failed:
                         buffer.reading_end("source_down")
-                    elif lost is None:
+                    elif lost is None and keeps_reading:
                         buffer.reading_good(datetime.now(timezone.utc), since=carry)
                         carry, restarted = None, False
                     await _sleep(stop, min(cfg.map_refresh_s, CHECK_EVERY_S, watch_every))
