@@ -6,7 +6,7 @@
  */
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useT } from "@/lib/i18n/use-locale";
+import { useConnectT } from "@/lib/i18n/connect";
 import { minutesText, ratioText } from "@/features/metric-source/format";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, cx, EmptyState, Input, Select, Stat, Table, Td, Th } from "@/components/ui/primitives";
@@ -92,7 +92,7 @@ function InstallStep({ c, onTested }: { c: Connection; onTested: () => void }) {
 }
 
 function MapStep({ c, onSaved, onTurnedOn }: { c: Connection; onSaved: () => void; onTurnedOn: () => void }) {
-  const { t } = useT();
+  const { t } = useConnectT();
   const [byHand, setByHand] = useState(false);
   const machines = useLoad(() => listMachines(c.line_id), [c.line_id]);
   const data = useLoad(async () => {

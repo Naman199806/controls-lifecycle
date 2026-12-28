@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { translator } from "../../lib/i18n/index";
+import { translator } from "../../lib/i18n/all";
 import { message, steps } from "./logic";
 import { sample } from "./mock";
 

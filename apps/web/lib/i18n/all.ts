@@ -1,7 +1,10 @@
 /** Both languages at once, for scripts and tests (the review sheet, catalog checks). The app uses ./index or ./shell. */
 import { addSpanish } from "./es-words";
+import { connectCatalogs } from "./connect-catalog";
+import { catalogs } from "./index";
 import { spanish } from "./words-es";
 
 addSpanish(spanish);
+Object.assign(catalogs.en, connectCatalogs.en);
 
 export * from "./index";

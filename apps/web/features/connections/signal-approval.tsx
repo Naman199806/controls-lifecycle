@@ -8,7 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Button, Card, CardHeader, Input, Select } from "@/components/ui/primitives";
 import { ListSkeleton, Notice } from "@/features/tenants/settings-ui";
-import { useT } from "@/lib/i18n/use-locale";
+import { useConnectT } from "@/lib/i18n/connect";
 import { answerMachineName, approveSignals, getSignalPlan, readWaitingSignals, turnOnApproved, undoApproval } from "./api";
 import {
   approveBody, cycleFor, groupNow, groupRule, groupTitle, heldText, itemKey, roleName, toTurnOn, valuesMissing, waitingCount,
@@ -20,7 +20,7 @@ const LATER_MS = 20_000;
 const READ_AGAIN_MS = 10 * 60_000;
 
 function Tag({ item }: { item: SignalItem }) {
-  const { t } = useT();
+  const { t } = useConnectT();
   return (
     <span className="min-w-0">
       <span className="block text-sm font-medium text-ink">{item.machine_name ?? t("signals.no_machine")}</span>
@@ -30,7 +30,7 @@ function Tag({ item }: { item: SignalItem }) {
 }
 
 function Value({ item }: { item: SignalItem }) {
-  const { t } = useT();
+  const { t } = useConnectT();
   return (
     <span className="text-sm tabular-nums text-ink" data-testid="signal-value">
       {item.value == null ? <span className="text-ink-muted">{t("signals.no_value")}</span> : t("signals.value_now", { value: item.value || "“”" })}
@@ -43,7 +43,7 @@ function CycleInput({ label, value, onChange }: { label: string; value: string; 
 }
 
 export function SignalApproval({ lineId, onTurnedOn }: { lineId: string; onTurnedOn?: () => void }) {
-  const { t } = useT();
+  const { t } = useConnectT();
   const [plan, setPlan] = useState<SignalPlan | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);

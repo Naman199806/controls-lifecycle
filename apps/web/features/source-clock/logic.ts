@@ -1,6 +1,6 @@
 /** What is said about a clock that is wrong (brief 366), for data health, the connect page, the machine's card and the
  *  line map. The verdict comes from the server's fixed rule; this only puts it into words. Racklore never sets a clock. */
-import type { Translate } from "@/lib/i18n";
+import type { Translate } from "@/lib/i18n/locale";
 import type { Clock } from "./types";
 
 /** The same limit as the server's rule (rules.source_clock.LIMIT_S). */

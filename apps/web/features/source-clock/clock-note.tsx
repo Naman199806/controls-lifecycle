@@ -2,13 +2,13 @@
 /** The warning above numbers whose times a wrong clock touches, or that a correction moved (brief 366). Nothing
  *  otherwise. */
 import Link from "next/link";
-import { useT } from "@/lib/i18n/use-locale";
+import { useConnectT } from "@/lib/i18n/connect";
 import { dateTime } from "./date";
 import { warning } from "./logic";
 import { useClocks } from "./use-clocks";
 
 export function ClockNote({ lineId, machineId, compact = false }: { lineId?: string; machineId?: string; compact?: boolean }) {
-  const { t, locale } = useT();
+  const { t, locale } = useConnectT();
   const { clocks } = useClocks({ lineId, machineId });
   const shown = clocks.map((c) => ({ c, lines: warning(c, t, (iso) => dateTime(iso, locale)) })).filter((x) => x.lines.length);
   if (!shown.length) return null;

@@ -1,6 +1,6 @@
 /** The words for one plant PC problem (brief 367). The server's fixed rules decide; this only says it in the page's
  *  language, with the same sentences and steps as the notice. */
-import type { Translate } from "@/lib/i18n";
+import type { Translate } from "@/lib/i18n/locale";
 import type { Problem } from "./types";
 
 export function message(p: Pick<Problem, "code" | "values">, t: Translate): string {

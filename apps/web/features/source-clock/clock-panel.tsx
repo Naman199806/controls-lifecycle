@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Button, Card, CardHeader, Field, Input } from "@/components/ui/primitives";
 import { Needs } from "@/features/write-access/needs";
-import { useT } from "@/lib/i18n/use-locale";
+import { useConnectT } from "@/lib/i18n/connect";
 import { acceptCorrection, endCorrection, undoCorrection } from "./api";
 import { dateTime } from "./date";
 import { amount, correctedText, isWrong, outgrown, statusText, wrongText } from "./logic";
@@ -18,7 +18,7 @@ function localValue(d: Date): string {
 }
 
 function Correct({ c, onDone }: { c: Clock; onDone: () => void }) {
-  const { t, locale } = useT();
+  const { t, locale } = useConnectT();
   const measured = c.offset_s ?? 0;
   const later = measured > 0;
   const [minutes, setMinutes] = useState(() => String(Math.round(Math.abs(measured) / 60)));
@@ -74,7 +74,7 @@ function Correct({ c, onDone }: { c: Clock; onDone: () => void }) {
 }
 
 export function ClockPanel({ lineId, connectionId }: { lineId: string; connectionId: string }) {
-  const { t } = useT();
+  const { t } = useConnectT();
   const { clocks, reload } = useClocks({ lineId });
   const c = clocks.find((x) => x.connection_id === connectionId);
   if (!c) return null;

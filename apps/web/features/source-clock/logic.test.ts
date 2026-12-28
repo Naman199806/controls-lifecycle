@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { translator } from "../../lib/i18n";
+import { translator } from "../../lib/i18n/all";
 import { orderInDoubt } from "../line-map/state";
 import { amount, machineOffsets, outgrown, pcClock, statusText, warning } from "./logic";
 import type { Clock } from "./types";

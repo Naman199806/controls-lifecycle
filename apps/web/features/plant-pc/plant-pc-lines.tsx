@@ -4,7 +4,7 @@
 import { Badge, Card, CardHeader } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
 import { useAuth } from "@/lib/auth/auth-provider";
-import { useT } from "@/lib/i18n/use-locale";
+import { useConnectT } from "@/lib/i18n/connect";
 import { getPlantPcs } from "./api";
 import { message, steps } from "./logic";
 import type { PlantPc } from "./types";
@@ -12,7 +12,7 @@ import type { PlantPc } from "./types";
 export interface PcEntry { key: string; label: string; pc: PlantPc | null | undefined }
 
 export function PlantPcLines({ entries }: { entries: PcEntry[] }) {
-  const { t, locale } = useT();
+  const { t, locale } = useConnectT();
   return (
     <Card>
       <CardHeader title={t("plant_pc.title")} subtitle={t("plant_pc.help")} />
@@ -45,7 +45,7 @@ export function PlantPcLines({ entries }: { entries: PcEntry[] }) {
 }
 
 function Mine({ tenantId }: { tenantId: string }) {
-  const { t } = useT();
+  const { t } = useConnectT();
   const { data, error } = useLoad(() => getPlantPcs(tenantId), [tenantId]);
   if (error) return <p className="mt-5 text-sm text-ink-muted">{t("plant_pc.failed")}</p>;
   // another plant's page: nothing of ours belongs on it

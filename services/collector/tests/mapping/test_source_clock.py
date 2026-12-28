@@ -101,7 +101,7 @@ def test_doctor_says_the_pc_clock_in_the_fleet_pages_words():
 
     from collector import doctor
 
-    words = json.loads((Path(__file__).parents[4] / "apps/web/lib/i18n/en.json").read_text(encoding="utf-8"))
+    words = json.loads((Path(__file__).parents[4] / "apps/web/messages/connect/en.json").read_text(encoding="utf-8"))
     assert doctor.pc_clock_text(None) == words["clock.pc_unknown"]
     assert doctor.pc_clock_text(1.0) == words["clock.pc_ok"].replace("{n}", "2")
     assert doctor.pc_clock_text(420.0) == words["clock.pc_behind"].replace("{amount}", "7 minutes")

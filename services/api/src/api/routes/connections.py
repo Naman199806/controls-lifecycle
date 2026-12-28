@@ -665,6 +665,9 @@ def _upload(st: Any, s: Any, conn: Any, body: SignalsIn, res: Any) -> tuple[Opti
     return rebuilt, new, row
 
 
+LAG_OVER = timedelta(minutes=15)
+
+
 def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[datetime], *,
              live: bool = True, until: Optional[datetime] = None, in_order: bool = False) -> tuple[Rebuilt, list]:
     """Rebuild this connection's KPI rows from the hour of `first_ts` to now. A stop that was running then is worked
@@ -685,12 +688,15 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
         ws = _hour(reach)
     from rules.data_quality import CLOCK_LIMIT_S
 
-    lag = st.source_lag(s, conn.id, ws)
+    # Looked at over a quarter of an hour at least: right after a full hour too few uploads could say that the source's
+    # clock is behind, and its numbers ran ahead to our time until enough had come.
+    lag = st.source_lag(s, conn.id, min(ws, (last_ts or first_ts) - LAG_OVER))
     behind = timedelta(seconds=lag) if lag is not None and lag > CLOCK_LIMIT_S else timedelta(0)
     end = max(_now() - behind, (last_ts or first_ts) + timedelta(seconds=1))
     if until is not None and until < end:
         end, live = until, False                             # old news: the current state stays what it is
-    clear_to = end
+    # up to now, also when the source turned out to be behind: rows built ahead of it before that was known go too
+    clear_to = end if until is not None and end == until else max(end, _now())
     if (conn.health or {}).get("status") == "down":          # a source that cannot be read: nothing past its last value
         newest = st.last_signal_at(s, conn.id)               # the window excludes its end, so end just after it
         end = max(newest + timedelta(microseconds=1) if newest else end, ws + timedelta(seconds=1))
