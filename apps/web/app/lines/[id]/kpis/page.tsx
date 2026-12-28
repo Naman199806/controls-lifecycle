@@ -10,6 +10,7 @@ import { getLine, getPlant } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { useLoad } from "@/features/plants/use-load";
+import { CatchUpNote } from "@/features/catch-up/catch-up-note";
 import { LineTabs } from "@/features/lines/line-tabs";
 import { useMachineRedirect } from "@/features/lines/machine-redirect";
 import { getLineKpis } from "@/features/kpis/api";
@@ -66,6 +67,7 @@ function LineKpisInner() {
         } />
       {/* Brief 143: the import card is not the answer; it sits below the details. */}
       <LineTabs lineId={line.id} />
+      <CatchUpNote lineId={line.id} />
       <AreaFilter state={areas} />
       <div className="space-y-6">
         {areas.data.offered && <AreaNumbers lineId={line.id} days={days} scope={areas.scope} />}

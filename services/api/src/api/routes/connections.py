@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import contextlib
 import logging
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from typing import Annotated, Any, Literal, Mapping, Optional, Union
 from uuid import UUID
@@ -34,6 +35,7 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.concurrency import run_in_threadpool
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
+from .. import catch_up as cu
 from ..db import tenant_db
 from ..deps import require
 
@@ -67,6 +69,11 @@ def _now() -> datetime:   # patched in tests
 def _store():
     from store import connections
     return connections
+
+
+def _catch_up():
+    from store import catch_up
+    return catch_up
 
 
 # ---- schemas ----------------------------------------------------------------------------------
@@ -486,18 +493,20 @@ def _signals(st: Any, s: Any, cid: UUID, addr: dict[str, tuple[str, str]], start
     return out
 
 
-def _report(st: Any, s: Any, conn: Any, start: datetime, end: datetime):
+def _report(st: Any, s: Any, conn: Any, start: datetime, end: datetime, *, speed: bool = True):
     from rules import signals as sg
 
     rows = st.get_map(s, conn.id)
     machines, addr = _configs(rows, conn.line_id)
+    if not speed:                       # speed changes no stop and no count; leaving it unread halves a rebuild
+        addr = {a: m for a, m in addr.items() if m[1] != "speed"}
     sigs = _signals(st, s, conn.id, addr, start, end)
     rep = sg.report(sigs, machines, start=start, end=end, shifts=_shift_windows(s, conn.line_id, start, end),
                     gaps=[(g.start, g.end) for g in st.gaps_between(s, conn.id, start, end)])
     return rep, sigs, machines
 
 
-def _current_states(st: Any, events: list[Any], start: datetime, end: datetime) -> list[Any]:
+def _current_states(st: Any, events: list[Any], since: dict[str, datetime], start: datetime, end: datetime) -> list[Any]:
     """What each machine is doing at the end of the rebuilt window. A machine whose newest stretch ends before it (a
     gap) is left as it was."""
     by_machine: dict[str, list[Any]] = {}
@@ -514,35 +523,134 @@ def _current_states(st: Any, events: list[Any], start: datetime, end: datetime) 
                 break
             first = e
         out.append(st.LiveStateIn(machine_id=UUID(mid), state=last.state, since=first.start,
-                                  reason_code=last.reason_code, reason_text=last.reason_text, clipped=first.start <= start))
+                                  reason_code=last.reason_code, reason_text=last.reason_text, clipped=first.start <= since.get(mid, start)))
     return out
 
 
 def _behind_newer(st: Any, s: Any, cid: UUID, last_ts: datetime) -> Optional[datetime]:
     """Where to stop rebuilding for a backfill that has newer values far ahead of it (brief 362: a collector sends what
-    it reads now beside an old backlog). The end of the hour after the batch, never cutting a derived row; None when
-    nothing newer is beyond that, so the rebuild runs to now as usual. Without this every batch of a week's backlog
-    would work out the whole week again."""
+    it reads now beside an old backlog). The end of the hour after the batch; None when nothing newer is beyond that,
+    so the rebuild runs to now as usual. Without this every batch of a week's backlog would work out the whole week
+    again. A stop already known to run past it keeps its end (see `_rebuild`)."""
     newer = st.next_signal_at(s, cid, last_ts)
     stop = _hour(last_ts) + timedelta(hours=2)
-    for _ in range(5):
-        further = _hour(st.derived_end(s, cid, stop) + timedelta(minutes=59, seconds=59, microseconds=999999))
-        if further <= stop:
-            break
-        stop = further
     return stop if newer is not None and newer >= stop else None
 
 
+def _running(st: Any, s: Any, conn: Any, sigs: list[Any], machines: list[Any], ws: datetime,
+             known_from: Optional[datetime]) -> dict[UUID, tuple[datetime, datetime]]:
+    """Machine -> (start, end) of the stop it was in when the window opens at `ws`.
+
+    Its row may end earlier: a stop is written up to the moment of the upload, and a stopped machine often sends
+    nothing until it runs again. Then the last state read before `ws` says it was still stopped, if the collector was
+    there all the time (`known_from`, None = values in order from its own store)."""
+    from rules import signals as sg
+
+    held = st.newest_stops(s, conn.id, ws)
+    last: dict[str, Any] = {}
+    for x in sigs:
+        if x.role == "run_state" and x.ts < ws and (x.machine_id not in last or x.ts >= last[x.machine_id].ts):
+            last[x.machine_id] = x
+    out = {}
+    for m in machines:
+        mid = UUID(m.machine_id)
+        if mid not in held:
+            continue
+        x = last.get(m.machine_id)
+        stopped = x is not None and m.state_rule.classify(x.value) in sg.STOP_STATES
+        if held[mid][1] >= ws or (stopped and (known_from is None or held[mid][1] >= known_from)):
+            out[mid] = held[mid]
+    return out
+
+
+def _running_stops(st: Any, s: Any, conn: Any, running: dict[UUID, tuple[datetime, datetime]], sigs: list[Any],
+                   machines: list[Any], ws: datetime, end: datetime) -> list[Any]:
+    """The events of the machines in `running`, each from the start of that stop.
+
+    The state did not change while the stop held runs, so only the values around its start (the state, and the fault
+    code a PLC may write a few seconds later) and those after its end are read again."""
+    from rules import signals as sg
+
+    addr = {r.address: (str(r.machine_id), r.role) for r in st.get_map(s, conn.id) if r.role in ("run_state", "fault_code")}
+    config = {m.machine_id: m for m in machines}
+    out: list[Any] = []
+    for machine_id, (since, until) in running.items():
+        mid = str(machine_id)
+        mine = {a: m for a, m in addr.items() if m[0] == mid}
+        got = _signals(st, s, conn.id, mine, since, min(since + sg.REASON_GRACE + timedelta(microseconds=1), ws))
+        if until < ws:
+            got += _signals(st, s, conn.id, mine, until, ws)
+        got += [x for x in sigs if x.machine_id == mid and x.role in ("run_state", "fault_code")]
+        events = sg.build_events(got, [config[mid]], start=since, end=end)
+        gaps = [(g.start, g.end) for g in st.gaps_between(s, conn.id, since, end)]
+        out += [e.model_copy(update={"start": a, "end": b}) for e in events
+                for a, b in sg.without_gaps(e.start, e.end, gaps)]
+    return out
+
+
+def _work_out_pending(st: Any, s: Any, conn: Any, row: Any) -> tuple[Any, Optional[Rebuilt], list]:
+    """Work what is stored but waiting into the numbers; the row with nothing left pending."""
+    if row.pending_from is None:
+        return row, None, []
+    rebuilt, new = _rebuild(st, s, conn, row.pending_from, row.pending_to, in_order=True,
+                            until=_behind_newer(st, s, conn.id, row.pending_to))
+    upto = max(row.upto or row.pending_to, row.pending_to)
+    return replace(row, upto=upto, pending_from=None, pending_to=None), rebuilt, new
+
+
+def _upload(st: Any, s: Any, conn: Any, body: SignalsIn, res: Any) -> tuple[Optional[Rebuilt], list, Any]:
+    """Work an upload into the numbers. While the connection is catching up (brief 363) the backlog is worked out once
+    for each hour of the plant instead of once for each batch. Returns (rebuilt, new faulted stops, the catch-up)."""
+    repo = _catch_up()
+    now = _now()
+    row = repo.open_row(s, conn.id)
+    if row is None and conn.status == "on":
+        waited = cu.oldest_waiting(body.edge, now, len(body.items))
+        if waited is None and body.late and res.accepted and now - res.last_ts > cu.LATE:     # a resend is not news
+            waited = res.first_ts
+        if waited is not None:
+            row = repo.start(s, conn.id, from_ts=waited, reconnected_at=now)
+    if row is None:
+        if conn.status != "on" or res.first_ts is None or not res.accepted:
+            return None, [], None
+        rebuilt, new = _rebuild(st, s, conn, res.first_ts, res.last_ts,
+                                until=_behind_newer(st, s, conn.id, res.last_ts))
+        return rebuilt, new, None
+
+    rebuilt, new = None, []
+    finished = cu.all_sent(body.edge, len(body.items))
+    beside = res.first_ts is not None and cu.ahead(row, res.first_ts)
+    if beside:
+        row = replace(row, ahead_from=min(row.ahead_from or res.first_ts, res.first_ts))
+    if res.first_ts is not None and res.accepted and not beside and cu.from_before(row, res.first_ts):
+        row = cu.noted(row, res.first_ts, res.last_ts, now)
+        finished = finished or cu.reached(row, res.last_ts)
+        if finished or cu.hour_completed(row):
+            row, rebuilt, new = _work_out_pending(st, s, conn, row)
+    else:                                    # read since the link came back (or a resend): worked out as it arrives
+        if finished:
+            row, _old, new = _work_out_pending(st, s, conn, row)
+        if conn.status == "on" and res.first_ts is not None and res.accepted:
+            rebuilt, more = _rebuild(st, s, conn, res.first_ts, res.last_ts, in_order=finished,
+                                     until=_behind_newer(st, s, conn.id, res.last_ts))
+            new = new + more
+    if finished:
+        row = replace(row, done_at=now)
+    repo.save(s, row)
+    return rebuilt, new, row
+
+
 def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[datetime], *,
-             live: bool = True, until: Optional[datetime] = None) -> tuple[Rebuilt, list]:
-    """Rebuild this connection's KPI rows from the hour of `first_ts` (pulled back to the start of a stop that
-    was still running then) to now."""
+             live: bool = True, until: Optional[datetime] = None, in_order: bool = False) -> tuple[Rebuilt, list]:
+    """Rebuild this connection's KPI rows from the hour of `first_ts` to now. A stop that was running then is worked
+    out from its own start. (Moving the whole window back to it instead read hours again for every upload, and once
+    five hours in a row began with some machine stopped, cut a stop in two: brief 363.)"""
     ws = _hour(first_ts)
-    for _ in range(5):                                       # a stop spanning the start pulls the start back
-        nxt = _hour(st.derived_start(s, conn.id, ws))
-        if nxt == ws:
-            break
-        ws = nxt
+    # the last upload's own time can be a little before the first heartbeat that was noted
+    known_from = None if in_order else datetime.fromisoformat(_heard(conn, _now())["heard_since"]) - READING_STILL
+    reach = st.periods_until(s, conn.id, ws)
+    if reach is not None and reach < ws and (known_from is None or reach >= known_from):    # hours not finished yet
+        ws = _hour(reach)
     from rules.data_quality import CLOCK_LIMIT_S
 
     lag = st.source_lag(s, conn.id, ws)
@@ -554,20 +662,27 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
     if (conn.health or {}).get("status") == "down":          # a source that cannot be read: nothing past its last value
         newest = st.last_signal_at(s, conn.id)               # the window excludes its end, so end just after it
         end = max(newest + timedelta(microseconds=1) if newest else end, ws + timedelta(seconds=1))
-    rep, _sigs, _m = _report(st, s, conn, ws, end)
+    rep, sigs, machines = _report(st, s, conn, ws, end, speed=False)
+    running = _running(st, s, conn, sigs, machines, ws, known_from)
+    events = [e for e in rep.events if UUID(e.machine_id) not in running]
+    events += _running_stops(st, s, conn, running, sigs, machines, ws, end)
+    if until is not None and end == until:                    # what is held past it already says when that stop ended
+        past = st.stops_crossing(s, conn.id, until)
+        events = [e.model_copy(update={"end": past[UUID(e.machine_id)]})
+                  if e.is_stop and e.end == until and UUID(e.machine_id) in past else e for e in events]
     stops = [st.DerivedStop(machine_id=UUID(e.machine_id), state=e.state, start=e.start, end=e.end,
                             reason_code=e.reason_code, reason_text=e.reason_text, planned=e.planned, trace=e.refs)
-             for e in rep.events if e.is_stop]
+             for e in events if e.is_stop]
     runs = [st.DerivedRun(machine_id=UUID(c.machine_id), shift=c.shift, start=c.start, end=c.end, good=c.good,
                           reject=c.reject, ideal_cycle_seconds=c.ideal_cycle_seconds, trace=c.refs + c.reject_refs)
             for c in rep.counts]
-    new = st.replace_derived(s, conn.id, ws, clear_to, stops, runs)
+    new = st.replace_derived(s, conn.id, ws, clear_to, stops, runs, {m: a for m, (a, _b) in running.items()})
     if live:                                                  # not when told it is down: that is not news from it
-        st.set_live_states(s, conn.id, _current_states(st, rep.events, ws, end))
+        st.set_live_states(s, conn.id, _current_states(st, events, {str(m): a for m, (a, _b) in running.items()}, ws, end))
     return Rebuilt(start=ws, end=end, stops=len(stops), periods=len(runs)), new
 
 
-def _open_incidents(s: Any, conn: Any, faults: list) -> list[IncidentOpened]:
+def _open_incidents(s: Any, conn: Any, faults: list, outage: Any = None) -> list[IncidentOpened]:
     """Automation (off by default): a new fault event opens an incident with its fault code filled in, and the
     answer links troubleshooting for that machine and code. Best effort: never fails the upload."""
     if not conn.automation.get("open_incident_on_fault") or not faults:
@@ -585,6 +700,10 @@ def _open_incidents(s: Any, conn: Any, faults: list) -> list[IncidentOpened]:
                 inc = incidents.create(s, incidents.IncidentIn(
                     title=f"{what} on {names.get(f.machine_id, 'machine')} (live connection)"[:200],
                     machine_id=f.machine_id, fault_code=f.reason_code, started_at=f.start, severity=2))
+                if outage is not None and f.end <= outage.reconnected_at:     # over before we heard of it
+                    incidents.add_event(s, inc.id, incidents.EventIn(
+                        kind="note", text=f"Recorded after the connection came back. This fault ended at "
+                                          f"{f.end.astimezone(timezone.utc):%Y-%m-%d %H:%M} UTC."))
         except Exception:  # noqa: BLE001 - the signals are saved; log and carry on
             log.warning("auto-open incident skipped", exc_info=True)
             continue
@@ -823,7 +942,10 @@ def collector_browse(connection_id: UUID, body: CollectorBrowseIn,
 @router.post("/connections/{connection_id}/collector/signals", response_model=SignalsOut)
 async def collector_signals(connection_id: UUID, body: SignalsIn,
                             principal=Depends(require("ingest:write"))) -> SignalsOut:
-    return await run_in_threadpool(_signals_sync, principal, connection_id, body)
+    if not body.late:
+        return await run_in_threadpool(_signals_sync, principal, connection_id, body)
+    async with cu.backlog_turn(str(principal.tenant_id)):
+        return await run_in_threadpool(_signals_sync, principal, connection_id, body)
 
 
 def _signals_sync(principal: Any, connection_id: UUID, body: SignalsIn) -> SignalsOut:
@@ -834,12 +956,8 @@ def _signals_sync(principal: Any, connection_id: UUID, body: SignalsIn) -> Signa
                               received_at=_now())
         if body.edge is not None:
             _keep_edge(st, s, conn, body.edge, body.sent_at)
-        rebuilt = None
-        opened: list[IncidentOpened] = []
-        if conn.status == "on" and res.first_ts is not None and res.accepted:
-            rebuilt, new = _rebuild(st, s, conn, res.first_ts, res.last_ts,
-                                    until=_behind_newer(st, s, connection_id, res.last_ts))
-            opened = _open_incidents(s, conn, new)
+        rebuilt, new, outage = _upload(st, s, conn, body, res)
+        opened = _open_incidents(s, conn, new, outage)
     replayed = bool(res.received) and res.accepted == 0 and res.duplicates == res.received
     return SignalsOut(received=res.received, accepted=res.accepted, duplicates=res.duplicates,
                       unmapped=res.unmapped, batch_id=body.batch_id, replayed=replayed,
@@ -860,15 +978,26 @@ def collector_gaps(connection_id: UUID, body: GapsIn, principal=Depends(require(
         saved += len(body.items) - len(gaps)
         rebuilt = None
         if gaps and conn.status == "on":
-            rebuilt, _new = _rebuild(st, s, conn, min(g.start for g in gaps), max(g.end for g in gaps))
+            first, last = min(g.start for g in gaps), max(g.end for g in gaps)
+            behind = _behind_newer(st, s, connection_id, last) if _catch_up().open_row(s, connection_id) else None
+            rebuilt, _new = _rebuild(st, s, conn, first, last, until=behind)
     return GapsOut(saved=saved, rebuilt=rebuilt)
+
+
+def _heard(conn: Any, now: datetime) -> dict[str, str]:
+    """Since when this collector has been heard without a break (its heartbeats come every minute). Only while it was
+    heard does "no values" mean that nothing changed; a plant PC that was off read nothing."""
+    last, since = conn.health.get("heard_at"), conn.health.get("heard_since")
+    if not last or not since or now - datetime.fromisoformat(last) > READING_STILL:
+        since = now.isoformat()
+    return {"heard_at": now.isoformat(), "heard_since": since}
 
 
 def _keep_edge(st: Any, s: Any, conn: Any, edge: EdgeHealthIn, sent_at: Optional[datetime]) -> None:
     """Remember the newest edge health next to the heartbeat (merge: the heartbeat fields stay)."""
     doc = edge.model_dump()
     doc["reported_at"] = _now().isoformat()
-    st.set_health(s, conn.id, {**conn.health, "edge": doc})
+    st.set_health(s, conn.id, {**conn.health, "edge": doc, **_heard(conn, _now())})
 
 
 @router.post("/connections/{connection_id}/collector/health", response_model=LiveConnectionOut)
@@ -890,6 +1019,10 @@ def collector_health(connection_id: UUID, body: HealthIn,
             health_["edge"] = {**body.edge.model_dump(), "reported_at": now.isoformat()}
         elif isinstance(conn.health.get("edge"), dict):
             health_["edge"] = conn.health["edge"]
+        if body.status != "waiting":
+            health_.update(_heard(conn, now))
+        elif "heard_at" in conn.health:
+            health_.update({k: conn.health[k] for k in ("heard_at", "heard_since")})
         if body.waiting_nodes:           # heard, but readable only once they announce themselves again (brief 358)
             health_["waiting_nodes"] = body.waiting_nodes
         if body.status == "waiting":
@@ -921,7 +1054,26 @@ def collector_health(connection_id: UUID, body: HealthIn,
                 _rebuild(st, s, st.get(s, connection_id), last, last, live=False)
         if conn.status == "on" and body.status in ("up", "quiet"):
             st.touch_live(s, connection_id)
+        _heartbeat_catch_up(st, s, st.get(s, connection_id), body, now)
         return _out(st.get(s, connection_id))
+
+
+def _heartbeat_catch_up(st: Any, s: Any, conn: Any, body: HealthIn, now: datetime) -> None:
+    """A heartbeat can be the first word after an outage, and the last one after it: nothing left to send, or no upload
+    for a while with values stored that are not yet in the numbers."""
+    repo = _catch_up()
+    row = repo.open_row(s, conn.id)
+    if row is None:
+        waited = cu.oldest_waiting(body.edge, now, cu.WAITING_HEARTBEAT) if conn.status == "on" else None
+        if waited is not None:
+            repo.start(s, conn.id, from_ts=waited, reconnected_at=now)
+        return
+    finished = body.status != "waiting" and body.buffered == 0 and now - row.last_at > timedelta(seconds=30)
+    if conn.status != "on" or not (finished or (row.pending_from is not None and now - row.last_at > cu.QUIET)):
+        return
+    row, _rebuilt, new = _work_out_pending(st, s, conn, row)
+    _open_incidents(s, conn, new, row)
+    repo.save(s, replace(row, done_at=now) if finished else row)
 
 
 __all__ = ["collector_config", "router"]

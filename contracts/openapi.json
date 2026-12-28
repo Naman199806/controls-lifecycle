@@ -11348,6 +11348,42 @@
         "title": "CaseStudyWindowOut",
         "type": "object"
       },
+      "CatchUpOut": {
+        "properties": {
+          "catching_up": {
+            "title": "Catching Up",
+            "type": "boolean"
+          },
+          "seconds_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds Left"
+          },
+          "values_up_to": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Values Up To"
+          }
+        },
+        "required": [
+          "catching_up"
+        ],
+        "title": "CatchUpOut",
+        "type": "object"
+      },
       "Cause": {
         "additionalProperties": false,
         "properties": {
@@ -45380,6 +45416,11 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "not_known": {
+            "default": false,
+            "title": "Not Known",
+            "type": "boolean"
           },
           "parameters": {
             "items": {
@@ -135118,6 +135159,49 @@
         "summary": "Carried Over",
         "tags": [
           "carry"
+        ]
+      }
+    },
+    "/lines/{line_id}/catch-up": {
+      "get": {
+        "operationId": "line_catch_up_lines__line_id__catch_up_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatchUpOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Catch Up",
+        "tags": [
+          "connections"
         ]
       }
     },

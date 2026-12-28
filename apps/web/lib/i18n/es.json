@@ -359,5 +359,10 @@
   "downtime.view_total": "El registro de paros tiene {total} de tiempo de paro en estos días; los códigos de abajo son parte de él.",
   "downtime.view_empty_orders": "Aquí no hay nada: el tiempo de paro de esta línea en este periodo viene de las órdenes de trabajo, que esta vista no usa.",
   "downtime.view_lines_orders": "No están en esta lista, porque su tiempo de paro viene de las órdenes de trabajo: {lines}.",
-  "downtime.failed": "No se pudieron cargar los paros."
+  "downtime.failed": "No se pudieron cargar los paros.",
+  "catch_up.line": "Poniéndose al día: ya están los valores hasta el {when}.",
+  "catch_up.minute": "Queda alrededor de 1 minuto.",
+  "catch_up.minutes": "Quedan unos {n} minutos.",
+  "catch_up.hour": "Queda alrededor de 1 hora.",
+  "catch_up.hours": "Quedan unas {n} horas."
 }

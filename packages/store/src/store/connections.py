@@ -20,7 +20,7 @@ import math
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Optional
 from uuid import UUID
 
@@ -397,31 +397,39 @@ def save_signals(s: TenantSession, connection_id: UUID, items: Sequence[SignalIn
         _aware(it.ts, "ts")
     _aware(received_at, "received_at")
     mapped = {r.address for r in rows(s, "select address from signal_map where connection_id = :c", c=connection_id)}
-    accepted = dup = unmapped = 0
+    unmapped = 0
     newest: dict[str, SignalIn] = {}
+    ids, addresses, times, nums, texts = [], [], [], [], []
     for it in items:
+        addr = it.address.strip()
         num, txt = _split(it.value)
-        n = execute(s, "insert into connection_signal (id, tenant_id, connection_id, address, ts, value_num, "
-                       "value_text, received_at) values (:id, :t, :c, :a, :ts, :n, :x, :r) "
-                       "on conflict (connection_id, address, ts) do nothing",
-                    id=uuid7(), t=s.tenant_id, c=connection_id, a=it.address.strip(), ts=it.ts, n=num, x=txt,
-                    r=received_at)
-        if n:
-            accepted += 1
-        else:
-            dup += 1
-        if it.address.strip() not in mapped:
+        ids.append(uuid7())
+        addresses.append(addr)
+        times.append(it.ts)
+        nums.append(num)
+        texts.append(txt)
+        if addr not in mapped:
             unmapped += 1
-        cur = newest.get(it.address.strip())
+        cur = newest.get(addr)
         if cur is None or it.ts > cur.ts:
-            newest[it.address.strip()] = it
-    for addr, it in newest.items():
-        if addr in mapped:
-            num, txt = _split(it.value)
-            shown = txt if txt is not None else (None if num is None else f"{num:g}")
-            execute(s, "update signal_map set last_value = :v, last_seen = :ts where connection_id = :c and "
-                       "address = :a and (last_seen is null or last_seen <= :ts)",
-                    v=shown, ts=it.ts, c=connection_id, a=addr)
+            newest[addr] = it
+    # one statement for the whole upload: a round trip per value made a week's backlog take days (brief 363)
+    accepted = 0 if not items else execute(
+        s, "insert into connection_signal (id, tenant_id, connection_id, address, ts, value_num, value_text, "
+           "received_at) select u.id, :t, :c, u.address, u.ts, u.num, u.txt, :r from unnest(cast(:ids as uuid[]), "
+           "cast(:a as text[]), cast(:ts as timestamptz[]), cast(:n as double precision[]), cast(:x as text[])) "
+           "with ordinality as u(id, address, ts, num, txt, n_) order by u.n_ "
+           "on conflict (connection_id, address, ts) do nothing",
+        t=s.tenant_id, c=connection_id, r=received_at, ids=ids, a=addresses, ts=times, n=nums, x=texts)
+    dup = len(items) - accepted
+    latest = [(a, _split(it.value), it.ts) for a, it in newest.items() if a in mapped]
+    if latest:
+        execute(s, "update signal_map m set last_value = u.v, last_seen = u.ts from unnest(cast(:a as text[]), "
+                   "cast(:v as text[]), cast(:ts as timestamptz[])) as u(address, v, ts) "
+                   "where m.connection_id = :c and m.address = u.address and (m.last_seen is null or m.last_seen <= u.ts)",
+                c=connection_id, a=[a for a, _v, _t in latest],
+                v=[txt if txt is not None else (None if num is None else f"{num:g}") for _a, (num, txt), _t in latest],
+                ts=[ts for _a, _v, ts in latest])
     ts_all = [it.ts for it in items]
     if ts_all:
         _touch(s, connection_id, "last_seen = greatest(coalesce(last_seen, :ts), :ts)", ts=max(ts_all))
@@ -458,9 +466,12 @@ def last_before(s: TenantSession, connection_id: UUID, at_: datetime, addresses:
     """The newest raw value of each address strictly before `at_` (the state / counter at a window start)."""
     if not addresses:
         return []
-    got = rows(s, "select distinct on (address) address, ts, value_num, value_text from connection_signal "
-                  "where connection_id = :c and address = any(:addrs) and ts < :at "
-                  "order by address, ts desc", c=connection_id, addrs=list(addresses), at=at_)
+    # one index probe per address: `distinct on` read every older value, so each batch of a long backlog cost more
+    # than the one before (brief 363)
+    got = rows(s, "select a.address, x.ts, x.value_num, x.value_text from unnest(cast(:addrs as text[])) a(address) "
+                  "cross join lateral (select ts, value_num, value_text from connection_signal s where "
+                  "s.connection_id = :c and s.address = a.address and s.ts < :at order by s.ts desc limit 1) x",
+               c=connection_id, addrs=list(addresses), at=at_)
     return sorted((_raw(r) for r in got), key=lambda r: (r.ts, r.address))
 
 
@@ -536,11 +547,32 @@ def unread_machines(s: TenantSession, line_id: UUID, start: datetime, end: datet
 
 # ---- derived KPI rows -------------------------------------------------------------------------------
 
-def derived_start(s: TenantSession, connection_id: UUID, at_: datetime) -> datetime:
-    """`at_`, or the start of a derived stop that was still running at `at_` (so a rebuild never splits it)."""
-    r = one_or_none(s, "select min(started_at) as a from downtime_event where connection_id = :c and "
-                       "started_at < :at and ended_at >= :at", c=connection_id, at=at_)
-    return min(at_, r.a) if r is not None and r.a is not None else at_
+def newest_stops(s: TenantSession, connection_id: UUID, at_: datetime) -> dict[UUID, tuple[datetime, datetime]]:
+    """Machine -> (start, end) of its newest derived stop that starts before `at_`. The end is only how far the numbers
+    had got when it was written: whether the stop was still running at `at_` is for the values to say."""
+    got = rows(s, "select m.machine_id, d.started_at, d.ended_at from (select distinct machine_id from signal_map where "
+                  "connection_id = :c and role = 'run_state') m cross join lateral (select started_at, ended_at from "
+                  "downtime_event x where x.connection_id = :c and x.machine_id = m.machine_id and x.started_at < :at "
+                  "order by x.started_at desc limit 1) d", c=connection_id, at=at_)
+    return {r.machine_id: (r.started_at, r.ended_at) for r in got}
+
+
+QUIET_UP_TO = timedelta(hours=13)
+
+
+def periods_until(s: TenantSession, connection_id: UUID, at_: datetime) -> Optional[datetime]:
+    """How far the derived periods before `at_` reach, when one began in the last hours; None when there is none."""
+    r = one_or_none(s, "select max(ended_at) as b from production_run where connection_id = :c and started_at < :at "
+                       "and started_at >= :a", c=connection_id, at=at_, a=at_ - QUIET_UP_TO)
+    return r.b if r is not None else None
+
+
+def stops_crossing(s: TenantSession, connection_id: UUID, at_: datetime) -> dict[UUID, datetime]:
+    """Machine -> end of its derived stop that starts before `at_` and runs past it (for a rebuild that stops there)."""
+    got = rows(s, "select machine_id, max(ended_at) as b from downtime_event where connection_id = :c and "
+                  "started_at < :at and ended_at > :at and machine_id is not null group by machine_id",
+               c=connection_id, at=at_)
+    return {r.machine_id: r.b for r in got}
 
 
 def next_signal_at(s: TenantSession, connection_id: UUID, after: datetime) -> Optional[datetime]:
@@ -548,15 +580,6 @@ def next_signal_at(s: TenantSession, connection_id: UUID, after: datetime) -> Op
     r = one_or_none(s, "select min(ts) as a from connection_signal where connection_id = :c and ts > :at",
                     c=connection_id, at=after)
     return r.a if r is not None else None
-
-
-def derived_end(s: TenantSession, connection_id: UUID, at_: datetime) -> datetime:
-    """`at_`, or the end of the derived stops and periods that start before it and run past it (so a rebuild that
-    stops at `at_` never cuts one in two)."""
-    r = one_or_none(s, "select max(ended_at) as b from (select ended_at from downtime_event where connection_id = :c "
-                       "and started_at < :at and ended_at > :at union all select ended_at from production_run where "
-                       "connection_id = :c and started_at < :at and ended_at > :at) x", c=connection_id, at=at_)
-    return max(at_, r.b) if r is not None and r.b is not None else at_
 
 
 def log_thinned(s: TenantSession, connection_id: UUID, start: datetime, end: datetime, removed: int, reason: str,
@@ -640,21 +663,35 @@ def touch_live(s: TenantSession, connection_id: UUID) -> None:
 
 
 def replace_derived(s: TenantSession, connection_id: UUID, start: datetime, end: datetime,
-                    stops: Sequence[DerivedStop], runs: Sequence[DerivedRun]) -> list[DerivedStop]:
-    """Replace this connection's derived rows starting in [start, end). Returns the faulted stops that were not
-    there before (for automation hooks)."""
+                    stops: Sequence[DerivedStop], runs: Sequence[DerivedRun],
+                    running: Optional[Mapping[UUID, datetime]] = None) -> list[DerivedStop]:
+    """Replace this connection's derived rows starting in [start, end), and for each machine in `running` its stops
+    from that earlier time on. Returns the faulted stops that were not there before (for automation hooks).
+
+    A stop that is still there is updated, never recreated: the reason someone gave it, the department's work and the
+    incident all hang on its id, and an upload comes every second."""
     c = get(s, connection_id)
     on_line = {r.id for r in rows(s, "select id from machine where line_id = :l", l=c.line_id)}
     before = {r.natural_key for r in rows(
         s, "select natural_key from downtime_event where connection_id = :c and started_at >= :a and started_at < :b",
         c=connection_id, a=start, b=end)}
-    execute(s, "delete from downtime_event where connection_id = :c and started_at >= :a and started_at < :b",
-            c=connection_id, a=start, b=end)
+    since = dict(running or {})
+    kept = [f"conn:{connection_id}:{x.machine_id}:{x.start.isoformat()}" for x in stops]
+    execute(s, "delete from downtime_event where connection_id = :c and started_at >= :a and started_at < :b "
+               "and natural_key <> all(cast(:kept as text[]))", c=connection_id, a=start, b=end, kept=kept)
+    for machine_id, a in since.items():
+        at_ = {"c": connection_id, "m": machine_id, "a": a, "b": start}
+        before |= {r.natural_key for r in rows(
+            s, "select natural_key from downtime_event where connection_id = :c and machine_id = :m and "
+               "started_at >= :a and started_at < :b", **at_)}
+        execute(s, "delete from downtime_event where connection_id = :c and machine_id = :m and started_at >= :a "
+                   "and started_at < :b and natural_key <> all(cast(:kept as text[]))", **at_, kept=kept)
     execute(s, "delete from production_run where connection_id = :c and started_at >= :a and started_at < :b",
             c=connection_id, a=start, b=end)
     new: list[DerivedStop] = []
     for st in stops:
-        if st.machine_id not in on_line or not (start <= st.start < end) or st.end < st.start:
+        if (st.machine_id not in on_line or not since.get(st.machine_id, start) <= st.start < end
+                or st.end < st.start):
             continue
         key = f"conn:{connection_id}:{st.machine_id}:{st.start.isoformat()}"
         execute(s, "insert into downtime_event (id, tenant_id, line_id, machine_id, natural_key, started_at, "
@@ -691,9 +728,9 @@ def replace_derived(s: TenantSession, connection_id: UUID, start: datetime, end:
 
 
 __all__ = [
-    "Connection", "ConnectionGap", "ConnEvent", "DEFAULT_AUTOMATION", "GapIn", "gaps_between", "line_gaps", "log_thinned", "next_signal_at", "derived_end",
+    "Connection", "ConnectionGap", "ConnEvent", "DEFAULT_AUTOMATION", "GapIn", "gaps_between", "line_gaps", "log_thinned", "next_signal_at", "stops_crossing",
     "save_gaps", "DerivedRun", "DerivedStop", "KINDS", "MapIn", "MapRow",
-    "LiveStateIn", "RawSignal", "ROLES", "STATUSES", "SaveSignalsResult", "SignalIn", "check_label", "create", "derived_start",
+    "LiveStateIn", "RawSignal", "ROLES", "STATUSES", "SaveSignalsResult", "SignalIn", "check_label", "create", "newest_stops", "periods_until",
     "get", "get_map", "last_before", "last_signal_at", "list_connections", "list_events", "log_event", "replace_derived",
     "save_browse", "save_map", "save_signals", "set_automation", "set_health", "set_live_states", "set_status", "source_lag",
     "signals_between", "touch_live", "unread_now",

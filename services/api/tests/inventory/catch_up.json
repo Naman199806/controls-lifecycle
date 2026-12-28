@@ -1,0 +1,6 @@
+{
+ "read": {
+  "/lines/{line_id}/catch-up": "shared"
+ },
+ "write": {}
+}

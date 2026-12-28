@@ -11,6 +11,8 @@ from uuid import UUID, uuid4
 import store
 from kpis_fake import FakeEvent, FakeKpis, FakeRun
 from store import connections as real
+from store.catch_up import CatchUp
+from store.connections import QUIET_UP_TO
 from store.connections import (  # noqa: F401  (the route reads these names from the module)
     DEFAULT_AUTOMATION, ConnectionGap, GapIn, KINDS, ROLES, ConnEvent, Connection, DerivedRun, DerivedStop, LiveStateIn, MapIn, MapRow, RawSignal,
     SaveSignalsResult, SignalIn, check_label,
@@ -254,10 +256,26 @@ class FakeConnections:
         c = self._c(s, cid)
         return min((ts for _a, ts in self.signals.get(c.id, {}) if ts > after), default=None)
 
-    def derived_end(self, s, cid, at_):
-        tag = f"conn:{cid}"
-        rows = [x for x in [*self.kpis.events, *self.kpis.runs] if x.source_file == tag]
-        return max([at_, *[x.ended_at for x in rows if x.started_at < at_ < x.ended_at]])
+    def _stops(self, cid):
+        return [e for e in self.kpis.events if getattr(e, "source_file", None) == f"conn:{cid}" and e.machine_id]
+
+    def newest_stops(self, s, cid, at_):
+        out = {}
+        for e in sorted(self._stops(cid), key=lambda e: e.started_at):
+            if e.started_at < at_:
+                out[e.machine_id] = (e.started_at, e.ended_at)
+        return out
+
+    def periods_until(self, s, cid, at_):
+        return max((r.ended_at for r in self.kpis.runs if r.source_file == f"conn:{cid}"
+                    and at_ - QUIET_UP_TO <= r.started_at < at_), default=None)
+
+    def stops_crossing(self, s, cid, at_):
+        out = {}
+        for e in self._stops(cid):
+            if e.started_at < at_ < e.ended_at:
+                out[e.machine_id] = max(out.get(e.machine_id, e.ended_at), e.ended_at)
+        return out
 
     def log_thinned(self, s, cid, start, end, removed, reason, addresses):
         detail = {"thinned_from": start.isoformat(), "thinned_to": end.isoformat(), "values_removed": removed,
@@ -265,17 +283,16 @@ class FakeConnections:
         if all(e.detail != detail for e in self.events.get(UUID(str(cid)), [])):
             self.log_event(s, cid, "degraded", detail)
 
-    def derived_start(self, s, cid, at_):
-        starts = [e.started_at for e in self.kpis.events if getattr(e, "source_file", None) == f"conn:{cid}"
-                  and e.started_at < at_ <= e.ended_at]
-        return min([at_, *starts])
-
-    def replace_derived(self, s, cid, start, end, stops, runs):
+    def replace_derived(self, s, cid, start, end, stops, runs, running=None):
         c = self._c(s, cid)
         tag = f"conn:{cid}"
-        before = {(e.machine_id, e.started_at) for e in self.kpis.events if e.source_file == tag
-                  and start <= e.started_at < end}
-        self.kpis.events = [e for e in self.kpis.events if not (e.source_file == tag and start <= e.started_at < end)]
+        since = running or {}
+
+        def replaced(e):
+            return e.source_file == tag and since.get(e.machine_id, start) <= e.started_at < end
+
+        before = {(e.machine_id, e.started_at) for e in self.kpis.events if replaced(e)}
+        self.kpis.events = [e for e in self.kpis.events if not replaced(e)]
         self.kpis.runs = [r for r in self.kpis.runs if not (r.source_file == tag and start <= r.started_at < end)]
         names = {m.id: m.name for m in self.db.visible(s, "machine")}
         new = []
@@ -296,6 +313,44 @@ class FakeConnections:
         return new
 
 
+class FakeCatchUp:
+    """store.catch_up in memory (brief 363). Times and rows as the real one keeps them."""
+    CatchUp = CatchUp
+
+    def __init__(self, conns: "FakeConnections"):
+        self.conns, self.rows = conns, []
+
+    def open_row(self, s, cid):
+        self.conns._c(s, cid)
+        return next((r for r in self.rows if r.connection_id == UUID(str(cid)) and r.done_at is None), None)
+
+    def start(self, s, cid, *, from_ts, reconnected_at):
+        if self.open_row(s, cid) is None:
+            self.rows.append(CatchUp(id=uuid4(), connection_id=UUID(str(cid)), from_ts=from_ts,
+                                     reconnected_at=reconnected_at, last_at=reconnected_at))
+        return self.open_row(s, cid)
+
+    def save(self, s, row):
+        self.rows = [row if r.id == row.id else r for r in self.rows]
+
+    def open_for_line(self, s, line_id):
+        mine = {c.id for c in self.conns.conns.values()
+                if c.tenant == s.tenant_id and c.line_id == UUID(str(line_id)) and c.status == "on"}
+        return [r for r in self.rows if r.connection_id in mine and r.done_at is None]
+
+    def not_known(self, s, machine_ids):
+        out = set()
+        for row in self.rows:
+            c = self.conns.conns[row.connection_id]
+            if row.done_at is not None or c.tenant != s.tenant_id or c.status != "on":
+                continue
+            for m in self.conns.maps.get(c.id, []):
+                if m.role == "run_state" and m.machine_id in machine_ids and not any(
+                        a == m.address and ts >= row.reconnected_at for a, ts in self.conns.signals.get(c.id, {})):
+                    out.add(m.machine_id)
+        return out
+
+
 class FakeShifts:
     """Only get_calendar (the route reads a line's shift calendar for periods)."""
 
@@ -310,8 +365,9 @@ class FakeIncidents:
     IncidentIn = None
 
     def __init__(self):
-        from store.incidents import IncidentIn
-        self.IncidentIn = IncidentIn
+        from store.incidents import EventIn, IncidentIn
+        self.IncidentIn, self.EventIn = IncidentIn, EventIn
+        self.notes: list[tuple] = []
         self.opened: list[Any] = []
 
     def create(self, s, p):
@@ -319,6 +375,11 @@ class FakeIncidents:
                                     "fault_code": p.fault_code, "started_at": p.started_at})()
         self.opened.append(inc)
         return inc
+
+    EventIn = None
+
+    def add_event(self, s, incident_id, e):
+        self.notes.append((incident_id, e.text))
 
 
 def install_fake_connections(monkeypatch, db, kpis: FakeKpis | None = None, *, calendars=None):
@@ -329,6 +390,8 @@ def install_fake_connections(monkeypatch, db, kpis: FakeKpis | None = None, *, c
     monkeypatch.setattr(store, "connections", conns, raising=False)
     monkeypatch.setattr(store, "shifts", FakeShifts(calendars), raising=False)
     monkeypatch.setattr(store, "incidents", incidents, raising=False)
+    conns.catch_up = FakeCatchUp(conns)
+    monkeypatch.setattr(store, "catch_up", conns.catch_up, raising=False)
     return conns, kpis, incidents
 
 

@@ -40,6 +40,13 @@ Brief 364 added the machine pages (`GET /machines/{id}/downtime`), the pilot, go
 `GET /v1/stops?counted=true`. Stop reasons, the fault-code map and area numbers are views of the stop log: their total
 is the stop log's, and they say so when a line is counted from work orders. Nothing adds downtime in the browser.
 
+## Where a live stop starts and ends
+
+An upload works out its own hour again (`routes/connections.py`, `_rebuild`). A stop that was running when that hour
+began is worked out from its own start, so it is never cut in two. A stopped machine often sends nothing: while the
+collector was heard without a break (`heard_since` in the connection's health), silence means nothing changed and the
+stop goes on. Hours the plant PC was off are not known, and are not added to a stop.
+
 ## If you change this
 
 - **Hits:** OEE and availability, the loss tree, weekly review top stops, fault history matching, shift reports.

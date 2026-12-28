@@ -5483,6 +5483,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/catch-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Catch Up */
+        get: operations["line_catch_up_lines__line_id__catch_up_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/change-requests": {
         parameters: {
             query?: never;
@@ -23112,6 +23129,15 @@ export interface components {
              */
             start: string;
         };
+        /** CatchUpOut */
+        CatchUpOut: {
+            /** Catching Up */
+            catching_up: boolean;
+            /** Seconds Left */
+            seconds_left?: number | null;
+            /** Values Up To */
+            values_up_to?: string | null;
+        };
         /** Cause */
         Cause: {
             /**
@@ -35362,6 +35388,11 @@ export interface components {
             last_seen: string | null;
             /** Name */
             name: string;
+            /**
+             * Not Known
+             * @default false
+             */
+            not_known: boolean;
             /** Parameters */
             parameters: components["schemas"]["LiveParameter"][];
             /**
@@ -71750,6 +71781,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarriedOverOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_catch_up_lines__line_id__catch_up_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatchUpOut"];
                 };
             };
             /** @description Validation Error */
