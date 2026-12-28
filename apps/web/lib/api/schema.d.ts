@@ -7529,6 +7529,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/signal-groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Signal Groups */
+        get: operations["signal_groups_lines__line_id__signal_groups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/signal-groups/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve */
+        post: operations["approve_lines__line_id__signal_groups_approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/signal-groups/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read Waiting */
+        post: operations["read_waiting_lines__line_id__signal_groups_read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/signal-groups/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo */
+        post: operations["undo_lines__line_id__signal_groups_undo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/sim-model": {
         parameters: {
             query?: never;
@@ -20793,6 +20861,20 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /** ApprovedSignalsOut */
+        ApprovedSignalsOut: {
+            /**
+             * Approval Id
+             * Format: uuid
+             */
+            approval_id: string;
+            /** Items */
+            items: components["schemas"]["SignalItemOut"][];
+            /** Role */
+            role: string;
+            /** Tag */
+            tag: string;
+        };
         /** ArchiveIn */
         ArchiveIn: {
             /**
@@ -24575,11 +24657,8 @@ export interface components {
         CollectorMapItem: {
             /** Address */
             address: string;
-            /**
-             * Machine Id
-             * Format: uuid
-             */
-            machine_id: string;
+            /** Machine Id */
+            machine_id: string | null;
             /** Params */
             params: {
                 [key: string]: unknown;
@@ -29921,6 +30000,30 @@ export interface components {
         GoalSplitIn: {
             /** Parts */
             parts: components["schemas"]["GoalPartIn"][];
+        };
+        /** GroupConnectionOut */
+        GroupConnectionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string;
+            /** Mapped */
+            mapped: number;
+            /** Status */
+            status: string;
+        };
+        /** GroupMachineOut */
+        GroupMachineOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
         };
         /** GuestCommentIn */
         GuestCommentIn: {
@@ -39527,6 +39630,15 @@ export interface components {
              * @enum {string}
              */
             status: "alias" | "auto" | "review" | "none";
+        };
+        /** NameQuestionOut */
+        NameQuestionOut: {
+            /** Closest Machine Id */
+            closest_machine_id?: string | null;
+            /** Items */
+            items: components["schemas"]["SignalItemOut"][];
+            /** Name */
+            name: string;
         };
         /** NameplateOut */
         NameplateOut: {
@@ -51488,6 +51600,61 @@ export interface components {
              */
             method: "password" | "sso" | "magic_link" | "other";
         };
+        /** SignalApprovalOut */
+        SignalApprovalOut: {
+            /**
+             * Approval Id
+             * Format: uuid
+             */
+            approval_id: string;
+            /** Signals */
+            signals: number;
+        };
+        /** SignalApproveIn */
+        SignalApproveIn: {
+            /** Group Key */
+            group_key?: string | null;
+            /** Items */
+            items: components["schemas"]["SignalApproveItemIn"][];
+        };
+        /** SignalApproveItemIn */
+        SignalApproveItemIn: {
+            /** Address */
+            address: string;
+            /**
+             * Connection Id
+             * Format: uuid
+             */
+            connection_id: string;
+            /** Ideal Cycle Seconds */
+            ideal_cycle_seconds?: number | null;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+        };
+        /** SignalGroupOut */
+        SignalGroupOut: {
+            /** Held */
+            held: components["schemas"]["SignalHeldOut"][];
+            /** Ideal Cycle Seconds */
+            ideal_cycle_seconds?: number | null;
+            /** Items */
+            items: components["schemas"]["SignalItemOut"][];
+            /** Key */
+            key: string;
+            /** Kind */
+            kind?: string | null;
+            /** Role */
+            role: string;
+            /** States */
+            states?: {
+                [key: string]: string[];
+            } | null;
+            /** Tag */
+            tag: string;
+        };
         /** SignalHealth */
         SignalHealth: {
             /** Address */
@@ -51503,6 +51670,18 @@ export interface components {
             /** Stale */
             stale: boolean;
         };
+        /** SignalHeldOut */
+        SignalHeldOut: {
+            /** Code */
+            code: string;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string;
+        };
         /** SignalItem */
         SignalItem: {
             /** Address */
@@ -51514,6 +51693,34 @@ export interface components {
             ts: string;
             /** Value */
             value?: boolean | number | string | null;
+        };
+        /** SignalItemOut */
+        SignalItemOut: {
+            /** Address */
+            address: string;
+            /** Connection */
+            connection: string;
+            /**
+             * Connection Id
+             * Format: uuid
+             */
+            connection_id: string;
+            /** Machine Id */
+            machine_id?: string | null;
+            /** Machine Name */
+            machine_name?: string | null;
+            /** Name */
+            name: string;
+            /** Read At */
+            read_at?: string | null;
+            /** Role */
+            role: string;
+            /** Tag */
+            tag: string;
+            /** Value */
+            value?: string | null;
+            /** Why */
+            why?: components["schemas"]["SignalWhyOut"][];
         };
         /** SignalOut */
         SignalOut: {
@@ -51540,6 +51747,57 @@ export interface components {
              * @enum {string}
              */
             status: "ok" | "note" | "problem";
+        };
+        /** SignalPlanOut */
+        SignalPlanOut: {
+            /** Approved */
+            approved: components["schemas"]["ApprovedSignalsOut"][];
+            /** By Hand */
+            by_hand: number;
+            /** Connections */
+            connections: components["schemas"]["GroupConnectionOut"][];
+            /** Groups */
+            groups: components["schemas"]["SignalGroupOut"][];
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /** Machines */
+            machines: components["schemas"]["GroupMachineOut"][];
+            /** Names */
+            names: components["schemas"]["NameQuestionOut"][];
+            /** Singles */
+            singles: components["schemas"]["SignalItemOut"][];
+        };
+        /** SignalReadingOut */
+        SignalReadingOut: {
+            /**
+             * Until
+             * Format: date-time
+             */
+            until: string;
+        };
+        /** SignalUndoIn */
+        SignalUndoIn: {
+            /**
+             * Approval Id
+             * Format: uuid
+             */
+            approval_id: string;
+            /** Machine Id */
+            machine_id?: string | null;
+        };
+        /** SignalWhyOut */
+        SignalWhyOut: {
+            /** Code */
+            code: string;
+            /** Data */
+            data?: {
+                [key: string]: unknown;
+            };
         };
         /** SignalsIn */
         SignalsIn: {
@@ -76460,6 +76718,138 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ShiftReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    signal_groups_lines__line_id__signal_groups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignalPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_lines__line_id__signal_groups_approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignalApproveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignalApprovalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_waiting_lines__line_id__signal_groups_read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignalReadingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undo_lines__line_id__signal_groups_undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignalUndoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignalApprovalOut"];
                 };
             };
             /** @description Validation Error */

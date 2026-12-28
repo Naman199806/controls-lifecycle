@@ -64,6 +64,7 @@ class Connection:
     mapped: int
     created_at: datetime
     updated_at: datetime
+    candidates_until: Optional[datetime] = None          # brief 365: read the tags waiting for approval until then
 
 
 @dataclass(frozen=True)
@@ -86,6 +87,15 @@ class MapRow:
     confirmed_at: datetime
     last_value: Optional[str]
     last_seen: Optional[datetime]
+    approval_id: Optional[UUID] = None                   # brief 365: the rows one approval covered
+
+
+@dataclass(frozen=True)
+class LatestValue:
+    value: Optional[str]
+    read_at: datetime                                    # when the newest reading arrived
+    changed_at: datetime                                 # when the value now held was first seen
+    watched_since: datetime                              # when the first reading arrived
 
 
 @dataclass(frozen=True)
@@ -179,7 +189,7 @@ def _aware(ts: Any, name: str) -> datetime:
 
 
 _COLS = ("c.id, c.line_id, l.name as line_name, c.kind, c.endpoint_label, c.status, c.last_seen, c.health, "
-         "c.browse, c.automation, c.created_at, c.updated_at, "
+         "c.browse, c.automation, c.created_at, c.updated_at, c.candidates_until, "
          "(select count(*) from signal_map m where m.connection_id = c.id) as mapped")
 _FROM = "from connection c left join line l on l.id = c.line_id"
 
@@ -189,7 +199,7 @@ def _conn(r: Any) -> Connection:
                       endpoint_label=r.endpoint_label, status=r.status, last_seen=r.last_seen,
                       health=_json(r.health, {}), browse=_json(r.browse, []),
                       automation={**DEFAULT_AUTOMATION, **_json(r.automation, {})}, mapped=int(r.mapped),
-                      created_at=r.created_at, updated_at=r.updated_at)
+                      created_at=r.created_at, updated_at=r.updated_at, candidates_until=r.candidates_until)
 
 
 def check_label(label: Optional[str]) -> str:
@@ -313,24 +323,21 @@ def save_browse(s: TenantSession, connection_id: UUID, items: Sequence[Mapping[s
 def _map_row(r: Any) -> MapRow:
     return MapRow(id=r.id, address=r.address, machine_id=r.machine_id, machine_name=r.machine_name, role=r.role,
                   params=_json(r.params, {}), confirmed_by=r.confirmed_by, confirmed_at=r.confirmed_at,
-                  last_value=r.last_value, last_seen=r.last_seen)
+                  last_value=r.last_value, last_seen=r.last_seen, approval_id=r.approval_id)
 
 
 def get_map(s: TenantSession, connection_id: UUID) -> list[MapRow]:
     require_visible(s, "connection", connection_id)
     got = rows(s, "select m.id, m.address, m.machine_id, mc.name as machine_name, m.role, m.params, m.confirmed_by, "
-                  "m.confirmed_at, m.last_value, m.last_seen from signal_map m "
+                  "m.confirmed_at, m.last_value, m.last_seen, m.approval_id from signal_map m "
                   "left join machine mc on mc.id = m.machine_id where m.connection_id = :c "
                   "order by m.address limit :n", c=connection_id, n=MAX_MAP)
     return [_map_row(r) for r in got]
 
 
-def save_map(s: TenantSession, connection_id: UUID, items: Sequence[MapIn]) -> list[MapRow]:
-    """Replace the connection's map. Each machine must be on the connection's line; an address maps once and a
-    machine has each role once; a good-count row needs the machine's ideal cycle time."""
-    c = get(s, connection_id)
-    if len(items) > MAX_MAP:
-        raise _bad("items", f"at most {MAX_MAP} mapped signals per connection")
+def _checked(s: TenantSession, c: Connection, items: Sequence[MapIn]) -> list[MapIn]:
+    """The rows as they may be stored: each machine on the connection's line, an address once, a machine each role
+    once, and an ideal cycle time with every good count."""
     on_line = {r.id for r in rows(s, "select id from machine where line_id = :l", l=c.line_id)}
     seen_addr: set[str] = set()
     seen_role: set[tuple[UUID, str]] = set()
@@ -357,20 +364,100 @@ def save_map(s: TenantSession, connection_id: UUID, items: Sequence[MapIn]) -> l
         seen_addr.add(addr)
         seen_role.add((it.machine_id, it.role))
         clean.append(MapIn(addr, it.machine_id, it.role, params))
+    return clean
+
+
+def _insert_row(s: TenantSession, connection_id: UUID, it: MapIn, *, approval_id: Optional[UUID] = None,
+                prev: Optional[MapRow] = None) -> None:
+    execute(s, "insert into signal_map (id, tenant_id, connection_id, address, machine_id, role, params, "
+               "confirmed_by, last_value, last_seen, approval_id) values (:id, :t, :c, :a, :m, :r, cast(:p as jsonb), "
+               ":u, :lv, :ls, :ap)",
+            id=uuid7(), t=s.tenant_id, c=connection_id, a=it.address, m=it.machine_id, r=it.role,
+            p=json.dumps(it.params, default=str), u=s.user_id, lv=prev.last_value if prev else None,
+            ls=prev.last_seen if prev else None, ap=approval_id)
+
+
+def save_map(s: TenantSession, connection_id: UUID, items: Sequence[MapIn]) -> list[MapRow]:
+    """Replace the connection's map. Each machine must be on the connection's line; an address maps once and a
+    machine has each role once; a good-count row needs the machine's ideal cycle time."""
+    c = get(s, connection_id)
+    if len(items) > MAX_MAP:
+        raise _bad("items", f"at most {MAX_MAP} mapped signals per connection")
+    clean = _checked(s, c, items)
     old = {r.address: r for r in get_map(s, connection_id)}
     execute(s, "delete from signal_map where connection_id = :c", c=connection_id)
     for it in clean:
         prev = old.get(it.address)
-        execute(s, "insert into signal_map (id, tenant_id, connection_id, address, machine_id, role, params, "
-                   "confirmed_by, last_value, last_seen) values (:id, :t, :c, :a, :m, :r, cast(:p as jsonb), :u, "
-                   ":lv, :ls)",
-                id=uuid7(), t=s.tenant_id, c=connection_id, a=it.address, m=it.machine_id, r=it.role,
-                p=json.dumps(it.params, default=str), u=s.user_id, lv=prev.last_value if prev else None,
-                ls=prev.last_seen if prev else None)
+        same = prev is not None and (prev.machine_id, prev.role) == (it.machine_id, it.role)
+        _insert_row(s, connection_id, it, approval_id=prev.approval_id if prev is not None and same else None,
+                    prev=prev)
     status = "mapped" if c.status in ("draft", "tested") and clean else c.status
     _touch(s, connection_id, "status = :st", st=status)
     log_event(s, connection_id, "mapped", {"signals": len(clean)})
     return get_map(s, connection_id)
+
+
+def approve_signals(s: TenantSession, connection_id: UUID, approval_id: UUID, items: Sequence[MapIn]) -> list[MapRow]:
+    """Add the rows one approval covers (brief 365); the rows already there stay as they are. Returns the new ones."""
+    c = get(s, connection_id)
+    old = get_map(s, connection_id)
+    if len(old) + len(items) > MAX_MAP:
+        raise _bad("items", f"at most {MAX_MAP} mapped signals per connection")
+    clean = _checked(s, c, items)
+    addresses, signals = {r.address for r in old}, {(r.machine_id, r.role) for r in old}
+    for it in clean:
+        if it.address in addresses or (it.machine_id, it.role) in signals:
+            raise _bad("address", f"{it.address!r} or this machine's {it.role} is already approved")
+        _insert_row(s, connection_id, it, approval_id=approval_id)
+    status = "mapped" if c.status in ("draft", "tested") and clean else c.status
+    _touch(s, connection_id, "status = :st", st=status)
+    log_event(s, connection_id, "mapped", {"signals": len(old) + len(clean), "approved": len(clean)})
+    new = {it.address for it in clean}
+    return [r for r in get_map(s, connection_id) if r.address in new]
+
+
+def remove_approved(s: TenantSession, connection_id: UUID, approval_id: UUID,
+                    machine_id: Optional[UUID] = None) -> list[MapRow]:
+    """Take back what one approval added, or one machine of it. Returns the rows removed."""
+    c = get(s, connection_id)
+    old = get_map(s, connection_id)
+    gone = [r for r in old if r.approval_id == approval_id and (machine_id is None or r.machine_id == machine_id)]
+    for r in gone:
+        execute(s, "delete from signal_map where id = :id", id=r.id)
+    if gone:
+        status = "tested" if c.status == "mapped" and len(gone) == len(old) else c.status
+        _touch(s, connection_id, "status = :st", st=status)
+        log_event(s, connection_id, "mapped", {"signals": len(old) - len(gone), "undone": len(gone)})
+    return gone
+
+
+def read_candidates(s: TenantSession, connection_id: UUID, until: datetime) -> None:
+    """Ask the collector to also read the tags waiting for approval, until ``until``."""
+    _touch(s, connection_id, "candidates_until = :u", u=_aware(until, "until"))
+
+
+def latest_values(s: TenantSession, connection_id: UUID, addresses: Sequence[str]) -> dict[str, LatestValue]:
+    """For each address with a reading: its newest value, when that value began and when reading it began."""
+    require_visible(s, "connection", connection_id)
+    got = rows(s, """
+        select a.address, n.value_num, n.value_text, n.received_at,
+               (select min(x.received_at) from connection_signal x
+                 where x.connection_id = :c and x.address = a.address and x.ts >= n.ts - interval '1 hour'
+                   and x.ts > coalesce((select d.ts from connection_signal d
+                                         where d.connection_id = :c and d.address = a.address
+                                           and (d.value_num is distinct from n.value_num
+                                                or d.value_text is distinct from n.value_text)
+                                         order by d.ts desc limit 1), '-infinity')) as changed_at,
+               (select min(f.received_at) from connection_signal f
+                 where f.connection_id = :c and f.address = a.address
+                   and f.ts >= n.ts - interval '1 hour') as watched_since
+          from unnest(cast(:a as text[])) as a(address)
+          join lateral (select value_num, value_text, received_at, ts from connection_signal
+                         where connection_id = :c and address = a.address order by ts desc limit 1) n on true
+    """, c=connection_id, a=list(addresses)[:MAX_MAP])
+    return {r.address: LatestValue(value=r.value_text if r.value_num is None else f"{r.value_num:.15g}",
+                                   read_at=r.received_at, changed_at=r.changed_at, watched_since=r.watched_since)
+            for r in got}
 
 
 # ---- raw signals ----------------------------------------------------------------------------------
@@ -725,7 +812,7 @@ __all__ = [
     "save_gaps", "DerivedRun", "DerivedStop", "KINDS", "MapIn", "MapRow",
     "LiveStateIn", "RawSignal", "ROLES", "STATUSES", "SaveSignalsResult", "SignalIn", "check_label", "create", "newest_stops", "periods_until",
     "get", "get_map", "last_before", "last_signal_at", "list_connections", "list_events", "log_event", "replace_derived",
-    "save_browse", "save_map", "save_signals", "set_automation", "set_health", "set_live_states", "set_status", "source_lag",
+    "LatestValue", "approve_signals", "latest_values", "read_candidates", "remove_approved", "save_browse", "save_map", "save_signals", "set_automation", "set_health", "set_live_states", "set_status", "source_lag",
     "signals_between", "touch_live", "unread_now",
     "timestamps_since",
 ]
