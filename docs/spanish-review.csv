@@ -1090,6 +1090,7 @@
 "stops.needs_now","Longer than {n} min: needs a reason now","Más de {n} min: necesita un motivo ahora","features/stop-reasons/stops-view.tsx","not yet reviewed by a person"
 "stops.no_match","No reason matches. Try another word.","Ningún motivo coincide. Pruebe otra palabra.","features/stop-reasons/stops-view.tsx","not yet reviewed by a person"
 "stops.not_accepted","Not accepted","No aceptados","features/stop-reasons/stops-view.tsx","not yet reviewed by a person"
+"stops.not_read_after","Not read after this","Sin lectura después de esto","features/stop-reasons/stops-view.tsx","not yet reviewed by a person"
 "stops.note","Note","Nota","features/stop-reasons/stops-view.tsx","not yet reviewed by a person"
 "stops.offline_idle","No signal. Reasons you give are saved on this phone.","Sin señal. Los motivos que registre se guardan en este teléfono.","features/stop-reasons/stops-view.tsx","not yet reviewed by a person"
 "stops.offline_waiting","No signal. {waiting}","Sin señal. {waiting}","features/stop-reasons/stops-view.tsx","not yet reviewed by a person"

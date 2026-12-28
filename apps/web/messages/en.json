@@ -571,6 +571,7 @@
   "stops.fault": "Fault {code}",
   "stops.part_of": "Part {n} of 2",
   "stops.still_stopped": "Still stopped",
+  "stops.not_read_after": "Not read after this",
   "stops.still_running": "still running",
   "stops.yesterday": "yesterday",
   "stops.tap_confirm": "{basis} Tap to confirm, or pick another reason.",

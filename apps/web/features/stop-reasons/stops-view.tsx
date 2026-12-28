@@ -184,6 +184,7 @@ function StopCard({ stop, data, stops, open, onOpen, onGive, onChanged, onNotice
           {stop.fault_code && <span className="rounded border-2 border-ink/40 px-2 py-0.5 font-mono text-ink">{t("stops.fault", { code: stop.fault_code })}</span>}
           {stop.split && <span className="rounded border-2 border-ink/40 px-2 py-0.5 text-ink">{t("stops.part_of", { n: stop.segment + 1 })}</span>}
           {stop.running && <span className="rounded border-2 border-ink/40 px-2 py-0.5 text-ink">{t("stops.still_stopped")}</span>}
+          {stop.not_read_after && <span className="rounded border-2 border-ink/40 px-2 py-0.5 text-ink">{t("stops.not_read_after")}</span>}
         </p>
         {sug && sugReason && (
           <div className="rounded-lg border-2 border-info bg-info-soft px-3 py-2" data-testid="suggestion">

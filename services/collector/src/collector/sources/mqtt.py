@@ -240,6 +240,9 @@ class MqttSource(Source):
             self._close_gap(list(self._latest.values()))
         return [], []
 
+    def _covers(self, resumed: bool) -> bool:
+        return True                      # the broker's queue, and a gap when it did not keep the session
+
     def _plain(self, topic: str, data: bytes) -> list[Value]:
         try:
             doc = json.loads(data.decode("utf-8"))

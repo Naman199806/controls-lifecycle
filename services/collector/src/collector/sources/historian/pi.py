@@ -93,6 +93,9 @@ class PiWebApiSource(Source):
                     out.append(Value(address=a, value=_pi_value(it.get("Value")), ts=ts))
         return out
 
+    def _covers(self, resumed: bool) -> bool:
+        return True              # the historian recorded it all; the next poll asks from where the last one ended
+
     async def _changes(self, addresses: Sequence[str], since: dict[str, datetime]) -> list[Value]:
         return await asyncio.to_thread(self._recorded, list(addresses), dict(since))
 

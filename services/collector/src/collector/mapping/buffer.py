@@ -50,6 +50,8 @@ PACK_AT = 10_000                     # unpacked values before a stretch is packe
 PACK_ROWS = 5_000                    # values in one packed stretch (one upload batch)
 CHECK_SPACE_EVERY = 1_000            # values between two looks at the disk
 RATE_EVERY_S = 60.0
+READING_WRITE_S = 20.0              # how old the written "read until" may get: a power cut loses less than a minute
+READING_PER_SEND = 200
 HOT_ROW_BYTES = 90                   # one unpacked value on disk, measured
 BACKLOG_AFTER_S = 2 * 3600.0         # waiting this long: new values get their own lane (less drains in minutes)
 LIVE_KEEPS_S = 60.0                  # how much of the newest reading starts that lane
@@ -78,6 +80,11 @@ CREATE TABLE IF NOT EXISTS batch (
 CREATE TABLE IF NOT EXISTS chunk (
     first_id INTEGER PRIMARY KEY, last_id INTEGER NOT NULL, n INTEGER NOT NULL, read_at REAL, ts TEXT NOT NULL,
     thinned INTEGER NOT NULL DEFAULT 0, data BLOB NOT NULL
+);
+CREATE TABLE IF NOT EXISTS reading (              -- brief 368: the stretches in which the source was really being read
+    id TEXT PRIMARY KEY, start TEXT NOT NULL, until TEXT NOT NULL,
+    ended TEXT,                                -- NULL: being read; 'stopped', 'source_down' or 'power_off'
+    sent TEXT                                  -- [until, ended] the server last took
 );
 CREATE TABLE IF NOT EXISTS thinned (start TEXT PRIMARY KEY, stop TEXT NOT NULL, addresses TEXT NOT NULL,
                                     removed INTEGER NOT NULL);
@@ -127,6 +134,7 @@ class SignalBuffer:
         self._hot = 0                             # of those, the ones not packed yet
         self._unchecked = CHECK_SPACE_EVERY       # look at the disk on the first write
         self._last_packed: Optional[tuple[int, list[Row]]] = None
+        self._read_good: Optional[datetime] = None      # the latest good moment, maybe newer than what is written
         self._since: Optional[float] = None       # start of the current rate measurement
         self._counted = 0
         self._recent: list[Row] = []              # a sample of what is being read, to size a value before any packing
@@ -477,6 +485,73 @@ class SignalBuffer:
                          (first, end.isoformat(), DROPPED_REASON, json.dumps(sorted(addresses)[:MAX_GAP_ADDRESSES])))
         self._db.execute("INSERT INTO mark(name, value) VALUES ('drop_gap', ?) "
                          "ON CONFLICT(name) DO UPDATE SET value = excluded.value", (first,))
+
+    # ---- when the source was being read (brief 368) -------------------------------------------------
+
+    def reading_good(self, at: datetime, *, since: Optional[datetime] = None) -> None:
+        """The source is being read and was well at `at`. Opens a stretch when none is open (from `since` when what was
+        missed came back), and writes how far it got often enough that a power cut costs under a minute."""
+        with self._lock:
+            row = self._db.execute("SELECT id, until FROM reading WHERE ended IS NULL").fetchone()
+            self._read_good = at
+            if row is None:
+                start = at if since is None else min(since, at)
+                self._db.execute("INSERT INTO reading(id, start, until) VALUES (?, ?, ?)",
+                                 (str(uuid.uuid4()), start.isoformat(), at.isoformat()))
+            elif (at - datetime.fromisoformat(row[1])).total_seconds() >= READING_WRITE_S:
+                self._db.execute("UPDATE reading SET until = ? WHERE id = ?", (at.isoformat(), row[0]))
+            else:
+                return
+            self._db.commit()
+
+    def _write_read_good(self) -> None:
+        if self._read_good is not None:
+            row = self._db.execute("SELECT id, until FROM reading WHERE ended IS NULL").fetchone()
+            if row and self._read_good > datetime.fromisoformat(row[1]):
+                self._db.execute("UPDATE reading SET until = ? WHERE id = ?", (self._read_good.isoformat(), row[0]))
+
+    def reading_end(self, why: str) -> None:
+        """Reading ended at the last good moment. Nothing open: nothing changes."""
+        with self._lock:
+            self._write_read_good()
+            self._db.execute("UPDATE reading SET ended = ? WHERE ended IS NULL", (why,))
+            self._db.commit()
+            self._read_good = None
+
+    def reading_recover(self) -> None:
+        """At start: a stretch still open was cut off with the PC (or the program). It ends where it was last written."""
+        with self._lock:
+            self._db.execute("UPDATE reading SET ended = 'power_off' WHERE ended IS NULL")
+            self._db.commit()
+            self._read_good = None
+
+    def reading_last_end(self) -> Optional[datetime]:
+        with self._lock:
+            got = self._db.execute("SELECT until FROM reading").fetchall()
+        return max((datetime.fromisoformat(r[0]) for r in got), default=None)
+
+    def reading_unsent(self, limit: int = READING_PER_SEND) -> list[dict[str, Any]]:
+        """The stretches the server does not have as they are now, oldest first."""
+        with self._lock:
+            self._write_read_good()
+            self._db.commit()
+            got = self._db.execute("SELECT id, start, until, ended, sent FROM reading").fetchall()
+        out = [{"id": i, "start": a, "until": b, "ended": e} for i, a, b, e, sent in got
+               if sent != json.dumps([b, e])]
+        out.sort(key=lambda r: datetime.fromisoformat(r["start"]))
+        return out[:limit]
+
+    def reading_sent(self, sent: Iterable[dict[str, Any]]) -> None:
+        """The server has these. Ended ones are forgotten, but the newest: the next may carry on from it."""
+        with self._lock:
+            self._db.executemany("UPDATE reading SET sent = ? WHERE id = ?",
+                                 [(json.dumps([r["until"], r["ended"]]), r["id"]) for r in sent])
+            got = self._db.execute("SELECT id, until, ended, sent FROM reading").fetchall()
+            newest = max(got, key=lambda r: datetime.fromisoformat(r[1]), default=None)
+            self._db.executemany("DELETE FROM reading WHERE id = ?",
+                                 [(i,) for i, until, ended, was in got if ended is not None and i != newest[0]
+                                  and was == json.dumps([until, ended])])
+            self._db.commit()
 
     # ---- where we got to, and what could not be read (brief 336) ----------------------------------
 

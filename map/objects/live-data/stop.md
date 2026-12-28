@@ -43,9 +43,10 @@ is the stop log's, and they say so when a line is counted from work orders. Noth
 ## Where a live stop starts and ends
 
 An upload works out its own hour again (`routes/connections.py`, `_rebuild`). A stop that was running when that hour
-began is worked out from its own start, so it is never cut in two. A stopped machine often sends nothing: while the
-collector was heard without a break (`heard_since` in the connection's health), silence means nothing changed and the
-stop goes on. Hours the plant PC was off are not known, and are not added to a stop.
+began is worked out from its own start, so it is never cut in two. A stopped machine often sends nothing. The collector
+says when it was really reading (`connection_reading`, brief 368): inside a stretch silence means nothing changed; between
+two stretches is "not read" (a `connection_gap`), the stop ends there ("not read after this") and a new one starts when
+reading returns. A collector older than that: silence counts while it was heard without a break (`heard_since`).
 
 ## If you change this
 

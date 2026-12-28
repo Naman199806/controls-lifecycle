@@ -30436,6 +30436,8 @@ export interface components {
             error?: string | null;
             /** Quiet For S */
             quiet_for_s?: number | null;
+            /** Reading */
+            reading?: components["schemas"]["ReadStretchIn"][] | null;
             resubscribed?: components["schemas"]["ResubscribedIn"] | null;
             /** Sent At */
             sent_at?: string | null;
@@ -47142,6 +47144,29 @@ export interface components {
             /** Role */
             role: string;
         };
+        /**
+         * ReadStretchIn
+         * @description A stretch in which the collector was really reading this source (brief 368), by the server's clock.
+         */
+        ReadStretchIn: {
+            /** Ended */
+            ended?: ("stopped" | "source_down" | "power_off") | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /**
+             * Until
+             * Format: date-time
+             */
+            until: string;
+        };
         /** ReadinessCapabilityOut */
         ReadinessCapabilityOut: {
             /** Fix Kind */
@@ -52066,6 +52091,8 @@ export interface components {
              * @default false
              */
             late: boolean;
+            /** Reading */
+            reading?: components["schemas"]["ReadStretchIn"][] | null;
             /** Sent At */
             sent_at?: string | null;
             /** Seq */
@@ -53827,6 +53854,12 @@ export interface components {
              * @description None while the stop is still running
              */
             minutes: number | null;
+            /**
+             * Not Read After
+             * @description Reading ended when this stop did: what the machine did next is not known (brief 368)
+             * @default false
+             */
+            not_read_after: boolean;
             /** Running */
             running: boolean;
             /**

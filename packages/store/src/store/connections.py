@@ -139,6 +139,15 @@ class ConnectionGap:
 
 
 @dataclass(frozen=True)
+class Reading:
+    """A stretch in which the collector was really reading a connection (brief 368). `ended` None: still being read."""
+    id: UUID
+    start: datetime
+    until: datetime
+    ended: Optional[str] = None
+
+
+@dataclass(frozen=True)
 class GapIn:
     start: datetime
     end: datetime
@@ -612,7 +621,8 @@ def line_unread(s: TenantSession, line_id: UUID, start: datetime, end: datetime)
     got = rows(s, "(select g.started_at as a, g.ended_at as b, g.reason as what from connection_gap g "
                   "join connection c on c.id = g.connection_id where c.line_id = :l and c.status = 'on' "
                   "and g.ended_at > :a and g.started_at < :b order by g.started_at desc limit :n) union all "
-                  "(select max(x.ts), cast(null as timestamptz), c.endpoint_label from connection c "
+                  "(select greatest(max(x.ts), (select max(until_at) from connection_reading r where r.connection_id = c.id)), "
+                  "cast(null as timestamptz), c.endpoint_label from connection c "
                   "join connection_signal x on x.connection_id = c.id where c.line_id = :l and c.status = 'on' "
                   "and c.health->>'status' = 'down' group by c.id, c.endpoint_label)",
                l=line_id, a=start, b=end, n=MAX_GAPS_READ)
@@ -630,6 +640,44 @@ def unread_machines(s: TenantSession, line_id: UUID, start: datetime, end: datet
               and (select max(x.ts) from connection_signal x where x.connection_id = c.id) < :b))
         order by 1 limit 200
     """, l=line_id, a=start, b=end)]
+
+
+# ---- when the source was being read (brief 368) -----------------------------------------------------
+
+READINGS_READ = 500
+
+
+def _reading(r: Any) -> Reading:
+    return Reading(r.stretch_id, r.started_at, r.until_at, r.ended)
+
+
+def save_reading(s: TenantSession, connection_id: UUID, stretches: Sequence[Reading]) -> dict[UUID, Reading]:
+    """Keep each stretch once (by the collector's id): it only ever gets longer, and an end once given stays. Returns
+    what was held before for the ones already known."""
+    require_visible(s, "connection", connection_id)
+    held = {r.stretch_id: _reading(r) for r in rows(
+        s, "select stretch_id, started_at, until_at, ended from connection_reading where connection_id = :c and "
+           "stretch_id = any(:ids)", c=connection_id, ids=[x.id for x in stretches])}
+    for x in stretches:
+        execute(s, "insert into connection_reading (tenant_id, connection_id, stretch_id, started_at, until_at, ended) "
+                   "values (:t, :c, :i, :a, :b, :e) on conflict (connection_id, stretch_id) do update set "
+                   "until_at = greatest(connection_reading.until_at, excluded.until_at), "
+                   "ended = coalesce(connection_reading.ended, excluded.ended), reported_at = now()",
+                t=s.tenant_id, c=connection_id, i=x.id, a=x.start, b=max(x.start, x.until), e=x.ended)
+    return held
+
+
+def reading_upto(s: TenantSession, connection_id: UUID, at_: datetime) -> list[Reading]:
+    """The stretches that had started by `at_`, newest first (bounded)."""
+    return [_reading(r) for r in rows(
+        s, "select stretch_id, started_at, until_at, ended from connection_reading where connection_id = :c and "
+           "started_at <= :at order by started_at desc limit :n", c=connection_id, at=at_, n=READINGS_READ)]
+
+
+def reading_until(s: TenantSession, connection_id: UUID) -> Optional[datetime]:
+    """The last moment the collector is known to have been reading; None when it never said."""
+    r = one_or_none(s, "select max(until_at) as b from connection_reading where connection_id = :c", c=connection_id)
+    return r.b if r is not None else None
 
 
 # ---- derived KPI rows -------------------------------------------------------------------------------
@@ -719,7 +767,9 @@ def source_lag(s: TenantSession, connection_id: UUID, since: datetime) -> Option
 def unread_now(s: TenantSession, line_id: UUID) -> list[tuple[str, datetime]]:
     """(endpoint name, time of its last value) for each connection of the line that is on and cannot be read now."""
     return [(r.endpoint_label, r.last) for r in rows(s, """
-        select c.endpoint_label, max(x.ts) as last from connection c join connection_signal x on x.connection_id = c.id
+        select c.endpoint_label, greatest(max(x.ts), (select max(until_at) from connection_reading g
+                                                      where g.connection_id = c.id)) as last
+        from connection c join connection_signal x on x.connection_id = c.id
         where c.line_id = :l and c.status = 'on' and c.health->>'status' = 'down' group by c.id, c.endpoint_label
     """, l=line_id)]
 
@@ -832,7 +882,7 @@ def replace_derived(s: TenantSession, connection_id: UUID, start: datetime, end:
 
 __all__ = [
     "Connection", "ConnectionGap", "ConnEvent", "DEFAULT_AUTOMATION", "GapIn", "gaps_between", "line_gaps", "log_thinned", "move_stops", "next_signal_at", "stops_crossing",
-    "save_gaps", "DerivedRun", "DerivedStop", "KINDS", "MapIn", "MapRow",
+    "save_gaps", "Reading", "save_reading", "reading_upto", "reading_until", "DerivedRun", "DerivedStop", "KINDS", "MapIn", "MapRow",
     "LiveStateIn", "RawSignal", "ROLES", "STATUSES", "SaveSignalsResult", "SignalIn", "check_label", "create", "newest_stops", "periods_until",
     "get", "get_map", "last_before", "last_signal_at", "list_connections", "list_events", "log_event", "replace_derived",
     "LatestValue", "approve_signals", "latest_values", "read_candidates", "remove_approved", "save_browse", "save_map", "save_signals", "set_automation", "set_health", "set_live_states", "set_status", "source_lag",

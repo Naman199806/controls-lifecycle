@@ -88,6 +88,9 @@ class OpcuaSource(Source):
         self._session.caught_up()                               # not when it raised: the link is gone again
         return found
 
+    def _covers(self, resumed: bool) -> bool:
+        return True                      # the queue or the server's history, and a gap for what neither had
+
     async def _missed(self, addresses: Sequence[str], anchors: dict[str, datetime], heard: Optional[datetime],
                       resumed: bool) -> tuple[list[Value], list[SourceGap]]:
         if resumed:
