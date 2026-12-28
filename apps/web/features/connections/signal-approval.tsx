@@ -137,7 +137,7 @@ export function SignalApproval({ lineId, onTurnedOn }: { lineId: string; onTurne
                       </Select>
                     )}
                     {item.role === "good_count" && <CycleInput label={t("signals.cycle_one", { machine: item.machine_name ?? item.name })} value={cycles[key] ?? ""} onChange={(v) => setCycles({ ...cycles, [key]: v })} />}
-                    <Button variant="primary" className="min-h-11" disabled={busy || !machine || needsCycle} onClick={() => approve(approveBody([item], cycles, undefined, machine))}>{t("signals.one.approve")}</Button>
+                    <Button className="min-h-11" disabled={busy || !machine || needsCycle} onClick={() => approve(approveBody([item], cycles, undefined, machine))}>{t("signals.one.approve")}</Button>
                     {group && <Button className="min-h-11" onClick={() => setOut(new Set([...out].filter((k) => k !== key)))}>{t("signals.one.put_back")}</Button>}
                   </div>
                 </div>
