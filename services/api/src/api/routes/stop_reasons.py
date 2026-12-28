@@ -25,7 +25,9 @@ from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from pydantic import BaseModel, Field
+from rules import downtime as downtime_rule
 
+from .. import downtime as downtime_api
 from .. import stop_reasons_rules as rules
 from ..db import tenant_db
 from ..area_scope import AREA_DESCRIPTION, scope_of
@@ -218,7 +220,11 @@ class StopCoverageOut(BaseModel):
     downtime_minutes: float
     with_reason_minutes: float
     shifts: list[StopCoverageShift]
-    rule: str = "Unplanned downtime minutes of finished stops that have a reason, divided by all unplanned downtime minutes."
+    rule: str = "The share is the minutes of finished stops that have a reason, over the minutes of all finished stops."
+    running_minutes: float = Field(
+        default=0, description="Part of downtime_minutes from a stop still running; the share is of finished stops")
+    line_source: Optional[downtime_api.SourceName] = Field(
+        default=None, description="The record the line's downtime comes from; work_orders means this view is empty")
 
 
 class RecentStop(BaseModel):
@@ -261,6 +267,7 @@ class Source(Protocol):
     def add_split(self, s: Any, tenant_id: UUID, user_id: Optional[UUID], stop_id: UUID, at: datetime) -> None: ...
     def merge_exists(self, s: Any, tenant_id: UUID, client_id: str) -> Optional[str]: ...
     def calendar(self, s: Any, tenant_id: UUID, line_id: UUID) -> Optional[dict[str, Any]]: ...
+    def records(self, s: Any, line_id: UUID, start: datetime, end: datetime) -> Any: ...
 
 
 def _text(sql: str) -> Any:
@@ -278,6 +285,11 @@ _STOP_COLS = ("d.id, d.machine_id, d.line_id, d.started_at, d.ended_at, d.is_ope
 
 
 class SqlSource:
+    def records(self, s: Any, line_id: UUID, start: datetime, end: datetime) -> Any:
+        from store import downtime
+
+        return downtime.line_records(s, line_id, start, end, now=end)
+
     def machine(self, s: Any, tenant_id: UUID, machine_id: UUID) -> Optional[MachineInfo]:
         r = _rows(s, "select m.id, m.name, m.line_id, l.plant_id from machine m join line l on l.id = m.line_id "
                      "where m.id = :m and m.tenant_id = :t", m=machine_id, t=tenant_id)
@@ -643,14 +655,32 @@ def coverage(line_id: UUID = Path(...), days: int = Query(7, ge=1, le=31),
             raise HTTPException(404, "No such line")
         cal = src.calendar(s, tenant_id, line_id)
         rows = src.stops(s, tenant_id, machine_id=None, line_id=line_id, start=start, end=now)
+        records = src.records(s, line_id, start, now)
         scope = scope_of(s, line_id, area)
     if scope:
         rows = [r for r in rows if scope.holds(r.stop.machine_id)]
+    d = downtime_rule.choose(records, start, now)
+    stops = [r.stop for r in rows]
+    splits = {r.stop.id: r.split_at for r in rows if r.split_at}
+    reasons = [g for r in rows for g in r.reasons]
+    total = None                               # the line's stop time, a running stop included
+    if d.source != downtime_rule.NONE:
+        # the stops the line's number counts (brief 364): once per machine, open ones to now, line-level ones too
+        by_id = {r.id: r for r in stops}
+        counted = [x for x in d.records if x.source == downtime_rule.STOP_LOG
+                   and (not scope or scope.holds(x.machine_id))]
+        stops = [rules.StopRec(x.id, x.machine_id, max(x.started_at, start), min(x.ended_at, now),
+                               by_id[x.id].fault_code if x.id in by_id else x.reason_code, False)
+                 for x in counted if not (x.id in by_id and by_id[x.id].ended_at is None)]
+        total = round(sum(downtime_rule.minutes_in(x, start, now) for x in counted), 1)
     wins, by_shift = _windows(cal, start, now, days)
-    cov = rules.coverage(wins, [r.stop for r in rows], [g for r in rows for g in r.reasons],
-                         {r.stop.id: r.split_at for r in rows if r.split_at})
-    return StopCoverageOut(line_id=str(line_id), days=days, by_shift=by_shift, pct=rules.overall(cov),
-                       downtime_minutes=round(sum(c.downtime_minutes for c in cov), 1),
-                       with_reason_minutes=round(sum(c.with_reason_minutes for c in cov), 1),
+    cov = rules.coverage(wins, stops, reasons, splits)
+    whole = rules.coverage([rules.Window("all", "all", start, now)], stops, reasons, splits)
+    finished = round(sum(c.downtime_minutes for c in whole), 1)
+    return StopCoverageOut(line_id=str(line_id), days=days, by_shift=by_shift, pct=rules.overall(whole),
+                       line_source=None if d.source == downtime_rule.NONE else d.source,
+                       downtime_minutes=finished if total is None else total,
+                       running_minutes=0 if total is None else max(0, round(total - finished, 1)),
+                       with_reason_minutes=round(sum(c.with_reason_minutes for c in whole), 1),
                        shifts=[StopCoverageShift(key=c.key, label=c.label, start=c.start, end=c.end, downtime_minutes=c.downtime_minutes,
                                              with_reason_minutes=c.with_reason_minutes, pct=c.pct) for c in cov])

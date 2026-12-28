@@ -9955,6 +9955,526 @@
         "title": "CardParameter",
         "type": "object"
       },
+      "CarriedOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "since": {
+            "format": "date",
+            "title": "Since",
+            "type": "string"
+          },
+          "since_shift": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since Shift"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "shifts",
+              "days"
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "count",
+          "unit",
+          "since",
+          "text"
+        ],
+        "title": "CarriedOut",
+        "type": "object"
+      },
+      "CarriedOverOut": {
+        "properties": {
+          "calendar": {
+            "title": "Calendar",
+            "type": "boolean"
+          },
+          "open": {
+            "description": "Items carried more than five shifts (days with no calendar)",
+            "items": {
+              "$ref": "#/components/schemas/CarryItemOut"
+            },
+            "title": "Open",
+            "type": "array"
+          },
+          "temporary": {
+            "description": "Temporary repairs older than a week, oldest first",
+            "items": {
+              "$ref": "#/components/schemas/RepairOut"
+            },
+            "title": "Temporary",
+            "type": "array"
+          }
+        },
+        "required": [
+          "temporary",
+          "open",
+          "calendar"
+        ],
+        "title": "CarriedOverOut",
+        "type": "object"
+      },
+      "CarryFixOut": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "enum": [
+                  "lasting",
+                  "temporary"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_kind": {
+            "enum": [
+              "ticket",
+              "incident"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_kind",
+          "source_id",
+          "text",
+          "href"
+        ],
+        "title": "CarryFixOut",
+        "type": "object"
+      },
+      "CarryIn": {
+        "properties": {
+          "picks": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CarryPickIn"
+                },
+                "maxItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Picks"
+          },
+          "safety": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CarrySafetyIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "your_name": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "title": "CarryIn",
+        "type": "object"
+      },
+      "CarryItemOut": {
+        "properties": {
+          "carried": {
+            "$ref": "#/components/schemas/CarriedOut"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "incident",
+              "ticket",
+              "work_order",
+              "action",
+              "repair",
+              "alarm"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "repair_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repair Id"
+          },
+          "safety": {
+            "default": false,
+            "title": "Safety",
+            "type": "boolean"
+          },
+          "stops_line": {
+            "default": false,
+            "title": "Stops Line",
+            "type": "boolean"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "kind",
+          "text",
+          "href",
+          "carried"
+        ],
+        "title": "CarryItemOut",
+        "type": "object"
+      },
+      "CarryOut": {
+        "properties": {
+          "can_edit": {
+            "title": "Can Edit",
+            "type": "boolean"
+          },
+          "handover_id": {
+            "format": "uuid",
+            "title": "Handover Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "report",
+              "handover"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "open": {
+            "items": {
+              "$ref": "#/components/schemas/CarryItemOut"
+            },
+            "title": "Open",
+            "type": "array"
+          },
+          "picks": {
+            "items": {
+              "$ref": "#/components/schemas/CarryPickOut"
+            },
+            "title": "Picks",
+            "type": "array"
+          },
+          "recorded": {
+            "description": "false for a handover signed before this was kept",
+            "title": "Recorded",
+            "type": "boolean"
+          },
+          "repairs": {
+            "items": {
+              "$ref": "#/components/schemas/CarryFixOut"
+            },
+            "title": "Repairs",
+            "type": "array"
+          },
+          "rule": {
+            "default": "Suggested by a fixed rule: safety first, then what stops the line, then what is due. Oldest first. At most three.",
+            "title": "Rule",
+            "type": "string"
+          },
+          "safety": {
+            "$ref": "#/components/schemas/CarrySafetyOut"
+          },
+          "signed": {
+            "title": "Signed",
+            "type": "boolean"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/CarrySuggestionOut"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          },
+          "temporary": {
+            "items": {
+              "$ref": "#/components/schemas/CarryItemOut"
+            },
+            "title": "Temporary",
+            "type": "array"
+          },
+          "text": {
+            "description": "The same in plain words, for copying with the handover",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "handover_id",
+          "line_id",
+          "signed",
+          "recorded",
+          "can_edit",
+          "safety",
+          "picks",
+          "suggestions",
+          "temporary",
+          "open",
+          "repairs",
+          "text"
+        ],
+        "title": "CarryOut",
+        "type": "object"
+      },
+      "CarryPickIn": {
+        "properties": {
+          "ref": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Ref",
+            "type": "string"
+          },
+          "who": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Who",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "who"
+        ],
+        "title": "CarryPickIn",
+        "type": "object"
+      },
+      "CarryPickOut": {
+        "properties": {
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "who": {
+            "title": "Who",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "text",
+          "who"
+        ],
+        "title": "CarryPickOut",
+        "type": "object"
+      },
+      "CarrySafetyIn": {
+        "properties": {
+          "none": {
+            "title": "None",
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "none"
+        ],
+        "title": "CarrySafetyIn",
+        "type": "object"
+      },
+      "CarrySafetyOut": {
+        "properties": {
+          "answered": {
+            "description": "false until a person chose: the section is never blank",
+            "title": "Answered",
+            "type": "boolean"
+          },
+          "events": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Events"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CarryItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "none": {
+            "default": false,
+            "title": "None",
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "answered",
+          "items"
+        ],
+        "title": "CarrySafetyOut",
+        "type": "object"
+      },
+      "CarrySuggestionOut": {
+        "properties": {
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "why": {
+            "enum": [
+              "safety",
+              "stops",
+              "due"
+            ],
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "why"
+        ],
+        "title": "CarrySuggestionOut",
+        "type": "object"
+      },
       "CaseStudiesOut": {
         "properties": {
           "demo_data": {
@@ -28656,6 +29176,17 @@
           },
           "week": {
             "$ref": "#/components/schemas/FocusWindowOut"
+          },
+          "work_orders_only": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkOrdersAloneOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when the baseline is from work orders and this week is from the stop log: both windows by work orders alone, the baseline scaled to a week. The stop log stays the number"
           }
         },
         "required": [
@@ -29329,6 +29860,18 @@
           "data_simulated": {
             "title": "Data Simulated",
             "type": "boolean"
+          },
+          "downtime_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where those minutes came from (rules.downtime)",
+            "title": "Downtime Source"
           },
           "first_downtime_minutes": {
             "anyOf": [
@@ -30831,6 +31374,12 @@
       },
       "HelpHistoryOut": {
         "properties": {
+          "closed": {
+            "default": false,
+            "description": "A temporary repair a person has since closed",
+            "title": "Closed",
+            "type": "boolean"
+          },
           "dates": {
             "items": {
               "format": "date-time",
@@ -30854,6 +31403,22 @@
             "format": "date-time",
             "title": "Last At",
             "type": "string"
+          },
+          "lasting": {
+            "anyOf": [
+              {
+                "enum": [
+                  "lasting",
+                  "temporary"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the person said about that repair; null = not said (brief 359)",
+            "title": "Lasting"
           },
           "parts": {
             "items": {
@@ -41390,6 +41955,22 @@
             "title": "Line Id",
             "type": "string"
           },
+          "line_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "stop_log",
+                  "work_orders"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The record the line's downtime comes from; work_orders means the stop columns are empty",
+            "title": "Line Source"
+          },
           "offered": {
             "title": "Offered",
             "type": "boolean"
@@ -41645,6 +42226,17 @@
           "cost_source": {
             "title": "Cost Source",
             "type": "string"
+          },
+          "downtime": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DowntimeOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The line's downtime over the report's days (rules.downtime). The tables count work orders alone"
           },
           "faults": {
             "$ref": "#/components/schemas/FaultsOut"
@@ -47878,6 +48470,26 @@
             "format": "uuid",
             "title": "Plant Id",
             "type": "string"
+          },
+          "stop_log_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The stop log's whole downtime for these lines and days; `minutes` is part of it",
+            "title": "Stop Log Minutes"
+          },
+          "work_order_lines": {
+            "description": "Lines whose downtime comes from work orders: they are not in this view",
+            "items": {
+              "type": "string"
+            },
+            "title": "Work Order Lines",
+            "type": "array"
           }
         },
         "required": [
@@ -48638,6 +49250,159 @@
         "title": "MachineCreate",
         "type": "object"
       },
+      "MachineDayOut": {
+        "properties": {
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "day",
+          "stops",
+          "minutes"
+        ],
+        "title": "MachineDayOut",
+        "type": "object"
+      },
+      "MachineDowntimeOut": {
+        "description": "One machine's part of its line's downtime, counted from the line's source.",
+        "properties": {
+          "days": {
+            "description": "UTC days in the window, oldest first; a stop counts on the day it starts",
+            "items": {
+              "$ref": "#/components/schemas/MachineDayOut"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "difference_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The other source's minutes less these",
+            "title": "Difference Minutes"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_minutes": {
+            "description": "The whole line's downtime in the same window",
+            "title": "Line Minutes",
+            "type": "number"
+          },
+          "log_from": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The stop log begins here, inside the window",
+            "title": "Log From"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "minutes": {
+            "description": "Downtime: unplanned stop minutes added up over machines",
+            "title": "Minutes",
+            "type": "number"
+          },
+          "mttr_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mttr Minutes"
+          },
+          "other": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DowntimeOtherOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The other source's totals, never added"
+          },
+          "reasons": {
+            "description": "Most minutes first",
+            "items": {
+              "$ref": "#/components/schemas/MachineReasonOut"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "source": {
+            "description": "The stop log when it covers the window, else failure work orders",
+            "enum": [
+              "stop_log",
+              "work_orders",
+              "none"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "stopped_minutes": {
+            "description": "Time with a machine stopped (wall clock); not the downtime",
+            "title": "Stopped Minutes",
+            "type": "number"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source",
+          "start",
+          "end",
+          "minutes",
+          "stops",
+          "stopped_minutes",
+          "machine_id",
+          "line_id",
+          "line_minutes",
+          "days",
+          "reasons"
+        ],
+        "title": "MachineDowntimeOut",
+        "type": "object"
+      },
       "MachineFaults": {
         "properties": {
           "items": {
@@ -49134,6 +49899,41 @@
           "recommendations"
         ],
         "title": "MachinePmOut",
+        "type": "object"
+      },
+      "MachineReasonOut": {
+        "properties": {
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "share": {
+            "description": "Of this machine's downtime, 0 to 1",
+            "title": "Share",
+            "type": "number"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "stops",
+          "minutes",
+          "share"
+        ],
+        "title": "MachineReasonOut",
         "type": "object"
       },
       "MachineRef": {
@@ -50619,6 +51419,22 @@
             "maxLength": 1000,
             "title": "Fix Text",
             "type": "string"
+          },
+          "lasting": {
+            "anyOf": [
+              {
+                "enum": [
+                  "lasting",
+                  "temporary"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One tap, not required; left out it shows as not said (brief 359)",
+            "title": "Lasting"
           },
           "parts": {
             "items": {
@@ -66645,6 +67461,22 @@
             "title": "Baseline Locked",
             "type": "boolean"
           },
+          "baseline_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "stop_log",
+                  "work_orders",
+                  "none"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Source"
+          },
           "baseline_to": {
             "format": "date",
             "title": "Baseline To",
@@ -66670,6 +67502,17 @@
             },
             "title": "Criteria",
             "type": "array"
+          },
+          "downtime": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DowntimeOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Downtime of the current window, from the record rules.downtime picks"
           },
           "kpis": {
             "items": {
@@ -66962,6 +67805,17 @@
               }
             ],
             "title": "Downtime Minutes Week"
+          },
+          "downtime_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Downtime Source"
           },
           "line": {
             "title": "Line",
@@ -67391,6 +68245,17 @@
             ],
             "title": "Days Since First Data"
           },
+          "downtime": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DowntimeOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Downtime of the stops counted here (the last year), and their source"
+          },
           "first_data": {
             "anyOf": [
               {
@@ -67575,145 +68440,6 @@
           "criteria"
         ],
         "title": "PilotStartIn",
-        "type": "object"
-      },
-      "PilotWeek": {
-        "properties": {
-          "answers": {
-            "$ref": "#/components/schemas/PilotWeekAnswers"
-          },
-          "as_of": {
-            "format": "date",
-            "title": "As Of",
-            "type": "string"
-          },
-          "criteria": {
-            "items": {
-              "$ref": "#/components/schemas/PilotWeekCriterion"
-            },
-            "title": "Criteria",
-            "type": "array"
-          },
-          "flags": {
-            "items": {
-              "$ref": "#/components/schemas/PilotWeekFlag"
-            },
-            "title": "Flags",
-            "type": "array"
-          },
-          "gaps": {
-            "items": {
-              "$ref": "#/components/schemas/PilotWeekGap"
-            },
-            "title": "Gaps",
-            "type": "array"
-          },
-          "impact": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PilotWeekImpact"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "is_current": {
-            "title": "Is Current",
-            "type": "boolean"
-          },
-          "line": {
-            "title": "Line",
-            "type": "string"
-          },
-          "line_id": {
-            "title": "Line Id",
-            "type": "string"
-          },
-          "method_version": {
-            "default": "pilot-week-1",
-            "title": "Method Version",
-            "type": "string"
-          },
-          "pilot_day": {
-            "title": "Pilot Day",
-            "type": "integer"
-          },
-          "pilot_days": {
-            "title": "Pilot Days",
-            "type": "integer"
-          },
-          "plan_id": {
-            "title": "Plan Id",
-            "type": "string"
-          },
-          "plant": {
-            "title": "Plant",
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "green",
-              "amber",
-              "red"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "status_reason": {
-            "title": "Status Reason",
-            "type": "string"
-          },
-          "stops": {
-            "$ref": "#/components/schemas/PilotWeekStops"
-          },
-          "tenant": {
-            "title": "Tenant",
-            "type": "string"
-          },
-          "to_raise": {
-            "items": {
-              "$ref": "#/components/schemas/PilotWeekFlag"
-            },
-            "title": "To Raise",
-            "type": "array"
-          },
-          "week": {
-            "title": "Week",
-            "type": "integer"
-          },
-          "weeks_total": {
-            "title": "Weeks Total",
-            "type": "integer"
-          },
-          "window": {
-            "$ref": "#/components/schemas/PilotWeekWindow"
-          }
-        },
-        "required": [
-          "plan_id",
-          "line_id",
-          "tenant",
-          "plant",
-          "line",
-          "week",
-          "weeks_total",
-          "window",
-          "as_of",
-          "is_current",
-          "pilot_day",
-          "pilot_days",
-          "criteria",
-          "impact",
-          "stops",
-          "answers",
-          "gaps",
-          "flags",
-          "to_raise",
-          "status",
-          "status_reason"
-        ],
-        "title": "PilotWeek",
         "type": "object"
       },
       "PilotWeekAnswers": {
@@ -68137,6 +68863,156 @@
           "next_cursor"
         ],
         "title": "PilotWeekListOut",
+        "type": "object"
+      },
+      "PilotWeekOut": {
+        "properties": {
+          "answers": {
+            "$ref": "#/components/schemas/PilotWeekAnswers"
+          },
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/PilotWeekCriterion"
+            },
+            "title": "Criteria",
+            "type": "array"
+          },
+          "downtime": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DowntimeOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The pilot week's downtime, from the record rules.downtime picks"
+          },
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/PilotWeekFlag"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/PilotWeekGap"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "impact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PilotWeekImpact"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_current": {
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "method_version": {
+            "default": "pilot-week-1",
+            "title": "Method Version",
+            "type": "string"
+          },
+          "pilot_day": {
+            "title": "Pilot Day",
+            "type": "integer"
+          },
+          "pilot_days": {
+            "title": "Pilot Days",
+            "type": "integer"
+          },
+          "plan_id": {
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "plant": {
+            "title": "Plant",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "green",
+              "amber",
+              "red"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "status_reason": {
+            "title": "Status Reason",
+            "type": "string"
+          },
+          "stops": {
+            "$ref": "#/components/schemas/PilotWeekStops"
+          },
+          "tenant": {
+            "title": "Tenant",
+            "type": "string"
+          },
+          "to_raise": {
+            "items": {
+              "$ref": "#/components/schemas/PilotWeekFlag"
+            },
+            "title": "To Raise",
+            "type": "array"
+          },
+          "week": {
+            "title": "Week",
+            "type": "integer"
+          },
+          "weeks_total": {
+            "title": "Weeks Total",
+            "type": "integer"
+          },
+          "window": {
+            "$ref": "#/components/schemas/PilotWeekWindow"
+          }
+        },
+        "required": [
+          "plan_id",
+          "line_id",
+          "tenant",
+          "plant",
+          "line",
+          "week",
+          "weeks_total",
+          "window",
+          "as_of",
+          "is_current",
+          "pilot_day",
+          "pilot_days",
+          "criteria",
+          "impact",
+          "stops",
+          "answers",
+          "gaps",
+          "flags",
+          "to_raise",
+          "status",
+          "status_reason"
+        ],
+        "title": "PilotWeekOut",
         "type": "object"
       },
       "PilotWeekStops": {
@@ -80129,6 +81005,250 @@
           "submitted_at"
         ],
         "title": "ReminderOut",
+        "type": "object"
+      },
+      "RepairAnswerIn": {
+        "properties": {
+          "answer": {
+            "enum": [
+              "lasting",
+              "temporary"
+            ],
+            "title": "Answer",
+            "type": "string"
+          },
+          "your_name": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer"
+        ],
+        "title": "RepairAnswerIn",
+        "type": "object"
+      },
+      "RepairCloseIn": {
+        "properties": {
+          "how": {
+            "enum": [
+              "replaced",
+              "accepted"
+            ],
+            "title": "How",
+            "type": "string"
+          },
+          "reason": {
+            "description": "What lasting fix replaced it, or why it is accepted as it is",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "how",
+          "reason",
+          "your_name"
+        ],
+        "title": "RepairCloseIn",
+        "type": "object"
+      },
+      "RepairListOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RepairOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "RepairListOut",
+        "type": "object"
+      },
+      "RepairOut": {
+        "properties": {
+          "answer": {
+            "enum": [
+              "lasting",
+              "temporary"
+            ],
+            "title": "Answer",
+            "type": "string"
+          },
+          "answered_at": {
+            "format": "date-time",
+            "title": "Answered At",
+            "type": "string"
+          },
+          "answered_name": {
+            "title": "Answered Name",
+            "type": "string"
+          },
+          "carried": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CarriedOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "closed_how": {
+            "anyOf": [
+              {
+                "enum": [
+                  "replaced",
+                  "accepted"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed How"
+          },
+          "closed_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed Name"
+          },
+          "closed_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed Reason"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_kind": {
+            "enum": [
+              "ticket",
+              "incident"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "what": {
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source_kind",
+          "source_id",
+          "answer",
+          "what",
+          "href",
+          "answered_name",
+          "answered_at"
+        ],
+        "title": "RepairOut",
+        "type": "object"
+      },
+      "RepairStateOut": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "enum": [
+                  "lasting",
+                  "temporary"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null = not said; it is never shown as fixed",
+            "title": "Answer"
+          },
+          "repair": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RepairOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "RepairStateOut",
         "type": "object"
       },
       "RepeatFaultOut": {
@@ -95678,6 +96798,23 @@
             "title": "Line Id",
             "type": "string"
           },
+          "line_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "stop_log",
+                  "work_orders",
+                  "none"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The record the line's downtime comes from; work_orders means this view is empty",
+            "title": "Line Source"
+          },
           "pct": {
             "anyOf": [
               {
@@ -95690,9 +96827,15 @@
             "title": "Pct"
           },
           "rule": {
-            "default": "Unplanned downtime minutes of finished stops that have a reason, divided by all unplanned downtime minutes.",
+            "default": "The share is the minutes of finished stops that have a reason, over the minutes of all finished stops.",
             "title": "Rule",
             "type": "string"
+          },
+          "running_minutes": {
+            "default": 0,
+            "description": "Part of downtime_minutes from a stop still running; the share is of finished stops",
+            "title": "Running Minutes",
+            "type": "number"
           },
           "shifts": {
             "items": {
@@ -106694,6 +107837,18 @@
       },
       "V1StopOut": {
         "properties": {
+          "counted_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "With counted=true: this row's part of the line's downtime number for the window",
+            "title": "Counted Seconds"
+          },
           "duration_seconds": {
             "title": "Duration Seconds",
             "type": "integer"
@@ -106758,6 +107913,16 @@
               }
             ],
             "title": "Reason Text"
+          },
+          "source": {
+            "default": "stop_log",
+            "description": "The record the row comes from. Work-order rows appear only with counted=true",
+            "enum": [
+              "stop_log",
+              "work_orders"
+            ],
+            "title": "Source",
+            "type": "string"
           },
           "started_at": {
             "description": "ISO 8601, UTC",
@@ -110205,6 +111370,25 @@
           "items"
         ],
         "title": "WorkOrderPage",
+        "type": "object"
+      },
+      "WorkOrdersAloneOut": {
+        "description": "Like for like when the two windows would otherwise be counted from different records. Never the headline.",
+        "properties": {
+          "baseline_week": {
+            "title": "Baseline Week",
+            "type": "number"
+          },
+          "this_week": {
+            "title": "This Week",
+            "type": "number"
+          }
+        },
+        "required": [
+          "this_week",
+          "baseline_week"
+        ],
+        "title": "WorkOrdersAloneOut",
         "type": "object"
       },
       "WrongBeforeOut": {
@@ -117405,7 +118589,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PilotWeek"
+                  "$ref": "#/components/schemas/PilotWeekOut"
                 }
               }
             },
@@ -128931,6 +130115,126 @@
         ]
       }
     },
+    "/handover-carry/{kind}/{handover_id}": {
+      "get": {
+        "operationId": "get_carry_handover_carry__kind___handover_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "report",
+                "handover"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "handover_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Handover Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Carry",
+        "tags": [
+          "carry"
+        ]
+      },
+      "put": {
+        "operationId": "put_carry_handover_carry__kind___handover_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "report",
+                "handover"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "handover_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Handover Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CarryIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Carry",
+        "tags": [
+          "carry"
+        ]
+      }
+    },
     "/handovers/{handover_id}": {
       "get": {
         "operationId": "get_handover_handovers__handover_id__get",
@@ -133771,6 +135075,49 @@
         "summary": "Bulk Pm Tasks",
         "tags": [
           "bulk"
+        ]
+      }
+    },
+    "/lines/{line_id}/carried-over": {
+      "get": {
+        "operationId": "carried_over_lines__line_id__carried_over_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarriedOverOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Carried Over",
+        "tags": [
+          "carry"
         ]
       }
     },
@@ -140727,6 +142074,49 @@
         ]
       }
     },
+    "/lines/{line_id}/repairs": {
+      "get": {
+        "operationId": "line_repairs_lines__line_id__repairs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepairListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Repairs",
+        "tags": [
+          "carry"
+        ]
+      }
+    },
     "/lines/{line_id}/repeat-faults": {
       "get": {
         "operationId": "line_repeat_faults_lines__line_id__repeat_faults_get",
@@ -144832,6 +146222,80 @@
         "summary": "List Devices",
         "tags": [
           "machines"
+        ]
+      }
+    },
+    "/machines/{machine_id}/downtime": {
+      "get": {
+        "description": "One machine's downtime by day and reason, from the same record as its line's number (brief 364).",
+        "operationId": "machine_downtime_machines__machine_id__downtime_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 92,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Window end (ISO 8601, UTC); default now",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Window end (ISO 8601, UTC); default now",
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineDowntimeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Machine Downtime",
+        "tags": [
+          "kpis"
         ]
       }
     },
@@ -149718,6 +151182,49 @@
         "summary": "Upsert Fault Codes",
         "tags": [
           "machine-record"
+        ]
+      }
+    },
+    "/machines/{machine_id}/repairs": {
+      "get": {
+        "operationId": "machine_repairs_machines__machine_id__repairs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepairListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Machine Repairs",
+        "tags": [
+          "carry"
         ]
       }
     },
@@ -169046,6 +170553,179 @@
         ]
       }
     },
+    "/repairs/{repair_id}/close": {
+      "post": {
+        "operationId": "close_repair_repairs__repair_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "repair_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Repair Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepairCloseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepairOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Close Repair",
+        "tags": [
+          "carry"
+        ]
+      }
+    },
+    "/repairs/{source_kind}/{source_id}": {
+      "get": {
+        "operationId": "repair_state_repairs__source_kind___source_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ticket",
+                "incident"
+              ],
+              "title": "Source Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Source Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepairStateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Repair State",
+        "tags": [
+          "carry"
+        ]
+      },
+      "put": {
+        "operationId": "answer_repair_repairs__source_kind___source_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ticket",
+                "incident"
+              ],
+              "title": "Source Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Source Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepairAnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepairStateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer Repair",
+        "tags": [
+          "carry"
+        ]
+      }
+    },
     "/report-schedules": {
       "get": {
         "operationId": "schedules_report_schedules_get",
@@ -177751,6 +179431,7 @@
     },
     "/v1/stops": {
       "get": {
+        "description": "Each row says its `source`. Without `counted` these are the stop log's rows as stored, planned stops included; adding up `duration_seconds` is **not** the downtime Racklore shows. To get that number, ask for `counted=true` with `line_id`, `from` and `to` (at most 366 days) and add up `counted_seconds` over every page. Those rows come from one record: the stop log when it covers the window, else failure work orders (`source: work_orders`), never both. Planned stops are left out, each stop counts only inside the window, and overlapping time on one machine counts once. See docs/impact-method.md.",
         "operationId": "v1_list_stops",
         "parameters": [
           {
@@ -177869,6 +179550,18 @@
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "description": "The rows behind the downtime number; see above.",
+            "in": "query",
+            "name": "counted",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "The rows behind the downtime number; see above.",
+              "title": "Counted",
+              "type": "boolean"
             }
           }
         ],

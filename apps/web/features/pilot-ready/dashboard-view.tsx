@@ -1,6 +1,9 @@
 "use client";
 /** Pilot dashboard (brief 243): every line with its pilot-ready status, days since the first data and the first verified
  *  win; pick a line to see its six checklist rules (pass or fail, the number, the fix). Used by us and the plant. */
+import { DowntimeSource } from "@/components/metric/downtime-source";
+import { minutesText } from "@/features/metric-source/format";
+import { useT } from "@/lib/i18n/use-locale";
 import Link from "next/link";
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
@@ -17,6 +20,7 @@ function Checklist({ lineId }: { lineId: string }) {
   const { data, error, reload } = useLoad(() => getChecklist(lineId), [lineId]);
   const [busy, setBusy] = useState(false);
   const [lockError, setLockError] = useState<unknown>(null);
+  const { t } = useT();
   if (error) return <ErrorNotice error={error} />;
   if (!data) return <SkeletonRows rows={6} />;
   const p: PilotReady = data;
@@ -29,6 +33,12 @@ function Checklist({ lineId }: { lineId: string }) {
       <CardHeader title={`${p.line}: ${p.passed} of ${p.total} ready`} subtitle={p.source}
         actions={<Badge tone={STATUS_TONE[p.status]}>{STATUS_LABEL[p.status]}</Badge>} />
       {lockError != null && <div className="px-4 pt-3"><ErrorNotice error={lockError} /></div>}
+      {p.downtime && (
+        <div className="px-4 pt-3" data-testid="pilot-ready-downtime">
+          <p className="text-sm text-ink">{t("downtime.period", { minutes: minutesText(p.downtime.minutes), stops: p.downtime.stops })}</p>
+          <DowntimeSource down={p.downtime} />
+        </div>
+      )}
       <ul className="divide-y divide-line">
         {p.items.map((i) => (
           <li key={i.key} data-item={i.key} data-passed={i.passed} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">

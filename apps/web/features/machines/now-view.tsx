@@ -41,6 +41,8 @@ import type { Line, Machine } from "@/lib/types";
 import { machineHubLinks } from "./hub-links";
 import { KeyFactsOnHome } from "@/features/line-book/key-facts";
 import { MachineTabs } from "./machine-tabs";
+import { DowntimeSource } from "@/components/metric/downtime-source";
+import { getMachineDowntime } from "./downtime";
 import { stopsPerDay, type StopSeries } from "./stops";
 
 const enc = encodeURIComponent;
@@ -55,7 +57,8 @@ export function MachineNowPage({ machine, line }: { machine: Machine; line: Line
   }, [machine.id, line.id, line.name]);
   const data = useLoad(async () => {
     const soft = <T,>(p: Promise<T>, empty: T) => p.catch(() => empty);
-    const [incidents, workOrders, tasks, actions] = await Promise.all([
+    const [down, incidents, workOrders, tasks, actions] = await Promise.all([
+      getMachineDowntime(machine.id, 30),
       soft(listIncidents({ machineId: machine.id }).then((p) => p.items), []),
       soft(listMachineWorkOrders(machine.id).then((w) => w.map((o) => ({ ...o, machine_id: o.machine_id ?? machine.id }))), []),
       soft(listTasks(line.id), []),
@@ -63,7 +66,10 @@ export function MachineNowPage({ machine, line }: { machine: Machine; line: Line
     ]);
     const today = new Date();
     return {
-      stops: stopsPerDay({ workOrders, incidents }, today),
+      down,
+      stops: down
+        ? { days: down.days, stops: down.stops, minutes: Math.round(down.minutes), since: down.days[0]?.day ?? "", until: down.days[down.days.length - 1]?.day ?? "" }
+        : stopsPerDay({ workOrders, incidents }, today),
       work: buildWorkList({ lineId: line.id, machines: [machine], incidents, workOrders, pms: tasks, actions, today }).filter((i) => i.open),
     };
   }, [machine.id, line.id]);
@@ -91,11 +97,13 @@ export function MachineNowPage({ machine, line }: { machine: Machine; line: Line
 
       {!s || statusText == null ? <Skeleton className="mb-4 h-16" /> : (
         <Answer tone={state === "stopped" ? "bad" : state === "running" ? "good" : "neutral"}
-          source="Stops: failure work orders from the plant's CMMS and stops logged here, last 30 days.">
+          source={data.data?.down ? "Stops: this machine's part of the line's downtime, last 30 days." : "Stops: failure work orders from the plant's CMMS and stops logged here, last 30 days."}>
           <StatusDot state={state} label={statusText} />{". "}
           {s.stops === 0 ? "No stops in the last 30 days." : `${s.stops} stop${s.stops === 1 ? "" : "s"} in the last 30 days, ${s.minutes.toLocaleString("en-US")} minutes down.`}
         </Answer>
       )}
+
+      {data.data?.down && <div className="mb-3"><DowntimeSource down={data.data.down} /></div>}
 
       {data.data && s && (
         <KeyNumbers label="Last 30 days">

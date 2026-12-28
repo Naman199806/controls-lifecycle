@@ -41,7 +41,10 @@ export function DowntimeSource({ down, lineId }: { down?: Downtime | null; lineI
   return (
     <div className="text-xs text-ink-muted" data-downtime-source={down.source}>
       <p>{t(`downtime.from_${down.source}`)}{down.log_from ? ` ${t("downtime.log_from", { when: when(down.log_from) })}` : ""}</p>
-      {down.other && diff !== 0 && (
+      {down.other && diff !== 0 && !lineId && (
+        <p>{t(diff > 0 ? `downtime.more_${down.other.source}` : `downtime.less_${down.other.source}`, { diff: minutesText(Math.abs(diff)) })}</p>
+      )}
+      {down.other && diff !== 0 && lineId && (
         <details onToggle={(e) => { if (e.currentTarget.open) void load(); }}>
           <summary className="cursor-pointer py-1">
             {t(diff > 0 ? `downtime.more_${down.other.source}` : `downtime.less_${down.other.source}`, { diff: minutesText(Math.abs(diff)) })}{" "}

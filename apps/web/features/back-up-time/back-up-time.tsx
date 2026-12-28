@@ -215,7 +215,7 @@ function PastStopRow({ s, all }: { s: BackUpTimeStop; all: BackUpTimeStop[] }) {
         {s.outlier && <Badge tone="danger">Far from the rest</Badge>}
       </div>
       <p className={cx("mt-0.5", s.fixed_by ? "text-ink" : "text-ink-faint")}>
-        <span className="text-ink-muted">Fixed by: </span>{fixText(s)}
+        <span className="text-ink-muted">Repair: </span>{fixText(s)}
       </p>
       <div className="flex flex-wrap items-center justify-between gap-x-3">
         <p className="text-xs text-ink-faint">{stopMeta(s)}</p>

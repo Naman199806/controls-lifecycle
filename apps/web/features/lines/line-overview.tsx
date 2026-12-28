@@ -32,6 +32,7 @@ import { PageSkeleton } from "@/components/ui/skeleton";
 import { useLoad } from "@/features/plants/use-load";
 import { LifecycleSourceNote } from "@/features/risk/lifecycle-source";
 import { DowntimeSource } from "@/components/metric/downtime-source";
+import { WorkOrdersAlone } from "@/components/metric/work-orders-alone";
 import { lineAnswer, liveSummary, lossAction, numberChange } from "./answer";
 import type { LineCtx } from "./line-frame";
 import { HandoverWaitingBanner } from "@/features/handover/waiting-banner";
@@ -47,6 +48,7 @@ const LineGapsCard = dynamic(() => import("@/features/kpis/line-gaps-card").then
 const LineMapCard = dynamic(() => import("@/features/line-setup/line-map-card").then((m) => m.LineMapCard), { loading: cardLoading });
 const StopReasonCoverageCard = dynamic(() => import("@/features/stop-reasons/coverage-card").then((m) => m.StopReasonCoverageCard), { loading: cardLoading });
 const LineProblemSolvingCard = dynamic(() => import("@/features/problem-reports/line-problem-solving-card").then((m) => m.LineProblemSolvingCard), { loading: cardLoading });
+const TemporaryRepairs = dynamic(() => import("@/features/carry/temporary-list").then((m) => m.TemporaryRepairs));
 const KeyFactsOnHome = dynamic(() => import("@/features/line-book/key-facts").then((m) => m.KeyFactsOnHome), { loading: cardLoading });
 
 const enc = encodeURIComponent;
@@ -104,7 +106,7 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
           {only ? `${only}: ${answer.text}` : answer.text}
         </Answer>
       )}
-      {home.data?.downtime && <div className="-mt-2 mb-4"><DowntimeSource down={home.data.downtime} lineId={line.id} /></div>}
+      {home.data?.downtime && <div className="-mt-2 mb-4"><DowntimeSource down={home.data.downtime} lineId={line.id} /><WorkOrdersAlone figures={home.data.work_orders_only} /></div>}
       <p className={`andon ${now?.state === "running" ? "andon-run" : now?.state === "stopped" ? "andon-stop" : now?.state === "idle" ? "andon-warn" : ""} mb-4 flex flex-wrap items-center gap-2 rounded-md border border-line bg-surface py-2 pl-5 pr-3 text-sm text-ink-muted`} aria-label="Status now">
         <span className="font-medium text-ink">Now{only ? ` (${only})` : ""}:</span>
         {now ? <Link href={`/lines/${enc(line.id)}/equipment`} className="hover:underline"><StatusDot state={now.state} label={now.text} /></Link>
@@ -127,6 +129,7 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
       {scope && <p className="mb-2 text-sm font-semibold text-ink-muted">{t("area.whole_caption")}</p>}
       <LineGapsCard lineId={line.id} lineName={line.name} />
       <LineMapCard lineId={line.id} />
+      <TemporaryRepairs lineId={line.id} />
 
       <div className="mb-5 grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section aria-labelledby="open-stops-h" className="min-w-0 rounded-lg border border-line bg-surface shadow-card">

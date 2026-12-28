@@ -506,7 +506,7 @@ def _build_facts(s: Any, line_id: UUID, window: Any, cal: CalendarIn, scope: Any
         add("stops", "stops-more", f"{len(unplanned) - MAX_STOPS_SHOWN} shorter stops not listed", kpis_href)
     for i in (x for x in repo.incidents_in_window(s, line_id, start, end) if keep(x.machine_id)):
         state = ("resolved" if i.resolved_at and i.resolved_at < end else "open")
-        fix = f"; fixed by: {i.fix_text}" if state == "resolved" and i.fix_text else ""
+        fix = f"; repair: {i.fix_text}" if state == "resolved" and i.fix_text else ""
         add("incidents", f"inc-{i.id}", f"Incident {state}: {i.title} on {i.machine_name or 'the line'}"
                                         f"{f' ({i.fault_code})' if i.fault_code else ''}, severity {i.severity}{fix}",
             f"/incidents/{i.id}")
@@ -886,7 +886,11 @@ def rebuild_shift_report(report_id: UUID, principal=Depends(require("plant:write
 @router.post("/shift-reports/{report_id}/sign", response_model=ShiftReportOut)
 def sign_shift_report(report_id: UUID, body: SignIn, principal=Depends(require("plant:write"))) -> ShiftReportOut:
     with tenant_db(principal) as s:
-        return report_out(_repo().sign(s, report_id, body.name), principal)
+        from . import carry as carry_api
+
+        r = _repo().sign(s, report_id, body.name)
+        carry_api.on_signed(s, "report", report_id)              # keeps what it was signed with (brief 359)
+        return report_out(r, principal)
 
 
 @router.post("/shift-reports/{report_id}/acknowledge", response_model=ShiftReportOut)

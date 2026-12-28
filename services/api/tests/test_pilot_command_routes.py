@@ -12,6 +12,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from downtime_fake import line_stops
 from api.core.errors import install_error_handlers
 from api.routes import pilot_command as pc
 from store import pilot_command as st
@@ -82,6 +83,9 @@ class FakeStore:
 
     def baseline(self, s, p):
         return self.base
+
+    def records(self, s, p, *, since, until):
+        return line_stops(self.stops(s, p, since=since, until=until))
 
     def stops(self, s, p, *, since, until):
         return [x for x in self.events if since <= x.start < until]

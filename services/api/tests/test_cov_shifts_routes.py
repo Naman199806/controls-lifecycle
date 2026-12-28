@@ -191,6 +191,7 @@ def env(monkeypatch):
     db = install_fake_store(monkeypatch)
     fake = FakeShifts()
     monkeypatch.setattr(routes, "_repo", lambda: fake)
+    monkeypatch.setattr("api.routes.carry.on_signed", lambda s, kind, handover_id: None)    # tested in test_carry_routes
     c, who = make_client(routes.router)
     c.app.dependency_overrides[routes.get_shift_llm] = lambda: None
     who.current = principal(scopes=WRITE)
@@ -317,7 +318,7 @@ def test_build_turns_data_into_cited_facts_and_tiles(env):
     assert b["can_edit"] is True and b["can_sign"] is False and "Shift report: Line 1" in b["summary_text"]
     assert [f["label"] for f in b["sections"][0]["facts"]][0] == "F1"
     fixed = [f for f in b["sections"][3]["facts"] if f["id"].startswith("inc-")]
-    assert any("fixed by: Cleared" in f["text"] for f in fixed) and any("Incident open" in f["text"] for f in fixed)
+    assert any("repair: Cleared" in f["text"] for f in fixed) and any("Incident open" in f["text"] for f in fixed)
 
 
 def test_build_with_no_data_and_with_a_plan(env):

@@ -143,7 +143,7 @@ def test_kpis_downtime_mttr_repeat_faults():
     k = lh.compute_kpis(ORDERS, since=date(2026, 9, 9), until=AS_OF)
     assert k.failures == 6
     assert k.downtime_hours == 5.75              # 120+60+30+90+45 minutes
-    assert k.mttr_hours == 1.2                   # mean of 2, 1, 0.5, 1.5, 1 (orders with a close time)
+    assert k.mttr_hours == 1.15                  # time to repair = 5.75 h over the 5 orders that can be timed
     assert k.repeat_faults == 2
     empty = lh.compute_kpis((), since=date(2026, 9, 9), until=AS_OF)
     assert (empty.failures, empty.downtime_hours, empty.mttr_hours, empty.repeat_faults) == (0, 0.0, None, 0)
@@ -282,3 +282,18 @@ def test_history_short_full_and_unknown():
     assert (none.days, none.template_id) == (0, "none")
     assert lh.history_note(date(2026, 12, 7), AS_OF).text.startswith("The work-order history covers 1 day ")
     assert _report(FREE_TEXT, history_from=date(2026, 10, 5)).to_dict()["history"]["days"] == 64
+
+
+def test_hours_count_an_overlap_once_and_time_an_order_with_no_minutes():
+    """Brief 364: one machine, two orders 30 minutes into each other (60 + 60) and one closed after 2 h with none."""
+    at = datetime(2026, 12, 1, 8, 0, tzinfo=timezone.utc)
+
+    def order(i, start, closed=None, minutes=None):
+        return lh.WorkOrderIn(id=i, machine_id="m1", machine="Capper", opened_at=at + timedelta(minutes=start),
+                              closed_at=None if closed is None else at + timedelta(minutes=closed),
+                              failure_code="F1", description=None, downtime_minutes=minutes, type="corrective")
+
+    orders = [order("a", 0, minutes=60), order("b", 30, minutes=60), order("c", 200, closed=320)]
+    k = lh.compute_kpis(orders, since=date(2026, 11, 1), until=date(2026, 12, 8))
+    assert (k.downtime_hours, k.mttr_hours, k.failures) == (3.5, 1.17, 3)       # 90 + 120 minutes over 3 stops
+

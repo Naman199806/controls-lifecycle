@@ -23,9 +23,10 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from fastapi.responses import PlainTextResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from rules import pilot_ready as rules
 
+from .. import downtime as downtime_api
 from ..db import tenant_db
 from ..deps import require
 
@@ -33,6 +34,7 @@ router = APIRouter(tags=["pilot-ready"])
 READ = Depends(require("plant:read"))
 WRITE = Depends(require("plant:write"))
 TRUST_HOURS = 24
+STOP_DAYS_COUNTED = 365      # stops of the last year, from whichever record rules.downtime picks
 MAX_SIGNALS_SHOWN = 25
 DEFAULT_PAGE = 25
 READ_ONLY_STATEMENT = (
@@ -81,6 +83,8 @@ class PilotReadyOut(BaseModel):
     days_since_first_data: Optional[int]
     rule_version: str
     source: str
+    downtime: Optional[downtime_api.DowntimeOut] = Field(
+        default=None, description="Downtime of the stops counted here (the last year), and their source")
 
 
 class PilotDashboardLine(BaseModel):
@@ -145,6 +149,7 @@ class PilotReadyFacts(BaseModel):
     first_data: Optional[date]
     first_win: Optional[str]
     first_win_at: Optional[datetime]
+    downtime: Optional[downtime_api.DowntimeOut] = None
 
 
 class Source(Protocol):
@@ -179,10 +184,7 @@ class SqlSource:
                        "where l.id = :l and l.tenant_id = :t", l=l, t=t)
         if line is None:
             return None
-        st = _one(s, "select count(*), min(started_at), max(started_at), "
-                     "count(*) filter (where nullif(btrim(coalesce(reason_code, '')), '') is not null "
-                     "or nullif(btrim(coalesce(reason_text, '')), '') is not null) "
-                     "from downtime_event where tenant_id = :t and line_id = :l and not planned", t=t, l=l)
+        d = downtime_api.of_line(s, l, now - timedelta(days=STOP_DAYS_COUNTED), now)
         owners = [r[0] for r in _rows(
             s, "select distinct coalesce(pe.name, pos.title) from org_ownership o "
                "join org_position pos on pos.id = o.position_id "
@@ -197,10 +199,15 @@ class SqlSource:
                       "and p.tenant_id = r.tenant_id where r.tenant_id = :t and p.line_id = :l and r.confirmed_at is not null "
                       "order by r.confirmed_at, r.id limit 1", t=t, l=l)
         trusted, total = self._trust(s, l, now)
-        first_stop = _day(st[1])
+        first_stop = min((_day(x.started_at) for x in d.records), default=None)
+        # a work order with no failure code carries a placeholder text, which is not a reason
+        with_reason = sum(1 for x in d.records if (x.reason_code or "").strip()
+                          or (x.source == "stop_log" and (x.reason_text or "").strip()))
         firsts = [d for d in (first_stop, _day(sig)) if d is not None]
-        return PilotReadyFacts(line=line.name, plant=line.plant, stop_count=int(st[0] or 0), first_stop=first_stop,
-                     last_stop=_day(st[2]), stops_with_reason=int(st[3] or 0), owners=owners, kpis_trusted=trusted,
+        return PilotReadyFacts(line=line.name, plant=line.plant, stop_count=d.stops, first_stop=first_stop,
+                     last_stop=max((_day(x.started_at) for x in d.records), default=None),
+                     stops_with_reason=with_reason, downtime=downtime_api.out(d) if d.stops else None,
+                     owners=owners, kpis_trusted=trusted,
                      kpis_total=total, shift_count=int(shifts or 0), baseline_locked_on=_day(lock[0]) if lock else None,
                      first_data=min(firsts) if firsts else None, first_win=win[0] if win else None,
                      first_win_at=win[1] if win else None)
@@ -222,11 +229,14 @@ class SqlSource:
                                        "order by id limit :n", t=tenant_id, a=after, n=limit)]
 
     def lock_baseline(self, s: Any, tenant_id: UUID, line_id: UUID, user_id: Optional[UUID], now: datetime) -> bool:
+        d = downtime_api.of_line(s, line_id, now - timedelta(days=STOP_DAYS_COUNTED), now)
+        if not d.stops:
+            return False
+        days = [_day(x.started_at) for x in d.records]
         r = _one(s, "insert into pilot_baseline_lock (line_id, tenant_id, window_start, window_end, stops, downtime_minutes, locked_by, locked_at) "
-                    "select :l, :t, min(started_at)::date, least(max(started_at)::date, cast(:now as date)), count(*), "
-                    "coalesce(round(sum(extract(epoch from (ended_at - started_at))) / 60, 1), 0), :u, :now "
-                    "from downtime_event where tenant_id = :t and line_id = :l and not planned having count(*) > 0 "
-                    "on conflict (line_id) do nothing returning line_id", l=line_id, t=tenant_id, u=user_id, now=now)
+                    "values (:l, :t, :a, :b, :n, :m, :u, :now) on conflict (line_id) do nothing returning line_id",
+                 l=line_id, t=tenant_id, a=min(days), b=min(max(days), now.date()), n=d.stops, m=d.minutes,
+                 u=user_id, now=now)
         return r is not None
 
     def unlock_baseline(self, s: Any, tenant_id: UUID, line_id: UUID) -> None:
@@ -271,6 +281,7 @@ def build(line_id: UUID, f: PilotReadyFacts, today: date) -> PilotReadyOut:
         line_id=str(line_id), line=f.line, passed=r.passed, total=r.total, ready=r.ready,
         status=rules.line_status(r, has_data=f.first_data is not None), first_data=f.first_data,
         days_since_first_data=rules.days_since_first_data(f.first_data, today), rule_version=r.rule_version, source=r.source,
+        downtime=f.downtime,
         items=[PilotReadyItemOut(key=i.key, title=i.title, passed=i.passed, number=i.number, rule=i.rule, fix=i.fix, fix_to=i.fix_to)
                for i in r.items])
 

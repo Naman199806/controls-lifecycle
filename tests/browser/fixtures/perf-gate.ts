@@ -64,12 +64,13 @@ export function runnerSpeed(browser: Browser, rate = 4) {
   return speed;
 }
 
-/**
- * How fast this runner draws, in the log only. The fixed work above times scripts; the 3D test gave 33 ms on one runner and
- * 50 ms on the next for the same commit (#424). Once enough runs show both numbers side by side, this can scale the 3D
- * budget as `runnerSpeed` scales the others.
- */
-export async function logDrawingSpeed(browser: Browser) {
+/** 20 full pictures on a runner that holds 30 fps. Eight runs in Dec 2026: 78 to 124 ms gave a 33 ms frame on the 60-machine
+ *  line, 129 and 175 ms gave 50 ms, for the same code. The scripts' speed did not tell the two apart. */
+export const DRAW_REFERENCE_MS = 100;
+export const drawScale = (drawMs: number | null) => (drawMs === null ? 1 : Math.min(MAX_SCALE, Math.max(1, drawMs / DRAW_REFERENCE_MS)));
+
+/** How much slower this runner draws than the reference: scales a 3D budget as `runnerSpeed` scales the others. */
+export async function drawingSpeed(browser: Browser) {
   const context = await browser.newContext({ viewport: { width: 1180, height: 820 } });
   const page = await context.newPage();
   const ms = await page.evaluate(() => {
@@ -103,7 +104,8 @@ export async function logDrawingSpeed(browser: Browser) {
     return Math.min(...times);
   });
   await context.close();
-  console.log(`PERF drawing speed: ${ms === null ? "no WebGL" : `${ms.toFixed(1)} ms for 20 full pictures`}`);
+  console.log(`PERF drawing speed: ${ms === null ? "no WebGL" : `${ms.toFixed(1)} ms for 20 full pictures`} (reference ${DRAW_REFERENCE_MS} ms), 3D budgets x${drawScale(ms).toFixed(2)}`);
+  return drawScale(ms);
 }
 
 export const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];

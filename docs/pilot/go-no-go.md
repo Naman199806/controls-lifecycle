@@ -14,7 +14,7 @@ workflow is proof only while its latest run is green.
 | The collector installs, updates, rolls back and uninstalls on Windows, behind a proxy that re-signs HTTPS | Shown in tests | [collector-installer.yml](../../.github/workflows/collector-installer.yml); GitHub's runner is sometimes lost in it ([issue 409](https://github.com/Naman199806/controls-lifecycle/issues/409), cause unknown) |
 | Nothing writes to a PLC, MES or CMMS | Shown in tests | [security overview](security-overview.md) |
 | One company cannot read another's data | Shown in tests | [security overview](security-overview.md), [tests](../../tests/security/test_exposure_and_logs.py) |
-| The handover and weekly review say when time was not read | Open | [rehearsal findings](rehearsal-findings.md): they do not yet, and the other open items are there |
+| The handover and weekly review say when time was not read | Shown on a simulated plant | [the rehearsal](../../tests/rehearsal/journey.py); what is still open is in the [rehearsal findings](rehearsal-findings.md) |
 | A company can take its data out and have it deleted | Shown in tests | [tenant lifecycle](../../tests/e2e/test_tenant_lifecycle.py) |
 
 ## Only the founder can do these

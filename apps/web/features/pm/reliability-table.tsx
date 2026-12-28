@@ -22,7 +22,7 @@ export function ReliabilityTable({ machines }: { machines: MachineReliability[] 
         <Table>
           <thead>
             <tr><Th>Machine</Th><Th className="text-right">Failures</Th><Th className="text-right">MTBF</Th>
-              <Th className="text-right">MTTR</Th><Th>Failure pattern</Th><Th className="text-right">PM tasks</Th>
+              <Th className="text-right">Repair time on work orders</Th><Th>Failure pattern</Th><Th className="text-right">PM tasks</Th>
               <Th className="text-right">Open</Th></tr>
           </thead>
           <tbody>

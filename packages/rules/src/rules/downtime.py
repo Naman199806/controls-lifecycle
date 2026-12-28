@@ -20,7 +20,9 @@ and its **failure work orders** (the CMMS). One fixed rule picks one for a windo
 **A work order as a stop.** Failure orders only (corrective, or a failure code on an order that is not preventive or
 inspection). It starts when the order was opened and ends after its recorded downtime minutes; with none recorded,
 when it was closed, at most one 8-hour shift later (``rules.stops_from_work_orders.CAP_MINUTES``). An order with
-neither has no end and no time to count.
+neither has no end and no time to count. Many exports give only a date, which is stored as midnight. Several orders
+on one machine with the same date and their own downtime minutes did not all happen at midnight: they are laid one
+after the other from it, so their minutes add up instead of counting once.
 
 **Which stops.** Planned stops are left out. A stop counts for the part of it inside the window.
 
@@ -35,7 +37,7 @@ These are production indicators; nothing here says a part is compatible or safe 
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Iterable, Literal, Optional, Sequence
 
 from .stops_from_work_orders import CAP_MINUTES
@@ -195,18 +197,34 @@ def order_end(order: Any) -> Optional[datetime]:
     return min(order.closed_at, order.opened_at + timedelta(minutes=CAP_MINUTES))
 
 
-def order_stops(orders: Iterable[Any], line_id: Optional[str] = None) -> list[Stop]:
-    """Failure work orders as stops, overlaps on one machine counted once."""
+def _date_only(opened_at: datetime) -> bool:
+    """A date without a time is stored as midnight UTC (``parser.workorders``)."""
+    t = opened_at.astimezone(timezone.utc) if opened_at.tzinfo else opened_at
+    return (t.hour, t.minute, t.second, t.microsecond) == (0, 0, 0, 0)
+
+
+def order_times(orders: Iterable[Any]) -> list[tuple[Any, datetime, Optional[datetime]]]:
+    """Each order with when its stop starts and ends, in order of opening. Date-only orders of one machine and day follow
+    one another; the end is None when nothing says it. Every rule that turns orders into stops starts here."""
+    day_filled: dict[tuple[Optional[str], datetime], datetime] = {}
     out = []
-    for o in sorted((o for o in orders if o.opened_at is not None and is_failure(o)),
-                    key=lambda o: (o.opened_at, str(o.id))):
-        end = order_end(o)
-        if end is None:
-            continue
-        out.append(Stop(id=str(o.id), line_id=line_id, machine_id=_str(o.machine_id),
-                        machine_name=getattr(o, "machine", None), started_at=o.opened_at, ended_at=end,
-                        reason_code=o.failure_code, reason_text=o.failure_code or "Work order", source=WORK_ORDERS))
-    return _once_per_machine(out)
+    for o in sorted((o for o in orders if o.opened_at is not None), key=lambda o: (o.opened_at, str(getattr(o, "id", "")))):
+        start, end = o.opened_at, order_end(o)
+        if end is not None and _date_only(start) and o.downtime_minutes:
+            key = (_str(getattr(o, "machine_id", None) or getattr(o, "machine", None)), start)
+            start = day_filled.get(key, start)
+            end = day_filled[key] = start + (end - o.opened_at)
+        out.append((o, start, end))
+    return out
+
+
+def order_stops(orders: Iterable[Any], line_id: Optional[str] = None) -> list[Stop]:
+    """Failure work orders as stops, overlaps on one machine counted once (date-only orders one after the other)."""
+    out = [Stop(id=str(o.id), line_id=line_id, machine_id=_str(o.machine_id), machine_name=getattr(o, "machine", None),
+                started_at=start, ended_at=end, reason_code=o.failure_code, reason_text=o.failure_code or "Work order",
+                source=WORK_ORDERS)
+           for o, start, end in order_times(o for o in orders if is_failure(o)) if end is not None]
+    return _once_per_machine(sorted(out, key=lambda x: x.started_at))
 
 
 def _once_per_machine(stops: Iterable[Stop]) -> list[Stop]:
@@ -297,5 +315,5 @@ def choose_pair(records: LineRecords, before: tuple[datetime, datetime],
 __all__ = [
     "Downtime", "LineRecords", "MATCH_MINUTES", "METHOD_DOC", "NONE", "STOP_LOG", "Source", "Stop", "Totals",
     "WORK_ORDERS", "choose", "choose_pair", "covers", "from_log", "is_failure", "log_stops", "minutes_in", "order_end",
-    "order_stops", "repeats", "source_words", "stopped_minutes", "summary",
+    "order_stops", "order_times", "repeats", "source_words", "stopped_minutes", "summary",
 ]

@@ -22,11 +22,13 @@ from uuid import UUID
 import store
 import store.pilot_command  # noqa: F401  (registers store.pilot_command; store/__init__.py is lead-owned)
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from rules import downtime as rule
 from rules import impact as ri
 from rules import pilot_scorecard as rs
 from rules import pricing
 
+from .. import downtime as downtime_api
 from ..db import get_engine
 from ..deps import require
 
@@ -142,6 +144,9 @@ class PilotCommandValue(BaseModel):
     confidence: Literal["none", "low", "moderate", "good"]
     confidence_words: str
     message: str
+    downtime: Optional[downtime_api.DowntimeOut] = Field(
+        default=None, description="Downtime of the current window, from the record rules.downtime picks")
+    baseline_source: Optional[downtime_api.SourceName] = None
 
 
 class PilotCommandSupport(BaseModel):
@@ -281,8 +286,8 @@ def quiet_roles(roles: list[Any], *, start: date, now: datetime) -> list[tuple[s
 
 
 def _stop(x: Any) -> ri.ImpactStop:
-    return ri.ImpactStop(start=_aware(x.start), end=_aware(x.end), machine=x.machine_id, fault_code=x.reason,
-                         ref=x.ref)
+    return ri.ImpactStop(start=_aware(x.started_at), end=_aware(x.ended_at), machine=x.machine_id,
+                         fault_code=x.reason_code, ref=f"{x.source}:{x.id}")
 
 
 def baseline_window(base: Any, start: date) -> tuple[ri.ImpactWindow, Optional[rs.BaselineLock]]:
@@ -313,28 +318,43 @@ def _kpi(key: str, label: str, unit: str, before: Optional[float], after: Option
                            direction=direction)
 
 
-def value(p: Any, stops: list[Any], base: Any, crit: list[Any], today: date) -> PilotCommandValue:
+def _bounds(w: ri.ImpactWindow) -> tuple[datetime, datetime]:
+    return _midnight(w.start), _midnight(w.end + timedelta(days=1))
+
+
+def value(p: Any, records: Any, base: Any, crit: list[Any], today: date) -> PilotCommandValue:
     window, lock = baseline_window(base, p.start)
     now_end = max(min(today, p.end), p.start)
     now_start = max(p.start, now_end - timedelta(days=CURRENT_DAYS - 1))
-    unplanned = [_stop(x) for x in stops if not x.planned]
+    now_window = ri.ImpactWindow(now_start, now_end)
+    b, n, changed = rule.choose_pair(records, _bounds(window), _bounds(now_window))
+    # the pilot to date is counted from the baseline's record when that still covers it (module docstring of the rule)
+    to_date = rule.choose(records, _midnight(p.start), _midnight(max(min(today, p.end), p.start) + timedelta(days=1)),
+                          prefer=b.source if b.source != rule.NONE else None)
+    unplanned = list({x.ref: x for x in (_stop(x) for x in (*b.records, *to_date.records))}.values())
+    switched = changed or rule.NONE not in (b.source, to_date.source) and b.source != to_date.source
     kpis: list[PilotCommandKpi] = []
     if window.end < now_start:
-        res = ri.compute(baseline=window, pilot=ri.ImpactWindow(now_start, now_end), stops=unplanned)
-        b, n = res.baseline, res.pilot
-        comparable = b.stops >= ri.MIN_STOPS and today >= p.start and n.days >= MIN_CURRENT_DAYS
+        comparable = (not changed and b.stops >= ri.MIN_STOPS and today >= p.start
+                      and now_window.days >= MIN_CURRENT_DAYS)
         month = ri.DAYS_PER_MONTH
+
+        def per_month(x: float, days: int) -> Optional[float]:
+            return round(x / days * month, 1) if comparable else None
+
+        def repeats(d: Any, w: ri.ImpactWindow) -> int:
+            return rule.repeats(d.records, *_bounds(w), ri.REPEAT_DAYS)
+
         kpis = [
-            _kpi("downtime_minutes", "Stop minutes per 30 days", "min",
-                 b.downtime_minutes_per_month if comparable else None,
-                 n.downtime_minutes_per_month if comparable else None),
-            _kpi("stops", "Stops per 30 days", "stops", b.stops_per_month if comparable else None,
-                 n.stops_per_month if comparable else None),
-            _kpi("mttr", "Mean time to repair", "min", b.mttr_minutes if comparable and n.stops >= ri.MIN_STOPS else None,
+            _kpi("downtime_minutes", "Stop minutes per 30 days", "min", per_month(b.minutes, window.days),
+                 per_month(n.minutes, now_window.days)),
+            _kpi("stops", "Stops per 30 days", "stops", per_month(b.stops, window.days),
+                 per_month(n.stops, now_window.days)),
+            _kpi("mttr", "Mean time to repair", "min",
+                 b.mttr_minutes if comparable and n.stops >= ri.MIN_STOPS else None,
                  n.mttr_minutes if comparable and n.stops >= ri.MIN_STOPS else None),
-            _kpi("repeat_stops", "Repeat stops per 30 days", "stops",
-                 round(b.repeat_stops / b.days * month, 1) if comparable else None,
-                 round(n.repeat_stops / n.days * month, 1) if comparable else None),
+            _kpi("repeat_stops", "Repeat stops per 30 days", "stops", per_month(repeats(b, window), window.days),
+                 per_month(repeats(n, now_window), now_window.days)),
         ]
     criteria = []
     for c in crit:
@@ -348,8 +368,12 @@ def value(p: Any, stops: list[Any], base: Any, crit: list[Any], today: date) -> 
     recovered, confidence = None, "none"
     words = "No baseline was locked before go-live, so there is no before-and-after to lean on."
     message = "Capture the baseline on the pilot tracker; only one fixed before go-live can be compared."
-    if lock is not None:
-        other = [rs.OtherDownDay(_aware(x.start).date(), "planned stop") for x in stops if x.planned]
+    if lock is not None and switched:
+        words = "The record changed since the baseline, so nothing is converted and there is no recovered figure."
+        message = (f"The source changed: the baseline is counted {rule.source_words([b.source])}, the pilot "
+                   f"{rule.source_words([to_date.source])}.")
+    elif lock is not None:
+        other = [rs.OtherDownDay(_aware(x.started_at).date(), "planned stop") for x in records.events if x.planned]
         card = rs.score_line(rs.LineInput(str(p.line_id), p.line, unplanned, other_down=other), lock, p.start,
                              min(today, p.end))
         recovered, confidence = card.recovered_minutes, card.confidence
@@ -358,7 +382,7 @@ def value(p: Any, stops: list[Any], base: Any, crit: list[Any], today: date) -> 
     return PilotCommandValue(baseline_from=window.start, baseline_to=window.end, baseline_locked=locked,
                              now_from=now_start, now_to=now_end, kpis=kpis, criteria=criteria,
                              recovered_minutes=recovered, confidence=confidence, confidence_words=words,
-                             message=message)
+                             message=message, downtime=downtime_api.out(n), baseline_source=b.source)
 
 
 def support(rec: Any, now: datetime) -> PilotCommandSupport:
@@ -455,8 +479,9 @@ def build(s: Any, p: Any, now: datetime) -> PilotCommandPage:
     weeks = st.review_weeks(s, p, since=p.start - timedelta(days=p.start.weekday()))
     base = st.baseline(s, p)
     window, _ = baseline_window(base, p.start)
-    stops = st.stops(s, p, since=_midnight(min(window.start, p.start)), until=min(until, _midnight(p.end + timedelta(1))))
-    val = value(p, stops, base, st.criteria(s, p), today)
+    records = st.records(s, p, since=_midnight(min(window.start, p.start)),
+                         until=min(until, _midnight(p.end + timedelta(1))))
+    val = value(p, records, base, st.criteria(s, p), today)
     sup = support(st.support(s, p, today=today), now)
     quiet = quiet_roles(roles, start=p.start, now=now)
     full_weeks = max(0, ((min(today, p.end + timedelta(days=1)) - p.start).days) // 7)

@@ -254,7 +254,7 @@ def _evidence(failures: Sequence[FailureRecord], st: ReliabilityStats, fit: Weib
         ev.append(ReliabilityEvidence(kind="failure_interval", ref=f"{a.source}:{a.ref}",
                            label=f"{_days(a.at, b.at):.1f} days between {a.at:%Y-%m-%d} and {b.at:%Y-%m-%d}"))
     if st.mtbf_hours is not None:
-        mttr = f", MTTR {st.mttr_minutes:.0f} min" if st.mttr_minutes is not None else ""
+        mttr = f", mean work-order repair time {st.mttr_minutes:.0f} min" if st.mttr_minutes is not None else ""
         ev.append(ReliabilityEvidence(kind="mtbf", label=f"MTBF {st.mtbf_hours:.0f} h over {st.window_days:.0f} days{mttr}"))
     if fit.status == "ok":
         ev.append(ReliabilityEvidence(kind="weibull", label=f"Weibull shape {fit.beta:.2f}, scale {fit.eta_days:.1f} days "

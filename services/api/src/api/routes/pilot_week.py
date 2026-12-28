@@ -25,10 +25,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from fastapi.responses import PlainTextResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from rules.pilot_week import (EvidencePoint, PilotWeek, PilotWeekImpact, PilotWeekInput, PilotWeekInputError,
                               WeekAnswer, WeekCriterion, WeekStop, check_in, plain_text)
 
+from .. import downtime as downtime_api
 from ..db import get_engine
 from ..deps import require
 
@@ -59,6 +60,7 @@ class Source(Protocol):
     def criteria(self, s: Any, p: LivePilot) -> list[WeekCriterion]: ...
     def stops(self, s: Any, p: LivePilot, *, since: date, until: date) -> list[WeekStop]: ...
     def answers(self, s: Any, p: LivePilot, *, since: date, until: date) -> list[WeekAnswer]: ...
+    def records(self, s: Any, p: LivePilot, *, since: date, until: date) -> Any: ...
 
 
 def _rows(s: Any, sql: str, **params: Any) -> list[Any]:
@@ -120,6 +122,12 @@ class SqlSource:
                          machine=None if r.machine_id is None else str(r.machine_id), fault_code=r.fault_code,
                          ai_events=int(r.ai)) for r in rs]
 
+    def records(self, s: Any, p: LivePilot, *, since: date, until: date) -> Any:
+        """Both records of the line's downtime (``store.downtime``), for ``rules.downtime`` to choose from."""
+        from store import downtime
+
+        return downtime.line_records(s, p.line_id, _midnight(since), _midnight(until + timedelta(days=1)))
+
     def answers(self, s: Any, p: LivePilot, *, since: date, until: date) -> list[WeekAnswer]:
         rs = _rows(s, "select r.id, r.machine_id, r.created_at, (select f.verdict from answer_feedback f "
                       "where f.tenant_id = r.tenant_id and f.answer_id = r.id order by f.updated_at desc, f.id desc "
@@ -150,6 +158,27 @@ def get_pilot_week_today() -> date:
 
 # ---- impact (brief 140) -----------------------------------------------------------------------------------------
 
+SAME_STOP = timedelta(minutes=30)    # rules.downtime.MATCH_MINUTES: a Racklore stop job and a record are one stop
+
+
+def counted_stops(records: Any, jobs: list[WeekStop], start: date, until: date) -> tuple[list[WeekStop], Any, Any]:
+    """The line's stops as ``rules.downtime`` counts them: the baseline's (30 days before the pilot) and the pilot's,
+    each carrying the Racklore stop job (incident) that matches it. Returns (stops, baseline, pilot)."""
+    from rules import downtime as rule
+
+    first = _midnight(start)
+    b, a, _ = rule.choose_pair(records, (first - timedelta(days=BASELINE_DAYS), first),
+                               (first, _midnight(until + timedelta(days=1))))
+    out = []
+    for x in {(x.source, x.id): x for x in (*b.records, *a.records)}.values():
+        job = next((j for j in jobs if j.machine == x.machine_id and abs(j.start - x.started_at) <= SAME_STOP), None)
+        out.append(WeekStop(id=job.id if job else x.id, start=x.started_at, end=x.ended_at, machine=x.machine_id,
+                            fault_code=x.reason_code or (job.fault_code if job else None),
+                            ai_events=job.ai_events if job else 0,
+                            ref=f"incident:{job.id}" if job else f"{x.source}:{x.id}"))
+    return sorted(out, key=lambda s: (s.start, s.id)), b, a
+
+
 def impact_for(start: date, today: date, stops: list[WeekStop]) -> Optional[PilotWeekImpact]:
     """``rules.impact`` over the 30 days before the pilot against the pilot so far. None until that rule is installed."""
     try:
@@ -159,7 +188,7 @@ def impact_for(start: date, today: date, stops: list[WeekStop]) -> Optional[Pilo
     baseline, pilot = ri.pilot_windows(start, today)
     r = ri.compute(baseline=baseline, pilot=pilot,
                    stops=[ri.ImpactStop(start=x.start, end=x.end, machine=x.machine, fault_code=x.fault_code,
-                                        ref=f"incident:{x.id}") for x in stops])
+                                        ref=x.ref or f"incident:{x.id}") for x in stops])
     return PilotWeekImpact(status=r.status, headline=ri.headline(r),
                            recovered_minutes_per_month=r.recovered_minutes_per_month,
                            mttr_before_minutes=r.mttr_before_minutes, mttr_after_minutes=r.mttr_after_minutes,
@@ -175,20 +204,48 @@ def _need_admin(principal: Any) -> None:
         raise HTTPException(403, "Not allowed to perform this action")
 
 
-def _page(src: Source, s: Any, p: LivePilot, today: date, week: Optional[int]) -> PilotWeek:
+class PilotWeekOut(PilotWeek):
+    downtime: Optional[downtime_api.DowntimeOut] = Field(
+        default=None, description="The pilot week's downtime, from the record rules.downtime picks")
+
+
+def _week_downtime(records: Any, page: PilotWeek) -> Optional[downtime_api.DowntimeOut]:
+    from rules import downtime as rule
+
+    d = rule.choose(records, _midnight(page.window.start), _midnight(page.window.end + timedelta(days=1)))
+    return None if d.source == rule.NONE else downtime_api.out(d)
+
+
+def _page(src: Source, s: Any, p: LivePilot, today: date, week: Optional[int]) -> PilotWeekOut:
     as_of = min(max(today, p.start), p.end)
-    stops = src.stops(s, p, since=p.start - timedelta(days=BASELINE_DAYS), until=as_of)
+    since = p.start - timedelta(days=BASELINE_DAYS)
+    jobs = src.stops(s, p, since=since, until=as_of)
+    records = src.records(s, p, since=since, until=as_of)
+    stops, before, during = counted_stops(records, jobs, p.start, as_of)
+    switched = "none" not in (before.source, during.source) and before.source != during.source
+    if before.source == during.source == "none":
+        stops = jobs                      # no stop log and no work orders: the stops logged in Racklore are all there is
+    impact = impact_for(p.start, as_of, stops)
+    if switched and impact is not None:
+        from rules.downtime import source_words
+
+        impact = PilotWeekImpact(
+            status="source_changed", headline=(
+                f"The source changed: the baseline is counted {source_words([before.source])}, the pilot "
+                f"{source_words([during.source])}. Nothing is converted, so there is no recovered number."),
+            method_version=impact.method_version)
     inp = PilotWeekInput(plan_id=str(p.plan_id), line_id=str(p.line_id), start=p.start, end=p.end, today=today,
                          criteria=src.criteria(s, p), stops=[x for x in stops if x.start.date() >= p.start],
                          answers=src.answers(s, p, since=p.start, until=as_of),
-                         impact=impact_for(p.start, as_of, stops), tenant=p.tenant, plant=p.plant, line=p.line)
+                         impact=impact, tenant=p.tenant, plant=p.plant, line=p.line)
     try:
-        return check_in(inp, week)
+        page = check_in(inp, week)
     except PilotWeekInputError as e:
         raise HTTPException(422, str(e)) from e
+    return PilotWeekOut(**dict(page), downtime=_week_downtime(records, page))
 
 
-def _one(plan_id: UUID, today: date, week: Optional[int]) -> PilotWeek:
+def _one(plan_id: UUID, today: date, week: Optional[int]) -> PilotWeekOut:
     src = _source()
     with admin_session() as s:
         p = src.live_pilot(s, plan_id)
@@ -239,9 +296,9 @@ def list_live_pilots(cursor: Optional[str] = Query(None, max_length=64), limit: 
     return PilotWeekListOut(items=items, next_cursor=nxt)
 
 
-@router.get("/admin/pilots/{plan_id}", response_model=PilotWeek)
+@router.get("/admin/pilots/{plan_id}", response_model=PilotWeekOut)
 def get_pilot_week(plan_id: UUID = Path(...), week: Optional[int] = Query(None, ge=1, le=60),
-                   today: date = Depends(get_pilot_week_today), principal=ADMIN) -> PilotWeek:
+                   today: date = Depends(get_pilot_week_today), principal=ADMIN) -> PilotWeekOut:
     _need_admin(principal)
     return _one(plan_id, today, week)
 

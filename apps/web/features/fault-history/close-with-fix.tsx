@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { Form, FormField, SaveBar, useForm } from "@/components/form";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, Input } from "@/components/ui/primitives";
+import { RepairAnswer } from "@/features/carry/repair-answer";
 import { useYourName } from "@/features/machine-record/use-your-name";
 import { getFix, saveFix, skipFix, type TicketMeta } from "./api";
 import { FIX_SCHEMA, fixBody, fixProblem, minutesText, toValues, type FixValues } from "./logic";
@@ -47,6 +48,7 @@ function Inner({ t, start, onChange }: { t: TicketMeta; start: FaultFix; onChang
               {now.cause && <p><span className="font-medium">Cause:</span> {now.cause}</p>}
               {now.fix_text && <p><span className="font-medium">What fixed it:</span> {now.fix_text}</p>}
               <p className="text-xs text-ink-muted">{now.parts.length ? now.parts.join(", ") : "No parts"}{mins ? ` · ${mins}` : ""}</p>
+              <RepairAnswer kind="ticket" id={t.id} />
             </>
           ) : <p className="text-ink-muted">Skipped. Nothing was written down for this fix.</p>}
           <Button size="sm" className="mt-2" onClick={() => setEditing(true)}>{now.answered === "fixed" ? "Edit the fix" : "Write the fix now"}</Button>

@@ -79,7 +79,7 @@ export function SeenBefore({ items, title = "Seen before" }: { items: Similar[];
           {items.map((s) => (
             <li key={s.incident.id} className="px-4 py-2">
               <Link href={s.incident.href} className="text-sm font-semibold text-ink hover:underline">{s.incident.title}</Link>
-              {s.incident.fix_text && <p className="text-sm text-ink"><span className="text-ink-muted">Fixed by: </span>{s.incident.fix_text}</p>}
+              {s.incident.fix_text && <p className="text-sm text-ink"><span className="text-ink-muted">Repair: </span>{s.incident.fix_text}</p>}
               <div className="mt-1 flex flex-wrap gap-1">
                 {s.reasons.map((r) => <Badge key={r} tone="neutral">{r}</Badge>)}
                 {s.incident.resolved_at && <span className="text-xs text-ink-faint">{new Date(s.incident.resolved_at).toLocaleDateString()}</span>}

@@ -3,6 +3,9 @@
  *  the impact so far (rules.impact, with its comparability notes), stops and how many were handled with Racklore,
  *  answers by verdict, data still missing, and the three things to raise, each pointing at its record. Fixed rules
  *  decide every flag. Print friendly. The text to paste is copied, never sent. */
+import { DowntimeSource } from "@/components/metric/downtime-source";
+import { minutesText } from "@/features/metric-source/format";
+import { useT } from "@/lib/i18n/use-locale";
 import Link from "next/link";
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
@@ -133,6 +136,7 @@ function WeekPicker({ page, onPick, latest }: { page: PilotWeek; onPick: (w: num
 }
 
 function Body({ page, onPick, latest }: { page: PilotWeek; onPick: (w: number) => void; latest: number }) {
+  const { t } = useT();
   const a = page.answers;
   const rest = page.flags.slice(page.to_raise.length);
   return (
@@ -166,6 +170,12 @@ function Body({ page, onPick, latest }: { page: PilotWeek; onPick: (w: number) =
       <div className="grid gap-4 lg:grid-cols-2">
         <Impact page={page} />
         <div className="grid grid-cols-2 gap-3">
+          {page.downtime && (
+            <div className="col-span-2" data-testid="pilot-week-downtime">
+              <p className="text-sm text-ink">{t("downtime.period", { minutes: minutesText(page.downtime.minutes), stops: page.downtime.stops })}</p>
+              <DowntimeSource down={page.downtime} />
+            </div>
+          )}
           <Stat label="Stops logged" value={page.stops.logged} hint={`${page.stops.open_at_end} still open`} />
           <Stat label="Handled with Racklore" value={page.stops.handled_with_racklore}
             hint="AI suggestion on the stop, or an answer for that machine while it was down" />

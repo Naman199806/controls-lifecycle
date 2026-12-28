@@ -3962,6 +3962,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/handover-carry/{kind}/{handover_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Carry */
+        get: operations["get_carry_handover_carry__kind___handover_id__get"];
+        /** Put Carry */
+        put: operations["put_carry_handover_carry__kind___handover_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/handovers/{handover_id}": {
         parameters: {
             query?: never;
@@ -5442,6 +5460,23 @@ export interface paths {
         put?: never;
         /** Bulk Pm Tasks */
         post: operations["bulk_pm_tasks_lines__line_id__bulk_pm_tasks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/carried-over": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Carried Over */
+        get: operations["carried_over_lines__line_id__carried_over_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7165,6 +7200,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/repairs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Repairs */
+        get: operations["line_repairs_lines__line_id__repairs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/repeat-faults": {
         parameters: {
             query?: never;
@@ -8302,6 +8354,26 @@ export interface paths {
         };
         /** List Devices */
         get: operations["list_devices_machines__machine_id__devices_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/downtime": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Machine Downtime
+         * @description One machine's downtime by day and reason, from the same record as its line's number (brief 364).
+         */
+        get: operations["machine_downtime_machines__machine_id__downtime_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9593,6 +9665,23 @@ export interface paths {
          * @description Add or update fault codes by code (one, or an import of up to 500 rows).
          */
         post: operations["upsert_fault_codes_machines__machine_id__record_fault_codes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/repairs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Machine Repairs */
+        get: operations["machine_repairs_machines__machine_id__repairs_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -15703,6 +15792,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/repairs/{repair_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close Repair */
+        post: operations["close_repair_repairs__repair_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/repairs/{source_kind}/{source_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Repair State */
+        get: operations["repair_state_repairs__source_kind___source_id__get"];
+        /** Answer Repair */
+        put: operations["answer_repair_repairs__source_kind___source_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/report-schedules": {
         parameters: {
             query?: never;
@@ -18378,7 +18502,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List stops (downtime events), oldest first */
+        /**
+         * List stops (downtime events), oldest first
+         * @description Each row says its `source`. Without `counted` these are the stop log's rows as stored, planned stops included; adding up `duration_seconds` is **not** the downtime Racklore shows. To get that number, ask for `counted=true` with `line_id`, `from` and `to` (at most 366 days) and add up `counted_seconds` over every page. Those rows come from one record: the stop log when it covers the window, else failure work orders (`source: work_orders`), never both. Planned stops are left out, each stop counts only inside the window, and overlapping time on one machine counts once. See docs/impact-method.md.
+         */
         get: operations["v1_list_stops"];
         put?: never;
         post?: never;
@@ -22466,6 +22593,207 @@ export interface components {
             usl?: number | null;
             /** Value */
             value?: number | null;
+        };
+        /** CarriedOut */
+        CarriedOut: {
+            /** Count */
+            count: number;
+            /**
+             * Since
+             * Format: date
+             */
+            since: string;
+            /** Since Shift */
+            since_shift?: string | null;
+            /** Text */
+            text: string;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "shifts" | "days";
+        };
+        /** CarriedOverOut */
+        CarriedOverOut: {
+            /** Calendar */
+            calendar: boolean;
+            /**
+             * Open
+             * @description Items carried more than five shifts (days with no calendar)
+             */
+            open: components["schemas"]["CarryItemOut"][];
+            /**
+             * Temporary
+             * @description Temporary repairs older than a week, oldest first
+             */
+            temporary: components["schemas"]["RepairOut"][];
+        };
+        /** CarryFixOut */
+        CarryFixOut: {
+            /** Answer */
+            answer?: ("lasting" | "temporary") | null;
+            /** Href */
+            href: string;
+            /** Machine Name */
+            machine_name?: string | null;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /**
+             * Source Kind
+             * @enum {string}
+             */
+            source_kind: "ticket" | "incident";
+            /** Text */
+            text: string;
+        };
+        /** CarryIn */
+        CarryIn: {
+            /** Picks */
+            picks?: components["schemas"]["CarryPickIn"][] | null;
+            safety?: components["schemas"]["CarrySafetyIn"] | null;
+            /**
+             * Your Name
+             * @default
+             */
+            your_name: string;
+        };
+        /** CarryItemOut */
+        CarryItemOut: {
+            carried: components["schemas"]["CarriedOut"];
+            /** Due On */
+            due_on?: string | null;
+            /** Href */
+            href: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "incident" | "ticket" | "work_order" | "action" | "repair" | "alarm";
+            /** Machine Id */
+            machine_id?: string | null;
+            /** Machine Name */
+            machine_name?: string | null;
+            /** Ref */
+            ref: string;
+            /** Repair Id */
+            repair_id?: string | null;
+            /**
+             * Safety
+             * @default false
+             */
+            safety: boolean;
+            /**
+             * Stops Line
+             * @default false
+             */
+            stops_line: boolean;
+            /** Text */
+            text: string;
+        };
+        /** CarryOut */
+        CarryOut: {
+            /** Can Edit */
+            can_edit: boolean;
+            /**
+             * Handover Id
+             * Format: uuid
+             */
+            handover_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "report" | "handover";
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Open */
+            open: components["schemas"]["CarryItemOut"][];
+            /** Picks */
+            picks: components["schemas"]["CarryPickOut"][];
+            /**
+             * Recorded
+             * @description false for a handover signed before this was kept
+             */
+            recorded: boolean;
+            /** Repairs */
+            repairs: components["schemas"]["CarryFixOut"][];
+            /**
+             * Rule
+             * @default Suggested by a fixed rule: safety first, then what stops the line, then what is due. Oldest first. At most three.
+             */
+            rule: string;
+            safety: components["schemas"]["CarrySafetyOut"];
+            /** Signed */
+            signed: boolean;
+            /** Suggestions */
+            suggestions: components["schemas"]["CarrySuggestionOut"][];
+            /** Temporary */
+            temporary: components["schemas"]["CarryItemOut"][];
+            /**
+             * Text
+             * @description The same in plain words, for copying with the handover
+             */
+            text: string;
+        };
+        /** CarryPickIn */
+        CarryPickIn: {
+            /** Ref */
+            ref: string;
+            /** Who */
+            who: string;
+        };
+        /** CarryPickOut */
+        CarryPickOut: {
+            /** Ref */
+            ref: string;
+            /** Text */
+            text: string;
+            /** Who */
+            who: string;
+        };
+        /** CarrySafetyIn */
+        CarrySafetyIn: {
+            /** None */
+            none: boolean;
+            /** Note */
+            note?: string | null;
+        };
+        /** CarrySafetyOut */
+        CarrySafetyOut: {
+            /**
+             * Answered
+             * @description false until a person chose: the section is never blank
+             */
+            answered: boolean;
+            /** Events */
+            events?: number | null;
+            /** Items */
+            items: components["schemas"]["CarryItemOut"][];
+            /** Name */
+            name?: string | null;
+            /**
+             * None
+             * @default false
+             */
+            none: boolean;
+            /** Note */
+            note?: string | null;
+        };
+        /** CarrySuggestionOut */
+        CarrySuggestionOut: {
+            /** Ref */
+            ref: string;
+            /**
+             * Why
+             * @enum {string}
+             */
+            why: "safety" | "stops" | "due";
         };
         /** CaseStudiesOut */
         CaseStudiesOut: {
@@ -29111,6 +29439,8 @@ export interface components {
              */
             open_stops_elsewhere: number;
             week: components["schemas"]["FocusWindowOut"];
+            /** @description Set when the baseline is from work orders and this week is from the stop log: both windows by work orders alone, the baseline scaled to a week. The stop log stays the number */
+            work_orders_only?: components["schemas"]["WorkOrdersAloneOut"] | null;
         };
         /** FocusNumberOut */
         FocusNumberOut: {
@@ -29365,6 +29695,11 @@ export interface components {
             connections_mapped: number;
             /** Data Simulated */
             data_simulated: boolean;
+            /**
+             * Downtime Source
+             * @description Where those minutes came from (rules.downtime)
+             */
+            downtime_source?: string | null;
             /** First Downtime Minutes */
             first_downtime_minutes: number | null;
             /** Line Id */
@@ -29880,6 +30215,12 @@ export interface components {
         };
         /** HelpHistoryOut */
         HelpHistoryOut: {
+            /**
+             * Closed
+             * @description A temporary repair a person has since closed
+             * @default false
+             */
+            closed: boolean;
             /** Dates */
             dates: string[];
             /** Href */
@@ -29889,6 +30230,11 @@ export interface components {
              * Format: date-time
              */
             last_at: string;
+            /**
+             * Lasting
+             * @description What the person said about that repair; null = not said (brief 359)
+             */
+            lasting?: ("lasting" | "temporary") | null;
             /** Parts */
             parts: string[];
             /**
@@ -33667,6 +34013,11 @@ export interface components {
              * Format: uuid
              */
             line_id: string;
+            /**
+             * Line Source
+             * @description The record the line's downtime comes from; work_orders means the stop columns are empty
+             */
+            line_source?: ("stop_log" | "work_orders") | null;
             /** Offered */
             offered: boolean;
             /** Since */
@@ -33771,6 +34122,8 @@ export interface components {
             cost_per_hour: number;
             /** Cost Source */
             cost_source: string;
+            /** @description The line's downtime over the report's days (rules.downtime). The tables count work orders alone */
+            downtime?: components["schemas"]["DowntimeOut"] | null;
             faults: components["schemas"]["FaultsOut"];
             headline: components["schemas"]["HeadlineOut"];
             /** Knowledge Gaps */
@@ -36070,6 +36423,16 @@ export interface components {
              * Format: uuid
              */
             plant_id: string;
+            /**
+             * Stop Log Minutes
+             * @description The stop log's whole downtime for these lines and days; `minutes` is part of it
+             */
+            stop_log_minutes?: number | null;
+            /**
+             * Work Order Lines
+             * @description Lines whose downtime comes from work orders: they are not in this view
+             */
+            work_order_lines?: string[];
         };
         /** LossesSection */
         LossesSection: {
@@ -36304,6 +36667,82 @@ export interface components {
              */
             oem?: string | null;
         };
+        /** MachineDayOut */
+        MachineDayOut: {
+            /** Day */
+            day: string;
+            /** Minutes */
+            minutes: number;
+            /** Stops */
+            stops: number;
+        };
+        /**
+         * MachineDowntimeOut
+         * @description One machine's part of its line's downtime, counted from the line's source.
+         */
+        MachineDowntimeOut: {
+            /**
+             * Days
+             * @description UTC days in the window, oldest first; a stop counts on the day it starts
+             */
+            days: components["schemas"]["MachineDayOut"][];
+            /**
+             * Difference Minutes
+             * @description The other source's minutes less these
+             */
+            difference_minutes?: number | null;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Line Id */
+            line_id: string;
+            /**
+             * Line Minutes
+             * @description The whole line's downtime in the same window
+             */
+            line_minutes: number;
+            /**
+             * Log From
+             * @description The stop log begins here, inside the window
+             */
+            log_from?: string | null;
+            /** Machine Id */
+            machine_id: string;
+            /**
+             * Minutes
+             * @description Downtime: unplanned stop minutes added up over machines
+             */
+            minutes: number;
+            /** Mttr Minutes */
+            mttr_minutes?: number | null;
+            /** @description The other source's totals, never added */
+            other?: components["schemas"]["DowntimeOtherOut"] | null;
+            /**
+             * Reasons
+             * @description Most minutes first
+             */
+            reasons: components["schemas"]["MachineReasonOut"][];
+            /**
+             * Source
+             * @description The stop log when it covers the window, else failure work orders
+             * @enum {string}
+             */
+            source: "stop_log" | "work_orders" | "none";
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /**
+             * Stopped Minutes
+             * @description Time with a machine stopped (wall clock); not the downtime
+             */
+            stopped_minutes: number;
+            /** Stops */
+            stops: number;
+        };
         /** MachineFaults */
         MachineFaults: {
             /** Items */
@@ -36460,6 +36899,20 @@ export interface components {
             reliability: components["schemas"]["MachineReliabilityOut"];
             /** Tasks */
             tasks: components["schemas"]["TaskOut"][];
+        };
+        /** MachineReasonOut */
+        MachineReasonOut: {
+            /** Minutes */
+            minutes: number;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Share
+             * @description Of this machine's downtime, 0 to 1
+             */
+            share: number;
+            /** Stops */
+            stops: number;
         };
         /** MachineRef */
         MachineRef: {
@@ -37023,6 +37476,11 @@ export interface components {
              * @default
              */
             fix_text: string;
+            /**
+             * Lasting
+             * @description One tap, not required; left out it shows as not said (brief 359)
+             */
+            lasting?: ("lasting" | "temporary") | null;
             /** Parts */
             parts?: string[];
             /** Stop Id */
@@ -42390,6 +42848,8 @@ export interface components {
             baseline_from: string;
             /** Baseline Locked */
             baseline_locked: boolean;
+            /** Baseline Source */
+            baseline_source?: ("stop_log" | "work_orders" | "none") | null;
             /**
              * Baseline To
              * Format: date
@@ -42404,6 +42864,8 @@ export interface components {
             confidence_words: string;
             /** Criteria */
             criteria: components["schemas"]["PilotCommandCriterion"][];
+            /** @description Downtime of the current window, from the record rules.downtime picks */
+            downtime?: components["schemas"]["DowntimeOut"] | null;
             /** Kpis */
             kpis: components["schemas"]["PilotCommandKpi"][];
             /** Message */
@@ -42502,6 +42964,8 @@ export interface components {
             days_since_data: number | null;
             /** Downtime Minutes Week */
             downtime_minutes_week: number | null;
+            /** Downtime Source */
+            downtime_source?: string | null;
             /** Line */
             line: string;
             /** Oee Pct */
@@ -42650,6 +43114,8 @@ export interface components {
         PilotReadyOut: {
             /** Days Since First Data */
             days_since_first_data: number | null;
+            /** @description Downtime of the stops counted here (the last year), and their source */
+            downtime?: components["schemas"]["DowntimeOut"] | null;
             /** First Data */
             first_data: string | null;
             /** Items */
@@ -42721,58 +43187,6 @@ export interface components {
              * @description Day 1 of the pilot; today when empty
              */
             start_date?: string | null;
-        };
-        /** PilotWeek */
-        PilotWeek: {
-            answers: components["schemas"]["PilotWeekAnswers"];
-            /**
-             * As Of
-             * Format: date
-             */
-            as_of: string;
-            /** Criteria */
-            criteria: components["schemas"]["PilotWeekCriterion"][];
-            /** Flags */
-            flags: components["schemas"]["PilotWeekFlag"][];
-            /** Gaps */
-            gaps: components["schemas"]["PilotWeekGap"][];
-            impact: components["schemas"]["PilotWeekImpact"] | null;
-            /** Is Current */
-            is_current: boolean;
-            /** Line */
-            line: string;
-            /** Line Id */
-            line_id: string;
-            /**
-             * Method Version
-             * @default pilot-week-1
-             */
-            method_version: string;
-            /** Pilot Day */
-            pilot_day: number;
-            /** Pilot Days */
-            pilot_days: number;
-            /** Plan Id */
-            plan_id: string;
-            /** Plant */
-            plant: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "green" | "amber" | "red";
-            /** Status Reason */
-            status_reason: string;
-            stops: components["schemas"]["PilotWeekStops"];
-            /** Tenant */
-            tenant: string;
-            /** To Raise */
-            to_raise: components["schemas"]["PilotWeekFlag"][];
-            /** Week */
-            week: number;
-            /** Weeks Total */
-            weeks_total: number;
-            window: components["schemas"]["PilotWeekWindow"];
         };
         /** PilotWeekAnswers */
         PilotWeekAnswers: {
@@ -42918,6 +43332,60 @@ export interface components {
             items: components["schemas"]["PilotWeekListItem"][];
             /** Next Cursor */
             next_cursor: string | null;
+        };
+        /** PilotWeekOut */
+        PilotWeekOut: {
+            answers: components["schemas"]["PilotWeekAnswers"];
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Criteria */
+            criteria: components["schemas"]["PilotWeekCriterion"][];
+            /** @description The pilot week's downtime, from the record rules.downtime picks */
+            downtime?: components["schemas"]["DowntimeOut"] | null;
+            /** Flags */
+            flags: components["schemas"]["PilotWeekFlag"][];
+            /** Gaps */
+            gaps: components["schemas"]["PilotWeekGap"][];
+            impact: components["schemas"]["PilotWeekImpact"] | null;
+            /** Is Current */
+            is_current: boolean;
+            /** Line */
+            line: string;
+            /** Line Id */
+            line_id: string;
+            /**
+             * Method Version
+             * @default pilot-week-1
+             */
+            method_version: string;
+            /** Pilot Day */
+            pilot_day: number;
+            /** Pilot Days */
+            pilot_days: number;
+            /** Plan Id */
+            plan_id: string;
+            /** Plant */
+            plant: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "green" | "amber" | "red";
+            /** Status Reason */
+            status_reason: string;
+            stops: components["schemas"]["PilotWeekStops"];
+            /** Tenant */
+            tenant: string;
+            /** To Raise */
+            to_raise: components["schemas"]["PilotWeekFlag"][];
+            /** Week */
+            week: number;
+            /** Weeks Total */
+            weeks_total: number;
+            window: components["schemas"]["PilotWeekWindow"];
         };
         /** PilotWeekStops */
         PilotWeekStops: {
@@ -47038,6 +47506,95 @@ export interface components {
             title: string;
             /** Waiting Teams */
             waiting_teams: string[];
+        };
+        /** RepairAnswerIn */
+        RepairAnswerIn: {
+            /**
+             * Answer
+             * @enum {string}
+             */
+            answer: "lasting" | "temporary";
+            /**
+             * Your Name
+             * @default
+             */
+            your_name: string;
+        };
+        /** RepairCloseIn */
+        RepairCloseIn: {
+            /**
+             * How
+             * @enum {string}
+             */
+            how: "replaced" | "accepted";
+            /**
+             * Reason
+             * @description What lasting fix replaced it, or why it is accepted as it is
+             */
+            reason: string;
+            /** Your Name */
+            your_name: string;
+        };
+        /** RepairListOut */
+        RepairListOut: {
+            /** Items */
+            items: components["schemas"]["RepairOut"][];
+        };
+        /** RepairOut */
+        RepairOut: {
+            /**
+             * Answer
+             * @enum {string}
+             */
+            answer: "lasting" | "temporary";
+            /**
+             * Answered At
+             * Format: date-time
+             */
+            answered_at: string;
+            /** Answered Name */
+            answered_name: string;
+            carried?: components["schemas"]["CarriedOut"] | null;
+            /** Closed At */
+            closed_at?: string | null;
+            /** Closed How */
+            closed_how?: ("replaced" | "accepted") | null;
+            /** Closed Name */
+            closed_name?: string | null;
+            /** Closed Reason */
+            closed_reason?: string | null;
+            /** Href */
+            href: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Machine Id */
+            machine_id?: string | null;
+            /** Machine Name */
+            machine_name?: string | null;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /**
+             * Source Kind
+             * @enum {string}
+             */
+            source_kind: "ticket" | "incident";
+            /** What */
+            what: string;
+        };
+        /** RepairStateOut */
+        RepairStateOut: {
+            /**
+             * Answer
+             * @description null = not said; it is never shown as fixed
+             */
+            answer?: ("lasting" | "temporary") | null;
+            repair?: components["schemas"]["RepairOut"] | null;
         };
         /** RepeatFaultOut */
         RepeatFaultOut: {
@@ -52526,13 +53083,24 @@ export interface components {
             downtime_minutes: number;
             /** Line Id */
             line_id: string;
+            /**
+             * Line Source
+             * @description The record the line's downtime comes from; work_orders means this view is empty
+             */
+            line_source?: ("stop_log" | "work_orders" | "none") | null;
             /** Pct */
             pct: number | null;
             /**
              * Rule
-             * @default Unplanned downtime minutes of finished stops that have a reason, divided by all unplanned downtime minutes.
+             * @default The share is the minutes of finished stops that have a reason, over the minutes of all finished stops.
              */
             rule: string;
+            /**
+             * Running Minutes
+             * @description Part of downtime_minutes from a stop still running; the share is of finished stops
+             * @default 0
+             */
+            running_minutes: number;
             /** Shifts */
             shifts: components["schemas"]["StopCoverageShift"][];
             /** With Reason Minutes */
@@ -56331,6 +56899,11 @@ export interface components {
         };
         /** V1StopOut */
         V1StopOut: {
+            /**
+             * Counted Seconds
+             * @description With counted=true: this row's part of the line's downtime number for the window
+             */
+            counted_seconds?: number | null;
             /** Duration Seconds */
             duration_seconds: number;
             /**
@@ -56354,6 +56927,13 @@ export interface components {
             reason_code?: string | null;
             /** Reason Text */
             reason_text?: string | null;
+            /**
+             * Source
+             * @description The record the row comes from. Work-order rows appear only with counted=true
+             * @default stop_log
+             * @enum {string}
+             */
+            source: "stop_log" | "work_orders";
             /**
              * Started At
              * Format: date-time
@@ -57647,6 +58227,16 @@ export interface components {
             items: components["schemas"]["WorkOrderOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /**
+         * WorkOrdersAloneOut
+         * @description Like for like when the two windows would otherwise be counted from different records. Never the headline.
+         */
+        WorkOrdersAloneOut: {
+            /** Baseline Week */
+            baseline_week: number;
+            /** This Week */
+            this_week: number;
         };
         /** WrongBeforeOut */
         WrongBeforeOut: {
@@ -60685,7 +61275,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PilotWeek"];
+                    "application/json": components["schemas"]["PilotWeekOut"];
                 };
             };
             /** @description Validation Error */
@@ -67992,6 +68582,74 @@ export interface operations {
             };
         };
     };
+    get_carry_handover_carry__kind___handover_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "report" | "handover";
+                handover_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_carry_handover_carry__kind___handover_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "report" | "handover";
+                handover_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarryIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_handover_handovers__handover_id__get: {
         parameters: {
             query?: never;
@@ -71061,6 +71719,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BulkEditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    carried_over_lines__line_id__carried_over_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarriedOverOut"];
                 };
             };
             /** @description Validation Error */
@@ -75017,6 +75706,37 @@ export interface operations {
             };
         };
     };
+    line_repairs_lines__line_id__repairs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepairListOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     line_repeat_faults_lines__line_id__repeat_faults_get: {
         parameters: {
             query?: {
@@ -77477,6 +78197,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DevicePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    machine_downtime_machines__machine_id__downtime_get: {
+        parameters: {
+            query?: {
+                days?: number;
+                /** @description Window end (ISO 8601, UTC); default now */
+                end?: string | null;
+            };
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineDowntimeOut"];
                 };
             };
             /** @description Validation Error */
@@ -80385,6 +81140,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FaultCodesResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    machine_repairs_machines__machine_id__repairs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepairListOut"];
                 };
             };
             /** @description Validation Error */
@@ -93132,6 +93918,109 @@ export interface operations {
             };
         };
     };
+    close_repair_repairs__repair_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                repair_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RepairCloseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepairOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    repair_state_repairs__source_kind___source_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_kind: "ticket" | "incident";
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepairStateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_repair_repairs__source_kind___source_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_kind: "ticket" | "incident";
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RepairAnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepairStateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     schedules_report_schedules_get: {
         parameters: {
             query?: never;
@@ -98832,6 +99721,8 @@ export interface operations {
                 cursor?: string | null;
                 /** @description Page size (1-200). */
                 limit?: number;
+                /** @description The rows behind the downtime number; see above. */
+                counted?: boolean;
             };
             header?: never;
             path?: never;

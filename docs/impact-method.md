@@ -24,6 +24,8 @@ This is one rule for every screen, report and export (`rules.downtime`, brief 35
   lists the stops that are in only one (the same machine and times within 30 minutes are the same stop).
 - A work order's stop starts when the order was opened. It ends after the order's recorded downtime minutes; if none
   was recorded, when the order was closed, at most 8 hours later.
+- Orders that carry only a date are stored as midnight. Several on one machine and date, each with its own downtime
+  minutes, are added up: they did not all happen at midnight.
 - **Downtime** is unplanned stop minutes added up over machines; on one machine an overlap counts once. **Time with
   a machine stopped** is the wall-clock time and is a different number with its own name. **Time to repair** is
   downtime divided by stops.
@@ -32,6 +34,14 @@ This is one rule for every screen, report and export (`rules.downtime`, brief 35
 - A stop with **no end time** (or an end before its start) is left out of every number, and the count left out is
   shown next to the result.
 - A signed handover and a published report keep the numbers they had.
+- **Views of the stop log** (stop reasons, fault-code map, area numbers) total the stop log's downtime for their
+  window. A line counted from work orders shows them empty and says why.
+- **Work orders alone**: when the baseline is from work orders and this week is from the stop log, and work orders
+  cover both, the line overview also shows both by work orders alone, under that name. The stop log stays the number.
+- **One machine** is counted from the same record as its line, so the machines add up to the line.
+- **Adding up exports:** `GET /v1/stops?counted=true` returns the rows behind the number (see the API reference).
+- The line health report's tables count work orders alone, timed by this rule; its headline downtime line follows
+  the rule above.
 
 ## 3. The numbers
 

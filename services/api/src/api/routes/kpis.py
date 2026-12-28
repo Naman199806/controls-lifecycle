@@ -444,6 +444,21 @@ def line_downtime(line_id: UUID, start: datetime = Query(description="Window sta
         return downtime_api.detail(downtime_api.of_line(s, line_id, start, end))
 
 
+@router.get("/machines/{machine_id}/downtime", response_model=downtime_api.MachineDowntimeOut)
+def machine_downtime(machine_id: UUID, days: int = Query(default=30, ge=1, le=MAX_DAYS),
+                     end: Optional[str] = Query(default=None, description="Window end (ISO 8601, UTC); default now"),
+                     principal=Depends(require("plant:read"))) -> downtime_api.MachineDowntimeOut:
+    """One machine's downtime by day and reason, from the same record as its line's number (brief 364)."""
+    import store
+    from store import downtime as downtime_read
+
+    start, stop = _window(end, days)
+    with tenant_db(principal) as s:
+        line_id = store.machines.get(s, machine_id).line_id          # 404 for another tenant's machine
+        records = downtime_read.line_records(s, line_id, start, stop)
+    return downtime_api.machine_out(records, machine_id, line_id, start, stop)
+
+
 @router.get("/kpis/summary", response_model=KpiSummaryOut)
 def kpi_summary(days: int = Query(default=7, ge=1, le=MAX_DAYS),
                 end: Optional[str] = Query(default=None, description="Window end (ISO 8601, UTC); default now"),

@@ -15,6 +15,7 @@ import { useLoad } from "@/features/plants/use-load";
 import { LineTabs } from "@/features/lines/line-tabs";
 import { Tabs } from "@/components/ui/tabs";
 import { ReviewView } from "@/features/review/review-view";
+import { CarriedReview } from "@/features/carry/review-section";
 import { getReview } from "./api";
 import { SECTION_TITLE, neighbour, reviewHref, statusBadges } from "./logic";
 import { useMe } from "@/features/tickets/store";
@@ -104,7 +105,7 @@ function Inner() {
               </nav>
             </div>
             <Tabs label="Weekly review" value={tab} onValueChange={setTab} items={[
-              { value: "review", label: "The week", panel: <ReviewBody r={r} /> },
+              { value: "review", label: "The week", panel: <><CarriedReview lineId={line.id} /><ReviewBody r={r} /></> },
               { value: "meeting", label: "Agenda and meeting", panel: <MeetingPanel meet={meet} onStart={() => setModeOpen(true)} /> },
               { value: "queue", label: "Needs review", panel: <ReviewView /> },
             ]} />

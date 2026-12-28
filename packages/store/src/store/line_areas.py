@@ -2,7 +2,7 @@
 rules.line_areas; this module only reads rows. Every query is tenant scoped by RLS."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import NamedTuple, Optional
 from uuid import UUID
 
@@ -72,16 +72,23 @@ __all__ = ["incident_machines", "source_machines", "LineRef", "approved_areas", 
 def machine_totals(s: TenantSession, line_id: UUID, start: datetime, end: datetime) -> dict[str | None, tuple[int, int, int]]:
     """Per machine of a line over [start, end): unplanned stops, their seconds clipped to the window, and scrap.
 
-    The same rows and the same whole-second arithmetic as ``rules.line_areas.area_numbers``, added up in the database:
-    a year of a 60 machine line is tens of thousands of rows. The key None is rows logged against the line itself.
+    Stops are timed as ``rules.downtime`` times the stop log (brief 364): one machine's overlapping time counts once and a
+    stop still open runs to now. Added up in the database: a year of a 60 machine line is tens of thousands of rows.
+    The key None is rows logged against the line itself.
     """
     require_visible(s, "line", line_id)
     out: dict[str | None, list[int]] = {}
-    for r in rows(s, "select machine_id::text as machine_id, count(*) as n, sum(secs) as secs from ("
-                     "select machine_id, floor(extract(epoch from least(ended_at, :b)))::bigint"
-                     " - floor(extract(epoch from greatest(started_at, :a)))::bigint as secs "
-                     "from downtime_event where line_id = :l and not planned and ended_at > :a and started_at < :b"
-                     ") e where secs > 0 group by machine_id", l=line_id, a=start, b=end):
+    for r in rows(s, """
+        select machine_id::text as machine_id, count(*) as n, sum(secs) as secs from (
+          select machine_id, floor(extract(epoch from least(stop_at, :b)))::bigint
+                 - floor(extract(epoch from greatest(started_at, :a, busy)))::bigint as secs
+          from (select machine_id, started_at, stop_at, max(stop_at) over (
+                  partition by machine_id order by started_at, id rows between unbounded preceding and 1 preceding) as busy
+                from (select id, machine_id, started_at, case when is_open
+                             then greatest(cast(:now as timestamptz), started_at) else ended_at end as stop_at
+                      from downtime_event where line_id = :l and not planned and started_at < :b
+                             and (ended_at > :a or is_open)) e) w) t
+        where secs > 0 group by machine_id""", l=line_id, a=start, b=end, now=datetime.now(timezone.utc)):
         out[r.machine_id] = [int(r.n), int(r.secs), 0]
     for r in rows(s, "select machine_id::text as machine_id, sum(scrap_count) as scrap from production_run "
                      "where line_id = :l and started_at >= :a and started_at < :b group by machine_id",

@@ -1,5 +1,5 @@
 import { expect, test, type Browser } from "@playwright/test";
-import { frameLimit, MAX_SCALE, REFERENCE_MS, settle, speedScale } from "../fixtures/perf-gate";
+import { drawScale, frameLimit, MAX_SCALE, REFERENCE_MS, settle, speedScale } from "../fixtures/perf-gate";
 
 /**
  * Brief 348: the speed budgets grow with a slow runner (never below the budget, at most 1.6 times), and still catch a
@@ -22,6 +22,14 @@ test("a 30 fps budget stays 30 fps until a runner is a quarter slower, then allo
   expect(frameLimit(1000 / 30, 1.2)).toBeCloseTo(34.33, 1);
   expect(frameLimit(1000 / 30, 1.29)).toBeCloseTo(51, 1);
   expect(frameLimit(1000 / 30, MAX_SCALE)).toBeCloseTo(51, 1);       // never two more
+});
+
+test("a 3D budget follows how fast the runner draws: 124 ms still has to hold 30 fps, 129 ms gets one more frame", () => {
+  expect(frameLimit(1000 / 30, drawScale(78))).toBeCloseTo(34.33, 1);
+  expect(frameLimit(1000 / 30, drawScale(124))).toBeCloseTo(34.33, 1);
+  expect(frameLimit(1000 / 30, drawScale(129))).toBeCloseTo(51, 1);
+  expect(frameLimit(1000 / 30, drawScale(900))).toBeCloseTo(51, 1);      // never two more
+  expect(drawScale(null)).toBe(1);
 });
 
 /** Loads the test page and returns when its heading showed, in ms from navigation. */

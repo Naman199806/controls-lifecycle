@@ -1,5 +1,6 @@
 "use client";
 /** The fault-code map (brief 213): PLC fault code -> reason, unmapped faults by minutes, CSV import and 197 machine-record codes. */
+import { useT } from "@/lib/i18n/use-locale";
 import { useState } from "react";
 import { Badge, Button, Card, CardHeader, EmptyState, Select } from "@/components/ui/primitives";
 import { ErrorNotice } from "@/components/ui/error-notice";
@@ -15,6 +16,7 @@ import type { MapCsv, MapOp, Overview, Preview } from "./types";
 export function FaultMapView({ plantId, overview, reload }: { plantId: string; overview: Overview; reload: () => void }) {
   const live = overview.tree.live;
   const reasons = overview.tree.reasons;
+  const { t } = useT();
   const data = useLoad(async () => ({ un: await loss.unmapped(plantId), map: await loss.faultMap(plantId), cands: await loss.candidates(plantId) }), [plantId, overview.tree.version, overview.map_lines]);
   const [pick, setPick] = useState<Record<string, string>>({});
   const [err, setErr] = useState("");
@@ -57,6 +59,10 @@ export function FaultMapView({ plantId, overview, reload }: { plantId: string; o
 
       <Card>
         <CardHeader title="Faults with no reason yet" subtitle={`Biggest first, from the last ${un.days} days. Map the top few and most stops get a suggested reason without typing.`} />
+        <div className="space-y-1 px-4 pb-2 text-sm text-ink-muted" data-testid="unmapped-total">
+          <p>{t("downtime.view_of_log")}{un.stop_log_minutes != null ? ` ${t("downtime.view_total", { total: minutesText(un.stop_log_minutes) })}` : ""}</p>
+          {(un.work_order_lines?.length ?? 0) > 0 && <p>{t("downtime.view_lines_orders", { lines: un.work_order_lines!.join(", ") })}</p>}
+        </div>
         {un.items.length === 0 ? <p className="px-4 pb-4 text-sm text-ink-muted" data-testid="unmapped-empty">Every fault code with stop time has a reason. Nothing to map.</p> : (
           <div className="overflow-x-auto px-4 pb-3">
             <table className="w-full min-w-[44rem] text-left text-sm" aria-label="Unmapped fault codes">

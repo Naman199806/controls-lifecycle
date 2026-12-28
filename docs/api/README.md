@@ -37,7 +37,7 @@ curl -s "https://YOUR-API-HOST/v1/stops?from=2026-01-31T00:00:00Z&to=2026-02-01T
 | `POST /v1/assets` | Create a machine. 409 if the external id already exists in that system. |
 | `PATCH /v1/assets/{asset_id}` | Change a machine; only the fields you send change, `null` clears an optional one. |
 | `POST /v1/assets/bulk` | Upsert up to 500 machines by (`external_system`, `external_id`) in one transaction. Same body twice = nothing changes the second time. A new machine needs `line_id`; an existing one does not. |
-| `GET /v1/stops` | Stops (downtime events), oldest first. Filters: `line_id`, `machine_id`, `planned`, `from`, `to`. |
+| `GET /v1/stops` | Stops (downtime events), oldest first. Filters: `line_id`, `machine_id`, `planned`, `from`, `to`. Every row says its `source`. `counted=true` (with `line_id`, `from`, `to`) gives the rows behind the downtime number. |
 | `GET /v1/oee` | OEE. `grain=shift` (0-1, from shift reports) or `grain=day` (from the KPI library). |
 | `GET /v1/work-orders` | Work orders (`machine_id`, `status=open|closed`, `from`, `to`). |
 | `GET /v1/alarms` | What the machine said: raised / acked / cleared (not the same as an Alert: a person told). |
@@ -51,6 +51,16 @@ curl -s "https://YOUR-API-HOST/v1/stops?from=2026-01-31T00:00:00Z&to=2026-02-01T
 | `GET /v1/webhooks/deliveries` | The delivery log: status, attempts, every attempt's answer. |
 | `POST /v1/webhooks/deliveries/{delivery_id}/replay` | Send that delivery again (same delivery id, same body). |
 | `POST /v1/webhooks/dispatch` | Scan for new events and send what is due, now (the worker also does this on a schedule). |
+
+### Adding up stops to get our downtime number
+
+Racklore's downtime for a line and a window is **not** the sum of `duration_seconds` over the stop log: planned stops
+are left out, a stop counts only inside the window, overlapping time on one machine counts once, and a line whose stop
+log does not cover the window is counted from its failure work orders instead (never both).
+
+Ask for `GET /v1/stops?line_id=...&from=...&to=...&counted=true`, follow `next_cursor` to the end, and add up
+`counted_seconds`. Each row's `source` says `stop_log` or `work_orders`. The rule is in
+[../impact-method.md](../impact-method.md#2-which-records-count-as-stops).
 
 ## Assets in and out
 

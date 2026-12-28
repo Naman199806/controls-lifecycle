@@ -1,10 +1,11 @@
 """GET /v1/...: the read-only part of the API. Scope `plant:read`. Every list is cursor-paged and tenant-isolated."""
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Annotated, Any, Callable, Literal, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from . import queries as q
 from .common import CursorQ, LimitQ, Page, operation_id, parse_time, read_scope, session_for
@@ -40,12 +41,27 @@ def list_assets(session: Session, line_id: Optional[UUID] = None, external_id: O
     return _run(session, q.assets, line_id, external_id, external_system, cursor, limit)
 
 
-@router.get("/stops", response_model=Page[V1StopOut], summary="List stops (downtime events), oldest first")
+STOPS_HELP = (
+    "Each row says its `source`. Without `counted` these are the stop log's rows as stored, planned stops included; "
+    "adding up `duration_seconds` is **not** the downtime Racklore shows. To get that number, ask for "
+    "`counted=true` with `line_id`, `from` and `to` (at most 366 days) and add up `counted_seconds` over every page. "
+    "Those rows come from one record: the stop log when it covers the window, else failure work orders "
+    "(`source: work_orders`), never both. Planned stops are left out, each stop counts only inside the window, and "
+    "overlapping time on one machine counts once. See docs/impact-method.md.")
+
+
+@router.get("/stops", response_model=Page[V1StopOut], summary="List stops (downtime events), oldest first",
+            description=STOPS_HELP)
 def list_stops(session: Session, line_id: Optional[UUID] = None, machine_id: Optional[UUID] = None,
                planned: Optional[bool] = None, from_: FromQ = None, to: ToQ = None, cursor: CursorQ = None,
-               limit: LimitQ = 50):
-    return _run(session, q.stops, line_id, machine_id, planned, parse_time(from_, "from"), parse_time(to, "to"),
-                cursor, limit)
+               limit: LimitQ = 50,
+               counted: Annotated[bool, Query(description="The rows behind the downtime number; see above.")] = False):
+    start, end = parse_time(from_, "from"), parse_time(to, "to")
+    if not counted:
+        return _run(session, q.stops, line_id, machine_id, planned, start, end, cursor, limit)
+    if line_id is None or start is None or end is None or not timedelta(0) < end - start <= timedelta(days=367):
+        raise HTTPException(422, "counted=true needs line_id, from and to, with to after from by at most 366 days")
+    return _run(session, q.counted_stops, line_id, machine_id, start, end, cursor, limit)
 
 
 @router.get("/oee", response_model=Page[V1OeeOut], summary="OEE by shift or by day",

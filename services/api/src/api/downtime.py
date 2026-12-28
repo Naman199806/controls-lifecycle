@@ -6,7 +6,8 @@ same number on every screen.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from datetime import datetime
+from dataclasses import replace
+from datetime import datetime, timedelta, timezone
 from typing import Any, Literal, Optional
 from uuid import UUID
 
@@ -102,3 +103,73 @@ def kpi_stops(d: Any) -> list[Any]:
                  reason_code=x.reason_code, reason_text=x.reason_text,
                  ref=f"{x.source_file} row {x.source_row}" if x.source_file else x.id)
             for x in d.records]
+
+
+# ---- brief 364: one machine, the plant's stop-log views, and work orders alone --------------------
+
+class MachineDayOut(BaseModel):
+    day: str
+    stops: int
+    minutes: float
+
+
+class MachineReasonOut(BaseModel):
+    reason: Optional[str] = None
+    stops: int
+    minutes: float
+    share: float = Field(description="Of this machine's downtime, 0 to 1")
+
+
+class MachineDowntimeOut(DowntimeOut):
+    """One machine's part of its line's downtime, counted from the line's source."""
+    machine_id: str
+    line_id: str
+    line_minutes: float = Field(description="The whole line's downtime in the same window")
+    days: list[MachineDayOut] = Field(description="UTC days in the window, oldest first; a stop counts on the day it starts")
+    reasons: list[MachineReasonOut] = Field(description="Most minutes first")
+
+
+class WorkOrdersAloneOut(BaseModel):
+    """Like for like when the two windows would otherwise be counted from different records. Never the headline."""
+    this_week: float
+    baseline_week: float
+
+
+def machine_out(records: Any, machine_id: UUID, line_id: UUID, start: datetime, end: datetime) -> MachineDowntimeOut:
+    """The line's source, narrowed to one machine: the machines of a line add up to the line."""
+    from rules import downtime as rule
+
+    mid = str(machine_id)
+    line = rule.choose(records, start, end)
+    mine = replace(records, events=[e for e in records.events if str(e.machine_id) == mid],
+                   orders=[o for o in records.orders if str(o.machine_id) == mid])
+    d = rule.choose(mine, start, end, prefer=line.source if line.source != rule.NONE else None)
+    day = start.astimezone(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    days: list[MachineDayOut] = []
+    while day < end:
+        a, b = max(day, start), min(day + timedelta(days=1), end)
+        days.append(MachineDayOut(day=day.date().isoformat(),
+                                  stops=sum(1 for x in d.records if a <= max(x.started_at, start) < b),
+                                  minutes=round(sum(rule.minutes_in(x, a, b) for x in d.records), 1)))
+        day += timedelta(days=1)
+    by_reason: dict[Optional[str], list[float]] = {}
+    for x in d.records:
+        by_reason.setdefault(x.reason_text or x.reason_code, []).append(rule.minutes_in(x, start, end))
+    reasons = [MachineReasonOut(reason=k, stops=len(v), minutes=round(sum(v), 1),
+                                share=round(sum(v) / d.minutes, 4) if d.minutes else 0.0)
+               for k, v in by_reason.items()]
+    reasons.sort(key=lambda r: (-r.minutes, r.reason or ""))
+    return MachineDowntimeOut(**_fields(d), machine_id=mid, line_id=str(line_id), line_minutes=line.minutes,
+                              days=days, reasons=reasons)
+
+
+def work_orders_alone(records: Any, week: tuple[datetime, datetime], base: tuple[datetime, datetime],
+                      scale: float = 1.0) -> Optional[WorkOrdersAloneOut]:
+    """Both windows counted from work orders, when they cover both; ``scale`` puts the baseline in the week's length."""
+    from rules import downtime as rule
+
+    now = rule.choose(records, *week, prefer=rule.WORK_ORDERS)
+    before = rule.choose(records, *base, prefer=rule.WORK_ORDERS)
+    if now.source != rule.WORK_ORDERS or before.source != rule.WORK_ORDERS:
+        return None
+    return WorkOrdersAloneOut(this_week=now.minutes, baseline_week=round(before.minutes * scale, 1))

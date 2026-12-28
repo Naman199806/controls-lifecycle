@@ -19,6 +19,7 @@ export interface ReadyItem {
 }
 
 export interface PilotReady {
+  downtime?: import("@/components/metric/downtime-source").Downtime | null;
   line_id: string; line: string; items: ReadyItem[]; passed: number; total: number; ready: boolean; status: LineStatus;
   first_data: string | null; days_since_first_data: number | null; rule_version: string; source: string;
 }

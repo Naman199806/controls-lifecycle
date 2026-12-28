@@ -136,7 +136,7 @@ export function HmiScreen({ view, updatedAt, error }: { view: HmiView | null; up
             {seen && (
               <Panel title="Seen before" className="flex-1">
                 <p className="text-lg leading-snug [@media(max-height:560px)]:text-base">{seen}</p>
-                {view.seen_before?.fixes[0] && <p className="mt-1 text-base text-sidebar-ink [@media(max-height:560px)]:hidden">Fixed by: {view.seen_before.fixes[0]}</p>}
+                {view.seen_before?.fixes[0] && <p className="mt-1 text-base text-sidebar-ink [@media(max-height:560px)]:hidden">Repair: {view.seen_before.fixes[0]}</p>}
               </Panel>
             )}
           </div>
