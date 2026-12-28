@@ -676,7 +676,7 @@
 "kpilive.ours","Ours","Nuestro","features/kpi-check/live-view.tsx","not yet reviewed by a person"
 "kpilive.over","Over the limit of {n}","Supera el límite de {n}","features/kpi-check/live-view.tsx","not yet reviewed by a person"
 "kpilive.planned_counted","They count planned stops as downtime","Cuentan los paros planificados como tiempo de paro","features/kpi-check/live-view.tsx","not yet reviewed by a person"
-"kpilive.points","{n} points","{n} puntos","features/kpi-check/live-logic.ts","not yet reviewed by a person"
+"kpilive.points","{n} points","{n} puntos","features/kpi-check/live-logic.ts; features/kpi-check/live-view.tsx","not yet reviewed by a person"
 "kpilive.question","Does our live OEE match the plant's? If not, why?","¿Coincide nuestro OEE en vivo con el de la planta? Si no, ¿por qué?","app/lines/[id]/kpi-check/page.tsx","not yet reviewed by a person"
 "kpilive.reason","Reason","Motivo","features/kpi-check/live-view.tsx","not yet reviewed by a person"
 "kpilive.sample","Sample data","Datos de ejemplo","app/lines/[id]/kpi-check/page.tsx","not yet reviewed by a person"

@@ -8,7 +8,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Answer, Details } from "@/components/ui/page-parts";
 import { Badge, Button, Card, CardHeader, EmptyState, Field, Input, Select } from "@/components/ui/primitives";
-import { useT } from "@/lib/i18n/use-locale";
+import { useKpiLiveT } from "@/lib/i18n/kpilive";
 import { addNote, agreeLimits, stateMethod, typeTheirs } from "./live-api";
 import { METRICS, answer, clock, figure, largest, signed, sourceText, statusText, theirEdge, typedNumber } from "./live-logic";
 import type { LiveCheck, LiveMetric, LiveShift, LiveStopPair, MetricName } from "./live-types";
@@ -16,7 +16,7 @@ import type { LiveCheck, LiveMetric, LiveShift, LiveStopPair, MetricName } from 
 const TONE = { inside: "success", outside: "danger", not_compared: "neutral", no_limits: "info" } as const;
 
 export function LiveView({ data, lineId, onChanged }: { data: LiveCheck; lineId: string; onChanged: () => void }) {
-  const { t, locale } = useT();
+  const { t, locale } = useKpiLiveT();
   const say = answer(t, data);
   const stops = largest(data);
   const first = data.shifts.find((s) => s.status === "outside") ?? data.shifts.find((s) => s.status !== "not_compared") ?? data.shifts[0];
@@ -57,7 +57,7 @@ export function LiveView({ data, lineId, onChanged }: { data: LiveCheck; lineId:
 }
 
 function Pair({ pair, zone }: { pair: LiveStopPair; zone: string }) {
-  const { t, locale } = useT();
+  const { t, locale } = useKpiLiveT();
   const side = (label: string, s: LiveStopPair["ours"]) => (
     <div className="min-w-0 rounded-md border border-line px-3 py-2">
       <div className="text-xs font-medium text-ink-muted">{label}</div>
@@ -73,7 +73,7 @@ function Pair({ pair, zone }: { pair: LiveStopPair; zone: string }) {
 }
 
 function Metric({ row }: { row: LiveMetric }) {
-  const { t } = useT();
+  const { t } = useKpiLiveT();
   const side = (label: string, value: number | null, source: string | null) => (
     <div className="min-w-0">
       <div className="text-xs text-ink-muted">{label}</div>
@@ -118,7 +118,7 @@ function Metric({ row }: { row: LiveMetric }) {
 }
 
 function Shift({ shift, zone, locale, lineId, onChanged }: { shift: LiveShift; zone: string; locale: string; lineId: string; onChanged: () => void }) {
-  const { t } = useT();
+  const { t } = useKpiLiveT();
   const span = (a: string, b: string) => `${clock(a, zone, locale)}–${clock(b, zone, locale)}`;
   return (
     <div>
@@ -175,7 +175,7 @@ function Saver({ label, save, onChanged, children }: { label: string; save: () =
 }
 
 function NoteForm({ shift, lineId, onChanged }: { shift: LiveShift; lineId: string; onChanged: () => void }) {
-  const { t } = useT();
+  const { t } = useKpiLiveT();
   const [metric, setMetric] = useState<MetricName>("downtime_minutes");
   const [stance, setStance] = useState<"right" | "wrong">("right");
   const [name, setName] = useState("");
@@ -204,7 +204,7 @@ function NoteForm({ shift, lineId, onChanged }: { shift: LiveShift; lineId: stri
 }
 
 function TypeForm({ shift, zone, lineId, onChanged }: { shift: LiveShift; zone: string; lineId: string; onChanged: () => void }) {
-  const { t } = useT();
+  const { t } = useKpiLiveT();
   const [name, setName] = useState("");
   const [values, setValues] = useState<Record<string, string>>({});
   const box = (key: string, label: string, type = "text") => (
@@ -238,7 +238,7 @@ function TypeForm({ shift, zone, lineId, onChanged }: { shift: LiveShift; zone: 
 }
 
 function Terms({ data, lineId, onChanged }: { data: LiveCheck; lineId: string; onChanged: () => void }) {
-  const { t, locale } = useT();
+  const { t, locale } = useKpiLiveT();
   const day = (iso: string) => new Date(iso).toLocaleDateString(locale, { timeZone: data.time_zone });
   const within = (m: string, n: number) => m === "availability" || m === "oee" ? t("kpilive.points", { n: `±${n}` }) : `±${figure(t, m, n)}`;
   const listed = (values: Record<string, number | null | undefined>) =>
@@ -269,7 +269,7 @@ function Terms({ data, lineId, onChanged }: { data: LiveCheck; lineId: string; o
 }
 
 function LimitsForm({ data, lineId, onChanged }: { data: LiveCheck; lineId: string; onChanged: () => void }) {
-  const { t } = useT();
+  const { t } = useKpiLiveT();
   const [name, setName] = useState("");
   const [values, setValues] = useState<Record<string, string>>((): Record<string, string> =>
     Object.fromEntries(METRICS.map((m) => [m, data.limits?.values[m]?.toString() ?? ""])));
@@ -289,7 +289,7 @@ function LimitsForm({ data, lineId, onChanged }: { data: LiveCheck; lineId: stri
 }
 
 function MethodForm({ data, lineId, onChanged }: { data: LiveCheck; lineId: string; onChanged: () => void }) {
-  const { t } = useT();
+  const { t } = useKpiLiveT();
   const was = data.method?.values;
   const [planned, setPlanned] = useState(was?.planned_counted_as_downtime ?? false);
   const [short, setShort] = useState(was?.short_stop_minutes?.toString() ?? "");

@@ -1,7 +1,7 @@
 /** Brief 348: only the chosen language is loaded. English is bundled and stays the fallback; Spanish is one file, asked
  *  for only when it is wanted, kept by the offline worker. Tests run in file order: the Spanish words arrive half way. */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { EARLY_SPANISH } from "./early";
@@ -63,9 +63,20 @@ test("a later try gets them, for the screens and the shell, and the shown langua
 test("the file served to browsers is every Spanish catalog, and the offline worker keeps it", () => {
   const route = read("app", "(files)", "i18n", "es.json", "route.ts");
   assert.match(route, /words-es/);
-  for (const f of ["lib/i18n/es.json", "messages/es.json", "messages/connect/es.json", "messages/shell/es.json"]) assert.ok(read("lib", "i18n", "words-es.ts").includes(f.replace("lib/i18n/", "./").replace(/^messages/, "../../messages")), f);
+  for (const f of ["lib/i18n/es.json", "messages/es.json", "messages/connect/es.json", "messages/kpilive/es.json", "messages/shell/es.json"]) assert.ok(read("lib", "i18n", "words-es.ts").includes(f.replace("lib/i18n/", "./").replace(/^messages/, "../../messages")), f);
   const sw = read("public", "sw.js");
   assert.ok(sw.includes(`const SPANISH = "${ES_URL}"`));
   assert.match(sw, /PRECACHE = \[[^\]]*SPANISH/);
   assert.match(read("proxy.ts"), /matcher: \[[^\]]*i18n\//);
+});
+
+test("words kept in their own file are asked for with their own hook", () => {
+  // `useT` does not know them: the page would show "kpilive.question" instead of the sentence
+  const own = ["connect", "kpilive"].flatMap((d) => Object.keys(JSON.parse(readFileSync(join(WEB, `messages/${d}/en.json`), "utf8"))));
+  const prefixes = [...new Set(own.map((k) => k.split(".")[0]))];
+  const asks = new RegExp(`\\bt\\([\`"](${prefixes.join("|")})\\.`);
+  const files = ["app", "features", "components"].flatMap((d) => readdirSync(join(WEB, d), { recursive: true, encoding: "utf8" })
+    .filter((f) => f.endsWith(".tsx")).map((f) => join(WEB, d, f)));
+  const wrong = files.filter((f) => { const s = readFileSync(f, "utf8"); return asks.test(s) && /\buseT\(\)/.test(s); });
+  assert.deepEqual(wrong, []);
 });

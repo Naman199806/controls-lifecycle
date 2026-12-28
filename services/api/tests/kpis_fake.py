@@ -185,6 +185,9 @@ class FakeRiskScores:
     def __init__(self, scores=None):
         self.scores = dict(scores or {})
 
+    def latest_scores(self, s, machine_ids):
+        return {m: self.scores[m] for m in machine_ids if self.scores.get(m) is not None}
+
     def latest(self, s, machine_id):
         score = self.scores.get(machine_id)
         if score is None:

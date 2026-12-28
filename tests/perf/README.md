@@ -110,3 +110,7 @@ Results are in `tests/perf/out/load.md` (git-ignored). `baseline.json` was recor
 | `/lines/{id}/what-changed` | 298 ms, 33 queries | ~116 ms, 14 | one work-order list per machine; now `search_index.part_orders_for_machines` |
 | `/lines/{id}/cockpit` | 365 ms, 62 queries | ~240-380 ms, 48 | line health read devices per machine (now one query), storeroom pages of 200 (now 500), and every OEE scanned all stops (now only the ones touching its window) |
 | `/lines/{id}/kpis?days=7` | 334 ms | ~180-310 ms | dominated by `rules.kpi._scan` (see integration notes) |
+
+**Baseline changed on 2026-12-28.** Focus home (18 to 80 ms on the CI runner) and stop coverage (5 to 7 queries) use the one downtime
+number since #433 to #446: they read the stops and the repairs of the week and of the weeks compared with it. The work does not grow
+with the plant's history. The line KPI page went from 19 to 10 queries (risk scores are read at once).

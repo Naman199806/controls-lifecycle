@@ -3,6 +3,7 @@
 import es from "./es.json" with { type: "json" };
 import floor from "../../messages/es.json" with { type: "json" };
 import connect from "../../messages/connect/es.json" with { type: "json" };
+import kpilive from "../../messages/kpilive/es.json" with { type: "json" };
 import shell from "../../messages/shell/es.json" with { type: "json" };
 
-export const spanish: Record<string, string> = { ...es, ...floor, ...connect, ...shell };
+export const spanish: Record<string, string> = { ...es, ...floor, ...connect, ...kpilive, ...shell };

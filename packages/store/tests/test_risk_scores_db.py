@@ -29,7 +29,7 @@ def test_save_and_latest_round_trip_newest_wins(a):
     tag = uuid.uuid4().hex[:6]
     with a() as s:
         _, m = machine(s, tag)
-        assert risk_scores.latest(s, m.id) is None
+        assert risk_scores.latest(s, m.id) is None and risk_scores.latest_scores(s, [m.id]) == {}
         risk_scores.save(s, m.id, score=40, components={"devices": [{"device_name": "A", "score": 40}]})
     with a() as s:
         s.conn.execute(text("update risk_score set computed_at = computed_at - interval '1 hour' "
@@ -37,6 +37,8 @@ def test_save_and_latest_round_trip_newest_wins(a):
         second = risk_scores.save(s, m.id, score=75, components={"devices": [], "weights_version": "w"})
     with a() as s:
         got = risk_scores.latest(s, m.id)
+        assert risk_scores.latest_scores(s, [m.id, uuid.uuid4()]) == {m.id: 75}
+        assert risk_scores.latest_scores(s, []) == {}
     assert got is not None and got.id == second.id
     assert got.score == 75 and got.components == {"devices": [], "weights_version": "w"}
     assert got.machine_id == m.id and got.computed_at.tzinfo is not None
@@ -52,6 +54,7 @@ def test_rls_other_tenant_cannot_read_or_write(a, b):
             risk_scores.latest(s, m.id)
         with pytest.raises(StoreNotFound):
             risk_scores.save(s, m.id, score=10, components={})
+        assert risk_scores.latest_scores(s, [m.id]) == {}
         assert s.conn.execute(text("select count(*) from risk_score where machine_id = :m"),
                               {"m": m.id}).scalar_one() == 0
 

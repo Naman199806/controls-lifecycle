@@ -17,12 +17,12 @@ import { KpiCheckView } from "@/features/kpi-check/kpi-check-view";
 import { getLiveCheck } from "@/features/kpi-check/live-api";
 import { LiveView } from "@/features/kpi-check/live-view";
 import { API_CONFIGURED } from "@/lib/api";
-import { useT } from "@/lib/i18n/use-locale";
+import { useKpiLiveT } from "@/lib/i18n/kpilive";
 
 function KpiCheckInner() {
   const { id } = useParams<{ id: string }>();
   const live = useSearchParams().get("view") === "live";
-  const { t } = useT();
+  const { t } = useKpiLiveT();
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [changed, setChanged] = useState(0);

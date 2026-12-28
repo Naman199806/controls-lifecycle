@@ -73,6 +73,15 @@ def latest(s: TenantSession, machine_id: UUID) -> SavedRisk | None:
     return _map(r) if r is not None else None
 
 
+def latest_scores(s: TenantSession, machine_ids: Sequence[UUID]) -> dict[UUID, int]:
+    """Machine -> newest saved score, in one read. Machines never scored, or not this company's, are left out."""
+    if not machine_ids:
+        return {}
+    got = rows(s, "select distinct on (machine_id) machine_id, score from risk_score where machine_id = any(:ids) "
+                  "order by machine_id, computed_at desc, id desc", ids=list(machine_ids))
+    return {r.machine_id: r.score for r in got}
+
+
 def plant_storeroom_ids(s: TenantSession, machine_id: UUID) -> list[UUID]:
     """Storerooms of the plant the machine belongs to, by id (bounded)."""
     require_visible(s, "machine", machine_id)
@@ -198,4 +207,4 @@ def machine_history(s: TenantSession, machine_id: UUID) -> list[Any]:
 
 
 __all__ = ["EquipmentPart", "KeyPartRow", "MAX_KEY_PARTS", "MAX_STOREROOMS", "SavedRisk", "equipment_part",
-           "key_parts", "latest", "machine_history", "plant_storeroom_ids", "resolve_parts", "save"]
+           "key_parts", "latest", "latest_scores", "machine_history", "plant_storeroom_ids", "resolve_parts", "save"]
