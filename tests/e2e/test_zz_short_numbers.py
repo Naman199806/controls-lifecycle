@@ -69,14 +69,15 @@ def read_by(c: Company) -> str:
 def test_every_page_says_what_was_not_read_and_only_to_its_company(companies):
     a, b = companies
     now = datetime.now(timezone.utc)
+    lost = (now - timedelta(minutes=50), now - timedelta(minutes=20))
     window = {"shift_name": "Sample shift", "start_at": (now - timedelta(hours=3)).isoformat(), "end_at": now.isoformat()}
 
     def pages(c: Company) -> dict:
-        return {
+        return {                                                            # the week the gap began in: near Monday 0:00 UTC it is last week
             "kpis": c.ok("GET", f"/lines/{c.line}/kpis", params={"days": 7}).get("gaps") or None,
             "handover": c.ok("POST", f"/lines/{c.line}/handovers", json=window)["not_read"],
             "weekly": c.ok("GET", f"/lines/{c.line}/weekly-review",
-                           params={"week": now.date().isoformat()})["report"].get("not_read"),
+                           params={"week": lost[0].date().isoformat()})["report"].get("not_read"),
             "cockpit": c.ok("GET", f"/lines/{c.line}/cockpit")["not_read"],
             "shift": c.ok("POST", f"/lines/{c.line}/shift-reports", json={"shift": "current"})["not_read"],
         }
@@ -84,7 +85,6 @@ def test_every_page_says_what_was_not_read_and_only_to_its_company(companies):
     cid = read_by(a)
     read_by(b)
     assert not any(pages(a).values())                                       # nothing missing: nothing is shown
-    lost = (now - timedelta(minutes=50), now - timedelta(minutes=20))
     a.ok("POST", f"/connections/{cid}/collector/gaps", json={"items": [
         {"start": lost[0].isoformat(), "end": lost[1].isoformat(), "reason": "the link dropped"}]})
     said = pages(a)
