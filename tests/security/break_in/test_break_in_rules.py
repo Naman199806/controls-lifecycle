@@ -83,6 +83,30 @@ def test_the_app_holds_collector_keys_and_its_list_names_real_routes(contract):
     assert COLLECTOR_ROUTES <= real, COLLECTOR_ROUTES - real
 
 
+@pytest.mark.parametrize("state,message,status", [("23503", "is not present in table", 404),
+                                                  ("23503", "is still referenced from table", 409),
+                                                  ("23505", "duplicate key", 409), ("23502", "null value", 500)])
+def test_a_change_the_database_refuses_is_not_a_crash(state, message, status):
+    from api.core.errors import exception_response
+
+    class Orig(Exception):
+        sqlstate = state
+
+    class Refused(Exception):
+        orig = Orig(message)
+        code = "gkpj"
+
+    assert exception_response(Refused()).status_code == status
+
+
+def test_a_file_that_is_no_table_is_refused_not_a_crash():
+    import csv
+
+    from api.core.errors import exception_response
+
+    assert exception_response(csv.Error("field larger than field limit")).status_code == 422
+
+
 def test_on_the_real_app_a_collector_key_reaches_the_collectors_routes_and_no_other(monkeypatch, contract):
     """Every operation, with the real routers and their prefixes: what is on the list gets past the scope check."""
     from api.core.auth import hash_api_key

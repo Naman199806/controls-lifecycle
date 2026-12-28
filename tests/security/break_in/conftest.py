@@ -115,7 +115,7 @@ def rig(contract):
             stack_mod.seed(url)
             ids = stack_mod.demo_ids()
             dsn = libpq(url)
-            # "admin" is the strongest thing an attacking company's owner could hold in a token.
+            # A company's people never hold "admin" (our staff's scope); the walk adds it where a route asks for it.
             scopes = tuple(sorted({s for s in ROUTE_SCOPES if not s.startswith("oem:")} | {"admin"}))
             world = bi_world.build(dsn, ids["tenant_id"], ids["user_id"], contract, scopes)
             stack = stack_mod.Stack(argparse.Namespace(

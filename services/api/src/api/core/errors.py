@@ -1,6 +1,7 @@
 """Central exception -> HTTP mapping. The ONE place codes become statuses."""
 from __future__ import annotations
 
+import csv
 import logging
 
 from fastapi import FastAPI, HTTPException, Request
@@ -116,7 +117,26 @@ def _report(exc: Exception, route: str, code: str | None) -> None:
         log.warning("error_report_failed")
 
 
+def _refused_by_the_data(exc: Exception) -> tuple[int, str, str] | None:
+    """Brief 370: a file that is no table, or a change the database refuses, is the caller's error, not a crash."""
+    if isinstance(exc, csv.Error):
+        return 422, "REQUEST_INVALID", "The file could not be read as a table"
+    state = getattr(getattr(exc, "orig", None), "sqlstate", None)
+    if state == "23503":                                    # a reference to something that is not there
+        if "still referenced" in str(exc.orig):
+            return 409, "CONFLICT", "It is still used elsewhere"
+        return 404, "STORE_NOT_FOUND", "Not found"
+    if state == "23505":
+        return 409, "CONFLICT", "It already exists"
+    return None
+
+
 def exception_response(exc: Exception, route: str = "unmatched") -> JSONResponse:
+    refused = _refused_by_the_data(exc)
+    if refused is not None:
+        status, code, message = refused
+        log.info("refused by the data", extra={"code": code})
+        return _json(status, error_body(code, message), code=code)
     code = getattr(exc, "code", None)
     if isinstance(code, str) and code:
         status = status_for(code)

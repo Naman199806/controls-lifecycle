@@ -71,6 +71,7 @@ class Builder:
 
     def __init__(self, contract: dict, path_id: Callable[[str], str], other_id: Callable[[str], str],
                  cursor: str | None = None):
+        self.made = 0
         self.contract, self.path_id, self.other_id, self.cursor = contract, path_id, other_id, cursor
 
     def build(self, op: Operation) -> Request:
@@ -182,6 +183,9 @@ class Builder:
         for text in ("sample", "2026-12-01", "en", "S1", "10:00", "https://sample.invalid", "a", "#000000"):
             text = text.ljust(low, "a")[:high]
             if "pattern" not in schema or re.search(schema["pattern"], text):
+                if text.startswith("sample") and "pattern" not in schema and high >= 20:
+                    self.made += 1                  # a new name each time: "already exists" is not an answer about ids
+                    text = f"sample-{uuid.uuid4().hex[:8]}"
                 return text
         return "sample".ljust(low, "a")[:high]
 
@@ -215,11 +219,13 @@ def leaked(answer: Answer, request: Request, victim_ids: frozenset[str], mark: s
     return found + sorted((seen & victim_ids) - sent)[:3]
 
 
-def _shape(value: Any) -> Any:
+def _shape(value: Any, counts: bool) -> Any:
     if isinstance(value, dict):
-        return {k: _shape(v) for k, v in sorted(value.items()) if k != "request_id"}
+        return {k: _shape(v, counts) for k, v in sorted(value.items()) if k != "request_id"}
     if isinstance(value, list):
-        return [len(value)] + ([_shape(value[0])] if value else [])
+        if not counts:               # a write grows its own lists: the length says nothing about the id
+            return "list"
+        return [len(value)] + ([_shape(value[0], counts)] if value else [])
     return type(value).__name__
 
 
@@ -229,11 +235,11 @@ def _clean(value: Any) -> Any:
     if isinstance(value, list):
         return [_clean(v) for v in value]
     if isinstance(value, str):
-        return TIME_RE.sub("<time>", UUID_RE.sub("<id>", value))
+        return re.sub(r"sample-[0-9a-f]{8}", "sample", TIME_RE.sub("<time>", UUID_RE.sub("<id>", value)))
     return value
 
 
-def signature(answer: Answer) -> tuple:
+def signature(answer: Answer, *, counts: bool = True) -> tuple:
     """What a caller can tell apart. A success is compared by its shape; a refusal by every word of it."""
     ok = 200 <= answer.status < 300
     try:
@@ -242,7 +248,7 @@ def signature(answer: Answer) -> tuple:
         if ok:
             return (answer.status, "binary", answer.content_type.split(";")[0])
         return (answer.status, _clean(answer.text()))
-    return (answer.status, json.dumps(_shape(body) if ok else _clean(body), sort_keys=True, default=str))
+    return (answer.status, json.dumps(_shape(body, counts) if ok else _clean(body), sort_keys=True, default=str))
 
 
 def slower(first: float, second: float) -> bool:

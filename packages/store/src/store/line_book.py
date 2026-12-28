@@ -345,7 +345,10 @@ def add_section(s: TenantSession, page_id: UUID, type_key: str, title: Optional[
 
 def _rule_for(s: TenantSession, sec: Any) -> tuple[Any, R.TypeRule]:
     p = _page_row(s, sec.page_id)
-    return p, type_rules(s, p.plant_id)[sec.type]
+    rule = type_rules(s, p.plant_id).get(sec.type)
+    if rule is None:
+        raise R.bad(R.TYPE_UNKNOWN, "This section's type is no longer defined for the plant.")
+    return p, rule
 
 
 def _write_version(s: TenantSession, sec: Any, *, title: str, content: Mapping[str, Any], summary: str, by: Person,

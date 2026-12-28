@@ -67,6 +67,8 @@ class Filler:
 
     def __init__(self, conn: psycopg.Connection):
         self.conn = conn
+        self.mark = MARK             # the text a made row carries: only company B's may carry MARK
+        self.mark = MARK             # the text a made row carries: only company B's may carry MARK
         self.columns: dict[str, list[tuple]] = {}
         for table, col, typ, udt, nullable, default, gen in conn.execute(
                 "select table_name, column_name, data_type, udt_name, is_nullable, column_default, "
@@ -162,17 +164,20 @@ class Filler:
         if typ == "uuid":
             return user if re.search(r"(_by|user_id)$", name) else str(uuid.uuid4())
         if typ in ("text", "character varying", "character"):
-            options = [f"{MARK} {name}", f"{MARK.lower()}-{uuid.uuid4().hex[:8]}", uuid.uuid4().hex + uuid.uuid4().hex,
-                       "sample@sample.example", "https://sample.invalid/x", "en"]
+            if "hash" in name or "sha256" in name:
+                return uuid.uuid4().hex + uuid.uuid4().hex
+            options = [f"{self.mark} {name}", f"{self.mark.lower()}-{uuid.uuid4().hex[:8]}",
+                       uuid.uuid4().hex + uuid.uuid4().hex, "sample@sample.example", "https://sample.invalid/x", "en"]
             return options[attempt % len(options)]
         if typ == "boolean":
             return False
         if typ in ("integer", "smallint", "bigint", "numeric", "double precision", "real"):
-            return [1, 0, 5, 100, 2, 365][attempt % 6]
+            return [1, 1001, 0, 5, 100, 2][attempt % 6]
         if typ.startswith("timestamp"):
-            return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + attempt * 3600))
+            later = [c[0] for c in self.columns[table]].index(name)     # an end column comes after its start
+            return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + later * 60 + attempt * 3600))
         if typ == "date":
-            return "2026-12-0%d" % (attempt + 1)
+            return "2026-12-%02d" % (1 + [c[0] for c in self.columns[table]].index(name) % 28)
         if typ.startswith("time"):
             return "0%d:00" % attempt
         if typ in ("jsonb", "json"):
@@ -195,6 +200,11 @@ class World:
     b: Person                      # owner of company B
     operator: Person               # company B, the operator job
     ids_a: dict[str, str] = field(default_factory=dict)
+
+    @property
+    def a_staff(self) -> Person:
+        """Company A's owner holding "admin" too, for the company features that ask for it."""
+        return Person(self.a.user_id, self.a.tenant_id, (*self.a.scopes, "admin"))
     ids_b: dict[str, str] = field(default_factory=dict)
     victim_ids: frozenset[str] = frozenset()
     unfilled: dict[str, str] = field(default_factory=dict)
@@ -247,9 +257,11 @@ def build(dsn: str, demo_tenant: str, demo_user: str, spec: dict, scopes: tuple[
         conn.execute("insert into member_profile (tenant_id, user_id, persona, job) values (%s, %s, 'maintenance', "
                      "'operator') on conflict (tenant_id, user_id) do update set job = 'operator'", (demo_tenant, operator))
 
-        world = World(a=Person(a_user, a_tenant, scopes), b=Person(demo_user, demo_tenant, scopes),
-                      operator=Person(operator, demo_tenant, scopes))
+        company = tuple(s for s in scopes if s != "admin")          # "admin" is our own staff's scope, not a plant's
+        world = World(a=Person(a_user, a_tenant, company), b=Person(demo_user, demo_tenant, scopes),
+                      operator=Person(operator, demo_tenant, company))
         for tenant, user, ids in ((a_tenant, a_user, world.ids_a), (demo_tenant, demo_user, world.ids_b)):
+            filler.mark = MARK if tenant == demo_tenant else "Sample"
             for name in ["plant_id", "line_id", "machine_id", *sorted(names_in_contract(spec))]:
                 if name in PEOPLE or name == "person_user_id":
                     ids[name] = user
@@ -278,11 +290,13 @@ def victim_ids(conn, filler: Filler, victim: str, other: str) -> frozenset[str]:
     mine, theirs = {victim}, set()
     for table, cols in filler.columns.items():
         uuids = [c[0] for c in cols if c[1] == "uuid" and not re.search(r"(_by|user_id)$", c[0])]
-        if not uuids or "tenant_id" not in [c[0] for c in cols]:
+        if not uuids:
             continue
-        for tenant, out in ((victim, mine), (other, theirs)):
-            for row in conn.execute(f'select {", ".join(chr(34) + c + chr(34) for c in uuids)} from "{table}" '
-                                    "where tenant_id = %s", (tenant,)):
+        columns = ", ".join(chr(34) + c + chr(34) for c in uuids)
+        owned = "tenant_id" in [c[0] for c in cols]
+        for tenant, out in ((victim, mine), (other, theirs)) if owned else ((None, theirs),):
+            where = "where tenant_id = %s" if owned else ""
+            for row in conn.execute(f'select {columns} from "{table}" {where}', (tenant,) if owned else ()):
                 out.update(str(v) for v in row if v is not None)
     return frozenset(mine - theirs)
 
