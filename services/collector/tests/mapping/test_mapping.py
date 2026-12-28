@@ -385,3 +385,48 @@ def test_a_signal_heard_after_the_first_listing_is_listed_too(tmp_path):
 
     asyncio.run(asyncio.wait_for(scenario(), 15))
     assert [len(b["items"]) for b in api.posted("/collector/browse")] == [0, 1]   # again only when it changed
+
+
+class QuietBroker(ListeningSource):
+    """Sends on change only, and nothing changes: the newest message of each tag was heard before anyone mapped it."""
+
+    kind = "mqtt"
+    _direct_read = False
+    known = {"State": Value("State", 1, T0), "Good": Value("Good", 40, T0)}
+
+    async def read(self, addresses):
+        return [self.known.get(a) or Value(a, None, T0, good=False) for a in addresses]
+
+
+def test_a_quiet_tag_added_to_the_map_sends_the_value_heard_before(tmp_path):
+    """Brief 365: a tag approved while its value stands still showed nothing until it changed."""
+    row = {"machine_id": "m1", "role": "run_state", "params": {}}
+    api = FakeApi(map_items=[{**row, "address": "State"}])
+    cfg = ConnectionConfig(api_url="https://api.example.test", api_key_env="K", connection_id=CID, kind="mqtt",
+                           source={}, state_dir=tmp_path, flush_interval_s=0.05, health_interval_s=0.05,
+                           map_refresh_s=0.05, reconnect_max_s=0.05)
+
+    def sent():
+        return [(i["address"], i["value"], datetime.fromisoformat(i["ts"].replace("Z", "+00:00")))
+                for b in api.posted("/collector/signals") for i in b["items"]]
+
+    async def until(n):
+        for _ in range(200):
+            if len(sent()) >= n:
+                return
+            await asyncio.sleep(0.02)
+
+    async def scenario():
+        stop = asyncio.Event()
+        task = asyncio.create_task(run_connection(cfg, source=QuietBroker(), http=client(api), stop=stop))
+        await until(1)
+        assert sent() == [("State", 1, T0)]
+        api.map_items = [*api.map_items, {**row, "role": "good_count", "address": "Good"},
+                         {**row, "role": "speed", "address": "NeverHeard"}]
+        await until(2)
+        await asyncio.sleep(0.3)                                      # several refreshes: nothing is sent twice
+        stop.set()
+        await task
+
+    asyncio.run(asyncio.wait_for(scenario(), 15))
+    assert sent() == [("State", 1, T0), ("Good", 40, T0)]

@@ -274,3 +274,45 @@ def test_a_read_above_one_page_leaves_nothing_out(a):
         assert got == sorted(got, key=lambda g: (g.ts, g.address))
         only = cn.signals_between(s, c.id, T0, at(100_000), addresses=["Count"])
         assert len(only) == cn.MAX_SIGNALS_READ // 2 + 50
+
+
+# ---- approving in groups (brief 365) -------------------------------------------------------------
+
+def test_approve_adds_rows_undo_takes_back_one_machine_or_the_whole_approval(a, b):
+    group = uuid.uuid4()
+    with a() as s:
+        _ln, m1, m2, c = connected(s)
+        cn.save_map(s, c.id, [cn.MapIn("speed", m1.id, "speed", {})])
+        new = cn.approve_signals(s, c.id, group, [cn.MapIn("s1", m1.id, "run_state"), cn.MapIn("s2", m2.id, "run_state")])
+        assert {(r.address, r.approval_id, r.confirmed_by) for r in new} == {("s1", group, s.user_id),
+                                                                             ("s2", group, s.user_id)}
+        with pytest.raises(StoreInvalidInput):                                  # already approved
+            cn.approve_signals(s, c.id, uuid.uuid4(), [cn.MapIn("s9", m1.id, "run_state")])
+        assert [r.address for r in cn.remove_approved(s, c.id, group, m1.id)] == ["s1"]
+        cn.save_map(s, c.id, [cn.MapIn(r.address, r.machine_id, r.role) for r in cn.get_map(s, c.id)])
+        assert {r.address: r.approval_id for r in cn.get_map(s, c.id)} == {"s2": group, "speed": None}
+        assert [r.address for r in cn.remove_approved(s, c.id, group)] == ["s2"]
+        assert [r.address for r in cn.get_map(s, c.id)] == ["speed"] and cn.get(s, c.id).status == "mapped"
+        cid, mid = c.id, m1.id
+    with b() as s:
+        with pytest.raises(StoreNotFound):
+            cn.approve_signals(s, cid, uuid.uuid4(), [cn.MapIn("x", mid, "speed")])
+        with pytest.raises(StoreNotFound):
+            cn.latest_values(s, cid, ["s1"])
+        with pytest.raises(StoreNotFound):
+            cn.read_candidates(s, cid, at(5))
+
+
+def test_latest_values_say_when_the_value_began_and_when_reading_began(a):
+    with a() as s:
+        _ln, _m1, _m2, c = connected(s)
+        cn.read_candidates(s, c.id, at(30))
+        assert cn.get(s, c.id).candidates_until == at(30)
+        for minute, value in ((0, 4), (1, 7), (2, 7), (3, 7)):
+            cn.save_signals(s, c.id, [cn.SignalIn("count", at(minute), value)], received_at=at(minute))
+        cn.save_signals(s, c.id, [cn.SignalIn("code", at(1), "F12")], received_at=at(1))
+        got = cn.latest_values(s, c.id, ["count", "code", "never"])
+        assert set(got) == {"count", "code"}
+        count = got["count"]
+        assert (count.value, count.watched_since, count.changed_at, count.read_at) == ("7", at(0), at(1), at(3))
+        assert got["code"].value == "F12" and got["code"].changed_at == at(1)

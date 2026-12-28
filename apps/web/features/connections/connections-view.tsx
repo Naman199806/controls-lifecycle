@@ -28,7 +28,8 @@ async function allLines() {
 function NewConnection({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter();
   const lines = useLoad(allLines, []);
-  const [lineId, setLineId] = useState("");
+  const [chosen, setLineId] = useState("");
+  const lineId = chosen || (lines.data?.length === 1 ? lines.data[0].id : "");      // one line: nothing to pick (brief 365)
   const [kind, setKind] = useState<ConnectionKind>("opcua");
   const [label, setLabel] = useState("");
   const [busy, setBusy] = useState(false);

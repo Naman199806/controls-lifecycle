@@ -62,8 +62,8 @@ const PAGES: { name: string; area: string; open: (page: Page) => Promise<unknown
 ];
 
 const read = (file: string) => JSON.parse(readFileSync(join(__dirname, "../../../apps/web/messages", file), "utf8")) as Record<string, string>;
-const EN = { ...read("en.json"), ...read("shell/en.json") };
-const ES = { ...read("es.json"), ...read("shell/es.json") };
+const EN = { ...read("en.json"), ...read("connect/en.json"), ...read("shell/en.json") };
+const ES = { ...read("es.json"), ...read("connect/es.json"), ...read("shell/es.json") };
 /** Whole English messages that read differently in Spanish: none of them may be a line on a Spanish page. */
 const ENGLISH_ONLY = new Set(Object.entries(EN).filter(([k, v]) => v !== ES[k] && !v.includes("{") && v.length > 2).map(([, v]) => v.trim()));
 for (const v of Object.values(ES)) ENGLISH_ONLY.delete(v.trim());

@@ -42,6 +42,7 @@ class Value:
     value: Any
     ts: datetime          # UTC, aware: the source's own timestamp when it has one
     good: bool = True
+    live: bool = True     # False: old on purpose (historical) or stamped by this PC, so it says nothing about a clock
 
 
 Callback = Callable[[Value], None]
@@ -86,6 +87,8 @@ class Source(ABC):
 
     kind: ClassVar[str] = ""
     poll_seconds: float = 5.0
+    #: its values carry a time of the source's own (brief 366). False: this PC stamps them.
+    own_time: ClassVar[bool] = True
     #: ``read`` asks the source itself. False when it only repeats what was delivered (the quiet rule is used instead).
     _direct_read: ClassVar[bool] = True
     #: ``browse`` only knows what has been heard so far, so it is asked again until something is mapped.

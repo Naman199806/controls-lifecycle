@@ -6,6 +6,7 @@
  */
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useConnectT } from "@/lib/i18n/connect";
 import { minutesText, ratioText } from "@/features/metric-source/format";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, cx, EmptyState, Input, Select, Stat, Table, Td, Th } from "@/components/ui/primitives";
@@ -17,8 +18,10 @@ import {
   getBrowse, getConnection, getHealth, getMap, getPreview, listEvents, saveMap, setAutoIncident, setConnectionOn,
   simulateCollectorTest,
 } from "./api";
+import { ClockPanel } from "../source-clock/clock-panel";
 import { READ_ONLY } from "./connections-view";
 import { ProgramMapping } from "./program-mapping";
+import { SignalApproval } from "./signal-approval";
 import { WaitingNodes } from "./waiting-nodes";
 import {
   HEALTH_TEXT, ROLES, STATE_TEXT, STEPS, agoText, applyPatterns, currentStep, diagnosticBundle, diagnosticFilename, draftRows,
@@ -88,7 +91,9 @@ function InstallStep({ c, onTested }: { c: Connection; onTested: () => void }) {
   );
 }
 
-function MapStep({ c, onSaved }: { c: Connection; onSaved: () => void }) {
+function MapStep({ c, onSaved, onTurnedOn }: { c: Connection; onSaved: () => void; onTurnedOn: () => void }) {
+  const { t } = useConnectT();
+  const [byHand, setByHand] = useState(false);
   const machines = useLoad(() => listMachines(c.line_id), [c.line_id]);
   const data = useLoad(async () => {
     const ms = machines.data?.map((m) => ({ id: m.id, name: m.name })) ?? [];
@@ -100,8 +105,12 @@ function MapStep({ c, onSaved }: { c: Connection; onSaved: () => void }) {
   const ms = data.data.b.machines.length ? data.data.b.machines : (machines.data ?? []).map((m) => ({ id: m.id, name: m.name }));
   return (
     <div className="space-y-4">
+      <SignalApproval lineId={c.line_id} onTurnedOn={onTurnedOn} />
       <ProgramMapping c={c} machines={ms} onSaved={onSaved} />
-      <MapEditor key={`${c.id}-${ms.length}`} c={c} machines={ms} initial={draftRows(data.data.b, data.data.saved)} onSaved={onSaved} />
+      <details onToggle={(e) => { const open = e.currentTarget.open; setByHand(open); if (open) data.reload(); }}>
+        <summary className="min-h-11 cursor-pointer py-3 text-sm text-ink-muted">{t("signals.by_table")}</summary>
+        {byHand && <MapEditor key={`${c.id}-${ms.length}-${data.data.saved.length}`} c={c} machines={ms} initial={draftRows(data.data.b, data.data.saved)} onSaved={onSaved} />}
+      </details>
     </div>
   );
 }
@@ -350,6 +359,7 @@ function TurnOnStep({ c, onChanged }: { c: Connection; onChanged: () => void }) 
           {error != null && <ErrorNotice error={error} />}
         </div>
       </Card>
+      <ClockPanel lineId={c.line_id} connectionId={c.id} />
       <HealthPanel c={c} />
     </div>
   );
@@ -388,7 +398,7 @@ export function ConnectionWizard({ id }: { id: string }) {
       )}
       {step === 1 && <InstallStep c={c} onTested={() => { conn.reload(); }} />}
       {step === 1 && c.status !== "draft" && <div className="flex justify-end"><Button variant="primary" onClick={() => setStep(2)}>Map signals</Button></div>}
-      {step === 2 && <MapStep c={c} onSaved={() => advance(3)} />}
+      {step === 2 && <MapStep c={c} onSaved={() => advance(3)} onTurnedOn={() => advance(4)} />}
       {step === 3 && <PreviewStep c={c} onNext={() => setStep(4)} />}
       {step === 4 && <TurnOnStep c={c} onChanged={conn.reload} />}
     </div>

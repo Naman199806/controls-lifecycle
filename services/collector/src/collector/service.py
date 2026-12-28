@@ -4,6 +4,7 @@
     collector doctor    [--config PATH] [--no-network]
     collector run|once  [--config PATH]
     collector service   install | remove | start [--if-configured] | stop | status
+    collector pc                              what the heartbeat says about this PC (brief 367)
     collector service-host                    (what the Service Control Manager launches)
 
 Layout (Windows):
@@ -44,6 +45,7 @@ from collector.doctor import Check, check_folders, check_network
 from collector.errors import CollectorConfigError, CollectorError
 from collector.fleet_start import api_client, start_fleet
 from collector.space import holds_hours, holds_words
+from collector.pc_health import PcHealth
 from collector.keystore import (API_KEY_ENV, KEY_FILE_MAGIC, DpapiProtector, SecretProtector, check_key,
                                 load_api_key, resolve_key, save_api_key)
 from collector.live.cli import add_parser as add_connection_parser, connection_command
@@ -533,11 +535,23 @@ def run_service(cfg_file: Path, key_file: Path, protector: SecretProtector | Non
             log.warning("%s: %s", check.name, check.detail)
     key = resolve_key(collector.cfg, key_file, protector)
     secrets: list[str] = []                                    # connection passwords, to keep out of diagnostics
+    health = PcHealth(collector.cfg.state_dir)                 # brief 367: why we started, and that a stop was asked
+    health.watch(stop)
     close_fleet = start_fleet(collector.cfg, key, stop, _transport(), secrets=secrets)
     close_live = start_live(collector.cfg, key, key_file.parent, protector, stop, secrets)
     try:
         collector.run_forever(stop)
+    except KeyboardInterrupt:                                  # Ctrl+C in a console is a requested stop
+        stop.set()
+        raise
+    except BaseException:
+        health.abandon()
+        raise
     finally:
+        if stop.is_set():
+            health.stopped()
+        else:
+            health.abandon()
         stop.set()
         close_live()
         close_fleet()
@@ -592,6 +606,8 @@ if win32serviceutil is not None:  # pragma: no cover - Windows only
             self.stop_event.set()
             win32event.SetEvent(self.h_stop)
 
+        SvcShutdown = SvcStop     # Windows shutting down is a requested stop too, not a power cut (brief 367)
+
         def SvcDoRun(self):
             paths = InstallPaths.default()
             cfg_file = config_path(paths=paths)
@@ -627,6 +643,7 @@ def _parser() -> argparse.ArgumentParser:
     s.add_argument("action", choices=("install", "remove", "start", "stop", "status", "purge-data"))
     s.add_argument("--if-configured", action="store_true", help="start only when config and key exist")
     add_connection_parser(sub)
+    sub.add_parser("pc", help="what the heartbeat says about this PC (brief 367)").add_argument("--config", "-c")
     sub.add_parser("selftest", help="check that every live source driver is in this program")
     sub.add_parser("service-host", help=argparse.SUPPRESS)
     return ap
@@ -729,6 +746,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.cmd == "connection":
             return _connection(args, paths)
         cfg_file = config_path(args.config, paths=paths)
+        if args.cmd == "pc":
+            state = load_config(cfg_file, check_folders=False).state_dir if cfg_file.is_file() else paths.state_dir
+            print(json.dumps(PcHealth(state).report(), indent=2))
+            return 0
         try:
             collector = build(cfg_file, _key_file_for(cfg_file, paths), _protector_or_none(),
                               folders_must_exist=args.cmd == "once")

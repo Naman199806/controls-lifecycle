@@ -53,6 +53,27 @@ flows from the service back to a controller: there is no write path to draw.
 | AI (optional) | API / worker | HTTPS | the request text only (fault text, manual excerpts) | `packages/ai/src/ai/core/config.py` |
 | Tenant export | admin's browser | HTTPS, signed link | a zip of your data | `services/api/src/api/routes/tenant_admin.py` |
 
+## What the plant PC says about itself
+
+The collector's heartbeat (`POST /collector/heartbeat`, every 60 s) carries one block, `pc`, about the PC it runs on and
+about our own program. **Nothing about people, the network or other programs**: no user names, no addresses, no process
+or software list, no Windows event log. Outside its own folder the collector only checks that two Windows registry keys
+exist and reads its own service's configuration (`services/collector/src/collector/pc_health.py`). `collector pc` on the
+plant PC prints exactly what is sent.
+
+| Field | What it is | Why it leaves the plant |
+|---|---|---|
+| `disk_free_bytes` | free space on the disk that holds the collector's state | to warn before the disk is full and readings are lost |
+| `disk_shrink_bytes_per_day` | how fast that free space shrinks | to say how many days are left |
+| `memory_bytes` | memory used by the collector itself | to diagnose a collector that crashes |
+| `starts` | the collector's starts in the last 7 days: the time, and why (update, power, crash, restart, first) | to notice a PC that keeps losing power or a collector that keeps crashing |
+| `windows_up_s` | how long Windows has been running | to tell a restart of the PC from a restart of the collector |
+| `restart_pending` | whether Windows is waiting to restart | to warn when the service would not come back |
+| `service_start` | our service's start setting (automatic, delayed, manual, disabled, not installed) | to say "will not start after a restart" before it happens |
+| `utc_offset_min` | the PC's offset from UTC | to show times as the plant reads them and send no notice at night |
+
+The same facts and the problems found in them are stored per company (`collector_pc`, row-level security).
+
 On-site install: every box in "Racklore" runs on your server (`deploy/onprem/docker-compose.yml`); only the
 proxy publishes a port, and there is no outbound connection unless you turn AI on
 (`tests/e2e/test_compliance.py::test_onprem_compose_runs_without_cloud_and_ai_is_optional`).

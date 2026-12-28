@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 import os
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Iterator, Optional, Sequence
 from uuid import UUID
 
@@ -224,6 +224,28 @@ def to_stops(events: Sequence[Any]):
                  reason_text=e.reason_text, ref=f"{e.source_file} row {e.source_row}") for e in events]
 
 
+def plant_pc_problems(s: Any, *, now: datetime, store_module: Any = None) -> list[Any]:
+    """Brief 367: the open plant PC problems that may be told now: none at night unless urgent."""
+    from rules import plant_pc as rules
+    from worker.schedules.content import PlantPcProblem
+
+    st = store_module
+    if st is None:
+        import store.collector_pc as st
+    out: list[Any] = []
+    for row in st.list_rows(s):
+        if now - row.reported_at > timedelta(days=7):                   # a PC taken out of service
+            continue
+        offset = int(row.facts.get("utc_offset_min") or 0)
+        for kind, kept in row.problems.items():
+            problem = rules.as_problem(kind, kept)
+            if rules.may_notify(problem.urgent, now, offset):
+                out.append(PlantPcProblem(row.tenant_id, row.site, kind, kept["opened_at"],
+                                          problem.urgent or bool(kept.get("told_urgent")), rules.message(problem),
+                                          rules.STEPS[problem.code]))
+    return out
+
+
 MAX_CONNECTION_PAGES = 20
 
 
@@ -338,6 +360,10 @@ class StoreFacts:
     def connections_down(self):
         with self._s() as s:
             return connections_down(s, now=now())
+
+    def plant_pc(self):
+        with self._s() as s:
+            return plant_pc_problems(s, now=now())
 
 
 # ---- jobs ---------------------------------------------------------------------------------------------------

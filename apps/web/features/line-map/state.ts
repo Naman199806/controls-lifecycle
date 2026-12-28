@@ -54,6 +54,20 @@ export function trackActive(previous: ReadonlyMap<string, number>, machines: Rea
   return next;
 }
 
+/** The order of two starts is not certain when their sources' clocks differ by more than the gap between them
+ *  (brief 366). `off` is seconds each machine's times are wrong by. Null when the order can be said. */
+export function orderInDoubt(active: ReadonlyMap<string, number>, off: ReadonlyMap<string, number>):
+  { first: string; other: string; by: number } | null {
+  let first: string | null = null, at = Infinity;
+  for (const [id, since] of active) if (since < at) { first = id; at = since; }
+  if (first === null || !off.size) return null;
+  for (const [id, since] of active) {
+    const by = Math.abs((off.get(first) ?? 0) - (off.get(id) ?? 0));
+    if (id !== first && by * 1000 > since - at) return { first, other: id, by };
+  }
+  return null;
+}
+
 /** The one machine with the longest active period. None with fewer than two machines reporting, or on a tie. */
 export function constraintOf(active: ReadonlyMap<string, number>, machines: ReadonlyArray<LiveMachine>): string | null {
   if (machines.filter((m) => statusOf(m).state !== "nodata").length < 2) return null;

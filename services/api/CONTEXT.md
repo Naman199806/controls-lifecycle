@@ -5,7 +5,10 @@ One job: the HTTP edge (FastAPI): auth, permissions, one route file per resource
 ## Reads
 - Bearer JWT or `X-API-Key` (`src/api/core/auth.py`); settings (`core/settings.py`).
 - Packages `parser`, `rules`, `ai`, `jobqueue`, `store`, `cad`, `reports`, `integrations`.
+- Source clocks (brief 366): `source_clock.py` applies an accepted correction while numbers are worked out (stored values unchanged); `routes/source_clock.py` serves `GET /clocks` and accept / end / undo under `/connections/{id}/clock-correction` (`connections.edit`).
 - Catch-up after an outage (brief 363): `catch_up.py` decides when a backlog is worked into the numbers, the time left and whose turn it is (one API process); `routes/catch_up.py` answers `GET /lines/{id}/catch-up`.
+
+- Plant PC warnings (brief 367): `plant_pc.py` takes the heartbeat's `pc` block, tracks each problem in `collector_pc` and tells our side once; `routes/plant_pc.py` answers `GET /plant-pc`, and `/collector-fleet` carries the same line.
 
 ## Does
 `core/self_serve.py` (brief 325) finds the company of a token that carries none, from the person's memberships. It and `core/deprovision.py` remember nothing in production (brief 330): removal and role changes count on the next request.
@@ -25,6 +28,8 @@ Company export and two-person deletion (`routes/tenant_admin.py`) and photo and 
 `routes/ai_switch.py` (brief 321) is `GET/PUT /settings/ai`. `core/ai_switch.py` tells the guard around every model client how to read it, so an off company gets 403 `AI_OFF` or the rules-only answer.
 
 `routes/machine_summary.py` (brief 309) is the one-call machine card: it decides the caller's card role from the access matrix, never queries a section that role does not get, and caches the answer 5 s per machine.
+
+`routes/signal_groups.py` (brief 365) approves a line's signals in groups and undoes them; the server works the groups out again on every approval, and the collector's map also lists waiting tags while someone looks.
 
 `routes/machine_help.py` (brief 344) is fix-it-from-the-map: `/machines/{id}/help`, `on-it`, `fix`, `ask` and `/lines/{id}/on-it`. It joins tickets, fault fixes, stop reasons, routing, SOPs, manuals and spare stock. The `on-it` routes are left out of the audit log on purpose: who is helping is never listed per person.
 

@@ -3,6 +3,8 @@
 import { api, API_CONFIGURED } from "@/lib/api";
 import { seededMockStore } from "./mock";
 import { programChecksMock, programSuggestionsMock } from "./program-mock";
+import type { approveBody, SignalPlan } from "./signal-groups";
+import { signalMock } from "./signal-mock";
 import type {
   BrowseResult, ConnEvent, Connection, ConnectionKind, Health, MachineChecks, MapItem, Preview, ProgramSuggestions,
 } from "./types";
@@ -99,4 +101,41 @@ export async function getMappingChecks(id: string): Promise<MachineChecks | null
   } catch {
     return null;
   }
+}
+
+// ---- Brief 365: approve a line's signals in groups -------------------------------------------------
+
+let sample: ReturnType<typeof signalMock> | null = null;
+const samples = () => (sample ??= signalMock());
+
+export async function getSignalPlan(lineId: string): Promise<SignalPlan> {
+  if (!API_CONFIGURED) return samples().plan(lineId);
+  return api.get<SignalPlan>(`/lines/${enc(lineId)}/signal-groups`);
+}
+
+/** Ask the collector to also read the tags that wait for approval, so their values show. */
+export async function readWaitingSignals(lineId: string): Promise<void> {
+  if (API_CONFIGURED) await api.post(`/lines/${enc(lineId)}/signal-groups/read`);
+}
+
+export async function approveSignals(lineId: string, body: ReturnType<typeof approveBody>): Promise<void> {
+  if (!API_CONFIGURED) { samples().approve(lineId, body); return; }
+  await api.post(`/lines/${enc(lineId)}/signal-groups/approve`, { body });
+}
+
+export async function undoApproval(lineId: string, approvalId: string, machineId?: string | null): Promise<void> {
+  const body = { approval_id: approvalId, machine_id: machineId ?? null };
+  if (!API_CONFIGURED) { samples().undo(lineId, body); return; }
+  await api.post(`/lines/${enc(lineId)}/signal-groups/undo`, { body });
+}
+
+/** A person says what a spelling in the tag names means; later files and tags use the answer too. */
+export async function answerMachineName(name: string, machineId: string): Promise<void> {
+  if (!API_CONFIGURED) { samples().answer(name, machineId); return; }
+  await api.post("/known-names", { body: { kind: "machine", name, target_id: machineId, same: true } });
+}
+
+export async function turnOnApproved(ids: string[]): Promise<void> {
+  if (!API_CONFIGURED) { samples().turnOn(); return; }
+  for (const id of ids) await setConnectionOn(id, true);
 }

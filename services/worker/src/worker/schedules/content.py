@@ -244,6 +244,27 @@ def connection_down_alert(c: ConnectionDown) -> Alert:
                  line_ids=(str(c.line_id),) if c.line_id else ())
 
 
+@dataclass(frozen=True)
+class PlantPcProblem:
+    """One open problem of a plant's collector PC (brief 367), past the night rule."""
+    tenant_id: Any
+    site: str
+    kind: str
+    opened_at: str
+    urgent: bool                  # it was urgent at some point: a new notice then, and only then
+    message: str
+    steps: tuple[str, ...]
+
+
+def plant_pc_alert(p: PlantPcProblem) -> Alert:
+    """One alert per problem; one more if it becomes urgent. The same three steps the pages show."""
+    level = "urgent" if p.urgent else "warn"
+    steps = " ".join(f"{i}. {s}" for i, s in enumerate(p.steps, 1))
+    return Alert(type="plant_pc_urgent" if p.urgent else "plant_pc",
+                 group=f"plant_pc:{p.site}:{p.kind}:{p.opened_at}:{level}", title=f"Plant PC ({p.site}): {p.message}",
+                 text=f"{p.message} What to do: {steps}", link=f"/trust/status/{p.tenant_id}")
+
+
 def alert_report(a: Alert) -> Report:
     figs = (a.figure,) if a.figure else ()
     return Report(kind="alert", title=a.title, period="now", figures=figs, link=a.link,

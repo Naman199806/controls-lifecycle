@@ -87,7 +87,8 @@ def test_the_drawn_rate_is_the_test_plants_rate_within_2_percent(client):  # noq
 
 
 def test_a_scripted_jam_gives_the_order_in_which_the_machines_waited(client):  # noqa: F811
-    start = (datetime.now(timezone.utc) - timedelta(hours=1)).replace(second=0, microsecond=0)
+    # inside one hour, so never over a change of shift: the replay shows the shift that holds `start`
+    start = (datetime.now(timezone.utc) - timedelta(hours=1)).replace(minute=5, second=0, microsecond=0)
     line, ids, cid = _setup(client, ["Filler", "Capper", "Labeller"])
     at = lambda s: _iso(start + timedelta(seconds=s))  # noqa: E731
     # The labeller jams at 10 min; the capper waits 40 s later, the filler 90 s later.

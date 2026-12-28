@@ -18,6 +18,7 @@ log = logging.getLogger("collector.sources.plc")
 
 class PlcSource(Source):
     default_port = 0
+    own_time = False                      # a PLC read has no time: this PC stamps it (brief 366)
 
     def __init__(self, host: str, *, port: Optional[int] = None, budget: Optional[PollBudget] = None,
                  timeout_s: float = 3.0, poll_seconds: float = 1.0, throttle: Optional[Throttle] = None) -> None:
@@ -92,7 +93,7 @@ class PlcSource(Source):
             for a in chunk:
                 v = got.get(a)
                 out.append(Value(a, None, ts, good=False) if isinstance(v, PlcError) or a not in got
-                           else Value(a, v, ts))
+                           else Value(a, v, ts, live=False))
         return out
 
 

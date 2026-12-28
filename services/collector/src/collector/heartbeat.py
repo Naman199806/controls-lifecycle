@@ -29,6 +29,7 @@ from typing import Optional
 import httpx
 
 from collector import __version__, space
+from collector.pc_health import PcHealth
 
 log = logging.getLogger("collector.heartbeat")
 
@@ -124,7 +125,9 @@ def read_buffers(state_dir: Path, *, capacity_per_buffer: Optional[int] = None, 
 class Heartbeat:
     def __init__(self, http: httpx.Client, *, site: str, snapshot: Callable[[], Snapshot],
                  tag_clock: Optional[TagClock] = None, interval_s: float = INTERVAL_S,
-                 wall: Callable[[], float] = time.time, version: str = __version__) -> None:
+                 wall: Callable[[], float] = time.time, version: str = __version__,
+                 pc: Optional[Callable[[], dict]] = None) -> None:
+        self._pc = pc                                 # this PC's facts (brief 367), their own block
         self.http, self.site, self.version = http, site, version
         self._snapshot, self.clock, self.interval_s, self._wall = snapshot, tag_clock or TagClock(), interval_s, wall
         self.offset_s: Optional[float] = None        # our API's clock minus this PC's, from the Date header of the last answer
@@ -133,6 +136,7 @@ class Heartbeat:
     @classmethod
     def from_config(cls, cfg, http: httpx.Client, *, site: str, tag_clock: Optional[TagClock] = None,
                     capacity_per_buffer: Optional[int] = None, **kw) -> "Heartbeat":
+        kw.setdefault("pc", PcHealth(cfg.state_dir).report)
         return cls(http, site=site, tag_clock=tag_clock, snapshot=lambda: read_buffers(
             cfg.state_dir, capacity_per_buffer=capacity_per_buffer, max_bytes=cfg.buffer_max_mb * 1024**2,
             floor_bytes=cfg.buffer_free_floor_mb * 1024**2), **kw)
@@ -149,6 +153,12 @@ class Heartbeat:
             body["clock_offset_s"] = self.offset_s
         if snap.holds_hours is not None:
             body["holds_hours"] = round(min(snap.holds_hours, 1e6), 1)
+        # brief 367: the plant PC's own facts, in one block of their own
+        if self._pc is not None:
+            try:
+                body["pc"] = self._pc()
+            except Exception as e:                   # these facts never cost the heartbeat
+                log.warning("the PC facts could not be read", extra={"error": type(e).__name__})
         return body
 
     def send(self) -> bool:
@@ -157,8 +167,9 @@ class Heartbeat:
         try:
             body = self.payload()
             r = self.http.post(PATH, json=body)
-            if r.status_code == 422 and body.pop("holds_hours", None) is not None:    # an API older than this collector
-                r = self.http.post(PATH, json=body)
+            for newer in ("pc", "holds_hours"):       # an API older than this collector refuses what it does not know
+                if r.status_code == 422 and body.pop(newer, None) is not None:
+                    r = self.http.post(PATH, json=body)
             self._note_server_time(r, t0, self._wall())
             r.raise_for_status()
         except httpx.HTTPError as e:

@@ -20,6 +20,7 @@ outside its allow-list, and so does the collector). Releases are signed offline;
 from __future__ import annotations
 
 import json
+import logging
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import Any, Iterator, Literal, Optional
@@ -35,8 +36,10 @@ from ..core.scrub import scrub_text
 from ..core.telemetry_ops import OPS
 from ..db import get_engine, tenant_db
 from ..deps import require
+from ..plant_pc import PlantPcOut, view as pc_view
 
 router = APIRouter(tags=["collector-fleet"])
+log = logging.getLogger("api.fleet")
 
 _PEOPLE = require("plant:read")
 _STAFF = require("admin")
@@ -149,6 +152,7 @@ class FleetCollectorOut(BaseModel):
     update_detail: Optional[str]
     updates_paused: bool
     offered_version: Optional[str]
+    pc: Optional[PlantPcOut] = None          # brief 367; None = this collector has not reported its PC
 
 
 class FleetCollectorPage(BaseModel):
@@ -215,13 +219,27 @@ class FleetReleaseList(BaseModel):
     items: list[FleetReleaseOut]
 
 
+def get_pc_lines(principal: Principal = Depends(fleet_access), now: datetime = Depends(get_now)
+                 ) -> dict[tuple[str, str], PlantPcOut]:
+    """(tenant, site) -> the plant PC's line. Its own session: a failure here leaves "not reported", not a broken page.
+    Overridable in tests."""
+    from store import collector_pc
+
+    try:
+        with _sql_session(principal, staff=_staff(principal)) as s:
+            return {(str(r.tenant_id), r.site): pc_view(r, now) for r in collector_pc.list_rows(s)}
+    except Exception as e:  # noqa: BLE001
+        log.warning("the plant PC lines could not be read", extra={"error": type(e).__name__})
+        return {}
+
+
 def _heartbeat(c: fleet.Collector) -> datetime:
     """The newer of the last check-in and the last 60 s heartbeat (brief 291) this API instance heard."""
     beats = [b.received_at for b in OPS.heartbeats.for_tenant(str(c.tenant_id)) if b.site == c.site]
     return max([c.last_checkin_at, *beats])
 
 
-def _out(c: fleet.Collector, st: Any, releases: list) -> FleetCollectorOut:
+def _out(c: fleet.Collector, st: Any, releases: list, pc: Optional[dict] = None) -> FleetCollectorOut:
     offered = st.offered_to(releases, c)
     return FleetCollectorOut(
         id=c.id, tenant_id=c.tenant_id, tenant=c.tenant_name, site=c.site, version=c.version, ring=c.ring,
@@ -229,7 +247,8 @@ def _out(c: fleet.Collector, st: Any, releases: list) -> FleetCollectorOut:
         latest_config_version=c.latest_config_version,
         pending_config=c.latest_config_version > c.applied_config_version, config_error=c.config_error,
         update_status=c.update_status, update_version=c.update_version, update_detail=c.update_detail,
-        updates_paused=c.updates_paused, offered_version=offered.version if offered else None)
+        updates_paused=c.updates_paused, offered_version=offered.version if offered else None,
+        pc=(pc or {}).get((str(c.tenant_id), c.site)))
 
 
 def _config_out(v: fleet.ConfigVersion) -> FleetConfigOut:
@@ -344,11 +363,11 @@ def resume_release(version: str, principal: Principal = Depends(_STAFF), factory
 @router.get("/collector-fleet", response_model=FleetCollectorPage)
 def list_collectors(cursor: Optional[str] = None, limit: Optional[int] = Query(default=None, ge=1, le=500),
                     principal: Principal = Depends(fleet_access), factory=Depends(get_session_factory),
-                    st=Depends(get_fleet_store)) -> FleetCollectorPage:
+                    st=Depends(get_fleet_store), pc=Depends(get_pc_lines)) -> FleetCollectorPage:
     with factory(principal, staff=_staff(principal)) as s:
         page = st.list_collectors(s, cursor=cursor, limit=limit)
         releases = st.list_releases(s)
-    return FleetCollectorPage(items=[_out(c, st, releases) for c in page.items], next_cursor=page.next_cursor,
+    return FleetCollectorPage(items=[_out(c, st, releases, pc) for c in page.items], next_cursor=page.next_cursor,
                               staff=_staff(principal))
 
 

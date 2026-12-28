@@ -56,6 +56,17 @@ class StopRow:
 
 
 @dataclass(frozen=True)
+class ClockFact:
+    """What is known about one source's clock (brief 366)."""
+    label: str
+    addresses: tuple[str, ...]
+    verdict: str
+    offset_s: Optional[float]
+    hint: Optional[str]
+    corrected_s: Optional[float]            # the correction that applies now, if any
+
+
+@dataclass(frozen=True)
 class LineInputs:
     line_id: UUID
     line_name: str
@@ -68,6 +79,7 @@ class LineInputs:
     truncated: bool = False
     connection_labels: dict[str, str] = field(default_factory=dict)
     link_gaps: tuple[ConnectionGap, ...] = ()
+    clocks: tuple[ClockFact, ...] = ()
 
 
 def line_inputs(s: TenantSession, line_id: UUID, start: datetime, end: datetime) -> LineInputs:
@@ -101,6 +113,15 @@ def line_inputs(s: TenantSession, line_id: UUID, start: datetime, end: datetime)
     drifts = [float(h["clock_drift_seconds"]) for c in conns if (h := _json(c.health, {}))
               and h.get("clock_drift_seconds") is not None]
     drift = max(drifts, key=abs) if drifts else None
+    fixes = {r.connection_id: float(r.seconds) for r in rows(
+        s, "select connection_id, seconds from clock_correction where connection_id = any(:ids) and undone_at is null "
+           "and until_ts is null", ids=ids)} if ids else {}
+    clocks = []
+    for c in conns:
+        state = _json(c.health, {}).get("clock") or {}
+        clocks.append(ClockFact(c.endpoint_label, tuple(m.address for m in signals if m.connection_id == c.id),
+                                state.get("verdict") or "cannot_tell", state.get("offset_s"), state.get("hint"),
+                                fixes.get(c.id)))
     stops = rows(s, "select id, machine_id, started_at, ended_at, reason_code from downtime_event "
                     "where line_id = :l and started_at < :b and ended_at >= :a order by started_at limit :n",
                  l=line_id, a=start, b=end, n=MAX_STOPS)
@@ -109,7 +130,7 @@ def line_inputs(s: TenantSession, line_id: UUID, start: datetime, end: datetime)
         samples=tuple(samples), drift_seconds=drift, truncated=truncated,
         stops=tuple(StopRow(r.id, r.machine_id, r.started_at, r.ended_at, r.reason_code) for r in stops if r.machine_id),
         connection_labels={str(c.id): c.endpoint_label for c in conns},
-        link_gaps=tuple(line_gaps(s, line_id, start, end)) if ids else ())
+        link_gaps=tuple(line_gaps(s, line_id, start, end)) if ids else (), clocks=tuple(clocks))
 
 
 # ---- the worker ---------------------------------------------------------------------------------------

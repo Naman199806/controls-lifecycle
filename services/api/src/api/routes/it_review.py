@@ -158,7 +158,10 @@ PACK: list[PackSectionOut] = [
         "Browsers and the on-site collector talk HTTPS to the Racklore API; the collector connects out on 443 only "
         "and listens on no port.",
         "Files go to object storage by document id; parsed results go to one Postgres database in the region you choose.",
-        "Nothing flows back to the plant floor: there is no path from Racklore to a controller."]),
+        "Nothing flows back to the plant floor: there is no path from Racklore to a controller.",
+        "The collector also reports its own PC: free disk and how fast it shrinks, its memory and starts, how long "
+        "Windows has run, a pending restart and its service's start setting. Nothing about people, the network or "
+        "other programs."]),
     PackSectionOut(key="read_only", title="Read-only proof", doc="docs/security/read-only.md", points=[
         "No code in the product writes to a PLC, robot, HMI, MES or CMMS. Each connector is built so that it cannot, "
         "and a test fails if someone tries (see the permissions below).",

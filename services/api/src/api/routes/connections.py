@@ -36,6 +36,7 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 from .. import catch_up as cu
+from .. import source_clock as sck
 from ..db import tenant_db
 from ..deps import require
 
@@ -69,6 +70,17 @@ def _now() -> datetime:   # patched in tests
 def _store():
     from store import connections
     return connections
+
+
+def _clocks():
+    from store import source_clock
+    return source_clock
+
+
+def _corrected(st: Any, s: Any, cid: UUID) -> Any:
+    """The store as the numbers are worked out: with the source's clock correction, when one was accepted (366)."""
+    fix = sck.of(_clocks().active(s, cid))
+    return st if fix is None else sck.Corrected(st, fix)
 
 
 def _catch_up():
@@ -159,7 +171,7 @@ class MapOut(BaseModel):
 
 class CollectorMapItem(BaseModel):
     address: str
-    machine_id: UUID
+    machine_id: Optional[UUID]            # none: waiting for approval, read so its value shows (brief 365)
     role: str
     params: dict[str, Any]
 
@@ -274,6 +286,17 @@ class ResubscribedIn(_In):
     count: int = Field(ge=1)                      # in this run of the collector
 
 
+class SourceClockIn(_In):
+    """What the collector measured about this source's clock (brief 366): received minus the value's own time, in
+    seconds, summarised. ``rules.source_clock`` reads it; no value is changed."""
+    method: Literal["subscription", "query", "none"]
+    values: int = Field(ge=0)
+    buckets: int = Field(ge=0, le=10_000)
+    span_s: float = Field(ge=0, le=86_400)
+    low_s: Optional[float] = Field(default=None, ge=-10**9, le=10**9, allow_inf_nan=False)
+    typical_s: Optional[float] = Field(default=None, ge=-10**9, le=10**9, allow_inf_nan=False)
+
+
 class HealthIn(_In):
     # quiet: connected, no new values for a while. waiting: not set up on the plant PC yet (brief 334)
     status: Literal["up", "quiet", "down", "waiting"]
@@ -285,6 +308,8 @@ class HealthIn(_In):
     edge: Optional[EdgeHealthIn] = None
     resubscribed: Optional[ResubscribedIn] = None
     waiting_nodes: list[Annotated[str, Field(max_length=300)]] = Field(default_factory=list, max_length=200)
+    # brief 366, its own block: an older collector sends none, which reads "cannot tell"
+    source_clock: Optional[SourceClockIn] = None
 
 
 class LiveStatusIn(_In):
@@ -640,11 +665,21 @@ def _upload(st: Any, s: Any, conn: Any, body: SignalsIn, res: Any) -> tuple[Opti
     return rebuilt, new, row
 
 
+LAG_OVER = timedelta(minutes=15)
+
+
 def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[datetime], *,
              live: bool = True, until: Optional[datetime] = None, in_order: bool = False) -> tuple[Rebuilt, list]:
     """Rebuild this connection's KPI rows from the hour of `first_ts` to now. A stop that was running then is worked
     out from its own start. (Moving the whole window back to it instead read hours again for every upload, and once
-    five hours in a row began with some machine stopped, cut a stop in two: brief 363.)"""
+    five hours in a row began with some machine stopped, cut a stop in two: brief 363.)
+
+    The times given are the source's own; with a clock correction everything from here on is in corrected time."""
+    st = _corrected(st, s, conn.id)
+    if isinstance(st, sck.Corrected):
+        first_ts = st.fix.apply(first_ts)
+        last_ts = None if last_ts is None else st.fix.apply(last_ts)
+        until = None if until is None else st.fix.apply(until)
     ws = _hour(first_ts)
     # the last upload's own time can be a little before the first heartbeat that was noted
     known_from = None if in_order else datetime.fromisoformat(_heard(conn, _now())["heard_since"]) - READING_STILL
@@ -653,12 +688,15 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
         ws = _hour(reach)
     from rules.data_quality import CLOCK_LIMIT_S
 
-    lag = st.source_lag(s, conn.id, ws)
+    # Looked at over a quarter of an hour at least: right after a full hour too few uploads could say that the source's
+    # clock is behind, and its numbers ran ahead to our time until enough had come.
+    lag = st.source_lag(s, conn.id, min(ws, (last_ts or first_ts) - LAG_OVER))
     behind = timedelta(seconds=lag) if lag is not None and lag > CLOCK_LIMIT_S else timedelta(0)
     end = max(_now() - behind, (last_ts or first_ts) + timedelta(seconds=1))
     if until is not None and until < end:
         end, live = until, False                             # old news: the current state stays what it is
-    clear_to = end
+    # up to now, also when the source turned out to be behind: rows built ahead of it before that was known go too
+    clear_to = end if until is not None and end == until else max(end, _now())
     if (conn.health or {}).get("status") == "down":          # a source that cannot be read: nothing past its last value
         newest = st.last_signal_at(s, conn.id)               # the window excludes its end, so end just after it
         end = max(newest + timedelta(microseconds=1) if newest else end, ws + timedelta(seconds=1))
@@ -798,7 +836,7 @@ def preview(connection_id: UUID, minutes: int = Query(default=DEFAULT_PREVIEW_MI
     start = end - timedelta(minutes=minutes)
     with tenant_db(principal) as s:
         conn = st.get(s, connection_id)
-        rep, sigs, _machines_cfg = _report(st, s, conn, start, end)
+        rep, sigs, _machines_cfg = _report(_corrected(st, s, connection_id), s, conn, start, end)
         names = _machines(s, conn.line_id)
     counts: dict[str, tuple[int, int]] = {}
     for c in rep.counts:
@@ -926,8 +964,15 @@ def collector_map(connection_id: UUID, principal=Depends(require("ingest:write")
     with tenant_db(principal) as s:
         conn = st.get(s, connection_id)
         rows = st.get_map(s, connection_id)
-    return CollectorMapOut(status=conn.status, items=[CollectorMapItem(address=r.address, machine_id=r.machine_id,
-                                                                      role=r.role, params=r.params) for r in rows])
+    items = [CollectorMapItem(address=r.address, machine_id=r.machine_id, role=r.role, params=r.params) for r in rows]
+    if conn.candidates_until and conn.candidates_until > _now():      # someone is looking at the approval screen
+        from rules import signal_groups as sg
+
+        have = {r.address for r in rows}
+        tags = [sg.Tag(str(conn.id), b["address"], b.get("name") or b["address"]) for b in conn.browse]
+        items += [CollectorMapItem(address=t.address, machine_id=None, role=role, params={})
+                  for t, role in sg.candidates(tags) if t.address not in have]
+    return CollectorMapOut(status=conn.status, items=items)
 
 
 @router.post("/connections/{connection_id}/collector/browse", response_model=LiveConnectionOut)
@@ -1004,6 +1049,8 @@ def _keep_edge(st: Any, s: Any, conn: Any, edge: EdgeHealthIn, sent_at: Optional
 def collector_health(connection_id: UUID, body: HealthIn,
                      principal=Depends(require("ingest:write"))) -> LiveConnectionOut:
     """Collector heartbeat: up / down, buffered values, and its clock (drift = our clock - its clock)."""
+    from rules import source_clock as source_clock_rule
+
     st = _store()
     now = _now()
     with tenant_db(principal) as s:
@@ -1023,6 +1070,11 @@ def collector_health(connection_id: UUID, body: HealthIn,
             health_.update(_heard(conn, now))
         elif "heard_at" in conn.health:
             health_.update({k: conn.health[k] for k in ("heard_at", "heard_since")})
+        if body.status in ("up", "quiet"):                                  # brief 366
+            health_["clock"] = source_clock_rule.judge(
+                conn.health.get("clock"), None if body.source_clock is None else body.source_clock.model_dump(), now)
+        elif "clock" in conn.health:                                         # not read: what was known stands
+            health_["clock"] = conn.health["clock"]
         if body.waiting_nodes:           # heard, but readable only once they announce themselves again (brief 358)
             health_["waiting_nodes"] = body.waiting_nodes
         if body.status == "waiting":

@@ -334,3 +334,16 @@ def test_hours_the_plant_pc_was_off_are_not_called_a_stop(env, clock):
     post(c, cid, [(STATE, back, 1)], late=False)
     assert stops_held(kpis, cid)[0] == (stopped, stopped + timedelta(minutes=1), None)
     assert not [r for r in kpis.runs if r.source_file == f"conn:{cid}" and at(1) <= r.started_at < at(3)]
+
+
+def test_a_source_with_a_slow_clock_does_not_run_ahead_after_a_full_hour(env, clock):
+    """Its values are 7 minutes old when they come. Just after its hour changed that must still be known."""
+    c, _who, _conns, kpis, _inc, ids = env
+    cid, slow = on(c, ids), timedelta(minutes=7)
+    for n in range(40):                                                         # a value every 10 s, over a full hour
+        ts = at(1) - timedelta(minutes=5) + timedelta(seconds=10 * n)
+        clock[0] = ts + slow
+        post(c, cid, [(GOOD, ts, n), (STATE, ts, 1)], late=False)
+        if n >= 10:
+            upto = max(r.ended_at for r in kpis.runs if r.source_file == f"conn:{cid}")
+            assert upto - ts <= timedelta(seconds=2), (n, ts, upto)

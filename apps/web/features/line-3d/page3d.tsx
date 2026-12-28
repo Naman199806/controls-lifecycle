@@ -8,6 +8,7 @@ import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, ButtonLink, Card, PageHeader } from "@/components/ui/primitives";
 import { API_CONFIGURED } from "@/lib/api";
 import { LineBody } from "../line-map/map-page";
+import { OrderNote } from "../line-map/order-note";
 import { sampleCount, useLineMap } from "../line-map/use-line-map";
 import { LineTabs } from "../lines/line-tabs";
 import { LineModels } from "../machine-models/line-list";
@@ -31,7 +32,7 @@ const useSupport = () => useSyncExternalStore<Support | null>(never, () => (dete
 function Inner() {
   const { id } = useParams<{ id: string }>();
   const query = useSearchParams();
-  const { ctx, mock, layout, live, error } = useLineMap(id, sampleCount(query.get("sample")));
+  const { ctx, mock, layout, live, order, error } = useLineMap(id, sampleCount(query.get("sample")));
   const overlays = useMapOverlays(id, live.data?.data.machines.map((m) => m.id) ?? [], mock);
   const support = useSupport();
   const view3d = useRef<ViewHandle>(null);
@@ -71,6 +72,7 @@ function Inner() {
       <LineTabs lineId={line.id} />
       {error != null && <div className="mb-4"><ErrorNotice error={error} /></div>}
       {/* In 3D the drawing comes first; the replay and belt panels are under it (brief 342). */}
+      {!overlays.frame && <OrderNote order={order} machines={live.data?.data.machines ?? []} />}
       {!in3d && <OverlayControls o={overlays} />}
       {published && support && !in3d && (
         <Card className="mb-3 flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm text-ink" data-no-3d>

@@ -1,8 +1,10 @@
 "use client";
 /** /trust/status/<plant id>: the public status page for one plant (brief 291). It says up, degraded or down and nothing
- *  else: no site names, numbers, versions or reasons. No sign-in. */
+ *  else: no site names, numbers, versions or reasons. No sign-in. Someone signed in to that plant also sees their own
+ *  collector PCs (brief 367), from an authenticated route. */
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Card } from "@/components/ui/primitives";
+import { MyPlantPcs } from "@/features/plant-pc/plant-pc-lines";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { getPublicStatus } from "./api";
@@ -25,6 +27,7 @@ export function StatusView({ tenantId }: { tenantId: string }) {
           </Card>
         ) : <SkeletonRows rows={2} />}
       </div>
+      <MyPlantPcs tenantId={tenantId} />
     </div>
   );
 }

@@ -170,10 +170,16 @@ PUT /company/operations/{user_id}
 #: plant
 PLANT: dict[str | None, str] = {
     "connections.edit": """
+DELETE /connections/{connection_id}/clock-correction
 POST /connections
+POST /connections/{connection_id}/clock-correction
+POST /connections/{connection_id}/clock-correction/end
 POST /connections/{connection_id}/status
 PUT /connections/{connection_id}/automation
 PUT /connections/{connection_id}/map
+POST /lines/{line_id}/signal-groups/read
+POST /lines/{line_id}/signal-groups/approve
+POST /lines/{line_id}/signal-groups/undo
 """,
     "plant_settings.edit": """
 POST /go-live/plants/{plant_id}/rehearsal

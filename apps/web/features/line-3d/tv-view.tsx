@@ -10,6 +10,7 @@ import { LineBody } from "../line-map/map-page";
 import { flowOrder } from "../line-map/areas";
 import { statusOf } from "../line-map/state";
 import { useAreas } from "../line-map/use-areas";
+import { OrderNote } from "../line-map/order-note";
 import { sampleCount, useLineMap } from "../line-map/use-line-map";
 import { useMapOverlays } from "../map-overlays/use-overlays";
 import { useLoad } from "../plants/use-load";
@@ -26,7 +27,7 @@ const never = () => () => {};
 interface Choice { key: string; name: string; machines: string[] | null; shot: Omit<Shot, "position" | "target"> | Shot }
 
 export function TvView({ lineId, sample }: { lineId: string; sample: string | null }) {
-  const { lineName, mock, layout, live, error } = useLineMap(lineId, sampleCount(sample));
+  const { lineName, mock, layout, live, order: doubt, error } = useLineMap(lineId, sampleCount(sample));
   const overlays = useMapOverlays(lineId, live.data?.data.machines.map((m) => m.id) ?? [], mock);
   const support = useSyncExternalStore<Support | null>(never, () => (detected ??= detectSupport()), () => null);
   const [failed, setFailed] = useState(false);
@@ -94,6 +95,7 @@ export function TvView({ lineId, sample }: { lineId: string; sample: string | nu
         <p role="status" className="text-xl font-semibold">{jumped ? `New stop: ${jumped.name}` : current.name}</p>
       </div>
       {live.updatedAt != null && level !== "live" && <p role="alert" className="text-sm font-semibold text-danger">{staleWords("stale", new Date(live.updatedAt).toISOString())}</p>}
+      <OrderNote order={doubt} machines={live.data?.data.machines ?? []} />
       {!live.data || !stored || !support ? <p className="text-xl">{error != null ? "No signal. This screen keeps trying." : "Loading the line."}</p>
         : support === "none" || failed ? <div className="min-h-0 flex-1 overflow-auto"><LineBody layout={stored} live={live.data.data} constraintId={live.data.constraintId} id={lineId} kiosk /></div>
           : (

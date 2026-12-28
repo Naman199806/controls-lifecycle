@@ -1,0 +1,19 @@
+{
+ "read": {
+  "/lines/{line_id}/signal-groups": "shared"
+ },
+ "write": {
+  "POST /lines/{line_id}/signal-groups/approve": {
+   "group": "plant",
+   "action": "connections.edit"
+  },
+  "POST /lines/{line_id}/signal-groups/read": {
+   "group": "plant",
+   "action": "connections.edit"
+  },
+  "POST /lines/{line_id}/signal-groups/undo": {
+   "group": "plant",
+   "action": "connections.edit"
+  }
+ }
+}

@@ -27,6 +27,7 @@ import { useOnIt } from "./use-on-it";
 import { MapList } from "./map-list";
 import { CONSTRAINT_RULE, CONSTRAINT_SOURCE } from "./state";
 import type { Layout } from "./types";
+import { OrderNote } from "./order-note";
 import { sampleCount, useLineMap } from "./use-line-map";
 import { usePhone } from "./use-phone";
 
@@ -97,7 +98,7 @@ function Inner() {
   const { id } = useParams<{ id: string }>();
   const query = useSearchParams();
   const kiosk = query.get("kiosk") === "1";
-  const { ctx, lineName, mock, layout, live, error } = useLineMap(id, sampleCount(query.get("sample")));
+  const { ctx, lineName, mock, layout, live, order, error } = useLineMap(id, sampleCount(query.get("sample")));
 
   const overlays = useMapOverlays(id, live.data?.data.machines.map((m) => m.id) ?? [], mock);
 
@@ -122,6 +123,7 @@ function Inner() {
         <h1 className="mb-2 text-2xl font-semibold text-ink">{d?.lineName ?? lineName}{!API_CONFIGURED && " · sample data"}</h1>
         <p role="status" className="mb-2 text-sm font-semibold text-danger">{d && level !== "live" ? staleWords("stale", savedAt) : ""}</p>
         <DraftNotice lineId={id} link={false} />
+        <OrderNote order={order} machines={d?.data.machines ?? []} />
         {d ? <LineBody layout={d.layout} live={d.data} constraintId={d.constraintId} kiosk />
           : error != null ? <p className="text-xl text-ink">No signal. This screen keeps trying.</p>
             : <SkeletonRows rows={6} label="Loading line map" />}
@@ -153,6 +155,7 @@ function Inner() {
       <LineTabs lineId={line.id} />
       {error != null && <div className="mb-4"><ErrorNotice error={error} /></div>}
       <OverlayControls o={overlays} />
+      {!overlays.frame && <OrderNote order={order} machines={live.data?.data.machines ?? []} />}
       {live.data && layout.data
         ? <LineBody layout={layout.data.layout} kiosk={false} startedAt={layout.data.at} marks={overlays.marks} at={overlays.frame ? overlays.t : undefined}
             live={overlays.frame ? { ...live.data.data, machines: overlays.frame.machines } : live.data.data}

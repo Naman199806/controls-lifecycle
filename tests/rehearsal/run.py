@@ -25,6 +25,7 @@ sys.path[:0] = [str(HERE), str(REPO / "tests" / "stack"), str(REPO / "scripts"),
 
 import httpx  # noqa: E402
 
+import clocks  # noqa: E402
 import plant as P  # noqa: E402
 import reconcile  # noqa: E402
 from book import Book, report  # noqa: E402
@@ -86,6 +87,7 @@ class Rehearsal:
         self.plant_id = self.line_id = ""
         self.machine_ids: dict[str, str] = {}
         self.connections: dict[str, str] = {}
+        self.hour_off: Any = None
 
     # ---- the company, when no browser makes it ------------------------------------------------------
     def make_machines(self) -> None:
@@ -203,6 +205,12 @@ class Rehearsal:
         self.firewall = Firewall(self.work, self.args.api_port)
         self.plant.start()
 
+    def begin_shift(self) -> None:
+        """The shift starts, and with it the source whose clock is an hour off (brief 366)."""
+        self.plant.begin()
+        self.hour_off = clocks.HourOff(self)
+        self.hour_off.start()
+
     def after_shift(self) -> None:
         self.plant.wait_for(P.SHIFT_S + 2)
         assert self.plant.error is None, f"the simulated plant failed: {self.plant.error!r}"
@@ -214,8 +222,10 @@ class Rehearsal:
         time.sleep(20)                                    # gaps and the last rebuild
 
     def numbers(self) -> dict[str, Any]:
-        return reconcile.check(self.args.database_url, self.api, self.line_id, self.plant, self.connections,
-                               self.machine_ids)
+        got = reconcile.check(self.args.database_url, self.api, self.line_id, self.plant, self.connections,
+                              self.machine_ids)
+        got["checks"] += clocks.checks(self.api, self.line_id, self.connections, self.hour_off)
+        return got
 
     def run_without_web(self) -> dict[str, Any]:
         self.api = Api(self.stack, self.info["user_id"], self.info["tenant_id"], self.info["email"])
@@ -226,7 +236,7 @@ class Rehearsal:
                lambda: (self.create_connections_by_api(), self.type_the_addresses(), self.wait_browsed()))
         b.step("controls", "Approve the maps and turn on",
                lambda: (self.map_and_turn_on_by_api(), self.wait_for_values()))
-        self.plant.begin()
+        self.begin_shift()
         b.step("plant", "A shift with scripted stops and three dropped links", self.after_shift)
         return self.numbers()
 
@@ -234,7 +244,7 @@ class Rehearsal:
         if self.pc is not None:
             (self.out / "collector.log").write_text(self.pc.tail(200_000), encoding="utf-8")
             self.pc.stop()
-        for closing in (self.plant.stop, self.firewall.close if self.firewall else None,
+        for closing in (self.hour_off.stop if self.hour_off else None, self.plant.stop, self.firewall.close if self.firewall else None,
                         self.stack.stop if self.stack else None):
             if closing is not None:
                 try:

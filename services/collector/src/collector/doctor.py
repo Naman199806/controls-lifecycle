@@ -7,6 +7,7 @@ import ssl
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Optional
 from urllib.parse import urlsplit
 
 from collector.client import ApiClient
@@ -98,9 +99,44 @@ def _default_client(cfg: Config, key: str) -> ApiClient:
     return ApiClient(cfg.api_url, key, proxy=cfg.proxy)
 
 
+PC_CLOCK_LIMIT_S = 2.0          # said to be right within this
+PC_CLOCK_FAIL_S = 60.0          # and a failed check beyond this: it moves the times of everything read here
+
+
+def _amount(seconds: float) -> str:
+    s = abs(seconds)
+    if s < 90:
+        return f"{s:.0f} s"
+    h, m = divmod(int(s / 60 + 0.5), 60)
+    minutes = "1 minute" if m == 1 else f"{m} minutes"
+    if not h:
+        return minutes
+    hours = "1 hour" if h == 1 else f"{h} hours"
+    return f"{hours} {minutes}" if m else hours
+
+
+def pc_clock_text(offset_s: Optional[float]) -> str:
+    """This PC's clock in the fleet page's words (apps/web/lib/i18n "clock.pc_*"). `offset_s` is our clock minus this
+    PC's, so positive means this PC is behind."""
+    if offset_s is None:
+        return "This PC's clock: cannot tell."
+    if abs(offset_s) <= PC_CLOCK_LIMIT_S:
+        return f"This PC's clock is right (within {PC_CLOCK_LIMIT_S:.0f} s)."
+    side = "behind" if offset_s > 0 else "ahead"
+    return f"This PC's clock is {side} by {_amount(offset_s)}. Set it to sync with your time server (NTP)."
+
+
+def check_clock(cfg: Config, offset: Optional[Callable[[str, Optional[str]], Optional[float]]] = None) -> list[Check]:
+    if offset is None:
+        from collector.diagnostics.bundle import clock_offset_s as offset          # bundle imports this module
+    got = offset(cfg.api_url, cfg.proxy)
+    return [Check("PC clock", got is None or abs(got) <= PC_CLOCK_FAIL_S, pc_clock_text(got))]
+
+
 def run_doctor(config_path: str | Path, *, network: bool = True,
                client_factory: Callable[[Config, str], ApiClient] = _default_client,
-               emit: Callable[[str], None] = print) -> int:
+               emit: Callable[[str], None] = print,
+               offset: Optional[Callable[[str, Optional[str]], Optional[float]]] = None) -> int:
     try:
         cfg = load_config(config_path, check_folders=False)
     except CollectorError as e:
@@ -112,6 +148,7 @@ def run_doctor(config_path: str | Path, *, network: bool = True,
     checks += check_folders(cfg)
     if network:
         checks += check_network(cfg)
+        checks += check_clock(cfg, offset)
     checks += check_key(cfg, client_factory)
     for c in checks:
         emit(c.line())

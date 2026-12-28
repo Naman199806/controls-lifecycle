@@ -2,6 +2,5 @@
  "read": {
   "/lines/{line_id}/area-filter": "shared",
   "/lines/{line_id}/area-numbers": "shared"
- },
- "write": {}
+ }
 }

@@ -13,6 +13,7 @@ test.describe("connection kit", () => {
   test("search, map by name pattern, preview 5 minutes", async ({ page }) => {
     await page.goto(PAGE);
     await page.getByRole("button", { name: /Map signals/ }).click();
+    await page.getByText("Map by hand, one signal at a time").click();
 
     await page.getByLabel("Search signals").fill("temperature");
     await expect(page.getByText("1 of 7 shown")).toBeVisible();

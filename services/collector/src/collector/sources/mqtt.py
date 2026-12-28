@@ -153,7 +153,8 @@ class MqttSource(Source):
                 continue
             ts = m.timestamp or p.timestamp or now()
             (old if m.is_historical else out).append(Value(address=f"{t.group_id}/{t.edge_node_id}/{t.device_id or ''}/{name}",
-                             value=None if m.is_null else m.value, ts=ts, good=not m.is_null))
+                             value=None if m.is_null else m.value, ts=ts, good=not m.is_null,
+                             live=not m.is_historical and bool(m.timestamp or p.timestamp)))
         return out, old
 
     def _waiting_nodes(self) -> list[str]:
@@ -250,7 +251,7 @@ class MqttSource(Source):
             value, ts = doc, None
         if value is None or isinstance(value, (dict, list)):     # no value at the path, or not a single value
             return []
-        return [Value(address=topic, value=value, ts=ts or now())]
+        return [Value(address=topic, value=value, ts=ts or now(), live=ts is not None)]
 
     # ---- interface ----------------------------------------------------------------------------
 

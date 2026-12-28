@@ -269,8 +269,10 @@ class PlantSim:
             self.edge = _edge(self.by_conn["B"])
             self.edge.connect()
             for m in MACHINES:
-                await self._publish(m, {"State": RUNNING, "FaultCode": "", "GoodCount": 0, "RejectCount": 0})
-                self.state[m.key] = (RUNNING, "")
+                # Before the shift nothing runs: a machine that says running while its counter stands still is one
+                # the product will not let a person approve in a group (brief 365).
+                await self._publish(m, {"State": IDLE, "FaultCode": "", "GoodCount": 0, "RejectCount": 0})
+                self.state[m.key] = (IDLE, "")
             self.edge.birth(now_ms())
 
         self._do(go())

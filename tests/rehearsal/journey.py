@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import re
+import time
 from datetime import datetime, timezone
 from typing import Any
 
@@ -250,8 +251,11 @@ class Journey:
             dialog = page.get_by_role("dialog", name="Connect a line")
             select = dialog.get_by_label("Line", exact=True)
             expect(select.locator("option", has_text=files.LINE)).to_have_count(1)
-            self.book.choose(select, label=f"{files.PLANT} · {files.LINE}")
-            self.book.click(dialog.get_by_role("radio", name=kinds[kind]))
+            if select.locator("option:checked").inner_text() != f"{files.PLANT} · {files.LINE}":   # one line: preselected
+                self.book.choose(select, label=f"{files.PLANT} · {files.LINE}")
+            radio = dialog.get_by_role("radio", name=kinds[kind])
+            if not radio.is_checked():                                  # a person presses only what is not set
+                self.book.click(radio)
             dialog.get_by_label("Endpoint name").fill(label)
             self.book.click(dialog.get_by_role("button", name="Continue"))
             expect(page).to_have_url(re.compile(r"connections\?id="))
@@ -264,47 +268,68 @@ class Journey:
         self.step("controls", "Type each source's address on the plant PC", lambda page: run.type_the_addresses())
         self.step("controls", "Wait for the collector to list what each source holds", lambda page: run.wait_browsed())
 
-        def approve(page: Page, conn: str) -> None:
-            cid = run.connections[conn]
-            names = {i["address"]: i["name"] or i["address"]
-                     for i in run.api.call("GET", f"/connections/{cid}/browse")["items"]}
-            self.book.go(page, f"/settings/integrations/connections?id={cid}")
-            to_map = self.shown(page.get_by_role("button", name="Map signals", exact=True))
-            if to_map.count():
-                self.book.click(to_map)
-            corrections = 0
-            expect(self.shown(page.get_by_role("button", name=re.compile(r"^Save \d+ signals")))).to_be_visible()
-            for item in run.map_items(conn):
-                name = names[item["address"]]
-                use = self.shown(page.get_by_role("checkbox", name=f"Use {name}", exact=True))
-                machine = self.shown(page.get_by_role("combobox", name=f"Machine for {name}", exact=True))
-                role = self.shown(page.get_by_role("combobox", name=f"Role of {name}", exact=True))
-                if machine.input_value() != item["machine_id"]:
-                    self.book.choose(machine, value=item["machine_id"])
-                    corrections += 1
-                if role.input_value() != item["role"]:
-                    self.book.choose(role, value=item["role"])
-                    corrections += 1
-                if item["role"] == "good_count":
-                    self.shown(page.get_by_label(f"Ideal cycle time for {name}", exact=True)).fill(
-                        str(item["params"]["ideal_cycle_seconds"]))
-                if not use.is_checked():
-                    self.book.click(use)
-            total = len(run.map_items(conn))
-            self.book.now.note = f"{corrections} suggestions corrected on {total} signals"
-            self.book.click(self.shown(page.get_by_role("button", name=f"Save {total} signals")))
-            self.book.click(self.shown(page.get_by_role("button", name="Looks right, continue")))
-            self.book.click(self.shown(page.get_by_role("button", name="Turn on", exact=True)))
-            expect(self.shown(page.get_by_text("The connection is on"))).to_be_visible()
+        def approve(page: Page) -> None:
+            """Brief 365: one screen for the line. Names the tags spell differently first, then one approval a group."""
+            self.book.go(page, f"/settings/integrations/connections?id={run.connections['A']}")
+            screen = page.get_by_test_id("signal-approval")
+            expect(screen.get_by_test_id("signal-group").first).to_be_visible()
+            unread = screen.get_by_text("No value read yet")            # the collector reads them within a minute
+            end = time.monotonic() + 240
+            while unread.count() and time.monotonic() < end:
+                page.wait_for_timeout(10_000)
+            expect(unread).to_have_count(0)
+            spelled = {m.tag: m.name for m in P.MACHINES}
+            questions = screen.get_by_role("group", name=re.compile("^Which machine is "))
+            asked = 0
+            while questions.count():
+                left = questions.count()
+                card = questions.first
+                wrote = re.search("“(.*)”", card.get_attribute("aria-label")).group(1)
+                yes = card.get_by_role("button", name=f"Yes, it is {spelled[wrote]}", exact=True)
+                if yes.count():
+                    self.book.click(yes)
+                else:
+                    self.book.choose(card.get_by_role("combobox"), label=spelled[wrote])
+                    self.book.click(card.get_by_role("button", name="It is this one"))
+                expect(questions).to_have_count(left - 1)
+                asked += 1
+            expect(screen.get_by_role("button", name="Approve this signal")).to_have_count(0)
+            self.book.picture(page, "signals in groups")
+            for box in screen.get_by_label("Ideal cycle time, seconds").all():
+                box.fill(str(P.MACHINES[0].ideal_cycle_s))              # every machine of the sample line has the same
+            groups = screen.get_by_test_id("signal-group")
+            approved = 0
+            while groups.count():
+                left = groups.count()
+                self.book.click(groups.first.get_by_role("button", name=re.compile("^Approve: ")))
+                expect(groups).to_have_count(left - 1, timeout=60_000)
+                approved += 1
+            self.book.click(screen.get_by_role("button", name=re.compile(r"^Turn on \d+ connections?$")))
+            expect(screen.get_by_role("button", name=re.compile("^Turn on "))).to_have_count(0, timeout=60_000)
+            total = 0
+            for conn in P.CONNECTIONS:                                  # every signal, on the right machine, as approved
+                saved = run.api.call("GET", f"/connections/{run.connections[conn]}/map")["items"]
+                got = {(i["address"], i["machine_id"], i["role"]) for i in saved}
+                want = {(i["address"], i["machine_id"], i["role"]) for i in run.map_items(conn)}
+                assert got == want, f"{conn}: missing {sorted(want - got)[:3]}, extra {sorted(got - want)[:3]}"
+                total += len(got)
+            self.book.now.note = f"{total} signals: {asked} names asked about, {approved} group approvals"
 
-        for conn in P.CONNECTIONS:
-            def by_api(c: str = conn) -> None:
-                cid = run.connections[c]
-                run.api.call("PUT", f"/connections/{cid}/map", json={"items": run.map_items(c)})
+        def by_api() -> None:
+            for conn in P.CONNECTIONS:
+                cid = run.connections[conn]
+                run.api.call("PUT", f"/connections/{cid}/map", json={"items": run.map_items(conn)})
                 run.api.call("POST", f"/connections/{cid}/status", json={"on": True})
 
-            self.step("controls", f"Approve the map and turn on: {P.CONNECTIONS[conn][1]}",
-                      lambda page, c=conn: approve(page, c), instead=by_api)
+        self.step("controls", "Approve the signals in groups and turn on", approve, instead=by_api)
+
+        def few_enough() -> None:
+            mine = [s for s in self.book.steps if s.name.startswith(("Connect a line:", "Approve the signals"))]
+            clicks = sum(s.clicks for s in mine)
+            assert clicks < 30, f"connecting {len(P.MACHINES)} machines took {clicks} clicks"
+            self.book.now.note = f"{clicks} clicks to connect {len(P.MACHINES)} machines"
+
+        self.book.step("controls", "Count the clicks it took to connect the plant", few_enough)
         self.step("controls", "Wait for the first values", lambda page: run.wait_for_values())
 
     # ---- the line map: drafted layout, areas, 3D (briefs 343, 351, 352, 353) --------------------------
@@ -482,14 +507,18 @@ class Journey:
 
         def constraint(page: Page) -> None:
             self.book.go(page, f"/lines/{line}/map")
-            marked = page.locator("[data-machine][data-constraint]").filter(visible=True)
-            expect(marked.first).to_be_visible(timeout=60_000)
-            got = marked.first.get_attribute("data-machine")
-            names = {v: m.name for m in P.MACHINES for k, v in self.run.machine_ids.items() if k == m.key}
             want = T.constraint(self.run.plant.readings(), datetime.now(timezone.utc))
             want_name = next((m.name for m in P.MACHINES if m.key == want), None)
-            checks.append({"what": "the machine holding the line back", "ok": names.get(got) == want_name,
-                           "the plant": want_name, "the product": names.get(got)})
+            # One PLC's clock is seven minutes behind, more than the gap its machine's start is shown after the one
+            # holding the line back: the map says the order is not certain and marks neither (brief 366, item 4).
+            late = next(m.name for m in P.MACHINES if m.conn == P.BEHIND[0])
+            note = page.get_by_test_id("order-note").filter(visible=True)
+            expect(note).to_be_visible(timeout=60_000)
+            said = note.inner_text()
+            marked = page.locator("[data-machine][data-constraint]").filter(visible=True).count()
+            checks.append({"what": "no machine is named while a wrong clock leaves the order open",
+                           "ok": want_name in said and late in said and not marked,
+                           "the plant": [want_name, late], "the product": said})
 
         def line_page(page: Page) -> None:
             self.book.go(page, f"/lines/{line}")
@@ -550,7 +579,7 @@ def run(rehearsal: Any) -> dict[str, Any]:
             j.bring_files()
             j.connect()
             j.draw()
-            rehearsal.plant.begin()
+            rehearsal.begin_shift()
             j.fix_from_the_map()
             j.ask()
             rehearsal.book.step("plant", "A shift with scripted stops and three dropped links", rehearsal.after_shift)
