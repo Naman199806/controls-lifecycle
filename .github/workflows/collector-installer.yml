@@ -155,6 +155,7 @@ jobs:
           Expect "disabled"
           sc.exe config ControlsLifecycleCollector start= auto | Out-Null
           Expect "automatic"
+          Stop-Service ControlsLifecycleCollector -Force   # a running service is only marked for deletion
           sc.exe delete ControlsLifecycleCollector | Out-Null
           Expect "not_installed"
           Start-Process msiexec.exe -ArgumentList '/x', "`"$msi`"", '/qn', '/norestart', 'PURGE=1' -Wait
