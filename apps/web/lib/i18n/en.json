@@ -359,5 +359,10 @@
   "downtime.view_total": "The stop log holds {total} of downtime for these days; the codes below are part of it.",
   "downtime.view_empty_orders": "Nothing here: this line's downtime for this period comes from work orders, which this view does not use.",
   "downtime.view_lines_orders": "Not in this list, because their downtime comes from work orders: {lines}.",
-  "downtime.failed": "The stops could not be loaded."
+  "downtime.failed": "The stops could not be loaded.",
+  "catch_up.line": "Catching up: values up to {when} are in.",
+  "catch_up.minute": "About 1 minute left.",
+  "catch_up.minutes": "About {n} minutes left.",
+  "catch_up.hour": "About 1 hour left.",
+  "catch_up.hours": "About {n} hours left."
 }

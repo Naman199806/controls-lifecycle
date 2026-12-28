@@ -1,0 +1,226 @@
+"""Brief 363: a collector that was offline sends what it kept. In-memory store; the real one is in
+tests/e2e/test_zz_catch_up.py."""
+from __future__ import annotations
+
+import asyncio
+from dataclasses import replace
+from datetime import datetime, timedelta, timezone
+from uuid import uuid4
+
+import pytest
+
+from api import catch_up as cu
+from api.routes import connections as routes
+from store.catch_up import CatchUp
+from test_connections_routes import env, iso, wizard_to_mapped, _derived  # noqa: F401 - env is a fixture
+from v3_harness import principal
+
+START = datetime(2026, 11, 28, 14, 0, tzinfo=timezone.utc)      # a Saturday: the link goes down
+BACK = datetime(2026, 12, 1, 8, 0, tzinfo=timezone.utc)
+
+
+def at(hours: float) -> datetime:
+    return START + timedelta(hours=hours)
+
+
+def day(hours: int = 12):
+    """A count a minute and a fault every 47 minutes, over `hours` hours from the start of the outage."""
+    out = [("ns=2;s=Filler3.State", at(0), 1), ("ns=2;s=Filler3.Good", at(0), 0), ("ns=2;s=Filler3.Reject", at(0), 0)]
+    for m in range(1, hours * 60):
+        ts = at(m / 60)
+        out.append(("ns=2;s=Filler3.Good", ts, m * 20))
+        if m % 47 == 0:
+            out += [("ns=2;s=Filler3.Fault", ts, "F12"), ("ns=2;s=Filler3.State", ts, 3)]
+        if m % 47 == 9:
+            out += [("ns=2;s=Filler3.Fault", ts, ""), ("ns=2;s=Filler3.State", ts, 1)]
+    return out
+
+
+def post(c, cid, items, *, late, waiting=None, depth=None):
+    edge = None if depth is None else {"buffer_depth": depth, "oldest_buffered_ts": iso(waiting or START)}
+    r = c.post(f"/connections/{cid}/collector/signals",
+               json={"items": [{"address": a, "ts": iso(t), "value": v} for a, t, v in items], "late": late,
+                     "edge": edge})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def on(c, ids):
+    cid = wizard_to_mapped(c, ids)
+    assert c.post(f"/connections/{cid}/status", json={"on": True}).status_code == 200
+    return cid
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    now = [BACK]
+    monkeypatch.setattr(routes, "_now", lambda: now[0])
+    return now
+
+
+def backlog(c, cid, items, size=40, *, start=0):
+    """Oldest first, as the collector sends it; `depth` is what is still waiting before each batch."""
+    out = []
+    for i in range(start, len(items), size):
+        out.append(post(c, cid, items[i:i + size], late=True, depth=len(items) - i, waiting=items[i][1]))
+    return out
+
+
+def test_the_backlog_is_worked_out_once_an_hour_and_ends_with_the_same_stops_and_counts(env, clock):
+    c, _who, conns, kpis, _inc, ids = env
+    values = day()
+    usual, after = on(c, ids), on(c, ids)
+    clock[0] = at(12)
+    for i in range(0, len(values), 40):                           # no outage: live, a little at a time
+        post(c, usual, values[i:i + 40], late=False)
+    clock[0] = BACK
+    said = backlog(c, after, values)
+    rebuilt = [s for s in said if s["rebuilt"]]
+    assert 10 <= len(rebuilt) <= 14 < len(said), (len(rebuilt), len(said))    # one for each hour of the plant
+    got, want = _derived(kpis, after), _derived(kpis, usual)
+    # The rows up to the end of the data are the same; only the last open period differs by how far "now" is.
+    cut = at(11)
+    assert [e for e in got[0] if e[1] <= cut] == [e for e in want[0] if e[1] <= cut] and got[0]
+    assert [r for r in got[1] if r[1] <= cut] == [r for r in want[1] if r[1] <= cut]
+    assert sum(r[2] for r in got[1]) == sum(r[2] for r in want[1]) == values[-1][2]
+    row = conns.catch_up.rows[0]
+    assert row.done_at == BACK and row.pending_from is None and row.upto == values[-1][1]
+
+
+def test_while_it_catches_up_the_line_says_how_far_and_the_machine_is_not_known_yet(env, clock):
+    c, _who, conns, _kpis, _inc, ids = env
+    cid = on(c, ids)
+    values = day()
+    row = lambda: conns.catch_up.rows[0]                                       # noqa: E731
+    for i in range(0, 200, 40):
+        clock[0] = BACK + timedelta(seconds=i / 4)
+        post(c, cid, values[i:i + 40], late=True, depth=len(values) - i)
+    now = clock[0]
+    s = cu.line_summary([row()], now)
+    assert s.catching_up and s.upto == row().upto and s.upto < values[200][1]
+    assert s.seconds_left and s.seconds_left > 0
+    assert conns.catch_up.not_known(principal(), [ids["filler"]]) == {ids["filler"]}
+    # its state read since the link came back: known again, backlog or not
+    post(c, cid, [("ns=2;s=Filler3.State", clock[0], 1)], late=False, depth=len(values))
+    assert conns.catch_up.not_known(principal(), [ids["filler"]]) == set()
+
+
+def test_no_measured_rate_means_no_time_left(env, clock):
+    c, _who, conns, _kpis, _inc, ids = env
+    cid = on(c, ids)
+    post(c, cid, day()[:40], late=True, depth=10_000)
+    s = cu.line_summary(conns.catch_up.rows, BACK)
+    assert s.catching_up and s.seconds_left is None
+    assert s.upto == START                                        # nothing worked out yet: only up to the outage
+
+
+def test_a_rate_measured_long_ago_is_not_used():
+    row = CatchUp(id=uuid4(), connection_id=uuid4(), from_ts=START, reconnected_at=BACK, last_at=BACK, batches=9,
+                  first_at=BACK - timedelta(seconds=100), first_pos=START, last_pos=at(10))
+    assert cu.seconds_left(row, BACK) == 100 * (66 - 10) // 10
+    assert cu.seconds_left(row, BACK + timedelta(minutes=11)) is None
+    assert cu.seconds_left(replace(row, batches=2), BACK) is None
+    assert cu.seconds_left(replace(row, last_pos=START), BACK) is None
+    assert cu.line_summary([], BACK) == cu.LineCatchUp(False)
+
+
+def test_a_normal_restart_with_an_old_value_in_it_is_not_a_catch_up(env, clock):
+    c, _who, conns, _kpis, _inc, ids = env
+    cid = on(c, ids)
+    post(c, cid, [("ns=2;s=Filler3.State", START, 1), ("ns=2;s=Filler3.Good", BACK, 5)], late=True, depth=2,
+         waiting=START)
+    assert conns.catch_up.rows == []
+
+
+def test_a_heartbeat_works_out_what_is_waiting_when_no_more_comes(env, clock):
+    c, _who, conns, kpis, _inc, ids = env
+    cid = on(c, ids)
+    values = day(2)[:30]                                          # half an hour: no hour completed yet
+    post(c, cid, values, late=True, depth=10_000)
+    assert _derived(kpis, cid)[1] == []
+    clock[0] = BACK + timedelta(minutes=3)
+    r = c.post(f"/connections/{cid}/collector/health", json={"status": "up", "buffered": 9_000})
+    assert r.status_code == 200 and _derived(kpis, cid)[1]
+    assert conns.catch_up.rows[0].done_at is None
+    clock[0] = BACK + timedelta(minutes=4)
+    c.post(f"/connections/{cid}/collector/health", json={"status": "up", "buffered": 0})
+    assert conns.catch_up.rows[0].done_at == clock[0]
+
+
+def test_a_fault_that_ended_during_the_outage_is_recorded_with_its_real_times(env, clock):
+    c, _who, _conns, _kpis, incidents, ids = env
+    cid = on(c, ids)
+    assert c.put(f"/connections/{cid}/automation", json={"open_incident_on_fault": True}).status_code == 200
+    backlog(c, cid, day(3), size=500)
+    assert [i.started_at for i in incidents.opened] == [at(47 / 60), at(94 / 60), at(141 / 60)]
+    assert len(incidents.notes) == 3 and "ended at" in incidents.notes[0][1]
+
+
+def test_backlog_uploads_take_turns_between_companies():
+    async def run():
+        order = []
+
+        async def one(tenant, n):
+            async with cu.backlog_turn(tenant):
+                order.append(f"{tenant}{n}")
+                await asyncio.sleep(0.001)
+
+        # a has four connections waiting before b's first upload arrives
+        await asyncio.gather(*[one("a", n) for n in range(4)], *[one("b", n) for n in range(2)])
+        return order
+
+    assert asyncio.run(run()) == ["a0", "b0", "a1", "b1", "a2", "a3"]
+
+
+def test_another_company_cannot_read_a_lines_catch_up(env, clock, monkeypatch):
+    from api.routes import catch_up as route
+    from v3_harness import TENANT_B, USER_B, make_client
+
+    c, _who, _conns, _kpis, _inc, ids = env
+    cid = on(c, ids)
+    post(c, cid, day()[:40], late=True, depth=10_000)
+    client, who = make_client(route.router)
+    monkeypatch.setattr(route, "_now", lambda: BACK)
+    mine = client.get(f"/lines/{ids['line']}/catch-up")
+    assert mine.status_code == 200 and mine.json() == {"catching_up": True, "values_up_to": iso(START),
+                                                       "seconds_left": None}, mine.text
+    who.current = principal(tenant=TENANT_B, user=USER_B)
+    assert client.get(f"/lines/{ids['line']}/catch-up").status_code == 404
+
+
+def test_uploads_have_their_own_allowance_under_the_rate_limit():
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from api.core.rate_limit import RateLimitMiddleware
+
+    app = FastAPI()
+    app.add_middleware(RateLimitMiddleware, per_minute=2)
+    app.post("/connections/c/collector/signals")(lambda: {})
+    app.get("/other")(lambda: {})
+    client = TestClient(app)
+    key = {"X-API-Key": "-".join(("sample", "collector"))}
+    assert [client.post("/connections/c/collector/signals", headers=key).status_code for _ in range(21)] == [200] * 20 + [429]
+    assert [client.get("/other", headers=key).status_code for _ in range(3)] == [200, 200, 429]
+
+
+def test_two_hours_of_newer_values_sent_first_do_not_stretch_a_rebuild_over_the_outage(env, clock):
+    c, _who, conns, kpis, _inc, ids = env
+    values = day()
+    usual, after = on(c, ids), on(c, ids)
+    clock[0] = at(12)
+    for i in range(0, len(values), 40):
+        post(c, usual, values[i:i + 40], late=False)
+    old, newer = [v for v in values if v[1] < at(10)], [v for v in values if v[1] >= at(10)]
+    spans = []
+    for i in range(0, len(newer), 40):                             # an installed collector's live lane, oldest first
+        spans.append(post(c, after, newer[i:i + 40], late=True, depth=len(values) - i)["rebuilt"])
+    for i in range(0, len(old), 40):
+        spans.append(post(c, after, old[i:i + 40], late=True, depth=len(old) - i, waiting=old[i][1])["rebuilt"])
+    took = [datetime.fromisoformat(s["end"]) - datetime.fromisoformat(s["start"]) for s in spans if s]
+    assert max(took[:-1]) <= timedelta(hours=4), max(took[:-1])
+    cut = at(11)
+    got, want = _derived(kpis, after), _derived(kpis, usual)
+    assert [e for e in got[0] if e[1] <= cut] == [e for e in want[0] if e[1] <= cut]
+    assert [r for r in got[1] if r[1] <= cut] == [r for r in want[1] if r[1] <= cut]
+    assert conns.catch_up.rows[0].ahead_from == at(10)

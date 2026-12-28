@@ -25,6 +25,7 @@ from typing import Any, Optional
 from uuid import UUID
 
 from ._sql import execute, one_or_none, require_visible, rows
+from .catch_up import NOT_KNOWN_SQL, not_known  # noqa: F401 - read beside machine_states
 from .errors import StoreInvalidInput, StoreNotFound
 from .pagination import Page, clamp_limit, decode_cursor, encode_cursor
 from .process_params import MAX_SAMPLES_PER_PARAMETER, _apply_retention, _ensure_parameters, _refresh_counts  # noqa: F401
@@ -356,6 +357,7 @@ def machine_states(s: TenantSession, machine_ids: Sequence[UUID]) -> dict[UUID, 
         select distinct on (machine_id) machine_id, kind, state, state_since, state_reason_code,
                state_reason_text, last_seen
         from live_source where machine_id = any(cast(:ids as uuid[])) and state is not null
+          and not """ + NOT_KNOWN_SQL.format(machine="live_source.machine_id") + """
         order by machine_id, state_since desc nulls last, last_seen desc nulls last""",
                ids=[str(m) for m in machine_ids])
     return {r.machine_id: LiveState(machine_id=r.machine_id, state=r.state, since=r.state_since,

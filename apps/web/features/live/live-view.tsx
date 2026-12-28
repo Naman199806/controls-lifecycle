@@ -91,7 +91,7 @@ function MachineTile({ m, asOf, now, focused }: { m: LiveMachine; asOf: string; 
           </dl>
         </div>
       ) : (
-        <p className="mt-2 text-sm text-ink-muted">No collector reports this machine yet. Map it in the OPC UA or MQTT collector config to see it here.</p>
+        <p className="mt-2 text-sm text-ink-muted">{m.not_known ? "Its state is in the values the collector is still sending." : "No collector reports this machine yet. Map it in the OPC UA or MQTT collector config to see it here."}</p>
       )}
       {m.parameters.length > 0 && (
         <div className="mt-3 divide-y divide-line border-t border-line">

@@ -49,6 +49,11 @@ def client_key(scope) -> str:
 
 EXEMPT_PATHS = {"/health", "/ready"}
 
+#: Brief 363: a collector's uploads have their own, larger allowance. A week kept offline is 15,000 uploads, which at the
+#: general limit cannot arrive in hours; backlog uploads already take turns (api.catch_up), so they crowd out nobody.
+UPLOAD_SUFFIX = "/collector/signals"
+UPLOAD_FACTOR = 10
+
 
 class RateLimitMiddleware:
     def __init__(self, app, per_minute: int, store: RateLimitStore | None = None):
@@ -59,7 +64,10 @@ class RateLimitMiddleware:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http" or self.per_minute <= 0 or scope["path"] in EXEMPT_PATHS:
             return await self.app(scope, receive, send)
-        allowed, retry = self.store.take(client_key(scope), self.per_minute, self.per_minute / 60.0)
+        key, limit = client_key(scope), self.per_minute
+        if scope["method"] == "POST" and scope["path"].endswith(UPLOAD_SUFFIX):
+            key, limit = f"upload:{key}", limit * UPLOAD_FACTOR
+        allowed, retry = self.store.take(key, limit, limit / 60.0)
         if allowed:
             return await self.app(scope, receive, send)
         resp = JSONResponse(

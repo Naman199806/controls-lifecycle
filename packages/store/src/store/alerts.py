@@ -787,6 +787,9 @@ def evaluation_inputs(s: ServiceSession, tenant_id: UUID, now: datetime) -> Eval
                      "join line l on l.id = coalesce(d.line_id, m.line_id) "
                      "left join incident i on i.downtime_event_id = d.id "
                      "where d.tenant_id = :t and not d.planned and d.ended_at >= :since "
+                     # a stop that ended while the server could not be reached is history: it pages nobody (brief 363)
+                     "and not exists (select 1 from connection_catch_up cu where cu.connection_id = d.connection_id "
+                     "and d.ended_at >= cu.from_ts and d.ended_at <= cu.reconnected_at) "
                      "and coalesce(d.line_id, m.line_id) = any(cast(:lines as uuid[])) order by d.started_at, d.id", **p):
         mins = float(r.minutes)
         what = f"{r.machine_name}: " if r.machine_name else ""

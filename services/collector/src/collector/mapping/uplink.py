@@ -92,6 +92,13 @@ def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _retry_after(r: httpx.Response) -> float:
+    try:
+        return min(max(float(r.headers.get("retry-after", "")), 1.0), 60.0)
+    except ValueError:
+        return 5.0
+
+
 class Uplink:
     def __init__(self, http: httpx.Client, connection_id: str, *, backoff_base: float = 5.0,
                  clock: Callable[[], float] = time.monotonic, wall: Callable[[], float] = time.time,
@@ -222,6 +229,7 @@ class Uplink:
         if error:
             return self._fail(0, 0, error)
         live_at: Optional[float] = None
+        was_live = False                                 # brief 363: a slow live upload never takes every turn
         more = False
         for n in range(MAX_BATCHES_PER_FLUSH):
             if n:                                        # a long catch-up: values dropped or thinned meanwhile
@@ -229,9 +237,10 @@ class Uplink:
                 if error:
                     return self._fail(sent, dropped, error, batches, late)
             b = None
-            if live_at is None or self._clock() - live_at >= LIVE_EVERY_S:
+            if not was_live and (live_at is None or self._clock() - live_at >= LIVE_EVERY_S):
                 b = buffer.next_batch(MAX_BATCH, live=True)
                 live_at = self._clock()
+            was_live = b is not None
             b = b or buffer.next_batch(MAX_BATCH) or buffer.next_batch(MAX_BATCH, live=True)
             if b is None:
                 break
@@ -271,6 +280,9 @@ class Uplink:
                 self.last_error = f"HTTP {r.status_code}: a batch of {len(ids)} was rejected and dropped"
                 log.warning("connection batch rejected", extra={"status": r.status_code, "count": len(ids)})
                 continue
+            if r.status_code == 429:                 # "slower", not a failure: wait as asked, no growing back-off
+                self._next = self._clock() + _retry_after(r)
+                return FlushResult(sent=sent, dropped=dropped, error="HTTP 429", batches=batches, late=late)
             if r.status_code >= 300:
                 return self._fail(sent, dropped, f"HTTP {r.status_code}", batches, late)
             buffer.ack(b["batch_id"])
