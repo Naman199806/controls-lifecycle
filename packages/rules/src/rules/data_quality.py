@@ -18,6 +18,7 @@ Per mapped signal (the roles of ``rules.signals``):
   future_timestamp  a value stamped more than CLOCK_LIMIT_S after it arrived
 Per connection:
   clock_drift       the collector clock is more than CLOCK_LIMIT_S off ours
+  source_clock      the source's own clock is wrong (``rules.source_clock``, brief 366); a note once corrected
 Per list of stops:
   duplicate_stop    two stops of one machine that start within DUP_WINDOW_S, or one inside the other
 
@@ -34,6 +35,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, Iterable, Literal, Mapping, Optional, Sequence
 
+from . import source_clock
 from .signals import DEFAULT_STATE_RULE, StateRule
 
 FROZEN_FACTOR = 5
@@ -57,12 +59,14 @@ COUNTER_ROLES = ("good_count", "reject_count")
 NON_NEGATIVE_ROLES = ("good_count", "reject_count", "speed")
 
 CODES = ("frozen", "gap", "counter_reset", "counter_rollover", "counter_backwards", "out_of_range", "bad_quality",
-         "future_timestamp", "clock_drift", "duplicate_stop", "link_gap")
+         "future_timestamp", "clock_drift", "duplicate_stop", "link_gap",
+         "source_clock")
 TITLES = {
     "frozen": "Frozen", "gap": "Gap in the data", "counter_reset": "Counter reset", "counter_rollover": "Counter rollover",
     "counter_backwards": "Counter went backwards", "out_of_range": "Value outside physical limits",
     "bad_quality": "Bad or uncertain quality", "future_timestamp": "Timestamp from the future",
     "clock_drift": "Collector clock off", "duplicate_stop": "Duplicate stop", "link_gap": "Not read",
+    "source_clock": "Source clock wrong",
 }
 ROLE_LABELS = {"run_state": "machine state", "good_count": "good count", "reject_count": "reject count",
                "fault_code": "stop reason", "speed": "speed"}
@@ -288,7 +292,7 @@ def counter_deltas(samples: Sequence[Sample], *, counter_max: Optional[float] = 
 def _fix(code: str) -> Optional[str]:
     return {"frozen": "connection", "gap": "connection", "bad_quality": "connection", "future_timestamp": "connection",
             "link_gap": "connection",
-            "clock_drift": "connection", "out_of_range": "mapping", "counter_backwards": "mapping"}.get(code)
+            "clock_drift": "connection", "source_clock": "connection", "out_of_range": "mapping", "counter_backwards": "mapping"}.get(code)
 
 
 def _mk(spec: SignalSpec, code: str, severity: Severity, start: datetime, end: Optional[datetime], detail: str, *,
@@ -538,7 +542,8 @@ def trust_for(kpi: str, *, specs: Sequence[SignalSpec], quality: Mapping[str, Si
 def assess(specs: Sequence[SignalSpec], samples: Mapping[str, Sequence[Sample]], *, start: datetime, end: datetime,
            now: datetime, clock_drift_seconds: Optional[float] = None, stops: Sequence[StopRef] = (),
            state_rule: StateRule = DEFAULT_STATE_RULE,
-           link_gaps: Sequence[tuple[datetime, datetime, Sequence[str]]] = ()) -> Assessment:
+           link_gaps: Sequence[tuple[datetime, datetime, Sequence[str]]] = (),
+           wrong_clocks: Sequence[tuple[Sequence[str], str, Severity]] = ()) -> Assessment:
     """All checks for a line's mapped signals, and a trust label for each KPI (line level and per machine)."""
     by_machine: dict[str, list[SignalSpec]] = {}
     for sp in specs:
@@ -556,6 +561,9 @@ def assess(specs: Sequence[SignalSpec], samples: Mapping[str, Sequence[Sample]],
                    f"the connection dropped and nothing could be read from {_fmt(a)} to {_fmt(b)} "
                    f"({_span((b - a).total_seconds() / 60)}); it is not counted as running or stopped")
                for a, b, addresses in link_gaps if not addresses or sp.address in addresses]
+        if sp.role == "run_state":                                        # said once per machine, on its state
+            fs += [_mk(sp, "source_clock", severity, start, None, detail)
+                   for addresses, detail, severity in wrong_clocks if sp.address in addresses]
         last = next((s for s in reversed(ss) if s.value is not None), None)
         quality[sp.address] = SignalQuality(sp, len(ss), last.ts if last else None, last.value if last else None,
                                             tuple(fs))
@@ -564,7 +572,9 @@ def assess(specs: Sequence[SignalSpec], samples: Mapping[str, Sequence[Sample]],
     kpis = {k: trust_for(k, specs=specs, quality=quality, start=start, end=end) for k in KPIS}
     per_machine = {mid: {k: trust_for(k, specs=sps, quality=quality, start=start, end=end) for k in KPIS}
                    for mid, sps in by_machine.items()}
-    if any(f.code in ("clock_drift", "duplicate_stop") for f in extra):
+    extra += [f for q in quality.values() for f in q.findings
+              if f.code == "source_clock" and f.severity == "problem"]
+    if any(f.code in ("clock_drift", "duplicate_stop", "source_clock") for f in extra):
         for k, t in list(kpis.items()):
             if t.status == "trusted":
                 kpis[k] = Trust("check", tuple(f.detail for f in extra[:3]))
@@ -595,7 +605,24 @@ def assess_inputs(inputs: Any, *, start: datetime, end: datetime, now: datetime)
                                                      r.received_at))
     stops = [StopRef(str(x.machine_id), x.started_at, x.ended_at, x.reason_code, str(x.id)) for x in inputs.stops]
     return assess(specs, data, start=start, end=end, now=now, clock_drift_seconds=inputs.drift_seconds, stops=stops,
-                  link_gaps=[(g.start, g.end, ()) for g in getattr(inputs, "link_gaps", ())])
+                  link_gaps=[(g.start, g.end, ()) for g in getattr(inputs, "link_gaps", ())],
+                  wrong_clocks=_wrong_clocks(getattr(inputs, "clocks", ())))
+
+
+def _wrong_clocks(clocks: Sequence[Any]) -> list[tuple[Sequence[str], str, Severity]]:
+    """From the store's clock facts: a wrong clock is a problem, or a note when the accepted correction covers it."""
+    out: list[tuple[Sequence[str], str, Severity]] = []
+    for c in clocks:
+        if not source_clock.wrong(c.verdict) or c.offset_s is None:
+            continue
+        if c.verdict != "jumping" and c.corrected_s is not None \
+                and abs(c.offset_s - c.corrected_s) < source_clock.LIMIT_S:
+            out.append((c.addresses, f"{c.label}: its clock is still wrong and the numbers are corrected by the "
+                                     f"{source_clock.about(c.corrected_s)} a person accepted. "
+                                     f"{source_clock.FIX_AT_PLANT}", "note"))
+        else:
+            out.append((c.addresses, source_clock.describe(c.label, c.verdict, c.offset_s, c.hint), "problem"))
+    return out
 
 
 def _text(v: str) -> Any:

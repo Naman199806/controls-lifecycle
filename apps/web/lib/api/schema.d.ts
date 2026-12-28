@@ -2111,6 +2111,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/clocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Clocks */
+        get: operations["clocks_clocks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/collector-fleet": {
         parameters: {
             query?: never;
@@ -2659,6 +2676,41 @@ export interface paths {
         get: operations["browse_connections__connection_id__browse_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{connection_id}/clock-correction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept */
+        post: operations["accept_connections__connection_id__clock_correction_post"];
+        /** Undo */
+        delete: operations["undo_connections__connection_id__clock_correction_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{connection_id}/clock-correction/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End */
+        post: operations["end_connections__connection_id__clock_correction_end_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -24360,6 +24412,66 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** ClockMachine */
+        ClockMachine: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** ClockOut */
+        ClockOut: {
+            /**
+             * Connection Id
+             * Format: uuid
+             */
+            connection_id: string;
+            correction: components["schemas"]["CorrectionOut"] | null;
+            /**
+             * Hint
+             * @description zone_or_dst: the difference is about whole hours
+             */
+            hint: string | null;
+            /** Label */
+            label: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Machines */
+            machines: components["schemas"]["ClockMachine"][];
+            /** Measured At */
+            measured_at: string | null;
+            /**
+             * Offset S
+             * @description Received minus the value's own time: positive when behind
+             */
+            offset_s: number | null;
+            /**
+             * Reason
+             * @description Why it cannot be told: older_collector, history, too_few, uneven, collector_time or not_heard
+             */
+            reason: string | null;
+            /**
+             * Residual S
+             * @description What the numbers are still off by: the measured difference less the correction that applies now
+             */
+            residual_s: number | null;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "ok" | "behind" | "ahead" | "jumping" | "cannot_tell";
+        };
+        /** ClocksOut */
+        ClocksOut: {
+            /** Items */
+            items: components["schemas"]["ClockOut"][];
+        };
         /** CloseIn */
         CloseIn: {
             /** Reason */
@@ -25358,6 +25470,36 @@ export interface components {
             source_machine_id: string;
             /** Your Name */
             your_name?: string | null;
+        };
+        /** CorrectionIn */
+        CorrectionIn: {
+            /**
+             * From
+             * Format: date-time
+             */
+            from: string;
+            /** Seconds */
+            seconds: number;
+        };
+        /** CorrectionOut */
+        CorrectionOut: {
+            /**
+             * Accepted At
+             * Format: date-time
+             */
+            accepted_at: string;
+            /**
+             * From Ts
+             * Format: date-time
+             */
+            from_ts: string;
+            /**
+             * Seconds
+             * @description Added to the source's own times; positive when its clock is behind
+             */
+            seconds: number;
+            /** Until Ts */
+            until_ts?: string | null;
         };
         /** CountOut */
         CountOut: {
@@ -27570,6 +27712,14 @@ export interface components {
         EnabledIn: {
             /** Enabled */
             enabled: boolean;
+        };
+        /** EndIn */
+        EndIn: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
         };
         /** EndedPilotOut */
         EndedPilotOut: {
@@ -30271,6 +30421,7 @@ export interface components {
             resubscribed?: components["schemas"]["ResubscribedIn"] | null;
             /** Sent At */
             sent_at?: string | null;
+            source_clock?: components["schemas"]["SourceClockIn"] | null;
             /**
              * Status
              * @enum {string}
@@ -52512,6 +52663,28 @@ export interface components {
             /** Title */
             title?: string | null;
         };
+        /**
+         * SourceClockIn
+         * @description What the collector measured about this source's clock (brief 366): received minus the value's own time, in
+         *     seconds, summarised. ``rules.source_clock`` reads it; no value is changed.
+         */
+        SourceClockIn: {
+            /** Buckets */
+            buckets: number;
+            /** Low S */
+            low_s?: number | null;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "subscription" | "query" | "none";
+            /** Span S */
+            span_s: number;
+            /** Typical S */
+            typical_s?: number | null;
+            /** Values */
+            values: number;
+        };
         /** SourceIn */
         SourceIn: {
             /** Href */
@@ -65104,6 +65277,38 @@ export interface operations {
             };
         };
     };
+    clocks_clocks_get: {
+        parameters: {
+            query?: {
+                line_id?: string | null;
+                machine_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClocksOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_collectors_collector_fleet_get: {
         parameters: {
             query?: {
@@ -66196,6 +66401,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BrowseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_connections__connection_id__clock_correction_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undo_connections__connection_id__clock_correction_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    end_connections__connection_id__clock_correction_end_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EndIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockOut"];
                 };
             };
             /** @description Validation Error */

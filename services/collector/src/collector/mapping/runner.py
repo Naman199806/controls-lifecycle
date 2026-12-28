@@ -29,6 +29,7 @@ import httpx
 
 from collector.errors import CollectorConfigError
 from collector.mapping.buffer import SignalBuffer
+from collector.mapping.clock import ClockMeter
 from collector.mapping.config import ConnectionConfig
 from collector.mapping.signal_map import load_signal_map
 from collector.mapping.uplink import SignalMap, Uplink
@@ -87,6 +88,16 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
         buffer.add([v])
         stats["values"] += 1
 
+    # brief 366: how far the source's clock is from the server's, from live changes only
+    meter = ClockMeter("none" if not source.own_time else
+                       "query" if type(source).subscribe is Source.subscribe else "subscription")
+
+    def on_live(v: Value) -> None:
+        arrived = uplink.server_time()
+        if arrived is not None:
+            meter.note(v, arrived, clock())
+        on_value(v)
+
     def keep_gaps(gaps: list[SourceGap]) -> None:
         for g in gaps:
             buffer.add_gap(g.start, g.end, g.reason, g.addresses)
@@ -101,7 +112,7 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
                                              "reason": recovered["reason"][:500], "count": stats["resubscribes"]}
         await asyncio.to_thread(uplink.send_health, status, buffered=buffer.count(),
                                 error=None if stats["connected"] else stats["last_error"], quiet_for_s=quiet,
-                                resubscribed=again,
+                                resubscribed=again, source_clock=meter.report(clock()),
                                 waiting_nodes=source._waiting_nodes() if stats["connected"] else ())
 
     async def current_values(addresses: list[str]) -> Optional[list[Value]]:
@@ -127,7 +138,8 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
         if not source._direct_read:                          # a broker sends nothing again on the same session
             await source.close()
             await source.connect()
-        await source.subscribe(addresses, on_value, period_ms=cfg.period_ms)
+        meter.hold(clock())
+        await source.subscribe(addresses, on_live, period_ms=cfg.period_ms)
         watch.subscribed(addresses)
         got = [v for v in await current_values(addresses) or [] if v.good]
         source._rewind({v.address: v.ts for v in got})
@@ -144,6 +156,7 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
             resumed = False
             try:
                 if kept:
+                    meter.hold(clock())                              # what was queued arrives first: it is old
                     resumed = await source.resume()
                     if not resumed:
                         await source.close()
@@ -189,7 +202,8 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
                             await source.unsubscribe()
                             if m.addresses:
                                 watch.subscribed(m.addresses)
-                                await source.subscribe(m.addresses, on_value, period_ms=cfg.period_ms)
+                                meter.hold(clock())
+                                await source.subscribe(m.addresses, on_live, period_ms=cfg.period_ms)
                             current = m.addresses
                             stats["subscribed"] = len(current)
                         if not current and listed is not None and source.lists_by_listening:
@@ -206,6 +220,7 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
                                 stats["values"] += 1
                         keep_gaps(gaps)
                         lost = None
+                        meter.hold(clock())
                     if current and clock() >= next_watch:
                         next_watch = clock() + watch_every
                         await check_delivery(current)
@@ -216,6 +231,7 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
             except Exception as e:
                 stats["last_error"] = scrub(f"{type(e).__name__}: {e}")
                 stats["reconnects"] = stats.get("reconnects", 0) + 1
+                meter.hold(clock())
                 log.warning("connection source lost; reconnecting", extra={"kind": cfg.kind})
                 if lost is None:
                     lost = (buffer.anchors(), buffer.heard())

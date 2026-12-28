@@ -12,6 +12,7 @@ import { useLoad } from "@/features/plants/use-load";
 import { LineTabs } from "@/features/lines/line-tabs";
 import { getDataQuality } from "@/features/data-quality/api";
 import { DataHealthView } from "@/features/data-quality/health-view";
+import { ClockNote } from "@/features/source-clock/lazy";
 import { API_CONFIGURED } from "@/lib/api";
 
 function DataHealthInner() {
@@ -50,6 +51,7 @@ function DataHealthInner() {
           </div>
         } />
       <LineTabs lineId={line.id} />
+      <ClockNote lineId={line.id} />
       {health.error != null ? <ErrorNotice error={health.error} />
         : !health.data ? <SkeletonRows rows={6} label="Checking the data" />
         : <DataHealthView data={health.data} />}

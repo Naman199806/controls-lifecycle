@@ -1,0 +1,19 @@
+{
+ "read": {
+  "/clocks": "shared"
+ },
+ "write": {
+  "DELETE /connections/{connection_id}/clock-correction": {
+   "group": "plant",
+   "action": "connections.edit"
+  },
+  "POST /connections/{connection_id}/clock-correction": {
+   "group": "plant",
+   "action": "connections.edit"
+  },
+  "POST /connections/{connection_id}/clock-correction/end": {
+   "group": "plant",
+   "action": "connections.edit"
+  }
+ }
+}

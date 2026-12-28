@@ -7,6 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Skeleton } from "@/components/ui/primitives";
 import { API_CONFIGURED } from "@/lib/api";
+import { ClockNote } from "../source-clock/lazy";
 import { getSummary } from "./api";
 import { ageLabel, merge, pct, SECTION_TITLES, shown } from "./logic";
 import type { MachineSummary, SectionKey, Sections } from "./types";
@@ -197,6 +198,7 @@ export function MachineCardBody({ machineId, name, omit }: {
         {!API_CONFIGURED && <Badge>Sample data</Badge>}
       </div>
       {error != null && <ErrorNotice error={error} />}
+      <ClockNote machineId={machineId} compact />
       <TemporaryRepairs machineId={machineId} compact />
       {!summary && error == null && <div aria-label="Loading machine card" className="space-y-2"><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></div>}
       {summary && shown(summary).filter((key) => !omit?.includes(key)).map((key) => <Block key={key} name={key} sections={summary.sections} />)}

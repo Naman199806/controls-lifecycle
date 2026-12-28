@@ -13,6 +13,7 @@ import { getLine, getPlant } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { LineTabs } from "@/features/lines/line-tabs";
+import { ClockNote } from "@/features/source-clock/lazy";
 import { Tabs } from "@/components/ui/tabs";
 import { ReviewView } from "@/features/review/review-view";
 import { CarriedReview } from "@/features/carry/review-section";
@@ -85,6 +86,7 @@ function Inner() {
               <Button ref={meetingButton} size="sm" variant="primary" onClick={() => setModeOpen(true)} className="min-h-11 md:min-h-0">Start meeting mode</Button>
             </div>)} />
         <LineTabs lineId={line.id} />
+        <ClockNote lineId={line.id} />
       </div>
       {review.error != null ? <ErrorNotice error={review.error} />
         : !r ? <SkeletonRows rows={8} label="Loading the weekly review" /> : (

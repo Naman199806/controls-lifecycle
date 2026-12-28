@@ -10,6 +10,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { getOpsStatus } from "./api";
 import { ALERT_LABEL, OVERALL_LABEL, SITE_LABEL, SITE_TONE, age, budgetLeft, budgetTone, clockLabel, p95Label, percent } from "./logic";
+import { PC_CLOCK_LIMIT_S, pcClock } from "../source-clock/logic";
+import { useT } from "@/lib/i18n/use-locale";
 import type { OpsAlert, OpsSite, OpsStatus } from "./types";
 
 function Alerts({ alerts }: { alerts: OpsAlert[] }) {
@@ -28,6 +30,7 @@ function Alerts({ alerts }: { alerts: OpsAlert[] }) {
 }
 
 function Sites({ rows, now }: { rows: OpsSite[]; now: number }) {
+  const { t } = useT();
   if (!rows.length) return <EmptyState title="No collector has reported yet" body="Each collector sends a heartbeat every minute once it is running. Install steps: docs/runbooks/collector-install.md." />;
   return (
     <Table caption="Collector health by site">
@@ -43,7 +46,8 @@ function Sites({ rows, now }: { rows: OpsSite[]; now: number }) {
               <Td>{age(Math.max(0, beat))} ago</Td>
               <Td>{s.data_age_s === null ? "no data yet" : `${age(s.data_age_s)} old`}</Td>
               <Td className="tabular-nums">{percent(s.buffer_fraction)}<div className="text-xs text-ink-muted">{s.buffer_depth.toLocaleString("en-US")} of {s.buffer_capacity.toLocaleString("en-US")}</div></Td>
-              <Td className="tabular-nums">{clockLabel(s.clock_offset_s)}</Td>
+              <Td className="tabular-nums">{clockLabel(s.clock_offset_s)}
+                {s.clock_offset_s !== null && Math.abs(s.clock_offset_s) > PC_CLOCK_LIMIT_S && <div className="max-w-60 text-xs text-ink-muted">{pcClock(s.clock_offset_s, t)}</div>}</Td>
               <Td className="font-mono text-xs">{s.version}</Td>
             </tr>
           );

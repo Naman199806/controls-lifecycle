@@ -9,7 +9,9 @@ import { getLine, getPlant, listMachines } from "../plants/api";
 import { useLoad } from "../plants/use-load";
 import { getLayout, getMapLive } from "./api";
 import { sampleMachines } from "./mock";
-import { constraintOf, trackActive } from "./state";
+import { machineOffsets } from "../source-clock/logic";
+import { useClocks } from "../source-clock/use-clocks";
+import { constraintOf, orderInDoubt, trackActive } from "./state";
 
 /** A publish reaches people with the map open this soon (brief 353); the place they are at is in the address. */
 const LAYOUT_POLL_MS = 30_000;
@@ -32,10 +34,15 @@ export function useLineMap(id: string, sample: number) {
     if (!ready) return null;
     const data = await getMapLive(id, lineName, mock);
     active.current = trackActive(active.current, data.machines);
-    return { data, constraintId: constraintOf(active.current, data.machines) };
+    return { data, constraintId: constraintOf(active.current, data.machines), active: active.current };
   }, POLL_MS, [id, ready, mock.length]);
 
-  return { ctx, lineName, mock, layout, live, error: ctx.error ?? live.error ?? layout.error };
+  // Two starts closer together than their clocks differ: no machine is named, and the page says why (brief 366).
+  const { clocks } = useClocks({ lineId: id });
+  const order = live.data ? orderInDoubt(live.data.active, machineOffsets(clocks)) : null;
+  const said = order && live.data ? { ...live, data: { ...live.data, constraintId: null } } : live;
+
+  return { ctx, lineName, mock, layout, live: said, order, error: ctx.error ?? live.error ?? layout.error };
 }
 
 /** Offline build only: ?sample=60 draws that many made-up machines (speed and layout checks). */

@@ -18,6 +18,7 @@ import {
   getBrowse, getConnection, getHealth, getMap, getPreview, listEvents, saveMap, setAutoIncident, setConnectionOn,
   simulateCollectorTest,
 } from "./api";
+import { ClockPanel } from "../source-clock/clock-panel";
 import { READ_ONLY } from "./connections-view";
 import { ProgramMapping } from "./program-mapping";
 import { SignalApproval } from "./signal-approval";
@@ -358,6 +359,7 @@ function TurnOnStep({ c, onChanged }: { c: Connection; onChanged: () => void }) 
           {error != null && <ErrorNotice error={error} />}
         </div>
       </Card>
+      <ClockPanel lineId={c.line_id} connectionId={c.id} />
       <HealthPanel c={c} />
     </div>
   );

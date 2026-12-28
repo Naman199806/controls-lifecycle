@@ -14807,6 +14807,162 @@
         "title": "ClauseOut",
         "type": "object"
       },
+      "ClockMachine": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "ClockMachine",
+        "type": "object"
+      },
+      "ClockOut": {
+        "properties": {
+          "connection_id": {
+            "format": "uuid",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "correction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CorrectionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "zone_or_dst: the difference is about whole hours",
+            "title": "Hint"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machines": {
+            "items": {
+              "$ref": "#/components/schemas/ClockMachine"
+            },
+            "title": "Machines",
+            "type": "array"
+          },
+          "measured_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measured At"
+          },
+          "offset_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Received minus the value's own time: positive when behind",
+            "title": "Offset S"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it cannot be told: older_collector, history, too_few, uneven, collector_time or not_heard",
+            "title": "Reason"
+          },
+          "residual_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the numbers are still off by: the measured difference less the correction that applies now",
+            "title": "Residual S"
+          },
+          "verdict": {
+            "enum": [
+              "ok",
+              "behind",
+              "ahead",
+              "jumping",
+              "cannot_tell"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connection_id",
+          "line_id",
+          "label",
+          "verdict",
+          "offset_s",
+          "reason",
+          "hint",
+          "measured_at",
+          "machines",
+          "correction",
+          "residual_s"
+        ],
+        "title": "ClockOut",
+        "type": "object"
+      },
+      "ClocksOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ClockOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ClocksOut",
+        "type": "object"
+      },
       "CloseIn": {
         "properties": {
           "reason": {
@@ -17750,6 +17906,64 @@
           "source_machine_id"
         ],
         "title": "CopyIn",
+        "type": "object"
+      },
+      "CorrectionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "format": "date-time",
+            "title": "From",
+            "type": "string"
+          },
+          "seconds": {
+            "title": "Seconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "seconds",
+          "from"
+        ],
+        "title": "CorrectionIn",
+        "type": "object"
+      },
+      "CorrectionOut": {
+        "properties": {
+          "accepted_at": {
+            "format": "date-time",
+            "title": "Accepted At",
+            "type": "string"
+          },
+          "from_ts": {
+            "format": "date-time",
+            "title": "From Ts",
+            "type": "string"
+          },
+          "seconds": {
+            "description": "Added to the source's own times; positive when its clock is behind",
+            "title": "Seconds",
+            "type": "number"
+          },
+          "until_ts": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until Ts"
+          }
+        },
+        "required": [
+          "seconds",
+          "from_ts",
+          "accepted_at"
+        ],
+        "title": "CorrectionOut",
         "type": "object"
       },
       "CountOut": {
@@ -23775,6 +23989,21 @@
           "enabled"
         ],
         "title": "EnabledIn",
+        "type": "object"
+      },
+      "EndIn": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "at"
+        ],
+        "title": "EndIn",
         "type": "object"
       },
       "EndedPilotOut": {
@@ -31260,6 +31489,16 @@
               }
             ],
             "title": "Sent At"
+          },
+          "source_clock": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceClockIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "status": {
             "enum": [
@@ -94892,6 +95131,72 @@
         "title": "SopUpdateIn",
         "type": "object"
       },
+      "SourceClockIn": {
+        "additionalProperties": false,
+        "description": "What the collector measured about this source's clock (brief 366): received minus the value's own time, in\nseconds, summarised. ``rules.source_clock`` reads it; no value is changed.",
+        "properties": {
+          "buckets": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Buckets",
+            "type": "integer"
+          },
+          "low_s": {
+            "anyOf": [
+              {
+                "maximum": 1000000000.0,
+                "minimum": -1000000000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low S"
+          },
+          "method": {
+            "enum": [
+              "subscription",
+              "query",
+              "none"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "span_s": {
+            "maximum": 86400.0,
+            "minimum": 0.0,
+            "title": "Span S",
+            "type": "number"
+          },
+          "typical_s": {
+            "anyOf": [
+              {
+                "maximum": 1000000000.0,
+                "minimum": -1000000000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typical S"
+          },
+          "values": {
+            "minimum": 0.0,
+            "title": "Values",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "method",
+          "values",
+          "buckets",
+          "span_s"
+        ],
+        "title": "SourceClockIn",
+        "type": "object"
+      },
       "SourceIn": {
         "properties": {
           "href": {
@@ -124930,6 +125235,73 @@
         ]
       }
     },
+    "/clocks": {
+      "get": {
+        "operationId": "clocks_clocks_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "line_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Line Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "machine_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Machine Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClocksOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Clocks",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
     "/collector-fleet": {
       "get": {
         "operationId": "list_collectors_collector_fleet_get",
@@ -126534,6 +126906,153 @@
           }
         },
         "summary": "Browse",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/connections/{connection_id}/clock-correction": {
+      "delete": {
+        "operationId": "undo_connections__connection_id__clock_correction_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Undo",
+        "tags": [
+          "connections"
+        ]
+      },
+      "post": {
+        "operationId": "accept_connections__connection_id__clock_correction_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Accept",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/connections/{connection_id}/clock-correction/end": {
+      "post": {
+        "operationId": "end_connections__connection_id__clock_correction_end_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "End",
         "tags": [
           "connections"
         ]
