@@ -11,6 +11,7 @@ One job: the HTTP edge (FastAPI): auth, permissions, one route file per resource
 - Plant PC warnings (brief 367): `plant_pc.py` takes the heartbeat's `pc` block, tracks each problem in `collector_pc` and tells our side once; `routes/plant_pc.py` answers `GET /plant-pc`, and `/collector-fleet` carries the same line.
 
 ## Does
+Brief 370: `core/collector_keys.py` holds a collector's key to the collector's routes (main.py turns it on).
 `core/self_serve.py` (brief 325) finds the company of a token that carries none, from the person's memberships. It and `core/deprovision.py` remember nothing in production (brief 330): removal and role changes count on the next request.
 Brief 335: the permission role comes from the job (`store.permissions.role_for_job`), never from the view (`PUT /me/profile`); no job is floor work only; SCIM `roles` sets the job. `routes/tenants.py` (briefs 40, 330): members with names (emails for owner/admin only), job changes, invites with a job and line, list and cancel.
 

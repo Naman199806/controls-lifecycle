@@ -782,6 +782,11 @@ def compare(item_id: UUID, a: UUID, b: UUID, principal=Depends(require("plant:re
                       side_by_side=oa.previewable and ob.previewable)
 
 
+def _csv_cell(v: str) -> str:
+    """A spreadsheet cannot run a cell of the index as a formula (brief 370)."""
+    return "'" + v if v[:1] in ("=", "+", "-", "@", "\t", "\r") else v
+
+
 @router.get("/lines/{line_id}/library/export.zip", response_class=Response,
             responses={200: {"content": {"application/zip": {}}}})
 def export_zip(line_id: UUID, principal=Depends(require("plant:read"))) -> Response:
@@ -810,9 +815,10 @@ def export_zip(line_id: UUID, principal=Depends(require("plant:read"))) -> Respo
                     path = (f"{it.kind}/{_safe_name(it.title, 60)}-{str(it.id)[-6:]}/"
                             f"rev-{_safe_name(r.label, 20)}-{_safe_name(r.filename or 'file')}")
                     z.writestr(path, data)
-                w.writerow([it.kind, it.title, it.machine_name or "", " ".join(it.tags), r.label, r.status,
-                            r.approver_name or "", r.released_at.isoformat() if r.released_at else "",
-                            r.change_note or "", r.filename or "", r.sha256 or "", path])
+                w.writerow([_csv_cell(x) for x in (
+                    it.kind, it.title, it.machine_name or "", " ".join(it.tags), r.label, r.status,
+                    r.approver_name or "", r.released_at.isoformat() if r.released_at else "",
+                    r.change_note or "", r.filename or "", r.sha256 or "", path)])
             if not revs:
                 w.writerow([it.kind, it.title, it.machine_name or "", " ".join(it.tags), "", "no revision", "", "", "",
                             "", "", ""])

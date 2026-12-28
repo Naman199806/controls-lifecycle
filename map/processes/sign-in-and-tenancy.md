@@ -24,6 +24,8 @@ The tenant comes from `app_metadata.tenant_id` and never from `user_metadata`, w
 1. `Authenticator.authenticate` tries JWT, then API key (SHA-256 looked up), then dev mode (`core/auth.py:226`, `:263`); SSO-required tenants must use their IdP.
 2. A route declares its permission with `require_permission` (`core/permissions.py:62`); 401 `AUTH_INVALID` means unknown caller, 403 `FORBIDDEN` means known and refused.
 3. The route opens `tenant_session(engine, tenant_id, user_id)` (`store/session.py:47`), which sets the claims the policies read.
+A collector's key (only `ingest:write` and `jobs:read`) is also held to the collector's own routes (`core/collector_keys.py`); a route the collector starts to use is added there. `tests/security/break_in` attacks every route on each PR.
+
 4. Every tenant policy is `tenant_id in (select my_tenant_ids())` (`db/migrations/0001_core_schema.sql:24`, `:203`); `db/tests` fail a new table without it.
 
 ## If you change this

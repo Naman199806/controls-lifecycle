@@ -1,0 +1,85 @@
+name: Try to break in
+
+# Brief 370: our own platform, started on the runner, attacked as a stranger, an operator, another company, and with a
+# stolen, revoked or expired credential. Two sample companies, synthetic data only. Never against a hosted site.
+# The walk of every route runs on every PR (under 5 minutes); links, uploads and the plant PC run weekly, and on a PR
+# that changes these tests.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore: ["tasks/**", "docs/**", "**/*.md"]
+  schedule:
+    - cron: "41 3 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: break-in-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  BREAK_IN_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+
+jobs:
+  walk:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
+      - run: python3 scripts/ci/docker_images.py postgres
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r tests/e2e/requirements.txt
+      - name: Attack every route
+        run: pytest -q -rxX -s tests/security/break_in/test_break_in_walk.py tests/security/break_in/test_break_in_rules.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: break-in-walk
+          path: |
+            tests/stack/out/break_in_report.json
+            tests/stack/out/api.log
+          retention-days: 7
+
+  the-rest:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: On a PR, only when these tests change
+        id: run
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -z "$BASE" ] || ! git diff --quiet "$BASE"...HEAD -- tests/security/break_in .github/workflows/break-in.yml; then
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.run.outputs.yes
+        run: |
+          echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"
+          python3 scripts/ci/docker_images.py postgres
+      - if: steps.run.outputs.yes
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: steps.run.outputs.yes
+        run: pip install -r tests/e2e/requirements.txt
+      - if: steps.run.outputs.yes
+        run: >-
+          pytest -q -rxX tests/security/break_in/test_break_in_links.py tests/security/break_in/test_break_in_uploads.py
+          tests/security/break_in/test_break_in_plant_pc.py
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.run.outputs.yes
+        with:
+          name: break-in-rest-log
+          path: tests/stack/out/api.log
+          retention-days: 7

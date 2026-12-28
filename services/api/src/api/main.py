@@ -25,6 +25,7 @@ def create_app() -> FastAPI:
     # Brief 230: one check on every read of a department's, another person's or an admin-only record (routes/access.py).
     # Brief 328: and one on every change (core/write_rules.py).
     app = FastAPI(title="Controls Lifecycle API", version="0.2.0", dependencies=[Depends(enforce_access), Depends(enforce_write_rules)])
+    app.state.hold_collector_keys = True  # brief 370: core/collector_keys.py
     install(app)
     install_security(app)  # brief 295: security headers + per-credential write limits
     # Metrics are not public: scrape with an API key that has metrics:read (or admin).

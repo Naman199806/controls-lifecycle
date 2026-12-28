@@ -14,6 +14,8 @@ Code: `services/api/src/api/core/auth.py`. Tests: `services/api/tests/core/test_
 
 User scopes come from `app_metadata.scopes` (list). For service keys the `admin` scope satisfies any scope; for users it does not, so a user needs each scope a route asks for.
 
+A key that holds no scope but `ingest:write` and `jobs:read` (a collector's key) is also held to the routes the collector calls (`api/core/collector_keys.py`, brief 370); anywhere else it gets 403. A script that imports files through other routes needs a key with a further scope.
+
 ## Config (env)
 `APP_ENV`, `SUPABASE_JWT_SECRET`, `SUPABASE_JWKS_URL`, `SUPABASE_JWT_AUD` (default `authenticated`), `SUPABASE_JWT_ISS` (optional, checked when set).
 

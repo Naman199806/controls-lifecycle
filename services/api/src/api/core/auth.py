@@ -32,7 +32,7 @@ from fastapi import Depends, HTTPException, Request
 
 from ai.core import switch as ai_switch
 
-from . import deprovision, self_serve
+from . import collector_keys, deprovision, self_serve
 from . import sso as sso_mod
 from .request_id import tenant_id_var
 
@@ -337,6 +337,12 @@ class Authenticator:
             principal = authenticator.authenticate(request)
             if scope is not None and not principal.has_scope(scope):
                 log.info("auth forbidden", extra={"scope": scope, "tenant_id_checked": principal.tenant_id})
+                raise HTTPException(403, "Not allowed to perform this action")
+            # Brief 370: a collector's key is held to the collector's routes. The app turns this on (main.py).
+            if (getattr(request.app.state, "hold_collector_keys", False)
+                    and collector_keys.is_collector_key(principal.kind, principal.scopes)
+                    and not collector_keys.allowed(request.method, getattr(request.scope.get("route"), "path", ""))):
+                log.info("auth forbidden", extra={"reason": "collector key", "tenant_id_checked": principal.tenant_id})
                 raise HTTPException(403, "Not allowed to perform this action")
             # Not reset on exit: each request runs in its own context, and the access-log middleware
             # reads the tenant after the response, so the value must outlive this dependency.
