@@ -278,3 +278,5 @@ Teams, or your identity provider. We name them in writing before they receive yo
 | Untrusted XML is parsed with `defusedxml` only; PDFs are read as text. | `tests/security/test_xml_entities.py`, `packages/parser/src/parser/documents/pdf.py` |
 
 No external penetration test has been done; one is planned and not yet scheduled.
+
+**What we tried ourselves.** In December 2026 we attacked our own platform, started on our own test machines, as a stranger, an operator, another company's admin, and someone holding a stolen, expired or revoked key or a shared link. Every route is walked on each code change; uploads, links, sign-in and the plant PC collector are attacked weekly (`tests/security/break_in/`). We found and fixed: records that could name another company's plant, line, machine or file; a collector key that reached more than a collector uses; spreadsheet formulas in one export; and several requests that made the server fail instead of refusing. Still open and tracked: a collector key is not tied to its own connections or line (medium), and two low findings on references to people and to outside chat workspaces. No outside company has tested it yet.

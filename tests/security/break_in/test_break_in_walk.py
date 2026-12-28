@@ -137,7 +137,10 @@ class Walk:
                     self.refused_without_admin[op.key] = t.status == 403
                     self.counts["a_reached"] += c.status not in (401, 403)
                     self.counts["a_invalid"] += c.status == 422
-                what = bi_walk.leaked(t, theirs, self.world.victim_ids, bi_world.MARK)
+                # A company's export is its own rows, and by now they hold the ids this walk had it type into free-text
+                # fields. The other company's text must still not be there.
+                ids = frozenset() if op.path == "/tenant/export" else self.world.victim_ids
+                what = bi_walk.leaked(t, theirs, ids, bi_world.MARK)
                 if what:
                     self.add("leak", op, f"{label}: {t.status} shows {what} {theirs.url} {theirs.json}")
                 if max(t.status, c.status) >= 500 and {t.status, c.status} - {503}:
