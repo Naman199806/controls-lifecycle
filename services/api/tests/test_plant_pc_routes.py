@@ -119,7 +119,7 @@ def test_a_reported_start_time_reaches_the_restart_rule(env):
 
 def test_the_web_shows_the_same_steps_as_the_notice(env):
     for lang in ("en", "es"):
-        words = json.loads((ROOT / f"apps/web/lib/i18n/{lang}.json").read_text(encoding="utf-8"))
+        words = json.loads((ROOT / f"apps/web/messages/connect/{lang}.json").read_text(encoding="utf-8"))
         for code, steps in rules.STEPS.items():
             keys = [f"plant_pc.step.{_group(code)}.1", f"plant_pc.step.{_group(code, 2)}.2",
                     f"plant_pc.step.{_group(code, 2)}.3"]

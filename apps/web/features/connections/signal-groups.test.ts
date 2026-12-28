@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import en from "../../messages/connect/en.json" with { type: "json" };
-import es from "../../lib/i18n/es.json" with { type: "json" };
+import es from "../../messages/connect/es.json" with { type: "json" };
 import { translator } from "../../lib/i18n/all";
 import {
   approveBody, cycleFor, groupNow, groupRule, groupTitle, heldText, itemKey, toTurnOn, valuesMissing, waitingCount, whyText,

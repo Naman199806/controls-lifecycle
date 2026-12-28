@@ -276,7 +276,6 @@ class Journey:
             unread = screen.get_by_text("No value read yet")            # the collector reads them within a minute
             end = time.monotonic() + 240
             while unread.count() and time.monotonic() < end:
-                run.plant.rebirth()                 # an MQTT node sends a value only on change: its operator does this
                 page.wait_for_timeout(10_000)
             expect(unread).to_have_count(0)
             spelled = {m.tag: m.name for m in P.MACHINES}

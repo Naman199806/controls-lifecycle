@@ -122,6 +122,15 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
             log.warning("could not read the current values", extra={"kind": cfg.kind}, exc_info=True)
             return None
 
+    async def last_heard(added: list[str]) -> None:
+        """For tags just added to the map: the value heard before, with its own time. Without it a tag that rarely
+        changes shows nothing until it does."""
+        await asyncio.sleep(0)                                # what subscribe() itself handed over comes first
+        have = buffer.anchors()
+        for v in await current_values(added) or [] if added else []:
+            if v.address not in have or have[v.address] < v.ts:
+                on_value(v)
+
     async def check_delivery(addresses: list[str]) -> None:
         """Connected, but is anything arriving? If not: subscribe again, take the current values, say why."""
         if source._direct_read:
@@ -204,6 +213,8 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
                                 watch.subscribed(m.addresses)
                                 meter.hold(clock())
                                 await source.subscribe(m.addresses, on_live, period_ms=cfg.period_ms)
+                                if not source._direct_read:           # it sends on change only: a quiet tag says nothing
+                                    await last_heard(sorted(set(m.addresses) - set(current)))
                             current = m.addresses
                             stats["subscribed"] = len(current)
                         if not current and listed is not None and source.lists_by_listening:
