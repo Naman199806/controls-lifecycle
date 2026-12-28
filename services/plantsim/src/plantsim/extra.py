@@ -40,8 +40,10 @@ def extra_checks(sc: Scenario, truth: GroundTruth, ev) -> list[Check]:
                              f"truth {want} active at the end of the shift, stored {last}"))
             if sc.has("alarm_flood"):
                 if kind == "mqtt":
-                    out.append(Check("mqtt: every alarm change is stored once", len(s) == n_events,
-                                     f"{n_events} changes published, {len(s)} stored"))
+                    # the count as the shift began is a value too: heard before the tag was mapped, sent when it was
+                    changes = [(t, v) for t, v in s if (t, v) != (truth.start, 0)]
+                    out.append(Check("mqtt: every alarm change is stored once", len(changes) == n_events,
+                                     f"{n_events} changes published, {len(changes)} stored"))
                 else:
                     out.append(Check("opcua: the flood is sampled, not lost", len(s) >= max(10, n_events // 100),
                                      f"{n_events} changes published, {len(s)} sampled (OPC UA coalesces a burst faster than "
