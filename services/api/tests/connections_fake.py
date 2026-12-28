@@ -344,7 +344,7 @@ class FakeConnections:
         if all(e.detail != detail for e in self.events.get(UUID(str(cid)), [])):
             self.log_event(s, cid, "degraded", detail)
 
-    def replace_derived(self, s, cid, start, end, stops, runs, running=None, *, keep_ids=False):
+    def replace_derived(self, s, cid, start, end, stops, runs, running=None):
         c = self._c(s, cid)
         tag = f"conn:{cid}"
         since = running or {}
@@ -353,7 +353,7 @@ class FakeConnections:
             return e.source_file == tag and since.get(e.machine_id, start) <= e.started_at < end
 
         before = {(e.machine_id, e.started_at) for e in self.kpis.events if replaced(e)}
-        ids = {(e.machine_id, e.started_at): e.id for e in self.kpis.events if replaced(e)} if keep_ids else {}
+        ids = {(e.machine_id, e.started_at): e.id for e in self.kpis.events if replaced(e)}
         self.kpis.events = [e for e in self.kpis.events if not replaced(e)]
         self.kpis.runs = [r for r in self.kpis.runs if not (r.source_file == tag and start <= r.started_at < end)]
         names = {m.id: m.name for m in self.db.visible(s, "machine")}

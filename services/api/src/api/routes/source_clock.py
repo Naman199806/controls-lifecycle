@@ -126,7 +126,7 @@ def _reapply(s: Any, conn: Any, old: Optional[rule.Correction], new: Optional[ru
     first = edge - reach
     held = st.signals_between(s, conn.id, first, newest + timedelta(microseconds=1))
     if held:
-        connections._rebuild(st, s, conn, held[0].ts, newest, in_order=True, keep_ids=True)
+        connections._rebuild(st, s, conn, held[0].ts, newest, in_order=True)
 
 
 @router.get("/clocks", response_model=ClocksOut)

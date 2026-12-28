@@ -58,7 +58,7 @@ def test_moving_and_keeping_stops_keeps_their_ids(a):
         # seven minutes later: the first lands on the time the second is leaving
         assert cn.move_stops(s, c.id, at(0), lambda t: t + timedelta(minutes=7)) == 2
         assert [(i, t) for i, t, _r in held(s, c.id)] == [(before[0][0], at(17)), (before[1][0], at(24))]
-        cn.replace_derived(s, c.id, at(0), at(120), [stop(m1.id, 17, code="F1"), stop(m1.id, 40)], [], keep_ids=True)
+        cn.replace_derived(s, c.id, at(0), at(120), [stop(m1.id, 17, code="F1"), stop(m1.id, 40)], [])
         after = held(s, c.id)
         assert [(t, r) for _i, t, r in after] == [(at(17), "F1"), (at(40), None)]
         assert after[0][0] == before[0][0]

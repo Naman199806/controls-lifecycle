@@ -766,24 +766,28 @@ def touch_live(s: TenantSession, connection_id: UUID) -> None:
 
 def replace_derived(s: TenantSession, connection_id: UUID, start: datetime, end: datetime,
                     stops: Sequence[DerivedStop], runs: Sequence[DerivedRun],
-                    running: Optional[Mapping[UUID, datetime]] = None, *, keep_ids: bool = False) -> list[DerivedStop]:
+                    running: Optional[Mapping[UUID, datetime]] = None) -> list[DerivedStop]:
     """Replace this connection's derived rows starting in [start, end), and for each machine in `running` its stops
-    from that earlier time on. Returns the faulted stops that were not there before (for automation hooks)."""
+    from that earlier time on. Returns the faulted stops that were not there before (for automation hooks).
+
+    A stop that is still there is updated, never recreated: the reason someone gave it, the department's work and the
+    incident all hang on its id, and an upload comes every second."""
     c = get(s, connection_id)
     on_line = {r.id for r in rows(s, "select id from machine where line_id = :l", l=c.line_id)}
     before = {r.natural_key for r in rows(
         s, "select natural_key from downtime_event where connection_id = :c and started_at >= :a and started_at < :b",
         c=connection_id, a=start, b=end)}
-    # keep_ids: a stop that is still there is updated, not recreated, so what people put on it stays (brief 366)
-    kept = [f"conn:{connection_id}:{x.machine_id}:{x.start.isoformat()}" for x in stops] if keep_ids else []
+    since = dict(running or {})
+    kept = [f"conn:{connection_id}:{x.machine_id}:{x.start.isoformat()}" for x in stops]
     execute(s, "delete from downtime_event where connection_id = :c and started_at >= :a and started_at < :b "
                "and natural_key <> all(cast(:kept as text[]))", c=connection_id, a=start, b=end, kept=kept)
-    since = dict(running or {})
     for machine_id, a in since.items():
+        at_ = {"c": connection_id, "m": machine_id, "a": a, "b": start}
         before |= {r.natural_key for r in rows(
-            s, "delete from downtime_event where connection_id = :c and machine_id = :m and started_at >= :a and "
-               "started_at < :b and natural_key <> all(cast(:kept as text[])) returning natural_key",
-            c=connection_id, m=machine_id, a=a, b=start, kept=kept)}
+            s, "select natural_key from downtime_event where connection_id = :c and machine_id = :m and "
+               "started_at >= :a and started_at < :b", **at_)}
+        execute(s, "delete from downtime_event where connection_id = :c and machine_id = :m and started_at >= :a "
+                   "and started_at < :b and natural_key <> all(cast(:kept as text[]))", **at_, kept=kept)
     execute(s, "delete from production_run where connection_id = :c and started_at >= :a and started_at < :b",
             c=connection_id, a=start, b=end)
     new: list[DerivedStop] = []

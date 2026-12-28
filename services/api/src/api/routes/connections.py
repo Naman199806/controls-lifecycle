@@ -666,8 +666,7 @@ def _upload(st: Any, s: Any, conn: Any, body: SignalsIn, res: Any) -> tuple[Opti
 
 
 def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[datetime], *,
-             live: bool = True, until: Optional[datetime] = None, in_order: bool = False,
-             keep_ids: bool = False) -> tuple[Rebuilt, list]:
+             live: bool = True, until: Optional[datetime] = None, in_order: bool = False) -> tuple[Rebuilt, list]:
     """Rebuild this connection's KPI rows from the hour of `first_ts` to now. A stop that was running then is worked
     out from its own start. (Moving the whole window back to it instead read hours again for every upload, and once
     five hours in a row began with some machine stopped, cut a stop in two: brief 363.)
@@ -709,8 +708,7 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
     runs = [st.DerivedRun(machine_id=UUID(c.machine_id), shift=c.shift, start=c.start, end=c.end, good=c.good,
                           reject=c.reject, ideal_cycle_seconds=c.ideal_cycle_seconds, trace=c.refs + c.reject_refs)
             for c in rep.counts]
-    keep = {"keep_ids": True} if keep_ids else {}
-    new = st.replace_derived(s, conn.id, ws, clear_to, stops, runs, {m: a for m, (a, _b) in running.items()}, **keep)
+    new = st.replace_derived(s, conn.id, ws, clear_to, stops, runs, {m: a for m, (a, _b) in running.items()})
     if live:                                                  # not when told it is down: that is not news from it
         st.set_live_states(s, conn.id, _current_states(st, events, {str(m): a for m, (a, _b) in running.items()}, ws, end))
     return Rebuilt(start=ws, end=end, stops=len(stops), periods=len(runs)), new
