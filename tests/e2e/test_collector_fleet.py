@@ -175,7 +175,9 @@ def test_a_pushed_tag_map_is_applied_without_losing_data(engine, plant, tmp_path
             assert agent.run_once()
             await until(lambda: stats.get("subscribed") == 3, "the second map")
             await count(5)
+            before = stats["values"]
             await plc.put("FaultCode", "F12", datetime.now(timezone.utc))
+            await until(lambda: stats["values"] > before, "the fault code to be read")
             internet["up"] = True
             await until(lambda: stats.get("buffered") == 0 and stored(engine, "ns=2;s=Filler3.GoodCount")[-1:] == [5],
                         "the buffer to empty")
