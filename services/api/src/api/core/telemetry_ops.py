@@ -25,6 +25,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
+from ..plant_pc import PlantPcIn, record as record_pc
 from .auth import require
 from .telemetry_alerts import AlertManager, repeat_after, sinks_from_env
 from .telemetry_rules import (
@@ -143,6 +144,28 @@ def tenant_names(session: Any) -> dict[str, str]:
     return {str(r["id"]): r["name"] for r in conn.execute(text("select id, name from tenant")).mappings().all()}
 
 
+def _hear_pc(principal: Any, site: str, body: PlantPcIn, now: datetime) -> None:
+    """Brief 367: keep the PC facts and tell our side about a new or fixed problem. Never costs the heartbeat."""
+    try:
+        with pc_session(principal) as (store_pc, session):
+            events = record_pc(store_pc, session, str(principal.tenant_id), site, body, now)
+    except Exception as e:  # noqa: BLE001 - no database, or a key without an owner: the heartbeat still counts
+        log.warning("the plant PC facts were not kept", extra={"error": type(e).__name__})
+        return
+    for alert, state in events:
+        OPS.alerts.send_once(alert, state, now)
+
+
+@contextmanager
+def pc_session(principal: Any) -> Iterator[tuple[Any, Any]]:
+    """The store module and a tenant session. Overridable in tests."""
+    from store import collector_pc
+    from ..db import tenant_db
+
+    with tenant_db(principal) as s:
+        yield collector_pc, s
+
+
 # ---- shapes -------------------------------------------------------------------------------------------------------
 
 class OpsHeartbeatIn(BaseModel):
@@ -155,6 +178,7 @@ class OpsHeartbeatIn(BaseModel):
     clock_offset_s: Optional[float] = Field(None, allow_inf_nan=False, ge=-10**7, le=10**7)   # our clock minus the collector's
     sent_at: Optional[AwareDatetime] = None
     holds_hours: Optional[float] = Field(None, allow_inf_nan=False, ge=0, le=10**6)   # how long an outage it can buffer
+    pc: Optional[PlantPcIn] = None                  # brief 367: the plant PC's own facts; older collectors send none
 
 
 class OpsHeartbeatOut(BaseModel):
@@ -244,6 +268,8 @@ def collector_heartbeat(body: OpsHeartbeatIn, principal=INGEST, now: datetime = 
         holds_hours=body.holds_hours))
     OPS.ensure_monitor()
     OPS.evaluate(now)           # the beat that fixes a problem clears its alert at once
+    if body.pc is not None:
+        _hear_pc(principal, body.site, body.pc, now)
     return OpsHeartbeatOut(server_time=now)
 
 

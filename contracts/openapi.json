@@ -27502,6 +27502,16 @@
             ],
             "title": "Offered Version"
           },
+          "pc": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlantPcOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "pending_config": {
             "title": "Pending Config",
             "type": "boolean"
@@ -61020,6 +61030,16 @@
             ],
             "title": "Last Tag Time"
           },
+          "pc": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlantPcIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "sent_at": {
             "anyOf": [
               {
@@ -72487,6 +72507,255 @@
           "items"
         ],
         "title": "PlantPage",
+        "type": "object"
+      },
+      "PlantPcIn": {
+        "additionalProperties": false,
+        "description": "About the PC and our collector only. Every field is listed in docs/security/data-flow.md, with why.",
+        "properties": {
+          "disk_free_bytes": {
+            "anyOf": [
+              {
+                "maximum": 4.611686018427388e+18,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disk Free Bytes"
+          },
+          "disk_shrink_bytes_per_day": {
+            "anyOf": [
+              {
+                "maximum": 4.611686018427388e+18,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disk Shrink Bytes Per Day"
+          },
+          "memory_bytes": {
+            "anyOf": [
+              {
+                "maximum": 4.611686018427388e+18,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Memory Bytes"
+          },
+          "restart_pending": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restart Pending"
+          },
+          "service_start": {
+            "anyOf": [
+              {
+                "enum": [
+                  "automatic",
+                  "delayed",
+                  "manual",
+                  "disabled",
+                  "not_installed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Start"
+          },
+          "starts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PlantPcStartIn"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts"
+          },
+          "utc_offset_min": {
+            "default": 0,
+            "maximum": 840.0,
+            "minimum": -840.0,
+            "title": "Utc Offset Min",
+            "type": "integer"
+          },
+          "windows_up_s": {
+            "anyOf": [
+              {
+                "maximum": 10000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Windows Up S"
+          }
+        },
+        "title": "PlantPcIn",
+        "type": "object"
+      },
+      "PlantPcList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlantPcOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "items"
+        ],
+        "title": "PlantPcList",
+        "type": "object"
+      },
+      "PlantPcOut": {
+        "properties": {
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/PlantPcProblemOut"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "reported_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reported At"
+          },
+          "site": {
+            "title": "Site",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "not_reported",
+              "ok",
+              "problem"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "site",
+          "state",
+          "reported_at",
+          "problems"
+        ],
+        "title": "PlantPcOut",
+        "type": "object"
+      },
+      "PlantPcProblemOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "disk",
+              "restarts",
+              "service"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "urgent": {
+            "title": "Urgent",
+            "type": "boolean"
+          },
+          "values": {
+            "additionalProperties": true,
+            "title": "Values",
+            "type": "object"
+          }
+        },
+        "required": [
+          "kind",
+          "code",
+          "urgent",
+          "message",
+          "values",
+          "since"
+        ],
+        "title": "PlantPcProblemOut",
+        "type": "object"
+      },
+      "PlantPcStartIn": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "why": {
+            "enum": [
+              "update",
+              "power",
+              "crash",
+              "restart",
+              "first"
+            ],
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "at",
+          "why"
+        ],
+        "title": "PlantPcStartIn",
         "type": "object"
       },
       "PlantPlanOut": {
@@ -161903,6 +162172,27 @@
         "summary": "Plant Hub",
         "tags": [
           "plant-hub"
+        ]
+      }
+    },
+    "/plant-pc": {
+      "get": {
+        "operationId": "list_plant_pcs_plant_pc_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantPcList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Plant Pcs",
+        "tags": [
+          "plant-pc"
         ]
       }
     },

@@ -79,5 +79,9 @@ Alert payload: `state` (firing/resolved), `kind`, `severity`, one sentence, `ten
 customer file or person's name.
 
 ## Known limits
+**Plant PC notices** (brief 367, kinds `plant_pc_disk`, `plant_pc_restarts`, `plant_pc_service`) are sent once, once more
+if they become urgent, and once when fixed; none from 22:00 to 06:00 plant time unless urgent. The line on the Collectors
+page says what to do in three steps. They are kept in the database, so an API restart does not send them again.
+
 State is held in the API process, like the metrics registry: with several API instances each one alerts on the heartbeats it received,
 and a restart forgets history until the next heartbeats (about a minute). A shared store is the follow-up.

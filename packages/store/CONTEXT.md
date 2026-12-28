@@ -33,6 +33,7 @@ One job: the only code that reads or writes Postgres; every tenant read goes thr
 - `src/store/source_clock.py` (brief 366): the accepted clock correction per connection (audited; one active; undo keeps the row) and what is known about a line's or machine's clocks. `connections.move_stops` and `replace_derived(keep_ids=True)` move stops without recreating them. Migration `0366`.
 - `src/store/catch_up.py` (brief 363): one row per outage being caught up (`connection_catch_up`); machines whose state is not known until their value arrives.
 - `src/store/connections.py` also holds group approvals of signals (brief 365): `approve_signals`, `remove_approved`, the read window for waiting tags and their latest values.
+- `src/store/collector_pc.py` (brief 367): one row per plant site with its collector PC's facts and open problems (`collector_pc`).
 
 ## Does
 Runs SQL with the caller's tenant set so RLS applies; shapes rows into typed records; raises `Store*` errors from `errors.py`.

@@ -65,6 +65,7 @@ class Facts(Protocol):
     def spares_below_min(self) -> list[Any]: ...
     def bulletins(self, since: datetime) -> list[Any]: ...
     def connections_down(self) -> list[Any]: ...      # optional: live connections that are on and down (brief 113)
+    def plant_pc(self) -> list[Any]: ...              # optional: open problems of the collector PCs (brief 367)
 
 
 @dataclass
@@ -309,9 +310,14 @@ def my_work(t: Tick, recipients: Sequence[Any]) -> None:
 
 # ---- alerts -------------------------------------------------------------------------------------------------
 
+URGENT = ("critical_fault", "plant_pc_urgent")          # sent through quiet hours
+
+
 def _alert_audience(a: C.Alert, r: Any) -> bool:
     if not r.prefs.get("alert").enabled:
         return False
+    if a.type.startswith("plant_pc"):                 # the plant's admins only (brief 367)
+        return r.role in ("owner", "admin")
     if not a.line_ids or r.prefs.persona == "manager":
         return True
     return bool(set(a.line_ids) & {str(x) for x in r.lines})
@@ -325,6 +331,9 @@ def alerts(t: Tick, recipients: Sequence[Any]) -> None:
     down = getattr(t.facts, "connections_down", None)       # Facts written before brief 113 have no reader
     if down is not None:
         found += [C.connection_down_alert(c) for c in down()]
+    pc = getattr(t.facts, "plant_pc", None)                 # brief 367
+    if pc is not None:
+        found += [C.plant_pc_alert(p) for p in pc()]
     if not found:
         return
     for r in recipients:
@@ -338,7 +347,8 @@ def alerts(t: Tick, recipients: Sequence[Any]) -> None:
             flood = sent_recently >= FLOOD_LIMIT
             before = t.stats["duplicate"]
             deliver(t, report, key=a.group, recipient=r, channels=[c for c in channels if c in PERSONAL],
-                    bypass_quiet=a.type == "critical_fault", hold_reason="flood" if flood else None)
+                    bypass_quiet=a.type in URGENT,
+                    hold_reason="flood" if flood and a.type != "plant_pc_urgent" else None)
             if t.stats["duplicate"] == before:          # a new alert for this member: it counts toward the flood
                 sent_recently += 1
         team = [c for c in channels if c in TEAM]

@@ -52,8 +52,9 @@ data-health page, and the plant's own page `/trust/status/<tenant id>` (up, degr
 
 ## Plant PC disk nearly full
 
-1. You see: **nothing automatic.** No alert watches the PC's free space (a known gap). Watch for it when you are on the
-   PC, or when data health shows eviction warnings.
+1. You see: a **Plant PC** line on the Collectors page and on the plant's own page ("Disk full in about 5 days at this
+   rate"), and one notice to the plant's admins and to us (brief 367; limits in `packages/rules/src/rules/plant_pc.py`).
+   An older collector shows "Not reported": then watch for it on the PC, or for eviction warnings in data health.
 2. Free space outside the collector's state folder (old logs, installers, exports the plant agrees to remove).
 3. Never free space by deleting the collector's buffers.
 4. **A completely full disk stops the collector** (it exits with "database or disk is full"; seen in a drill). You will
