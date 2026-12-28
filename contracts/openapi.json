@@ -31507,6 +31507,21 @@
             ],
             "title": "Quiet For S"
           },
+          "reading": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ReadStretchIn"
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reading"
+          },
           "resubscribed": {
             "anyOf": [
               {
@@ -80422,6 +80437,50 @@
         "title": "ReadOnlyProofRead",
         "type": "object"
       },
+      "ReadStretchIn": {
+        "additionalProperties": false,
+        "description": "A stretch in which the collector was really reading this source (brief 368), by the server's clock.",
+        "properties": {
+          "ended": {
+            "anyOf": [
+              {
+                "enum": [
+                  "stopped",
+                  "source_down",
+                  "power_off"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "until": {
+            "format": "date-time",
+            "title": "Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "start",
+          "until"
+        ],
+        "title": "ReadStretchIn",
+        "type": "object"
+      },
       "ReadinessCapabilityOut": {
         "properties": {
           "fix_kind": {
@@ -94368,6 +94427,21 @@
             "title": "Late",
             "type": "boolean"
           },
+          "reading": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ReadStretchIn"
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reading"
+          },
           "sent_at": {
             "anyOf": [
               {
@@ -99352,6 +99426,12 @@
             ],
             "description": "None while the stop is still running",
             "title": "Minutes"
+          },
+          "not_read_after": {
+            "default": false,
+            "description": "Reading ended when this stop did: what the machine did next is not known (brief 368)",
+            "title": "Not Read After",
+            "type": "boolean"
           },
           "running": {
             "title": "Running",

@@ -220,6 +220,20 @@ class EdgeHealthIn(_In):
     warnings: list[str] = Field(default_factory=list, max_length=10)
 
 
+class ReadStretchIn(_In):
+    """A stretch in which the collector was really reading this source (brief 368), by the server's clock."""
+    id: UUID                                      # made by the collector: the same stretch on every send
+    start: AwareDatetime
+    until: AwareDatetime                          # the last moment known good
+    ended: Optional[Literal["stopped", "source_down", "power_off"]] = None        # None: still being read
+
+    @model_validator(mode="after")
+    def _ordered(self):
+        if self.until < self.start:
+            raise ValueError("a stretch cannot end before it starts")
+        return self
+
+
 class SignalsIn(_In):
     items: list[SignalItem] = Field(max_length=MAX_SIGNALS)
     sent_at: Optional[AwareDatetime] = None
@@ -227,6 +241,7 @@ class SignalsIn(_In):
     seq: Optional[int] = Field(default=None, ge=0)
     late: bool = False                                                            # a backfill after an outage
     edge: Optional[EdgeHealthIn] = None
+    reading: Optional[list[ReadStretchIn]] = Field(default=None, max_length=500)      # None: an older collector
 
 
 class Rebuilt(BaseModel):
@@ -310,6 +325,8 @@ class HealthIn(_In):
     waiting_nodes: list[Annotated[str, Field(max_length=300)]] = Field(default_factory=list, max_length=200)
     # brief 366, its own block: an older collector sends none, which reads "cannot tell"
     source_clock: Optional[SourceClockIn] = None
+    # brief 368: oldest first; an older collector sends no such list, and a status from the supervisor sends none
+    reading: Optional[list[ReadStretchIn]] = Field(default=None, max_length=500)
 
 
 class LiveStatusIn(_In):
@@ -681,8 +698,12 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
         last_ts = None if last_ts is None else st.fix.apply(last_ts)
         until = None if until is None else st.fix.apply(until)
     ws = _hour(first_ts)
-    # the last upload's own time can be a little before the first heartbeat that was noted
-    known_from = None if in_order else datetime.fromisoformat(_heard(conn, _now())["heard_since"]) - READING_STILL
+    told = bool((conn.health or {}).get("reading"))           # the collector says when it was reading (brief 368)
+    known_from = None
+    if not in_order:
+        run = _read_since(st, s, conn, ws) if told else None
+        # an older collector: the last upload's own time can be a little before the first heartbeat that was noted
+        known_from = run or datetime.fromisoformat(_heard(conn, _now())["heard_since"]) - READING_STILL
     reach = st.periods_until(s, conn.id, ws)
     if reach is not None and reach < ws and (known_from is None or reach >= known_from):    # hours not finished yet
         ws = _hour(reach)
@@ -697,7 +718,12 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
         end, live = until, False                             # old news: the current state stays what it is
     # up to now, also when the source turned out to be behind: rows built ahead of it before that was known go too
     clear_to = end if until is not None and end == until else max(end, _now())
-    if (conn.health or {}).get("status") == "down":          # a source that cannot be read: nothing past its last value
+    read_to = st.reading_until(s, conn.id) if told else None
+    if read_to is not None:                                  # nothing is claimed past the last moment it was read
+        newest = st.last_signal_at(s, conn.id)
+        least = max(newest + timedelta(microseconds=1) if newest else ws, ws + timedelta(seconds=1))
+        end = min(end, max(read_to - behind, least))
+    elif (conn.health or {}).get("status") == "down":        # a source that cannot be read: nothing past its last value
         newest = st.last_signal_at(s, conn.id)               # the window excludes its end, so end just after it
         end = max(newest + timedelta(microseconds=1) if newest else end, ws + timedelta(seconds=1))
     rep, sigs, machines = _report(st, s, conn, ws, end, speed=False)
@@ -1001,7 +1027,16 @@ def _signals_sync(principal: Any, connection_id: UUID, body: SignalsIn) -> Signa
                               received_at=_now())
         if body.edge is not None:
             _keep_edge(st, s, conn, body.edge, body.sent_at)
+        conn = st.get(s, connection_id)
+        health_ = dict(conn.health)
+        _keeps_reading(health_, body.reading, older=True)
+        if health_ != conn.health:
+            st.set_health(s, connection_id, health_)
+            conn = st.get(s, connection_id)
+        since = _take_reading(st, s, conn, body.reading)
         rebuilt, new, outage = _upload(st, s, conn, body, res)
+        if not body.late:
+            new = new + _reread(st, s, conn, since, body.edge)
         opened = _open_incidents(s, conn, new, outage)
     replayed = bool(res.received) and res.accepted == 0 and res.duplicates == res.received
     return SignalsOut(received=res.received, accepted=res.accepted, duplicates=res.duplicates,
@@ -1038,6 +1073,81 @@ def _heard(conn: Any, now: datetime) -> dict[str, str]:
     return {"heard_at": now.isoformat(), "heard_since": since}
 
 
+NOT_READ_WHY = {"power_off": "not read: the plant PC was off", "stopped": "not read: the collector was stopped",
+                "source_down": "not read: the source could not be reached"}
+
+
+def _clock_shift(conn: Any) -> timedelta:
+    """How far the source's own times are behind the server's (negative: ahead), when that was judged (brief 366). The
+    reading stretches are in server time and the values in the source's."""
+    clock = (conn.health or {}).get("clock") or {}
+    offset = clock.get("offset_s") if clock.get("verdict") in ("behind", "ahead") else None
+    return timedelta(seconds=offset or 0.0)
+
+
+def _read_since(st: Any, s: Any, conn: Any, at: datetime) -> Optional[datetime]:
+    """Since when, up to `at`, the source was read without a break: `at` itself when it was not being read then, None
+    when the collector had not yet said anything by then."""
+    shift = timedelta(0) if isinstance(st, sck.Corrected) else _clock_shift(conn)     # corrected times are ours
+    runs: list[list[datetime]] = []
+    for r in sorted(st.reading_upto(s, conn.id, at + shift), key=lambda r: r.start):
+        if runs and r.start <= runs[-1][1]:
+            runs[-1][1] = max(runs[-1][1], r.until)
+        else:
+            runs.append([r.start, r.until])
+    if not runs:
+        return None
+    start, until = runs[-1]
+    return at if until - shift < at - READING_STILL else start - shift
+
+
+def _take_reading(st: Any, s: Any, conn: Any, stretches: Optional[list[ReadStretchIn]]) -> Optional[datetime]:
+    """Keep what the collector says it read, and write what lies between two stretches as not read (the same gap a
+    dropped link leaves). Returns from when the numbers have to be worked out again, or None."""
+    if not stretches:
+        return None
+    before = st.save_reading(s, conn.id, [st.Reading(x.id, x.start, x.until, x.ended) for x in stretches])
+    shift = _clock_shift(conn)
+    changed: list[datetime] = []
+    for x in sorted(stretches, key=lambda x: x.start):
+        old = before.get(x.id)
+        if old is not None:
+            if x.until - old.until > READING_STILL or (x.ended and not old.ended):    # an outage, or it ended
+                changed.append(old.until)
+            elif old.until - old.start < READING_STILL <= x.until - old.start:        # a new one, now long enough
+                changed.append(old.start)
+            continue
+        earlier = [r for r in st.reading_upto(s, conn.id, x.start) if r.id != x.id]
+        last = max(earlier, key=lambda r: r.until, default=None)
+        if last is not None and last.until < x.start:
+            if last.ended is None:                        # no end was given: another plant PC is reading it too
+                continue
+            st.save_gaps(s, conn.id, [st.GapIn(last.until - shift, x.start - shift,
+                                               NOT_READ_WHY.get(last.ended, "not read"))])
+            changed.append(last.until)
+        elif x.ended or x.until - x.start > READING_STILL:
+            changed.append(x.start)
+    return min(changed) - shift if changed else None
+
+
+def _reread(st: Any, s: Any, conn: Any, since: Optional[datetime], edge: Any) -> list:
+    """Work the numbers out again from `since`, unless a backlog is on its way: each of its batches does that."""
+    if since is None or conn.status != "on" or _catch_up().open_row(s, conn.id) is not None:
+        return []
+    if cu.oldest_waiting(edge, _now(), cu.WAITING_HEARTBEAT) is not None:
+        return []
+    _rebuilt, new = _rebuild(st, s, conn, since, None)
+    return new
+
+
+def _keeps_reading(health: dict[str, Any], stretches: Optional[list[ReadStretchIn]], older: bool) -> None:
+    """Remember whether this collector keeps reading stretches; an older one stays with today's rule (`_heard`)."""
+    if stretches is not None:
+        health["reading"] = True
+    elif older:
+        health.pop("reading", None)
+
+
 def _keep_edge(st: Any, s: Any, conn: Any, edge: EdgeHealthIn, sent_at: Optional[datetime]) -> None:
     """Remember the newest edge health next to the heartbeat (merge: the heartbeat fields stay)."""
     doc = edge.model_dump()
@@ -1070,6 +1180,9 @@ def collector_health(connection_id: UUID, body: HealthIn,
             health_.update(_heard(conn, now))
         elif "heard_at" in conn.health:
             health_.update({k: conn.health[k] for k in ("heard_at", "heard_since")})
+        if conn.health.get("reading"):
+            health_["reading"] = True
+        _keeps_reading(health_, body.reading, older=body.status in ("up", "quiet"))
         if body.status in ("up", "quiet"):                                  # brief 366
             health_["clock"] = source_clock_rule.judge(
                 conn.health.get("clock"), None if body.source_clock is None else body.source_clock.model_dump(), now)
@@ -1100,10 +1213,14 @@ def collector_health(connection_id: UUID, body: HealthIn,
             event = "degraded"
             health_["warnings"] = _delivery_words(health_, now)
         st.set_health(s, connection_id, health_, event=event)
+        since = _take_reading(st, s, st.get(s, connection_id), body.reading)
+        if event != "down":
+            _open_incidents(s, conn, _reread(st, s, st.get(s, connection_id), since, body.edge))
         if conn.status == "on" and event == "down":               # take back what was built past the last value
             last = st.last_signal_at(s, connection_id)
             if last is not None:
-                _rebuild(st, s, st.get(s, connection_id), last, last, live=False)
+                first = last if since is None else min(last, since)
+                _rebuild(st, s, st.get(s, connection_id), first, last, live=False)
         if conn.status == "on" and body.status in ("up", "quiet"):
             st.touch_live(s, connection_id)
         _heartbeat_catch_up(st, s, st.get(s, connection_id), body, now)

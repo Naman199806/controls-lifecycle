@@ -15,7 +15,7 @@ from store.catch_up import CatchUp
 from store.connections import QUIET_UP_TO
 from store.connections import (  # noqa: F401  (the route reads these names from the module)
     DEFAULT_AUTOMATION, ConnectionGap, GapIn, KINDS, ROLES, ConnEvent, Connection, DerivedRun, DerivedStop, LiveStateIn, MapIn, MapRow, RawSignal,
-    SaveSignalsResult, SignalIn, check_label,
+    Reading, SaveSignalsResult, SignalIn, check_label,
 )
 from store.source_clock import CorrectionRow, SourceClock
 from store.errors import StoreInvalidInput, StoreNotFound
@@ -41,6 +41,7 @@ class FakeConnections:
     MapIn, SignalIn, DerivedStop, DerivedRun = MapIn, SignalIn, DerivedStop, DerivedRun
     LiveStateIn = LiveStateIn
     GapIn = GapIn
+    Reading = Reading
     KINDS, ROLES = KINDS, ROLES
 
     def __init__(self, db, kpis: FakeKpis):
@@ -54,6 +55,7 @@ class FakeConnections:
         self.events: dict[UUID, list[ConnEvent]] = {}
         self.signals: dict[UUID, dict[tuple[str, datetime], Any]] = {}
         self.gaps: dict[UUID, dict[datetime, ConnectionGap]] = {}
+        self.readings: dict[UUID, dict[UUID, Reading]] = {}
         self.live: dict[UUID, LiveStateIn] = {}
         self.touched = 0
         self.arrived: dict[tuple, datetime] = {}
@@ -242,10 +244,27 @@ class FakeConnections:
         c = self._c(s, cid)
         return max((ts for _a, ts in self.signals.get(c.id, {})), default=None)
 
+    def save_reading(self, s, cid, stretches):
+        kept = self.readings.setdefault(self._c(s, cid).id, {})
+        before = {x.id: kept[x.id] for x in stretches if x.id in kept}
+        for x in stretches:
+            old = kept.get(x.id)
+            kept[x.id] = x if old is None else replace(old, until=max(old.until, x.until), ended=old.ended or x.ended)
+        return before
+
+    def reading_upto(self, s, cid, at_):
+        got = self.readings.get(self._c(s, cid).id, {}).values()
+        return sorted((r for r in got if r.start <= at_), key=lambda r: r.start, reverse=True)
+
+    def reading_until(self, s, cid):
+        return max((r.until for r in self.readings.get(self._c(s, cid).id, {}).values()), default=None)
+
     def unread_now(self, s, line_id):
         down = [c for c in self.conns.values() if c.tenant == s.tenant_id and c.line_id == line_id
                 and c.status == "on" and c.health.get("status") == "down"]
-        return [(c.endpoint_label, max(ts for _a, ts in self.signals[c.id])) for c in down if self.signals.get(c.id)]
+        return [(c.endpoint_label, max([ts for _a, ts in self.signals[c.id]]
+                                       + [r.until for r in self.readings.get(c.id, {}).values()]))
+                for c in down if self.signals.get(c.id)]
 
     def unread_machines(self, s, line_id, start, end):
         names = {str(m.id): m.name for m in self.db.visible(s, "machine")}

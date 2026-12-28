@@ -17,7 +17,7 @@ const TREE: StopReasonChoice[] = [
 ];
 const FAULT_MAP: Record<string, string> = { F21: "jam_infeed" };
 
-interface MockStop { id: string; ago: number; dur: number | null; fault: string | null; reasons: Record<number, { id: string; label: string }>; split_at: string | null; machine_id: string }
+interface MockStop { id: string; ago: number; dur: number | null; fault: string | null; reasons: Record<number, { id: string; label: string }>; split_at: string | null; machine_id: string; unread?: boolean }
 interface Db { at: number; stops: MockStop[]; used: string[]; seen: string[] }
 
 let mem: Db | null = null;
@@ -26,7 +26,7 @@ function load(): Db {
   try { const raw = typeof window !== "undefined" ? window.localStorage.getItem(KEY) : null; if (raw) return (mem = JSON.parse(raw) as Db); } catch { /* start fresh */ }
   const stops: MockStop[] = [
     { id: "s-1", ago: 40, dur: 14, fault: "F21", reasons: {}, split_at: null, machine_id: "*" },
-    { id: "s-2", ago: 95, dur: 4, fault: null, reasons: {}, split_at: null, machine_id: "*" },
+    { id: "s-2", ago: 95, dur: 4, fault: null, reasons: {}, split_at: null, machine_id: "*", unread: true },
     { id: "s-3", ago: 110, dur: 3, fault: null, reasons: {}, split_at: null, machine_id: "*" },
     { id: "s-4", ago: 200, dur: 25, fault: "F7", reasons: { 0: { id: "label_empty", label: "Label roll empty" } }, split_at: null, machine_id: "*" },
     { id: "s-5", ago: 260, dur: 6, fault: "F7", reasons: {}, split_at: null, machine_id: "*" },
@@ -50,7 +50,7 @@ function items(db: Db, machineId: string, machineName: string): StopQueueItem[] 
       const reason = mapped ? TREE.find((r) => r.id === mapped) : prev ? TREE.find((r) => r.id === prev.reasons[0].id) : undefined;
       out.push({
         stop_id: s.id, segment: seg as 0 | 1, machine_id: machineId, machine_name: machineName, started_at: a, ended_at: b, minutes: mins, running: b == null,
-        fault_code: s.fault, ask_now: mins != null && mins > 10, split: !!s.split_at,
+        fault_code: s.fault, ask_now: mins != null && mins > 10, split: !!s.split_at, not_read_after: !!s.unread && seg === parts.length - 1,
         suggestion: reason && s.fault ? { reason_id: reason.id, text: `Suggested: ${reason.label} (fault ${s.fault})`, rule: mapped ? "fault_map" : "same_as_last_stop",
           basis: mapped ? `Fault ${s.fault} is mapped to this reason in the plant's fault map.` : `The last stop with fault ${s.fault} on this machine, within 60 minutes, was given this reason.` } : null,
       });

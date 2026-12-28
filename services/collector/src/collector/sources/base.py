@@ -93,6 +93,8 @@ class Source(ABC):
     _direct_read: ClassVar[bool] = True
     #: ``browse`` only knows what has been heard so far, so it is asked again until something is mapped.
     lists_by_listening: ClassVar[bool] = False
+    #: the last poll failed (brief 368): a polled source that cannot be asked is not being read
+    _poll_failed: bool = False
 
     def __init__(self) -> None:
         self._tasks: list[asyncio.Task] = []
@@ -129,6 +131,11 @@ class Source(ABC):
         Polled sources keep their own cursor, so they have nothing to add here."""
         return [], []
 
+    def _covers(self, resumed: bool) -> bool:
+        """After a dropped link: is everything that happened meanwhile accounted for, each thing either got back or named
+        as a `SourceGap` (brief 368)? Then the time counts as read but for those gaps. Otherwise it was not read."""
+        return resumed
+
     def take_gaps(self) -> list[SourceGap]:
         """Gaps the source noticed by itself since the last call."""
         return []
@@ -163,10 +170,12 @@ class Source(ABC):
             while True:
                 try:
                     got = await self._changes(addrs, self._since)
+                    self._poll_failed = False
                 except asyncio.CancelledError:
                     raise
                 except Exception:                                    # source hiccup: keep polling
                     log.warning("source poll failed", extra={"kind": self.kind}, exc_info=True)
+                    self._poll_failed = True
                     got = []
                 for v in sorted(got, key=lambda v: (v.ts, v.address)):
                     if v.address in self._since and v.ts <= self._since[v.address]:

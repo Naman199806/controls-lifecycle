@@ -21,6 +21,7 @@ import logging
 import math
 import os
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 from typing import Any, Optional
@@ -63,20 +64,25 @@ async def _sleep(stop: asyncio.Event, seconds: float) -> None:
 async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.Client, stop: asyncio.Event,
                          stats_out: Optional[dict[str, Any]] = None,
                          clock: Callable[[], float] = time.monotonic,
-                         scrub: Callable[[str], str] = str) -> None:
+                         scrub: Callable[[str], str] = str, keeps_reading: bool = True) -> None:
     """`clock` is the one source of time for the map refresh and the upload back-off. Production uses the monotonic clock; the
-    plant rig passes a simulated clock so a slow machine and a fast one take the same decisions."""
+    plant rig passes a simulated clock so a slow machine and a fast one take the same decisions.
+
+    `keeps_reading` False: no reading stretches are recorded (brief 368). They are times of day, which a time-compressed
+    simulation does not have: there they would say how fast the machine ran."""
     stats: dict[str, Any] = stats_out if stats_out is not None else {}
     stats.update(connected=False, values=0, sent=0, dropped=0, buffered=0, last_error=None, subscribed=0, evicted=0,
                  resubscribes=0)
     buffer = SignalBuffer(cfg.state_dir / f"connection-{cfg.connection_id}.sqlite", max_rows=cfg.buffer_max_rows,
                           max_bytes=cfg.buffer_max_mb * 1024**2, floor_bytes=cfg.buffer_free_floor_mb * 1024**2)
+    buffer.reading_recover()                             # brief 368: what was open when the PC went off ends there
     evicted_before = buffer.dropped                      # the disk file keeps its count across restarts; stats count this run
     uplink = Uplink(http, cfg.connection_id, backoff_base=min(5.0, cfg.flush_interval_s), clock=clock)
     fatal: list[BaseException] = []
     watch_every, watch_grace = _watch_times(cfg, source)
     watch = DeliveryWatch(clock=clock, grace_s=watch_grace, quiet_after_s=cfg.quiet_after_s)
     recovered: dict[str, Any] = {}                       # the last resubscribe: at (monotonic), reason
+    said: dict[str, Any] = {"status": "up"}              # the last heartbeat's words
 
     def on_value(v: Value) -> None:
         watch.delivered(v)
@@ -108,6 +114,7 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
     async def report() -> None:
         quiet = watch.quiet_for() if stats["connected"] else None
         status = "down" if not stats["connected"] else "quiet" if quiet is not None else "up"
+        said.update(status=status, quiet_for_s=quiet, error=None if stats["connected"] else stats["last_error"])
         again = None if not recovered else {"ago_s": round(max(0.0, clock() - recovered["at"]), 1),
                                              "reason": recovered["reason"][:500], "count": stats["resubscribes"]}
         await asyncio.to_thread(uplink.send_health, status, buffered=buffer.count(),
@@ -143,6 +150,8 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
         log.warning("delivery stopped; subscribing again: %s", why, extra={"kind": cfg.kind})
         stats["resubscribes"] += 1
         recovered.update(at=clock(), reason=why)
+        if source._direct_read:                              # a change was missed: not read since the last good look
+            buffer.reading_end("source_down")
         await source.unsubscribe()
         if not source._direct_read:                          # a broker sends nothing again on the same session
             await source.close()
@@ -161,6 +170,8 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
         kept = False                                    # a subscription survives on the server through this drop
         current: list[str] = []
         lost = (buffer.anchors(), buffer.heard())       # what a restart of this collector may have missed
+        restarted = True
+        carry: Optional[datetime] = None                # where a stretch may carry on from: what was missed came back
         while not stop.is_set():
             resumed = False
             try:
@@ -230,16 +241,27 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
                                 buffer.add([v])
                                 stats["values"] += 1
                         keep_gaps(gaps)
-                        lost = None
+                        # over a restart only history that actually answered counts: nobody was looking meanwhile
+                        came_back = source._covers(resumed) and (bool(values) or not restarted)
+                        carry = buffer.reading_last_end() if came_back else None
+                        lost, restarted = None, False
                         meter.hold(clock())
                     if current and clock() >= next_watch:
                         next_watch = clock() + watch_every
                         await check_delivery(current)
+                    if not current:
+                        buffer.reading_end("stopped")             # nothing is mapped: nothing is read
+                    elif source._poll_failed:
+                        buffer.reading_end("source_down")
+                    elif lost is None and keeps_reading:
+                        buffer.reading_good(datetime.now(timezone.utc), since=carry)
+                        carry, restarted = None, False
                     await _sleep(stop, min(cfg.map_refresh_s, CHECK_EVERY_S, watch_every))
             except CollectorConfigError as e:                        # e.g. an OPC UA user that can write
                 fatal.append(e)
                 stop.set()
             except Exception as e:
+                buffer.reading_end("source_down")
                 stats["last_error"] = scrub(f"{type(e).__name__}: {e}")
                 stats["reconnects"] = stats.get("reconnects", 0) + 1
                 meter.hold(clock())
@@ -281,7 +303,10 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
     try:
         await asyncio.gather(reader(), uploader(), health())
         # last flush after the reader closed, so values from the final moments are sent too
+        buffer.reading_end("stopped")
         r = await asyncio.to_thread(uplink.flush, buffer)
+        if buffer.reading_unsent():          # no values left to carry it: a last heartbeat does, saying what was last said
+            await asyncio.to_thread(uplink.send_health, buffered=buffer.count(), buffer=buffer, **said)
         stats["sent"] += r.sent
         stats["buffered"] = buffer.count()
     finally:

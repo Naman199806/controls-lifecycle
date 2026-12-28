@@ -316,3 +316,26 @@ def test_latest_values_say_when_the_value_began_and_when_reading_began(a):
         count = got["count"]
         assert (count.value, count.watched_since, count.changed_at, count.read_at) == ("7", at(0), at(1), at(3))
         assert got["code"].value == "F12" and got["code"].changed_at == at(1)
+
+
+# ---- when the source was being read (brief 368) ---------------------------------------------------
+
+def test_reading_stretches_only_grow_stay_with_their_tenant_and_date_a_source_that_is_down(a, b):
+    key = uuid.uuid4()
+    with a() as s:
+        ln, _m1, _m2, c = connected(s)
+        assert cn.reading_until(s, c.id) is None and cn.save_reading(s, c.id, [cn.Reading(key, at(0), at(3))]) == {}
+        held = cn.save_reading(s, c.id, [cn.Reading(key, at(0), at(9), "stopped")])
+        assert held[key] == cn.Reading(key, at(0), at(3), None)
+        cn.save_reading(s, c.id, [cn.Reading(key, at(0), at(3))])           # an older copy changes nothing
+        assert cn.reading_upto(s, c.id, at(1)) == [cn.Reading(key, at(0), at(9), "stopped")]
+        assert cn.reading_upto(s, c.id, at(-1)) == [] and cn.reading_until(s, c.id) == at(9)
+        cn.save_signals(s, c.id, [cn.SignalIn("n", at(1), 1)], received_at=at(1))
+        cn.set_status(s, c.id, "on")
+        cn.set_health(s, c.id, {"status": "down"})
+        assert cn.unread_now(s, ln.id) == [("Line 1 PLC (KepServer)", at(9))]     # read until then, not until a value
+        assert cn.line_unread(s, ln.id, at(0), at(20))[-1][0] == at(9)
+    with b() as s:
+        assert s.conn.execute(text("select count(*) from connection_reading")).scalar_one() == 0
+        with pytest.raises(StoreNotFound):
+            cn.save_reading(s, c.id, [cn.Reading(uuid.uuid4(), at(0), at(1))])

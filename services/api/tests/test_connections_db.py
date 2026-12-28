@@ -167,3 +167,40 @@ def test_a_gap_is_kept_once_leaves_the_kpis_and_stays_with_its_tenant(client, en
     with tenant_session(engine, tenants[1][0], tenants[1][1]) as s:
         assert connections.line_gaps(s, line.id, t(6), t(8)) == []
         assert s.conn.execute(text("select count(*) from connection_gap")).scalar_one() == 0
+
+
+def test_reading_stretches_are_kept_once_leave_a_gap_and_stay_with_their_tenant(client, engine, tenants):
+    """Brief 368: connection_reading under RLS, the upsert by the collector's id, the gap between two stretches,
+    and the stop that says it was not read after."""
+    from store import connections, lines, machines, plants, tenant_session
+
+    from api.routes import stop_reasons
+
+    c, _who = client
+    with tenant_session(engine, tenants[0][0], tenants[0][1]) as s:
+        line = lines.create(s, plants.create(s, "Read plant").id, "Filling line")
+        filler = machines.create(s, line.id, "Filler 2")
+    cid = c.post("/connections", json={"line_id": str(line.id), "kind": "opcua",
+                                       "endpoint_label": "Line 3"}).json()["id"]
+    assert c.put(f"/connections/{cid}/map", json={"items": [
+        {"address": "ns=2;s=State", "machine_id": str(filler.id), "role": "run_state", "params": {}}]}).status_code == 200
+    assert c.post(f"/connections/{cid}/status", json={"on": True}).status_code == 200
+    first = {"id": str(uuid.uuid4()), "start": iso(t(6)), "until": iso(t(6, 30)), "ended": None}
+    send = {"items": [{"address": "ns=2;s=State", "ts": iso(t(6)), "value": 1},
+                      {"address": "ns=2;s=State", "ts": iso(t(6, 10)), "value": 0}], "reading": [first]}
+    assert c.post(f"/connections/{cid}/collector/signals", json=send).status_code == 200
+    ended = {**first, "until": iso(t(6, 40)), "ended": "power_off"}
+    again = {"id": str(uuid.uuid4()), "start": iso(t(7, 30)), "until": iso(t(7, 50)), "ended": None}
+    for reading in ([ended, again], [first, again]):                 # a resend, and an older copy, change nothing
+        r = c.post(f"/connections/{cid}/collector/health", json={"status": "up", "reading": reading})
+        assert r.status_code == 200, r.text
+    with tenant_session(engine, tenants[0][0], tenants[0][1]) as s:
+        kept = connections.reading_upto(s, uuid.UUID(cid), t(8))
+        assert [(x.start, x.until, x.ended) for x in kept] == [(t(7, 30), t(7, 50), None), (t(6), t(6, 40), "power_off")]
+        assert [(g.start, g.end) for g in connections.line_gaps(s, line.id, t(6), t(8))] == [(t(6, 40), t(7, 30))]
+        stops = stop_reasons.SqlSource().stops(s, uuid.UUID(tenants[0][0]), machine_id=filler.id, line_id=None,
+                                               start=t(6))
+        assert {(x.stop.started_at, x.stop.ended_at, x.not_read_after) for x in stops} == {
+            (t(6, 10), t(6, 40), True), (t(7, 30), t(7, 50), False)}
+    with tenant_session(engine, tenants[1][0], tenants[1][1]) as s:
+        assert s.conn.execute(text("select count(*) from connection_reading")).scalar_one() == 0

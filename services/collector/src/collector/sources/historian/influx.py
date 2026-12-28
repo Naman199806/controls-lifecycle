@@ -242,6 +242,9 @@ class InfluxSource(Source):
         end = now() + timedelta(seconds=1)
         return self._h.read_page(address, since + timedelta(microseconds=1), end, 10_000)
 
+    def _covers(self, resumed: bool) -> bool:
+        return True              # the historian recorded it all; the next poll asks from where the last one ended
+
     async def _changes(self, addresses: Sequence[str], since: dict[str, datetime]) -> list[Value]:
         out: list[Value] = []
         for a in addresses:

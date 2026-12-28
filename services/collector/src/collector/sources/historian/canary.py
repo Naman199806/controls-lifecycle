@@ -65,6 +65,9 @@ class CanarySource(Source):
                 latest[v.address] = v
         return [latest.get(a) or Value(address=a, value=None, ts=now(), good=False) for a in addresses]
 
+    def _covers(self, resumed: bool) -> bool:
+        return True              # the historian recorded it all; the next poll asks from where the last one ended
+
     async def _changes(self, addresses: Sequence[str], since: dict[str, datetime]) -> list[Value]:
         start = min((since[a] for a in addresses if a in since), default=None)
         doc = await asyncio.to_thread(self._http.get, "/getTagData", self._q(
