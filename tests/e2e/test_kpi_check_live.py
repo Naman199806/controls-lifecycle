@@ -55,15 +55,13 @@ def _tenant(engine, name):
     return str(tid), str(uid)
 
 
-# two days ago, so both shifts are over whatever time the test runs
-DAY = datetime.combine(datetime.now(timezone.utc).date() - timedelta(days=2), time(0), timezone.utc)
-
-
-def at(hh: int, mm: int = 0) -> str:
-    return (DAY + timedelta(hours=hh, minutes=mm)).isoformat()
-
-
 def test_our_live_number_beside_theirs(engine, monkeypatch):
+    # two days ago, so both shifts are over whatever time the test runs
+    day = datetime.combine(datetime.now(timezone.utc).date() - timedelta(days=2), time(0), timezone.utc)
+
+    def at(hh: int, mm: int = 0) -> str:
+        return (day + timedelta(hours=hh, minutes=mm)).isoformat()
+
     from pypdf import PdfReader
     from v3_harness import make_client, principal
 
@@ -148,7 +146,7 @@ def test_our_live_number_beside_theirs(engine, monkeypatch):
     # limits are kept with the pilot
     limits = {"name": "Sam Ortiz", "values": {"good": 5, "downtime_minutes": 5}}
     assert c.post(f"/lines/{lid}/kpi-check/limits", json=limits).status_code == 409
-    start = (DAY - timedelta(days=3)).date().isoformat()
+    start = (day - timedelta(days=3)).date().isoformat()
     pilot_id = c.post(f"/lines/{lid}/pilot", json={"start_date": start, "cost_per_hour": 1000,
                                                    "cost_source": "sample figure"}).json()["id"]
     assert c.post(f"/lines/{lid}/kpi-check/limits", json=limits).status_code == 204
