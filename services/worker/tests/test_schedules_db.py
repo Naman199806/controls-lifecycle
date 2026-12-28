@@ -77,6 +77,8 @@ def test_shift_end_tick_on_real_store(engine):
         personas.assign_line(s, line.id, tech, "member")
         personas.set_profile(s, tech, persona="maintenance")
         n.set_channel(s, "email", {"host": "smtp.example.com", "sender": "plant@example.com"})
+        s.conn.execute(text("update notification_channel set tested_at = now() where tenant_id = :t"), {"t": tid})
+        n.set_channel_enabled(s, "email", True)          # saved off until its test message worked
         iid = uuid.uuid4()
         s.conn.execute(text("insert into incident (id, tenant_id, line_id, title, severity, started_at) "
                             "values (:i, :t, :l, 'Infeed jam', 2, :sa)"),

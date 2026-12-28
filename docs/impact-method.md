@@ -24,6 +24,8 @@ This is one rule for every screen, report and export (`rules.downtime`, brief 35
   lists the stops that are in only one (the same machine and times within 30 minutes are the same stop).
 - A work order's stop starts when the order was opened. It ends after the order's recorded downtime minutes; if none
   was recorded, when the order was closed, at most 8 hours later.
+- Orders that carry only a date are stored as midnight. Several on one machine and date, each with its own downtime
+  minutes, are added up: they did not all happen at midnight.
 - **Downtime** is unplanned stop minutes added up over machines; on one machine an overlap counts once. **Time with
   a machine stopped** is the wall-clock time and is a different number with its own name. **Time to repair** is
   downtime divided by stops.

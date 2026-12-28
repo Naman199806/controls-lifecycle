@@ -4,6 +4,8 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace as NS
 
+from hypothesis import given, strategies as st
+
 from rules import downtime as dt
 
 T0 = datetime(2026, 11, 2, tzinfo=timezone.utc)      # a Monday
@@ -125,3 +127,23 @@ def test_a_changed_source_is_said_and_nothing_is_converted():
     before, after, changed = dt.choose_pair(r, (at(-14), at(-7)), (START, END))
     assert (before.source, after.source, changed) == ("work_orders", "stop_log", True)
     assert (before.minutes, after.minutes) == (60, 90)
+
+
+def test_orders_with_only_a_date_add_up_and_a_real_overlap_still_counts_once():
+    midnight = datetime(2026, 8, 20, tzinfo=timezone.utc)
+    two = [wo("a", "m1", midnight, downtime=300), wo("b", "m1", midnight, downtime=300), wo("c", "m2", midnight, downtime=60)]
+    window = (midnight - timedelta(days=1), midnight + timedelta(days=2))
+    d = dt.choose(records(orders=two), *window)
+    assert (d.source, d.minutes, d.stops) == ("work_orders", 660, 3)
+    timed = midnight + timedelta(hours=6)                     # a time was given: the same ten minutes are one stop
+    d = dt.choose(records(orders=[wo("a", "m1", timed, downtime=300), wo("b", "m1", timed, downtime=300)]), *window)
+    assert (d.minutes, d.stops) == (300, 1)
+
+
+@given(st.lists(st.tuples(st.sampled_from(["m1", "m2"]), st.integers(0, 3), st.integers(1, 200)), max_size=7))
+def test_date_only_orders_always_add_up_to_their_own_minutes(rows):
+    midnight = datetime(2026, 8, 20, tzinfo=timezone.utc)
+    orders = [wo(str(i), m, midnight + timedelta(days=d), downtime=n) for i, (m, d, n) in enumerate(rows)]
+    got = dt.order_stops(orders)
+    assert sum((s.ended_at - s.started_at).total_seconds() for s in got) == 60 * sum(n for _, _, n in rows)
+    assert len(got) == len(rows)

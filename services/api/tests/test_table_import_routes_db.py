@@ -108,9 +108,10 @@ def test_excel_stop_log_preview_confirm_import(api, line, engine, tenants):
     p = r.json()
     assert (p["target"], p["saved"]["status"], p["ready"], p["no_questions"]) == ("stops", "none", True, False)
     assert [col["field"] for col in p["columns"]] == ["date", "machine", "start", "end", "duration", "reason",
-                                                      "action", "shift", None]
+                                                      "action", "shift", "skip"]
     assert p["preview_rows"][3]["end_rule"] == "next_day" and p["preview_rows"][0]["machine"] == "Filler 1"
-    mapping = {col["header"]: col["field"] or "notes" for col in p["columns"]}      # a person confirms each column
+    mapping = {col["header"]: "notes" if col["field"] in (None, "skip") else col["field"]
+               for col in p["columns"]}      # a person confirms each column
     r = c.post(f"/lines/{line_id}/table-import", files=_xlsx(),
                data={"source_name": "Line 3 stop log", "mapping": json.dumps(mapping)})
     assert r.status_code == 201, r.text

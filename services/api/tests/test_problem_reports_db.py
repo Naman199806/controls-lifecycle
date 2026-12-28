@@ -94,7 +94,7 @@ def env(engine, tenants, monkeypatch):
                     fault_code="E-101", started_at=T0, resolved_at=T0 + timedelta(minutes=40))
         if s.conn.execute(text("select to_regclass('public.incident') is not null")).scalar():
             s.conn.execute(text("insert into incident (id, tenant_id, machine_id, line_id, title, status, severity, "
-                                "fault_code, started_at, opened_by) values (:id, :t, :m, :l, :ti, 'resolved', 2, "
+                                "fault_code, started_at, opened_by) values (:id, :t, :m, :l, :ti, 'open', 2, "
                                 "'E-101', :st, :u)"),
                            {"id": i.id, "t": tid, "m": m.id, "l": line.id, "ti": i.title, "st": T0, "u": uid})
     ev = inc.log(i, "check", "Vacuum at gripper 0.2 bar, expected 0.6", ts=T0 + timedelta(minutes=20))

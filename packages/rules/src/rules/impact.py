@@ -214,13 +214,8 @@ def _key(s: Optional[str]) -> str:
 
 def stops_from_work_orders(orders: Sequence[ImpactWorkOrder]) -> list[ImpactStop]:
     """Failure work orders as stops: start = opened; end = opened + recorded downtime, else closed."""
-    out = []
-    for o in orders:
-        if not o.is_failure:
-            continue
-        out.append(ImpactStop(start=o.opened_at, end=dt.order_end(o), machine=o.machine, fault_code=o.failure_code,
-                              ref=f"work_order:{o.id}"))
-    return out
+    return [ImpactStop(start=start, end=end, machine=o.machine, fault_code=o.failure_code, ref=f"work_order:{o.id}")
+            for o, start, end in dt.order_times(o for o in orders if o.is_failure)]
 
 
 def _minutes(s: ImpactStop) -> Optional[float]:
