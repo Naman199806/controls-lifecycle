@@ -69,7 +69,9 @@ def from_compose(path: Path) -> list[str]:
 def postgres(shm_size: str | None) -> None:
     pull(POSTGRES)
     subprocess.check_call(["docker", "run", "-d", "--name", "ci-postgres", "-p", "5432:5432",
-                           "-e", "POSTGRES_PASSWORD=postgres", *(["--shm-size", shm_size] if shm_size else []), POSTGRES])
+                           "-e", "POSTGRES_PASSWORD=postgres", *(["--shm-size", shm_size] if shm_size else []), POSTGRES,
+                           # applying every migration locks every table; several fresh databases at once need the room
+                           "-c", "max_locks_per_transaction=512"])
     for _ in range(60):
         # over TCP: the temporary server of the first start listens on the socket only
         if subprocess.call(["docker", "exec", "ci-postgres", "pg_isready", "-U", "postgres", "-h", "127.0.0.1"]) == 0:
