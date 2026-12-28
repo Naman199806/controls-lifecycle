@@ -482,14 +482,18 @@ class Journey:
 
         def constraint(page: Page) -> None:
             self.book.go(page, f"/lines/{line}/map")
-            marked = page.locator("[data-machine][data-constraint]").filter(visible=True)
-            expect(marked.first).to_be_visible(timeout=60_000)
-            got = marked.first.get_attribute("data-machine")
-            names = {v: m.name for m in P.MACHINES for k, v in self.run.machine_ids.items() if k == m.key}
             want = T.constraint(self.run.plant.readings(), datetime.now(timezone.utc))
             want_name = next((m.name for m in P.MACHINES if m.key == want), None)
-            checks.append({"what": "the machine holding the line back", "ok": names.get(got) == want_name,
-                           "the plant": want_name, "the product": names.get(got)})
+            # One PLC's clock is seven minutes behind, more than the gap its machine's start is shown after the one
+            # holding the line back: the map says the order is not certain and marks neither (brief 366, item 4).
+            late = next(m.name for m in P.MACHINES if m.conn == P.BEHIND[0])
+            note = page.get_by_test_id("order-note").filter(visible=True)
+            expect(note).to_be_visible(timeout=60_000)
+            said = note.inner_text()
+            marked = page.locator("[data-machine][data-constraint]").filter(visible=True).count()
+            checks.append({"what": "no machine is named while a wrong clock leaves the order open",
+                           "ok": want_name in said and late in said and not marked,
+                           "the plant": [want_name, late], "the product": said})
 
         def line_page(page: Page) -> None:
             self.book.go(page, f"/lines/{line}")
