@@ -539,6 +539,11 @@ def log_event(incident_id: UUID, body: EventIn, principal=Depends(require("plant
     if body.author_name and body.author_name.strip():
         data["author_name"] = body.author_name.strip()
     with tenant_db(principal) as s:
+        if body.kind == "handover" and data.get("to_user_id"):       # it makes this person the incident's owner
+            try:
+                require_members(s, [UUID(str(data["to_user_id"]))])
+            except ValueError:
+                pass                                                 # no id at all: the store says what is wrong with it
         e = repo.add_event(s, incident_id, repo.EventIn(kind=body.kind, text=body.text, result=body.result, data=data,
                                                         ts=body.ts, backdate_reason=body.backdate_reason,
                                                         corrects=body.corrects))

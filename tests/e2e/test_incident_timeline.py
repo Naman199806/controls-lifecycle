@@ -161,6 +161,11 @@ def test_shared_live_timeline_across_handover_to_knowledge(engine, monkeypatch):
                "corrects": chk["id"]}).json()
     assert fix["corrects"] == chk["id"]
 
+    # An incident is handed to someone of this company only (brief 371).
+    stranger = log({"kind": "handover", "text": "To you", "data": {"to": "Someone", "to_user_id": str(uuid.uuid4())}})
+    assert stranger.status_code == 404 and c.get(f"/incidents/{iid}").json()["handover"] is None
+    assert log({"kind": "handover", "text": "To you", "data": {"to": "X", "to_user_id": "raj"}}).status_code == 422
+
     # 3. Handover; Raj's poll shows the same record with the handover card on top.
     log({"kind": "handover", "text": "Where we are: cam looks worn. Next step: replace the cam.",
          "data": {"from": "Ana (day)", "to": "Raj (engineering)", "to_user_id": str(raj)}})
