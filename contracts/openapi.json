@@ -4609,6 +4609,24 @@
       },
       "ApiKeyCreate": {
         "properties": {
+          "line_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 200,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The lines a collector's key serves; required for one.",
+            "title": "Line Ids"
+          },
           "name": {
             "maxLength": 200,
             "minLength": 1,
@@ -4649,8 +4667,32 @@
         "title": "ApiKeyCreated",
         "type": "object"
       },
+      "ApiKeyLines": {
+        "properties": {
+          "line_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Line Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "line_ids"
+        ],
+        "title": "ApiKeyLines",
+        "type": "object"
+      },
       "ApiKeyOut": {
         "properties": {
+          "collector": {
+            "default": false,
+            "title": "Collector",
+            "type": "boolean"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -4683,9 +4725,28 @@
             ],
             "title": "Last Used At"
           },
+          "line_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Ids"
+          },
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "opens_every_line": {
+            "default": false,
+            "title": "Opens Every Line",
+            "type": "boolean"
           },
           "prefix": {
             "title": "Prefix",
@@ -4708,6 +4769,14 @@
               "type": "string"
             },
             "title": "Scopes",
+            "type": "array"
+          },
+          "sent_line_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Sent Line Ids",
             "type": "array"
           }
         },
@@ -27511,6 +27580,18 @@
             "title": "Id",
             "type": "string"
           },
+          "key_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Id"
+          },
           "last_heartbeat": {
             "format": "date-time",
             "title": "Last Heartbeat",
@@ -27530,6 +27611,11 @@
               }
             ],
             "title": "Offered Version"
+          },
+          "opens_every_line": {
+            "default": false,
+            "title": "Opens Every Line",
+            "type": "boolean"
           },
           "pc": {
             "anyOf": [
@@ -122638,6 +122724,58 @@
           }
         },
         "summary": "Revoke Api Key",
+        "tags": [
+          "api-keys"
+        ]
+      },
+      "patch": {
+        "description": "Add lines to a collector's key or take them away. It holds from the next request.",
+        "operationId": "set_api_key_lines_api_keys__key_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Key Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiKeyLines"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Api Key Lines",
         "tags": [
           "api-keys"
         ]

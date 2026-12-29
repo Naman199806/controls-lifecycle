@@ -1002,7 +1002,11 @@ export interface paths {
         delete: operations["revoke_api_key_api_keys__key_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Set Api Key Lines
+         * @description Add lines to a collector's key or take them away. It holds from the next request.
+         */
+        patch: operations["set_api_key_lines_api_keys__key_id__patch"];
         trace?: never;
     };
     "/assets/import": {
@@ -20929,6 +20933,11 @@ export interface components {
         };
         /** ApiKeyCreate */
         ApiKeyCreate: {
+            /**
+             * Line Ids
+             * @description The lines a collector's key serves; required for one.
+             */
+            line_ids?: string[] | null;
             /** Name */
             name: string;
             /** Scopes */
@@ -20943,8 +20952,18 @@ export interface components {
             key: string;
             record: components["schemas"]["ApiKeyOut"];
         };
+        /** ApiKeyLines */
+        ApiKeyLines: {
+            /** Line Ids */
+            line_ids: string[];
+        };
         /** ApiKeyOut */
         ApiKeyOut: {
+            /**
+             * Collector
+             * @default false
+             */
+            collector: boolean;
             /**
              * Created At
              * Format: date-time
@@ -20956,14 +20975,26 @@ export interface components {
             id: string;
             /** Last Used At */
             last_used_at?: string | null;
+            /** Line Ids */
+            line_ids?: string[] | null;
             /** Name */
             name: string;
+            /**
+             * Opens Every Line
+             * @default false
+             */
+            opens_every_line: boolean;
             /** Prefix */
             prefix: string;
             /** Revoked At */
             revoked_at?: string | null;
             /** Scopes */
             scopes: string[];
+            /**
+             * Sent Line Ids
+             * @default []
+             */
+            sent_line_ids: string[];
         };
         /** ApiKeyPage */
         ApiKeyPage: {
@@ -29084,6 +29115,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Key Id */
+            key_id?: string | null;
             /**
              * Last Heartbeat
              * Format: date-time
@@ -29093,6 +29126,11 @@ export interface components {
             latest_config_version: number;
             /** Offered Version */
             offered_version: string | null;
+            /**
+             * Opens Every Line
+             * @default false
+             */
+            opens_every_line: boolean;
             pc?: components["schemas"]["PlantPcOut"] | null;
             /** Pending Config */
             pending_config: boolean;
@@ -63488,6 +63526,41 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_api_key_lines_api_keys__key_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApiKeyLines"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiKeyOut"];
+                };
             };
             /** @description Validation Error */
             422: {

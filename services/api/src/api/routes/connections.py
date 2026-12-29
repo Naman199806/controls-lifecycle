@@ -36,6 +36,7 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 from .. import catch_up as cu
+from .. import key_lines
 from .. import source_clock as sck
 from ..db import tenant_db
 from ..deps import require
@@ -978,8 +979,10 @@ def _delivery_words(health: Mapping[str, Any], now: datetime) -> list[str]:
 @router.get("/collector/connections", response_model=CollectorConnectionPage)
 def collector_connections(cursor: Optional[str] = None, limit: int = Query(default=50, ge=1, le=200),
                           principal=Depends(require("ingest:write"))) -> CollectorConnectionPage:
+    held = key_lines.lines(principal)
     with tenant_db(principal) as s:
-        page = _store().list_connections(s, cursor=cursor, limit=limit)
+        page = _store().list_connections(s, cursor=cursor, limit=limit,
+                                         **({} if held is None else {"line_ids": sorted(held)}))
     return CollectorConnectionPage(items=[CollectorConnectionOut(
         id=c.id, kind=c.kind, endpoint_label=c.endpoint_label, line_name=c.line_name, status=c.status)
         for c in page.items], next_cursor=page.next_cursor)
@@ -988,6 +991,7 @@ def collector_connections(cursor: Optional[str] = None, limit: int = Query(defau
 def collector_map(connection_id: UUID, principal=Depends(require("ingest:write"))) -> CollectorMapOut:
     st = _store()
     with tenant_db(principal) as s:
+        key_lines.connection(st, s, principal, connection_id)
         conn = st.get(s, connection_id)
         rows = st.get_map(s, connection_id)
     items = [CollectorMapItem(address=r.address, machine_id=r.machine_id, role=r.role, params=r.params) for r in rows]
@@ -1006,6 +1010,7 @@ def collector_browse(connection_id: UUID, body: CollectorBrowseIn,
                      principal=Depends(require("ingest:write"))) -> LiveConnectionOut:
     """The collector's connection test: what it could browse, or the error it got (shown in the wizard)."""
     with tenant_db(principal) as s:
+        key_lines.connection(_store(), s, principal, connection_id)
         return _out(_store().save_browse(s, connection_id, [i.model_dump() for i in body.items], ok=body.ok,
                                          error=body.error))
 
@@ -1022,6 +1027,8 @@ async def collector_signals(connection_id: UUID, body: SignalsIn,
 def _signals_sync(principal: Any, connection_id: UUID, body: SignalsIn) -> SignalsOut:
     st = _store()
     with tenant_db(principal) as s:
+        key_lines.connection(st, s, principal, connection_id)
+        key_lines.sent_for_connection(st, s, principal, connection_id)
         conn = st.get(s, connection_id)
         res = st.save_signals(s, connection_id, [st.SignalIn(i.address, i.ts, i.value) for i in body.items],
                               received_at=_now())
@@ -1049,6 +1056,7 @@ def collector_gaps(connection_id: UUID, body: GapsIn, principal=Depends(require(
     """Stretches nothing could be read for. The KPIs from the first of them on are worked out again without them."""
     st = _store()
     with tenant_db(principal) as s:
+        key_lines.connection(st, s, principal, connection_id)
         conn = st.get(s, connection_id)
         gaps = [g for g in body.items if g.thinned is None]
         for g in body.items:
@@ -1164,6 +1172,9 @@ def collector_health(connection_id: UUID, body: HealthIn,
     st = _store()
     now = _now()
     with tenant_db(principal) as s:
+        key_lines.connection(st, s, principal, connection_id)
+        if body.status in ("up", "quiet"):
+            key_lines.sent_for_connection(st, s, principal, connection_id)
         conn = st.get(s, connection_id)
         before = conn.health.get("collector")
         if body.status == "waiting" and before in ("up", "quiet", "down") and (

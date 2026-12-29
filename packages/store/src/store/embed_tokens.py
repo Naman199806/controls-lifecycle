@@ -32,7 +32,6 @@ from typing import Any, Mapping, Optional, Sequence
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from sqlalchemy.exc import IntegrityError
 
 from ._sql import execute, one_or_none, require_visible, rows
 from .errors import StoreInvalidInput, StoreNotFound
@@ -410,15 +409,15 @@ def create_install(s: TenantSession, *, platform: str, workspace_id: str, worksp
         raise _bad("workspace_id", "workspace_id is the Slack team id (T...) or the Microsoft tenant id")
     name = _text(workspace_name, "workspace_name", 200)
     ref = clean_secret_ref(secret_ref)
-    nested = s.conn.begin_nested()
-    try:
-        r = one_or_none(s, "insert into chat_install (id, tenant_id, platform, workspace_id, workspace_name, "
-                           f"secret_ref, installed_by) values (:id, :t, :p, :w, :n, :r, :u) returning {_I_COLS}",
-                        id=uuid7(), t=s.tenant_id, p=platform, w=ws, n=name, r=ref, u=s.user_id)
-        nested.commit()
-    except IntegrityError:
-        nested.rollback()
-        raise _bad("workspace_id", "This workspace is already connected to Racklore") from None
+    # Brief 371: the answer never depends on another company. Connecting the same workspace again keeps the one
+    # install and takes a newer name or secret; which company receives its messages is decided in find_install.
+    r = one_or_none(s, "insert into chat_install as c (id, tenant_id, platform, workspace_id, workspace_name, "
+                       "secret_ref, installed_by) values (:id, :t, :p, :w, :n, :r, :u) "
+                       "on conflict (tenant_id, platform, workspace_id) do update set "
+                       "workspace_name = coalesce(excluded.workspace_name, c.workspace_name), "
+                       "secret_ref = coalesce(excluded.secret_ref, c.secret_ref), updated_at = now() "
+                       f"returning {_I_COLS}",
+                    id=uuid7(), t=s.tenant_id, p=platform, w=ws, n=name, r=ref, u=s.user_id)
     return _install(r)
 
 
@@ -476,7 +475,8 @@ def find_install(s: ServiceSession, platform: str, workspace_id: str) -> Optiona
     if platform not in PLATFORMS or not workspace_id or len(workspace_id) > 100:
         return None
     r = one_or_none(s, "select id, tenant_id, platform, workspace_id, channel_lines, secret_ref, installed_by, status "
-                       "from chat_install where platform = :p and workspace_id = :w", p=platform, w=workspace_id)
+                       "from chat_install where platform = :p and workspace_id = :w "
+                       "order by created_at, id limit 1", p=platform, w=workspace_id)     # brief 371: the first holds it
     if r is None or r.status != "active" or r.installed_by is None:
         return None
     if one_or_none(s, "select 1 from tenant_member where tenant_id = :t and user_id = :u",

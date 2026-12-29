@@ -41,6 +41,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from ..core.rate_limit import InMemoryTokenBucket
+from .. import key_lines
 from ..db import get_engine, tenant_db
 from ..deps import read_upload, require
 
@@ -584,6 +585,7 @@ def collector_watchlist(machine_id: UUID, principal=Depends(require("ingest:writ
     from store import live_watch, machines
 
     with tenant_db(principal) as s:
+        key_lines.machine(s, principal, machine_id)
         machines.get(s, machine_id)
         tags = live_watch.list(s, machine_id)
     return LiveWatchList(machine_id=machine_id, items=[LiveWatchOut(tag=w.tag, reason=w.reason, expires_at=w.expires_at,
@@ -595,6 +597,7 @@ def collector_alarm_map(machine_id: UUID, principal=Depends(require("ingest:writ
     from store import alarm_maps, machines
 
     with tenant_db(principal) as s:
+        key_lines.machine(s, principal, machine_id)
         machines.get(s, machine_id)
         defs = alarm_maps.confirmed_defs(s, machine_id)
     return CollectorAlarmMap(machine_id=machine_id, items=[CollectorAlarm(

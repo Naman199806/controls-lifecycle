@@ -7,6 +7,10 @@
    "group": "company",
    "action": "company.settings"
   },
+  "PATCH /api-keys/{key_id}": {
+   "group": "company",
+   "action": "company.settings"
+  },
   "POST /api-keys": {
    "group": "company",
    "action": "company.settings"

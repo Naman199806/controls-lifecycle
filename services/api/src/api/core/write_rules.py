@@ -55,6 +55,7 @@ PUT /settings/ai
 DELETE /ai-usage/budget
 PUT /ai-usage/budget
 DELETE /api-keys/{key_id}
+PATCH /api-keys/{key_id}
 POST /api-keys
 POST /tenant/export
 PUT /settings/compliance

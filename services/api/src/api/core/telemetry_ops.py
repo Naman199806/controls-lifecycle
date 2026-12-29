@@ -25,6 +25,8 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
+from .. import key_lines
+from ..db import tenant_db
 from ..plant_pc import PlantPcIn, record as record_pc
 from .auth import require
 from .telemetry_alerts import AlertManager, repeat_after, sinks_from_env
@@ -259,6 +261,10 @@ def _ops_alert_out(a: Alert) -> OpsAlertOut:
 def collector_heartbeat(body: OpsHeartbeatIn, principal=INGEST, now: datetime = Depends(get_ops_now)) -> OpsHeartbeatOut:
     if not principal.has_scope("ingest:write"):    # belt and braces: the dependency already checked
         raise HTTPException(403, "Not allowed to perform this action")
+    if key_lines.lines(principal) is not None:    # brief 371: a tied key speaks for its own plant PC only
+        with tenant_db(principal) as s:
+            if not key_lines.site(s, principal, body.site):
+                raise HTTPException(404, "Collector not found")
     offset = body.clock_offset_s
     if offset is None and body.sent_at is not None:
         offset = round((now - body.sent_at).total_seconds(), 1)

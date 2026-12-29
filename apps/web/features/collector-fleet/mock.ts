@@ -7,7 +7,7 @@ const at = (s: number) => new Date(Date.now() - s * 1000).toISOString();
 const make = (over: Partial<Collector> & Pick<Collector, "id" | "site">): Collector => ({
   tenant_id: "t-a", tenant: "Sample Plant A", version: "1.3.0", ring: "stable", last_heartbeat: at(20), applied_config_version: 2,
   latest_config_version: 2, pending_config: false, config_error: null, update_status: null, update_version: null, update_detail: null,
-  updates_paused: false, offered_version: null, pc: samplePc(over.site), ...over,
+  updates_paused: false, offered_version: null, key_id: null, opens_every_line: false, pc: samplePc(over.site), ...over,
 });
 
 let details: Record<string, CollectorDetail> | null = null;
@@ -18,7 +18,7 @@ function state() {
     const doc = { read: { period_ms: 1000 }, blocked_windows: [{ start: "05:45", end: "06:30" }] };
     const rows = [
       make({ id: "s-1", site: "Line 1", ring: "canary", version: "1.4.0", update_status: "updated", update_version: "1.4.0" }),
-      make({ id: "s-2", site: "Line 2", offered_version: "1.4.0", update_status: "rolled_back", update_version: "1.3.1", update_detail: "it never reported healthy within 300 s of starting 1.3.1" }),
+      make({ id: "s-2", site: "Line 2", key_id: "0193c000-0000-7000-8000-000000000k01", opens_every_line: true, offered_version: "1.4.0", update_status: "rolled_back", update_version: "1.3.1", update_detail: "it never reported healthy within 300 s of starting 1.3.1" }),
       make({ id: "s-3", site: "Line 4", tenant_id: "t-b", tenant: "Sample Plant B", last_heartbeat: at(900), latest_config_version: 3, pending_config: true,
         update_status: "failed", update_version: "1.3.1", update_detail: "refused: release signature does not match: the manifest was not signed with our key" }),
     ];

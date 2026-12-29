@@ -57,7 +57,8 @@ class StoreKeyStore:
                 return None
             self._repo.touch_last_used(s, found.id)
         return ApiKeyRecord(tenant_id=str(found.tenant_id), scopes=frozenset(found.scopes), name=found.name,
-                            created_by=str(found.created_by) if found.created_by else None)
+                            created_by=str(found.created_by) if found.created_by else None, key_id=str(found.id),
+                            line_ids=None if found.line_ids is None else frozenset(map(str, found.line_ids)))
 
 
 __all__ = ["StoreKeyStore"]

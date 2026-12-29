@@ -60,6 +60,8 @@ class Collector:
     failed_versions: list[str]
     last_checkin_at: datetime
     updates_paused: bool = False
+    key_id: Optional[UUID] = None          # brief 371: the key it checks in with
+    opens_every_line: bool = False
 
 
 @dataclass(frozen=True)
@@ -213,14 +215,17 @@ def _audit(s: Session, c: Collector, user_id: Optional[UUID], action: str, detai
 # ---- collectors -----------------------------------------------------------------------------------------------------
 
 _SELECT = ("select c.*, t.name as tenant_name, coalesce((select max(f.version) from fleet_config f "
-           "where f.collector_id = c.id), 0) as latest_config_version from fleet_collector c "
-           "join tenant t on t.id = c.tenant_id where true")
+           "where f.collector_id = c.id), 0) as latest_config_version, "
+           "coalesce(k.line_ids is null and k.revoked_at is null, false) as opens_every_line "
+           "from fleet_collector c join tenant t on t.id = c.tenant_id "
+           "left join api_key k on k.id = c.key_id where true")
 
 
 def _collector(r: Any) -> Collector:
     return Collector(r.id, r.tenant_id, r.tenant_name, r.site, r.version, r.ring, r.applied_config_version,
                      r.latest_config_version, r.config_error, r.update_status, r.update_version, r.update_detail,
-                     list(r.failed_versions or []), r.last_checkin_at, r.updates_paused)
+                     list(r.failed_versions or []), r.last_checkin_at, r.updates_paused,
+                     key_id=r.key_id, opens_every_line=bool(r.opens_every_line))
 
 
 def get_collector(s: Session, collector_id: UUID) -> Collector:

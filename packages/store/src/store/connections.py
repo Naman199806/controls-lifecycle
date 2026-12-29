@@ -261,13 +261,16 @@ def get(s: TenantSession, connection_id: UUID) -> Connection:
 
 
 def list_connections(s: TenantSession, *, line_id: Optional[UUID] = None, cursor: Optional[str] = None,
-                     limit: Optional[int] = None) -> Page[Connection]:
+                     limit: Optional[int] = None, line_ids: Optional[Sequence[str]] = None) -> Page[Connection]:
     n = clamp_limit(limit)
     key = decode_cursor("connection", cursor)
     where, params = ["true"], {"lim": n + 1}
     if line_id is not None:
         where.append("c.line_id = :l")
         params["l"] = line_id
+    if line_ids is not None:                                       # brief 371: a key's own lines
+        where.append("c.line_id = any(cast(:ls as uuid[]))")
+        params["ls"] = [str(x) for x in line_ids]
     if key is not None:
         where.append("c.id > :after")
         params["after"] = UUID(key[0])

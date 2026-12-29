@@ -22,6 +22,7 @@ from fastapi.responses import Response, StreamingResponse
 from jobqueue.documents import get_documents
 from store import collector_fleet as fleet
 
+from .. import key_lines
 from ..core.auth import Principal
 from .collector_fleet import (_INGEST, _STAFF, FleetReleaseList, FleetSignedRelease, _releases, get_fleet_store,
                               get_session_factory)
@@ -101,7 +102,7 @@ def latest_release(site: str = Query(min_length=1, max_length=80), principal: Pr
                    factory=Depends(get_session_factory), st=Depends(get_fleet_store)) -> Any:
     """What this collector is offered, for the updater when the service has left no offer on disk."""
     with factory(principal, staff=False) as s:
-        c = st.find_collector(s, site)
+        c = st.find_collector(s, site) if key_lines.site(s, principal, site) else None
         release = st.offered_to(st.list_releases(s), c) if c else None
     if release is None:
         return Response(status_code=204)
@@ -133,7 +134,8 @@ def release_file(version: str, request: Request, principal: Principal = Depends(
                  factory=Depends(get_session_factory), st=Depends(get_fleet_store)) -> StreamingResponse:
     with factory(principal, staff=False) as s:
         release = next((r for r in st.list_releases(s) if r.version == version), None)
-        if release is None or not st.may_download(release, st.tenant_collectors(s)):
+        if release is None or not st.may_download(
+                release, [c for c in st.tenant_collectors(s) if key_lines.site(s, principal, c.site)]):
             raise HTTPException(404, "No such release is offered to this plant")
     sha256, size = _signed_file(release)
     part = _requested(request.headers.get("range"), size)

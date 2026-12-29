@@ -112,7 +112,8 @@ class Rehearsal:
         api = self.api
         assert api is not None and self.firewall is not None
         key = api.call("POST", "/api-keys",
-                       json={"name": "rehearsal plant PC", "scopes": ["ingest:write", "jobs:read"]})["key"]
+                       json={"name": "rehearsal plant PC", "scopes": ["ingest:write", "jobs:read"],
+                             "line_ids": [self.line_id]})["key"]
         self.pc = CollectorPC(self.work, self.firewall, key)
         code, said = self.pc.command("doctor")
         (self.out / "collector-doctor.txt").write_text(said, encoding="utf-8")

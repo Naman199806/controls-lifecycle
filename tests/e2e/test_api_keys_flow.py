@@ -24,11 +24,12 @@ class SharedFakeKeys:
         self.rows = {}
 
     # route repo
-    def create(self, tenant_id, user_id, name, scopes):
+    def create(self, tenant_id, user_id, name, scopes, line_ids=None):
         key = self.m.generate_key()
         row = self.m.ApiKey(
             id=uuid4(), tenant_id=UUID(tenant_id), name=name, prefix=key[:8], scopes=tuple(scopes),
             created_by=UUID(user_id), created_at=datetime.now(timezone.utc), hash=self.hash_key(key),
+            line_ids=None if line_ids is None else tuple(line_ids),
         )
         self.rows[row.id] = row
         return row, key
@@ -36,6 +37,9 @@ class SharedFakeKeys:
     def list(self, tenant_id, user_id, cursor, limit):
         items = [r for r in self.rows.values() if str(r.tenant_id) == tenant_id][:limit]
         return SimpleNamespace(items=items, next_cursor=None)
+
+    def sent_lines(self, tenant_id, user_id, key_ids):
+        return {}
 
     def revoke(self, tenant_id, user_id, key_id):
         row = replace(self.rows[key_id], revoked_at=datetime.now(timezone.utc))
@@ -62,6 +66,10 @@ def env(monkeypatch):
     from store import api_keys
 
     set_store(MemoryJobStore())
+    from api.routes import jobs
+
+    monkeypatch.setattr(jobs, "_note_job", lambda principal, job_id: None)    # no database here
+    monkeypatch.setattr(jobs, "_sent_by", lambda principal, job_id: True)
     if not any(getattr(r, "path", "") == "/api-keys" for r in app.routes):
         app.include_router(routes.router)
     fake = SharedFakeKeys(api_keys)
@@ -88,7 +96,7 @@ def env(monkeypatch):
 
 def test_create_use_revoke(env):
     c = env.client
-    made = c.post("/api-keys", json={"name": "ci", "scopes": ["jobs:read"]})
+    made = c.post("/api-keys", json={"name": "ci", "scopes": ["jobs:read"], "line_ids": [str(uuid4())]})
     assert made.status_code == 201
     key, kid = made.json()["key"], made.json()["record"]["id"]
     assert all(key not in repr(r) for r in env.fake.rows.values())
@@ -97,7 +105,8 @@ def test_create_use_revoke(env):
     assert c.get(f"/jobs/{uuid4()}", headers={"X-API-Key": key}).status_code == 404
 
     # a key without the scope is forbidden there
-    other = c.post("/api-keys", json={"name": "ingest", "scopes": ["ingest:write"]}).json()["key"]
+    other = c.post("/api-keys", json={"name": "ingest", "scopes": ["ingest:write"],
+                                       "line_ids": [str(uuid4())]}).json()["key"]
     assert c.get(f"/jobs/{uuid4()}", headers={"X-API-Key": other}).status_code == 403
 
     # a made-up key is rejected

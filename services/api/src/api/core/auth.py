@@ -69,6 +69,9 @@ class Principal:
     email: str | None = None
     # Brief 325: the company came from `tenant_member`, not from a claim in the token.
     from_membership: bool = False
+    # Brief 371: the API key behind a service principal, and the lines it serves. None = every line.
+    key_id: str | None = None
+    line_ids: frozenset[str] | None = None
 
     def has_scope(self, scope: str) -> bool:
         # `admin` is a bypass for service principals (operator keys) only; a user's JWT claim of
@@ -86,6 +89,8 @@ class ApiKeyRecord:
     # The user who created the key. Database routes act as this user (RLS needs a member);
     # None for env/legacy keys, which cannot use database routes.
     created_by: str | None = None
+    key_id: str | None = None
+    line_ids: frozenset[str] | None = None  # brief 371: None = every line
 
 
 def hash_api_key(key: str) -> str:
@@ -316,7 +321,8 @@ class Authenticator:
                 if cfg.dev_mode and self.key_store is None:
                     return self._dev()
                 raise _unauthorized("unknown api key")
-            return Principal("service", rec.created_by, rec.tenant_id, frozenset(rec.scopes))
+            return Principal("service", rec.created_by, rec.tenant_id, frozenset(rec.scopes), key_id=rec.key_id,
+                             line_ids=rec.line_ids)
 
         if cfg.dev_mode:
             return self._dev()
@@ -341,7 +347,8 @@ class Authenticator:
             # Brief 370: a collector's key is held to the collector's routes. The app turns this on (main.py).
             if (getattr(request.app.state, "hold_collector_keys", False)
                     and collector_keys.is_collector_key(principal.kind, principal.scopes)
-                    and not collector_keys.allowed(request.method, getattr(request.scope.get("route"), "path", ""))):
+                    and not collector_keys.allowed(request.method, getattr(request.scope.get("route"), "path", ""),
+                                                   tied=principal.line_ids is not None)):
                 log.info("auth forbidden", extra={"reason": "collector key", "tenant_id_checked": principal.tenant_id})
                 raise HTTPException(403, "Not allowed to perform this action")
             # Not reset on exit: each request runs in its own context, and the access-log middleware

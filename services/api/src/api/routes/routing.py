@@ -31,6 +31,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from ..core.rate_limit import InMemoryTokenBucket
+from ..core.people import require_members
 from ..db import get_engine, tenant_db
 from ..deps import require
 
@@ -178,6 +179,7 @@ def get_routing(plant_id: UUID, principal=Depends(require("plant:read"))) -> dic
 @router.post("/plants/{plant_id}/teams", status_code=201)
 def add_team(plant_id: UUID, body: TeamIn, principal=Depends(require("plant:write"))) -> dict[str, Any]:
     with _db(principal, "plant:write", admin=True) as s:
+        require_members(s, [body.lead.user_id if body.lead else None, *[m.user_id for m in body.members]])
         tid = _repo().save_team(s, plant_id, name=body.name, lead=_person(body.lead), members=[_person(m) for m in body.members])  # type: ignore[misc]
         return {"id": str(tid)}
 
@@ -185,6 +187,8 @@ def add_team(plant_id: UUID, body: TeamIn, principal=Depends(require("plant:writ
 @router.put("/plants/{plant_id}/teams/{team_id}")
 def edit_team(plant_id: UUID, team_id: UUID, body: TeamIn, principal=Depends(require("plant:write"))) -> dict[str, Any]:
     with _db(principal, "plant:write", admin=True) as s:
+        require_members(s, [body.lead.user_id if body.lead else None, *[m.user_id for m in body.members]],
+                        keep=_repo().team_people(s, team_id))
         _repo().save_team(s, plant_id, name=body.name, team_id=team_id, lead=_person(body.lead), members=[_person(m) for m in body.members])  # type: ignore[misc]
         return {"id": str(team_id)}
 
@@ -204,6 +208,8 @@ def put_rules(plant_id: UUID, body: RulesIn, principal=Depends(require("plant:wr
 @router.put("/plants/{plant_id}/routing/owners", status_code=204)
 def put_owner(plant_id: UUID, body: OwnerIn, principal=Depends(require("plant:write"))) -> None:
     with _db(principal, "plant:write", admin=True) as s:
+        require_members(s, [p.user_id for p in (body.owner, body.backup) if p is not None],
+                        keep=_repo().machine_people(s, body.machine_id))
         _repo().set_machine_owner(s, plant_id, machine_id=body.machine_id, team_id=body.team_id, shift_id=body.shift_id,
                                   owner=_person(body.owner), backup=_person(body.backup))
 
