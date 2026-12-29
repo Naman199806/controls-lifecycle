@@ -156,7 +156,7 @@ test("what a person pinned and renamed stays, and another company's menu is its 
 test("settings are in four groups, ours are gone from the menu and still open by address", async ({ page }) => {
   await page.goto("/settings/team");
   const nav = page.getByRole("navigation", { name: "Settings" });
-  await expect(nav.getByRole("heading", { level: 2 })).toHaveText(["People", "Your plant", "Connections", "Company"]);
+  await expect(nav.locator("[data-settings-group] > p")).toHaveText(["People", "Your plant", "Connections", "Company"]);
   await expect(nav.getByRole("link").first()).toContainText("Team");
   for (const name of ["References", "Case studies", "Product analytics"]) await expect(nav.getByRole("link", { name: new RegExp(`^${name}`) })).toHaveCount(0);
   for (const path of ["/settings/references", "/settings/case-studies", "/settings/product-analytics"]) {

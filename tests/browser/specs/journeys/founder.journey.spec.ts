@@ -39,10 +39,8 @@ for (const size of WIDTHS) {
         await j.shoot("loi");
       });
 
-      await j.step("Open case studies from Settings", async () => {
-        await j.go(await j.sidebar("Settings"), /\/settings\/team$/);
-        await j.go(main.getByRole("link", { name: /^Case studies/ }), /\/settings\/case-studies$/, undefined,
-          j.phone ? "On a phone Settings lists its 13 pages above the page itself; Case studies is 11th." : undefined);
+      await j.step("Open case studies from the Admin pages", async () => {
+        await j.go(page.getByRole("navigation", { name: "Admin" }).getByRole("link", { name: "Case studies" }), /\/settings\/case-studies$/);
       });
 
       await j.step("Draft a case study", async () => {

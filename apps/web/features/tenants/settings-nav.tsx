@@ -17,7 +17,7 @@ export function SettingsNav() {
       <div className="flex gap-4 lg:flex-col lg:gap-3">
         {SETTINGS_GROUPS.map((g) => (
           <div key={g.key} data-settings-group={g.key} className="flex items-center gap-1 lg:flex-col lg:items-stretch">
-            <h2 id={`settings-${g.key}`} className="whitespace-nowrap text-xs font-semibold text-ink-muted lg:px-3 lg:pb-1">{t(`settingsnav.group_${g.key}`)}</h2>
+            <p id={`settings-${g.key}`} className="whitespace-nowrap text-xs font-semibold text-ink-muted lg:px-3 lg:pb-1">{t(`settingsnav.group_${g.key}`)}</p>
             <ul aria-labelledby={`settings-${g.key}`} className="flex gap-1 lg:flex-col">
               {g.items.map((it) => {
                 const active = current === it.href;
