@@ -2853,6 +2853,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/connections/{connection_id}/identity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Connection Identity
+         * @description What the source says about itself, with when it was first and last heard and the last change (brief 377).
+         */
+        get: operations["connection_identity_connections__connection_id__identity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/connections/{connection_id}/machine-tests": {
         parameters: {
             query?: never;
@@ -25372,6 +25392,21 @@ export interface components {
              */
             secret_env?: string | null;
         };
+        /** ConnectionIdentityOut */
+        ConnectionIdentityOut: {
+            change?: components["schemas"]["IdentityChangeOut"] | null;
+            /** First Seen */
+            first_seen?: string | null;
+            identity: components["schemas"]["SourceIdentityOut"];
+            /** Last Seen */
+            last_seen?: string | null;
+            /**
+             * Reported
+             * @description False: the collector has sent no identity (not yet, or an older collector)
+             */
+            reported: boolean;
+            simulator?: components["schemas"]["SimulatorOut"] | null;
+        };
         /** ConnectionIn */
         ConnectionIn: {
             /**
@@ -30741,6 +30776,7 @@ export interface components {
             edge?: components["schemas"]["EdgeHealthIn"] | null;
             /** Error */
             error?: string | null;
+            identity?: components["schemas"]["SourceIdentityIn"] | null;
             /** Quiet For S */
             quiet_for_s?: number | null;
             /** Reading */
@@ -31285,6 +31321,22 @@ export interface components {
             line_id?: string | null;
             /** Your Name */
             your_name: string;
+        };
+        /** IdentityChangeOut */
+        IdentityChangeOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            before: components["schemas"]["SourceIdentityOut"];
+            /** Fields */
+            fields: string[];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "another_device" | "software_updated" | "certificate" | "changed";
         };
         /** IdentitySection */
         IdentitySection: {
@@ -38002,6 +38054,8 @@ export interface components {
             clock_corrected: boolean;
             /** Endpoint Label */
             endpoint_label: string;
+            /** @description As the source reports it; none when the collector has sent nothing */
+            identity?: components["schemas"]["SourceIdentityOut"] | null;
             /**
              * Kept At
              * @description Since when the result is kept as it is; none while it can still change
@@ -38017,6 +38071,7 @@ export interface components {
              */
             overall: "pass" | "fail" | "cannot_say" | "not_tried";
             run: components["schemas"]["MachineTestRun"];
+            simulator?: components["schemas"]["SimulatorOut"] | null;
             /** Stops */
             stops: components["schemas"]["MachineTestStop"][];
             /** Taps */
@@ -53085,6 +53140,16 @@ export interface components {
              */
             seed: number;
         };
+        /** SimulatorOut */
+        SimulatorOut: {
+            /** Name */
+            name: string;
+            /**
+             * Source
+             * @description Where the simulator's own words are shown
+             */
+            source: string;
+        };
         /** SkillEvidence */
         SkillEvidence: {
             /** At */
@@ -53634,6 +53699,57 @@ export interface components {
             typical_s?: number | null;
             /** Values */
             values: number;
+        };
+        /**
+         * SourceIdentityIn
+         * @description As the source said it. Unknown fields are left aside, so a newer collector is never refused for them.
+         */
+        SourceIdentityIn: {
+            /** Broker */
+            broker?: string | null;
+            /** Certificate */
+            certificate?: string | null;
+            /** Manufacturer */
+            manufacturer?: string | null;
+            /** Namespaces */
+            namespaces?: string[];
+            /** Nodes */
+            nodes?: string[];
+            /** Product */
+            product?: string | null;
+            /** Product Uri */
+            product_uri?: string | null;
+            /** Serial */
+            serial?: string | null;
+            /** Version */
+            version?: string | null;
+        };
+        /**
+         * SourceIdentityOut
+         * @description In the source's own words, as plain text.
+         */
+        SourceIdentityOut: {
+            /** Broker */
+            broker?: string | null;
+            /**
+             * Certificate
+             * @description SHA-256 of the server's own certificate
+             */
+            certificate?: string | null;
+            /** Manufacturer */
+            manufacturer?: string | null;
+            /** Namespaces */
+            namespaces?: string[];
+            /** Nodes */
+            nodes?: string[];
+            /** Product */
+            product?: string | null;
+            /** Product Uri */
+            product_uri?: string | null;
+            /** Serial */
+            serial?: string | null;
+            /** Version */
+            version?: string | null;
         };
         /** SourceIn */
         SourceIn: {
@@ -67780,6 +67896,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    connection_identity_connections__connection_id__identity_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionIdentityOut"];
                 };
             };
             /** @description Validation Error */

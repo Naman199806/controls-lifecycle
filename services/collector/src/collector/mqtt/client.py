@@ -56,6 +56,7 @@ class ReadOnlyMqttClient:
         self._on_message: Optional[Callable[[str, bytes], None]] = None
         self._on_state: Optional[Callable[[bool, bool], None]] = None
         self._session_present = False
+        self._extra: set[int] = set()               # message ids of subscriptions that do not make us "connected"
         c.on_connect = self._handle_connect
         c.on_subscribe = self._handle_subscribe
         c.on_disconnect = self._handle_disconnect
@@ -74,6 +75,14 @@ class ReadOnlyMqttClient:
         self._on_state = on_state
         self._paho.connect_async(self.broker.host, self.broker.port, keepalive=self.broker.keepalive_s)
         self._paho.loop_start()
+
+    def ask(self, topic: str) -> None:
+        """One more read-only subscription (the broker's own version), apart from the topics we are here for."""
+        if _is_command_filter(topic):
+            raise MqttReadOnlyViolation("Refusing to subscribe to Sparkplug command / host STATE topics")
+        _result, mid = self._paho.subscribe(topic, 0)
+        if mid is not None:
+            self._extra.add(mid)
 
     def stop(self) -> None:
         self._on_state = None
@@ -103,6 +112,9 @@ class ReadOnlyMqttClient:
     def _handle_subscribe(self, client, userdata, mid, reason_codes, properties=None) -> None:
         """"Connected" means the broker accepted our topics: before that it sends us nothing, and a broker that
         refuses every topic (an access rule) would otherwise look connected while no data ever arrives."""
+        if mid in self._extra:
+            self._extra.discard(mid)
+            return
         refused = [t for t, rc in zip(self._subs, reason_codes) if getattr(rc, "is_failure", False)]
         if refused:
             log.warning("mqtt.subscribe_refused", extra={"topics": refused})

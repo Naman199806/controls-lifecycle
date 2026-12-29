@@ -25,7 +25,7 @@ from typing import Any, Callable, ClassVar, Optional, Sequence
 log = logging.getLogger("collector.sources")
 
 READ_ONLY_API = frozenset({"connect", "check", "close", "browse", "read", "subscribe", "unsubscribe", "kind", "connected",
-                           "suspend", "resume", "catch_up", "take_gaps"})
+                           "suspend", "resume", "catch_up", "take_gaps", "identify"})
 MAX_BROWSE = 5_000
 
 
@@ -93,6 +93,8 @@ class Source(ABC):
     _direct_read: ClassVar[bool] = True
     #: ``browse`` only knows what has been heard so far, so it is asked again until something is mapped.
     lists_by_listening: ClassVar[bool] = False
+    #: ``identify`` only knows what has been heard, so it is asked again with each heartbeat (brief 377)
+    identifies_by_listening: ClassVar[bool] = False
     #: the last poll failed (brief 368): a polled source that cannot be asked is not being read
     _poll_failed: bool = False
 
@@ -112,6 +114,11 @@ class Source(ABC):
         Sources that fail loudly on their own (polling sources raise from `read`) need not override this.
         May return the source's time as of which everything was well: the earliest a later gap can start."""
         return None
+
+    async def identify(self) -> dict[str, Any]:
+        """Who the source says it is (brief 377), read and never written, in the words of `collector.sources.identity`.
+        {} is a normal answer: the source offers nothing."""
+        return {}
 
     # ---- getting back what was missed (brief 336) ---------------------------------------------
 

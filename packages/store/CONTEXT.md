@@ -19,6 +19,7 @@ One job: the only code that reads or writes Postgres; every tenant read goes thr
 - `src/store/not_read.py` (brief 358): what of a window was not read on a line; the one read behind the KPI page, handovers, weekly review and cockpit.
 - `src/store/kpi_check.py` (brief 369): the two sides of a shift read apart (live connection rows, imported rows), and what a person typed, agreed or noted. Append-only; the newest counts.
 - `src/store/machine_tests.py` (brief 374): a "Test on one machine" run, its appended taps, and the arrival times and reading stretches its verdicts need.
+- `src/store/source_identity.py` (brief 377): one row per connection of what its source says it is, with the previous words and when they changed. Migration `0377`.
 - `src/store/one_source.py` (brief 373): which source counted in a period, and the choices of the export (`line_source_choice`, undone rows kept). Numbers are read from the views `production_counted` and `downtime_counted`, not from the two tables. Migration `0373_one_source.sql`.
 - `src/store/repairs.py`, `src/store/carry.py` (brief 359): the lasting-or-temporary answer, and what a handover carries (open items, safety, picks, the frozen copy). Migration `0363_repair_carry.sql`.
 - `src/store/manual_words.py` (brief 356): each manual's lines and words (`manual_words`), under RLS; `backlog` lists the manuals still to do, ids only, for the worker.

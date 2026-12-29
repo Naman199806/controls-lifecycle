@@ -32,6 +32,7 @@ from typing import Any, Callable, Optional, Sequence
 from collector.mqtt.config import BrokerConfig
 from collector.mqtt.sparkplug import decode, parse_topic
 from collector.sources.base import MAX_BROWSE, Callback, Node, Source, SourceGap, Value, now, utc
+from collector.sources.identity import MAX_LIST, offered, text
 
 SPARKPLUG_DATA = {"NBIRTH", "DBIRTH", "NDATA", "DDATA"}
 BACKLOG_MAX = 100_000
@@ -42,6 +43,8 @@ SEQ_MISSING = "a Sparkplug message is missing (its sequence number was skipped)"
 REORDER_MESSAGES = 16
 REORDER_SECONDS = 10.0
 MAX_WAITING = 200
+VERSION_TOPIC = "$SYS/broker/version"      # published by Mosquitto and others; many brokers have none
+REFUSED_WITHIN_S = 10.0                    # a broker that drops us right after we ask is not asked again
 
 
 def _dig(obj: Any, path: Optional[str]) -> Any:
@@ -58,6 +61,7 @@ class MqttSource(Source):
     kind = "mqtt"
     _direct_read = False            # read() is the newest message received, so it cannot show what was missed
     lists_by_listening = True       # a node that announces itself after we connect is only known from then on
+    identifies_by_listening = True
 
     def __init__(self, broker: BrokerConfig, *, password: Optional[str] = None,
                  topics: Sequence[str] = ("spBv1.0/+/NBIRTH/#", "spBv1.0/+/DBIRTH/#", "spBv1.0/+/NDATA/#",
@@ -87,6 +91,11 @@ class MqttSource(Source):
         self._missing: dict[tuple[str, str], dict[int, tuple[datetime, datetime, int, float]]] = {}
         self._count: dict[tuple[str, str], int] = {}
         self._unnamed: set[tuple[str, str, str]] = set()     # heard, with values we cannot name yet
+        self._nodes: set[str] = set()                        # Sparkplug "group/edge node" heard (brief 377)
+        self._version = ""
+        self._asked: Any = None                              # the client the version was asked on
+        self._asked_at: Optional[float] = None
+        self._no_version = False
 
     @property
     def connected(self) -> bool:
@@ -97,6 +106,10 @@ class MqttSource(Source):
     def on_message(self, topic: str, data: bytes) -> list[Value]:
         """Decode one message into Values, remember the newest per address and pass them to subscribers."""
         old: list[Value] = []
+        if topic.startswith("$SYS/"):                        # the broker about itself, never a plant value
+            if topic == VERSION_TOPIC:
+                self._version = text(data)
+            return []
         if topic.startswith("spBv1.0/"):
             values, old = self._sparkplug(topic, data)
         else:
@@ -130,6 +143,9 @@ class MqttSource(Source):
         if t.message_type == "DDEATH":
             return [], []
         key = (t.group_id, t.edge_node_id, t.device_id or "")
+        with self._lock:
+            if len(self._nodes) < MAX_LIST:
+                self._nodes.add(f"{t.group_id}/{t.edge_node_id}")
         if t.message_type == "NBIRTH":                  # a new session of the node: earlier aliases mean nothing
             for k in [k for k in self._aliases if k[:2] == t.node_key]:
                 del self._aliases[k]
@@ -197,6 +213,8 @@ class MqttSource(Source):
         at = at or now()
         with self._lock:
             if not connected:
+                if self._asked_at is not None and time.monotonic() - self._asked_at < REFUSED_WITHIN_S:
+                    self._no_version = True
                 self._down_at = self._down_at or at
                 return
             self._session_present = session_present
@@ -219,6 +237,17 @@ class MqttSource(Source):
         if newer:
             self._open = None
             self._gaps.append(SourceGap(start, min(newer), reason, addresses))
+
+    async def identify(self) -> dict[str, Any]:
+        """The broker's version where it publishes one, and the Sparkplug nodes heard. Subscribing is the only request."""
+        client = self._client
+        ask = getattr(client, "ask", None)
+        if ask is not None and self._asked is not client and not self._no_version:
+            self._asked, self._asked_at = client, time.monotonic()
+            ask(VERSION_TOPIC)
+        with self._lock:
+            nodes = sorted(self._nodes)
+        return offered(broker=self._version, nodes=nodes)
 
     async def check(self) -> Optional[datetime]:
         return now() if self.connected else None

@@ -23,6 +23,7 @@ import { ClockPanel } from "../source-clock/clock-panel";
 import { READ_ONLY } from "./connections-view";
 import { ProgramMapping } from "./program-mapping";
 import { SignalApproval } from "./signal-approval";
+import { SourceIdentityCard } from "./source-identity";
 import { WaitingNodes } from "./waiting-nodes";
 import {
   HEALTH_TEXT, ROLES, STATE_TEXT, STEPS, agoText, applyPatterns, currentStep, diagnosticBundle, diagnosticFilename, draftRows,
@@ -391,6 +392,7 @@ export function ConnectionWizard({ id }: { id: string }) {
       </div>
       <Steps at={step} reached={reached} done={c.status === "on"} onPick={setStep} />
       <WaitingNodes c={c} />
+      {c.status !== "draft" && <SourceIdentityCard connectionId={c.id} />}
       {step === 0 && (
         <Card><CardHeader title="Source" subtitle={READ_ONLY} />
           <dl className="grid gap-2 px-4 py-3 text-sm sm:grid-cols-3">

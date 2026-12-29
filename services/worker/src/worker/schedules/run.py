@@ -65,6 +65,7 @@ class Facts(Protocol):
     def spares_below_min(self) -> list[Any]: ...
     def bulletins(self, since: datetime) -> list[Any]: ...
     def connections_down(self) -> list[Any]: ...      # optional: live connections that are on and down (brief 113)
+    def identity_changes(self) -> list[Any]: ...      # optional: sources that say they are something else (brief 377)
     def plant_pc(self) -> list[Any]: ...              # optional: open problems of the collector PCs (brief 367)
 
 
@@ -331,6 +332,9 @@ def alerts(t: Tick, recipients: Sequence[Any]) -> None:
     down = getattr(t.facts, "connections_down", None)       # Facts written before brief 113 have no reader
     if down is not None:
         found += [C.connection_down_alert(c) for c in down()]
+    changed = getattr(t.facts, "identity_changes", None)    # brief 377: the same people as a connection that is down
+    if changed is not None:
+        found += [C.identity_changed_alert(c) for c in changed()]
     pc = getattr(t.facts, "plant_pc", None)                 # brief 367
     if pc is not None:
         found += [C.plant_pc_alert(p) for p in pc()]

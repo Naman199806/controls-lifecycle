@@ -53,6 +53,13 @@ flows from the service back to a controller: there is no write path to draw.
 | AI (optional) | API / worker | HTTPS | the request text only (fault text, manual excerpts) | `packages/ai/src/ai/core/config.py` |
 | Tenant export | admin's browser | HTTPS, signed link | a zip of your data | `services/api/src/api/routes/tenant_admin.py` |
 
+## What the source says about itself
+
+A live connection's heartbeat (`POST /connections/{id}/collector/health`) also carries `identity`: what the PLC, server
+or broker reports about itself (manufacturer, product, version, serial number, certificate fingerprint, namespaces,
+Sparkplug node names), read only. It is plant data, stored per company. See
+[source-identity](../connect/source-identity.md).
+
 ## What the plant PC says about itself
 
 The collector's heartbeat (`POST /collector/heartbeat`, every 60 s) carries one block, `pc`, about the PC it runs on and

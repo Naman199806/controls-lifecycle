@@ -10,6 +10,7 @@ import logging
 from typing import Any, Optional, Sequence
 
 from collector.sources.base import Node, Source, Value, now
+from collector.sources.identity import offered
 from collector.sources.plc.budget import PollBudget, Throttle
 from collector.sources.plc.errors import PlcBadAddress, PlcError, PlcUnreachable
 
@@ -31,6 +32,7 @@ class PlcSource(Source):
         self._up = False
         self.requests_sent = 0
         self.tags: tuple[str, ...] = ()       # the addresses typed on this PC: what the web can map
+        self._skip_identity = False           # the last identity request cost us the session: not this time
 
     @property
     def connected(self) -> bool:
@@ -43,6 +45,10 @@ class PlcSource(Source):
     async def _read_batch(self, addresses: list[str]) -> dict[str, Any]:
         """Return {address: value}; an address that failed maps to a PlcError instance."""
         raise NotImplementedError
+
+    async def _identity(self) -> dict[str, Any]:
+        """The protocol's own identity request (a read). {} when the protocol has none."""
+        return {}
 
     # -- Source --------------------------------------------------------------------------------
     async def connect(self) -> None:
@@ -58,6 +64,31 @@ class PlcSource(Source):
                 raise
         self._up = True
         self._throttle.ok()
+
+    async def identify(self) -> dict[str, Any]:
+        """On the same session, before polling starts: a PLC allows few connections. Whatever goes wrong, the session is
+        opened afresh, so nothing left over is ever read as a value."""
+        if not self._up:
+            return {}
+        if self._skip_identity:
+            self._skip_identity = False
+            return {}
+        try:
+            await self._throttle.slot()
+            return offered(**await asyncio.wait_for(self._identity(), self.timeout_s))
+        except Exception as e:                # refused, late, or not what the protocol says
+            log.debug("no identity from the %s PLC (%s)", self.kind, type(e).__name__)
+        self._up = False
+        try:
+            await self._close()
+        except Exception:
+            log.debug("plc close failed", exc_info=True)
+        try:
+            await self.connect()
+        except Exception:
+            self._skip_identity = True
+            raise
+        return {}
 
     async def check(self) -> None:
         if not self._up:

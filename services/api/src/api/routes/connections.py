@@ -11,6 +11,7 @@ Wizard (people; plant:read to look, plant:write to change):
     PUT  /connections/{id}/automation       {open_incident_on_fault}: off by default
     GET  /connections/{id}/health           last value seen, stale tags, gaps, clock drift, "connection down"
     GET  /connections/{id}/events           the health log
+    GET  /connections/{id}/identity         who the source says it is (brief 377)
 
 Collector (an API key with ingest:write; outbound HTTPS from the plant):
     GET  /collector/connections             what the installed service may run: id, kind, name (brief 334)
@@ -38,6 +39,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validato
 from .. import catch_up as cu
 from .. import key_lines
 from .. import source_clock as sck
+from .. import source_identity as sid
 from ..db import tenant_db
 from ..deps import require
 
@@ -326,6 +328,8 @@ class HealthIn(_In):
     waiting_nodes: list[Annotated[str, Field(max_length=300)]] = Field(default_factory=list, max_length=200)
     # brief 366, its own block: an older collector sends none, which reads "cannot tell"
     source_clock: Optional[SourceClockIn] = None
+    # brief 377: what the source says about itself; an older collector sends none
+    identity: Optional[sid.SourceIdentityIn] = None
     # brief 368: oldest first; an older collector sends no such list, and a status from the supervisor sends none
     reading: Optional[list[ReadStretchIn]] = Field(default=None, max_length=500)
 
@@ -1000,6 +1004,14 @@ def _delivery_words(health: Mapping[str, Any], now: datetime) -> list[str]:
     return out
 
 
+@router.get("/connections/{connection_id}/identity", response_model=sid.ConnectionIdentityOut)
+def connection_identity(connection_id: UUID, principal=Depends(require("plant:read"))) -> sid.ConnectionIdentityOut:
+    """What the source says about itself, with when it was first and last heard and the last change (brief 377)."""
+    with tenant_db(principal) as s:
+        _store().get(s, connection_id)
+        return sid.out(s, connection_id)
+
+
 # ---- collector ------------------------------------------------------------------------------------
 
 @router.get("/collector/connections", response_model=CollectorConnectionPage)
@@ -1252,6 +1264,8 @@ def collector_health(connection_id: UUID, body: HealthIn,
             event = "degraded"
             health_["warnings"] = _delivery_words(health_, now)
         st.set_health(s, connection_id, health_, event=event)
+        if body.identity is not None and body.status in ("up", "quiet"):     # brief 377
+            sid.take(s, connection_id, body.identity, now)
         since = _take_reading(st, s, st.get(s, connection_id), body.reading)
         if event != "down":
             _open_incidents(s, conn, _reread(st, s, st.get(s, connection_id), since, body.edge))

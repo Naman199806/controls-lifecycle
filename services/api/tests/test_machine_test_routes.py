@@ -73,6 +73,7 @@ def _setup(monkeypatch, *, value_seen=True, state_mapped=True):
         arrivals=lambda s, c, a, x, y: [(r.ts, r.ts + timedelta(seconds=1)) for r in raw if r.ts < y],
         reading_stretches=lambda s, c, a, b: [(a, b)]), raising=False)
     monkeypatch.setattr(store, "source_clock", N(active=lambda s, i: None), raising=False)
+    monkeypatch.setattr(store, "source_identity", N(get=lambda s, i: None), raising=False)
     monkeypatch.setattr(store, "line_setup", N(get_setup=lambda s, i: N(sample=False)), raising=False)
     monkeypatch.setattr(mr, "_machines", lambda s, i: {MID: "Filler"})
     c, _ = client_for(mr.router, scopes=WRITE)
