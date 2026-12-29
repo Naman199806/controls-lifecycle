@@ -7,7 +7,10 @@ The values of the outage are buffered as the installed collector would, then the
 sends as the service does while new values keep being read. Another company's collector sends beside it and somebody
 keeps opening the line's pages. Measured: how long until the numbers are in, how late live values arrive, what the
 "catching up" line said against what happened, and whether every stop and every part is there. Exits 1 if a number is
-wrong; a target missed is reported, not hidden.
+wrong or it took longer than `--fail-hours`; a target missed is reported, not hidden.
+
+Brief 372: also where each upload's time went, the most memory held, and every row as seconds from the start of the data
+(`rows.json`), so two versions of the code can be compared (`catch_up_numbers.py`).
 """
 from __future__ import annotations
 
@@ -28,13 +31,16 @@ import httpx
 
 from catch_up import (ROLES, Server, company, lines_for, name, per_second, plant, token, values)
 from stack import _psycopg_dsn, migrate
+from catch_up_numbers import phase_table
 
 from collector.mapping.buffer import SignalBuffer
 from collector.mapping.uplink import Uplink
 from collector.sources.base import Value
+from catch_up_server import _peak_mb
 
 STATES = {2: "idle", 3: "faulted"}
-TARGET_HOURS = 4.0
+TARGET_HOURS = 2.5
+FAIL_HOURS = 3.0
 LIVE_TARGET_S = 10.0
 
 
@@ -79,6 +85,29 @@ def held(url: str, conn: dict, origin: datetime, seconds: int) -> dict[str, Any]
                           "ended_at <= %s", (conn["id"], end)).fetchone()[0]
     return {"stops": [(int(back[str(m)]), a.astimezone(timezone.utc), b.astimezone(timezone.utc))
                       for m, a, b in stops], "good": int(good)}
+
+
+def rows_from_start(url: str, conns: list[dict], origin: datetime, seconds: int) -> dict[str, list]:
+    """Every stop and production period of the first `seconds` of the data, without what differs between two runs (ids,
+    the day it ran): the machine's name and seconds from the start."""
+    import psycopg
+
+    end = origin + timedelta(seconds=seconds)
+    at = lambda t: round((t - origin).total_seconds(), 6)                                   # noqa: E731
+    out: dict[str, list] = {"stops": [], "periods": []}
+    with psycopg.connect(_psycopg_dsn(url)) as db:
+        for c in conns:
+            for m, a, b, state, code, text, planned in db.execute(
+                    "select m.name, d.started_at, d.ended_at, d.live_state, d.reason_code, d.reason_text, d.planned "
+                    "from downtime_event d join machine m on m.id = d.machine_id where d.connection_id = %s and "
+                    "d.ended_at < %s order by 1, 2", (c["id"], end)).fetchall():
+                out["stops"].append([m, at(a), at(b), state, code, text, planned])
+            for m, a, b, good, scrap, shift, ideal in db.execute(
+                    "select m.name, p.started_at, p.ended_at, p.good_count, p.scrap_count, p.shift, "
+                    "p.ideal_cycle_seconds from production_run p join machine m on m.id = p.machine_id where "
+                    "p.connection_id = %s and p.ended_at <= %s order by 1, 2", (c["id"], end)).fetchall():
+                out["periods"].append([m, at(a), at(b), good, scrap, shift, float(ideal)])
+    return out
 
 
 def compare(want: dict, got: dict) -> list[str]:
@@ -187,6 +216,7 @@ def run(url: str, out: Path, *, machines: int, days: float, port: int, prefix: s
             line = conns[0]["line_id"]
             pages: dict[str, list[float]] = {f"/lines/{line}/{p}": [] for p in ("kpis", "live", "catch-up")}
             said: list[tuple[float, int | None]] = []
+            series: list[dict] = []
             began, done, seen = time.monotonic(), None, False
             while time.monotonic() - began < limit_hours * 3600:
                 time.sleep(15)
@@ -199,6 +229,7 @@ def run(url: str, out: Path, *, machines: int, days: float, port: int, prefix: s
                             got = r.json()
                             seen = seen or got["catching_up"]
                             said.append((time.monotonic() - began, got["seconds_left"]))
+                            series.append({"s": round(time.monotonic() - began, 1), **got})
                             print(json.dumps({"s": round(time.monotonic() - began), **got}), flush=True)
                 if seen and said and not api.get(f"/lines/{line}/catch-up").json()["catching_up"] and all(
                         not api.get(f"/lines/{c['line_id']}/catch-up").json()["catching_up"] for c in conns):
@@ -214,6 +245,11 @@ def run(url: str, out: Path, *, machines: int, days: float, port: int, prefix: s
 
         wrong = [f"connection {c['line'] + 1}: {w}" for c in conns
                  for w in compare(truth(c["line"], machines, origin, seconds), held(url, c, origin, seconds))]
+        (out / "rows.json").write_text(json.dumps(rows_from_start(url, conns, origin, int(days * 86_400))),
+                                       encoding="utf-8")
+        import api.routes.connections as code
+
+        entries = [json.loads(x) for x in server.phases.read_text(encoding="utf-8").splitlines()]
         halfway = [(at, s) for at, s in said if s is not None and done and at >= done / 4]
         late = [x for t in timed for x in t.late]
         codes: dict[int, int] = {}
@@ -230,6 +266,10 @@ def run(url: str, out: Path, *, machines: int, days: float, port: int, prefix: s
             "time_left_off_by_pct": None if not halfway else round(100 * statistics.median(
                 abs((done - at) - s) / max(done - at, 60) for at, s in halfway)),
             "upload_answers": codes, "upload_errors": len(errors), "first_errors": errors[:5],
+            "api_peak_mb": max((e["peak_mb"] for e in entries if e.get("peak_mb")), default=None),
+            "collector_peak_mb": _peak_mb(), "time_left_said": series, "code": str(Path(code.__file__)),
+            "phases": phase_table(entries), "day": f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M}",
+            "commit": os.environ.get("GITHUB_SHA", ""),
         }
     finally:
         stop.set()
@@ -243,12 +283,14 @@ def report(r: dict) -> str:
             ("live values, 95th percentile / worst", f"{r['live_p95_s']} s / {r['live_worst_s']} s"),
             ("live values, worst after the first tenth", f"{r['live_after_first_5_min_worst_s']} s"),
             ("the other company's live values, p95 / worst", f"{r['neighbour_p95_s']} s / {r['neighbour_worst_s']} s"),
+            ("most memory held, API / collector side", f"{r['api_peak_mb']} MB / {r['collector_peak_mb']} MB"),
             ("pages while catching up, p95", ", ".join(f"{k} {v} s" for k, v in r["pages_p95_s"].items())),
             ("time left, median error after the first quarter", f"{r['time_left_off_by_pct']} %"),
             ("upload answers", json.dumps(r["upload_answers"])),
             ("stops and parts against what the plant did", "all there" if not r["wrong"] else "; ".join(r["wrong"]))]
     return (f"### {r['days']:g} days offline, {r['machines']} machines, sent by the collector\n\n| what | measured |\n"
-            "|---|---|\n" + "\n".join(f"| {k} | {v} |" for k, v in rows) + "\n")
+            "|---|---|\n" + "\n".join(f"| {k} | {v} |" for k, v in rows) + "\n\n"
+            "#### Where the time of an upload went (mean seconds, on the server)\n\n" + r["phases"])
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -259,6 +301,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--port", type=int, default=8100)
     ap.add_argument("--server-prefix", default="")
     ap.add_argument("--limit-hours", type=float, default=4.5)
+    ap.add_argument("--fail-hours", type=float, default=FAIL_HOURS)
     ap.add_argument("--out", default="out/week")
     a = ap.parse_args(argv)
     result = run(a.database_url, Path(a.out), machines=a.machines, days=a.days, port=a.port, prefix=a.server_prefix,
@@ -267,7 +310,8 @@ def main(argv: list[str] | None = None) -> int:
     text = report(result)
     (Path(a.out) / "week.md").write_text(text, encoding="utf-8")
     print(text)
-    return 0 if result["hours"] is not None and not result["wrong"] and not result["values_left"] else 1
+    good = result["hours"] is not None and result["hours"] <= a.fail_hours
+    return 0 if good and not result["wrong"] and not result["values_left"] else 1
 
 
 if __name__ == "__main__":
