@@ -27,7 +27,7 @@ export function OfflineBar() {
   if (online) return null;
   return (
     <div role="status" aria-live="polite" data-offline-bar
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-surface px-4 py-2 text-center text-xs text-ink-muted shadow-pop md:bottom-auto md:top-0 md:border-b md:border-t-0">
+      className="fixed inset-x-0 bottom-16 z-50 border-t border-line bg-surface px-4 py-2 text-center text-xs text-ink-muted shadow-pop md:bottom-auto md:top-0 md:border-b md:border-t-0">
       <span aria-hidden className="mr-2 inline-block h-2 w-2 rounded-full bg-accent align-middle" />
       {t("shell.reconnecting")}
     </div>

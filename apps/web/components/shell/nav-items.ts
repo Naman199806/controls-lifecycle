@@ -154,7 +154,7 @@ export function phoneBar(persona: Persona | null | undefined): PhoneItem[] {
 export type SectionKey = "plant" | "maintenance" | "improve" | "parts" | "data" | "other";
 
 /** Brief 231: the five sidebar sections. */
-export type SidebarKey = "me" | "area" | "work" | "know" | "setup";
+export type SidebarKey = "me" | "area" | "work" | "know" | "setup" | "rest" | "all";
 
 export interface NavSection<K extends string = SectionKey> { key: K; label: string; icon: NavIcon; items: NavItem[] }
 
@@ -339,7 +339,7 @@ export const SECTIONS_KEY = "rl.nav.sections";
 
 export type StoredSections = Partial<Record<SidebarKey, boolean>>;
 
-const SECTION_KEYS = new Set<string>(["me", "area", "work", "know", "setup"]);
+const SECTION_KEYS = new Set<string>(["me", "area", "work", "know", "setup", "rest", "all"]);
 
 /** The remembered open/shut map from localStorage; anything unreadable is ignored. */
 export function parseStoredSections(raw: string | null | undefined): StoredSections | null {
@@ -359,11 +359,12 @@ export function parseStoredSections(raw: string | null | undefined): StoredSecti
 
 /**
  * Whether a section is open. The section holding the current page is always open (unless the person folded it
- * on this page); otherwise the remembered choice, else open.
+ * on this page); otherwise the remembered choice, else open. All pages (brief 375) starts shut; `inAll` says the
+ * current page is only in there, which opens it like a section holding the page.
  */
-export function isSectionOpen(key: SidebarKey, s: { current: SidebarKey | null; stored: StoredSections | null; foldedHere?: SidebarKey | null }): boolean {
-  if (key === s.current) return s.foldedHere !== key;
-  return s.stored?.[key] ?? true;
+export function isSectionOpen(key: SidebarKey, s: { current: SidebarKey | null; stored: StoredSections | null; foldedHere?: SidebarKey | null; inAll?: boolean }): boolean {
+  if (key === s.current || (key === "all" && s.inAll)) return s.foldedHere !== key;
+  return s.stored?.[key] ?? key !== "all";
 }
 
 export interface BadgeCounts { review: { count: number | null; more?: boolean }; alerts: number | null }

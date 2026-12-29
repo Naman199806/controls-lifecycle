@@ -15,12 +15,14 @@ test("every sidebar link opens a page, not a 404", async ({ page, request }) => 
   }
 });
 
-test("settings lists access, AI usage and product analytics", async ({ page }) => {
+test("settings lists access and AI usage; product analytics is under Admin", async ({ page }) => {
   await page.goto("/settings/team");
   const nav = page.getByRole("navigation", { name: "Settings" });
-  for (const [label, href] of [["Page access", "/settings/access"], ["AI usage", "/settings/ai-usage"], ["Product analytics", "/settings/product-analytics"]]) {
+  for (const [label, href] of [["Page access", "/settings/access"], ["AI usage", "/settings/ai-usage"]]) {
     await expect(nav.getByRole("link", { name: label })).toHaveAttribute("href", href);
   }
+  await page.goto("/admin/pilots");
+  await expect(page.getByRole("navigation", { name: "Admin" }).getByRole("link", { name: "Product analytics" })).toHaveAttribute("href", "/settings/product-analytics");
 });
 
 test("admin pages link to each other", async ({ page, request }) => {

@@ -7,5 +7,6 @@ import kpilive from "../../messages/kpilive/es.json" with { type: "json" };
 import apikeys from "../../messages/apikeys/es.json" with { type: "json" };
 import source from "../../messages/source/es.json" with { type: "json" };
 import shell from "../../messages/shell/es.json" with { type: "json" };
+import settingsnav from "../../messages/settingsnav/es.json" with { type: "json" };
 
-export const spanish: Record<string, string> = { ...es, ...floor, ...connect, ...kpilive, ...apikeys, ...source, ...shell };
+export const spanish: Record<string, string> = { ...es, ...floor, ...connect, ...kpilive, ...apikeys, ...source, ...shell, ...settingsnav };

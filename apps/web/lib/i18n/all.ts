@@ -5,9 +5,10 @@ import { catalogs } from "./index";
 import { kpiLiveCatalogs } from "./kpilive-catalog";
 import { apiKeysCatalogs } from "./apikeys-catalog";
 import { sourceCatalogs } from "./source-catalog";
+import { settingsNavCatalogs } from "./settingsnav-catalog";
 import { spanish } from "./words-es";
 
 addSpanish(spanish);
-Object.assign(catalogs.en, connectCatalogs.en, kpiLiveCatalogs.en, apiKeysCatalogs.en, sourceCatalogs.en);
+Object.assign(catalogs.en, connectCatalogs.en, kpiLiveCatalogs.en, apiKeysCatalogs.en, sourceCatalogs.en, settingsNavCatalogs.en);
 
 export * from "./index";

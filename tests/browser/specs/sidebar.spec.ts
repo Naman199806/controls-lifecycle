@@ -1,10 +1,10 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { paint } from "./settle";
 
 /**
  * Briefs 162, 221 and 231: a sidebar people can find things in. Mock project (offline web build).
  * The person's pins on top, then the sections (Me, the department's own, Setup for admins; brief 246), open unless shut by hand (remembered
- * per browser in rl.nav.sections). "Go to…" filters by name; the collapsed icon rail has one flyout per section; on a
+ * per browser in rl.nav.sections). "Go to…" filters by name; in the collapsed icon rail All pages widens it; on a
  * phone the bottom bar stays and More opens the same sidebar. Pinning itself: your-sidebar.spec.ts.
  *
  * SCREENSHOTS=1 also writes docs/screenshots/162/<name>-<width>.png.
@@ -25,6 +25,12 @@ async function as(page: Page, persona: string, sections?: Record<string, boolean
 }
 
 const primary = (page: Page) => page.getByRole("navigation", { name: "Primary" });
+/** Brief 375: the sections sit under All pages. */
+async function openAll(page: Page, within: Locator = primary(page)) {
+  const all = within.getByRole("button", { name: /^All pages/ });
+  if ((await all.getAttribute("aria-expanded")) === "false") await all.click();
+}
+const inArea = (page: Page, name: string | RegExp) => primary(page).locator('[data-nav-section="area"]').getByRole("link", { name });
 const header = (page: Page, name: string) => primary(page).getByRole("button", { name: new RegExp(`^${name}(\\s*\\d+.*)?$`) });
 
 async function ready(page: Page) {
@@ -43,13 +49,14 @@ test.describe("sections @ 1440", () => {
     await as(page, "engineer");
     await page.goto("/");
     await ready(page);
+    await openAll(page);
     const fold = header(page, "Production");
-    await expect(primary(page).locator("[data-nav-section]")).toHaveCount(3);
+    await expect(primary(page).locator("[data-nav-section]")).toHaveCount(4);
     await expect(fold).toHaveAttribute("aria-expanded", "true");
-    await expect(primary(page).getByRole("link", { name: "Tickets" })).toBeVisible();
+    await expect(inArea(page, "Tickets")).toBeVisible();
     await shoot(page, "sections-open");
     await fold.click();
-    await expect(primary(page).getByRole("link", { name: "Tickets" })).toBeHidden();
+    await expect(inArea(page, "Tickets")).toBeHidden();
     await fold.focus();
     await page.keyboard.press("Enter");
     await expect(fold).toHaveAttribute("aria-expanded", "true");
@@ -67,6 +74,7 @@ test.describe("sections @ 1440", () => {
     await as(page, "engineer");
     await page.goto("/");
     await ready(page);
+    await openAll(page);
     const link = primary(page).getByRole("link", { name: /^My alerts/ });
     await expect(link).toBeVisible();
     const waiting = Number((await link.innerText()).match(/\d+/)?.[0] ?? 0);
@@ -77,20 +85,22 @@ test.describe("sections @ 1440", () => {
 
   test("open when it holds the page, even if it was left shut", async ({ page }) => {
     await as(page, "quality", { area: false });
-    await page.goto("/reports");
+    await page.goto("/projects");                                  // not one of quality's start entries: only under All pages
     await ready(page);
-    await expect(header(page, "Quality")).toHaveAttribute("aria-expanded", "true");
-    await expect(primary(page).getByRole("link", { name: "Reports" })).toHaveAttribute("aria-current", "page");
+    await expect(primary(page).getByRole("button", { name: /^All pages/ })).toHaveAttribute("aria-expanded", "true");
+    await expect(primary(page).getByRole("link", { name: "Projects" })).toHaveAttribute("aria-current", "page");
   });
 
   // Brief 246: maintenance's row holds Work orders (one ticket kind) where the others hold Tickets.
   for (const [persona, link, url] of [["engineer", "Tickets", /\/tickets$/], ["maintenance", "Work orders", /\/work-orders$/], ["manager", "Tickets", /\/tickets$/],
     ["quality", "Tickets", /\/tickets$/], ["controls", "Tickets", /\/tickets$/]] as const) {
-    test(`Tickets is one click from any page on a first visit (${persona})`, async ({ page }) => {
+    test(`Tickets is at most two clicks from any page on a first visit (${persona})`, async ({ page }) => {
       await as(page, persona);
       await page.goto("/reports");
       await ready(page);
-      await primary(page).getByRole("link", { name: link }).click();
+      // In the role's start entries: one click. A plant manager finds it under All pages.
+      if (persona === "manager") await openAll(page);
+      await primary(page).locator(persona === "manager" ? '[data-nav-section="area"]' : "[data-nav-tasks]").getByRole("link", { name: link }).click();
       await expect(page).toHaveURL(url);
     });
   }
@@ -129,29 +139,19 @@ test.describe("sections @ 1440", () => {
     await expect(page.getByRole("main").locator("[data-page-purpose], header p").first()).toBeVisible();   // every header says what the page is for
   });
 
-  test("collapsed rail: a flyout per section, Escape closes it", async ({ page }) => {
+  test("collapsed rail: the start entries stay, All pages widens the sidebar", async ({ page }) => {
     await as(page, "quality");
     await page.goto("/");
     await ready(page);
     await page.getByRole("button", { name: "Collapse menu" }).click();
-    const rail = primary(page).getByRole("list", { name: "Sections" });
-    await expect(rail.getByRole("button")).toHaveCount(2);   // Me and Quality: Setup is for admins, which this persona is not
-    const fold = rail.getByRole("button", { name: /^Quality/ });
-    await fold.click();
-    const fly = primary(page).getByRole("group", { name: "Quality modules" });
-    // labels are shown, not only read out
-    const label = await fly.getByText("Line book", { exact: true }).boundingBox();
-    expect(label?.width ?? 0).toBeGreaterThan(30);
-    await shoot(page, "rail-flyout");
-    await page.keyboard.press("Escape");
-    await expect(fly).toBeHidden();
-    await expect(fold).toBeFocused();
-    await fold.click();
-    await fly.getByRole("link", { name: "Reports" }).click();
-    await expect(page).toHaveURL(/\/reports$/);
-    await expect(fly).toBeHidden();
-    await expect(fold).toHaveAttribute("aria-expanded", "false");
-    await page.getByRole("button", { name: "Expand menu" }).click();
+    await expect(primary(page).locator("[data-nav-section]").first()).toHaveCount(0);
+    await expect(primary(page).getByRole("link", { name: "Tickets" })).toBeVisible();
+    const all = primary(page).getByRole("button", { name: /^All pages/ });
+    await shoot(page, "rail");
+    await all.click();
+    await expect(page.getByRole("button", { name: "Collapse menu" })).toBeVisible();
+    await expect(all).toHaveAttribute("aria-expanded", "true");
+    await expect(inArea(page, "Line book")).toBeVisible();
   });
 });
 
@@ -165,9 +165,10 @@ test.describe("sections @ 390", () => {
     await expect(bar.getByRole("link")).toHaveText(["Home", "Lines", "Incidents"]);
     await bar.getByRole("button", { name: "More" }).click();
     const drawer = page.getByRole("dialog", { name: "Navigation" });
-    await expect(drawer.locator("[data-nav-section]")).toHaveCount(3);
+    await openAll(page, drawer);
+    await expect(drawer.locator("[data-nav-section]")).toHaveCount(4);
     await shoot(page, "phone-more");
-    await drawer.getByRole("link", { name: "Tickets" }).click();
+    await drawer.locator("[data-nav-tasks]").getByRole("link", { name: "Tickets" }).click();
     await expect(page).toHaveURL(/\/tickets$/);
     await expect(bar.getByRole("button", { name: "More" })).toHaveAttribute("aria-expanded", "false");   // the drawer closed
 
