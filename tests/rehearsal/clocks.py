@@ -32,6 +32,7 @@ class HourOff:
         asyncio.run_coroutine_threadsafe(self._drive(), plant.loop)
         site = api.call("POST", "/plants", json={"name": "Sample Annex"})["id"]
         self.line_id = api.call("POST", f"/plants/{site}/lines", json={"name": "Sample Annex line"})["id"]
+        api.call("PATCH", f"/api-keys/{run.key_id}", json={"line_ids": [run.line_id, self.line_id]})  # the plant PC reads it too
         machine = api.call("POST", f"/lines/{self.line_id}/machines", json={"name": MACHINE.name})["id"]
         self.cid = api.call("POST", "/connections", json={"line_id": self.line_id, "kind": "opcua",
                                                           "endpoint_label": "Case erector PLC"})["id"]
