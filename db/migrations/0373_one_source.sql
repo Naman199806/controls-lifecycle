@@ -5,8 +5,10 @@
 -- where it was not. Never both, never an average. A person may choose the export for a stretch (line_source_choice).
 -- Repairs from the maintenance system are another kind of record and are not touched (rules.downtime chooses those).
 --
---  * line_export_time(line): the time in which the export counts on a line, for counts and for stops apart. It is where
---    the export has something, less where live was read (chosen stretches are not taken off).
+--  * line_export_time(line): where live was read (`read`, less the chosen stretches), which is where the export's rows
+--    do not count; and the time in which the export counts, for counts and for stops apart, which is where live rows do
+--    not. That is where the export has something, less `read`. Nothing is added up for a line where live never wrote or
+--    reported anything, and the export only from the first live moment on: a year of files before it costs nothing.
 --      "Has something": for counts, the periods of its production rows. For stops, where there is a stop log, what its
 --    stops and counts cover, quiet time of up to 24 hours included: a kept log with no stop says there was none.
 --      "Read" is, per connection that reads run state or counts: its recorded reading stretches (0368), and before its
@@ -46,36 +48,28 @@ create policy tenant_isolation on line_source_choice for all to authenticated
 create index production_run_export_idx on production_run (line_id, started_at) where connection_id is null;
 create index downtime_event_export_idx on downtime_event (line_id, started_at) where source = 'file';
 create index downtime_event_live_idx on downtime_event (line_id, started_at) where source <> 'file';
+create index production_run_live_idx on production_run (line_id, started_at) where connection_id is not null;
 
-create function line_export_time(p_line uuid, out runs tstzmultirange, out stops tstzmultirange)
+create function line_export_time(p_line uuid, out runs tstzmultirange, out stops tstzmultirange, out read tstzmultirange)
 language plpgsql stable set search_path = public as $$
 declare
-  lo timestamptz;         -- the export's first and last moment
-  hi timestamptz;
+  since timestamptz;      -- the first moment at which live could matter
   live tstzmultirange;    -- where live was read
   chosen tstzmultirange;  -- where a person chose the export
 begin
-  -- a line's machines share their shifts: each period once
-  select coalesce(range_agg(tstzrange(e.started_at, e.ended_at)), '{}') into runs from (
-    select distinct started_at, ended_at from production_run where line_id = p_line and connection_id is null) e;
-  -- for stops, what its stop log and its counts cover, as a few long spans: one begins where more than 24 quiet hours
-  -- lie before a record
-  select coalesce(range_agg(tstzrange(i.a, i.b)), '{}') into stops from (
-    select min(q.started_at) as a, max(q.ended_at) as b from (
-      select w.started_at, w.ended_at, sum(w.begins) over (order by w.started_at, w.ended_at) as span from (
-        select started_at, ended_at, coalesce((started_at > interval '24 hours' + max(ended_at) over (
-                 order by started_at, ended_at rows between unbounded preceding and 1 preceding))::int, 1) as begins
-        from (select started_at, ended_at from downtime_event where line_id = p_line and source = 'file'
-              union all
-              -- only where there is a stop log at all: a line whose export is counts alone keeps its live stops
-              select started_at, ended_at from production_run where line_id = p_line and connection_id is null
-                and exists (select 1 from downtime_event where line_id = p_line and source = 'file')) l) w) q
-    group by q.span) i;
-  if isempty(runs) and isempty(stops) then
+  runs := '{}';
+  stops := '{}';
+  read := '{}';
+  -- the first row live wrote, or the first moment it reported; neither: the export is all there is
+  select least(
+    (select min(started_at) from production_run where line_id = p_line and connection_id is not null),
+    (select min(started_at) from downtime_event where line_id = p_line and source <> 'file'),
+    (select min(c.created_at) from connection c where c.line_id = p_line
+       and exists (select 1 from connection_reading r where r.connection_id = c.id))) into since;
+  if since is null then
     return;
   end if;
-  lo := lower(runs + stops);
-  hi := upper(runs + stops);
+  since := least(since, (select min(created_at) from connection where line_id = p_line));
 
   select coalesce(range_agg(z.m), '{}') into live from (
     -- what each connection read, less what it could not
@@ -84,17 +78,15 @@ begin
     left join lateral (select min(started_at) as at from connection_reading where connection_id = c.id) f on true
     cross join lateral (
       select range_agg(q.r) as m from (
-        select tstzrange(started_at, until_at) r from connection_reading
-          where connection_id = c.id and until_at > lo and started_at < hi
+        select tstzrange(started_at, until_at) r from connection_reading where connection_id = c.id
         union all
         select tstzrange(p.started_at, least(p.ended_at, f.at)) from production_run p
-          where p.connection_id = c.id and p.started_at < least(f.at, hi) and p.ended_at > lo
+          where p.connection_id = c.id and (f.at is null or p.started_at < f.at)
         union all
         select tstzrange(d.started_at, least(d.ended_at, f.at)) from downtime_event d
-          where d.connection_id = c.id and d.started_at < least(f.at, hi) and d.ended_at > lo) q) rd
+          where d.connection_id = c.id and (f.at is null or d.started_at < f.at)) q) rd
     cross join lateral (
-      select range_agg(tstzrange(started_at, ended_at)) as m from connection_gap
-      where connection_id = c.id and ended_at > lo and started_at < hi) gp
+      select range_agg(tstzrange(started_at, ended_at)) as m from connection_gap where connection_id = c.id) gp
     where c.line_id = p_line
       -- one that only reads temperatures says nothing about stops and counts
       and (exists (select 1 from signal_map s where s.connection_id = c.id
@@ -107,14 +99,35 @@ begin
 
   select coalesce(range_agg(tstzrange(from_ts, to_ts)), '{}') into chosen
   from line_source_choice where line_id = p_line and undone_at is null;
+  read := live - chosen;
 
-  runs := runs - (live - chosen);
-  stops := stops - (live - chosen);
+  -- a line's machines share their shifts: each period once
+  select coalesce(range_agg(tstzrange(e.started_at, e.ended_at)), '{}') into runs from (
+    select distinct started_at, ended_at from production_run
+    where line_id = p_line and connection_id is null and ended_at > since) e;
+  -- for stops, what its stop log and its counts cover, as a few long spans: one begins where more than 24 quiet hours
+  -- lie before a record
+  select coalesce(range_agg(tstzrange(i.a, i.b)), '{}') into stops from (
+    select min(q.started_at) as a, max(q.ended_at) as b from (
+      select w.started_at, w.ended_at, sum(w.begins) over (order by w.started_at, w.ended_at) as span from (
+        select started_at, ended_at, coalesce((started_at > interval '24 hours' + max(ended_at) over (
+                 order by started_at, ended_at rows between unbounded preceding and 1 preceding))::int, 1) as begins
+        from (select started_at, ended_at from downtime_event
+              where line_id = p_line and source = 'file' and ended_at > since - interval '24 hours'
+              union all
+              -- only where there is a stop log at all: a line whose export is counts alone keeps its live stops
+              select started_at, ended_at from production_run
+              where line_id = p_line and connection_id is null and ended_at > since - interval '24 hours'
+                and exists (select 1 from downtime_event where line_id = p_line and source = 'file')) l) w) q
+    group by q.span) i;
+
+  runs := runs - read;
+  stops := stops - read;
 end $$;
 
--- The lines that hold both sources, with the time in which the export counts (empty when live was read throughout: the
--- export's rows then count nowhere).
-create function export_time_by_line() returns table (line_id uuid, runs tstzmultirange, stops tstzmultirange)
+-- The lines that hold both sources, with what line_export_time gives for each.
+create function export_time_by_line()
+returns table (line_id uuid, runs tstzmultirange, stops tstzmultirange, read tstzmultirange)
 language plpgsql stable rows 5 set search_path = public as $$
 begin
   -- nothing live in sight: the usual answer, at no cost
@@ -122,12 +135,17 @@ begin
     return;
   end if;
   return query
-    select l.id, e.runs, e.stops
-    from (select x.id from line x
-          where (exists (select 1 from connection c where c.line_id = x.id)
-                 or exists (select 1 from downtime_event d where d.line_id = x.id and d.source <> 'file'))
-            and (exists (select 1 from production_run r where r.line_id = x.id and r.connection_id is null)
-                 or exists (select 1 from downtime_event d where d.line_id = x.id and d.source = 'file'))
+    select l.id, e.runs, e.stops, e.read
+    from (select y.id from (
+            select x.id from line x
+            where exists (select 1 from connection c join connection_reading g on g.connection_id = c.id
+                          where c.line_id = x.id)
+               or exists (select 1 from production_run r where r.line_id = x.id and r.connection_id is not null)
+               or exists (select 1 from downtime_event d where d.line_id = x.id and d.source <> 'file')
+            offset 0) y                                -- live first: most lines end here
+          -- min(), not exists: through the export's index, where exists reads the whole table looking for a first row
+          where (select min(r.started_at) from production_run r where r.line_id = y.id and r.connection_id is null) is not null
+             or (select min(d.started_at) from downtime_event d where d.line_id = y.id and d.source = 'file') is not null
           offset 0) l                                  -- the time is worked out only for lines that have both
     cross join lateral line_export_time(l.id) e;
 end $$;
@@ -137,10 +155,10 @@ end $$;
 -- few that lie across a change of source, cut. Those are found from the changes, not by looking at every row. A row
 -- longer than 31 days that lies across one is taken as starting 31 days before it at the earliest.
 create view production_counted with (security_invoker = true) as
-  with m_all as materialized (select line_id, runs as t from export_time_by_line()),
+  with m_all as materialized (select line_id, runs as t, read from export_time_by_line()),
   across as materialized (
     select distinct x.id from m_all m
-    cross join lateral unnest(m.t) u
+    cross join lateral (select * from unnest(m.t) union all select * from unnest(m.read)) b(u)
     cross join lateral (values (lower(u)), (upper(u))) v(at)
     cross join lateral (select id from production_run r where r.line_id = m.line_id and r.started_at < v.at
                         and r.started_at > v.at - interval '31 days' and r.ended_at > v.at) x)
@@ -149,9 +167,9 @@ create view production_counted with (security_invoker = true) as
          r.match_reason, r.created_at, r.connection_id, r.trace, r.plant_availability, r.plant_performance,
          r.plant_quality, r.plant_oee, r.ideal_cycle_basis
   from production_run r
-  -- whole: no export time on the line, an export row inside it, or a live row clear of it
+  -- whole: one source on the line, an export row clear of what live read, or a live row clear of the export's time
   where not exists (select 1 from m_all m where m.line_id = r.line_id
-                    and case when r.connection_id is null then not m.t @> tstzrange(r.started_at, r.ended_at)
+                    and case when r.connection_id is null then m.read && tstzrange(r.started_at, r.ended_at)
                              else m.t && tstzrange(r.started_at, r.ended_at) end)
   union all
   select r.id, r.tenant_id, r.import_id, r.line_id, r.machine_id, r.line_ref, r.machine_ref, r.natural_key, r.shift,
@@ -166,18 +184,18 @@ create view production_counted with (security_invoker = true) as
   join production_run r on r.id = a.id
   join m_all m on m.line_id = r.line_id
   cross join lateral unnest(
-    case when r.connection_id is null then tstzmultirange(tstzrange(r.started_at, r.ended_at)) * m.t
-         else tstzmultirange(tstzrange(r.started_at, r.ended_at)) - m.t end) as p(u)
-  where case when r.connection_id is null then not m.t @> tstzrange(r.started_at, r.ended_at)
+    tstzmultirange(tstzrange(r.started_at, r.ended_at))
+    - case when r.connection_id is null then m.read else m.t end) as p(u)
+  where case when r.connection_id is null then m.read && tstzrange(r.started_at, r.ended_at)
              else m.t && tstzrange(r.started_at, r.ended_at) end;
 
 -- A stop with no length counts or not as its moment does. An open stop stays open only while the export does not take
 -- over after what is stored.
 create view downtime_counted with (security_invoker = true) as
-  with m_all as materialized (select line_id, stops as t from export_time_by_line()),
+  with m_all as materialized (select line_id, stops as t, read from export_time_by_line()),
   across as materialized (
     select x.id from m_all m
-    cross join lateral unnest(m.t) u
+    cross join lateral (select * from unnest(m.t) union all select * from unnest(m.read)) b(u)
     cross join lateral (values (lower(u)), (upper(u))) v(at)
     cross join lateral (select id from downtime_event d where d.line_id = m.line_id and d.started_at < v.at
                         and d.started_at > v.at - interval '31 days' and d.ended_at > v.at) x
@@ -190,8 +208,9 @@ create view downtime_counted with (security_invoker = true) as
          d.oee_loss
   from downtime_event d
   where not exists (select 1 from m_all m where m.line_id = d.line_id
-                    and case when d.ended_at = d.started_at then (m.t @> d.started_at) <> (d.source = 'file')
-                             when d.source = 'file' then not m.t @> tstzrange(d.started_at, d.ended_at)
+                    and case when d.ended_at = d.started_at
+                             then (case when d.source = 'file' then m.read else m.t end) @> d.started_at
+                             when d.source = 'file' then m.read && tstzrange(d.started_at, d.ended_at)
                              else m.t && tstzrange(d.started_at, d.ended_at)
                                   or (d.is_open and m.t && tstzrange(d.ended_at, null)) end)
   union all
@@ -204,8 +223,8 @@ create view downtime_counted with (security_invoker = true) as
   join downtime_event d on d.id = a.id
   join m_all m on m.line_id = d.line_id
   cross join lateral unnest(
-    case when d.source = 'file' then tstzmultirange(tstzrange(d.started_at, d.ended_at)) * m.t
-         else tstzmultirange(tstzrange(d.started_at, d.ended_at)) - m.t end) as p(u)
+    tstzmultirange(tstzrange(d.started_at, d.ended_at))
+    - case when d.source = 'file' then m.read else m.t end) as p(u)
   where d.ended_at > d.started_at
-    and case when d.source = 'file' then not m.t @> tstzrange(d.started_at, d.ended_at)
+    and case when d.source = 'file' then m.read && tstzrange(d.started_at, d.ended_at)
              else m.t && tstzrange(d.started_at, d.ended_at) or (d.is_open and m.t && tstzrange(d.ended_at, null)) end;
