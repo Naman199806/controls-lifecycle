@@ -48,6 +48,9 @@ A Sparkplug node that sends values by number before this collector heard it anno
 ## The plant PC's own facts (brief 367)
 `pc_health.py` puts a `pc` block in the heartbeat: free disk and its shrink rate, own memory, starts in 7 days and why, Windows uptime, pending restart, our service's start setting. Read only outside the state folder; `pc-starts.json` and `pc-disk.json` are its files. `collector pc` prints it. The fields are listed in `docs/security/data-flow.md`; add one there when you add one.
 
+## Before the visit (brief 378)
+`reach.py` is `collector reach <address>`: no config, key, internet or service. One address, the usual protocol ports only, one connection at a time, 60 s at most, only reads. It reuses the drivers in `sources/` and the naming rules in `parser.tagmap`, and writes one text file (no password, at most five tag values). The web page of the same brief is `apps/web/features/before-visit/`; their supported list is `docs/connect/field-guide.md` section 6. A new driver changes all three.
+
 ## A dropped link (brief 336)
 OPC UA: the runner calls `suspend()` (socket closed, session left open), then `resume()` (TransferSubscriptions) and `catch_up()` (HistoryRead from the last delivered value). MQTT: persistent session, QoS 1. What cannot be got back becomes a `SourceGap`, kept in the buffer and posted to `.../collector/gaps` before the values. The buffer also remembers the newest time per address and the last good check, so a restart catches up too. Vendor support: [OPC UA](../../docs/connect/opcua.md), [MQTT](../../docs/connect/mqtt.md). Update the API before the collector; an older API answers 404 and the gaps wait.
 

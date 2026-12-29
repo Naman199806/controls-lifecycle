@@ -1,5 +1,5 @@
 # PyInstaller spec: ONE single-file exe, collector.exe, for everything:
-#   collector configure | doctor | run | once | service install|remove|start|stop|status
+#   collector configure | doctor | run | once | reach <address> | service install|remove|start|stop|status
 #   collector service-host   (what the Windows Service Control Manager launches)
 # Build on Windows from services/collector:
 #   py -3.12 -m pip install -e ../../packages/parser -e .[windows]

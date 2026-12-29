@@ -13,6 +13,7 @@ import { Badge, Button, Card, CardHeader, EmptyState, Field, Input, Select } fro
 import { listLines, listPlants } from "@/features/plants/api";
 import { useLoad } from "@/features/plants/use-load";
 import { Dialog, ListSkeleton, Notice } from "@/features/tenants/settings-ui";
+import { BeforeVisitLink } from "@/features/before-visit/link";
 import { createConnection, listConnections } from "./api";
 import { KINDS, agoText, statusBadge, kindLabel, labelProblem } from "./logic";
 import type { Connection, ConnectionKind } from "./types";
@@ -103,6 +104,7 @@ export function ConnectionsView() {
         <Button variant="primary" onClick={() => setCreating(true)}>Connect a line</Button>
       </div>
       <Notice tone="info">{READ_ONLY}</Notice>
+      <BeforeVisitLink />
       <Card>
         <CardHeader title="Connections" subtitle="One per source and line" />
         {conns.error != null ? <div className="px-4 py-3"><ErrorNotice error={conns.error} /></div>

@@ -52,6 +52,7 @@ from collector.live.cli import add_parser as add_connection_parser, connection_c
 from collector.live.selftest import selftest
 from collector.live.settings import ConnectionStore
 from collector.live.supervisor import STOP_WAIT_S as LIVE_STOP_WAIT_S, Supervisor
+from collector.reach import add_parser as add_reach_parser, command as reach_command
 
 SERVICE_NAME = "ControlsLifecycleCollector"
 SERVICE_DISPLAY = "Controls Lifecycle Collector"
@@ -643,6 +644,7 @@ def _parser() -> argparse.ArgumentParser:
     s.add_argument("action", choices=("install", "remove", "start", "stop", "status", "purge-data"))
     s.add_argument("--if-configured", action="store_true", help="start only when config and key exist")
     add_connection_parser(sub)
+    add_reach_parser(sub)
     sub.add_parser("pc", help="what the heartbeat says about this PC (brief 367)").add_argument("--config", "-c")
     sub.add_parser("selftest", help="check that every live source driver is in this program")
     sub.add_parser("service-host", help=argparse.SUPPRESS)
@@ -741,6 +743,8 @@ def main(argv: list[str] | None = None) -> int:
             return _service(args, paths)
         if args.cmd == "service-host":
             return _service_host()
+        if args.cmd == "reach":                                    # no config, key or service (brief 378)
+            return reach_command(args, getpass.getpass)
         if args.cmd == "selftest":
             return selftest()
         if args.cmd == "connection":
