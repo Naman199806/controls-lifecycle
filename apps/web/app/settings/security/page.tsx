@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AiSwitchCard } from "@/features/ai-switch";
 import { DeletionCard, ExportCard, RetentionCard } from "@/features/admin-data";
 import { AuditExportCard, SsoCard } from "./cards";
@@ -14,6 +15,10 @@ export default function SecuritySettingsPage() {
       </div>
       <RetentionCard />
       <DeletionCard />
+      <p className="text-sm text-ink">
+        We record a few first-use steps to see where new people get stuck.{" "}
+        <Link className="font-medium text-accent-strong underline" href="/settings/product-analytics">See what is recorded, or turn it off</Link>
+      </p>
       <p className="text-xs text-ink-muted">
         Read-only toward your plant: nothing here, or anywhere in the product, writes to a PLC, MES or CMMS. The security
         pack for your IT / OT review is in docs/security.

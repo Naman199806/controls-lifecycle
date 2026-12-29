@@ -14,7 +14,7 @@ test("brief 231: a section is open unless shut by hand; the page's own section s
 
 test("remembered state: key rl.nav.sections, junk ignored", () => {
   assert.equal(SECTIONS_KEY, "rl.nav.sections");
-  assert.deepEqual(parseStoredSections('{"me":false,"work":true,"more":true,"bogus":true}'), { me: false, work: true });
+  assert.deepEqual(parseStoredSections('{"me":false,"work":true,"all":true,"bogus":true}'), { me: false, work: true, all: true });
   assert.equal(parseStoredSections("not json"), null);
   assert.equal(parseStoredSections("[1]"), null);
   assert.equal(parseStoredSections(null), null);
@@ -25,4 +25,12 @@ test("a shut section rolls its badges up into one count on the header", () => {
   assert.equal(sectionBadge(section("improve"), { review: { count: 50, more: true }, alerts: null }), "50+");
   assert.equal(sectionBadge(section("improve"), { review: { count: null }, alerts: 0 }), null);
   assert.equal(sectionBadge(section("parts"), { review: { count: 4 }, alerts: 3 }), null, "no badges in Parts");
+});
+
+test("brief 375: All pages starts shut, opens by hand or when the page is only in there", () => {
+  const base = { current: null, stored: null };
+  assert.equal(isSectionOpen("all", base), false);
+  assert.equal(isSectionOpen("all", { ...base, stored: { all: true } }), true);
+  assert.equal(isSectionOpen("all", { ...base, inAll: true }), true);
+  assert.equal(isSectionOpen("all", { ...base, inAll: true, foldedHere: "all" }), false);
 });

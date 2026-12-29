@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cx } from "@/components/ui/primitives";
+import { STAFF_PAGES } from "./settings-groups";
 
 /** Brief 270: every platform-admin page is one click from the others (several had no link at all). */
 const ITEMS = [
@@ -16,6 +17,7 @@ const ITEMS = [
   { href: "/admin/ops", label: "Ops status" },
   { href: "/admin/collectors", label: "Collectors" },
   { href: "/admin/go-live", label: "Platform doctor" },
+  ...STAFF_PAGES,
 ] as const;
 
 export function AdminNav() {

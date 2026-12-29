@@ -61,8 +61,9 @@ test.describe("one role, and role navigation @ 1440", () => {
     await page.goto("/");
     await ready(page);
     await expect(pins(page)).toHaveText(["Home"]);
+    await primary(page).getByRole("button", { name: /^All pages/ }).click();
     await expect(primary(page).getByRole("button", { name: "Setup" })).toHaveCount(0);
-    await expect(primary(page).getByRole("link", { name: "Reports" })).toBeVisible();
+    await expect(primary(page).locator("[data-nav-tasks]").getByRole("link", { name: "Reports" })).toBeVisible();
     for (const name of ["Settings", "Admin"]) await expect(primary(page).getByRole("link", { name, exact: true })).toHaveCount(0);
   });
 
@@ -72,6 +73,8 @@ test.describe("one role, and role navigation @ 1440", () => {
       await as(page, role);
       await page.goto("/");
       await ready(page);
+      const all = primary(page).getByRole("button", { name: /^All pages/ });
+      if ((await all.getAttribute("aria-expanded")) === "false") await all.click();
       await expect(primary(page).getByRole("link", { name: "Settings", exact: true }), role).toBeVisible();
       await page.evaluate(() => window.sessionStorage.clear());
     }

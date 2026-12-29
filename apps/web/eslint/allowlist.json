@@ -202,9 +202,6 @@
     "components/shell/context-bar.tsx": {
       "arbitrary-value": 3
     },
-    "components/shell/nav-section.tsx": {
-      "arbitrary-value": 2
-    },
     "components/shell/page-tabs.tsx": {
       "arbitrary-value": 1
     },
