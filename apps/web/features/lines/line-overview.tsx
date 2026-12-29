@@ -128,7 +128,6 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
       {scope && <p className="mb-3 text-sm text-ink-muted" data-testid="area-no-oee">{t("area.no_oee")}</p>}
       {areas.ready && <StopReasonCoverageCard lineId={line.id} area={areas.area} scope={only} />}
       {scope && <p className="mb-2 text-sm font-semibold text-ink-muted">{t("area.whole_caption")}</p>}
-      <div className="mb-3"><RecentSource lineId={line.id} days={7} /></div>
       <LineGapsCard lineId={line.id} lineName={line.name} />
       <LineMapCard lineId={line.id} />
       <TemporaryRepairs lineId={line.id} />
@@ -188,6 +187,8 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
         ) : <SkeletonRows rows={2} label="Loading details" />}
         {home.data && <p className="text-xs text-ink-muted">How the numbers are counted: {home.data.method}</p>}
       </Details>
+      {/* brief 373: last, so it pushes nothing down on a phone or when it arrives */}
+      <RecentSource lineId={line.id} days={7} />
       </div>
     </>
   );
