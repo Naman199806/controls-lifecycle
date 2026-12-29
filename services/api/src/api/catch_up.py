@@ -4,8 +4,8 @@
   the plant (and at the end), not once for each batch of a few minutes. The numbers only ever come from the stored
   values, so what is shown at the end is what the same values give without an outage.
 * The time left comes from the rate measured so far. No measured rate, no time.
-* Backlog uploads take turns: one at a time for each company, in the order they ask, so live values and other
-  companies are never stuck behind one plant's week.
+* Backlog uploads take turns, two at a time, in the order they ask; a company holds no more than those two places in
+  the queue, so live values and other companies are never stuck behind one plant's week.
 
 Nothing here writes to anything in the plant.
 """
@@ -111,13 +111,15 @@ def line_summary(rows: list[Any], now: datetime) -> LineCatchUp:
 
 # ---- turns --------------------------------------------------------------------------------------
 
-BACKLOG_SLOTS = 1                        # backlog uploads worked on at once by one API process
+# Backlog uploads worked on at once by one API process. Two since brief 372: storing is the database's work, so while one
+# batch is being stored the API reads the next; one day of backlog on one runner took 0.17 h against 0.24 h before.
+BACKLOG_SLOTS = 2
 
 
 class _Turns:
     def __init__(self) -> None:
         self.all = asyncio.Semaphore(BACKLOG_SLOTS)        # waiters are served in the order they came
-        self.company: dict[str, asyncio.Lock] = {}
+        self.company: dict[str, asyncio.Semaphore] = {}
 
 
 _turns: "weakref.WeakKeyDictionary[Any, _Turns]" = weakref.WeakKeyDictionary()
@@ -125,13 +127,14 @@ _turns: "weakref.WeakKeyDictionary[Any, _Turns]" = weakref.WeakKeyDictionary()
 
 @contextlib.asynccontextmanager
 async def backlog_turn(tenant: str) -> AsyncIterator[None]:
-    """Wait for this company's turn. A company holds at most one place in the common queue, so several that came back
-    together take strict turns however many connections each has. Live uploads do not come through here."""
+    """Wait for this company's turn. A company holds at most `BACKLOG_SLOTS` places in the common queue, so one that
+    comes while another's many connections wait goes in as soon as one batch is done. Live uploads do not come through
+    here."""
     loop = asyncio.get_running_loop()
     turns = _turns.get(loop)
     if turns is None:
         turns = _turns[loop] = _Turns()
-    async with turns.company.setdefault(tenant, asyncio.Lock()):
+    async with turns.company.setdefault(tenant, asyncio.Semaphore(BACKLOG_SLOTS)):
         async with turns.all:
             yield
 
