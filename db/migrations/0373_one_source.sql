@@ -258,6 +258,33 @@ begin
     cross join lateral line_export_time(l.id) e;
 end $$;
 
+-- The rows of a line that lie across a change of source. Functions, so that the planner sees what they really cost: read
+-- in place, their estimate alone made Postgres compile every query first, hundreds of milliseconds for nothing.
+create function production_run_across(p_line uuid, p_time tstzmultirange) returns setof uuid
+language sql stable rows 20 cost 1000 set search_path = public set jit = off as $$
+  select distinct x.id
+  from unnest(p_time) u
+  cross join lateral (values (lower(u)), (upper(u))) v(at)
+  cross join lateral (
+      select id from production_run r where r.line_id = p_line and r.started_at < v.at
+        and r.started_at > v.at - interval '24 hours' and r.ended_at > v.at
+      union all
+      select id from production_run r where r.line_id = p_line and r.started_at <= v.at - interval '24 hours'
+        and r.ended_at > v.at and r.ended_at - r.started_at > interval '24 hours') x
+$$;
+create function downtime_event_across(p_line uuid, p_time tstzmultirange) returns setof uuid
+language sql stable rows 20 cost 1000 set search_path = public set jit = off as $$
+  select distinct x.id
+  from unnest(p_time) u
+  cross join lateral (values (lower(u)), (upper(u))) v(at)
+  cross join lateral (
+      select id from downtime_event d where d.line_id = p_line and d.started_at < v.at
+        and d.started_at > v.at - interval '24 hours' and d.ended_at > v.at
+      union all
+      select id from downtime_event d where d.line_id = p_line and d.started_at <= v.at - interval '24 hours'
+        and d.ended_at > v.at and d.ended_at - d.started_at > interval '24 hours') x
+$$;
+
 -- security_invoker: the caller's row-level security applies, as on the tables.
 -- Each view is the rows taken whole (from the table, so its indexes serve them) and, on a line with both sources, the
 -- few that lie across a change of source, cut. Those are found from the changes, not by looking at every row: at each
@@ -265,15 +292,7 @@ end $$;
 create view production_counted with (security_invoker = true) as
   with m_all as materialized (select line_id, runs as t from export_time_by_line()),
   across as materialized (
-    select distinct x.id from m_all m
-    cross join lateral unnest(m.t) u
-    cross join lateral (values (lower(u)), (upper(u))) v(at)
-    cross join lateral (
-      select id from production_run r where r.line_id = m.line_id and r.started_at < v.at
-        and r.started_at > v.at - interval '24 hours' and r.ended_at > v.at
-      union all
-      select id from production_run r where r.line_id = m.line_id and r.started_at <= v.at - interval '24 hours'
-        and r.ended_at > v.at and r.ended_at - r.started_at > interval '24 hours') x)
+    select x.id from m_all m cross join lateral production_run_across(m.line_id, m.t) x(id))
   select r.id, r.tenant_id, r.import_id, r.line_id, r.machine_id, r.line_ref, r.machine_ref, r.natural_key, r.shift,
          r.started_at, r.ended_at, r.good_count, r.scrap_count, r.ideal_cycle_seconds, r.source_row, r.match_method,
          r.match_reason, r.created_at, r.connection_id, r.trace, r.plant_availability, r.plant_performance,
@@ -306,15 +325,7 @@ create view production_counted with (security_invoker = true) as
 create view downtime_counted with (security_invoker = true) as
   with m_all as materialized (select line_id, stops as t from export_time_by_line()),
   across as materialized (
-    select x.id from m_all m
-    cross join lateral unnest(m.t) u
-    cross join lateral (values (lower(u)), (upper(u))) v(at)
-    cross join lateral (
-      select id from downtime_event d where d.line_id = m.line_id and d.started_at < v.at
-        and d.started_at > v.at - interval '24 hours' and d.ended_at > v.at
-      union all
-      select id from downtime_event d where d.line_id = m.line_id and d.started_at <= v.at - interval '24 hours'
-        and d.ended_at > v.at and d.ended_at - d.started_at > interval '24 hours') x
+    select x.id from m_all m cross join lateral downtime_event_across(m.line_id, m.t) x(id)
     union
     select d.id from m_all m join downtime_event d on d.line_id = m.line_id
     where d.is_open and m.t && tstzrange(d.ended_at, null))

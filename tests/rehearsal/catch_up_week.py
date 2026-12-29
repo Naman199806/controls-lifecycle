@@ -139,6 +139,18 @@ def send(up: Uplink, buffer: SignalBuffer, stop: threading.Event, errors: list[s
             stop.wait(1.0)
 
 
+def drain(pairs: list[tuple[Uplink, SignalBuffer]], tries: int = 30, wait_s: float = 1.0) -> int:
+    """Send what was read in the last second, after reading has stopped, and count what still will not go. Counting
+    without this failed a run for values that were only waiting for the next flush."""
+    for up, buffer in pairs:
+        for _ in range(tries):
+            if not buffer.count():
+                break
+            if up.flush(buffer).error:
+                time.sleep(wait_s)
+    return sum(buffer.count() for _up, buffer in pairs)
+
+
 def p95(xs: list[float]) -> float:
     return round(sorted(xs)[int(0.95 * (len(xs) - 1))], 2) if xs else float("nan")
 
@@ -176,8 +188,10 @@ def run(url: str, out: Path, *, machines: int, days: float, port: int, prefix: s
             their_buffer = SignalBuffer(Path(tmp) / "connection-neighbour.sqlite")
             threads = [threading.Thread(target=read_now, args=(buffers, machines, stop), daemon=True),
                        threading.Thread(target=read_now, args=([(their_buffer, 0)], 14, stop), daemon=True)]
+            ups: list[tuple[Uplink, SignalBuffer]] = []
             for (b, _line), c, t in zip(buffers, conns, timed):
                 up = Uplink(client(tenant, user, transport=t), c["id"])
+                ups.append((up, b))
                 threads.append(threading.Thread(target=send, args=(up, b, stop, errors), daemon=True))
             up = Uplink(client(other, other_user, transport=theirs_timed), neighbour["id"])
             threads.append(threading.Thread(target=send, args=(up, their_buffer, stop, errors), daemon=True))
@@ -207,7 +221,7 @@ def run(url: str, out: Path, *, machines: int, days: float, port: int, prefix: s
             stop.set()
             for th in threads:
                 th.join(timeout=120)
-            left = sum(b.count() for b, _l in buffers)
+            left = drain(ups)
             for b, _l in buffers:
                 b.close()
             their_buffer.close()

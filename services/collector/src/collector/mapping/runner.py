@@ -112,6 +112,8 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
                         extra={"kind": cfg.kind})
 
     async def report() -> None:
+        if not stats["connected"] and stats["last_error"] is None:
+            return                          # just started, still connecting: neither up nor down is known yet
         quiet = watch.quiet_for() if stats["connected"] else None
         status = "down" if not stats["connected"] else "quiet" if quiet is not None else "up"
         said.update(status=status, quiet_for_s=quiet, error=None if stats["connected"] else stats["last_error"])
