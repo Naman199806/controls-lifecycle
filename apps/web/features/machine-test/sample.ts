@@ -50,7 +50,7 @@ export const sample = {
         person_name: body.person_name, started_at: now.toISOString(),
         ends_at: new Date(now.getTime() + body.minutes * 60_000).toISOString(), stopped_at: null, running: true,
         source: "simulator", limits: limits(body.minutes, body.plc_cycle_s) },
-      as_of: now.toISOString(), endpoint_label: "Sample PLC", line_name: "Filler line 1", clock_corrected: false,
+      as_of: now.toISOString(), kept_at: null, endpoint_label: "Sample PLC", line_name: "Filler line 1", clock_corrected: false,
       taps: [], overall: "cannot_say", lines: [], stops: [],
     });
     return get(id);

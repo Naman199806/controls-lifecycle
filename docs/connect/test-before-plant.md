@@ -119,7 +119,10 @@ lost values, or the **wrong counter**. No cause ever changes the data.
 
 Read from the connection: a label that says simulated or sample, a sample line, or our simulator's own tag names mean
 **simulator**. **Real machine** needs an OPC UA, MQTT or native PLC source whose collector listed its tags without those
-names. Anything else reads *not confirmed as a real machine*. Another vendor's PLC emulator cannot be told apart from a PLC.
+names. Anything else reads *not confirmed as a real machine*. Another vendor's PLC emulator cannot be told apart from a PLC. That is why the page says *looks like a real machine: no sign of a simulator*, and no more.
+
+An hour after the end the result is kept as it is (up to a day later if the plant PC still holds values). A clock correction, a changed
+map or raw values cleaned up after that do not alter it.
 
 Which cable matters: between the plant PC and the internet, the collector keeps the values and sends them later. Between the
 plant PC and the PLC, a PLC that keeps no history loses them, and the line fails.

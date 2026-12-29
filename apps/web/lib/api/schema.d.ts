@@ -38002,6 +38002,11 @@ export interface components {
             clock_corrected: boolean;
             /** Endpoint Label */
             endpoint_label: string;
+            /**
+             * Kept At
+             * @description Since when the result is kept as it is; none while it can still change
+             */
+            kept_at?: string | null;
             /** Line Name */
             line_name: string | null;
             /** Lines */

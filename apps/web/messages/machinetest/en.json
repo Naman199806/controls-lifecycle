@@ -51,7 +51,7 @@
   "machinetest.overall_fail": "Fail",
   "machinetest.overall_cannot_say": "Cannot say",
   "machinetest.overall_not_tried": "Not tried",
-  "machinetest.source_real": "Real machine",
+  "machinetest.source_real": "Looks like a real machine: no sign of a simulator",
   "machinetest.source_simulator": "Simulator, not a real machine",
   "machinetest.source_unknown": "Not confirmed as a real machine",
   "machinetest.source_note": "Taken from the connection itself: its name and the list of tags the source gave.",
@@ -109,5 +109,6 @@
   "machinetest.ongoing": "still stopped",
   "machinetest.agrees": "Agrees",
   "machinetest.differs": "Differs",
-  "machinetest.taps_apart": "Their taps are kept apart from the measured data and never change it."
+  "machinetest.taps_apart": "Their taps are kept apart from the measured data and never change it.",
+  "machinetest.kept": "Kept as it was on {date}. Nothing changed later alters it."
 }

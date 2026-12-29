@@ -51,7 +51,7 @@
   "machinetest.overall_fail": "No aprobado",
   "machinetest.overall_cannot_say": "No se puede saber",
   "machinetest.overall_not_tried": "No probado",
-  "machinetest.source_real": "Máquina real",
+  "machinetest.source_real": "Parece una máquina real: sin señales de un simulador",
   "machinetest.source_simulator": "Simulador, no es una máquina real",
   "machinetest.source_unknown": "No confirmado como máquina real",
   "machinetest.source_note": "Tomado de la propia conexión: su nombre y la lista de variables que dio la fuente.",
@@ -109,5 +109,6 @@
   "machinetest.ongoing": "sigue parada",
   "machinetest.agrees": "Coincide",
   "machinetest.differs": "Difiere",
-  "machinetest.taps_apart": "Sus toques se guardan aparte de los datos medidos y nunca los cambian."
+  "machinetest.taps_apart": "Sus toques se guardan aparte de los datos medidos y nunca los cambian.",
+  "machinetest.kept": "Guardado como estaba el {date}. Ningún cambio posterior lo altera."
 }

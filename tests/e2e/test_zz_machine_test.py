@@ -166,6 +166,19 @@ def test_one_machine_runs(engine, monkeypatch):
     assert good["overall"] == "pass", good["lines"]
     assert lines["outage"]["verdict"] == "not_tried" and lines["parts"]["theirs"] == lines["parts"]["ours"]
 
+    # -- once settled, the result is kept: raw values cleaned up later, or a changed map, cannot rewrite an old test
+    assert good["kept_at"] is None
+    clock["now"] = at(120.2 + 61)
+    kept = c.get(f"/machine-tests/{run_id}").json()
+    assert kept["kept_at"] and (kept["lines"], kept["stops"]) == (good["lines"], good["stops"])
+    with engine.begin() as conn:
+        conn.execute(text("delete from connection_signal where connection_id = :c"), {"c": cid})
+    assert c.put(f"/connections/{cid}/map", json={"items": []}).status_code == 200
+    clock["now"] = at(60 * 24 * 90)
+    assert c.get(f"/machine-tests/{run_id}").json() == kept
+    r = c.post(f"/machine-tests/{run_id}/taps", json={"id": str(uuid.uuid4()), "kind": "stopped", "ago_s": 3600})
+    assert r.status_code == 422
+
     _, lines, *_ = run(Plant(stopped_value=7))
     assert lines["stops_seen"]["cause"] == "state_value"
     _, lines, *_ = run(Plant(stops=[], extra=[(40, 48)]))

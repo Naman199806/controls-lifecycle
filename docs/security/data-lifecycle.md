@@ -67,6 +67,10 @@ Set per company in **Settings > Security**, and shown to signed-in people on the
 The nightly job `worker.ts_maintenance` removes readings past their limit, in whichever table partition they sit, in
 small batches, after building the hourly figures (and minute figures still inside their own limit). A reading can
 outlast its limit by up to a day. Readings from imported history files are not removed by this schedule.
+
+**Not yet covered:** values read over a live connection (table `connection_signal`) are not removed by this job. They are kept
+until the connection or the company is deleted. Brief 376 brings them under the same setting.
+
 `GET /admin/health` shows, per company, the oldest raw reading against the setting and turns red when it is more than
 26 hours past it.
 

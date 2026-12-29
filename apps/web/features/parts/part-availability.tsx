@@ -38,7 +38,7 @@ export function PartAvailability({ catalogNumber, plantId, from, variant = "comp
   if (s.state === "loading") {
     return variant === "full"
       ? <Card aria-busy="true"><CardHeader title="Availability" /><div className="space-y-2 px-4 py-3"><Skeleton className="h-5 w-2/3" /><Skeleton className="h-5 w-1/2" /><Skeleton className="h-8 w-full" /></div></Card>
-      : <div aria-busy="true" aria-label={`Loading availability of ${catalogNumber}`} className="flex gap-2"><Skeleton className="h-5 w-24" /><Skeleton className="h-5 w-44" /></div>;
+      : <div role="status" aria-busy="true" aria-label={`Loading availability of ${catalogNumber}`} className="flex gap-2"><Skeleton className="h-5 w-24" /><Skeleton className="h-5 w-44" /></div>;
   }
   if (s.state === "error") return <ErrorNotice error={s.error} className="text-xs" />;
   const item = s.item;

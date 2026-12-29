@@ -6,8 +6,9 @@ GET  /machine-tests/{machine_test_id}          the run, its written limits, the 
 POST /machine-tests/{machine_test_id}/taps     what the person at the machine sees; never changes a measured value
 POST /machine-tests/{machine_test_id}/stop     end it early
 
-The run is stored, so it goes on after a closed laptop or a restart. Verdicts are worked out on each read by
-``rules.machine_test`` (fixed rules, no LLM) from the values the collector sent. Read-only toward plant systems:
+The run is stored, so it goes on after a closed laptop or a restart. Verdicts are worked out by
+``rules.machine_test`` (fixed rules, no LLM) from the values the collector sent, on each read until the run has settled;
+then the report is kept as it is, and nothing later (a clock correction, a changed map, raw values cleaned up) alters it. Read-only toward plant systems:
 nothing here writes to a PLC, SCADA, historian or MES.
 """
 from __future__ import annotations
@@ -33,6 +34,11 @@ router = APIRouter(tags=["connections"])
 SIMULATOR_MARKS = (";s=filler3.", "filler3/", "synthplant/line1edge/")
 #: sources whose own tag list can show they are not our simulator
 CAN_SHOW_REAL = ("opcua", "mqtt", "plc")
+
+#: a tap can be this late (MachineTestTapIn.ago_s), and values held by the plant PC need a moment too
+SETTLES = timedelta(hours=1)
+#: kept by then even if the plant PC never came back
+SETTLES_AT_LAST = timedelta(hours=24)
 
 Source = Literal["simulator", "real", "unknown"]
 Verdict = Literal["pass", "fail", "cannot_say", "not_tried"]
@@ -120,6 +126,7 @@ class MachineTestStop(BaseModel):
 class MachineTestReport(BaseModel):
     run: MachineTestRun
     as_of: datetime
+    kept_at: Optional[datetime] = Field(default=None, description="Since when the result is kept as it is; none while it can still change")
     endpoint_label: str
     line_name: Optional[str]
     clock_corrected: bool
@@ -206,7 +213,25 @@ def observe(s: Any, conn: Any, machine_id: UUID, start: datetime, end: datetime)
                        reading=tests.reading_stretches(s, conn.id, start, end), arrivals=arrivals), fix is not None
 
 
+def _settled(s: Any, run: Any, now: datetime) -> bool:
+    """The values up to the end of the run are in, and no tap can still arrive."""
+    over = run.over_at()
+    if now < over + SETTLES:
+        return False
+    last = _store().last_signal_at(s, run.connection_id)
+    return now >= over + SETTLES_AT_LAST or (last is not None and last >= over - timedelta(minutes=1))
+
+
 def _report(s: Any, run: Any, now: datetime) -> MachineTestReport:
+    if run.result is None:
+        out = _judged(s, run, now)
+        if not _settled(s, run, now):
+            return out
+        run = _tests().keep_result(s, run.id, out.model_dump(mode="json"), now)
+    return MachineTestReport.model_validate({**run.result, "kept_at": run.kept_at})
+
+
+def _judged(s: Any, run: Any, now: datetime) -> MachineTestReport:
     conn = _store().get(s, run.connection_id)
     end = max(min(now, run.over_at()), run.started_at + timedelta(seconds=1))
     obs, corrected = observe(s, conn, run.machine_id, run.started_at, end)

@@ -48,6 +48,16 @@ def test_one_run_at_a_time_and_taps_are_appended_once(a):
         assert [r.id for r in db.for_connection(s, c.id)] == [second.id, run.id]
 
 
+def test_the_first_kept_result_stands(a):
+    with a() as s:
+        c, m = _connection(s)
+        run = _start(s, c, m)
+        assert run.result is None and run.kept_at is None
+        db.keep_result(s, run.id, {"overall": "fail"}, at(200))
+        again = db.keep_result(s, run.id, {"overall": "pass"}, at(300))
+        assert (again.result, again.kept_at) == ({"overall": "fail"}, at(200))
+
+
 def test_reads_of_values_and_reading_stretches(a):
     with a() as s:
         c, m = _connection(s)

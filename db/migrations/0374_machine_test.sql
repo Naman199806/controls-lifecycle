@@ -2,7 +2,8 @@
 --
 --  * machine_test: one guided run against a real (or simulated) machine: who, which machine, when it ends, the limits
 --    fixed when it started and what the connection looked like then. It lives here, so it goes on after a closed
---    laptop or a restart. Only stopped_at is ever set afterwards.
+--    laptop or a restart. Set afterwards: stopped_at, and once, an hour after the end, the result as it was then, so
+--    that a later clock correction, a changed map or raw values cleaned up by retention cannot rewrite an old test.
 --  * machine_test_tap: what the person at the machine tapped. Append only (an "undo" is one more row), kept apart from
 --    the measured data, which it never changes.
 -- Read-only toward the plant: nothing here is written to a PLC, MES or CMMS. Tenant tables with RLS.
@@ -19,6 +20,9 @@ create table machine_test (
   stopped_at    timestamptz,
   limits        jsonb not null,
   source        text not null check (source in ('simulator', 'real', 'unknown')),
+  result        jsonb,
+  kept_at       timestamptz,
+  constraint machine_test_result_once check ((result is null) = (kept_at is null)),
   constraint machine_test_tenant_id_uniq unique (tenant_id, id),
   constraint machine_test_limits_object check (jsonb_typeof(limits) = 'object'),
   constraint machine_test_times check (ends_at > started_at),

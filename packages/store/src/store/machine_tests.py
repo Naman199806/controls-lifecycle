@@ -20,7 +20,8 @@ MAX_RUNS = 20               # newest runs of one connection listed
 MAX_TAPS = 1_000            # a person cannot make more in eight hours; a stuck button is refused
 MAX_READINGS = 200_000      # arrival times read for one run
 
-_RUN = ("select id, connection_id, machine_id, person_name, started_at, ends_at, stopped_at, limits, source "
+_RUN = ("select id, connection_id, machine_id, person_name, started_at, ends_at, stopped_at, limits, source, "
+        "result, kept_at "
         "from machine_test")
 
 
@@ -35,6 +36,8 @@ class Run:
     stopped_at: Optional[datetime]
     limits: dict[str, Any]
     source: str
+    result: Optional[dict[str, Any]] = None     # the report as it was kept, never worked out again
+    kept_at: Optional[datetime] = None
 
     def over_at(self) -> datetime:
         return min(self.ends_at, self.stopped_at) if self.stopped_at else self.ends_at
@@ -51,7 +54,7 @@ class TapRow:
 def _run(r: Any) -> Run:
     limits = r.limits if isinstance(r.limits, dict) else json.loads(r.limits)
     return Run(r.id, r.connection_id, r.machine_id, r.person_name, r.started_at, r.ends_at, r.stopped_at, limits,
-               r.source)
+               r.source, json.loads(r.result) if isinstance(r.result, str) else r.result, r.kept_at)
 
 
 def get(s: TenantSession, test_id: UUID) -> Run:
@@ -95,6 +98,13 @@ def stop(s: TenantSession, test_id: UUID, at_: datetime) -> Run:
     return get(s, test_id)
 
 
+def keep_result(s: TenantSession, test_id: UUID, result: dict[str, Any], at_: datetime) -> Run:
+    """The finished run's report, written once. The first one stands."""
+    execute(s, "update machine_test set result = cast(:r as jsonb), kept_at = :a where id = :id and result is null",
+            id=test_id, r=json.dumps(result), a=at_)
+    return get(s, test_id)
+
+
 def taps(s: TenantSession, test_id: UUID) -> list[TapRow]:
     return [TapRow(r.id, r.kind, r.at, None if r.value is None else int(r.value)) for r in
             rows(s, "select id, kind, at, value from machine_test_tap where test_id = :t order by at, id limit :n",
@@ -133,4 +143,4 @@ def reading_stretches(s: TenantSession, connection_id: UUID, start_: datetime,
 
 
 __all__ = ["MAX_RUNS", "MAX_TAPS", "Run", "TapRow", "add_tap", "arrivals", "for_connection", "get",
-           "reading_stretches", "start", "stop", "taps"]
+           "keep_result", "reading_stretches", "start", "stop", "taps"]

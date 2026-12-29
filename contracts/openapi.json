@@ -51845,6 +51845,19 @@
             "title": "Endpoint Label",
             "type": "string"
           },
+          "kept_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Since when the result is kept as it is; none while it can still change",
+            "title": "Kept At"
+          },
           "line_name": {
             "anyOf": [
               {

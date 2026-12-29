@@ -46,7 +46,8 @@ def _setup(monkeypatch, *, value_seen=True, state_mapped=True):
         if runs:
             raise StoreInvalidInput("a test is already running on this connection; stop it first", details={})
         run = N(id=uuid.uuid4(), connection_id=cid, machine_id=mid, person_name=name, started_at=started_at,
-                ends_at=ends_at, stopped_at=None, limits=limits, source=source)
+                ends_at=ends_at, stopped_at=None, limits=limits, source=source,
+                result=None, kept_at=None)
         run.over_at = lambda: min(run.ends_at, run.stopped_at) if run.stopped_at else run.ends_at
         runs[run.id] = run
         return run

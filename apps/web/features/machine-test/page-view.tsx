@@ -56,11 +56,12 @@ export function MachineTestPage({ connectionId }: { connectionId: string }) {
       </div>
       {shown && (
         <Card className="space-y-1 p-4">
-          <Badge tone={shown.run.source === "real" ? "success" : "accent"}>{t(`machinetest.source_${shown.run.source}`)}</Badge>
+          <Badge tone={shown.run.source === "real" ? "info" : "accent"}>{t(`machinetest.source_${shown.run.source}`)}</Badge>
           <p className="text-sm text-ink">{t("machinetest.who", { machine: shown.run.machine_name ?? "-", person: shown.run.person_name,
             start: when(shown.run.started_at, locale), end: when(shown.run.stopped_at ?? shown.run.ends_at, locale) })}</p>
           <p className="text-sm text-ink-muted">{t("machinetest.connection", { name: `${shown.endpoint_label}${shown.line_name ? ` · ${shown.line_name}` : ""}` })}</p>
           <p className="text-xs text-ink-faint">{t("machinetest.source_note")}</p>
+          {shown.kept_at && <p className="text-xs text-ink-faint">{t("machinetest.kept", { date: when(shown.kept_at, locale) })}</p>}
         </Card>
       )}
       {!shown ? (
