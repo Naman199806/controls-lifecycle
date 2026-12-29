@@ -173,7 +173,7 @@ function Body({ page, onPick, latest }: { page: PilotWeek; onPick: (w: number) =
           {page.downtime && (
             <div className="col-span-2" data-testid="pilot-week-downtime">
               <p className="text-sm text-ink">{t("downtime.period", { minutes: minutesText(page.downtime.minutes), stops: page.downtime.stops })}</p>
-              <DowntimeSource down={page.downtime} />
+              <DowntimeSource down={page.downtime} sourceLine={page.line_id} />
             </div>
           )}
           <Stat label="Stops logged" value={page.stops.logged} hint={`${page.stops.open_at_end} still open`} />

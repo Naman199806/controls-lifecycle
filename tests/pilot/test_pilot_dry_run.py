@@ -171,10 +171,11 @@ class Keys:
         self.m, self.rows, self._uuid, self._uuid4 = api_keys, {}, UUID, uuid4
         self.KEY_PREFIX, self.hash_key = api_keys.KEY_PREFIX, api_keys.hash_key
 
-    def create(self, tenant_id, user_id, name, scopes):
+    def create(self, tenant_id, user_id, name, scopes, line_ids=None):
         key = self.m.generate_key()
         row = self.m.ApiKey(id=self._uuid4(), tenant_id=self._uuid(tenant_id), name=name, prefix=key[:8], scopes=tuple(scopes),
-                            created_by=self._uuid(user_id), created_at=datetime.now(UTC), hash=self.hash_key(key))
+                            created_by=self._uuid(user_id), created_at=datetime.now(UTC), hash=self.hash_key(key),
+                            line_ids=None if line_ids is None else tuple(line_ids))
         self.rows[row.id] = row
         return row, key
 
@@ -207,6 +208,12 @@ def hop_install(h, host: SimHost, S: dict, monkeypatch, tmp_path: Path) -> None:
 
     tenant, user = str(uuid4()), str(uuid4())
     set_store(MemoryJobStore())
+    from api.routes import jobs
+
+    sent: dict[str, str] = {}                                               # no database here: who sent which job
+    monkeypatch.setattr(jobs, "_note_job", lambda principal, job_id: sent.__setitem__(job_id, principal.key_id))
+    monkeypatch.setattr(jobs, "_sent_by", lambda principal, job_id: sent.get(job_id) == principal.key_id)
+    line = str(uuid4())                                                     # a sample line id
     if not any(getattr(r, "path", "") == "/api-keys" for r in app.routes):
         app.include_router(routes.router)
     keys = Keys(api_keys)
@@ -237,7 +244,7 @@ def hop_install(h, host: SimHost, S: dict, monkeypatch, tmp_path: Path) -> None:
                                                                        headers={"X-API-Key": key}))
             return code, "\n".join(lines)
 
-        narrow = admin.post("/api-keys", json={"name": "collector", "scopes": ["jobs:read"]}).json()["key"]
+        narrow = admin.post("/api-keys", json={"name": "collector", "scopes": ["jobs:read"], "line_ids": [line]}).json()["key"]
         svc.first_run(paths, FakeProtector(), api_url="https://api.example.test", api_key=narrow, folders=[str(exports)])
         text = paths.config_file.read_text(encoding="utf-8")
         h.expect(narrow not in text and narrow.encode() not in paths.key_file.read_bytes(),
@@ -247,7 +254,8 @@ def hop_install(h, host: SimHost, S: dict, monkeypatch, tmp_path: Path) -> None:
                  "`collector doctor` did not catch a key that cannot send data, or did not say how to fix it.")
         h.note("a key without the ingest scope is caught by doctor, with the fix named")
 
-        good = admin.post("/api-keys", json={"name": "collector-2", "scopes": ["ingest:write", "jobs:read"]}).json()["key"]
+        good = admin.post("/api-keys", json={"name": "collector-2", "scopes": ["ingest:write", "jobs:read"],
+                                             "line_ids": [line]}).json()["key"]
         svc.save_api_key(paths.key_file, good, FakeProtector())
         code, said = doctor()
         h.expect(code == 0, "`collector doctor` is not green after the right key was installed:\n" + said)

@@ -3,7 +3,7 @@
  *  source, "I'm on it", closing with the cause, and asking when nothing is on record. The words typed stay on the device
  *  until saved, also when the machine starts again. Nothing here restarts a machine or changes a stock count. */
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Badge, Button, cx, Input } from "@/components/ui/primitives";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { API_CONFIGURED } from "@/lib/api";
@@ -118,7 +118,8 @@ export function FixCard({ machineId, lineId, hint, onStopped }: {
     const stop = q?.stops.find((s) => s.stop_id === draft.stopId) ?? q?.stops[0];
     return { suggested: stop?.suggestion ? { id: stop.suggestion.reason_id, label: stop.suggestion.text } : null, tiles: q?.tiles.slice(0, 4) };
   }, 60_000, [machineId, draft.open, draft.stopId]);
-  useEffect(() => { onStopped?.(stopped); }, [stopped, onStopped]);
+  // before it is drawn: otherwise both cards say what to do for a moment
+  useLayoutEffect(() => { onStopped?.(stopped); }, [stopped, onStopped]);
   useEffect(() => { if (askName) nameBox.current?.focus(); }, [askName]);
 
   const mine = queue.items.filter((i) => i.target === helpTarget(machineId));

@@ -22,6 +22,7 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.concurrency import run_in_threadpool
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
+from .. import key_lines
 from ..db import tenant_db
 from ..deps import require
 
@@ -131,12 +132,16 @@ def _samples_sync(principal, body: SamplesIn) -> SamplesOut:
         from store import timeseries
 
         with tenant_db(principal) as s:
+            key_lines.machine(s, principal, body.machine_id)
+            key_lines.sent_for_machine(s, principal, body.machine_id)
             b = timeseries.backfill_samples(s, body.source, body.machine_id, items)
         return SamplesOut(source_id=b.source_id, received=b.received, accepted=b.inserted,
                           duplicates=b.duplicates + b.expired, last_seen=None,
                           parameters=[ParameterRef(tag=t, parameter_id=p) for t, p in sorted((b.parameters or {}).items())])
     with tenant_db(principal) as s:
+        key_lines.machine(s, principal, body.machine_id)
         res = live.save_samples(s, body.source, body.machine_id, items)
+        key_lines.sent_for_machine(s, principal, body.machine_id)
     return SamplesOut(source_id=res.source_id, received=res.received, accepted=res.accepted,
                       duplicates=res.duplicates, last_seen=res.last_seen,
                       parameters=[ParameterRef(tag=t, parameter_id=p) for t, p in sorted(res.parameters.items())])
@@ -167,7 +172,9 @@ def _events_sync(principal, body: EventsIn) -> EventsOut:
     items = [live.StateEventIn(state=e.state, ts=e.ts, reason_code=e.reason_code, reason_text=e.reason_text)
              for e in body.events]
     with tenant_db(principal) as s:
+        key_lines.machine(s, principal, body.machine_id)
         res = live.save_events(s, body.source, body.machine_id, items)
+        key_lines.sent_for_machine(s, principal, body.machine_id)
         _auto_open_incidents(s, body.machine_id, items)
     return EventsOut(source_id=res.source_id, received=res.received, opened=res.opened, closed=res.closed,
                      ignored=res.ignored, state=res.state, last_seen=res.last_seen)

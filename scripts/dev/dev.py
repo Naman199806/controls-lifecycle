@@ -143,7 +143,8 @@ def mint_collector_key(api: str, token: str) -> str:
     for k in _items(api, token, "/api-keys"):
         if k["name"] == KEY_NAME and not k.get("revoked_at"):
             _http_json("DELETE", f"{api}/api-keys/{k['id']}", token)
-    return _http_json("POST", f"{api}/api-keys", token, {"name": KEY_NAME, "scopes": ["ingest:write"]})["key"]
+    return _http_json("POST", f"{api}/api-keys", token, {"name": KEY_NAME, "scopes": ["ingest:write"],
+                                                    "line_ids": [_find_filler(api, token)[0]]})["key"]
 
 
 def _items(api: str, token: str, path: str) -> list[dict]:

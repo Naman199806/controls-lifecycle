@@ -37,6 +37,7 @@ A collector's key (only `ingest:write` and `jobs:read`) is also held to the coll
 
 - **Supabase** project URL, JWT secret or JWKS: rotating them logs everyone out.
 - **API keys** held by collectors on plant PCs: revoking one stops that site's uploads.
+- **A key's lines** (`api_key.line_ids`, brief 371): every collector route checks them (`api/key_lines.py`); a new collector route must too, or be left closed to tied keys (`core/collector_keys.py`). Plant PC sites are claimed by the key that checks in.
 
 ## Surfaces
 

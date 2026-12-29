@@ -122,7 +122,7 @@ def line_inputs(s: TenantSession, line_id: UUID, start: datetime, end: datetime)
         clocks.append(ClockFact(c.endpoint_label, tuple(m.address for m in signals if m.connection_id == c.id),
                                 state.get("verdict") or "cannot_tell", state.get("offset_s"), state.get("hint"),
                                 fixes.get(c.id)))
-    stops = rows(s, "select id, machine_id, started_at, ended_at, reason_code from downtime_event "
+    stops = rows(s, "select id, machine_id, started_at, ended_at, reason_code from downtime_counted "
                     "where line_id = :l and started_at < :b and ended_at >= :a order by started_at limit :n",
                  l=line_id, a=start, b=end, n=MAX_STOPS)
     return LineInputs(

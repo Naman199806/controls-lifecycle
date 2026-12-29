@@ -702,6 +702,10 @@ def add_action(s: TenantSession, incident_id: UUID, a: ActionIn) -> Action:
     return _action(s, aid)
 
 
+def get_action(s: TenantSession, action_id: UUID) -> Action:
+    return _action(s, action_id)
+
+
 def update_action(s: TenantSession, action_id: UUID, *, status: Any = UNSET, owner_id: Any = UNSET,
                   due_on: Any = UNSET, title: Any = UNSET) -> Action:
     cur = _action(s, action_id)

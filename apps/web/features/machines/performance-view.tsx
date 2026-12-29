@@ -65,7 +65,7 @@ export function MachinePerformanceView({ machine, line }: { machine: Machine; li
             <MetricCard kpi="downtime_minutes" label="Unplanned downtime" value={p.downtimeMinutes} owner={owner} period={period}
               tone={p.lineShare != null && p.lineShare > 0.4 ? "danger" : undefined}>
               {p.lineShare != null && `${ratioText(p.lineShare)} of the line's downtime`}
-              {down && <DowntimeSource down={down} />}
+              {down && <DowntimeSource down={down} sourceLine={line.id} />}
             </MetricCard>
             <MetricCard kpi="mtbf_minutes" label="MTBF" value={rel?.mtbf_minutes} owner={owner} period={period} hint="Not enough data">
               {rel && `${rel.failures} failures`}

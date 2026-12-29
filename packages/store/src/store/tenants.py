@@ -406,3 +406,14 @@ def remove_member(s: ServiceSession, tenant_id: UUID | str, actor: UUID | str, u
     # A person invited again starts from the new invite, not from their old job and lines.
     for table in ("member_profile", "line_owner", "line_member"):
         execute(s, f"delete from {table} where tenant_id = :t and user_id = :u", t=t, u=u)
+
+
+def members_among(s: TenantSession, user_ids: set[str]) -> set[str]:
+    """Which of these people are members of the session's company (brief 371)."""
+    from uuid import UUID
+
+    from ._sql import rows
+
+    return {str(r.user_id) for r in rows(
+        s, "select user_id from tenant_member where tenant_id = :t and user_id = any(cast(:u as uuid[]))",
+        t=s.tenant_id, u=[str(UUID(str(x))) for x in user_ids])}

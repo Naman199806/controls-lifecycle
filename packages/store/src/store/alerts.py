@@ -783,7 +783,7 @@ def evaluation_inputs(s: ServiceSession, tenant_id: UUID, now: datetime) -> Eval
     for r in rows(s, "select d.id, d.machine_id, coalesce(d.line_id, m.line_id) as line_id, d.started_at, l.name as line_name, "
                      "m.name as machine_name, d.reason_text, i.id as incident_id, "
                      "extract(epoch from (d.ended_at - d.started_at)) / 60.0 as minutes "
-                     "from downtime_event d left join machine m on m.id = d.machine_id "
+                     "from downtime_counted d left join machine m on m.id = d.machine_id "
                      "join line l on l.id = coalesce(d.line_id, m.line_id) "
                      "left join incident i on i.downtime_event_id = d.id "
                      "where d.tenant_id = :t and not d.planned and d.ended_at >= :since "

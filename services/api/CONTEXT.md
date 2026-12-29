@@ -52,3 +52,5 @@ CI job `api` in `.github/workflows/ci.yml` (`pytest -q`). Coverage floor 92. Con
 See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
 
 Every upload is read by `deps.read_upload` (or cleans itself: ticket files, papercut screenshots), so pictures are stored without hidden data (brief 323).
+
+A collector's key names its lines (brief 371): `key_lines.py` holds each collector route to them, `core/people.py` checks that a named person is the company's own.

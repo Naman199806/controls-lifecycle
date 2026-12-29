@@ -1,0 +1,15 @@
+{
+ "read": {
+  "/lines/{line_id}/data-source": "shared"
+ },
+ "write": {
+  "POST /lines/{line_id}/data-source/choices": {
+   "group": "plant",
+   "action": "plant_settings.edit"
+  },
+  "POST /lines/{line_id}/data-source/choices/{choice_id}/undo": {
+   "group": "plant",
+   "action": "plant_settings.edit"
+  }
+ }
+}

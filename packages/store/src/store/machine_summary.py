@@ -117,7 +117,7 @@ def open_stop(s: TenantSession, machine_id: UUID) -> Optional[Stop]:
 
 def runs(s: TenantSession, machine_id: UUID, start: datetime, end: datetime) -> list[Run]:
     return [Run(r.started_at, r.ended_at, r.good_count, r.scrap_count, r.ideal_cycle_seconds, r.shift) for r in rows(s, """
-        select started_at, ended_at, good_count, scrap_count, ideal_cycle_seconds, shift from production_run
+        select started_at, ended_at, good_count, scrap_count, ideal_cycle_seconds, shift from production_counted
         where machine_id = :m and started_at >= :a and started_at < :b order by started_at limit 2000""",
                                                                      m=machine_id, a=start, b=end)]
 
@@ -126,7 +126,7 @@ def stops(s: TenantSession, machine_id: UUID, start: datetime, end: datetime) ->
     return [Stop(r.state, r.started_at, r.ended_at, r.reason_code, r.reason_text, r.planned) for r in rows(s, """
         select coalesce(live_state, 'stopped') as state, started_at,
                case when is_open then null else ended_at end as ended_at, reason_code, reason_text, planned
-        from downtime_event
+        from downtime_counted
         where machine_id = :m and started_at < :b and (is_open or ended_at > :a)
         order by started_at limit 5000""", m=machine_id, a=start, b=end)]
 

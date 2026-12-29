@@ -38,6 +38,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
+from ..core.people import require_members
 from ..db import tenant_db
 from ..deps import read_upload, require
 
@@ -538,6 +539,11 @@ def log_event(incident_id: UUID, body: EventIn, principal=Depends(require("plant
     if body.author_name and body.author_name.strip():
         data["author_name"] = body.author_name.strip()
     with tenant_db(principal) as s:
+        if body.kind == "handover" and data.get("to_user_id"):       # it makes this person the incident's owner
+            try:
+                require_members(s, [UUID(str(data["to_user_id"]))])
+            except ValueError:
+                pass                                                 # no id at all: the store says what is wrong with it
         e = repo.add_event(s, incident_id, repo.EventIn(kind=body.kind, text=body.text, result=body.result, data=data,
                                                         ts=body.ts, backdate_reason=body.backdate_reason,
                                                         corrects=body.corrects))
@@ -609,6 +615,8 @@ def incident_actions(incident_id: UUID, principal=Depends(require("plant:read"))
 def add_incident_action(incident_id: UUID, body: ActionIn, principal=Depends(require("plant:write"))) -> ActionOut:
     repo = _repo()
     with tenant_db(principal) as s:
+        repo.get(s, incident_id)
+        require_members(s, [body.owner_id])
         a = repo.add_action(s, incident_id, repo.ActionIn(kind=body.kind, title=body.title, owner_id=body.owner_id,
                                                           due_on=body.due_on, source_event_id=body.source_event_id))
     return action_out(a)
@@ -619,6 +627,8 @@ def update_incident_action(action_id: UUID, body: ActionPatch, principal=Depends
     repo = _repo()
     fields = body.model_dump(exclude_unset=True)
     with tenant_db(principal) as s:
+        if fields.get("owner_id") is not None:
+            require_members(s, [fields["owner_id"]], keep=[repo.get_action(s, action_id).owner_id])
         a = repo.update_action(s, action_id, **fields)
     return action_out(a)
 

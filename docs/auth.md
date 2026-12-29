@@ -35,6 +35,7 @@ def ingest(p: Principal = Depends(authn.require("ingest:write"))): ...
 - Signatures and key hashes compared with `hmac.compare_digest`.
 - Tokens and keys never appear in logs or error bodies; rejections log only a short reason.
 - Key stores persist hashes only (`hash_api_key`), never plaintext.
+- A collector key (scopes `ingest:write` / `jobs:read` only) names the lines it serves; `PATCH /api-keys/{id}` changes them. It answers "not found" for other lines, and `POST /ingest/file` is closed to it. Keys without a list open every line.
 - Dev mode is impossible once a JWT secret or JWKS URL is set, and outside `APP_ENV=dev`.
 
 ## KeyStore interface

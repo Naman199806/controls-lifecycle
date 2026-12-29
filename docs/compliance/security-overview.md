@@ -17,6 +17,8 @@ record what people did; nothing controls equipment.
 * People: Supabase Auth JWTs (cloud) or GoTrue on the same server (on-site), HS256 or JWKS, expiry,
   audience and issuer checked (`services/api/src/api/core/auth.py`, `docs/auth.md`).
 * Machines: collector API keys stored only as SHA-256 hashes, compared in constant time, scoped, revocable.
+  A collector key names the lines it serves; for anything else it gets "not found". Changes to its lines are
+  audited (`api_key.lines_changed`). Keys made before that open every line until a person ties them.
   Key creation and revocation are in the audit trail (`api_key.created`, `api_key.revoked`).
 * HMI view tokens: hashed, bound to one machine, view-only, revocable.
 

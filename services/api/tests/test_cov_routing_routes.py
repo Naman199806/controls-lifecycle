@@ -27,6 +27,7 @@ NOW = datetime(2026, 12, 1, tzinfo=timezone.utc)
 @pytest.fixture
 def env(monkeypatch):
     install_session(monkeypatch)
+    monkeypatch.setattr("api.core.people.members_among", lambda s, ids: set(ids))    # brief 371: all are members
     repo = MagicMock(name="routing")
     repo.is_admin.return_value = True
     monkeypatch.setattr(routes, "_repo", lambda: repo)

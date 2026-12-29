@@ -28,6 +28,7 @@ class Resolver:
 
 def _client(monkeypatch, deny=(), scopes=WRITE):
     install_session(monkeypatch)
+    monkeypatch.setattr("api.core.people.members_among", lambda s, ids: set(ids))    # brief 371: all are members
     c, who = client_for(tv.router, scopes=scopes)
     res = Resolver(deny)
     c.app.dependency_overrides[get_permission_resolver] = lambda: res

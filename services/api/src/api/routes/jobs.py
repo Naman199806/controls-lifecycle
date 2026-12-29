@@ -18,8 +18,10 @@ from jobqueue import JobStatus, get_documents, get_status, submit
 
 from ai.core import switch as ai_switch
 
+from .. import key_lines
 from ..core.ai_switch import AiOffHTTP
 from ..core import get_request_id
+from ..db import tenant_db
 from ..deps import MAX_BYTES, Principal, read_upload, require
 
 NAMEPLATE_MAX_BYTES = 10 * 1024 * 1024
@@ -47,6 +49,21 @@ def _store_document(data: bytes, filename: str, tenant: str) -> str:
     return ref
 
 
+def _note_job(principal: Principal, job_id: str) -> None:
+    """Brief 371: remember which key sent the file, so a key tied to lines reads only its own jobs."""
+    from store import api_keys
+
+    with tenant_db(principal) as s:
+        api_keys.note_job(s, key_lines.key_id(principal), job_id)
+
+
+def _sent_by(principal: Principal, job_id: str) -> bool:
+    from store import api_keys
+
+    with tenant_db(principal) as s:
+        return api_keys.sent_job(s, key_lines.key_id(principal), job_id)
+
+
 async def _accept(kind: str, params: dict, idem: Optional[str], tenant: str) -> JobAccepted:
     job_id = await run_in_threadpool(
         lambda: submit(kind, params, request_id=get_request_id() or "", tenant_id=tenant,
@@ -60,8 +77,13 @@ async def jobs_ingest(request: Request, idempotency_key: Optional[str] = Header(
     idem = _idem(idempotency_key)
     filename, data, _ = await read_upload(request, MAX_BYTES)
     ref = await run_in_threadpool(_store_document, data, filename, principal.tenant_id)
-    return await _accept("ingest_file", {"document_ref": ref, "filename": filename}, idem,
-                         principal.tenant_id)
+    if idem is not None and key_lines.lines(principal) is not None:
+        idem = f"{principal.key_id}:{idem}"[:200]      # the same file from another key is that key's own job
+    accepted = await _accept("ingest_file", {"document_ref": ref, "filename": filename}, idem,
+                             principal.tenant_id)
+    if key_lines.key_id(principal) is not None:
+        await run_in_threadpool(_note_job, principal, accepted.job_id)
+    return accepted
 
 
 @router.post("/nameplate", status_code=202, response_model=JobAccepted)
@@ -85,6 +107,9 @@ async def jobs_nameplate(request: Request, idempotency_key: Optional[str] = Head
 @router.get("/{job_id}", response_model=JobStatus)
 async def jobs_get(job_id: str, principal: Principal = Depends(require("jobs:read"))):
     status = await run_in_threadpool(get_status, job_id, principal.tenant_id)
+    if status is not None and key_lines.lines(principal) is not None \
+            and not await run_in_threadpool(_sent_by, principal, job_id):
+        status = None
     if status is None:
         raise HTTPException(404, "Job not found")
     return status

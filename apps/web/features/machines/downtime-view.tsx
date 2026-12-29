@@ -46,7 +46,7 @@ export function MachineDowntime({ machine, line }: { machine: Machine; line: Lin
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        {down ? <DowntimeSource down={down} /> : <p className="text-xs text-ink-muted">{windowText(data.data.kpis.window)} · sample data</p>}
+        {down ? <DowntimeSource down={down} sourceLine={line.id} /> : <p className="text-xs text-ink-muted">{windowText(data.data.kpis.window)} · sample data</p>}
         <label className="flex items-center gap-2 text-sm text-ink-muted">Period
           <Select className="h-10 w-36" value={days} onChange={(e) => setDays(Number(e.target.value))}>
             <option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option>

@@ -124,10 +124,12 @@ def test_install_workspace_is_one_company(a, b, svc, site):
         inst = et.create_install(s, platform="slack", workspace_id=ws, workspace_name="Acme",
                                  secret_ref="env:CHAT_SLACK_TOKEN_ACME")
         et.map_channel(s, inst.id, "C04LINE4", site["line"], name="#line-4")
-    with b() as s:
-        with pytest.raises(StoreInvalidInput):
-            et.create_install(s, platform="slack", workspace_id=ws)
+    with b() as s:                                             # brief 371: same answer, but the first still holds it
+        assert et.create_install(s, platform="slack", workspace_id=ws).workspace_id == ws
+    with svc() as ss:
+        assert et.find_install(ss, "slack", ws).install_id == inst.id
     with a() as s:
+        assert et.create_install(s, platform="slack", workspace_id=ws).id == inst.id   # again: the same install
         with pytest.raises(StoreNotFound):                    # a line of no company we know
             et.map_channel(s, inst.id, "C2", uuid.uuid4())
         with pytest.raises(StoreInvalidInput):

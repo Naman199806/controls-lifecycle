@@ -326,7 +326,7 @@ class SqlSource:
         if line_id is not None:
             where.append("d.line_id = :l")
             p["l"] = line_id
-        found = _rows(s, f"select {_STOP_COLS} from downtime_event d left join machine m on m.id = d.machine_id "
+        found = _rows(s, f"select {_STOP_COLS} from downtime_counted d left join machine m on m.id = d.machine_id "
                          f"where {' and '.join(where)} order by d.started_at desc limit 5000", **p)
         by_id = {r.id: r for r in found}
         if not by_id:
@@ -350,7 +350,7 @@ class SqlSource:
 
     def usage(self, s: Any, tenant_id: UUID, plant_id: UUID, since: datetime) -> list[str]:
         return [r.reason_id for r in _rows(
-            s, "select r.reason_id from stop_reason r join downtime_event d on d.id = r.stop_id join line l on l.id = d.line_id "
+            s, "select r.reason_id from stop_reason r join downtime_counted d on d.id = r.stop_id join line l on l.id = d.line_id "
                "where r.tenant_id = :t and l.plant_id = :p and r.created_at >= :a order by r.created_at desc limit :n",
             t=tenant_id, p=plant_id, a=since, n=USAGE_MAX)]
 

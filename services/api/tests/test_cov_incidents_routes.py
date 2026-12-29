@@ -139,6 +139,9 @@ class FakeIncidents:
         self.actions[aid] = (s.tenant_id, act)
         return act
 
+    def get_action(self, s, aid):
+        return self._action(s, aid)
+
     def list_actions(self, s, iid):
         return [a for a in self._own(s, self.actions).values() if a.incident_id == iid]
 
@@ -177,8 +180,9 @@ def env(monkeypatch):
     fake = FakeIncidents(db)
     for name in ("create", "get", "list_incidents", "add_event", "list_events", "get_event", "set_status", "save_summary",
                  "list_summaries", "add_action", "update_action", "list_actions", "open_actions", "action_work_order",
-                 "list_similar", "search_resolved", "part_status", "downtime_event"):
+                 "list_similar", "search_resolved", "part_status", "downtime_event", "get_action"):
         monkeypatch.setattr(inc, name, getattr(fake, name))
+    monkeypatch.setattr("api.core.people.members_among", lambda s, ids: set(ids))    # brief 371: all are members
     c, who = make_client(routes.router)
     c.app.dependency_overrides[routes.get_incident_llm] = lambda: None
     who.current = principal(scopes=WRITE)

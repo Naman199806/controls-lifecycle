@@ -58,7 +58,7 @@ with ev as (
     from work_order where machine_id = any(:ids)
   union all
   select machine_id, to_char(started_at at time zone 'UTC', 'YYYY-MM')
-    from downtime_event where machine_id = any(:ids) and not planned
+    from downtime_counted where machine_id = any(:ids) and not planned
 )
 """
 _FAULTS = _EVENTS + "select machine_id, count(*) as events, count(distinct mon) as months from ev group by machine_id"

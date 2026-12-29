@@ -498,7 +498,7 @@ def escalate_due(s: TenantSession, plant_id: UUID, by: Person, *, now: Optional[
 
 # ---- stop causes ----------------------------------------------------------------------------------------------------
 
-_STOPS = ("from downtime_event e left join machine m on m.id = e.machine_id "
+_STOPS = ("from downtime_counted e left join machine m on m.id = e.machine_id "
           "join line l on l.id = coalesce(e.line_id, m.line_id) "
           "left join lateral (select split_at from stop_split x where x.stop_id = e.id order by created_at desc limit 1) sp on true")
 _CAUSES = ("(select distinct on (stop_id, segment) stop_id, segment, department_key from stop_cause "

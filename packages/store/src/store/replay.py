@@ -61,7 +61,7 @@ def stops(s: TenantSession, machine_ids: Sequence[UUID], start: datetime, end: d
             for r in rows(s, """
         select machine_id, coalesce(live_state, 'stopped') as state, started_at,
                case when is_open then null else ended_at end as ended_at, reason_code, reason_text, planned
-        from downtime_event
+        from downtime_counted
         where machine_id = any(cast(:ids as uuid[])) and started_at < :b and (is_open or ended_at > :a)
         order by started_at limit :n""", ids=[str(m) for m in machine_ids], a=start, b=end, n=MAX_STOPS)]
 
@@ -69,7 +69,7 @@ def stops(s: TenantSession, machine_ids: Sequence[UUID], start: datetime, end: d
 def unassigned_stops(s: TenantSession, line_id: UUID, start: datetime, end: datetime) -> int:
     """Stops on the line that name no machine: the map cannot place them, so it says how many."""
     return one_or_none(s, """
-        select count(*) as n from downtime_event
+        select count(*) as n from downtime_counted
         where line_id = :l and machine_id is null and started_at < :b and ended_at > :a""",
                        l=line_id, a=start, b=end).n
 
@@ -115,7 +115,7 @@ def seen(s: TenantSession, line_id: UUID, machine_ids: Sequence[UUID], start: da
     without = [m for m in machine_ids if m not in spans]
     if without:
         runs = rows(s, """
-            select machine_id, started_at, ended_at from production_run
+            select machine_id, started_at, ended_at from production_counted
             where (line_id = :l or machine_id = any(cast(:ids as uuid[]))) and started_at < :b and ended_at > :a
             limit 5000""", l=line_id, ids=ids, a=start, b=end)
         for m in without:
