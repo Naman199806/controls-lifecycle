@@ -6,7 +6,7 @@ One job: the HTTP edge (FastAPI): auth, permissions, one route file per resource
 - Bearer JWT or `X-API-Key` (`src/api/core/auth.py`); settings (`core/settings.py`).
 - Packages `parser`, `rules`, `ai`, `jobqueue`, `store`, `cad`, `reports`, `integrations`.
 - Source clocks (brief 366): `source_clock.py` applies an accepted correction while numbers are worked out (stored values unchanged); `routes/source_clock.py` serves `GET /clocks` and accept / end / undo under `/connections/{id}/clock-correction` (`connections.edit`).
-- Catch-up after an outage (brief 363): `catch_up.py` decides when a backlog is worked into the numbers, the time left and whose turn it is (one API process); `routes/catch_up.py` answers `GET /lines/{id}/catch-up`.
+- Catch-up after an outage (brief 363): `catch_up.py` decides when a backlog is worked into the numbers, the time left and whose turn it is (one API process); `routes/catch_up.py` answers `GET /lines/{id}/catch-up`. A rebuild asks the rules for events and counts only, one machine's values at a time (brief 372).
 
 - Plant PC warnings (brief 367): `plant_pc.py` takes the heartbeat's `pc` block, tracks each problem in `collector_pc` and tells our side once; `routes/plant_pc.py` answers `GET /plant-pc`, and `/collector-fleet` carries the same line.
 

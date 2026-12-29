@@ -32,13 +32,13 @@ import httpx
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "stack"))
 
+from catch_up_server import PHASES  # noqa: E402
 from fake_auth import sign_hs256  # noqa: E402  (needs the path edit above)
 from stack import _psycopg_dsn, _sqlalchemy_url, migrate  # noqa: E402
 
 BATCH = 5_000
 ROLES = (("run_state", "State"), ("good_count", "GoodCount"), ("reject_count", "RejectCount"),
          ("fault_code", "FaultCode"), ("speed", "Speed"))
-PHASES = ("insert", "window", "read", "rules", "write", "commit")
 
 
 def lines_for(machines: int) -> int:
@@ -194,7 +194,7 @@ class Server:
             env.pop(k, None)
         box = shlex.split(prefix)
         if box:                                    # sudo drops the environment: say what the API needs on the line
-            box += ["env", *(f"{k}={env[k]}" for k in (*ours, "PATH", "LD_LIBRARY_PATH") if k in env)]
+            box += ["env", *(f"{k}={env[k]}" for k in (*ours, "PATH", "LD_LIBRARY_PATH", "PYTHONPATH") if k in env)]
         self.proc = subprocess.Popen([*box, sys.executable, str(HERE / "catch_up_server.py"), "--port", str(port)],
                                      env=env, stdout=self.log, stderr=subprocess.STDOUT)
         self.url = f"http://127.0.0.1:{port}"
@@ -304,9 +304,8 @@ def measure(url: str, out: Path, *, machines: int, positions: list[float], sampl
 
 
 def report(r: dict) -> str:
-    head = ("| into the backlog | batches timed | insert | rebuild: window | rebuild: read | rebuild: rules | "
-            "rebuild: write | commit | other | **one batch** | worst | a resend (all duplicates) |\n"
-            "|---|---|---|---|---|---|---|---|---|---|---|---|")
+    head = ("| into the backlog | batches timed | " + " | ".join(PHASES) + " | other | **one batch** | worst | "
+            "a resend (all duplicates) |\n" + "|---" * (len(PHASES) + 6) + "|")
     body = "\n".join(
         f"| {x['days_in']:g} days | {x['batches']} | " + " | ".join(f"{x[p]:.2f} s" for p in PHASES)
         + f" | {x['other']:.2f} s | **{x['total']:.2f} s** | {x['worst']:.2f} s | {x['resend']:.2f} s |"

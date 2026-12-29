@@ -536,17 +536,39 @@ def _signals(st: Any, s: Any, cid: UUID, addr: dict[str, tuple[str, str]], start
     return out
 
 
-def _report(st: Any, s: Any, conn: Any, start: datetime, end: datetime, *, speed: bool = True):
-    from rules import signals as sg
-
+def _inputs(st: Any, s: Any, conn: Any, start: datetime, end: datetime, *, speed: bool):
+    """What the rules need for [start, end): the values, the machines, the shifts and what could not be read."""
     rows = st.get_map(s, conn.id)
     machines, addr = _configs(rows, conn.line_id)
     if not speed:                       # speed changes no stop and no count; leaving it unread halves a rebuild
         addr = {a: m for a, m in addr.items() if m[1] != "speed"}
     sigs = _signals(st, s, conn.id, addr, start, end)
-    rep = sg.report(sigs, machines, start=start, end=end, shifts=_shift_windows(s, conn.line_id, start, end),
-                    gaps=[(g.start, g.end) for g in st.gaps_between(s, conn.id, start, end)])
-    return rep, sigs, machines
+    return sigs, machines, _shift_windows(s, conn.line_id, start, end), [
+        (g.start, g.end) for g in st.gaps_between(s, conn.id, start, end)]
+
+
+def _events_and_counts(sigs: list[Any], machines: list[Any], *, start: datetime, end: datetime,
+                       shifts: Optional[list[Any]], gaps: list[tuple[datetime, datetime]]) -> tuple[list, list]:
+    """The events and counts of `rules.signals.report`, without the KPIs an upload never reads, and each rule given one
+    machine's values at a time: the report looks through every value once for each machine, which was most of what a
+    backlog upload cost (brief 372). The same rules in the same order (test_rebuild_same.py holds them together)."""
+    from rules import signals as sg
+
+    own: dict[str, list[Any]] = {}
+    for x in sigs:
+        own.setdefault(x.machine_id, []).append(x)
+    windows = [(x, y, label) for a, b, label in sg.split_periods(start, end, shifts=shifts)
+               for x, y in sg.without_gaps(a, b, gaps)]
+    events: list[Any] = []
+    counts: list[Any] = []
+    for m in sorted(machines, key=lambda m: m.machine_id):
+        mine = own.get(m.machine_id, [])
+        events += [e.model_copy(update={"start": a, "end": b}) for e in sg.build_events(mine, [m], start=start, end=end)
+                   for a, b in sg.without_gaps(e.start, e.end, gaps)]
+        # nothing is known of a machine before its first reading
+        since = min((x.ts for x in mine if x.role in ("run_state", "good_count", "reject_count")), default=start)
+        counts += sg.count_periods(mine, [m], [(max(a, since), b, label) for a, b, label in windows if b > since], gaps)
+    return events, counts
 
 
 def _current_states(st: Any, events: list[Any], since: dict[str, datetime], start: datetime, end: datetime) -> list[Any]:
@@ -712,7 +734,7 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
 
     # Looked at over a quarter of an hour at least: right after a full hour too few uploads could say that the source's
     # clock is behind, and its numbers ran ahead to our time until enough had come.
-    lag = st.source_lag(s, conn.id, min(ws, (last_ts or first_ts) - LAG_OVER))
+    lag = st.source_lag(s, conn.id, min(ws, (last_ts or first_ts) - LAG_OVER), CLOCK_LIMIT_S)
     behind = timedelta(seconds=lag) if lag is not None and lag > CLOCK_LIMIT_S else timedelta(0)
     end = max(_now() - behind, (last_ts or first_ts) + timedelta(seconds=1))
     if until is not None and until < end:
@@ -727,9 +749,10 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
     elif (conn.health or {}).get("status") == "down":        # a source that cannot be read: nothing past its last value
         newest = st.last_signal_at(s, conn.id)               # the window excludes its end, so end just after it
         end = max(newest + timedelta(microseconds=1) if newest else end, ws + timedelta(seconds=1))
-    rep, sigs, machines = _report(st, s, conn, ws, end, speed=False)
+    sigs, machines, shifts, gaps = _inputs(st, s, conn, ws, end, speed=False)
+    built, counts = _events_and_counts(sigs, machines, start=ws, end=end, shifts=shifts, gaps=gaps)
     running = _running(st, s, conn, sigs, machines, ws, known_from)
-    events = [e for e in rep.events if UUID(e.machine_id) not in running]
+    events = [e for e in built if UUID(e.machine_id) not in running]
     events += _running_stops(st, s, conn, running, sigs, machines, ws, end)
     if until is not None and end == until:                    # what is held past it already says when that stop ended
         past = st.stops_crossing(s, conn.id, until)
@@ -740,7 +763,7 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
              for e in events if e.is_stop]
     runs = [st.DerivedRun(machine_id=UUID(c.machine_id), shift=c.shift, start=c.start, end=c.end, good=c.good,
                           reject=c.reject, ideal_cycle_seconds=c.ideal_cycle_seconds, trace=c.refs + c.reject_refs)
-            for c in rep.counts]
+            for c in counts]
     new = st.replace_derived(s, conn.id, ws, clear_to, stops, runs, {m: a for m, (a, _b) in running.items()})
     if live:                                                  # not when told it is down: that is not news from it
         st.set_live_states(s, conn.id, _current_states(st, events, {str(m): a for m, (a, _b) in running.items()}, ws, end))
@@ -858,12 +881,15 @@ def preview(connection_id: UUID, minutes: int = Query(default=DEFAULT_PREVIEW_MI
             principal=Depends(require("plant:read"))) -> LivePreviewOut:
     """Events and KPIs of the last `minutes` from the raw values, before the connection is turned on. Nothing
     is saved."""
+    from rules import signals as sg
+
     st = _store()
     end = _now()
     start = end - timedelta(minutes=minutes)
     with tenant_db(principal) as s:
         conn = st.get(s, connection_id)
-        rep, sigs, _machines_cfg = _report(_corrected(st, s, connection_id), s, conn, start, end)
+        sigs, machines_cfg, shifts, gaps = _inputs(_corrected(st, s, connection_id), s, conn, start, end, speed=True)
+        rep = sg.report(sigs, machines_cfg, start=start, end=end, shifts=shifts, gaps=gaps)
         names = _machines(s, conn.line_id)
     counts: dict[str, tuple[int, int]] = {}
     for c in rep.counts:
@@ -1032,6 +1058,8 @@ def _signals_sync(principal: Any, connection_id: UUID, body: SignalsIn) -> Signa
         conn = st.get(s, connection_id)
         res = st.save_signals(s, connection_id, [st.SignalIn(i.address, i.ts, i.value) for i in body.items],
                               received_at=_now())
+        # read again: the save holds this connection's row, and a live and a backlog upload can arrive together
+        conn = st.get(s, connection_id)
         if body.edge is not None:
             _keep_edge(st, s, conn, body.edge, body.sent_at)
         conn = st.get(s, connection_id)
