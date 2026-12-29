@@ -1,0 +1,17 @@
+{
+ "read": {
+  "/connections/{connection_id}/machine-tests": "shared",
+  "/machine-tests/{machine_test_id}": "shared"
+ },
+ "write": {
+  "POST /connections/{connection_id}/machine-tests": {
+   "group": "floor"
+  },
+  "POST /machine-tests/{machine_test_id}/stop": {
+   "group": "floor"
+  },
+  "POST /machine-tests/{machine_test_id}/taps": {
+   "group": "floor"
+  }
+ }
+}

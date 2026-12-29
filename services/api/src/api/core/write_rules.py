@@ -430,6 +430,9 @@ PUT /plants/{plant_id}/teams/{team_id}
 #: floor
 FLOOR: dict[str | None, str] = {
     None: """
+POST /connections/{connection_id}/machine-tests
+POST /machine-tests/{machine_test_id}/stop
+POST /machine-tests/{machine_test_id}/taps
 POST /alerts/scan
 POST /alerts/mutes
 POST /alerts/mutes/{mute_id}/end

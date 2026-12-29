@@ -13,7 +13,7 @@ from . import (
     line_hub, projects, readiness, ai_usage, moc, cockpit, line_members, sandbox, permissions, line_book, line_book_rules, rounds, rounds_rules, data_quality, loss_tree, loss_tree_rules, weekly_review, sidebar_prefs, usage_meters, org, kpi_values, department_work, not_read,
     ticket_views, timeseries, tenant_export, tenant_delete,
     collector_fleet, machine_models, machine_shapes, plant_map, ai_switch, draft_layout,
-    machine_sizes, manual_passages, manual_words, catch_up, source_clock, collector_pc,
+    machine_sizes, manual_passages, manual_words, catch_up, source_clock, collector_pc, machine_tests,
 )
 from .errors import StoreError, StoreInvalidCursor, StoreInvalidTransition, StoreNotFound
 from .models import (
@@ -26,7 +26,7 @@ from .session import (
 )
 
 __all__ = [
-    "department_work", "ticket_views", "timeseries", "tenant_export", "tenant_delete", "collector_fleet", "machine_models", "machine_shapes", "plant_map", "ai_switch", "draft_layout", "machine_sizes", "manual_passages", "manual_words", "catch_up", "source_clock", "collector_pc",
+    "department_work", "ticket_views", "timeseries", "tenant_export", "tenant_delete", "collector_fleet", "machine_models", "machine_shapes", "plant_map", "ai_switch", "draft_layout", "machine_sizes", "manual_passages", "manual_words", "catch_up", "source_clock", "collector_pc", "machine_tests",
     "api_keys", "catalog", "devices", "documents", "extractions", "lines", "llm_call_log", "machines",
     "plants", "storeroom", "tenants", "walkdowns", "work_orders", "alerts", "risk_scores", "assets", "manual_parts",
     "fault_codes", "kpis", "process_params", "proposals", "integrations",

@@ -36,6 +36,8 @@ Company export and two-person deletion (`routes/tenant_admin.py`) and photo and 
 
 `routes/carry.py` (brief 359): `/repairs/*` (lasting or temporary, closing), `/lines|machines/{id}/repairs`, `/lines/{id}/carried-over`, `/handover-carry/{kind}/{id}`. Both handover sign routes call its `on_signed`.
 
+`routes/machine_tests.py` (brief 374) is "Test on one machine": start, tap, stop and read one run; verdicts from `rules.machine_test` are worked out on each read, and it says simulator, real or not confirmed from the connection itself.
+
 `routes/pilot_command.py` (brief 306) is Racklore staff's one page per pilot (admin scope): the risk, go / no-go and weekly-note rules live in that file; it reads across tenants through `store.pilot_command` and sends nothing.
 
 ## Writes

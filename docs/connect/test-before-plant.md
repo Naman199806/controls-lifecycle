@@ -80,3 +80,46 @@ that. Use a read-only OPC UA user (`docs/connect/opcua.md`). The report is label
 * The API in the rig is the real routes on the e2e suite's in-memory store stand-ins, not Postgres.
 * The simulator publishes what a well-behaved PLC would. It cannot know your quirks: run the soak on your own equipment.
 * Everything is read-only toward the simulated plant, as it must be toward a real one.
+
+## Test on one machine
+
+The first real PLC is tested with one person beside it. Open the connection (Settings › Integrations › Live connections)
+and, once values have arrived, choose **Test on one machine**. Name the machine and the person; the run lasts two hours
+unless you say otherwise (30 minutes at least). It is stored in Racklore, so it goes on after a closed laptop or a restart,
+and it can be stopped. Racklore only reads: nothing is written to the PLC or the machine.
+
+The person at the machine opens the same page on a phone and taps what they see: *it stopped now*, *it runs again*, the
+machine's counter at the start and at the end. Once in the run, if the machine's owner agrees, they pull the network cable
+for five minutes and put it back; skipped, it shows as *not tried*. Taps are kept apart from the measured data and never
+change it.
+
+### Limits, fixed when the run starts
+
+| Question | Pass | Cannot say |
+|---|---|---|
+| Every stop they saw is there | each has a measured stop with start and end within 10 s, or the PLC's cycle if slower | no stop seen |
+| No stop they did not see | none measured beyond those (stops no longer than the limit, or under way at either end, are not counted) | no stop seen or measured |
+| Parts equal the counter's difference | equal, apart from the parts made in the 10 s before each reading | no readings, no counter mapped, no part made |
+| Nothing lost over the cable pull | no unread stretch over it | out under 4 minutes, not marked back in, nothing since, or nothing changed that we can see |
+| PLC clock | within 10 s (the quickest value to arrive against our clock) | under 5 values |
+| How late values came | 19 of 20 within 60 s, the cable pull left out | under 5 values |
+| Share of time read | 98% or more, the cable pull left out | the collector does not report it |
+
+A run shorter than 30 minutes passes nothing. The overall result is **fail** if any line fails, else **cannot say** if any
+line cannot say, else **pass**.
+
+### Likely cause of a failure
+
+Fixed rules (`packages/rules/src/rules/machine_test.py`), in this order: the clock (off by more than the limit, or every
+missed stop is there moved by the same amount); values lost over an unread stretch; the run-state tag changed when the
+machine did (**wrong state value**) or did not (**wrong machine** or tag); for parts, a counter that went down (**reset**),
+lost values, or the **wrong counter**. No cause ever changes the data.
+
+### Real machine or simulator
+
+Read from the connection: a label that says simulated or sample, a sample line, or our simulator's own tag names mean
+**simulator**. **Real machine** needs an OPC UA, MQTT or native PLC source whose collector listed its tags without those
+names. Anything else reads *not confirmed as a real machine*. Another vendor's PLC emulator cannot be told apart from a PLC.
+
+Which cable matters: between the plant PC and the internet, the collector keeps the values and sends them later. Between the
+plant PC and the PLC, a PLC that keeps no history loses them, and the line fails.
