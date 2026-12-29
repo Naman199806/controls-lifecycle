@@ -12,7 +12,7 @@ export type Downtime = Omit<components["schemas"]["DowntimeOut"], "mttr_minutes"
   stopped_minutes?: number;
 };
 type Detail = components["schemas"]["DowntimeDetailOut"];
-const SourceNote = dynamic(() => import("@/features/data-source/source-note"));   // brief 373
+const SourceNote = dynamic(() => import("@/features/data-source/source-note"), { loading: () => null });   // brief 373: its own fallback, or the page blanks while it loads
 
 /** `sourceLine`: the line whose stops and counts these are, on a page that gives no `lineId` for the comparison; null on a
  *  page that says it for all its numbers itself. */

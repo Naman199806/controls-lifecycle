@@ -12,7 +12,7 @@ import { HBar } from "@/components/charts";
 import type { Review, SourceLink } from "./types";
 import { DowntimeSource } from "@/components/metric/downtime-source";
 
-const SourceNote = dynamic(() => import("@/features/data-source/source-note"));   // brief 373
+const SourceNote = dynamic(() => import("@/features/data-source/source-note"), { loading: () => null });   // brief 373: its own fallback, or the page blanks while it loads
 
 const TONE_CLASS = { success: "text-success", danger: "text-danger", neutral: "text-ink-muted" } as const;
 

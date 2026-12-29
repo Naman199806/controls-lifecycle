@@ -18,7 +18,7 @@ import { trustWithGaps } from "./gaps";
 import { changeText, emptyKpiText, formatCount, windowText } from "./logic";
 import type { KpiLoss, KpiOee, LineKpis } from "./types";
 
-const SourceNote = dynamic(() => import("@/features/data-source/source-note"));   // brief 373
+const SourceNote = dynamic(() => import("@/features/data-source/source-note"), { loading: () => null });   // brief 373: its own fallback, or the page blanks while it loads
 
 /** Brief 143 order: the answer (the biggest loss in this period), three key numbers (OEE, availability,
  *  performance), the main list (top losses and downtime by reason), then under "Show details" OEE per day, downtime

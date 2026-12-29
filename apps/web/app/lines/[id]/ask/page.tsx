@@ -12,7 +12,7 @@ import { useLoad } from "@/features/plants/use-load";
 import { LineTabs } from "@/features/lines/line-tabs";
 import { API_CONFIGURED } from "@/lib/api";
 
-const RecentSource = dynamic(() => import("@/features/data-source/recent-source"));   // brief 373
+const RecentSource = dynamic(() => import("@/features/data-source/recent-source"), { loading: () => null });   // brief 373: its own fallback, or the page blanks while it loads
 
 function LineAskInner() {
   const { id } = useParams<{ id: string }>();

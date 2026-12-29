@@ -27,7 +27,7 @@ import type { Impact, Milestone, ProjectDetail, Result, Status } from "./types";
 import { Needs } from "@/features/write-access/needs";
 import dynamic from "next/dynamic";
 
-const SourceNote = dynamic(() => import("@/features/data-source/source-note"));   // brief 373
+const SourceNote = dynamic(() => import("@/features/data-source/source-note"), { loading: () => null });   // brief 373: its own fallback, or the page blanks while it loads
 
 function Window({ impact }: { impact: Impact }) {
   const rows: [string, typeof impact.before][] = [["Before", impact.before], ["After", impact.after]];

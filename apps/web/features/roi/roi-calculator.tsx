@@ -12,7 +12,7 @@ import { downloadRoiPdf, estimateRoi, loadBaseline, BASELINE_DAYS } from "./api"
 import { ASSUMPTION_LABEL, DEFAULT_INPUTS, INDUSTRIES, inputsFromBaseline, money, parseNumber } from "./logic";
 import type { RoiBaseline, RoiIndustry, RoiInputs, RoiResult } from "./types";
 
-const RecentSource = dynamic(() => import("@/features/data-source/recent-source"));   // brief 373
+const RecentSource = dynamic(() => import("@/features/data-source/recent-source"), { loading: () => null });   // brief 373: its own fallback, or the page blanks while it loads
 
 type Form = Record<Exclude<keyof RoiInputs, "industry">, string> & { industry: RoiIndustry };
 
