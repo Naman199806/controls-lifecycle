@@ -46,3 +46,21 @@ def test_the_same_code_on_both_sides_is_not_a_comparison(tmp_path, capsys):
 def test_the_weekly_runs_are_listed_oldest_first():
     table = history_table([{"day": "2027-01-09", "hours": 2.2}, {"day": "2027-01-02", "hours": 2.1}])
     assert table.index("2027-01-02") < table.index("2027-01-09")
+
+
+def test_what_was_read_last_is_sent_before_the_leftovers_are_counted():
+    from catch_up_week import drain
+
+    class Buffer:
+        def __init__(self, n): self.n = n
+        def count(self): return self.n
+
+    class Up:
+        def __init__(self, error=None): self.error = error
+        def flush(self, buffer):
+            if not self.error:
+                buffer.n = max(0, buffer.n - 30)
+            return type("R", (), {"error": self.error})()
+
+    assert drain([(Up(), Buffer(60)), (Up(), Buffer(0))], wait_s=0) == 0
+    assert drain([(Up("HTTP 500"), Buffer(30))], tries=3, wait_s=0) == 30      # really stuck values still fail the run

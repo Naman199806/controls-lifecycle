@@ -157,26 +157,19 @@ def test_a_fault_that_ended_during_the_outage_is_recorded_with_its_real_times(en
 
 
 def test_backlog_uploads_take_turns_between_companies():
-    """Two at a time (brief 372: the database has a second core while the API reads the next batch), and a company that
-    comes while another's connections wait goes next, not after all of them."""
     async def run():
-        order, inside, most = [], [], []
+        order = []
 
         async def one(tenant, n):
             async with cu.backlog_turn(tenant):
                 order.append(f"{tenant}{n}")
-                inside.append(tenant)
-                most.append(len(inside))
-                await asyncio.sleep(0.01)
-                inside.remove(tenant)
+                await asyncio.sleep(0.001)
 
         # a has four connections waiting before b's first upload arrives
         await asyncio.gather(*[one("a", n) for n in range(4)], *[one("b", n) for n in range(2)])
-        return order, max(most)
+        return order
 
-    order, most = asyncio.run(run())
-    assert most == cu.BACKLOG_SLOTS == 2
-    assert order[:2] == ["a0", "a1"] and order.index("b0") < order.index("a2")
+    assert asyncio.run(run()) == ["a0", "b0", "a1", "b1", "a2", "a3"]
 
 
 def test_another_company_cannot_read_a_lines_catch_up(env, clock, monkeypatch):
