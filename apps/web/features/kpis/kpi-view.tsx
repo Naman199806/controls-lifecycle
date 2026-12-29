@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Answer, Details } from "@/components/ui/page-parts";
 import { Explain } from "@/components/ui/explain";
@@ -16,6 +17,8 @@ import { GapNotice } from "./gap-notice";
 import { trustWithGaps } from "./gaps";
 import { changeText, emptyKpiText, formatCount, windowText } from "./logic";
 import type { KpiLoss, KpiOee, LineKpis } from "./types";
+
+const SourceNote = dynamic(() => import("@/features/data-source/source-note"));   // brief 373
 
 /** Brief 143 order: the answer (the biggest loss in this period), three key numbers (OEE, availability,
  *  performance), the main list (top losses and downtime by reason), then under "Show details" OEE per day, downtime
@@ -42,7 +45,8 @@ export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: D
         {top ? <>Most time is lost to {top.reason_text ?? top.label}{top.machine_name ? <> on {top.machine_name}</> : null}: {minutesText(top.minutes)} in {top.events} stop{top.events === 1 ? "" : "s"}.</>
           : "No unplanned stops in this period."}
       </Answer>
-      <DowntimeSource down={data.downtime} lineId={lineId} />
+      {lineId && <SourceNote lineId={lineId} from={data.window.start} to={data.window.end} />}
+      <DowntimeSource down={data.downtime} lineId={lineId} sourceLine={null} />
       {lineId && top?.machine_id && <div><WhatIfLink lineId={lineId} machineId={top.machine_id} reason={top.reason_code ?? top.reason_text} /></div>}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <MetricCard {...read("oee")} previous={null} change={{ text: changeText(data.change), tone: data.change.direction === "down" ? "danger" : "neutral" }}

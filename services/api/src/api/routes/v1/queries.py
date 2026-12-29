@@ -92,7 +92,7 @@ def stops(s, line_id, machine_id, planned, start, end, cursor, limit):
         params["pl"] = planned
     _window(where, params, "started_at", start, end)
     sel = ("select id, line_id, machine_id, started_at, ended_at, planned, reason_code, reason_text, "
-           "extract(epoch from ended_at - started_at)::int as duration_seconds from downtime_event")
+           "extract(epoch from ended_at - started_at)::int as duration_seconds from downtime_counted")
     return keyset(s, "stops", sel, where, params, key="started_at", key_type="timestamptz", key_attr="started_at",
                   cursor=cursor, limit=limit, mapper=lambda r: dict(
                       id=r.id, line_id=r.line_id, machine_id=r.machine_id, started_at=r.started_at, ended_at=r.ended_at,

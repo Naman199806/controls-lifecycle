@@ -1,6 +1,7 @@
 "use client";
 /** Brief 357: under a downtime number, the record it was counted from. When the other record has a different total,
  *  one line says by how much and opens the stops that are in only one. The two are never added. */
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { api, API_CONFIGURED } from "@/lib/api";
 import type { components } from "@/lib/api/schema";
@@ -11,8 +12,11 @@ export type Downtime = Omit<components["schemas"]["DowntimeOut"], "mttr_minutes"
   stopped_minutes?: number;
 };
 type Detail = components["schemas"]["DowntimeDetailOut"];
+const SourceNote = dynamic(() => import("@/features/data-source/source-note"));   // brief 373
 
-export function DowntimeSource({ down, lineId }: { down?: Downtime | null; lineId?: string }) {
+/** `sourceLine`: the line whose stops and counts these are, on a page that gives no `lineId` for the comparison; null on a
+ *  page that says it for all its numbers itself. */
+export function DowntimeSource({ down, lineId, sourceLine = lineId }: { down?: Downtime | null; lineId?: string; sourceLine?: string | null }) {
   const { t, locale } = useT();
   const [detail, setDetail] = useState<Detail | null>(null);
   const [failed, setFailed] = useState(false);
@@ -40,6 +44,7 @@ export function DowntimeSource({ down, lineId }: { down?: Downtime | null; lineI
   );
   return (
     <div className="text-xs text-ink-muted" data-downtime-source={down.source}>
+      {sourceLine && down.start && down.end && <SourceNote lineId={sourceLine} from={down.start} to={down.end} />}
       <p>{t(`downtime.from_${down.source}`)}{down.log_from ? ` ${t("downtime.log_from", { when: when(down.log_from) })}` : ""}</p>
       {down.other && diff !== 0 && !lineId && (
         <p>{t(diff > 0 ? `downtime.more_${down.other.source}` : `downtime.less_${down.other.source}`, { diff: minutesText(Math.abs(diff)) })}</p>

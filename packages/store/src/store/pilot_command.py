@@ -224,7 +224,7 @@ def baseline(s: ServiceSession, p: PilotRef) -> Optional[BaselineRec]:
 
 def stops(s: ServiceSession, p: PilotRef, *, since: datetime, until: datetime) -> list[StopRec]:
     """The line's stop log (MES / PLC), planned stops included and marked."""
-    got = rows(s, "select id, started_at, ended_at, machine_id, reason_code, planned from downtime_event "
+    got = rows(s, "select id, started_at, ended_at, machine_id, reason_code, planned from downtime_counted "
                   "where tenant_id = :t and line_id = :l and started_at >= :a and started_at < :b "
                   "order by started_at, id limit :n", t=p.tenant_id, l=p.line_id, a=since, b=until, n=MAX_STOPS)
     return [StopRec(ref=f"downtime:{r.id}", start=r.started_at, end=r.ended_at,

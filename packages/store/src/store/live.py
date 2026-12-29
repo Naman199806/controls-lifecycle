@@ -373,7 +373,7 @@ def downtime_between(s: TenantSession, machine_ids: Sequence[UUID], start: datet
     got = rows(s, """
         select machine_id, coalesce(live_state, 'stopped') as state, started_at,
                case when is_open then null else ended_at end as ended_at, reason_code, reason_text
-        from downtime_event
+        from downtime_counted
         where machine_id = any(cast(:ids as uuid[])) and not planned and started_at <= :b and (is_open or ended_at >= :a)
         order by started_at limit 5000""", ids=[str(m) for m in machine_ids], a=start, b=end)
     return [LiveDowntime(machine_id=r.machine_id, state=r.state, started_at=r.started_at, ended_at=r.ended_at,

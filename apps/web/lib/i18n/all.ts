@@ -3,9 +3,10 @@ import { addSpanish } from "./es-words";
 import { connectCatalogs } from "./connect-catalog";
 import { catalogs } from "./index";
 import { kpiLiveCatalogs } from "./kpilive-catalog";
+import { sourceCatalogs } from "./source-catalog";
 import { spanish } from "./words-es";
 
 addSpanish(spanish);
-Object.assign(catalogs.en, connectCatalogs.en, kpiLiveCatalogs.en);
+Object.assign(catalogs.en, connectCatalogs.en, kpiLiveCatalogs.en, sourceCatalogs.en);
 
 export * from "./index";

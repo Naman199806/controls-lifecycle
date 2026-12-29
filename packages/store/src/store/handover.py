@@ -235,7 +235,7 @@ def collect(s: TenantSession, line_id: UUID, start_at: datetime, end_at: datetim
     for r in [] if downtime is not None else rows(s, """select d.id, coalesce(nullif(d.reason_text, ''), nullif(d.reason_code, ''), 'Unreasoned stop') as why,
                                extract(epoch from (least(d.ended_at, :b) - greatest(d.started_at, :a))) / 60.0 as mins,
                                d.started_at
-                        from downtime_event d
+                        from downtime_counted d
                         where d.line_id = :l and not d.planned and d.started_at < :b and d.ended_at > :a
                         order by d.started_at limit 2000""", l=line_id, a=start_at, b=end_at):
         f.stops.append(Candidate("loss", str(r.why), "stop", str(r.id), f"/lines/{lid}/live",

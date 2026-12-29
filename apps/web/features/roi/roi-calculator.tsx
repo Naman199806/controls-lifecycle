@@ -7,9 +7,12 @@ import Link from "next/link";
 import { Badge, Button, Card, CardHeader, EmptyState, Field, Input, PageHeader, Select, Skeleton, Stat, cx } from "@/components/ui/primitives";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { useLoad } from "@/features/plants/use-load";
+import dynamic from "next/dynamic";
 import { downloadRoiPdf, estimateRoi, loadBaseline, BASELINE_DAYS } from "./api";
 import { ASSUMPTION_LABEL, DEFAULT_INPUTS, INDUSTRIES, inputsFromBaseline, money, parseNumber } from "./logic";
 import type { RoiBaseline, RoiIndustry, RoiInputs, RoiResult } from "./types";
+
+const RecentSource = dynamic(() => import("@/features/data-source/recent-source"));   // brief 373
 
 type Form = Record<Exclude<keyof RoiInputs, "industry">, string> & { industry: RoiIndustry };
 
@@ -84,6 +87,7 @@ function Calculator({ lineId, baseline }: { lineId: string | null; baseline: Roi
       <Card className="print:shadow-none">
         <CardHeader title="Your line" subtitle={fromLine ? "Prefilled from this line's own data. Change any number." : "Example figures. Replace them with your own."} />
         <div className="space-y-3 px-4 py-3">
+          {fromLine && lineId && <RecentSource lineId={lineId} days={BASELINE_DAYS} />}
           {fromLine ? (
             <p className="rounded-md bg-surface-sunken px-3 py-2 text-xs text-ink-muted" data-testid="roi-baseline">
               From the line: {baseline.basis} Cost per hour from line settings: {baseline.cost_per_hour == null ? "not set" : money(baseline.cost_per_hour)} ({baseline.cost_source}).

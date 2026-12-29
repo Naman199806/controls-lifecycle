@@ -25,6 +25,9 @@ import { HowWeGotThis } from "@/features/impact/how-we-got-this";
 import { impactHeadline } from "@/features/impact/logic";
 import type { Impact, Milestone, ProjectDetail, Result, Status } from "./types";
 import { Needs } from "@/features/write-access/needs";
+import dynamic from "next/dynamic";
+
+const SourceNote = dynamic(() => import("@/features/data-source/source-note"));   // brief 373
 
 function Window({ impact }: { impact: Impact }) {
   const rows: [string, typeof impact.before][] = [["Before", impact.before], ["After", impact.after]];
@@ -40,7 +43,7 @@ function Window({ impact }: { impact: Impact }) {
   );
 }
 
-function ResultCard({ r, onRecheck, busy }: { r: Result; onRecheck: () => void; busy: boolean }) {
+function ResultCard({ r, lineId, onRecheck, busy }: { r: Result; lineId: string | null; onRecheck: () => void; busy: boolean }) {
   const i = r.impact, pb = r.payback;
   return (
     <Card aria-label="Result check">
@@ -54,6 +57,7 @@ function ResultCard({ r, onRecheck, busy }: { r: Result; onRecheck: () => void; 
         {i.label === "not_enough_data" ? <p className="text-sm text-ink-muted">{i.reason}</p> : (
           <>
             <Window impact={i} />
+            {lineId && <SourceNote lineId={lineId} from={i.before.start} to={i.after.end} />}
             <p className="text-xs text-ink-muted">Confidence: {i.confidence}. A change counts when it is bigger than the noise band of {i.threshold_points?.toFixed(2)} points.
               {i.target_reached != null && (i.target_reached ? " The target was reached." : " The target was not reached.")}</p>
           </>
@@ -236,7 +240,7 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
       {tab === "home" && <>
       {p.description && <p className="max-w-3xl text-sm text-ink-muted">{p.description}</p>}
       <ProjectEstimateCard projectId={p.id} lineId={p.line_id} machineId={p.machine_ids[0] ?? null} status={p.status} />
-      {p.result && <ResultCard r={p.result} busy={busy} onRecheck={() => change(() => recheckResult(p.id))} />}
+      {p.result && <ResultCard lineId={p.line_id} r={p.result} busy={busy} onRecheck={() => change(() => recheckResult(p.id))} />}
       {!p.result && p.status === "done" && <p className="text-sm text-ink-muted">No result saved yet.</p>}
       <div className="grid gap-4 lg:grid-cols-2">
         <Facts p={p} onSaved={setLocal} />

@@ -87,7 +87,7 @@ def stops_since(s: TenantSession, machine_ids: Sequence[UUID], since: datetime) 
     out: dict[UUID, list[tuple]] = {}
     if machine_ids:
         for r in rows(s, "select machine_id, started_at, case when is_open then null else ended_at end as ended_at "
-                         "from downtime_event where machine_id = any(:ids) and (is_open or ended_at > :a) "
+                         "from downtime_counted where machine_id = any(:ids) and (is_open or ended_at > :a) "
                          "order by started_at limit 5000", ids=list(machine_ids), a=since):
             out.setdefault(r.machine_id, []).append((r.started_at, r.ended_at))
     return out

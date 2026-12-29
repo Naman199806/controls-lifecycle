@@ -204,7 +204,7 @@ one guard on every request (`services/api/tests/test_write_rules_roles.py`). A r
 | Company setting: manage links that need no login | yes | no | no | no | no | no | no | no | 2: permissions |
 | Company setting: change who can do what | yes | no | no | no | no | no | no | no | 23: access, collector fleet, org, permissions, rollup, security routes |
 | Plant setup: edit live connections | yes | yes | no | no | no | yes | no | no | 10: connections, signal groups, source clock |
-| Plant setup: edit plant settings | yes | yes | no | no | no | no | no | no | 22: go live, kpi check, loss tree, pilot, pilot ready, plans, plants |
+| Plant setup: edit plant settings | yes | yes | no | no | no | no | no | no | 24: go live, kpi check, loss tree, one source, pilot, pilot ready, plans, plants |
 | Plant setup: import plant data files | yes | yes | yes | yes | yes | yes | no | no | 17: assets, day one, hmi, ingest, jobs, known names, kpis, machine ingest, migration, process, table import, work orders |
 | Plant setup: set quality limits and baselines | yes | yes | no | yes | yes | yes | no | no | 3: process |
 | Plant setup: set up lines, stations and machines | yes | yes | yes | yes | no | yes | no | no | 61: alerts quality, bulk, changeovers, day one, draft layout, floor, hmi, layout, layout import, line 3d, line setup, line sim, machine models, machine sizes, machines, plant map, plants, shifts, sops, v1 assets |

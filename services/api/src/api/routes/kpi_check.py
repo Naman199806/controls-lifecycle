@@ -199,9 +199,9 @@ def line_kpi_check(line_id: UUID,
 
     start, end = _window(frm, to)
     with tenant_db(principal) as s:
-        runs = kpi_store.runs_for_line(s, line_id, start, end)          # 404 for another tenant's line
+        runs = kpi_store.runs_for_line(s, line_id, start, end, export_only=True)     # 404 for another tenant's line
         last = max((r.ended_at for r in runs), default=end)
-        events = kpi_store.events_for_line(s, line_id, start, max(last, end)) if runs else []
+        events = kpi_store.events_for_line(s, line_id, start, max(last, end), export_only=True) if runs else []
         name = kpi_store.line_names(s, [line_id]).get(line_id) or store.lines.get(s, line_id).name
     periods, chk = check_line(runs, events)
     bases = {p.ideal_cycle_basis for p in periods if p.ideal_cycle_basis}

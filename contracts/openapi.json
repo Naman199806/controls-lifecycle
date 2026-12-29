@@ -14544,6 +14544,41 @@
         "title": "ChecklistItemOut",
         "type": "object"
       },
+      "ChoiceIn": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "format": "date-time",
+            "title": "From",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "to": {
+            "format": "date-time",
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "reason",
+          "name"
+        ],
+        "title": "ChoiceIn",
+        "type": "object"
+      },
       "Citation": {
         "properties": {
           "rule_id": {
@@ -18578,6 +18613,67 @@
           "summary"
         ],
         "title": "DataQualityOut",
+        "type": "object"
+      },
+      "DataSourceOut": {
+        "properties": {
+          "choices": {
+            "description": "Newest first, undone ones included",
+            "items": {
+              "$ref": "#/components/schemas/SourceChoice"
+            },
+            "title": "Choices",
+            "type": "array"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "export_present": {
+            "description": "The plant's export has something in the period, counted or not",
+            "title": "Export Present",
+            "type": "boolean"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "live",
+              "export",
+              "both",
+              "none"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "stretches": {
+            "description": "Oldest first; a new one where the source changes",
+            "items": {
+              "$ref": "#/components/schemas/SourceStretch"
+            },
+            "title": "Stretches",
+            "type": "array"
+          }
+        },
+        "required": [
+          "line_id",
+          "start",
+          "end",
+          "source",
+          "stretches",
+          "export_present",
+          "choices"
+        ],
+        "title": "DataSourceOut",
         "type": "object"
       },
       "DayOneConfirmIn": {
@@ -96374,6 +96470,71 @@
         "title": "SopUpdateIn",
         "type": "object"
       },
+      "SourceChoice": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "undone_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Undone At"
+          },
+          "undone_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Undone By"
+          }
+        },
+        "required": [
+          "id",
+          "start",
+          "end",
+          "reason",
+          "name",
+          "at"
+        ],
+        "title": "SourceChoice",
+        "type": "object"
+      },
       "SourceClockIn": {
         "additionalProperties": false,
         "description": "What the collector measured about this source's clock (brief 366): received minus the value's own time, in\nseconds, summarised. ``rules.source_clock`` reads it; no value is changed.",
@@ -96496,6 +96657,41 @@
           }
         },
         "title": "SourceIn",
+        "type": "object"
+      },
+      "SourceStretch": {
+        "properties": {
+          "chosen": {
+            "description": "A person chose the export here",
+            "title": "Chosen",
+            "type": "boolean"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "live",
+              "export"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "start",
+          "end",
+          "chosen"
+        ],
+        "title": "SourceStretch",
         "type": "object"
       },
       "SourcingConfirmIn": {
@@ -108384,6 +108580,22 @@
           "items"
         ],
         "title": "Unacknowledged",
+        "type": "object"
+      },
+      "UndoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "UndoIn",
         "type": "object"
       },
       "UnfinishedOut": {
@@ -138137,6 +138349,203 @@
         "summary": "Line Data Quality",
         "tags": [
           "data-quality"
+        ]
+      }
+    },
+    "/lines/{line_id}/data-source": {
+      "get": {
+        "operationId": "data_source_lines__line_id__data_source_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "ISO 8601 with offset; default 7 days before to",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO 8601 with offset; default 7 days before to",
+              "title": "From"
+            }
+          },
+          {
+            "description": "Default now",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default now",
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataSourceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Data Source",
+        "tags": [
+          "data source"
+        ]
+      }
+    },
+    "/lines/{line_id}/data-source/choices": {
+      "post": {
+        "operationId": "choose_export_lines__line_id__data_source_choices_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChoiceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataSourceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Choose Export",
+        "tags": [
+          "data source"
+        ]
+      }
+    },
+    "/lines/{line_id}/data-source/choices/{choice_id}/undo": {
+      "post": {
+        "operationId": "undo_choice_lines__line_id__data_source_choices__choice_id__undo_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "choice_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Choice Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UndoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataSourceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Undo Choice",
+        "tags": [
+          "data source"
         ]
       }
     },

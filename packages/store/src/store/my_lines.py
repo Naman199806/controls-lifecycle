@@ -129,7 +129,7 @@ def projects(s: TenantSession, line_id: str, *, since: date) -> list[ProjectRow]
 
 def stops_waiting(s: TenantSession, line_id: str, now: datetime) -> int:
     """Unplanned stops of the last 7 days with no reason at all (the stop reason queue, brief 211)."""
-    r = one_or_none(s, "select count(*) as n from downtime_event e left join machine m on m.id = e.machine_id "
+    r = one_or_none(s, "select count(*) as n from downtime_counted e left join machine m on m.id = e.machine_id "
                        "where coalesce(e.line_id, m.line_id) = :l and not e.planned and e.started_at >= :a "
                        "and not exists (select 1 from stop_reason r where r.stop_id = e.id)",
                     l=line_id, a=now - timedelta(days=STOP_QUEUE_DAYS))
