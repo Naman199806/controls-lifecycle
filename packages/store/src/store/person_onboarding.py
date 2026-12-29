@@ -379,7 +379,7 @@ def plant_has_data(s: TenantSession, plant_id: Optional[str]) -> bool:
 def untagged_stops(s: TenantSession, line_ids: Sequence[str], since: datetime) -> int:
     if not line_ids:
         return 0
-    r = one_or_none(s, "select count(*) as n from downtime_event e left join machine m on m.id = e.machine_id "
+    r = one_or_none(s, "select count(*) as n from downtime_counted e left join machine m on m.id = e.machine_id "
                        "where e.tenant_id = :t and coalesce(e.line_id, m.line_id) = any(cast(:l as uuid[])) and "
                        "e.started_at >= :since and not e.planned and e.reason_code is null and not exists "
                        "(select 1 from stop_reason x where x.stop_id = e.id)", t=s.tenant_id, l=list(line_ids), since=since)

@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -10,6 +11,8 @@ import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { LineTabs } from "@/features/lines/line-tabs";
 import { API_CONFIGURED } from "@/lib/api";
+
+const RecentSource = dynamic(() => import("@/features/data-source/recent-source"), { loading: () => null });   // brief 373: its own fallback, or the page blanks while it loads
 
 function LineAskInner() {
   const { id } = useParams<{ id: string }>();
@@ -34,6 +37,7 @@ function LineAskInner() {
         description="Ask about KPIs, stops, faults, process drift, spares and proposals. Answers come from this line's data, and every number links to its source. AI explains; fixed rules and a person decide."
         actions={!API_CONFIGURED ? <Badge tone="info">Sample data</Badge> : undefined} />
       <LineTabs lineId={line.id} />
+      <RecentSource lineId={line.id} days={7} />
       <AskView lineId={line.id} lineName={line.name} />
     </div>
   );

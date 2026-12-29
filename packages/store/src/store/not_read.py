@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from typing import Any, Iterable, Optional
 from uuid import UUID
 
-from . import connections
+from . import connections, one_source
 from .session import TenantSession
 
 NotRead = Optional[dict[str, Any]]
@@ -27,6 +27,13 @@ def _joined(found: Iterable[tuple[datetime, datetime, str]]) -> list[tuple[datet
         else:
             out.append((a, b, reason))
     return out
+
+
+def _less(gaps: list[tuple[datetime, datetime, str]],
+          filled: list[tuple[datetime, datetime]]) -> list[tuple[datetime, datetime, str]]:
+    for x, y in filled:
+        gaps = [(a, b, r) for g0, g1, r in gaps for a, b in ((g0, min(g1, x)), (max(g0, y), g1)) if a < b]
+    return gaps
 
 
 def _value(gaps: list[tuple[datetime, datetime, str]], machines: Iterable[str]) -> NotRead:
@@ -50,6 +57,8 @@ def line_not_read(s: TenantSession, line_id: UUID, start: datetime, end: datetim
     found = [(a, b, what) if b is not None else (a, end, f"{what} cannot be read since its last value")
              for a, b, what in read]
     gaps = _joined((max(a, start), min(b, end), r) for a, b, r in found)
+    if gaps and source is None:                         # brief 373: what the export fills is not missing
+        gaps = _less(gaps, one_source.export_time(s, line_id, start, end))
     return _value(gaps, src.unread_machines(s, line_id, start, end)) if gaps else None
 
 

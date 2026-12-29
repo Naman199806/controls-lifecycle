@@ -36,7 +36,7 @@ function Checklist({ lineId }: { lineId: string }) {
       {p.downtime && (
         <div className="px-4 pt-3" data-testid="pilot-ready-downtime">
           <p className="text-sm text-ink">{t("downtime.period", { minutes: minutesText(p.downtime.minutes), stops: p.downtime.stops })}</p>
-          <DowntimeSource down={p.downtime} />
+          <DowntimeSource down={p.downtime} sourceLine={p.line_id} />
         </div>
       )}
       <ul className="divide-y divide-line">

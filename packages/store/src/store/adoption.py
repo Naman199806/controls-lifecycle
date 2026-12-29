@@ -128,7 +128,7 @@ def line_data(s: TenantSession, line_id: UUID, *, since: datetime, until: dateti
     """Stops started in [since, until), uses in [uses_since, uses_until), and the line's members and settings."""
     require_visible(s, "line", line_id)
     stops = [StopRec(id=f"downtime:{r.id}", started_at=r.started_at, ended_at=r.ended_at, machine_id=_s(r.machine_id))
-             for r in rows(s, """select id, started_at, ended_at, machine_id from downtime_event
+             for r in rows(s, """select id, started_at, ended_at, machine_id from downtime_counted
                                   where line_id = :l and not planned and started_at >= :a and started_at < :b
                                   order by started_at, id limit :n""", l=line_id, a=since, b=until, n=MAX_ROWS)]
     uses = [UseRec(id=r.id, at=r.at, kind=r.kind, channel=r.channel, user_id=_s(r.user_id),

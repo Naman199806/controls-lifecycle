@@ -562,10 +562,10 @@ def _seen_before(s: TenantSession, machine_id: UUID, code: str, since: Optional[
     if since is not None:
         where += " and started_at < :since"
         params["since"] = since
-    r = one_or_none(s, f"select count(*) as n, max(started_at) as last_at from downtime_event where {where}", **params)
+    r = one_or_none(s, f"select count(*) as n, max(started_at) as last_at from downtime_counted where {where}", **params)
     last_minutes = None
     if r.last_at is not None:
-        d = one_or_none(s, f"select ended_at, started_at from downtime_event where {where} and started_at = :la "
+        d = one_or_none(s, f"select ended_at, started_at from downtime_counted where {where} and started_at = :la "
                            "limit 1", la=r.last_at, **params)
         last_minutes = round((d.ended_at - d.started_at).total_seconds() / 60, 1) if d else None
     fixes: tuple[str, ...] = ()

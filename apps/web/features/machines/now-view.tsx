@@ -103,7 +103,7 @@ export function MachineNowPage({ machine, line }: { machine: Machine; line: Line
         </Answer>
       )}
 
-      {data.data?.down && <div className="mb-3"><DowntimeSource down={data.data.down} /></div>}
+      {data.data?.down && <div className="mb-3"><DowntimeSource down={data.data.down} sourceLine={line.id} /></div>}
 
       {data.data && s && (
         <KeyNumbers label="Last 30 days">

@@ -133,7 +133,7 @@ def _stop_log(s: Any, line_id: UUID, machine_id: Optional[UUID], fault: Optional
     seen: dict[str, bt.PastStop] = {}
     for cond in _conds("d", "reason_code", machine_id, fault):
         got = rows(s, "select d.id, d.machine_id, m.name as machine, d.reason_code, d.started_at, d.ended_at, "
-                      "i.id as incident_id, i.fix_text from downtime_event d left join machine m on m.id = d.machine_id "
+                      "i.id as incident_id, i.fix_text from downtime_counted d left join machine m on m.id = d.machine_id "
                       "left join lateral (select x.id, x.fix_text from incident x where x.downtime_event_id = d.id "
                       "order by x.created_at, x.id limit 1) i on true "
                       "where (d.line_id = :l or m.line_id = :l) and not d.planned and not d.is_open "

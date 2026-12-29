@@ -1,6 +1,7 @@
 "use client";
 /** The sections of the weekly review. The page shows them all in a column; meeting mode shows one per screen.
  *  Every figure names its source and links to the rows behind it. Nothing here decides anything: the API sends the numbers. */
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Badge } from "@/components/ui/primitives";
 import { NotReadNotice } from "@/features/kpis/gap-notice";
@@ -10,6 +11,8 @@ import { barWidths, changedLabel, changedValue, compareText, points, tone } from
 import { HBar } from "@/components/charts";
 import type { Review, SourceLink } from "./types";
 import { DowntimeSource } from "@/components/metric/downtime-source";
+
+const SourceNote = dynamic(() => import("@/features/data-source/source-note"), { loading: () => null });   // brief 373: its own fallback, or the page blanks while it loads
 
 const TONE_CLASS = { success: "text-success", danger: "text-danger", neutral: "text-ink-muted" } as const;
 
@@ -58,6 +61,7 @@ export function SummarySection({ r }: { r: Review }) {
   return (
     <div className="space-y-3">
       <NotReadNotice value={rep.not_read} />
+      <SourceNote lineId={r.line_id} from={rep.week.start} to={rep.week.end} />
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="KPIs">
         {rep.kpis.map((k) => (
           <li key={k.key} data-kpi={k.key} className="rounded-lg border border-line bg-surface p-3">
@@ -74,7 +78,7 @@ export function SummarySection({ r }: { r: Review }) {
       {rep.downtime ? (
         <>
           <p className="text-sm text-ink-muted">Downtime: <MetricValue kpi="downtime_minutes" value={rep.downtime_minutes} owner={{ id: r.line_id, name: rep.line_name }} period={rep.week.label} className="font-medium tabular-nums text-ink" /> in {rep.stops} stops. Time with a machine stopped: {minutesText(rep.unplanned_minutes)}. Weeks run Monday to Monday in plant time ({rep.week.tz}).</p>
-          <DowntimeSource down={rep.downtime} lineId={r.line_id} />
+          <DowntimeSource down={rep.downtime} lineId={r.line_id} sourceLine={null} />
         </>
       ) : (
         <p className="text-sm text-ink-muted">Unplanned downtime: <MetricValue kpi="downtime_minutes" value={rep.unplanned_minutes} owner={{ id: r.line_id, name: rep.line_name }} period={rep.week.label} className="font-medium tabular-nums text-ink" /> in {rep.stops} stops. Stops at the same time count once. Weeks run Monday to Monday in plant time ({rep.week.tz}).</p>

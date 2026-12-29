@@ -5,6 +5,7 @@ import floor from "../../messages/es.json" with { type: "json" };
 import connect from "../../messages/connect/es.json" with { type: "json" };
 import kpilive from "../../messages/kpilive/es.json" with { type: "json" };
 import apikeys from "../../messages/apikeys/es.json" with { type: "json" };
+import source from "../../messages/source/es.json" with { type: "json" };
 import shell from "../../messages/shell/es.json" with { type: "json" };
 
-export const spanish: Record<string, string> = { ...es, ...floor, ...connect, ...kpilive, ...apikeys, ...shell };
+export const spanish: Record<string, string> = { ...es, ...floor, ...connect, ...kpilive, ...apikeys, ...source, ...shell };

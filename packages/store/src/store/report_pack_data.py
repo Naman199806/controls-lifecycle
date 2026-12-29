@@ -176,7 +176,7 @@ def pilot_data(s: Any, org: Any, line_ids: Sequence[str], now: datetime, rules: 
             continue
         st = one_or_none(s, "select count(*) as n, min(started_at) as a, max(started_at) as b, count(*) filter (where "
                             "nullif(btrim(coalesce(reason_code, '')), '') is not null or nullif(btrim(coalesce(reason_text, '')), '') "
-                            "is not null) as r from downtime_event where line_id = :l and not planned", l=UUID(lid))
+                            "is not null) as r from downtime_counted where line_id = :l and not planned", l=UUID(lid))
         owners = [r.n for r in rows(
             s, "select distinct coalesce(pe.name, pos.title) as n from org_ownership o join org_position pos on pos.id = o.position_id "
                "left join org_person pe on pe.tenant_id = pos.tenant_id and pe.id = pos.person_id "

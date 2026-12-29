@@ -5719,6 +5719,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/data-source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Data Source */
+        get: operations["data_source_lines__line_id__data_source_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/data-source/choices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Choose Export */
+        post: operations["choose_export_lines__line_id__data_source_choices_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/data-source/choices/{choice_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo Choice */
+        post: operations["undo_choice_lines__line_id__data_source_choices__choice_id__undo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/day-one": {
         parameters: {
             query?: never;
@@ -24465,6 +24516,23 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** ChoiceIn */
+        ChoiceIn: {
+            /**
+             * From
+             * Format: date-time
+             */
+            from: string;
+            /** Name */
+            name: string;
+            /** Reason */
+            reason: string;
+            /**
+             * To
+             * Format: date-time
+             */
+            to: string;
+        };
         /** Citation */
         Citation: {
             /** Rule Id */
@@ -25855,6 +25923,44 @@ export interface components {
              * Format: date-time
              */
             window_start: string;
+        };
+        /** DataSourceOut */
+        DataSourceOut: {
+            /**
+             * Choices
+             * @description Newest first, undone ones included
+             */
+            choices: components["schemas"]["SourceChoice"][];
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /**
+             * Export Present
+             * @description The plant's export has something in the period, counted or not
+             */
+            export_present: boolean;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "live" | "export" | "both" | "none";
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /**
+             * Stretches
+             * @description Oldest first; a new one where the source changes
+             */
+            stretches: components["schemas"]["SourceStretch"][];
         };
         /** DayOneConfirmIn */
         DayOneConfirmIn: {
@@ -53212,6 +53318,37 @@ export interface components {
             /** Title */
             title?: string | null;
         };
+        /** SourceChoice */
+        SourceChoice: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /** Undone At */
+            undone_at?: string | null;
+            /** Undone By */
+            undone_by?: string | null;
+        };
         /**
          * SourceClockIn
          * @description What the collector measured about this source's clock (brief 366): received minus the value's own time, in
@@ -53248,6 +53385,29 @@ export interface components {
             kind: "stop" | "fault" | "machine" | "manual" | "alarm" | "fix_check" | "ask_the_line" | "round";
             /** Label */
             label?: string | null;
+        };
+        /** SourceStretch */
+        SourceStretch: {
+            /**
+             * Chosen
+             * @description A person chose the export here
+             */
+            chosen: boolean;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "live" | "export";
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
         };
         /** SourcingConfirmIn */
         SourcingConfirmIn: {
@@ -57354,6 +57514,11 @@ export interface components {
             items: components["schemas"]["UnackItem"][];
             /** People */
             people: string[];
+        };
+        /** UndoIn */
+        UndoIn: {
+            /** Name */
+            name: string;
         };
         /** UnfinishedOut */
         UnfinishedOut: {
@@ -73327,6 +73492,113 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DataQualityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    data_source_lines__line_id__data_source_get: {
+        parameters: {
+            query?: {
+                /** @description ISO 8601 with offset; default 7 days before to */
+                from?: string | null;
+                /** @description Default now */
+                to?: string | null;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataSourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    choose_export_lines__line_id__data_source_choices_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChoiceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataSourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undo_choice_lines__line_id__data_source_choices__choice_id__undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+                choice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UndoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataSourceOut"];
                 };
             };
             /** @description Validation Error */

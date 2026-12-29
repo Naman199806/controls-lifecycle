@@ -44,6 +44,7 @@ const cardLoading = () => <SkeletonRows rows={2} />;
 // only a line with nothing on it yet shows this, and it brings the pilot steps and the manual upload with it
 const FirstDayEmpty = dynamic(() => import("@/features/onboarding/first-day-empty").then((m) => m.FirstDayEmpty), { loading: cardLoading });
 const FixesThisMonth = dynamic(() => import("@/features/fix-check/fixes-list").then((m) => m.FixesThisMonth), { loading: cardLoading });
+const RecentSource = dynamic(() => import("@/features/data-source/recent-source"), { loading: () => null });   // brief 373: its own fallback, or the page blanks while it loads
 const LineGapsCard = dynamic(() => import("@/features/kpis/line-gaps-card").then((m) => m.LineGapsCard));
 const LineMapCard = dynamic(() => import("@/features/line-setup/line-map-card").then((m) => m.LineMapCard), { loading: cardLoading });
 const StopReasonCoverageCard = dynamic(() => import("@/features/stop-reasons/coverage-card").then((m) => m.StopReasonCoverageCard), { loading: cardLoading });
@@ -106,7 +107,7 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
           {only ? `${only}: ${answer.text}` : answer.text}
         </Answer>
       )}
-      {home.data?.downtime && <div className="-mt-2 mb-4"><DowntimeSource down={home.data.downtime} lineId={line.id} /><WorkOrdersAlone figures={home.data.work_orders_only} /></div>}
+      {home.data?.downtime && <div className="-mt-2 mb-4"><DowntimeSource down={home.data.downtime} lineId={line.id} sourceLine={null} /><WorkOrdersAlone figures={home.data.work_orders_only} /></div>}
       <p className={`andon ${now?.state === "running" ? "andon-run" : now?.state === "stopped" ? "andon-stop" : now?.state === "idle" ? "andon-warn" : ""} mb-4 flex flex-wrap items-center gap-2 rounded-md border border-line bg-surface py-2 pl-5 pr-3 text-sm text-ink-muted`} aria-label="Status now">
         <span className="font-medium text-ink">Now{only ? ` (${only})` : ""}:</span>
         {now ? <Link href={`/lines/${enc(line.id)}/equipment`} className="hover:underline"><StatusDot state={now.state} label={now.text} /></Link>
@@ -186,6 +187,8 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
         ) : <SkeletonRows rows={2} label="Loading details" />}
         {home.data && <p className="text-xs text-ink-muted">How the numbers are counted: {home.data.method}</p>}
       </Details>
+      {/* brief 373: last, so it pushes nothing down on a phone or when it arrives */}
+      <RecentSource lineId={line.id} days={7} />
       </div>
     </>
   );

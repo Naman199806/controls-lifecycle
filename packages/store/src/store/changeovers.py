@@ -93,7 +93,7 @@ def changeover_stops(s: TenantSession, line_id: UUID, plant_id: UUID, start: dat
     tree = loss_tree.read_tree(s, plant_id)
     nodes, entries = tree["nodes"], loss_tree.read_fault_map(s, plant_id)
     got = rows(s, "select d.id, d.machine_id, d.started_at, d.ended_at, d.is_open, d.reason_code, d.reason_text, "
-                  "r.reason_id, r.reason_label from downtime_event d left join lateral (select reason_id, reason_label "
+                  "r.reason_id, r.reason_label from downtime_counted d left join lateral (select reason_id, reason_label "
                   "from stop_reason where stop_id = d.id order by segment, created_at desc limit 1) r on true "
                   "where d.line_id = :l and d.started_at < :e and (d.ended_at >= :s or d.is_open) "
                   "order by d.started_at desc limit :n", l=line_id, s=start, e=end, n=MAX_STOPS)

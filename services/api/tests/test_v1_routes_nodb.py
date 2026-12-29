@@ -34,7 +34,7 @@ DATA = {
     "from plant": [NS(id=_id(i), name=f"P{i}") for i in range(5)],
     "from line": [NS(id=_id(i), plant_id=PLANT, name=f"L{i}") for i in range(5)],
     "from machine": [machine(i) for i in range(5)],
-    "from downtime_event": [NS(id=_id(i), line_id=LINE, machine_id=MACHINE, started_at=T0 + timedelta(hours=i), ended_at=T0 + timedelta(hours=i, minutes=5),
+    "from downtime_counted": [NS(id=_id(i), line_id=LINE, machine_id=MACHINE, started_at=T0 + timedelta(hours=i), ended_at=T0 + timedelta(hours=i, minutes=5),
                               planned=False, reason_code="F1", reason_text="jam", duration_seconds=300) for i in range(5)],
     "from shift_report": [NS(id=_id(i), line_id=LINE, shift_name="Day", shift_day=date(2026, 3, 1), start_at=T0 + timedelta(days=i),
                             end_at=T0 + timedelta(days=i, hours=8), oee="0.6", availability="0.9", performance=None, quality="0.99",
