@@ -150,18 +150,41 @@ begin
     cross join lateral line_export_time(l.id) e;
 end $$;
 
+-- A line's rows that lie across a change of source, found from the changes. Functions, so that the planner takes them
+-- for the handful they are: written into the views they priced every read high enough to be JIT-compiled.
+create function runs_across(p_line uuid, p_runs tstzmultirange, p_read tstzmultirange) returns setof uuid
+language plpgsql stable rows 5 set search_path = public as $$
+begin
+  return query
+    select distinct x.id
+    from (select * from unnest(p_runs) union all select * from unnest(p_read)) b(u)
+    cross join lateral (values (lower(u)), (upper(u))) v(at)
+    cross join lateral (select r.id from production_run r where r.line_id = p_line and r.started_at < v.at
+                        and r.started_at > v.at - interval '31 days' and r.ended_at > v.at) x;
+end $$;
+
+-- also the open live stop that the export takes over from after what is stored
+create function stops_across(p_line uuid, p_stops tstzmultirange, p_read tstzmultirange) returns setof uuid
+language plpgsql stable rows 5 set search_path = public as $$
+begin
+  return query
+    select x.id
+    from (select * from unnest(p_stops) union all select * from unnest(p_read)) b(u)
+    cross join lateral (values (lower(u)), (upper(u))) v(at)
+    cross join lateral (select d.id from downtime_event d where d.line_id = p_line and d.started_at < v.at
+                        and d.started_at > v.at - interval '31 days' and d.ended_at > v.at) x
+    union
+    select d.id from downtime_event d
+    where d.line_id = p_line and d.is_open and p_stops && tstzrange(d.ended_at, null);
+end $$;
+
 -- security_invoker: the caller's row-level security applies, as on the tables.
 -- Each view is the rows taken whole (from the table, so its indexes serve them) and, on a line with both sources, the
 -- few that lie across a change of source, cut. Those are found from the changes, not by looking at every row. A row
 -- longer than 31 days that lies across one is taken as starting 31 days before it at the earliest.
 create view production_counted with (security_invoker = true) as
   with m_all as materialized (select line_id, runs as t, read from export_time_by_line()),
-  across as materialized (
-    select distinct x.id from m_all m
-    cross join lateral (select * from unnest(m.t) union all select * from unnest(m.read)) b(u)
-    cross join lateral (values (lower(u)), (upper(u))) v(at)
-    cross join lateral (select id from production_run r where r.line_id = m.line_id and r.started_at < v.at
-                        and r.started_at > v.at - interval '31 days' and r.ended_at > v.at) x)
+  across as materialized (select x.id from m_all m cross join lateral runs_across(m.line_id, m.t, m.read) x(id))
   select r.id, r.tenant_id, r.import_id, r.line_id, r.machine_id, r.line_ref, r.machine_ref, r.natural_key, r.shift,
          r.started_at, r.ended_at, r.good_count, r.scrap_count, r.ideal_cycle_seconds, r.source_row, r.match_method,
          r.match_reason, r.created_at, r.connection_id, r.trace, r.plant_availability, r.plant_performance,
@@ -193,15 +216,7 @@ create view production_counted with (security_invoker = true) as
 -- over after what is stored.
 create view downtime_counted with (security_invoker = true) as
   with m_all as materialized (select line_id, stops as t, read from export_time_by_line()),
-  across as materialized (
-    select x.id from m_all m
-    cross join lateral (select * from unnest(m.t) union all select * from unnest(m.read)) b(u)
-    cross join lateral (values (lower(u)), (upper(u))) v(at)
-    cross join lateral (select id from downtime_event d where d.line_id = m.line_id and d.started_at < v.at
-                        and d.started_at > v.at - interval '31 days' and d.ended_at > v.at) x
-    union
-    select d.id from m_all m join downtime_event d on d.line_id = m.line_id
-    where d.is_open and m.t && tstzrange(d.ended_at, null))
+  across as materialized (select x.id from m_all m cross join lateral stops_across(m.line_id, m.t, m.read) x(id))
   select d.id, d.tenant_id, d.import_id, d.line_id, d.machine_id, d.line_ref, d.machine_ref, d.natural_key,
          d.started_at, d.ended_at, d.reason_code, d.reason_text, d.planned, d.source_row, d.match_method,
          d.match_reason, d.created_at, d.source, d.live_source_id, d.live_state, d.is_open, d.connection_id, d.trace,
