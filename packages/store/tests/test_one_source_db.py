@@ -2,6 +2,7 @@
 each moment once: live where it was read, the export where it was not. Real Postgres; sample data."""
 from __future__ import annotations
 
+import random
 import uuid
 from datetime import datetime, timedelta, timezone
 
@@ -215,3 +216,74 @@ def test_time_the_export_fills_is_not_reported_as_missing(line):
     day_export(x)
     with x.session() as s:
         assert not_read.line_not_read(s, x.id, at(6), at(22)) is None
+
+
+# ---- what an export covers is kept, not worked out on every read ----------------------------------------
+
+_FRESH = """
+with p as (select tstzrange(started_at, ended_at) as r, tstzrange(started_at, ended_at + interval '24 hours', '[]') as d
+           from production_run where line_id = :l and connection_id is null),
+     e as (select tstzrange(started_at, ended_at + interval '24 hours', '[]') as d
+           from downtime_event where line_id = :l and source = 'file')
+select coalesce((select range_agg(r) from p), '{}')::text, coalesce((select range_agg(d) from p), '{}')::text,
+       coalesce((select range_agg(d) from e), '{}')::text"""
+
+
+def cover(x: Line) -> tuple:
+    with service_session(x.engine) as s:
+        kept = s.conn.execute(text("select runs::text, runs_pad::text, stops_pad::text from line_export_cover "
+                                   "where line_id = :l"), {"l": x.id}).one_or_none()
+        fresh = s.conn.execute(text(_FRESH), {"l": x.id}).one()
+    assert tuple(kept or ("{}",) * 3) == tuple(fresh)
+    return tuple(fresh)
+
+
+def test_the_kept_cover_is_what_the_rows_say_after_every_kind_of_change(line):
+    rnd = random.Random(373)
+    x = line().connect()
+    for _ in range(80):
+        a = at(rnd.randrange(0, 600))
+        b = a + timedelta(hours=rnd.choice([0, 1, 8, 30]))
+        kind = rnd.randrange(6)
+        if kind == 0:
+            x.run(a, b + timedelta(hours=1), 5, live=rnd.random() < 0.3)
+        elif kind == 1:
+            x.stop(a, b, live=rnd.random() < 0.3)
+        else:
+            table = rnd.choice(["production_run", "downtime_event"])
+            one = f"(select id from {table} where line_id = :l order by natural_key limit 1)"
+            x.sql(f"delete from {table} where id = {one}" if kind == 2 else
+                  f"update {table} set ended_at = ended_at + interval '3 hours' where id = {one}" if kind == 3 else
+                  f"update {table} set started_at = started_at - interval '5 hours' where id = {one}")
+        cover(x)
+    assert cover(x)[0] != "{}"
+
+
+def test_a_row_moved_to_another_line_moves_its_cover_and_a_deleted_line_leaves_none(line):
+    x, y = day_export(line()), line()
+    x.sql("update production_run set line_id = :y, machine_id = :ym where line_id = :l", y=y.id, ym=y.machine)
+    assert cover(x)[0] == "{}" and cover(y)[0] != "{}"
+    y.sql("delete from line where id = :l")
+    with service_session(y.engine) as s:
+        assert s.conn.execute(text("select count(*) from line_export_cover where line_id = :l"), {"l": y.id}).scalar() == 0
+
+
+def test_nobody_writes_the_cover_and_another_company_does_not_see_it(line, engine, tenants, b):
+    x = day_export(line())
+    with x.session() as s:
+        assert s.conn.execute(text("select count(*) from line_export_cover where line_id = :l"), {"l": x.id}).scalar() == 1
+        assert s.conn.execute(text("update line_export_cover set runs = '{}' where line_id = :l"), {"l": x.id}).rowcount == 0
+    with b() as s:
+        assert s.conn.execute(text("select count(*) from line_export_cover")).scalar() == 0
+
+
+def test_a_connection_that_never_read_leaves_the_export_alone(line):
+    assert day_export(line().connect()).counted()[:2] == (1600, 60)
+
+
+def test_a_stop_of_weeks_is_cut_where_the_source_changes(line):
+    x = line(set_up=at(-24 * 60)).connect()
+    x.stop(at(-24 * 40), at(24), live=False).read(at(0), at(12)).run(at(0), at(12), 900, live=True)
+    with x.session() as s:
+        got = [(e.started_at, e.ended_at) for e in kpis.events_for_line(s, x.id, at(-24 * 50), at(48))]
+    assert got == [(at(-24 * 40), at(0)), (at(12), at(24))]

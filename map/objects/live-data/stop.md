@@ -44,7 +44,8 @@ is the stop log's, and they say so when a line is counted from work orders. Noth
 
 A line can hold a live connection's stops and counts and the plant's export of the same days (brief 373). For a line and
 a stretch of time one counts: live where it was read, the export where it was not, never both. A person may choose the
-export for a stretch (`line_source_choice`). The rule is in `db/migrations/0373_one_source.sql` and nowhere else.
+export for a stretch (`line_source_choice`). The rule is in `db/migrations/0373_one_source.sql` and nowhere else. What a line's export covers is kept in
+`line_export_cover`, written only by triggers when an export changes, so a reader never goes through its history.
 
 **Every number reads `downtime_counted` and `production_counted`, never the tables.** A new reader does the same. The
 tables are for writers, lookups of one row by id, "is there any data at all", and the export check (161, 369), which

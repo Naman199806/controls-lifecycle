@@ -43,9 +43,140 @@ create policy tenant_isolation on line_source_choice for all to authenticated
   with check (tenant_id in (select my_tenant_ids())
               and exists (select 1 from line l where l.id = line_id and l.tenant_id = line_source_choice.tenant_id));
 
-create index production_run_export_idx on production_run (line_id, started_at) where connection_id is null;
-create index downtime_event_export_idx on downtime_event (line_id, started_at) where source = 'file';
 create index downtime_event_live_idx on downtime_event (line_id, started_at) where source <> 'file';
+
+-- What each line's export covers, kept so that no reader goes through years of rows to know it. Written only by the
+-- triggers below, and only when an export's rows change: live rows and corrected counts cost nothing.
+create table line_export_cover (
+  line_id    uuid primary key references line(id) on delete cascade,
+  tenant_id  uuid not null references tenant(id) on delete cascade,
+  runs       tstzmultirange not null default '{}',   -- the periods of its production rows
+  -- the same periods, and those of its stop log, each made 24 hours longer: records with at most 24 quiet hours
+  -- between them grow into one span
+  runs_pad   tstzmultirange not null default '{}',
+  stops_pad  tstzmultirange not null default '{}'
+);
+create index line_export_cover_tenant_idx on line_export_cover (tenant_id);
+alter table line_export_cover enable row level security;
+create policy tenant_read on line_export_cover for select to authenticated using (tenant_id in (select my_tenant_ids()));
+
+-- a line with live rows of production, found without going through its export
+-- the few rows longer than 24 hours, for the views below
+create index production_run_long_idx on production_run (line_id, started_at) where ended_at - started_at > interval '24 hours';
+create index downtime_event_long_idx on downtime_event (line_id, started_at) where ended_at - started_at > interval '24 hours';
+create index production_run_live_idx on production_run (line_id) where connection_id is not null;
+
+-- One writer of an export at a time per company: two at once would each miss the other's rows.
+create function export_cover_lock(p_tenant uuid) returns void language sql set search_path = public as $$
+  select pg_advisory_xact_lock(hashtextextended('export_cover:' || p_tenant, 0))
+$$;
+
+-- security definer: whoever imports may not write the cover directly.
+create function production_run_export_cover() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  lines uuid[];
+  t uuid;
+begin
+  if tg_op = 'INSERT' then
+    for t in select distinct tenant_id from new_rows where line_id is not null and connection_id is null order by 1 loop
+      perform export_cover_lock(t);
+    end loop;
+    if t is null then return null; end if;
+    insert into line_export_cover as c (line_id, tenant_id, runs, runs_pad)
+    select n.line_id, n.tenant_id, range_agg(tstzrange(n.started_at, n.ended_at)), range_agg(tstzrange(n.started_at, n.ended_at + interval '24 hours', '[]'))
+    from new_rows n where n.line_id is not null and n.connection_id is null group by 1, 2
+    on conflict (line_id) do update set runs = c.runs + excluded.runs, runs_pad = c.runs_pad + excluded.runs_pad
+      where not (c.runs @> excluded.runs and c.runs_pad @> excluded.runs_pad);
+    return null;
+  end if;
+  if tg_op = 'UPDATE' then
+    -- a row whose time and line stayed changes nothing
+    with was as (select id, tenant_id, line_id, started_at, ended_at from old_rows where connection_id is null),
+         now_ as (select id, tenant_id, line_id, started_at, ended_at from new_rows where connection_id is null),
+         moved as ((table was except table now_) union all (table now_ except table was))
+    select array_agg(distinct line_id), min(tenant_id::text)::uuid into lines, t from moved where line_id is not null;
+  else
+    select array_agg(distinct line_id), min(tenant_id::text)::uuid into lines, t from old_rows
+    where line_id is not null and connection_id is null;
+  end if;
+  if lines is null then return null; end if;
+  perform export_cover_lock(t);
+  if tg_op = 'UPDATE' then
+    insert into line_export_cover (line_id, tenant_id) select l.id, l.tenant_id from line l where l.id = any(lines)
+    on conflict do nothing;
+  end if;
+  -- on a delete the line itself may be going: only a cover that is still there is worked out again
+  update line_export_cover c set runs = coalesce(q.a, '{}'), runs_pad = coalesce(q.b, '{}')
+    from unnest(lines) l(id) cross join lateral (
+      select range_agg(tstzrange(n.started_at, n.ended_at)) as a, range_agg(tstzrange(n.started_at, n.ended_at + interval '24 hours', '[]')) as b
+      from production_run n where n.line_id = l.id and n.connection_id is null) q
+  where c.line_id = l.id;
+  return null;
+end $$;
+create trigger production_run_export_cover_ins after insert on production_run referencing new table as new_rows
+  for each statement execute function production_run_export_cover();
+create trigger production_run_export_cover_upd after update on production_run referencing old table as old_rows new table as new_rows
+  for each statement execute function production_run_export_cover();
+create trigger production_run_export_cover_del after delete on production_run referencing old table as old_rows
+  for each statement execute function production_run_export_cover();
+
+create function downtime_event_export_cover() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  lines uuid[];
+  t uuid;
+begin
+  if tg_op = 'INSERT' then
+    for t in select distinct tenant_id from new_rows where line_id is not null and source = 'file' order by 1 loop
+      perform export_cover_lock(t);
+    end loop;
+    if t is null then return null; end if;
+    insert into line_export_cover as c (line_id, tenant_id, stops_pad)
+    select n.line_id, n.tenant_id, range_agg(tstzrange(n.started_at, n.ended_at + interval '24 hours', '[]'))
+    from new_rows n where n.line_id is not null and n.source = 'file' group by 1, 2
+    on conflict (line_id) do update set stops_pad = c.stops_pad + excluded.stops_pad
+      where not (c.stops_pad @> excluded.stops_pad);
+    return null;
+  end if;
+  if tg_op = 'UPDATE' then
+    -- a row whose time and line stayed changes nothing
+    with was as (select id, tenant_id, line_id, started_at, ended_at from old_rows where source = 'file'),
+         now_ as (select id, tenant_id, line_id, started_at, ended_at from new_rows where source = 'file'),
+         moved as ((table was except table now_) union all (table now_ except table was))
+    select array_agg(distinct line_id), min(tenant_id::text)::uuid into lines, t from moved where line_id is not null;
+  else
+    select array_agg(distinct line_id), min(tenant_id::text)::uuid into lines, t from old_rows
+    where line_id is not null and source = 'file';
+  end if;
+  if lines is null then return null; end if;
+  perform export_cover_lock(t);
+  if tg_op = 'UPDATE' then
+    insert into line_export_cover (line_id, tenant_id) select l.id, l.tenant_id from line l where l.id = any(lines)
+    on conflict do nothing;
+  end if;
+  -- on a delete the line itself may be going: only a cover that is still there is worked out again
+  update line_export_cover c set stops_pad = coalesce(q.b, '{}')
+    from unnest(lines) l(id) cross join lateral (
+      select range_agg(tstzrange(n.started_at, n.ended_at + interval '24 hours', '[]')) as b from downtime_event n where n.line_id = l.id and n.source = 'file') q
+  where c.line_id = l.id;
+  return null;
+end $$;
+create trigger downtime_event_export_cover_ins after insert on downtime_event referencing new table as new_rows
+  for each statement execute function downtime_event_export_cover();
+create trigger downtime_event_export_cover_upd after update on downtime_event referencing old table as old_rows new table as new_rows
+  for each statement execute function downtime_event_export_cover();
+create trigger downtime_event_export_cover_del after delete on downtime_event referencing old table as old_rows
+  for each statement execute function downtime_event_export_cover();
+
+insert into line_export_cover (line_id, tenant_id, runs, runs_pad)
+select line_id, tenant_id, range_agg(tstzrange(started_at, ended_at)),
+       range_agg(tstzrange(started_at, ended_at + interval '24 hours', '[]'))
+from production_run where line_id is not null and connection_id is null group by 1, 2;
+insert into line_export_cover (line_id, tenant_id, stops_pad)
+select line_id, tenant_id, range_agg(tstzrange(started_at, ended_at + interval '24 hours', '[]'))
+from downtime_event where line_id is not null and source = 'file' group by 1, 2
+on conflict (line_id) do update set stops_pad = excluded.stops_pad;
 
 create function line_export_time(p_line uuid, out runs tstzmultirange, out stops tstzmultirange)
 language plpgsql stable set search_path = public as $$
@@ -55,22 +186,15 @@ declare
   live tstzmultirange;    -- where live was read
   chosen tstzmultirange;  -- where a person chose the export
 begin
-  -- a line's machines share their shifts: each period once
-  select coalesce(range_agg(tstzrange(e.started_at, e.ended_at)), '{}') into runs from (
-    select distinct started_at, ended_at from production_run where line_id = p_line and connection_id is null) e;
-  -- for stops, what its stop log and its counts cover, as a few long spans: one begins where more than 24 quiet hours
-  -- lie before a record
-  select coalesce(range_agg(tstzrange(i.a, i.b)), '{}') into stops from (
-    select min(q.started_at) as a, max(q.ended_at) as b from (
-      select w.started_at, w.ended_at, sum(w.begins) over (order by w.started_at, w.ended_at) as span from (
-        select started_at, ended_at, coalesce((started_at > interval '24 hours' + max(ended_at) over (
-                 order by started_at, ended_at rows between unbounded preceding and 1 preceding))::int, 1) as begins
-        from (select started_at, ended_at from downtime_event where line_id = p_line and source = 'file'
-              union all
-              -- only where there is a stop log at all: a line whose export is counts alone keeps its live stops
-              select started_at, ended_at from production_run where line_id = p_line and connection_id is null
-                and exists (select 1 from downtime_event where line_id = p_line and source = 'file')) l) w) q
-    group by q.span) i;
+  -- for stops, what its stop log and its counts cover, quiet time of up to 24 hours included; only where there is a
+  -- stop log at all: a line whose export is counts alone keeps its live stops
+  select c.runs, case when isempty(c.stops_pad) then '{}' else (
+           select coalesce(range_agg(tstzrange(lower(u), upper(u) - interval '24 hours')), '{}')
+           from unnest(c.runs_pad + c.stops_pad) u) end
+  into runs, stops from line_export_cover c where c.line_id = p_line;
+  if not found then
+    return;
+  end if;
   if isempty(runs) and isempty(stops) then
     return;
   end if;
@@ -124,26 +248,32 @@ begin
   return query
     select l.id, e.runs, e.stops
     from (select x.id from line x
-          where (exists (select 1 from connection c where c.line_id = x.id)
-                 or exists (select 1 from downtime_event d where d.line_id = x.id and d.source <> 'file'))
-            and (exists (select 1 from production_run r where r.line_id = x.id and r.connection_id is null)
-                 or exists (select 1 from downtime_event d where d.line_id = x.id and d.source = 'file'))
+          where exists (select 1 from line_export_cover e where e.line_id = x.id)
+            -- something live was stored for it: a connection that never read anything displaces nothing
+            and (exists (select 1 from downtime_event d where d.line_id = x.id and d.source <> 'file')
+                 or exists (select 1 from production_run r where r.line_id = x.id and r.connection_id is not null)
+                 or exists (select 1 from connection c join connection_reading g on g.connection_id = c.id
+                            where c.line_id = x.id))
           offset 0) l                                  -- the time is worked out only for lines that have both
     cross join lateral line_export_time(l.id) e;
 end $$;
 
 -- security_invoker: the caller's row-level security applies, as on the tables.
 -- Each view is the rows taken whole (from the table, so its indexes serve them) and, on a line with both sources, the
--- few that lie across a change of source, cut. Those are found from the changes, not by looking at every row. A row
--- longer than 31 days that lies across one is taken as starting 31 days before it at the earliest.
+-- few that lie across a change of source, cut. Those are found from the changes, not by looking at every row: at each
+-- change the rows of the 24 hours before it, and the few longer ones from an index of their own.
 create view production_counted with (security_invoker = true) as
   with m_all as materialized (select line_id, runs as t from export_time_by_line()),
   across as materialized (
     select distinct x.id from m_all m
     cross join lateral unnest(m.t) u
     cross join lateral (values (lower(u)), (upper(u))) v(at)
-    cross join lateral (select id from production_run r where r.line_id = m.line_id and r.started_at < v.at
-                        and r.started_at > v.at - interval '31 days' and r.ended_at > v.at) x)
+    cross join lateral (
+      select id from production_run r where r.line_id = m.line_id and r.started_at < v.at
+        and r.started_at > v.at - interval '24 hours' and r.ended_at > v.at
+      union all
+      select id from production_run r where r.line_id = m.line_id and r.started_at <= v.at - interval '24 hours'
+        and r.ended_at > v.at and r.ended_at - r.started_at > interval '24 hours') x)
   select r.id, r.tenant_id, r.import_id, r.line_id, r.machine_id, r.line_ref, r.machine_ref, r.natural_key, r.shift,
          r.started_at, r.ended_at, r.good_count, r.scrap_count, r.ideal_cycle_seconds, r.source_row, r.match_method,
          r.match_reason, r.created_at, r.connection_id, r.trace, r.plant_availability, r.plant_performance,
@@ -179,8 +309,12 @@ create view downtime_counted with (security_invoker = true) as
     select x.id from m_all m
     cross join lateral unnest(m.t) u
     cross join lateral (values (lower(u)), (upper(u))) v(at)
-    cross join lateral (select id from downtime_event d where d.line_id = m.line_id and d.started_at < v.at
-                        and d.started_at > v.at - interval '31 days' and d.ended_at > v.at) x
+    cross join lateral (
+      select id from downtime_event d where d.line_id = m.line_id and d.started_at < v.at
+        and d.started_at > v.at - interval '24 hours' and d.ended_at > v.at
+      union all
+      select id from downtime_event d where d.line_id = m.line_id and d.started_at <= v.at - interval '24 hours'
+        and d.ended_at > v.at and d.ended_at - d.started_at > interval '24 hours') x
     union
     select d.id from m_all m join downtime_event d on d.line_id = m.line_id
     where d.is_open and m.t && tstzrange(d.ended_at, null))
