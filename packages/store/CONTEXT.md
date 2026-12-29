@@ -55,6 +55,4 @@ See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/
 
 `manual_scans.py` is table `machine_manual` (brief 332): pages with and without text per uploaded manual and the cursor of the OCR job.
 
-`image_cleanup.py` keeps size and hash rows true when the picture clean-up rewrites a file (brief 323).
-
-- Brief 376: `connections.py` also removes old raw values (`removal_targets`, `removable`, `remove_batch`, `mark_removed`), and `timeseries/retention.py` `apply_live_retention` runs it in small transactions; `retention_health` reports `live_oldest`.
+`image_cleanup.py` keeps size and hash rows true when the picture clean-up rewrites a file (brief 323). Brief 376: `connections.py` also removes old raw values (`removal_targets`, `removable`, `remove_batch`, `mark_removed`), and `timeseries/retention.py` `apply_live_retention` runs it in small transactions; `retention_health` reports `live_oldest`.
