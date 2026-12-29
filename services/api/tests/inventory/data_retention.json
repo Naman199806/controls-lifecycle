@@ -1,6 +1,7 @@
 {
  "read": {
-  "/settings/data-retention": "shared"
+  "/settings/data-retention": "shared",
+  "/settings/data-retention/removed": "shared"
  },
  "write": {
   "PUT /settings/data-retention": {

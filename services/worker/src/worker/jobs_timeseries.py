@@ -3,15 +3,18 @@
 ts_refresh_rollups   Every minute, per tenant with tags: bring the minute and hour rollups up to date, so KPIs and charts
                      read rollups and touch raw only for the last hour. Running it again changes nothing.
 ts_maintenance       Daily: create the next days' partitions, then apply each tenant's retention (raw 30 days, minute data
-                     13 months, hourly kept, unless the tenant set otherwise).
+                     13 months, hourly kept, unless the tenant set otherwise). The raw setting also covers values read
+                     over live connections (brief 376); a "test on one machine" nobody opened is judged and kept first.
 
 One failing tenant is logged and skipped, never the whole run. Read-only toward plant systems.
 """
 from __future__ import annotations
 
+import json
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Optional
+from uuid import UUID
 
 from worker import logs
 from worker.app import app
@@ -40,6 +43,31 @@ def refresh_all(engine, *, now: Optional[datetime] = None) -> dict[str, int]:
     return total
 
 
+def settle_machine_tests(engine, tenant_id: UUID, connection_id: UUID, line: datetime, *,
+                         now: Optional[datetime] = None) -> int:
+    """Keep the result of every run of this connection whose values are about to be removed (brief 376). The same rules
+    and reads as the API's (``rules.machine_test``)."""
+    from rules import machine_test as mt
+    from rules import source_clock as sck
+    from store import connections, machine_tests, service_session, source_clock
+
+    t_now = now or datetime.now(timezone.utc)
+    with service_session(engine) as s:
+        runs = machine_tests.unkept(s, connection_id, line)
+        for run in runs:
+            conn = connections.get(s, run.connection_id)
+            name, sample = machine_tests.about_machine(s, run.machine_id, conn.line_id)
+            fix = sck.of(source_clock.active(s, conn.id))
+            obs = mt.observe(connections, machine_tests, s, conn, run.machine_id, run.started_at,
+                             mt.judged_end(run, t_now), fix)
+            body = mt.report_body(run, conn, machine_name=name,
+                                  source=mt.source_of_run(run.source, mt.what_it_is(conn, sample=sample)), obs=obs,
+                                  corrected=fix is not None, taps=machine_tests.taps(s, run.id), now=t_now)
+            kept = json.loads(json.dumps(body, default=lambda v: v.isoformat() if isinstance(v, datetime) else str(v)))
+            machine_tests.keep_result(s, run.id, kept, t_now)
+    return len(runs)
+
+
 def maintain(engine, *, now: Optional[datetime] = None) -> dict[str, Any]:
     from store import service_session
     from store import timeseries as ts
@@ -47,6 +75,8 @@ def maintain(engine, *, now: Optional[datetime] = None) -> dict[str, Any]:
     with service_session(engine) as ss:
         made = ts.ensure_ahead(ss, now=now)
     done = ts.apply_retention(engine, now=now)
+    done.update(ts.apply_live_retention(
+        engine, now=now, settle=lambda t, c, line: settle_machine_tests(engine, t, c, line, now=now)))
     logs.log_event("ts_maintenance", partitions_created=made, **{k: v for k, v in done.items()})
     return {"partitions_created": made, **done}
 

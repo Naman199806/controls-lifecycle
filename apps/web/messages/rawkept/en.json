@@ -1,0 +1,5 @@
+{
+  "rawkept.removed": "{name}: the raw values before {before} were removed on {on}. Your setting is {days} days.",
+  "rawkept.removedOne": "{name}: the raw values before {before} were removed on {on}. Your setting is 1 day.",
+  "rawkept.kept": "Stops, counts and KPIs worked out from them are unchanged, and are not worked out again from that time."
+}

@@ -31,6 +31,9 @@ export interface MotionView {
   tz: string | undefined;
   error: unknown;
   names: ReadonlyMap<string, string>;
+  lineId: string;
+  /** The start of the shift being replayed; null live. */
+  replayFrom: string | null;
 }
 
 export function useMotion({ lineId, layout, machines, overlays, mockMachines, weak }: {
@@ -62,6 +65,7 @@ export function useMotion({ lineId, layout, machines, overlays, mockMachines, we
   const moving = useMemo(() => (flow ? { belts: flow.belts, speed, animate: held == null } : null), [flow, speed, held]);
   return {
     moving, flow, held, paused, setPaused, speed, tz: replay?.tz, error: read.error,
+    lineId, replayFrom: replay?.shift?.start ?? null,
     names: new Map((machines ?? []).map((m) => [m.id, m.name])),
   };
 }

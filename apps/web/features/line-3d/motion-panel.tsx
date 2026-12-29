@@ -6,6 +6,7 @@ import { replayEnd } from "../map-overlays/replay";
 import type { MapOverlays } from "../map-overlays/use-overlays";
 import { nextStop, perItem, SPREAD_RULE, spreadOf, whyWords, type Rate } from "./motion";
 import type { MotionView } from "./use-motion";
+import { RawKeptNote } from "../raw-kept/lazy";
 
 const SHOWN = 4;
 const HELD = {
@@ -41,6 +42,7 @@ export function MotionPanel({ motion }: { motion: MotionView }) {
   const openRates = held === "reduced" || held === "weak";
   return (
     <Card data-motion-panel className="mb-3 px-4 py-2 text-sm text-ink">
+      {motion.replayFrom && <RawKeptNote lineId={motion.lineId} since={motion.replayFrom} />}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p><span className="font-semibold">Belts. </span>
           {!flow ? <span role="status">{motion.error != null ? "The rates could not be read, so nothing moves." : "Reading the rates…"}</span>

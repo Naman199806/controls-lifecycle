@@ -81532,6 +81532,19 @@
             "title": "End",
             "type": "string"
           },
+          "kept_from": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when the values reached behind what is still kept: nothing before this was worked out again (brief 376)",
+            "title": "Kept From"
+          },
           "periods": {
             "title": "Periods",
             "type": "integer"
@@ -83272,6 +83285,73 @@
           "submitted_at"
         ],
         "title": "ReminderOut",
+        "type": "object"
+      },
+      "RemovedOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RemovedValues"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "raw_days": {
+            "title": "Raw Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "raw_days",
+          "items"
+        ],
+        "title": "RemovedOut",
+        "type": "object"
+      },
+      "RemovedValues": {
+        "properties": {
+          "connection_id": {
+            "format": "uuid",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "removed_before": {
+            "description": "Raw values older than this (the source's own time) are gone",
+            "format": "date-time",
+            "title": "Removed Before",
+            "type": "string"
+          },
+          "removed_on": {
+            "description": "When the daily job last removed some",
+            "format": "date-time",
+            "title": "Removed On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connection_id",
+          "line_id",
+          "label",
+          "removed_before",
+          "removed_on"
+        ],
+        "title": "RemovedValues",
         "type": "object"
       },
       "RepairAnswerIn": {
@@ -177332,6 +177412,56 @@
           }
         },
         "summary": "Put Retention",
+        "tags": [
+          "settings"
+        ]
+      }
+    },
+    "/settings/data-retention/removed": {
+      "get": {
+        "operationId": "removed_values_settings_data_retention_removed_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "line_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Line Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemovedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Removed Values",
         "tags": [
           "settings"
         ]

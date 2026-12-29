@@ -118,7 +118,10 @@ def _reapply(s: Any, conn: Any, old: Optional[rule.Correction], new: Optional[ru
         own = shown if old is None else old.invert(shown)
         return own if new is None else new.apply(own)
 
-    st.move_stops(s, conn.id, edge, moved)
+    held_from = None                                   # in the times the stops show now (brief 376)
+    if getattr(conn, "raw_removed_before", None) is not None:
+        held_from = conn.raw_removed_before if old is None else old.apply(conn.raw_removed_before)
+    st.move_stops(s, conn.id, edge, moved, not_before=held_from)
     newest = st.last_signal_at(s, conn.id)
     if conn.status != "on" or newest is None:
         return

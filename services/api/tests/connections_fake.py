@@ -298,11 +298,11 @@ class FakeConnections:
         return out
 
     # ---- live state
-    def move_stops(self, s, cid, since, moved):
+    def move_stops(self, s, cid, since, moved, not_before=None):
         tag = f"conn:{cid}:"
         n = 0
         for i, e in enumerate(self.kpis.events):
-            if e.source_file == tag.rstrip(":") and e.ended_at >= since:
+            if e.source_file == tag.rstrip(":") and e.ended_at >= since and (not_before is None or e.started_at >= not_before):
                 a = moved(e.started_at)
                 self.kpis.events[i] = replace(e, started_at=a, ended_at=max(a, moved(e.ended_at)))
                 n += 1

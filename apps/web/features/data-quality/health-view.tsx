@@ -11,6 +11,7 @@ import {
 } from "./logic";
 import { TrustBadge } from "./trust-badge";
 import type { DataQuality, Finding } from "./types";
+import { RawKeptNote } from "../raw-kept/lazy";
 
 const STATUS_TONE = { ok: "success", note: "neutral", problem: "accent" } as const;
 const STATUS_TEXT = { ok: "Clean", note: "Handled", problem: "Problem" } as const;
@@ -29,6 +30,7 @@ export function DataHealthView({ data }: { data: DataQuality }) {
         source={<>Last {data.hours} h · fixed rules, no estimates · <span data-read-only>Read-only connection</span></>}>
         {a.text}
       </Answer>
+      <RawKeptNote lineId={data.line_id} hours={data.hours} />
       {data.truncated && <p className="rounded-lg border border-line bg-accent-soft px-4 py-2 text-sm text-ink">This window holds more values than are checked at once, so the oldest are left out. Pick a shorter period.</p>}
 
       <section aria-label="Trust per KPI" className="grid grid-cols-2 gap-3 lg:grid-cols-4">

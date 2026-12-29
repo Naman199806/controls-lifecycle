@@ -10,6 +10,9 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, Optional, Sequence
 
+from . import signals as sg
+from .source_clock import Corrected, Correction
+
 PASS, FAIL, UNSURE, NOT_TRIED = "pass", "fail", "cannot_say", "not_tried"
 DEFAULT_MINUTES, MIN_MINUTES, MAX_MINUTES = 120, 30, 480
 
@@ -295,3 +298,95 @@ def judge(limits: Limits, start: datetime, end: datetime, taps: Sequence[Tap], o
 
 __all__ = ["DEFAULT_MINUTES", "FAIL", "Limits", "Line", "MAX_MINUTES", "MIN_MINUTES", "NOT_TRIED", "Observed", "PASS",
            "Result", "StopPair", "Tap", "UNSURE", "judge", "limits_for", "seen_stops", "standing"]
+
+
+# ---- what was measured, and the report as it is kept -------------------------------------------------------------
+# The API (on each read) and the daily job (before old raw values go, brief 376) build the report the same way. Both
+# pass in the reads; nothing here opens a connection to anything, and nothing is written.
+
+#: words in an endpoint name that say it is not a real plant system
+SIMULATED_WORDS = ("simulat", "plantsim", "plant in a box", "sample")
+#: what our own simulator publishes, as the connection lists it (plantsim.servers): OPC UA object, Sparkplug group
+SIMULATOR_MARKS = (";s=filler3.", "filler3/", "synthplant/line1edge/")
+#: sources whose own tag list can show they are not our simulator
+CAN_SHOW_REAL = ("opcua", "mqtt", "plc")
+
+
+def what_it_is(conn: Any, *, sample: bool) -> str:
+    """Simulator or real machine, from the connection itself. Any sign of a simulator wins; "real" needs a tag list the
+    source gave the collector, without our simulator's marks. Everything else is "unknown", never "real"."""
+    listed = [str(x.get(k, "")).lower() for x in conn.browse for k in ("address", "name")]
+    label = conn.endpoint_label.lower()
+    if sample or any(w in label for w in SIMULATED_WORDS) or any(m in v for v in listed for m in SIMULATOR_MARKS):
+        return "simulator"
+    if listed and conn.kind in CAN_SHOW_REAL and conn.health.get("collector"):
+        return "real"
+    return "unknown"
+
+
+def source_of_run(then: str, now: str) -> str:
+    if "simulator" in (then, now):
+        return "simulator"
+    return "real" if then == now == "real" else "unknown"
+
+
+def _merged(events: list[Any], gaps: list[tuple[datetime, datetime]]) -> list[tuple[datetime, datetime]]:
+    """The not-running stretches, one per stop, with the time that was not read cut out."""
+    out: list[list[datetime]] = []
+    for e in events:
+        if not e.is_stop:
+            continue
+        if out and out[-1][1] == e.start:
+            out[-1][1] = e.end
+        else:
+            out.append([e.start, e.end])
+    return [(a, b) for x, y in out for a, b in sg.without_gaps(x, y, gaps)]
+
+
+def observe(st: Any, tests: Any, s: Any, conn: Any, machine_id: Any, start: datetime, end: datetime,
+            fix: Optional[Correction] = None) -> Observed:
+    """What was measured for this machine in [start, end). ``st`` and ``tests`` are the stores that read the values."""
+    seen_by = st if fix is None else Corrected(st, fix)
+    machines, addr = sg.machine_configs([r for r in st.get_map(s, conn.id) if r.machine_id == machine_id],
+                                        conn.line_id)
+    addr = {a: m for a, m in addr.items() if m[1] in ("run_state", "good_count", "fault_code")}
+    sigs = sg.signals_from(seen_by.last_before(s, conn.id, start, list(addr)) + seen_by.signals_between(
+        s, conn.id, start, end, addresses=list(addr)), addr) if addr else []
+    gaps = [(g.start, g.end) for g in seen_by.gaps_between(s, conn.id, start, end)]
+    events = sg.build_events(sigs, machines, start=start, end=end) if machines else []
+    rule = machines[0].state_rule if machines else sg.DEFAULT_STATE_RULE
+    states = [(x.ts, rule.classify(x.value)) for x in sigs if x.role == "run_state"]
+    counts = None
+    if any(m[1] == "good_count" for m in addr.values()):
+        counts = []
+        for x in sigs:
+            try:
+                if x.role == "good_count" and x.value is not None:
+                    counts.append((x.ts, float(x.value)))
+            except (TypeError, ValueError):
+                pass                                        # a text value on a counter counts nothing
+    arrivals = tests.arrivals(s, conn.id, list(addr), start, end) if addr else []
+    if fix is not None:
+        arrivals = [(fix.apply(ts), got) for ts, got in arrivals]
+    return Observed(stops=_merged(events, gaps), states=states, counts=counts, gaps=gaps,
+                    reading=tests.reading_stretches(s, conn.id, start, end), arrivals=arrivals)
+
+
+def judged_end(run: Any, now: datetime) -> datetime:
+    return max(min(now, run.over_at()), run.started_at + timedelta(seconds=1))
+
+
+def report_body(run: Any, conn: Any, *, machine_name: Optional[str], source: str, obs: Observed, corrected: bool,
+                taps: Sequence[Any], now: datetime) -> dict[str, Any]:
+    """The report of a run as the API returns it and the database keeps it (times still as datetimes)."""
+    end = judged_end(run, now)
+    res = judge(Limits(**run.limits), run.started_at, end, [Tap(t.kind, t.at, t.value) for t in taps], obs)
+    out = res.as_dict()
+    return {
+        "run": {"id": run.id, "connection_id": run.connection_id, "machine_id": run.machine_id,
+                "machine_name": machine_name, "person_name": run.person_name, "started_at": run.started_at,
+                "ends_at": run.ends_at, "stopped_at": run.stopped_at, "running": now < run.over_at(),
+                "source": source, "limits": dict(run.limits)},
+        "as_of": end, "kept_at": None, "endpoint_label": conn.endpoint_label, "line_name": conn.line_name,
+        "clock_corrected": corrected, "taps": [{"kind": t.kind, "at": t.at, "value": t.value} for t in taps],
+        "overall": out["overall"], "lines": out["lines"], "stops": out["stops"]}

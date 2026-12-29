@@ -1,0 +1,5 @@
+{
+  "rawkept.removed": "{name}: los valores sin procesar anteriores al {before} se eliminaron el {on}. Su ajuste es de {days} días.",
+  "rawkept.removedOne": "{name}: los valores sin procesar anteriores al {before} se eliminaron el {on}. Su ajuste es de 1 día.",
+  "rawkept.kept": "Las paradas, los conteos y los KPI calculados a partir de ellos no cambian, y no se vuelven a calcular para ese periodo."
+}

@@ -17,7 +17,7 @@ from typing import Any, Optional
 from uuid import UUID
 
 from ._sql import one_or_none, rows
-from .connections import ConnectionGap, _json, line_gaps
+from .connections import ConnectionGap, _json, kept_from, line_gaps
 from .errors import StoreNotFound
 from .notification_events import EventIn, emit
 from .session import ServiceSession, TenantSession
@@ -80,6 +80,7 @@ class LineInputs:
     connection_labels: dict[str, str] = field(default_factory=dict)
     link_gaps: tuple[ConnectionGap, ...] = ()
     clocks: tuple[ClockFact, ...] = ()
+    kept_from: Optional[datetime] = None   # raw values before this were removed (brief 376)
 
 
 def line_inputs(s: TenantSession, line_id: UUID, start: datetime, end: datetime) -> LineInputs:
@@ -130,7 +131,8 @@ def line_inputs(s: TenantSession, line_id: UUID, start: datetime, end: datetime)
         samples=tuple(samples), drift_seconds=drift, truncated=truncated,
         stops=tuple(StopRow(r.id, r.machine_id, r.started_at, r.ended_at, r.reason_code) for r in stops if r.machine_id),
         connection_labels={str(c.id): c.endpoint_label for c in conns},
-        link_gaps=tuple(line_gaps(s, line_id, start, end)) if ids else (), clocks=tuple(clocks))
+        link_gaps=tuple(line_gaps(s, line_id, start, end)) if ids else (), clocks=tuple(clocks),
+        kept_from=kept_from(s, ids))
 
 
 # ---- the worker ---------------------------------------------------------------------------------------

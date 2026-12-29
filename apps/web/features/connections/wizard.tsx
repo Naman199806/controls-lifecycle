@@ -30,6 +30,7 @@ import {
 } from "./logic";
 import type { ConnEvent, Connection, Health, Preview, SignalRole } from "./types";
 import { MachineTestLink } from "@/features/machine-test/link";
+import { RawKeptNote } from "../raw-kept/lazy";
 
 function Steps({ at, reached, done, onPick }: { at: number; reached: number; done: boolean; onPick: (i: number) => void }) {
   return (
@@ -303,6 +304,7 @@ function HealthPanel({ c }: { c: Connection }) {
   return (
     <Card>
       <CardHeader title="Health" subtitle="Last value seen, stale signals, gaps and clock drift" actions={<Badge tone={ht.tone}>{ht.label}</Badge>} />
+      <div className="px-4 pt-3 empty:hidden"><RawKeptNote lineId={c.line_id ?? undefined} connectionId={c.id} /></div>
       <div className="space-y-3 px-4 py-3">
         {h.data.alert && <Notice tone="danger" role="alert">{h.data.alert}</Notice>}
         {h.data.warnings.map((w) => <Notice key={w} tone="accent">{w}</Notice>)}

@@ -13,6 +13,7 @@ import { againstPlan, mins, pairKey, pairLabel, parseSteps, projectPrefill, STAT
 import { HBar } from "@/components/charts";
 import type { Entry, Op, Overview, Pair, StepStat, Week } from "./types";
 import { Needs } from "@/features/write-access/needs";
+import { RawKeptNote } from "../raw-kept/lazy";
 
 const AREA = "w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink";
 const when = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -215,6 +216,7 @@ export function ChangeoverPage({ lineId }: { lineId: string }) {
         <ButtonLink href={`/floor/changeover?l=${encodeURIComponent(lineId)}`} variant="primary">Run a changeover on the floor</ButtonLink>
         <span className="text-sm text-ink-muted">Last {data.days} days. {data.end_rule}</span>
       </div>
+      <RawKeptNote lineId={lineId} />
       {data.log.length === 0 ? <EmptyState title="No changeovers found yet" body="Set the product tag, counter and ideal rate below, give stops a changeover reason, or run one on the floor." /> : (
         <>
           <Card aria-label="Changeover minutes per week">

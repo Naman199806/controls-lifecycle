@@ -57,3 +57,5 @@ Next.js here has breaking changes: read [AGENTS.md](AGENTS.md) in this folder fi
 See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
 
 Jobs (briefs 330, 335): a member with no job is told who can give one (`features/personas/no-job-notice.tsx`). `features/personas/jobs.ts` (operator to controls, mirrors `store.tenants`), the invite and team table in `features/line-members/`, and `features/home/operator-home.tsx` (their line, the current stop, the handover).
+
+`features/raw-kept/` (brief 376): the "raw values were removed on <date>" note, lazily loaded on changeovers, data health, the connection's health card and the 3D replay; words in `messages/rawkept`.

@@ -34,7 +34,11 @@ RECORD_MIN = 6                  # a critical machine's record must have this man
 QUIET_DAYS = 2                  # a pilot is quiet when no reading arrived for this many days
 MAX_PILOTS = 200
 MAX_STATIONS = 200
-SIMULATED_WORDS = ("simulat", "plantsim", "plant in a box", "sample")
+
+
+#: when values arrived: the ones still held, and the hours of the ones removed by retention (brief 376)
+HELD_TIMES = ("(select tenant_id, connection_id, ts from connection_signal union all "
+              "select tenant_id, connection_id, hour from connection_data_hour)")
 
 
 # ---- schemas ----------------------------------------------------------------------------------------------------
@@ -160,6 +164,8 @@ def quiet_reason(days_since_data: Optional[int], plan_age_days: int) -> Optional
 
 
 def looks_simulated(label: str) -> bool:
+    from rules.machine_test import SIMULATED_WORDS
+
     low = label.lower()
     return any(w in low for w in SIMULATED_WORDS)
 
@@ -264,7 +270,7 @@ class SqlSource:
             teams_total=n("select count(*) from team where plant_id = :p and tenant_id = :t"), class_a_with_owner=owners,
             connections_mapped=conns, signals_mapped=n(f"select count(*) {sig}"),
             signals_live=n(f"select count(*) {sig} and sm.last_seen is not null and sm.last_seen > now() - interval '1 day'"),
-            shifts_with_data=n("select (count(distinct floor(extract(epoch from s.ts) / 3600)))::int / :hrs from connection_signal s join connection c "
+            shifts_with_data=n("select (count(distinct floor(extract(epoch from s.ts) / 3600)))::int / :hrs from " + HELD_TIMES + " s join connection c "
                                "on c.id = s.connection_id and c.tenant_id = s.tenant_id join line l on l.id = c.line_id "
                                "where l.plant_id = :p and s.tenant_id = :t and s.ts > now() - interval '60 days'", hrs=hrs),
             first_downtime_minutes=downtime, downtime_source=source,
@@ -319,7 +325,7 @@ class SqlSource:
                        "where sm.tenant_id = :t and c.line_id = :l) x")[0]
             days = None if last is None else max(0, (now - (last if last.tzinfo else last.replace(tzinfo=timezone.utc))).days)
             shifts = int(one("select coalesce(max(jsonb_array_length(shifts)), 0) from line_shift_calendar where tenant_id = :t and line_id = :l")[0] or 0)
-            data_shifts = int(one("select (count(distinct floor(extract(epoch from s.ts) / 3600)))::int / :hrs from connection_signal s join connection c on c.id = s.connection_id "
+            data_shifts = int(one("select (count(distinct floor(extract(epoch from s.ts) / 3600)))::int / :hrs from " + HELD_TIMES + " s join connection c on c.id = s.connection_id "
                                   "and c.tenant_id = s.tenant_id where s.tenant_id = :t and c.line_id = :l and s.ts > now() - interval '60 days'", hrs=shift_seconds(shifts) // 3600)[0] or 0)
             tickets = int(one("select count(*) from ticket where tenant_id = :t and plant_id = :pl and status not in ('done','verified')")[0] or 0)
             people = int(one("select count(distinct user_id) from audit_log where tenant_id = :t and user_id is not null and at > now() - interval '7 days'")[0] or 0)

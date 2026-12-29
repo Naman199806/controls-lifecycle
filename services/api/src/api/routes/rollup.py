@@ -191,7 +191,11 @@ def line_facts(s: Any, principal: Any, line: Any, plant_name: str, now: datetime
 
     reasons = list(rep["trust"]["reasons"])
     quality = dq_store.line_inputs(s, line.id, week.start, week.end)
-    if quality.connection_ids:                        # imported files only: the live-signal checks say nothing
+    kept = getattr(quality, "kept_from", None)
+    if kept is not None and kept > week.start:        # brief 376
+        reasons.append(f"Live readings before {kept:%Y-%m-%d} were removed (your raw setting), so data health is "
+                       "not checked for that time")
+    if quality.connection_ids and (kept is None or kept < week.end):   # imported files only: nothing to check
         checked = dq.assess_inputs(quality, start=week.start, end=week.end, now=now)
         bad = sorted(k for k, t in checked.kpis.items() if t.status == "check")
         if bad:

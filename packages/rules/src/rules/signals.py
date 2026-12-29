@@ -39,6 +39,7 @@ import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from uuid import UUID
 from typing import Any, Iterable, Literal, Mapping, Optional, Sequence
 
 from pydantic import BaseModel, ConfigDict
@@ -597,3 +598,34 @@ __all__ = [
     "build_events", "count_periods", "report", "split_periods", "suggest_roles", "to_periods", "to_stops",
     "without_gaps",
 ]
+
+
+def machine_configs(rows: Sequence[Any], line_id: Any) -> tuple[list["MachineConfig"], dict[str, tuple[str, str]]]:
+    """Signal map rows (address, machine_id, role, params) -> machine configs and address -> (machine, role)."""
+    by_machine: dict[UUID, dict[str, Any]] = {}
+    addr: dict[str, tuple[str, str]] = {}
+    for r in rows:
+        mid = UUID(str(r.machine_id))
+        cfg = by_machine.setdefault(mid, {})
+        addr[r.address] = (str(mid), r.role)
+        p = r.params or {}
+        if r.role == "run_state" and any(p.get(k) for k in ("running", "stopped", "faulted", "idle")):
+            cfg["state_rule"] = StateRule(**{k: tuple(p.get(k) or ()) for k in ("running", "stopped", "faulted",
+                                                                                   "idle")})
+        elif r.role == "good_count":
+            cfg["ideal_cycle_seconds"] = float(p.get("ideal_cycle_seconds") or 0) or None
+        elif r.role == "fault_code":
+            cfg["reasons"] = {str(k): str(v) for k, v in (p.get("reasons") or {}).items()}
+            cfg["planned_codes"] = frozenset(str(x) for x in (p.get("planned_codes") or ()))
+    machines = [MachineConfig(machine_id=str(mid), line_id=str(line_id), **cfg) for mid, cfg in by_machine.items()]
+    return machines, addr
+
+
+def signals_from(raw: Sequence[Any], addr: dict[str, tuple[str, str]]) -> list["Signal"]:
+    """Stored values (address, ts, value) of mapped addresses as Signals, each traced to its own address and time."""
+    out = []
+    for r in raw:
+        m = addr.get(r.address)
+        if m is not None:
+            out.append(Signal(machine_id=m[0], role=m[1], ts=r.ts, value=r.value, ref=f"{r.address}@{r.ts.isoformat()}"))
+    return out

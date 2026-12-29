@@ -20,20 +20,14 @@ from uuid import UUID
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from rules import machine_test as mt
-from rules import signals as sg
+from rules.machine_test import what_it_is
 
 from ..db import tenant_db
 from ..deps import require
 from .. import source_clock as sck
-from .connections import _bad, _clocks, _configs, _machines, _signals, _store
-from .go_live import looks_simulated
+from .connections import _bad, _clocks, _machines, _store
 
 router = APIRouter(tags=["connections"])
-
-#: what our own simulator publishes, as the connection lists it (plantsim.servers): OPC UA object, Sparkplug group
-SIMULATOR_MARKS = (";s=filler3.", "filler3/", "synthplant/line1edge/")
-#: sources whose own tag list can show they are not our simulator
-CAN_SHOW_REAL = ("opcua", "mqtt", "plc")
 
 #: a tap can be this late (MachineTestTapIn.ago_s), and values held by the plant PC need a moment too
 SETTLES = timedelta(hours=1)
@@ -136,27 +130,10 @@ class MachineTestReport(BaseModel):
     stops: list[MachineTestStop]
 
 
-def what_it_is(conn: Any, *, sample: bool) -> Source:
-    """Simulator or real machine, from the connection itself. Any sign of a simulator wins; "real" needs a tag list the
-    source gave the collector, without our simulator's marks. Everything else is "unknown", never "real"."""
-    listed = [str(x.get(k, "")).lower() for x in conn.browse for k in ("address", "name")]
-    if sample or looks_simulated(conn.endpoint_label) or any(m in v for v in listed for m in SIMULATOR_MARKS):
-        return "simulator"
-    if listed and conn.kind in CAN_SHOW_REAL and conn.health.get("collector"):
-        return "real"
-    return "unknown"
-
-
 def _source(s: Any, conn: Any) -> Source:
     import store
 
     return what_it_is(conn, sample=bool(store.line_setup.get_setup(s, conn.line_id).sample))
-
-
-def _worst(then: str, now: str) -> Source:
-    if "simulator" in (then, now):
-        return "simulator"
-    return "real" if then == now == "real" else "unknown"
 
 
 def _tests():
@@ -171,46 +148,10 @@ def _run_out(r: Any, names: dict[UUID, str], now: datetime, source: Optional[str
                           source=source or r.source, limits=MachineTestLimits(**r.limits))
 
 
-def _merged(events: list[Any], gaps: list[tuple[datetime, datetime]]) -> list[tuple[datetime, datetime]]:
-    """The not-running stretches, one per stop, with the time that was not read cut out."""
-    out: list[list[datetime]] = []
-    for e in events:
-        if not e.is_stop:
-            continue
-        if out and out[-1][1] == e.start:
-            out[-1][1] = e.end
-        else:
-            out.append([e.start, e.end])
-    return [(a, b) for x, y in out for a, b in sg.without_gaps(x, y, gaps)]
-
-
 def observe(s: Any, conn: Any, machine_id: UUID, start: datetime, end: datetime) -> tuple[mt.Observed, bool]:
     """What was measured for this machine in [start, end), and whether a clock correction was applied. Reads only."""
-    st, tests = _store(), _tests()
-    row = _clocks().active(s, conn.id)
-    fix = sck.of(row)
-    seen_by = st if fix is None else sck.Corrected(st, fix)
-    machines, addr = _configs([r for r in st.get_map(s, conn.id) if r.machine_id == machine_id], conn.line_id)
-    addr = {a: m for a, m in addr.items() if m[1] in ("run_state", "good_count", "fault_code")}
-    sigs = _signals(seen_by, s, conn.id, addr, start, end) if addr else []
-    gaps = [(g.start, g.end) for g in seen_by.gaps_between(s, conn.id, start, end)]
-    events = sg.build_events(sigs, machines, start=start, end=end) if machines else []
-    rule = machines[0].state_rule if machines else sg.DEFAULT_STATE_RULE
-    states = [(x.ts, rule.classify(x.value)) for x in sigs if x.role == "run_state"]
-    counts = None
-    if any(m[1] == "good_count" for m in addr.values()):
-        counts = []
-        for x in sigs:
-            try:
-                if x.role == "good_count" and x.value is not None:
-                    counts.append((x.ts, float(x.value)))
-            except (TypeError, ValueError):
-                pass                                        # a text value on a counter counts nothing
-    arrivals = tests.arrivals(s, conn.id, list(addr), start, end) if addr else []
-    if fix is not None:
-        arrivals = [(fix.apply(ts), got) for ts, got in arrivals]
-    return mt.Observed(stops=_merged(events, gaps), states=states, counts=counts, gaps=gaps,
-                       reading=tests.reading_stretches(s, conn.id, start, end), arrivals=arrivals), fix is not None
+    fix = sck.of(_clocks().active(s, conn.id))
+    return mt.observe(_store(), _tests(), s, conn, machine_id, start, end, fix), fix is not None
 
 
 def _settled(s: Any, run: Any, now: datetime) -> bool:
@@ -233,16 +174,11 @@ def _report(s: Any, run: Any, now: datetime) -> MachineTestReport:
 
 def _judged(s: Any, run: Any, now: datetime) -> MachineTestReport:
     conn = _store().get(s, run.connection_id)
-    end = max(min(now, run.over_at()), run.started_at + timedelta(seconds=1))
-    obs, corrected = observe(s, conn, run.machine_id, run.started_at, end)
-    taps = _tests().taps(s, run.id)
-    limits = mt.Limits(**run.limits)
-    res = mt.judge(limits, run.started_at, end, [mt.Tap(t.kind, t.at, t.value) for t in taps], obs)
-    return MachineTestReport(
-        run=_run_out(run, _machines(s, conn.line_id), now, _worst(run.source, _source(s, conn))), as_of=end,
-        endpoint_label=conn.endpoint_label, line_name=conn.line_name, clock_corrected=corrected,
-        taps=[MachineTestTap(kind=t.kind, at=t.at, value=t.value) for t in taps], overall=res.overall,
-        lines=[MachineTestLine(**vars(x)) for x in res.lines], stops=[MachineTestStop(**vars(p)) for p in res.stops])
+    obs, corrected = observe(s, conn, run.machine_id, run.started_at, mt.judged_end(run, now))
+    return MachineTestReport.model_validate(mt.report_body(
+        run, conn, machine_name=_machines(s, conn.line_id).get(run.machine_id),
+        source=mt.source_of_run(run.source, _source(s, conn)), obs=obs, corrected=corrected,
+        taps=_tests().taps(s, run.id), now=now))
 
 
 @router.get("/connections/{connection_id}/machine-tests", response_model=MachineTestPage)

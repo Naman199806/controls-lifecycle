@@ -17002,6 +17002,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/settings/data-retention/removed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Removed Values */
+        get: operations["removed_values_settings_data_retention_removed_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/settings/links": {
         parameters: {
             query?: never;
@@ -48082,6 +48099,11 @@ export interface components {
              * Format: date-time
              */
             end: string;
+            /**
+             * Kept From
+             * @description Set when the values reached behind what is still kept: nothing before this was worked out again (brief 376)
+             */
+            kept_from?: string | null;
             /** Periods */
             periods: number;
             /**
@@ -48688,6 +48710,37 @@ export interface components {
             title: string;
             /** Waiting Teams */
             waiting_teams: string[];
+        };
+        /** RemovedOut */
+        RemovedOut: {
+            /** Items */
+            items: components["schemas"]["RemovedValues"][];
+            /** Raw Days */
+            raw_days: number;
+        };
+        /** RemovedValues */
+        RemovedValues: {
+            /**
+             * Connection Id
+             * Format: uuid
+             */
+            connection_id: string;
+            /** Label */
+            label: string;
+            /** Line Id */
+            line_id: string | null;
+            /**
+             * Removed Before
+             * Format: date-time
+             * @description Raw values older than this (the source's own time) are gone
+             */
+            removed_before: string;
+            /**
+             * Removed On
+             * Format: date-time
+             * @description When the daily job last removed some
+             */
+            removed_on: string;
         };
         /** RepairAnswerIn */
         RepairAnswerIn: {
@@ -97917,6 +97970,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["api__routes__data_retention__RetentionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    removed_values_settings_data_retention_removed_get: {
+        parameters: {
+            query?: {
+                line_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemovedOut"];
                 };
             };
             /** @description Validation Error */
