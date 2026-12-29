@@ -10,6 +10,7 @@ Real Postgres via STORE_TEST_DATABASE_URL or a testcontainer (skips otherwise). 
 from __future__ import annotations
 
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -231,3 +232,63 @@ def test_what_people_put_on_a_stop_survives_the_next_uploads(engine, app):
         assert after.ended_at == now[0]
     with engine.connect() as k:
         assert k.execute(text("select count(*) from incident where tenant_id = :t"), {"t": tid}).scalar() == 1
+
+
+def test_a_live_and_a_backlog_upload_of_one_connection_at_the_same_moment(engine, app):
+    """Brief 372: the collector now sends what it reads beside a backlog batch that is still out, so two uploads of one
+    connection can be in the database at once. The rows are the same, and neither loses what the other noted."""
+    c, who, now = app
+    from v3_harness import principal
+
+    tid, uid = company(engine, "Both at once")
+    who.current = principal(tenant=tid, user=uid, scopes=SCOPES)
+    _line, usual = build(engine, c, tid, uid, "one-at-a-time")
+    _line, both = build(engine, c, tid, uid, "both")
+    all_values = sorted(values(), key=lambda v: v[1])
+    old = [v for v in all_values if v[1] < BACK]
+    new = [v for v in all_values if v[1] >= BACK]
+
+    for i in range(0, len(all_values), 500):
+        chunk = all_values[i:i + 500]
+        now[0] = chunk[-1][1] + timedelta(seconds=1)
+        post(c, usual, chunk)
+
+    now[0] = END
+    post(c, both, new[:5], waiting=len(old) + len(new))
+    later = [new[i:i + 2] for i in range(5, len(new), 2)]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        for i in range(0, len(old), 500):
+            late = pool.submit(post, c, both, old[i:i + 500], late=True, waiting=len(old) - i + len(new),
+                               oldest=old[i][1])
+            live = [pool.submit(post, c, both, later.pop(0), waiting=len(old) - i + len(new), oldest=old[i][1])] if later else []
+            for f in [late, *live]:
+                assert f.result(timeout=60)["duplicates"] == 0
+    for chunk in later:
+        post(c, both, chunk)
+
+    for cid in (usual, both):
+        post(c, cid, [("Good", END - timedelta(seconds=1), LAST * 4)])
+    want, got = derived(engine, usual), derived(engine, both)
+    assert got == want and sum(r[2] for r in got[1]) == LAST * 4
+
+
+def test_how_late_a_source_is_needs_the_newest_value_only_when_it_came_on_time(engine):
+    """Brief 372: the question is asked for every rebuild; it reads all of them only when the newest one came late."""
+    from store import connections as st, lines, plants, tenant_session
+
+    tid, uid = company(engine, "Late source")
+    with tenant_session(engine, tid, uid) as s:
+        line = lines.create(s, plants.create(s, "Sample plant late").id, "Sample line late")
+        cid = st.create(s, line.id, "opcua", "sample").id
+    for n in range(12):                                            # twelve uploads, each value an hour old
+        with tenant_session(engine, tid, uid) as s:
+            at = START + timedelta(seconds=n)
+            st.save_signals(s, cid, [st.SignalIn("State", at, 1)], received_at=at + timedelta(hours=1))
+    with tenant_session(engine, tid, uid) as s:
+        assert st.source_lag(s, cid, START) == st.source_lag(s, cid, START, 60.0) == 3600.0
+        assert st.source_lag(s, cid, START, 3600.0) is None
+        assert st.source_lag(s, cid, START + timedelta(hours=1), 60.0) is None       # nothing since then
+        st.save_signals(s, cid, [st.SignalIn("State", START + timedelta(minutes=5), 1)],
+                        received_at=START + timedelta(minutes=5, seconds=2))           # the newest came at once
+    with tenant_session(engine, tid, uid) as s:
+        assert st.source_lag(s, cid, START) == 2.0 and st.source_lag(s, cid, START, 60.0) is None

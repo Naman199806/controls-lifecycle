@@ -69,9 +69,10 @@ class Corrected:
         t = self._st.last_signal_at(s, cid)
         return None if t is None else self.fix.apply(t)
 
-    def source_lag(self, s: Any, cid: UUID, since: datetime) -> Optional[float]:
-        lag = self._st.source_lag(s, cid, since - self._reach)
-        return None if lag is None else lag - (self.fix.seconds if self.fix.until_ts is None else 0.0)
+    def source_lag(self, s: Any, cid: UUID, since: datetime, enough: Optional[float] = None) -> Optional[float]:
+        taken = self.fix.seconds if self.fix.until_ts is None else 0.0
+        lag = self._st.source_lag(s, cid, since - self._reach, None if enough is None else enough + taken)
+        return None if lag is None else lag - taken
 
 
 __all__ = ["Corrected", "Read", "of"]

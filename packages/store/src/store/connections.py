@@ -758,9 +758,19 @@ def last_signal_at(s: TenantSession, connection_id: UUID) -> Optional[datetime]:
 BEHIND_MIN_UPLOADS = 10
 
 
-def source_lag(s: TenantSession, connection_id: UUID, since: datetime) -> Optional[float]:
+def source_lag(s: TenantSession, connection_id: UUID, since: datetime, enough: Optional[float] = None) -> Optional[float]:
     """Seconds every value of this connection since `since` was old when it arrived (the smallest of them), once enough
-    uploads say so: a source whose clock runs behind. None with fewer uploads (a first snapshot is often old)."""
+    uploads say so: a source whose clock runs behind. None with fewer uploads (a first snapshot is often old).
+
+    Only a delay over `enough` matters to the caller. When the newest value arrived sooner than that, the smallest
+    delay is no larger, so None is returned from one index probe: the full question reads every value since `since`,
+    which while a backlog is worked in includes all that was read since the link came back (brief 372)."""
+    if enough is not None:
+        newest = one_or_none(s, "select extract(epoch from (received_at - ts)) as lag from connection_signal "
+                                "where connection_id = :c and ts >= :a order by ts desc limit 1",
+                             c=connection_id, a=since)
+        if newest is None or float(newest.lag) <= enough:
+            return None
     r = one_or_none(s, "select count(distinct received_at) as n, "
                        "min(extract(epoch from (received_at - ts))) as lag from connection_signal "
                        "where connection_id = :c and ts >= :a", c=connection_id, a=since)

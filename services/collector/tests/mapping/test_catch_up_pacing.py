@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import threading
 import time
 from datetime import datetime, timezone
 
@@ -65,4 +66,64 @@ def test_a_slow_server_still_gets_the_backlog_while_live_values_go_beside_it(tmp
                 clock=lambda: now[0])
     up.flush(buffer)
     assert sent[:6].count(5_000) == 3, sent[:8]
+    buffer.close()
+
+
+def test_live_values_keep_going_while_a_backlog_batch_waits_for_its_turn(tmp_path):
+    """Brief 372: the server answers a backlog batch only when the other connections' batches before it are done. The
+    values read meanwhile must not wait for that answer."""
+    live_arrived, waited, sizes = threading.Event(), [], []
+
+    def server(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/signals"):
+            items = json.loads(request.content)["items"]
+            sizes.append(len(items))
+            if len(items) == 5_000 and not waited:
+                buffer.add([Value("count", -2, datetime.now(timezone.utc))])      # read while the backlog batch is out
+                waited.append(live_arrived.wait(5.0))
+            elif len(items) < 5_000 and any(i["value"] == -2 for i in items):
+                live_arrived.set()
+        return httpx.Response(200, json={})
+
+    buffer = SignalBuffer(tmp_path / "connection-a.sqlite")
+    old = time.time() - 3 * 3600
+    buffer.add([Value("count", n, datetime.fromtimestamp(old + n / 100, timezone.utc)) for n in range(12_000)], now=old)
+    buffer.add([Value("count", -1, datetime.now(timezone.utc))])
+    up = Uplink(httpx.Client(base_url="https://api.example.test", transport=httpx.MockTransport(server)), "c",
+                live_every_s=0.05)
+    result = up.flush(buffer)
+    assert waited == [True], sizes
+    assert result.sent == 12_002 and buffer.count() == 0 and not result.error
+    buffer.close()
+
+
+def test_a_live_value_that_fails_beside_a_backlog_batch_loses_neither(tmp_path):
+    release = threading.Event()
+    down = [True]
+
+    def server(request: httpx.Request) -> httpx.Response:
+        if not request.url.path.endswith("/signals"):
+            return httpx.Response(200, json={})
+        items = json.loads(request.content)["items"]
+        if len(items) == 5_000 and down[0]:
+            buffer.add([Value("count", -2, datetime.now(timezone.utc))])
+            release.wait(5.0)
+        elif down[0] and any(i["value"] == -2 for i in items):
+            release.set()
+            raise httpx.ConnectError("lost")
+        return httpx.Response(200, json={})
+
+    now = [1000.0]
+    buffer = SignalBuffer(tmp_path / "connection-a.sqlite")
+    old = time.time() - 3 * 3600
+    buffer.add([Value("count", n, datetime.fromtimestamp(old + n / 100, timezone.utc)) for n in range(6_000)], now=old)
+    buffer.add([Value("count", -1, datetime.now(timezone.utc))])
+    up = Uplink(httpx.Client(base_url="https://api.example.test", transport=httpx.MockTransport(server)), "c",
+                clock=lambda: now[0], live_every_s=0.0)
+    result = up.flush(buffer)
+    assert result.error == "ConnectError"
+    assert buffer.count() == 6_002 - result.sent and result.sent >= 5_000          # the answered batch is acked
+    down[0] = False
+    now[0] += 60.0
+    assert up.flush(buffer).error is None and buffer.count() == 0
     buffer.close()
