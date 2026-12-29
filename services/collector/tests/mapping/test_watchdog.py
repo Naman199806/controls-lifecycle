@@ -326,3 +326,33 @@ def test_the_same_value_again_is_not_a_delivery():
     c.t += 3600
     assert w.silent() is None                   # still the same quiet spell
     assert w.quiet_for() >= 3661
+
+
+def test_a_collector_that_is_still_connecting_does_not_say_down(tmp_path):
+    """A start or a restart is not a lost machine: "down" is said after an attempt that failed, never before one ended."""
+    fails = [True, False]
+
+    class Slow(Plc):
+        async def connect(self) -> None:
+            await asyncio.sleep(0.3)                                     # several health intervals
+            if fails and fails.pop():
+                raise OSError("refused")
+
+    cfg = ConnectionConfig(api_url="https://api.example.test", api_key_env="K", connection_id=CID, kind="opcua",
+                           source={}, state_dir=tmp_path, flush_interval_s=0.02, health_interval_s=0.05,
+                           map_refresh_s=0.05, reconnect_max_s=0.2)
+
+    async def statuses(until: str) -> list[str]:
+        api, stop = Api(), asyncio.Event()
+        http = httpx.Client(base_url=cfg.api_url, transport=httpx.MockTransport(api))
+        task = asyncio.create_task(run_connection(cfg, source=Slow(), http=http, stop=stop))
+        while not any(h["status"] == until for h in api.health):
+            await asyncio.sleep(0.01)
+        stop.set()
+        await task
+        return [h["status"] for h in api.health]
+
+    first = asyncio.run(asyncio.wait_for(statuses("up"), 20))
+    assert "down" not in first
+    fails.append(True)
+    assert asyncio.run(asyncio.wait_for(statuses("down"), 20))[0] == "down"

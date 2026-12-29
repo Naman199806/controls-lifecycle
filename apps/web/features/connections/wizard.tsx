@@ -6,6 +6,7 @@
  */
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useApiKeysT } from "@/lib/i18n/apikeys";
 import { useConnectT } from "@/lib/i18n/connect";
 import { minutesText, ratioText } from "@/features/metric-source/format";
 import { ErrorNotice } from "@/components/ui/error-notice";
@@ -56,6 +57,7 @@ function CopyConfig({ value, label = "Copy config" }: { value: string; label?: s
 
 function InstallStep({ c, onTested }: { c: Connection; onTested: () => void }) {
   const [busy, setBusy] = useState(false);
+  const { t: keys } = useApiKeysT();
   useEffect(() => {
     if (!API_CONFIGURED || c.status !== "draft") return;
     const t = setInterval(onTested, 4000);                  // the collector reports the test result itself
@@ -65,6 +67,7 @@ function InstallStep({ c, onTested }: { c: Connection; onTested: () => void }) {
     <Card>
       <CardHeader title="Set it up on the plant PC" subtitle="On a PC or VM on the plant network that can reach the source" />
       <div className="space-y-3 px-4 py-3 text-sm">
+        <Link className="inline-flex min-h-10 items-center text-accent underline" href={`/settings/api-keys?line=${c.line_id}`}>{keys("apikeys.line_link")}</Link>
         <ol className="list-decimal space-y-1 pl-5 text-ink-muted">
           <li>Install the collector there, once (the plant IT guide is <span className="font-mono">docs/pilot/collector-install.md</span>).</li>
           <li>Open PowerShell as administrator and run the command below. It asks for the address and the password; both stay on that PC.</li>

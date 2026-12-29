@@ -186,13 +186,20 @@ class Stand:
         return r.json() if r.content else None
 
     def new_collector_key(self) -> str:
-        """Shown once, as on the web (Settings > API keys)."""
-        return self.call("POST", "/api-keys", json={"name": "rig plant PC", "scopes": ["ingest:write", "jobs:read"]})["key"]
+        """Shown once, as on the web (Settings > API keys). It names the line this plant PC reads."""
+        return self.call("POST", "/api-keys", json={"name": "rig plant PC", "scopes": ["ingest:write", "jobs:read"],
+                                                    "line_ids": [self.line()]})["key"]
+
+    def line(self) -> str:
+        """The one sample line, made on first use."""
+        if not getattr(self, "_line", ""):
+            plant = self.call("POST", "/plants", json={"name": f"Sample plant {secrets.token_hex(3)}"})["id"]
+            self._line = self.call("POST", f"/plants/{plant}/lines", json={"name": "Sample line 1"})["id"]
+        return self._line
 
     def new_connection(self, machines: int) -> tuple[str, list[str]]:
-        plant = self.call("POST", "/plants", json={"name": f"Sample plant {secrets.token_hex(3)}"})["id"]
-        line = self.call("POST", f"/plants/{plant}/lines", json={"name": "Sample line 1"})["id"]
-        ids = [self.call("POST", f"/lines/{line}/machines", json={"name": f"Sample machine {n:03d}"})["id"]
+        line = self.line()
+        ids = [self.call("POST", f"/lines/{line}/machines", json={"name": f"Sample machine {secrets.token_hex(2)} {n:03d}"})["id"]
                for n in range(machines)]
         cid = self.call("POST", "/connections",
                         json={"line_id": line, "kind": "opcua", "endpoint_label": "Sample PLC"})["id"]

@@ -7,7 +7,7 @@ const NOW = Date.parse("2026-01-05T10:00:00Z");
 const base: Collector = {
   id: "c", tenant_id: "t", tenant: "Sample Plant", site: "Line 1", version: "1.0.0", ring: "stable", last_heartbeat: "2026-01-05T09:59:30Z",
   applied_config_version: 2, latest_config_version: 2, pending_config: false, config_error: null, update_status: null, update_version: null, update_detail: null,
-  updates_paused: false, offered_version: null,
+  updates_paused: false, offered_version: null, opens_every_line: false,
 };
 
 test("heartbeat age and silence", () => {

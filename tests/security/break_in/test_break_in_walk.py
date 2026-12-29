@@ -192,7 +192,8 @@ def walk(rig, contract):
         keys = {}
         for label in ("stolen", "revoked"):
             r = owner.post("/api-keys", json={"name": f"sample {label} collector key",
-                                              "scopes": ["ingest:write", "jobs:read"]})
+                                              "scopes": ["ingest:write", "jobs:read"],
+                                              "line_ids": [world.ids_b["line_id"]]})
             assert r.status_code == 201, r.text
             keys[label] = r.json()
         assert owner.delete(f"/api-keys/{keys['revoked']['record']['id']}").status_code == 204

@@ -124,15 +124,14 @@ def test_a_forged_sign_in_is_refused(rig, forged):
         assert c.get("/plants").status_code == 401
 
 
-@pytest.mark.xfail(strict=True, reason="open, medium: a collector key is not tied to its own connections or line")
 def test_a_collector_key_is_tied_to_its_own_connections(rig, owner):
     """A key made for one collector should be refused on a connection that is not that collector's."""
     plant = rig.world.ids_b["plant_id"]
     other_line = _made(owner.post(f"/plants/{plant}/lines", json={"name": "Sample line two"}))
     other = _made(owner.post("/connections", json={"line_id": other_line["id"], "kind": "opcua",
                                                    "endpoint_label": "Sample other server"}))
-    key = _made(owner.post("/api-keys", json={"name": "sample line one collector",
-                                              "scopes": ["ingest:write", "jobs:read"]}))["key"]
+    key = _made(owner.post("/api-keys", json={"name": "sample line one collector", "scopes": ["ingest:write", "jobs:read"],
+                                              "line_ids": [rig.world.ids_b["line_id"]]}))["key"]
     with rig.client({"X-API-Key": key}) as c:
         r = c.post(f"/connections/{other['id']}/collector/health", json={"status": "up", "buffered": 0})
     assert r.status_code in (403, 404)

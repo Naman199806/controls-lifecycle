@@ -55,6 +55,7 @@ PUT /settings/ai
 DELETE /ai-usage/budget
 PUT /ai-usage/budget
 DELETE /api-keys/{key_id}
+PATCH /api-keys/{key_id}
 POST /api-keys
 POST /tenant/export
 PUT /settings/compliance
@@ -195,6 +196,8 @@ POST /lines/{line_id}/pilot
 POST /pilot-results/{result_id}/confirm
 POST /lines/{line_id}/kpi-check/limits
 POST /lines/{line_id}/kpi-check/method
+POST /lines/{line_id}/data-source/choices
+POST /lines/{line_id}/data-source/choices/{choice_id}/undo
 POST /pilots/{pilot_id}/baseline
 DELETE /lines/{line_id}/pilot-ready/baseline-lock
 POST /lines/{line_id}/pilot-ready/baseline-lock

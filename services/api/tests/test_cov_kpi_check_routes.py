@@ -30,7 +30,7 @@ def _event(i=0):
 
 
 def _kpis(monkeypatch, runs, events=(), names=None, **kw):
-    kpis = N(runs_for_line=lambda s, lid, a, b: runs, events_for_line=lambda s, lid, a, b: list(events),
+    kpis = N(runs_for_line=lambda s, lid, a, b, **k: runs, events_for_line=lambda s, lid, a, b, **k: list(events),
              line_names=lambda s, ids: names if names is not None else {LID: "Line 4"}, **kw)
     monkeypatch.setattr(store, "kpis", kpis, raising=False)
 
@@ -83,7 +83,7 @@ def test_bad_window_is_422_and_a_missing_line_is_404(monkeypatch):
     assert c.get(f"/lines/{LID}/kpi-check", params={"from": "2026-12-05", "to": "2026-12-01"}).status_code == 422
     assert c.get(f"/lines/{LID}/kpi-check", params={"from": "2025-01-01", "to": "2026-12-01"}).status_code == 422
     assert c.get("/lines/not-a-uuid/kpi-check").status_code == 422
-    monkeypatch.setattr(store, "kpis", N(runs_for_line=lambda *a: (_ for _ in ()).throw(store.StoreNotFound("line")),
+    monkeypatch.setattr(store, "kpis", N(runs_for_line=lambda *a, **k: (_ for _ in ()).throw(store.StoreNotFound("line")),
                                          events_for_line=None, line_names=None), raising=False)
     who.current = principal(tenant=TENANT_B, user=USER_B, scopes=READ)
     assert c.get(f"/lines/{LID}/kpi-check").status_code == 404

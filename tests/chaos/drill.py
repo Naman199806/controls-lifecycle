@@ -253,7 +253,7 @@ class Stack:
         machine = self.api("POST", f"/lines/{line}/machines", {"name": "Filler (simulated)"})["id"]
         cid = self.api("POST", "/connections", {"line_id": line, "kind": "opcua",
                                                 "endpoint_label": "Simulated PLC"})["id"]
-        key = self.api("POST", "/api-keys", {"name": "chaos collector", "scopes": ["ingest:write"]})["key"]
+        key = self.api("POST", "/api-keys", {"name": "chaos collector", "scopes": ["ingest:write"], "line_ids": [line]})["key"]
         self.info.update(line_id=line, machine_id=machine, connection_id=cid)
         (CTL / "edge.json").write_text(json.dumps({"api_url": api_from_plant, "api_key": key, "connection_id": cid,
                                                    "opcua": opcua, "source": self.source_options}), encoding="utf-8")

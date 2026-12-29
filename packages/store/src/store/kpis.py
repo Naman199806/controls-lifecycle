@@ -261,11 +261,11 @@ def get_import(s: TenantSession, import_id: UUID) -> MesImport:
 _RUN_COLS = ("r.id, r.line_id, r.machine_id, r.line_ref, r.machine_ref, r.shift, r.started_at, r.ended_at, "
              "r.good_count, r.scrap_count, r.ideal_cycle_seconds, i.filename as source_file, r.source_row, "
              "r.plant_availability, r.plant_performance, r.plant_quality, r.plant_oee, r.ideal_cycle_basis")
-_RUN_FROM = "from production_run r left join mes_import i on i.id = r.import_id"
+_RUN_FROM = "from production_counted r left join mes_import i on i.id = r.import_id"
 _EV_COLS = ("e.id, e.line_id, e.machine_id, m.name as machine_name, e.line_ref, e.machine_ref, e.started_at, "
             "e.ended_at, e.reason_code, e.reason_text, e.planned, i.filename as source_file, e.source_row, "
             "e.match_method, e.oee_loss")
-_EV_FROM = ("from downtime_event e left join mes_import i on i.id = e.import_id "
+_EV_FROM = ("from downtime_counted e left join mes_import i on i.id = e.import_id "
             "left join machine m on m.id = e.machine_id")
 
 
@@ -286,10 +286,14 @@ def _event(r) -> StoredEvent:
                        oee_loss=getattr(r, "oee_loss", None))
 
 
-def runs_for_line(s: TenantSession, line_id: UUID, start: datetime, end: datetime) -> list[StoredRun]:
-    """Production rows of a line (line-level and per machine) starting in [start, end), oldest first."""
+def runs_for_line(s: TenantSession, line_id: UUID, start: datetime, end: datetime, *,
+                  export_only: bool = False) -> list[StoredRun]:
+    """Production rows of a line (line-level and per machine) starting in [start, end), oldest first. What counts
+    (brief 373); ``export_only`` is every row of the plant's exports as stored, for the export check."""
     require_visible(s, "line", line_id)
-    got = rows(s, f"select {_RUN_COLS} {_RUN_FROM} where r.line_id = :l and r.started_at >= :a "
+    frm = _RUN_FROM.replace("production_counted", "production_run") if export_only else _RUN_FROM
+    only = "and r.connection_id is null " if export_only else ""
+    got = rows(s, f"select {_RUN_COLS} {frm} where r.line_id = :l {only}and r.started_at >= :a "
                   "and r.started_at < :b order by r.started_at, r.id limit :n",
                l=line_id, a=start, b=end, n=MAX_READ)
     return [_run(r) for r in got]
@@ -335,16 +339,19 @@ def run_starts(s: TenantSession, line_id: UUID, start: datetime, end: datetime) 
     day = "(started_at at time zone 'UTC')::date"
     return list(map(RunStart._make, rows(
         s, f"select id, started_at, shift, runs from (select distinct on ({day}, shift) id, started_at, shift, "
-           f"count(*) over (partition by {day}, shift) as runs from (select id, started_at, shift from production_run "
+           f"count(*) over (partition by {day}, shift) as runs from (select id, started_at, shift from production_counted "
            "where line_id = :l and started_at >= :a and started_at < :b order by started_at, id limit :n) r "
            f"order by {day}, shift, started_at, id) first order by started_at, id",
         l=line_id, a=start, b=end, n=MAX_READ)))
 
 
-def events_for_line(s: TenantSession, line_id: UUID, start: datetime, end: datetime) -> list[StoredEvent]:
-    """Stops of a line or its machines overlapping [start, end), oldest first."""
+def events_for_line(s: TenantSession, line_id: UUID, start: datetime, end: datetime, *,
+                    export_only: bool = False) -> list[StoredEvent]:
+    """Stops of a line or its machines overlapping [start, end), oldest first. ``export_only`` as for the runs."""
     require_visible(s, "line", line_id)
-    got = rows(s, f"select {_EV_COLS} {_EV_FROM} where e.line_id = :l and e.ended_at > :a and e.started_at < :b "
+    frm = _EV_FROM.replace("downtime_counted", "downtime_event") if export_only else _EV_FROM
+    only = "and e.source = 'file' " if export_only else ""
+    got = rows(s, f"select {_EV_COLS} {frm} where e.line_id = :l {only}and e.ended_at > :a and e.started_at < :b "
                   "order by e.started_at, e.id limit :n", l=line_id, a=start, b=end, n=MAX_READ)
     return [_event(r) for r in got]
 

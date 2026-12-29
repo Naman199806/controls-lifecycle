@@ -174,7 +174,7 @@ def stop_history(s: TenantSession, line_id: UUID, start: datetime, end: datetime
     input checks are not history: a typo must not become the yardstick."""
     require_visible(s, "line", line_id)
     got = rows(s, "select e.id, e.line_id, e.machine_id, e.machine_ref, e.started_at, e.ended_at, e.source_row, "
-                  "e.planned from downtime_event e where e.line_id = :l and not e.planned and e.started_at >= :a "
+                  "e.planned from downtime_counted e where e.line_id = :l and not e.planned and e.started_at >= :a "
                   "and e.started_at < :b and not exists (select 1 from input_check_decision d where "
                   "d.record_kind = 'stop' and d.record_id = e.id::text and d.decision = 'exclude') "
                   "order by e.started_at desc, e.id limit :n", l=line_id, a=start, b=end, n=MAX_HISTORY)

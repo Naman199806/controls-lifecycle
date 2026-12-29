@@ -86,11 +86,11 @@ def machine_totals(s: TenantSession, line_id: UUID, start: datetime, end: dateti
                   partition by machine_id order by started_at, id rows between unbounded preceding and 1 preceding) as busy
                 from (select id, machine_id, started_at, case when is_open
                              then greatest(cast(:now as timestamptz), started_at) else ended_at end as stop_at
-                      from downtime_event where line_id = :l and not planned and started_at < :b
+                      from downtime_counted where line_id = :l and not planned and started_at < :b
                              and (ended_at > :a or is_open)) e) w) t
         where secs > 0 group by machine_id""", l=line_id, a=start, b=end, now=datetime.now(timezone.utc)):
         out[r.machine_id] = [int(r.n), int(r.secs), 0]
-    for r in rows(s, "select machine_id::text as machine_id, sum(scrap_count) as scrap from production_run "
+    for r in rows(s, "select machine_id::text as machine_id, sum(scrap_count) as scrap from production_counted "
                      "where line_id = :l and started_at >= :a and started_at < :b group by machine_id",
                   l=line_id, a=start, b=end):
         out.setdefault(r.machine_id, [0, 0, 0])[2] = int(r.scrap)

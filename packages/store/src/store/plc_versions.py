@@ -361,7 +361,7 @@ def fault_events(s: TenantSession, machine_ids: Sequence[UUID], start: datetime,
     if not machine_ids:
         return []
     start, end = _aware(start, "start"), _aware(end, "end")
-    got = rows(s, "select id, machine_id, started_at, ended_at, reason_code, reason_text from downtime_event "
+    got = rows(s, "select id, machine_id, started_at, ended_at, reason_code, reason_text from downtime_counted "
                   "where machine_id = any(:ms) and not planned and started_at >= :a and started_at < :b "
                   "order by started_at, id limit :lim",
                ms=list(machine_ids), a=start, b=end, lim=max(1, min(limit, MAX_EVENTS)))

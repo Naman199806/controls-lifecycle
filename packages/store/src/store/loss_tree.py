@@ -137,7 +137,7 @@ def stops(s: TenantSession, plant_id: UUID, *, days: int = HISTORY_DAYS, now: Op
     since = (now or datetime.now(timezone.utc)).timestamp() - days * 86400
     got = rows(s, "select d.reason_code, d.reason_text, d.planned, d.machine_id, mr.model, "
                   "extract(epoch from (d.ended_at - d.started_at)) / 60.0 as minutes "
-                  "from downtime_event d join line l on l.id = d.line_id left join machine_record mr on mr.machine_id = d.machine_id "
+                  "from downtime_counted d join line l on l.id = d.line_id left join machine_record mr on mr.machine_id = d.machine_id "
                   "where l.plant_id = :p and d.started_at >= to_timestamp(:since) and not d.is_open "
                   "order by d.started_at desc limit :n", p=plant_id, since=since, n=MAX_STOPS)
     tr = _tree_row(s, plant_id)

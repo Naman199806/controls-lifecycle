@@ -143,7 +143,7 @@ class FakeKpis:
     def _line(self, s, line_id):
         self.db.get(s, "line", line_id)  # StoreNotFound across tenants, like require_visible
 
-    def runs_for_line(self, s, line_id, start, end):
+    def runs_for_line(self, s, line_id, start, end, *, export_only=False):
         self._line(s, line_id)
         return sorted((r for r in self.runs if r.tenant == s.tenant_id and r.line_id == line_id
                        and start <= r.started_at < end), key=lambda r: r.started_at)
@@ -154,7 +154,7 @@ class FakeKpis:
         return [SimpleNamespace(id=r.id, started_at=r.started_at, shift=r.shift, runs=1)
                 for r in self.runs_for_line(s, line_id, start, end)]
 
-    def events_for_line(self, s, line_id, start, end):
+    def events_for_line(self, s, line_id, start, end, *, export_only=False):
         self._line(s, line_id)
         return sorted((e for e in self.events if e.tenant == s.tenant_id and e.line_id == line_id
                        and e.ended_at > start and e.started_at < end), key=lambda e: e.started_at)

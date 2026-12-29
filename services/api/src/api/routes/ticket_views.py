@@ -22,6 +22,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from ..core.people import require_members
 from ..core.permissions import PermissionResolver, forbidden, get_permission_resolver
 from ..db import tenant_db
 from ..deps import require
@@ -181,6 +182,8 @@ def run_batch(plant_id: UUID, body: TicketBatchIn, principal=Depends(require("pl
     if not resolver.allowed(principal, NEEDS[body.action]):
         raise forbidden(NEEDS[body.action])
     with _db(principal, "plant:write") as s:
+        if who is not None:
+            require_members(s, [who.user_id])
         if body.action == "label":
             _check_labels(s, principal, resolver, [body.label or ""], plant_id=plant_id)
         return TicketBatchOut(**_repo().run_batch(s, plant_id, (UUID(str(principal.user_id)), body.your_name.strip()), body.ticket_ids,
@@ -194,6 +197,8 @@ def preview_batch(plant_id: UUID, body: TicketBatchIn, principal=Depends(require
     if not resolver.allowed(principal, NEEDS[body.action]):
         raise forbidden(NEEDS[body.action])
     with _db(principal, "plant:write") as s:
+        if body.assignee is not None:
+            require_members(s, [body.assignee.user_id])
         got = _repo().preview_batch(s, plant_id, (UUID(str(principal.user_id)), body.your_name.strip()), body.ticket_ids, body.action, _value(body))
     return TicketBatchPreviewOut(changed=got["changed"], items=[TicketBatchPreviewRowOut(**i) for i in got["items"]],
                             skipped=[TicketSkippedOut(**x) for x in got["skipped"]])

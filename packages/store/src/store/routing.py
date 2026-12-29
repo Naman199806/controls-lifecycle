@@ -295,6 +295,19 @@ def seed_defaults(s: TenantSession, plant_id: UUID) -> None:
     execute(s, "insert into routing_setting (tenant_id, plant_id) values (:t, :p) on conflict do nothing", t=s.tenant_id, p=plant_id)
 
 
+def team_people(s: TenantSession, team_id: UUID) -> list[UUID]:
+    """Who is already on a team (brief 371: they may stay when it is saved again)."""
+    return [r.user_id for r in rows(s, "select user_id from team_member where team_id = :t union "
+                                       "select lead_id from team where id = :t and lead_id is not null", t=team_id)]
+
+
+def machine_people(s: TenantSession, machine_id: UUID) -> list[UUID]:
+    """Who already owns or backs up a machine."""
+    return [r.u for r in rows(s, "select owner_id as u from machine_owner where machine_id = :m union "
+                                 "select backup_id from machine_owner where machine_id = :m", m=machine_id)
+            if r.u is not None]
+
+
 def save_team(s: TenantSession, plant_id: UUID, *, name: str, team_id: Optional[UUID] = None, lead: Optional[Person] = None,
               members: Sequence[Person] = ()) -> UUID:
     """Add a team, or rename / change the lead and members of one. People can be on several teams."""

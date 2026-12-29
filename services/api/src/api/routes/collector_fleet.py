@@ -30,6 +30,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 from store import collector_fleet as fleet
 
+from .. import key_lines
 from ..core.auth import Principal
 from ..core.permissions import ACTION_ATTR, forbidden, get_permission_resolver
 from ..core.scrub import scrub_text
@@ -152,6 +153,8 @@ class FleetCollectorOut(BaseModel):
     update_detail: Optional[str]
     updates_paused: bool
     offered_version: Optional[str]
+    key_id: Optional[UUID] = None            # brief 371: the key it checks in with
+    opens_every_line: bool = False
     pc: Optional[PlantPcOut] = None          # brief 367; None = this collector has not reported its PC
 
 
@@ -248,7 +251,7 @@ def _out(c: fleet.Collector, st: Any, releases: list, pc: Optional[dict] = None)
         pending_config=c.latest_config_version > c.applied_config_version, config_error=c.config_error,
         update_status=c.update_status, update_version=c.update_version, update_detail=c.update_detail,
         updates_paused=c.updates_paused, offered_version=offered.version if offered else None,
-        pc=(pc or {}).get((str(c.tenant_id), c.site)))
+        pc=(pc or {}).get((str(c.tenant_id), c.site)), key_id=c.key_id, opens_every_line=c.opens_every_line)
 
 
 def _config_out(v: fleet.ConfigVersion) -> FleetConfigOut:
@@ -267,14 +270,27 @@ def _diag_out(d: fleet.Diagnostics) -> FleetDiagnosticsOut:
 def checkin(body: FleetCheckinIn, principal: Principal = Depends(_INGEST), factory=Depends(get_session_factory),
             st=Depends(get_fleet_store)) -> FleetCheckinOut:
     with factory(principal, staff=False) as s:
+        if not key_lines.site(s, principal, body.site):
+            raise HTTPException(404, "Collector not found")
         c = st.check_in(s, site=body.site, version=body.version, config_version=body.config_version,
                         config_error=body.config_error, update=body.update.model_dump() if body.update else None)
         config = st.pending_config(s, c)
         release = st.offered_to(st.list_releases(s), c)
         wanted = st.pending_diagnostics(s, c)
+        if key_lines.key_id(principal) is not None:
+            from store import api_keys
+
+            api_keys.note_site(s, key_lines.key_id(principal), body.site)
+        document = None if config is None else config.document
+        held = key_lines.lines(principal)
+        if document is not None and held is not None:        # brief 371: only its own lines' signal maps
+            from store import api_keys
+
+            own = api_keys.connections_of(s, held)
+            document = {**document, "signals": {k: v for k, v in (document.get("signals") or {}).items() if k in own}}
     return FleetCheckinOut(
         collector_id=c.id,
-        config=FleetConfigPush(version=config.version, document=config.document) if config else None,
+        config=FleetConfigPush(version=config.version, document=document) if config else None,
         release=FleetSignedRelease(manifest=release.manifest, signature=release.signature) if release else None,
         diagnostics_id=wanted)
 
@@ -297,6 +313,15 @@ def upload_diagnostics(request_id: UUID, body: FleetBundleIn, principal: Princip
     if len(json.dumps(body.bundle)) > fleet.MAX_BUNDLE_BYTES:
         raise HTTPException(413, "The diagnostics bundle is larger than 1 MB")
     with factory(principal, staff=False) as s:
+        if key_lines.lines(principal) is not None:
+            from store import api_keys
+
+            name = api_keys.diagnostics_site(s, request_id)
+            if name is not None and not key_lines.site(s, principal, name):
+                from store.errors import StoreNotFound
+
+                raise StoreNotFound(f"diagnostics request {request_id} not found or already answered",
+                                    details={"id": str(request_id)})
         st.save_diagnostics(s, request_id, _scrub(body.bundle), now=now)
 
 

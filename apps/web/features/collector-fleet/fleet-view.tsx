@@ -4,6 +4,8 @@
  *  and no setting here can make it write to a plant system. */
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { ErrorNotice } from "@/components/ui/error-notice";
+import Link from "next/link";
+import { useApiKeysT } from "@/lib/i18n/apikeys";
 import { PlantPcLines } from "@/features/plant-pc/plant-pc-lines";
 import { Badge, Button, Card, CardHeader, EmptyState, Field, Input, PageHeader, Select, Table, Td, Th } from "@/components/ui/primitives";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
@@ -20,9 +22,17 @@ function Row({ c, staff, now, open, onOpen }: { c: Collector; staff: boolean; no
   const update = updateState(c);
   const reason = updateReason(c);
   const offer = offerState(c);
+  const { t } = useApiKeysT();
   return (
     <tr>
-      <Td className="font-medium">{staff ? `${c.tenant} · ${c.site}` : c.site}</Td>
+      <Td className="font-medium">{staff ? `${c.tenant} · ${c.site}` : c.site}
+        {c.opens_every_line && (
+          <div className="mt-1 font-normal">
+            <Badge tone="accent">{t("apikeys.every_line")}</Badge>
+            {!staff && c.key_id && <Link className="flex min-h-10 items-center text-sm text-accent underline" href={`/settings/api-keys?tie=${c.key_id}`}>{t("apikeys.fleet_tie")}</Link>}
+          </div>
+        )}
+      </Td>
       <Td><span className="font-mono text-xs">{c.version}</span>{update && <div className="mt-1"><Badge tone={update.tone}>{update.label}</Badge></div>}{offer && <div className="mt-1"><Badge tone={offer.tone}>{offer.label}</Badge></div>}{reason && <p className="mt-1 max-w-64 break-words text-xs text-ink-muted">{reason}</p>}</Td>
       <Td>{c.ring === "canary" ? "Canary" : "Stable"}</Td>
       <Td>{ago(c.last_heartbeat, now)}{isSilent(c, now) && <div className="mt-1"><Badge tone="danger">Silent</Badge></div>}</Td>

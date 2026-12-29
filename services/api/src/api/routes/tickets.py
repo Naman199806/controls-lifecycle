@@ -30,6 +30,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from ..core.people import members_among, require_members
 from ..core.permissions import PermissionResolver, forbidden, get_permission_resolver
 from ..db import tenant_db
 from ..deps import require
@@ -283,6 +284,20 @@ def _person(p: PersonIn) -> tuple[UUID, str]:
     return p.user_id, p.name.strip()
 
 
+def _people(s: Any, ticket_id: UUID, ids: list[UUID]) -> None:
+    """Brief 371: a new name on the ticket belongs to the company. An unknown ticket is refused first."""
+    t = _repo().get(s, ticket_id)
+    require_members(s, ids, keep=[t["owner_id"], *[a["user_id"] for a in t["assignees"]]])
+
+
+def _known(s: Any, people: list[PersonIn]) -> list[tuple[UUID, str]]:
+    """The people who may be @mentioned: anyone else in the list is left out, whoever they are."""
+    if not people:
+        return []
+    got = members_among(s, {str(p.user_id) for p in people})
+    return [_person(p) for p in people if str(p.user_id) in got]
+
+
 def _by(principal: Any, name: str) -> tuple[UUID, str]:
     return UUID(str(principal.user_id)), name.strip()
 
@@ -352,6 +367,7 @@ def create_ticket(plant_id: UUID, body: TicketIn, principal=Depends(require("pla
     src = body.source
     with _db(principal, "plant:write") as s:
         _check_labels(s, principal, resolver, body.labels, plant_id=plant_id)
+        require_members(s, [body.owner.user_id, *[a.user_id for a in body.assignees]])
         t = _repo().create(
             s, plant_id, title=body.title, by=_by(principal, body.your_name), owner=_person(body.owner), description=body.description,
             kind=body.kind, priority=body.priority, assignees=[_person(a) for a in body.assignees], team=body.team, labels=body.labels,
@@ -394,12 +410,14 @@ def set_status(ticket_id: UUID, body: StatusIn, principal=Depends(require("plant
 @router.put("/tickets/{ticket_id}/assignees", response_model=TicketDetailOut)
 def set_assignees(ticket_id: UUID, body: AssigneesIn, principal=Depends(require("plant:write"))) -> TicketDetailOut:
     with _db(principal, "plant:write") as s:
+        _people(s, ticket_id, [a.user_id for a in body.assignees])
         return detail_out(_repo().set_assignees(s, ticket_id, _by(principal, body.your_name), [_person(a) for a in body.assignees]))
 
 
 @router.put("/tickets/{ticket_id}/owner", response_model=TicketDetailOut)
 def set_owner(ticket_id: UUID, body: OwnerIn, principal=Depends(require("plant:write"))) -> TicketDetailOut:
     with _db(principal, "plant:write") as s:
+        _people(s, ticket_id, [body.owner.user_id])
         return detail_out(_repo().set_owner(s, ticket_id, _by(principal, body.your_name), _person(body.owner)))
 
 
@@ -407,7 +425,7 @@ def set_owner(ticket_id: UUID, body: OwnerIn, principal=Depends(require("plant:w
 def add_comment(ticket_id: UUID, body: CommentIn, principal=Depends(require("plant:write"))) -> TicketDetailOut:
     with _db(principal, "plant:write") as s:
         return detail_out(_repo().add_comment(s, ticket_id, _by(principal, body.your_name), body.text, attachment_ids=body.attachment_ids,
-                                              people=[_person(p) for p in body.people]))
+                                              people=_known(s, body.people)))
 
 
 @router.patch("/ticket-comments/{comment_id}", response_model=TicketDetailOut)
