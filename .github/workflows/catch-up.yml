@@ -13,6 +13,9 @@ on:
       compare_days:
         description: "Days offline for the old-against-new comparison on one runner"
         default: "1"
+      only:
+        description: "Run one job only: all, measure, week or compare"
+        default: "all"
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
@@ -36,7 +39,7 @@ permissions:
 
 jobs:
   measure:
-    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    if: ${{ (github.event_name != 'pull_request' || !github.event.pull_request.draft) && contains('all measure', inputs.only || 'all') }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     strategy:
@@ -94,7 +97,7 @@ jobs:
   # The whole thing really sent: the collector's own buffer and uplink, 60 machines, a day and then a week offline,
   # with another company beside it and pages being read. Red when a stop or a part is wrong, or it does not finish.
   week:
-    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    if: ${{ (github.event_name != 'pull_request' || !github.event.pull_request.draft) && contains('all week', inputs.only || 'all') }}
     runs-on: ubuntu-latest
     timeout-minutes: 355
     strategy:
@@ -152,7 +155,7 @@ jobs:
   # Old against new on ONE runner: the collector's own buffer and uplink against main's code, then against this code,
   # each on an empty database. Red when a stop or a count differs between them.
   compare:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft) }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && contains('all compare', inputs.only)) || (github.event_name == 'pull_request' && !github.event.pull_request.draft) }}
     runs-on: ubuntu-latest
     timeout-minutes: 355
     steps:
@@ -183,7 +186,7 @@ jobs:
           docker exec ci-postgres createdb -U postgres base
           PYTHONPATH="$(cat base/pythonpath)" python -u base/tests/rehearsal/catch_up_week.py \
             --database-url "${DB%/*}/base" --machines 60 --days ${{ inputs.compare_days || '1' }} \
-            --fail-hours 24 --limit-hours 5 --out "$PWD/out/base" \
+            --fail-hours 24 --limit-hours 3.5 --out "$PWD/out/base" \
             --server-prefix "sudo systemd-run --scope --quiet --uid=$(id -u) -p CPUQuota=100% -p MemoryMax=1G" || true
           docker exec ci-postgres dropdb -U postgres --force base
       - name: This code

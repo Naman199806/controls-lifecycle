@@ -194,7 +194,7 @@ class Server:
             env.pop(k, None)
         box = shlex.split(prefix)
         if box:                                    # sudo drops the environment: say what the API needs on the line
-            box += ["env", *(f"{k}={env[k]}" for k in (*ours, "PATH", "LD_LIBRARY_PATH") if k in env)]
+            box += ["env", *(f"{k}={env[k]}" for k in (*ours, "PATH", "LD_LIBRARY_PATH", "PYTHONPATH") if k in env)]
         self.proc = subprocess.Popen([*box, sys.executable, str(HERE / "catch_up_server.py"), "--port", str(port)],
                                      env=env, stdout=self.log, stderr=subprocess.STDOUT)
         self.url = f"http://127.0.0.1:{port}"

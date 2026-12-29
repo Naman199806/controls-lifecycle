@@ -234,11 +234,12 @@ class FakeConnections:
         return SaveSignalsResult(received=len(items), accepted=acc, duplicates=dup, unmapped=un,
                                  first_ts=min(ts) if ts else None, last_ts=max(ts) if ts else None)
 
-    def source_lag(self, s, cid, since):
+    def source_lag(self, s, cid, since, enough=None):
         c = self._c(s, cid)
         got = [(at_, (at_ - ts).total_seconds()) for (who, _a, ts), at_ in self.arrived.items()
                if who == c.id and ts >= since]
-        return min(lag for _a, lag in got) if len({a for a, _l in got}) >= 10 else None
+        low = min(lag for _a, lag in got) if len({a for a, _l in got}) >= 10 else None
+        return None if low is None or (enough is not None and low <= enough) else low
 
     def last_signal_at(self, s, cid):
         c = self._c(s, cid)

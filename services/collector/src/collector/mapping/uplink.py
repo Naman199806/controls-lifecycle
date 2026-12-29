@@ -13,7 +13,9 @@ Exactly once, in order: the buffer freezes a batch (id + rows) until the API acc
 restart, resends the SAME batch id (also as the Idempotency-Key header) and the API stores each (address, ts) once.
 Time: values stamped by the PLC / server keep their time; values stamped by this PC's clock (ts_source "collector")
 are shifted by the clock skew measured from the API's Date header. A batch older than `late_after_s` is flagged
-`late` (a backfill after an outage: valid data, just not live). Each batch and each health call carries the edge
+`late` (a backfill after an outage: valid data, just not live). A backlog batch can wait at the server for its turn
+behind other connections' batches, so it is sent on its own thread and the live values keep going beside it (brief 372).
+Each batch and each health call carries the edge
 health (values per minute per machine, lag, buffer depth, last error, clock skew, NTP offset).
 """
 from __future__ import annotations
@@ -23,6 +25,7 @@ import math
 import socket
 import struct
 import time
+from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -88,6 +91,17 @@ class FlushResult:
     more: bool = False                   # stopped at MAX_BATCHES_PER_FLUSH with values still waiting
 
 
+@dataclass(frozen=True)
+class _Sent:
+    """What became of one batch."""
+    sent: int = 0
+    dropped: int = 0
+    batches: int = 0
+    late: int = 0
+    error: Optional[str] = None          # "HTTP 429" = slower (retry_after), anything else = a failure
+    retry_after: float = 0.0
+
+
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -103,13 +117,15 @@ class Uplink:
     def __init__(self, http: httpx.Client, connection_id: str, *, backoff_base: float = 5.0,
                  clock: Callable[[], float] = time.monotonic, wall: Callable[[], float] = time.time,
                  late_after_s: float = LATE_AFTER_S, ntp_server: Optional[str] = None,
-                 ntp_query: Callable[[str], float] = sntp_offset) -> None:
+                 ntp_query: Callable[[str], float] = sntp_offset, live_every_s: float = LIVE_EVERY_S) -> None:
         self._http = http
         self.connection_id = connection_id
         self.backoff_base = backoff_base
         self._clock = clock
         self._wall = wall
         self.late_after_s = late_after_s
+        self.live_every_s = live_every_s
+        self._live_at: Optional[float] = None
         self._attempts = 0
         self._next = 0.0
         self.skew_s: Optional[float] = None          # API clock minus this PC's clock, from the Date header
@@ -247,84 +263,114 @@ class Uplink:
         self._buffer = buffer
         if self._clock() < self._next:
             return FlushResult(skipped=True)
-        sent = dropped = batches = late = 0
         buffer.split_lanes(self._wall())
         error = self._send_marks(buffer)                 # first, so the rebuild of these values already knows them
         if error:
             return self._fail(0, 0, error)
-        live_at: Optional[float] = None
+        self._live_at = None
         was_live = False                                 # brief 363: a slow live upload never takes every turn
+        done: list[_Sent] = []
         more = False
         for n in range(MAX_BATCHES_PER_FLUSH):
             if n:                                        # a long catch-up: values dropped or thinned meanwhile
                 error = self._send_marks(buffer)
                 if error:
-                    return self._fail(sent, dropped, error, batches, late)
+                    done.append(_Sent(error=error))
+                    break
             b = None
-            if not was_live and (live_at is None or self._clock() - live_at >= LIVE_EVERY_S):
+            backlog = False
+            if not was_live and (self._live_at is None or self._clock() - self._live_at >= self.live_every_s):
                 b = buffer.next_batch(MAX_BATCH, live=True)
-                live_at = self._clock()
+                self._live_at = self._clock()
             was_live = b is not None
-            b = b or buffer.next_batch(MAX_BATCH) or buffer.next_batch(MAX_BATCH, live=True)
+            if b is None:
+                b = buffer.next_batch(MAX_BATCH)
+                backlog = b is not None
+                b = b or buffer.next_batch(MAX_BATCH, live=True)
             if b is None:
                 break
-            ids, items = b["ids"], b["items"]
-            clean = [(n, i) for n, i in zip(ids, items)
-                     if not (isinstance(i["value"], float) and not math.isfinite(i["value"]))]
-            if len(clean) != len(items):                         # left in the buffer by an older version: NaN is not JSON
-                buffer.shrink(b["batch_id"], [n for n, i in zip(ids, items) if (n, i) not in clean])
-                dropped += len(items) - len(clean)
-                ids, items = [n for n, _ in clean], [i for _, i in clean]
-                if not items:
-                    buffer.ack(b["batch_id"])
-                    continue
-            if not items:                                        # an empty batch (all rows dropped earlier): nothing to send
-                buffer.ack(b["batch_id"])
-                continue
-            body_items = [{"address": i["address"],
-                           "ts": self._correct(i["ts"]) if i.get("ts_source") == "collector" else i["ts"],
-                           "value": i["value"]} for i in items]
-            now = self._wall() + (self.skew_s or 0.0)
-            oldest = min(datetime.fromisoformat(i["ts"]).timestamp() for i in body_items)
-            is_late = now - oldest > self.late_after_s
-            body = {"items": body_items, "sent_at": _now_iso(), "batch_id": b["batch_id"], "seq": b["seq"],
-                    "late": is_late, "edge": self.edge_health(buffer)}
-            body["reading"], kept = self._reading(buffer)
-            t0 = self._wall()
-            try:
-                r = self._http.post(self._path("signals"), json=body, headers={"Idempotency-Key": b["batch_id"]})
-                if r.status_code == 422:                 # an API older than this collector has no "reading"
-                    body.pop("reading")
-                    r = self._http.post(self._path("signals"), json=body, headers={"Idempotency-Key": b["batch_id"]})
-            except httpx.HTTPError as e:
-                return self._fail(sent, dropped, f"{type(e).__name__}", batches, late)
-            self._note_server_time(r, t0, self._wall())
-            if r.status_code in PERMANENT:
-                times = [datetime.fromisoformat(i["ts"]) for i in body_items]
-                buffer.add_gap(min(times), max(times) + timedelta(microseconds=1), REFUSED_REASON,
-                               sorted({i["address"] for i in body_items}))
-                buffer.ack(b["batch_id"])
-                dropped += len(ids)
-                self.last_error = f"HTTP {r.status_code}: a batch of {len(ids)} was rejected and dropped"
-                log.warning("connection batch rejected", extra={"status": r.status_code, "count": len(ids)})
-                continue
-            if r.status_code == 429:                 # "slower", not a failure: wait as asked, no growing back-off
-                self._next = self._clock() + _retry_after(r)
-                return FlushResult(sent=sent, dropped=dropped, error="HTTP 429", batches=batches, late=late)
-            if r.status_code >= 300:
-                return self._fail(sent, dropped, f"HTTP {r.status_code}", batches, late)
-            buffer.ack(b["batch_id"])
-            if "reading" in body:
-                buffer.reading_sent(kept)
-            sent += len(ids)
-            batches += 1
-            late += len(ids) if is_late else 0
+            done += self._beside(buffer, b) if backlog else [self._send(buffer, b)]
+            if any(x.error for x in done):
+                break
         else:
             more = True
+        sent, dropped, batches, late = (sum(getattr(x, k) for x in done) for k in ("sent", "dropped", "batches", "late"))
+        failed = next((x for x in done if x.error and x.error != "HTTP 429"), None)
+        if failed is not None:
+            return self._fail(sent, dropped, failed.error, batches, late)
+        slower = next((x for x in done if x.error), None)
+        if slower is not None:                   # "slower", not a failure: wait as asked, no growing back-off
+            self._next = self._clock() + slower.retry_after
+            return FlushResult(sent=sent, dropped=dropped, error="HTTP 429", batches=batches, late=late)
         self._attempts = 0
         self._next = 0.0
         self.last_error = None
         return FlushResult(sent=sent, dropped=dropped, batches=batches, late=late, more=more)
+
+    def _beside(self, buffer: SignalBuffer, backlog: dict[str, Any]) -> list[_Sent]:
+        """Send a backlog batch on its own thread; while its answer is out, the live lane keeps going from this one."""
+        out: list[_Sent] = []
+        with ThreadPoolExecutor(max_workers=1, thread_name_prefix="backlog") as pool:
+            waiting = pool.submit(self._send, buffer, backlog)
+            while not wait([waiting], timeout=min(self.live_every_s, 1.0) or 0.01).done:
+                if self._clock() - (self._live_at or 0.0) < self.live_every_s:
+                    continue
+                b = buffer.next_batch(MAX_BATCH, live=True)
+                self._live_at = self._clock()
+                if b is None:
+                    continue
+                out.append(self._send(buffer, b))
+                if out[-1].error:
+                    break                        # the backlog batch is still waited for
+            return [*out, waiting.result()]
+
+    def _send(self, buffer: SignalBuffer, b: dict[str, Any]) -> _Sent:
+        """One frozen batch to the API; acked once it is accepted (or refused for good)."""
+        ids, items = b["ids"], b["items"]
+        dropped = 0
+        clean = [(n, i) for n, i in zip(ids, items)
+                 if not (isinstance(i["value"], float) and not math.isfinite(i["value"]))]
+        if len(clean) != len(items):                         # left in the buffer by an older version: NaN is not JSON
+            buffer.shrink(b["batch_id"], [n for n, i in zip(ids, items) if (n, i) not in clean])
+            dropped = len(items) - len(clean)
+            ids, items = [n for n, _ in clean], [i for _, i in clean]
+        if not items:                                        # nothing left to send (all rows dropped)
+            buffer.ack(b["batch_id"])
+            return _Sent(dropped=dropped)
+        body_items = [{"address": i["address"],
+                       "ts": self._correct(i["ts"]) if i.get("ts_source") == "collector" else i["ts"],
+                       "value": i["value"]} for i in items]
+        now = self._wall() + (self.skew_s or 0.0)
+        oldest = min(datetime.fromisoformat(i["ts"]).timestamp() for i in body_items)
+        is_late = now - oldest > self.late_after_s
+        body = {"items": body_items, "sent_at": _now_iso(), "batch_id": b["batch_id"], "seq": b["seq"],
+                "late": is_late, "edge": self.edge_health(buffer)}
+        body["reading"], kept = self._reading(buffer)
+        t0 = self._wall()
+        try:
+            r = self._http.post(self._path("signals"), json=body, headers={"Idempotency-Key": b["batch_id"]})
+            if r.status_code == 422:                 # an API older than this collector has no "reading"
+                body.pop("reading")
+                r = self._http.post(self._path("signals"), json=body, headers={"Idempotency-Key": b["batch_id"]})
+        except httpx.HTTPError as e:
+            return _Sent(dropped=dropped, error=f"{type(e).__name__}")
+        self._note_server_time(r, t0, self._wall())
+        if r.status_code in PERMANENT:
+            times = [datetime.fromisoformat(i["ts"]) for i in body_items]
+            buffer.add_gap(min(times), max(times) + timedelta(microseconds=1), REFUSED_REASON,
+                           sorted({i["address"] for i in body_items}))
+            buffer.ack(b["batch_id"])
+            self.last_error = f"HTTP {r.status_code}: a batch of {len(ids)} was rejected and dropped"
+            log.warning("connection batch rejected", extra={"status": r.status_code, "count": len(ids)})
+            return _Sent(dropped=dropped + len(ids))
+        if r.status_code == 429:
+            return _Sent(dropped=dropped, error="HTTP 429", retry_after=_retry_after(r))
+        if r.status_code >= 300:
+            return _Sent(dropped=dropped, error=f"HTTP {r.status_code}")
+        buffer.ack(b["batch_id"])
+        if "reading" in body:
+            buffer.reading_sent(kept)
+        return _Sent(sent=len(ids), dropped=dropped, batches=1, late=len(ids) if is_late else 0)
 
     def _send_marks(self, buffer: SignalBuffer) -> Optional[str]:
         return self._send_gaps(buffer) or self._send_thinned(buffer)

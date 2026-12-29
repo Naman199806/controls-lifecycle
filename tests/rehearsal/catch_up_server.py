@@ -15,6 +15,7 @@ import contextvars
 import functools
 import json
 import os
+import sys
 import threading
 import time
 
@@ -74,6 +75,7 @@ class Stopwatch:
                 got["answer"] = now - got.pop("_done")
                 got["total_server"] = now - got.pop("_in")
                 got["peak_mb"] = _peak_mb()
+                got["code"] = sys.modules["api.routes.connections"].__file__          # which version answered
                 with self.lock, open(self.out, "a", encoding="utf-8") as f:
                     f.write(json.dumps({k: v for k, v in got.items() if not k.startswith("_")}) + "\n")
             await send(message)

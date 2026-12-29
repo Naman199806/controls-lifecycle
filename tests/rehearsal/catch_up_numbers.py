@@ -79,6 +79,8 @@ def main(argv: list[str] | None = None) -> int:
     if what == "compare":
         (old, old_rows), (new, new_rows) = _read(Path(paths[0])), _read(Path(paths[1]))
         wrong = differences(old_rows, new_rows)
+        if old.get("code") and old.get("code") == new.get("code"):
+            wrong.append(f"both runs ran the same code: {new['code']}")
         if not new_rows["stops"] or not new_rows["periods"]:
             wrong.append("no rows to compare")
         print(compare_table(old, new, wrong, new_rows))

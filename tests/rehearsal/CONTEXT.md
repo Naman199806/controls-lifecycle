@@ -22,7 +22,8 @@ with what the plant did (brief 345). It proves the software and the steps. It do
 | `test_short_numbers.py` | a really full collector buffer loses nothing without a gap (pure) |
 | `outage.py`, `test_long_outage.py` | a week with no server for 60 machines: every value back exactly, rows, bytes and speed measured (362) |
 | `catch_up.py`, `catch_up_server.py` | what one backlog batch costs on the real API and Postgres, by part (363) |
-| `catch_up_week.py` | 60 machines back after a day or a week, sent by the collector's own buffer and uplink: hours taken, live delay, pages, every stop and part (363, CI `catch-up.yml`) |
+| `catch_up_week.py` | 60 machines back after a day or a week, sent by the collector's own buffer and uplink: hours taken, live delay, pages, every stop and part, where each upload's time went, peak memory; fails above 3 h (363, 372, CI `catch-up.yml`) |
+| `catch_up_numbers.py` | main's code against the branch on one runner (every row the same), and the weekly runs listed one after another (372) |
 
 ## Writes
 `--out`: `report.md`, `report.json`, `pictures/`, the collector's log. Nothing else; temporary folders are removed.

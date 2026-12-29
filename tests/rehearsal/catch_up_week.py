@@ -247,8 +247,6 @@ def run(url: str, out: Path, *, machines: int, days: float, port: int, prefix: s
                  for w in compare(truth(c["line"], machines, origin, seconds), held(url, c, origin, seconds))]
         (out / "rows.json").write_text(json.dumps(rows_from_start(url, conns, origin, int(days * 86_400))),
                                        encoding="utf-8")
-        import api.routes.connections as code
-
         entries = [json.loads(x) for x in server.phases.read_text(encoding="utf-8").splitlines()]
         halfway = [(at, s) for at, s in said if s is not None and done and at >= done / 4]
         late = [x for t in timed for x in t.late]
@@ -267,7 +265,8 @@ def run(url: str, out: Path, *, machines: int, days: float, port: int, prefix: s
                 abs((done - at) - s) / max(done - at, 60) for at, s in halfway)),
             "upload_answers": codes, "upload_errors": len(errors), "first_errors": errors[:5],
             "api_peak_mb": max((e["peak_mb"] for e in entries if e.get("peak_mb")), default=None),
-            "collector_peak_mb": _peak_mb(), "time_left_said": series, "code": str(Path(code.__file__)),
+            "collector_peak_mb": _peak_mb(), "time_left_said": series,
+            "code": entries[-1]["code"] if entries else None,
             "phases": phase_table(entries), "day": f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M}",
             "commit": os.environ.get("GITHUB_SHA", ""),
         }
