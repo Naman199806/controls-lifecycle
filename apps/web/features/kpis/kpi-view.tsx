@@ -45,7 +45,6 @@ export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: D
         {top ? <>Most time is lost to {top.reason_text ?? top.label}{top.machine_name ? <> on {top.machine_name}</> : null}: {minutesText(top.minutes)} in {top.events} stop{top.events === 1 ? "" : "s"}.</>
           : "No unplanned stops in this period."}
       </Answer>
-      {lineId && <SourceNote lineId={lineId} from={data.window.start} to={data.window.end} />}
       <DowntimeSource down={data.downtime} lineId={lineId} sourceLine={null} />
       {lineId && top?.machine_id && <div><WhatIfLink lineId={lineId} machineId={top.machine_id} reason={top.reason_code ?? top.reason_text} /></div>}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -130,6 +129,8 @@ export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: D
       <p className="text-sm text-ink-muted"><Explain term="quality" /> <MetricValue kpi="quality" value={fromRatio(c.quality)} owner={owner} period={period} />: {formatCount(i.good_count)} good · {formatCount(i.scrap_count)} scrap.</p>
       <HowComputed oee={c} />
       </Details>
+      {/* brief 373: last, because it arrives after the numbers and must not push them down */}
+      {lineId && <SourceNote lineId={lineId} from={data.window.start} to={data.window.end} />}
     </div>
   );
 }
