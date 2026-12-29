@@ -38,7 +38,7 @@ function ReadingsCard() {
           {data.lines.map((l) => <li key={l.data}><span className="font-medium text-ink">{l.data}:</span> {l.kept}<span className="text-ink-muted"> — {l.detail}</span></li>)}
         </ul>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <Field label="Raw readings (days)" hint="1 to 60"><Input type="number" min={1} max={60} value={raw ?? data.raw_days} onChange={(e) => setRaw(e.target.value)} /></Field>
+          <Field label="Raw readings (days)" hint="1 to 60. Not yet for values from live connections, which are kept"><Input type="number" min={1} max={60} value={raw ?? data.raw_days} onChange={(e) => setRaw(e.target.value)} /></Field>
           <Field label="Per-minute values (days)" hint="30 to 800"><Input type="number" min={30} max={800} value={minute ?? data.minute_days} onChange={(e) => setMinute(e.target.value)} /></Field>
           <Field label="Per-hour values (days)" hint="Empty: kept"><Input type="number" min={395} max={3650} value={hv} onChange={(e) => setHour(e.target.value)} /></Field>
         </div>

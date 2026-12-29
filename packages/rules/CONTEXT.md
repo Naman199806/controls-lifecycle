@@ -13,6 +13,7 @@ Deterministic verdicts (`engine.py`), OEE and line KPIs (`kpi.py`, `live_kpi.py`
 `try_change.py` (brief 347): the gate around a what-if asked at one machine (no number under 5 production days or 5 stops of the kind), which `line_sim` change a plain choice means, the assumed values, and where a later measurement fell against the estimate. It simulates nothing.
 `downtime.py` (brief 357): which record a downtime figure comes from (stop log, else failure work orders, never added), the one meaning of downtime, and where the two records differ. Every screen uses it. The line health report's tables time work orders by it (brief 364).
 `kpi_check.py` (briefs 161, 369): the plant's export beside what we compute from it, and our live number beside theirs per shift. A difference is split into fixed causes; the rest is "not explained" and never spread. A live number is never filled from the export.
+`machine_test.py` (brief 374): pass, fail or cannot say for one guided run on one machine, from fixed limits, with the likely cause of each failure.
 `one_source.py` (brief 373): puts the counted pieces in order for "which source, and where it changes". The choice itself is made in the database (`0373`), so every reader gets the same rows.
 `machine_help.py` (brief 344): the earlier fixes of a stop as one line each with a count, and when "I'm on it" lets go (5 minutes of running).
 

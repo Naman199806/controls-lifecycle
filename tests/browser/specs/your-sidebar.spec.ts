@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /**
  * Briefs 221, 231 and 246: your sidebar. Mock project (offline web build: preferences live in this browser, labelled sample).
@@ -33,6 +33,11 @@ async function as(page: Page, { persona = "maintenance", tenant = ACME, pins = p
 const primary = (page: Page) => page.getByRole("navigation", { name: "Primary" });
 const pinned = (page: Page) => primary(page).locator("[data-nav-pins] a, [data-nav-group] a");
 const panel = (page: Page) => page.getByRole("dialog", { name: "Customize sidebar" });
+/** Brief 375: the sections sit under All pages. */
+async function openAll(page: Page, within: Locator = primary(page)) {
+  const all = within.getByRole("button", { name: /^All pages/ });
+  if ((await all.getAttribute("aria-expanded")) === "false") await all.click();
+}
 const header = (page: Page, name: string) => primary(page).getByRole("button", { name: new RegExp(`^${name}(\\s*\\d+.*)?$`) });
 
 async function ready(page: Page) {
@@ -63,6 +68,7 @@ test.describe("your sidebar @ 1440", () => {
       await page.goto("/reports");
       await ready(page);
       await expect(pinned(page)).toHaveText(["Home"]);
+      await openAll(page);
       for (const name of ["Me", dept]) await expect(header(page, name)).toBeVisible();   // Setup is for admins only
       await expect(primary(page).locator('[data-nav-section="area"] a')).toHaveText(labels);
     });
@@ -81,9 +87,9 @@ test.describe("your sidebar @ 1440", () => {
     await as(page, { persona: "engineer" });
     await page.goto("/");
     await ready(page);
-    await expect(header(page, "Production")).toHaveAttribute("aria-expanded", "true");
-    await primary(page).getByRole("link", { name: "Tickets" }).click();
+    await primary(page).locator("[data-nav-tasks]").getByRole("link", { name: "Tickets" }).click();
     await expect(page).toHaveURL(/\/tickets$/);
+    await openAll(page);
     await primary(page).getByRole("link", { name: "Projects" }).click();
     await expect(page).toHaveURL(/\/projects$/);
     await page.goto("/work-orders");
@@ -223,14 +229,14 @@ test.describe("your sidebar @ 1440", () => {
     await expect(page).toHaveURL(/\/reports$/);
   });
 
-  test("the collapsed rail shows the pins and one flyout per section", async ({ page }) => {
+  test("the collapsed rail shows the pins, and All pages widens it", async ({ page }) => {
     await as(page);
     await page.goto("/");
     await ready(page);
     await page.getByRole("button", { name: "Collapse menu" }).click();
-    await expect(primary(page).getByRole("link", { name: "Incidents" })).toBeVisible();
-    await primary(page).getByRole("list", { name: "Sections" }).getByRole("button", { name: /^Maintenance/ }).click();
-    await expect(primary(page).getByRole("group", { name: "Maintenance modules" }).getByRole("link", { name: "Work orders" })).toBeVisible();
+    await expect(primary(page).locator("[data-nav-pins]").getByRole("link", { name: "Incidents" })).toBeVisible();
+    await primary(page).getByRole("button", { name: /^All pages/ }).click();
+    await expect(primary(page).locator('[data-nav-section="area"]').getByRole("link", { name: "Work orders" })).toBeVisible();
   });
 });
 

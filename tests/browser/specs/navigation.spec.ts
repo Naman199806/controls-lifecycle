@@ -50,11 +50,11 @@ async function allLines(page: import("@playwright/test").Page) {
 }
 
 test.describe("navigation", () => {
-  test("sidebar (briefs 231, 246): pins, then Me, the department's section and Setup; focus order skip link, Go to…, Home, Me", async ({ page }) => {
+  test("sidebar (briefs 231, 246): pins, then Me, the department's section and Setup; focus order skip link, Go to…, Home, start entries, All pages", async ({ page }) => {
     await page.goto("/");
     const primary = page.getByRole("navigation", { name: "Primary" });
     await expect(primary.locator("[data-nav-ready]")).toHaveAttribute("data-nav-ready", "true");
-    await expect(primary.locator("[data-nav-section]")).toHaveCount(3);
+    await expect(primary.locator("[data-nav-tasks] a").first()).toBeVisible();
     await expect(primary.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
 
     await page.keyboard.press("Tab");
@@ -64,8 +64,12 @@ test.describe("navigation", () => {
     await expect(primary.getByRole("searchbox", { name: "Go to…" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(primary.getByRole("link", { name: "Home" })).toBeFocused();
+    for (const link of await primary.locator("[data-nav-tasks] a").all()) {
+      await page.keyboard.press("Tab");
+      await expect(link).toBeFocused();
+    }
     await page.keyboard.press("Tab");
-    await expect(primary.getByRole("button", { name: /^Me/ })).toBeFocused();
+    await expect(primary.getByRole("button", { name: /^All pages/ })).toBeFocused();
   });
 
   test("home → line → switch line → every line section → machine → every machine section → search → back", async ({ page }) => {
@@ -181,7 +185,7 @@ test.describe("navigation", () => {
     await page.goto(`/lines/${LINE.id}`);
     const bar = page.getByRole("navigation", { name: "Phone" });
     await expect(bar.getByRole("link")).toHaveText(["Home", "Lines", "Incidents"]);
-    await expect(bar.getByRole("button")).toHaveText(["Search", "More"]);
+    await expect(bar.getByRole("button")).toHaveText(["", "Search", "More"]);   // the unnamed one is the round capture button
     await page.getByRole("button", { name: "Capture", exact: true }).click();
     await expect(page.getByRole("dialog", { name: "Capture" }).getByRole("link", { name: "Voice mode" })).toHaveAttribute("href", `/voice/${LINE.id}`);
     await page.keyboard.press("Escape");
@@ -189,6 +193,7 @@ test.describe("navigation", () => {
     const drawer = page.getByRole("dialog", { name: "Navigation" });
     // the same sections; one shuts and opens again on a tap
     await expect(drawer.getByRole("link", { name: "Tickets" })).toBeVisible();
+    await drawer.getByRole("button", { name: /^All pages/ }).click();
     await drawer.getByRole("button", { name: "Setup" }).click();
     await expect(drawer.getByRole("link", { name: "Settings", exact: true })).toBeHidden();
     await drawer.getByRole("button", { name: "Setup" }).click();

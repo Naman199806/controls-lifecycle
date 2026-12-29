@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /**
  * Brief 231: the sidebar's five sections, the merged pages' tabs, company › plant › department › line, and the
@@ -6,6 +6,11 @@ import { expect, test, type Page } from "@playwright/test";
  * the lead-owned playwright config picks it up.
  */
 const primary = (page: Page) => page.getByRole("navigation", { name: "Primary" });
+/** Brief 375: the sections sit under All pages. */
+async function openAll(page: Page, within: Locator = primary(page)) {
+  const all = within.getByRole("button", { name: /^All pages/ });
+  if ((await all.getAttribute("aria-expanded")) === "false") await all.click();
+}
 const section = (page: Page, key: string) => primary(page).locator(`[data-nav-section="${key}"]`);
 
 async function ready(page: Page) {
@@ -15,7 +20,8 @@ async function ready(page: Page) {
 test("Me, the department's section and Setup; a line owner's section is production's row (brief 246)", async ({ page }) => {
   await page.goto("/");
   await ready(page);
-  await expect(primary(page).locator("[data-nav-section] > button > span:first-child")).toHaveText(["Me", "Production", "Setup"]);
+  await openAll(page);
+  await expect(primary(page).locator("[data-nav-section] > button > span:first-child")).toHaveText(["Me", "Production", "Setup", "Other pages"]);
   await expect(section(page, "area").getByRole("link")).toHaveText(["My lines", "Tickets", "Floor view", "Operator rounds", "Changeovers", /^Weekly review/, "Line book", "Projects"]);
   await expect(section(page, "me").getByRole("link")).toHaveText(["My overview", "My work", "My scorecard", "My contribution", "My goals", /^My alerts/]);
 });

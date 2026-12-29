@@ -29,6 +29,7 @@ import {
   filterRows, kindLabel, mapBody, mapProblems, roleLabel, setupCommand, staleReason, statusBadge, timeline, type MapRow,
 } from "./logic";
 import type { ConnEvent, Connection, Health, Preview, SignalRole } from "./types";
+import { MachineTestLink } from "@/features/machine-test/link";
 
 function Steps({ at, reached, done, onPick }: { at: number; reached: number; done: boolean; onPick: (i: number) => void }) {
   return (
@@ -385,6 +386,7 @@ export function ConnectionWizard({ id }: { id: string }) {
           <h2 className="text-sm font-semibold text-ink">{c.endpoint_label}</h2>
           <Badge tone="neutral">{kindLabel(c.kind)}</Badge>
           <Badge tone={statusBadge(c).tone}>{statusBadge(c).label}</Badge>
+          {c.last_seen && <MachineTestLink connectionId={c.id} />}
         </div>
       </div>
       <Steps at={step} reached={reached} done={c.status === "on"} onPick={setStep} />

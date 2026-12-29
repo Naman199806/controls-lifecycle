@@ -9,6 +9,21 @@ Who: **M** plant manager, **T** maintenance technician, **L** line owner / engin
 Verdicts: **Main** = in the main sidebar, **More** = under "More tools" (shut by default, still found by "Go to…"),
 **Merged → X** = same job as X; the old URL stays and opens X.
 
+## What the menu starts with (brief 375)
+
+Home, then up to five entries chosen by the role's commonest tasks, then **All pages** (every other page, searchable with
+"Go to…" and Ctrl K). The sections below are what is inside All pages. A person's own pins come first and are not changed;
+start entries only fill what is left of seven.
+
+| Who | Starts with |
+|---|---|
+| Operator | Operator rounds, Incidents, Floor view, Capture a fix, Line book |
+| Maintenance | My work, Work orders, Incidents, Spares, My machines |
+| Line owner | My lines, Weekly review, Tickets, Floor view, Operator rounds |
+| Plant manager | Plant, Weekly review, Reports, Projects, Goals |
+| IT / Controls | Connect data, Data health, Settings (admins), What changed, Tickets |
+| Quality | Tickets, Incidents, Reports, Weekly review, Line book |
+
 ## Sidebar
 
 Home stays on top, alone. Then five sections and "More tools" (6 sections in all, at most 6 items each).

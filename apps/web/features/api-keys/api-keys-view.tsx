@@ -180,7 +180,6 @@ export function ApiKeysView() {
           {revokeError != null && <div className="mb-3"><ErrorNotice error={revokeError} /></div>}
           <DataTable<ApiKey> tableId="api-keys" label={t("apikeys.title")} noun={{ one: t("apikeys.one"), many: t("apikeys.many") }} columns={columns} rows={keys} error={error}
             rowId={(k) => k.id} rowTestId="api-key-row" csvName="api-keys" maxHeightClass="max-h-none"
-            toolbar={keys && keys.length > 0 ? createBtn : undefined}
             empty={<EmptyState title={t("apikeys.empty_title")} body={t("apikeys.empty_body")} action={createBtn} />} />
         </div>
       </Card>

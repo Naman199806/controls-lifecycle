@@ -2853,6 +2853,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/connections/{connection_id}/machine-tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Machine Tests */
+        get: operations["list_machine_tests_connections__connection_id__machine_tests_get"];
+        put?: never;
+        /** Start Machine Test */
+        post: operations["start_machine_test_connections__connection_id__machine_tests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/connections/{connection_id}/map": {
         parameters: {
             query?: never;
@@ -8488,6 +8506,57 @@ export interface paths {
         post?: never;
         /** Delete Fault Code */
         delete: operations["delete_fault_code_machine_record_fault_codes__fault_code_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machine-tests/{machine_test_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Machine Test */
+        get: operations["get_machine_test_machine_tests__machine_test_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machine-tests/{machine_test_id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop Machine Test */
+        post: operations["stop_machine_test_machine_tests__machine_test_id__stop_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machine-tests/{machine_test_id}/taps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tap Machine Test */
+        post: operations["tap_machine_test_machine_tests__machine_test_id__taps_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -37864,6 +37933,201 @@ export interface components {
              */
             role: "operator" | "technician" | "engineer";
             sections: components["schemas"]["Sections"];
+        };
+        /** MachineTestLimits */
+        MachineTestLimits: {
+            /** Clock S */
+            clock_s: number;
+            /** Counter Read S */
+            counter_read_s: number;
+            /** Late P95 S */
+            late_p95_s: number;
+            /** Min Minutes */
+            min_minutes: number;
+            /** Minutes */
+            minutes: number;
+            /** Pull Minutes */
+            pull_minutes: number;
+            /** Read Share */
+            read_share: number;
+            /** Stop S */
+            stop_s: number;
+        };
+        /** MachineTestLine */
+        MachineTestLine: {
+            /**
+             * Cause
+             * @description The likely cause of a failure, by fixed rules
+             */
+            cause: string | null;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "stops_seen" | "stops_unseen" | "parts" | "outage" | "clock" | "lateness" | "read_share";
+            /**
+             * Ours
+             * @description What we measured
+             */
+            ours: number | null;
+            /**
+             * Reason
+             * @description Why it cannot say
+             */
+            reason: string | null;
+            /**
+             * Theirs
+             * @description What the person saw, or the limit
+             */
+            theirs: number | null;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "pass" | "fail" | "cannot_say" | "not_tried";
+        };
+        /** MachineTestPage */
+        MachineTestPage: {
+            /** Items */
+            items: components["schemas"]["MachineTestRun"][];
+        };
+        /** MachineTestReport */
+        MachineTestReport: {
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            /** Clock Corrected */
+            clock_corrected: boolean;
+            /** Endpoint Label */
+            endpoint_label: string;
+            /**
+             * Kept At
+             * @description Since when the result is kept as it is; none while it can still change
+             */
+            kept_at?: string | null;
+            /** Line Name */
+            line_name: string | null;
+            /** Lines */
+            lines: components["schemas"]["MachineTestLine"][];
+            /**
+             * Overall
+             * @enum {string}
+             */
+            overall: "pass" | "fail" | "cannot_say" | "not_tried";
+            run: components["schemas"]["MachineTestRun"];
+            /** Stops */
+            stops: components["schemas"]["MachineTestStop"][];
+            /** Taps */
+            taps: components["schemas"]["MachineTestTap"][];
+        };
+        /** MachineTestRun */
+        MachineTestRun: {
+            /**
+             * Connection Id
+             * Format: uuid
+             */
+            connection_id: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            limits: components["schemas"]["MachineTestLimits"];
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string | null;
+            /** Person Name */
+            person_name: string;
+            /** Running */
+            running: boolean;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "simulator" | "real" | "unknown";
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Stopped At */
+            stopped_at: string | null;
+        };
+        /** MachineTestStartIn */
+        MachineTestStartIn: {
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /**
+             * Minutes
+             * @default 120
+             */
+            minutes: number;
+            /** Person Name */
+            person_name: string;
+            /** Plc Cycle S */
+            plc_cycle_s?: number | null;
+        };
+        /** MachineTestStop */
+        MachineTestStop: {
+            /** Ok */
+            ok: boolean;
+            /** Ours End */
+            ours_end: string | null;
+            /** Ours Start */
+            ours_start: string | null;
+            /** Theirs End */
+            theirs_end: string | null;
+            /** Theirs Start */
+            theirs_start: string | null;
+        };
+        /** MachineTestTap */
+        MachineTestTap: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "stopped" | "running" | "counter_start" | "counter_end" | "cable_out" | "cable_in" | "cable_skip" | "undo";
+            /** Value */
+            value: number | null;
+        };
+        /** MachineTestTapIn */
+        MachineTestTapIn: {
+            /**
+             * Ago S
+             * @default 0
+             */
+            ago_s: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "stopped" | "running" | "counter_start" | "counter_end" | "cable_out" | "cable_in" | "cable_skip" | "undo";
+            /** Value */
+            value?: number | null;
         };
         /** MachineTrustOut */
         MachineTrustOut: {
@@ -67529,6 +67793,72 @@ export interface operations {
             };
         };
     };
+    list_machine_tests_connections__connection_id__machine_tests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineTestPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_machine_test_connections__connection_id__machine_tests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MachineTestStartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineTestReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_map_connections__connection_id__map_get: {
         parameters: {
             query?: never;
@@ -79707,6 +80037,103 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_machine_test_machine_tests__machine_test_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_test_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineTestReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_machine_test_machine_tests__machine_test_id__stop_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_test_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineTestReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tap_machine_test_machine_tests__machine_test_id__taps_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_test_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MachineTestTapIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineTestReport"];
+                };
             };
             /** @description Validation Error */
             422: {

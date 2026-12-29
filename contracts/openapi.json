@@ -51681,6 +51681,528 @@
         "title": "MachineSummaryOut",
         "type": "object"
       },
+      "MachineTestLimits": {
+        "properties": {
+          "clock_s": {
+            "title": "Clock S",
+            "type": "number"
+          },
+          "counter_read_s": {
+            "title": "Counter Read S",
+            "type": "number"
+          },
+          "late_p95_s": {
+            "title": "Late P95 S",
+            "type": "number"
+          },
+          "min_minutes": {
+            "title": "Min Minutes",
+            "type": "integer"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "pull_minutes": {
+            "title": "Pull Minutes",
+            "type": "number"
+          },
+          "read_share": {
+            "title": "Read Share",
+            "type": "number"
+          },
+          "stop_s": {
+            "title": "Stop S",
+            "type": "number"
+          }
+        },
+        "required": [
+          "minutes",
+          "stop_s",
+          "counter_read_s",
+          "clock_s",
+          "late_p95_s",
+          "read_share",
+          "min_minutes",
+          "pull_minutes"
+        ],
+        "title": "MachineTestLimits",
+        "type": "object"
+      },
+      "MachineTestLine": {
+        "properties": {
+          "cause": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The likely cause of a failure, by fixed rules",
+            "title": "Cause"
+          },
+          "key": {
+            "enum": [
+              "stops_seen",
+              "stops_unseen",
+              "parts",
+              "outage",
+              "clock",
+              "lateness",
+              "read_share"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "ours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What we measured",
+            "title": "Ours"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it cannot say",
+            "title": "Reason"
+          },
+          "theirs": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the person saw, or the limit",
+            "title": "Theirs"
+          },
+          "verdict": {
+            "enum": [
+              "pass",
+              "fail",
+              "cannot_say",
+              "not_tried"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "verdict",
+          "theirs",
+          "ours",
+          "reason",
+          "cause"
+        ],
+        "title": "MachineTestLine",
+        "type": "object"
+      },
+      "MachineTestPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MachineTestRun"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "MachineTestPage",
+        "type": "object"
+      },
+      "MachineTestReport": {
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "clock_corrected": {
+            "title": "Clock Corrected",
+            "type": "boolean"
+          },
+          "endpoint_label": {
+            "title": "Endpoint Label",
+            "type": "string"
+          },
+          "kept_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Since when the result is kept as it is; none while it can still change",
+            "title": "Kept At"
+          },
+          "line_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Name"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/MachineTestLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "overall": {
+            "enum": [
+              "pass",
+              "fail",
+              "cannot_say",
+              "not_tried"
+            ],
+            "title": "Overall",
+            "type": "string"
+          },
+          "run": {
+            "$ref": "#/components/schemas/MachineTestRun"
+          },
+          "stops": {
+            "items": {
+              "$ref": "#/components/schemas/MachineTestStop"
+            },
+            "title": "Stops",
+            "type": "array"
+          },
+          "taps": {
+            "items": {
+              "$ref": "#/components/schemas/MachineTestTap"
+            },
+            "title": "Taps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "run",
+          "as_of",
+          "endpoint_label",
+          "line_name",
+          "clock_corrected",
+          "taps",
+          "overall",
+          "lines",
+          "stops"
+        ],
+        "title": "MachineTestReport",
+        "type": "object"
+      },
+      "MachineTestRun": {
+        "properties": {
+          "connection_id": {
+            "format": "uuid",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/MachineTestLimits"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "person_name": {
+            "title": "Person Name",
+            "type": "string"
+          },
+          "running": {
+            "title": "Running",
+            "type": "boolean"
+          },
+          "source": {
+            "enum": [
+              "simulator",
+              "real",
+              "unknown"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "stopped_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stopped At"
+          }
+        },
+        "required": [
+          "id",
+          "connection_id",
+          "machine_id",
+          "machine_name",
+          "person_name",
+          "started_at",
+          "ends_at",
+          "stopped_at",
+          "running",
+          "source",
+          "limits"
+        ],
+        "title": "MachineTestRun",
+        "type": "object"
+      },
+      "MachineTestStartIn": {
+        "additionalProperties": false,
+        "properties": {
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "minutes": {
+            "default": 120,
+            "maximum": 480.0,
+            "minimum": 30.0,
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "person_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Person Name",
+            "type": "string"
+          },
+          "plc_cycle_s": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 600.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plc Cycle S"
+          }
+        },
+        "required": [
+          "machine_id",
+          "person_name"
+        ],
+        "title": "MachineTestStartIn",
+        "type": "object"
+      },
+      "MachineTestStop": {
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "ours_end": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ours End"
+          },
+          "ours_start": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ours Start"
+          },
+          "theirs_end": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Theirs End"
+          },
+          "theirs_start": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Theirs Start"
+          }
+        },
+        "required": [
+          "theirs_start",
+          "theirs_end",
+          "ours_start",
+          "ours_end",
+          "ok"
+        ],
+        "title": "MachineTestStop",
+        "type": "object"
+      },
+      "MachineTestTap": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "stopped",
+              "running",
+              "counter_start",
+              "counter_end",
+              "cable_out",
+              "cable_in",
+              "cable_skip",
+              "undo"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "kind",
+          "at",
+          "value"
+        ],
+        "title": "MachineTestTap",
+        "type": "object"
+      },
+      "MachineTestTapIn": {
+        "additionalProperties": false,
+        "properties": {
+          "ago_s": {
+            "default": 0,
+            "maximum": 3600.0,
+            "minimum": 0.0,
+            "title": "Ago S",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "stopped",
+              "running",
+              "counter_start",
+              "counter_end",
+              "cable_out",
+              "cable_in",
+              "cable_skip",
+              "undo"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "id",
+          "kind"
+        ],
+        "title": "MachineTestTapIn",
+        "type": "object"
+      },
       "MachineTrustOut": {
         "properties": {
           "kpis": {
@@ -129086,6 +129608,100 @@
         ]
       }
     },
+    "/connections/{connection_id}/machine-tests": {
+      "get": {
+        "operationId": "list_machine_tests_connections__connection_id__machine_tests_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineTestPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Machine Tests",
+        "tags": [
+          "connections"
+        ]
+      },
+      "post": {
+        "operationId": "start_machine_test_connections__connection_id__machine_tests_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MachineTestStartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineTestReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Machine Test",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
     "/connections/{connection_id}/map": {
       "get": {
         "operationId": "get_map_connections__connection_id__map_get",
@@ -149116,6 +149732,145 @@
         "summary": "Delete Fault Code",
         "tags": [
           "machine-record"
+        ]
+      }
+    },
+    "/machine-tests/{machine_test_id}": {
+      "get": {
+        "operationId": "get_machine_test_machine_tests__machine_test_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_test_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Test Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineTestReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Machine Test",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/machine-tests/{machine_test_id}/stop": {
+      "post": {
+        "operationId": "stop_machine_test_machine_tests__machine_test_id__stop_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_test_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Test Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineTestReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stop Machine Test",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/machine-tests/{machine_test_id}/taps": {
+      "post": {
+        "operationId": "tap_machine_test_machine_tests__machine_test_id__taps_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_test_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Test Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MachineTestTapIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineTestReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tap Machine Test",
+        "tags": [
+          "connections"
         ]
       }
     },

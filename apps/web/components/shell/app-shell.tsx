@@ -17,18 +17,20 @@ import type { PaletteContext } from "@/features/search/command-palette";
 import { InboxBell } from "@/features/notifications/inbox-bell";
 import { SidebarTourButton } from "@/features/tour";
 import { VoiceFab } from "@/features/voice/voice-fab";
+import { openCapture } from "@/features/capture/capture-state";
 import { ContextBar, useRouteContext, useTrail } from "./context-bar";
 import { Icon } from "./icons";
 import { activeKey, allowed, navKey, pinItems } from "@/features/sidebar-prefs/logic";
 import { PAGES } from "@/features/sidebar-prefs/pages";
 import { buildSections } from "@/features/sidebar-prefs/sections";
+import { restSection, startItems } from "@/features/sidebar-prefs/start";
 import { SidebarPrefsProvider, useSidebar } from "@/features/sidebar-prefs/provider";
 import { hiddenNote, overflowNote } from "./customize-notes";
 import { focusKeep, isActive, phoneBar, pendingLabel, type BadgeCounts, type Me } from "./nav-items";
 import { MergedPageTabs } from "./page-tabs";
 import { NewTicketButton, NewTicketShortcut } from "./new-ticket-button";
 import { NavSearch, NavSearchResults } from "./nav-search";
-import { NavLink, NavSectionBlock, RailSection, useSectionState } from "./nav-section";
+import { AllPages, NavLink, NavSectionBlock, useSectionState } from "./nav-section";
 import { PersonaMenu } from "./persona-menu";
 import { RoleBanner } from "./role-banner";
 import { NoJobNotice } from "@/features/personas/no-job-notice";
@@ -40,8 +42,8 @@ import { Wordmark } from "./wordmark";
 import { RouteFocus } from "./route-focus";
 
 /**
- * App shell (brief 103). Desktop: a left sidebar that can collapse to icons (brief 231: the pins, then Me, My area,
- * Work, Know and Setup sections that fold, a "Go to…" box on top, and in the icon rail one flyout per section), and
+ * App shell (brief 103). Desktop: a left sidebar that can collapse to icons (brief 375: a "Go to…" box, the pins,
+ * the role's start entries, and All pages holding the sections that fold; seven entries to start with), and
  * a context bar on top (company › plant › department › line › machine, plus Search). Phone: a slim top bar, the
  * context bar, and a bottom bar Home · Lines · Incidents · Search · More (More opens the full menu).
  * Ctrl/⌘ K opens search everywhere. Brief 104: the sidebar and phone bar follow the persona (engineer, manager,
@@ -212,7 +214,8 @@ function NavList({ pathname, review, onNavigate, collapsed }: {
   pathname: string | null; review: BadgeCounts["review"]; onNavigate?: () => void; collapsed?: boolean;
 }) {
   const { t } = useShellT();
-  const { persona, homeLineId, admin } = usePersona();
+  const { persona, homeLineId, admin, profile } = usePersona();
+  const { collapsed: railed, toggleCollapsed } = useShell();
   const { lastLine, openSearch } = useShell();
   const { sidebar } = useFocus();
   const { role } = useRole();
@@ -226,20 +229,29 @@ function NavList({ pathname, review, onNavigate, collapsed }: {
   const top = focusOn ? sidebar.items : pins;
   const can = (key: string) => allowed(key, ctx);
   const keep = focusOn ? focusKeep(sidebar.items, sidebar.more) : null;
-  const sections = buildSections({ role, department: position.departmentKey, level: position.level }, { can, admin, me })
+  const own = buildSections({ role, department: position.departmentKey, level: position.level }, { can, admin, me });
+  // Brief 375: the start entries under the pins; everything else is in the sections, under All pages.
+  const operator = profile?.operator_home ?? (profile?.job === "operator" && persona === "maintenance");
+  // Shown as soon as the role is known, like the pins: saved pins that arrive later take their places.
+  const tasks = focusOn || !role ? [] : startItems({ role, department: position.departmentKey, operator }, can, pins.map(navKey));
+  const sections = [...own, restSection(own, can)]
     .map((s) => (keep ? { ...s, items: s.items.filter(keep) } : s)).filter((s) => s.items.length > 0);
-  // One entry lights: a pin first, else the section's.
-  const on = activeKey(pathname, [...top, ...sections.flatMap((s) => s.items)]);
-  const pinnedOn = top.some((i) => navKey(i) === on);
-  const current = pinnedOn ? null : sections.find((s) => s.items.some((i) => navKey(i) === on))?.key ?? null;
-  const { isOpen, toggle } = useSectionState(current, pathname);
+  const inside = sections.flatMap((s) => s.items);
+  // One entry lights: a pin or a start entry first, else the one under All pages.
+  const on = activeKey(pathname, [...top, ...tasks, ...inside]);
+  const onTop = [...top, ...tasks].some((i) => navKey(i) === on);
+  const current = onTop ? null : sections.find((s) => s.items.some((i) => navKey(i) === on))?.key ?? null;
+  const { isOpen, toggle } = useSectionState(current, pathname, current !== null);
+  const allOpen = isOpen("all");
+  const openAll = () => {
+    if (!collapsed) { toggle("all"); return; }
+    if (railed) toggleCollapsed();
+    if (!allOpen) toggle("all");
+  };
   const [query, setQuery] = useState("");
-  const [fly, setFly] = useState<{ path: string | null; key: string } | null>(null);
-  const flyKey = fly && fly.path === pathname ? fly.key : null;     // a flyout closes when the page changes
-  const closeFly = useCallback(() => setFly(null), []);
   const listId = useId();
   const link = { activeKey: on, badges, lineId, me, onNavigate, collapsed };
-  const sectionLink = { ...link, activeKey: pinnedOn ? null : on };
+  const sectionLink = { ...link, activeKey: onTop ? null : on };
   const headed = focusOn ? [] : view.groups.filter((g) => pins.some((p) => p.group === g));
   const plain = focusOn ? sidebar.items : pins.filter((p) => !p.group);
   // "Go to…": the pins under their own names, then every other page this person can open.
@@ -271,18 +283,14 @@ function NavList({ pathname, review, onNavigate, collapsed }: {
           {!focusOn && !collapsed && (view.hidden > 0 || view.overflow > 0) && (
             <p data-nav-note className="px-3 py-1 text-xs text-sidebar-ink/70">{view.hidden > 0 ? hiddenNote(view.hidden) : overflowNote(view.overflow)}</p>
           )}
-          {collapsed ? (
-            <ul className="space-y-0.5 border-t border-white/10 pt-1" aria-label={t("shell.sections")}>
-              {sections.map((s) => (
-                <RailSection key={s.key} section={s} current={current === s.key} open={flyKey === s.key}
-                  onOpen={() => setFly({ path: pathname, key: s.key })} onClose={closeFly} {...sectionLink} />
-              ))}
+          {tasks.length > 0 && (
+            <ul data-nav-tasks aria-label={t("shell.tasks")} className={cx("space-y-0.5", collapsed && "border-t border-white/10 pt-1")}>
+              {tasks.map((item) => <NavLink key={navKey(item)} item={item} {...link} />)}
             </ul>
-          ) : (
-            <div className="border-t border-white/10 pt-1">
-              {sections.map((s) => <NavSectionBlock key={s.key} section={s} open={isOpen(s.key)} onToggle={() => toggle(s.key)} current={current === s.key} {...sectionLink} />)}
-            </div>
           )}
+          <AllPages open={allOpen} onToggle={openAll} current={current !== null} items={inside} badges={badges} collapsed={collapsed}>
+            {sections.map((s) => <NavSectionBlock key={s.key} section={s} open={isOpen(s.key)} onToggle={() => toggle(s.key)} current={current === s.key} {...sectionLink} />)}
+          </AllPages>
         </div>
       )}
     </div>
@@ -328,28 +336,43 @@ function PhoneBar({ items, pathname, onSearch, onMore, moreOpen }: {
   items: ReturnType<typeof phoneBar>; pathname: string; onSearch: () => void; onMore: () => void; moreOpen: boolean;
 }) {
   const { t } = useShellT();
+  const onVoice = pathname === "/voice" || pathname.startsWith("/voice/");
   const BTN = "flex h-16 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent";
   return (
     <nav data-shell-chrome aria-label={t("shell.phone")} className="fixed inset-x-0 bottom-0 z-30 flex border-t border-white/5 bg-sidebar pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
-      {items.map((p) => {
+      {items.map((p, i) => {
+        const capture = i === 2 && !onVoice ? <CaptureTab key="capture" /> : null;
         if (p.href) {
           const href = p.href;
           const on = p.href === "/" ? pathname === "/" : isActive({ href: p.href, label: p.label, icon: p.icon, also: p.href === "/lines" ? ["/plants", "/machines"] : [] }, pathname);
-          return (
+          return [capture, (
             <Link key={p.label} href={href} aria-current={on ? "page" : undefined} className={cx(BTN, on ? "text-white" : "text-sidebar-ink/80")}>
               <Icon name={p.icon} className={cx("size-5", on && "text-accent")} />{navLabel(t, p.label)}
             </Link>
-          );
+          )];
         }
-        return (
+        return [capture, (
           <button key={p.label} type="button" onClick={p.action === "search" ? onSearch : onMore}
             aria-expanded={p.action === "more" ? moreOpen : undefined} aria-controls={p.action === "more" ? "nav-drawer" : undefined}
             className={cx(BTN, "text-sidebar-ink/80")}>
             <Icon name={p.icon} className="size-5" />{navLabel(t, p.label)}
           </button>
-        );
+        )];
       })}
     </nav>
+  );
+}
+
+/** The round capture button (brief 256) sits in the bar (brief 375): floating, it covered text and buttons. */
+function CaptureTab() {
+  const { t } = useShellT();
+  return (
+    <div className="flex h-16 flex-1 items-center justify-center">
+      <button type="button" onClick={() => openCapture()} aria-label={t("shell.capture")} data-capture-fab
+        className="grid size-12 place-items-center rounded-full bg-accent text-accent-ink hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+        <svg viewBox="0 0 16 16" aria-hidden className="size-6" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round"><path d="M8 2.5v11M2.5 8h11" /></svg>
+      </button>
+    </div>
   );
 }
 

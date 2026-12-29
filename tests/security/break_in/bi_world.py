@@ -55,7 +55,7 @@ TABLES: dict[str, tuple[str, ...]] = {
     "work_order_id": ("work_order",), "summary_id": ("job_summary",), "tag_id": ("machine_tag",),
     "pfmea_item_id": ("pfmea_item",), "extraction_id": ("extraction",), "rfq_id": ("rfq",),
     "storeroom_id": ("storeroom",), "walkdown_id": ("walkdown",), "integration_id": ("integration",),
-    "collector_connection_id": ("connection",), "source_id": ("ticket", "live_source"),
+    "collector_connection_id": ("connection",), "machine_test_id": ("machine_test",), "source_id": ("ticket", "live_source"),
 }
 #: Names that are a person: the company member.
 PEOPLE = {"user_id", "leader_id", "owner_id", "assignee_id", "manager_id", "approver_id", "steward_id", "lead_id"}

@@ -82,6 +82,13 @@ def test_every_page_says_what_was_not_read_and_only_to_its_company(companies):
             "shift": c.ok("POST", f"/lines/{c.line}/shift-reports", json={"shift": "current"})["not_read"],
         }
 
+    # the running shift began four hours ago: with the default shifts, a run just after 6:00, 14:00 or 22:00 UTC asked the
+    # new shift about a gap of the one before
+    turn = [(now + timedelta(hours=h)).strftime("%H:%M") for h in (-4, 8)]
+    for c in (a, b):
+        c.ok("PUT", f"/lines/{c.line}/shift-calendar", json={"tz": "UTC", "shifts": [
+            {"name": "Sample shift 1", "start": turn[0], "end": turn[1]}, {"name": "Sample shift 2", "start": turn[1], "end": turn[0]}]})
+
     cid = read_by(a)
     read_by(b)
     assert not any(pages(a).values())                                       # nothing missing: nothing is shown

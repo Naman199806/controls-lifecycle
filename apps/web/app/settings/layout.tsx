@@ -13,7 +13,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
         <p className="mt-1 text-sm text-ink-muted">People, machine access and company details for the active company.</p>
       </div>
       <div className="flex flex-col gap-4 lg:flex-row lg:gap-6">
-        <aside className="lg:w-52 lg:shrink-0">
+        <aside className="lg:w-52 lg:shrink-0 print:hidden">
           {/* reads the path: on /settings/kpis/[key] that is only known at request time */}
           <Suspense fallback={null}><SettingsNav /></Suspense>
         </aside>

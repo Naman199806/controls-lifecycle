@@ -6,7 +6,7 @@ test.describe("UI regressions", () => {
     await page.goto("/lines/line-a1");
     const side = page.locator("[data-shell-chrome] nav").first();
     await expect(side).toBeVisible();
-    await side.locator("a[href='/floor']").first().click();
+    await side.locator("a[href='/floor']").filter({ visible: true }).first().click();
     await expect(page).toHaveURL(/\/floor$/);
     await page.goBack();
     await expect(page).toHaveURL(/\/lines\/line-a1$/);
