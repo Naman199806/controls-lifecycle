@@ -79,7 +79,7 @@ NOT_KNOWN_SQL = """exists (
     join connection n on n.id = sm.connection_id and n.status = 'on'
     join connection_catch_up cu on cu.connection_id = sm.connection_id and cu.done_at is null
     where sm.machine_id = {machine} and sm.role = 'run_state' and not exists (
-        select 1 from connection_signal x
+        select 1 from connection_signal_all x
         where x.connection_id = sm.connection_id and x.address = sm.address and x.ts >= cu.reconnected_at))"""
 
 

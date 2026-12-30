@@ -260,7 +260,7 @@ def wait(predicate, what, seconds=40.0):
 
 def stored(engine, address):
     with engine.begin() as conn:
-        return [r[0] for r in conn.execute(text("select value_num from connection_signal where address = :a "
+        return [r[0] for r in conn.execute(text("select value_num from connection_signal_all where address = :a "
                                                 "order by ts"), {"a": address})]
 
 

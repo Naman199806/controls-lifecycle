@@ -109,7 +109,7 @@ def install() -> None:
         try:
             return inner_execute(s, sql, **params)
         finally:
-            if sql.startswith("insert into connection_signal"):
+            if sql.startswith(("insert into connection_signal", "insert into connection_value")):
                 _add("insert_sql", time.perf_counter() - t)
 
     store.execute = execute

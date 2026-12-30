@@ -220,7 +220,7 @@ class Stand:
         """Values of this connection that are in Postgres."""
         import psycopg
 
-        sql, args = "select count(*) from connection_signal where connection_id = %s", [cid]
+        sql, args = "select count(*) from connection_signal_all where connection_id = %s", [cid]
         if since:
             sql, args = sql + " and ts >= %s", [*args, since]
         if until_:

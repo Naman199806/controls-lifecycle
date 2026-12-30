@@ -81,6 +81,62 @@ per-tenant tiny and stay so at 50 tenants.
   coverage and `/machines/{id}/ingest` answer 403 to API keys. The scripts use per-tenant user
   JWTs there. See the PR's integration notes.
 
+## Live values: disk, memory, backup and restore (brief 381, 2026-12-30)
+
+Every number below is **measured** (M) or **worked out** (W) from a measurement. Synthetic sample data only.
+Load: the reference plant of `docs/connect/collector.md`, one part count and one analog value a second for each
+machine (172,800 values a machine a day), kept 30 days (the default raw setting).
+
+### Measured: 600,000 values, 20 signals, Postgres 16, one Windows laptop
+
+| | Before (`connection_signal`) | After (`connection_value`) |
+|---|---|---|
+| Bytes a value, as uploads leave it (M) | 340 (376 measured 338) | 108, of which index 32 |
+| Bytes a value, freshly restored (M) | 253 | 103 |
+| Upload of 600 values, p50 / p95 (M) | 65 / 209 ms | 44 / 84 ms |
+| Read one hour (72,000 values) / all 600,000 (M) | 1.9 / 11.6 s | 1.0 / 8.5 s |
+| Newest value of 20 signals (M) | 219 ms | 59 ms |
+| Data-only dump, custom format (M) | 18.8 bytes a value, 3.0 s | 3.5 bytes a value, 1.6 s |
+| Restore with indexes, one job (M) | 15.1 s | 6.0 s |
+
+The aim was a third: 32% of the space as uploads leave it. After a restore the old indexes are rebuilt tight, so there
+it is 41%. Only this table changes: the rest of the database is as sized above.
+
+### 30 days of live values (W)
+
+| | 10 machines | 60 machines | 200 machines |
+|---|---|---|---|
+| Values written a day | 1.7 M | 10.4 M | 34.6 M |
+| Disk a day | 0.19 GB | 1.1 GB | 3.7 GB |
+| Disk held | 5.6 GB (before: 18) | 34 GB (before: 106) | 112 GB (before: 353) |
+| Disk to provision (held x 1.5 for indexes, vacuum and the rest) | 10 GB | 60 GB | 180 GB |
+| Database memory (last hour of values hot, plus the rest of the app) | 2 GB | 4 GB | 8 GB |
+| Backup size, compressed | 0.2 GB | 1.1 GB | 3.6 GB |
+| Backup time, one job | 2 min | 14 min | 46 min |
+| Restore time, one job | 9 min | 52 min | 3 h |
+
+Backup size and the times are scaled linearly from the 600,000-value run. Sample values compress better than a real
+analog signal, so treat the backup size as the low end. Memory was not measured. Measure again on the real server
+before the 60-machine step.
+
+### Moving the values written before (once, after the upgrade)
+
+A new install writes the narrow rows from the start. A server that already holds values keeps writing the old table
+until the move is started, so the previous release can still be put back. Old and new rows are read together.
+
+1. Upgrade (migration 0381 adds tables only; no row is touched). Run with it until you will not roll back.
+2. `python -m worker.move_values` on the worker host. It first switches uploads to the new table, then moves one signal
+   at a time, 5,000 values a transaction. **From here the previous release does not see new values.**
+3. Stop it at any time (Ctrl+C, or `--minutes 60`); run it again to go on. `--pause 0.2` gives the database more room.
+   It ends with `"connections_left": 0`.
+
+About 21,000 values a second on the laptop (M): 40 minutes for 10 machines, 4 hours for 60, 14 hours for 200 (W).
+
+**Disk while moving (W):** the old table's files do not shrink as rows leave it, so plan for the old size plus the new
+one (60 machines: 106 + 34 GB) until a later release drops `connection_signal`. If the disk cannot take that, run
+`python -m worker.move_values --minutes 0`: it only switches the uploads, the daily job empties the old table over the
+raw setting, and the move afterwards has almost nothing left to do.
+
 ## Recommended sizes
 
 Work from 1 API process ~= 1 vCPU ~= 100 req/s of this mix, and ~2 s of worker CPU per 2,000-module

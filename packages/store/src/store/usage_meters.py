@@ -14,6 +14,7 @@ from uuid import UUID
 
 from . import routing, tickets
 from ._sql import execute, one_or_none, paged_by_id, rows
+from .connections import first_values
 from .connections import _json, kept_from
 from .errors import StoreInvalidInput, StoreInvalidTransition, StoreNotFound
 from .pagination import Page
@@ -147,10 +148,10 @@ def has_signal(sigs: Sequence[Signal], kind: str) -> bool:
 def samples(s: TenantSession, sig: Signal, start: datetime, end: datetime) -> list[RawSample]:
     """One signal's raw values in [start, end), plus the last one before start (the state or count at the edge)."""
     p = {"c": sig.connection_id, "ad": sig.address, "a": start, "b": end}
-    base = ("select address, ts, value_num, value_text, received_at from connection_signal "
-            "where connection_id = :c and address = :ad and ")
-    before = rows(s, base + "ts < :a order by ts desc limit 1", c=p["c"], ad=p["ad"], a=start)
-    got = rows(s, base + "ts >= :a and ts < :b order by ts limit :n", n=MAX_SAMPLES, **p)
+    cols = "select cast(:ad as text) as address, ts, value_num, value_text, received_at from "
+    before = rows(s, cols + f"{first_values(':c', ':ad', 'ts < :a')} x", c=p["c"], ad=p["ad"], a=start)
+    in_range = first_values(':c', ':ad', 'ts >= :a and ts < :b', newest=False, limit=':n')
+    got = rows(s, cols + f"{in_range} x order by ts", n=MAX_SAMPLES, **p)
     return [RawSample(r.address, r.ts, r.value_num if r.value_num is not None else r.value_text, r.received_at)
             for r in [*before, *got]]
 

@@ -20,7 +20,7 @@ def _rows(database_url: str, sql: str, *args: Any) -> list[tuple]:
 
 
 def stored(database_url: str, cid: str) -> set[tuple[str, datetime]]:
-    return {(a, ts) for a, ts in _rows(database_url, "select address, ts from connection_signal where "
+    return {(a, ts) for a, ts in _rows(database_url, "select address, ts from connection_signal_all where "
                                                      "connection_id = %s", cid)}
 
 

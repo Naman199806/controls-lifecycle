@@ -60,7 +60,7 @@ def worked_out(engine, cid):
 
 
 def held(engine, cid):
-    return rows(engine, "select address, ts from connection_signal where connection_id = :c order by 1, 2", c=cid)
+    return rows(engine, "select address, ts from connection_signal_all where connection_id = :c order by 1, 2", c=cid)
 
 
 def data_hours(engine, cid):

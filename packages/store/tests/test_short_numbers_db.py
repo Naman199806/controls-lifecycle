@@ -100,7 +100,7 @@ def test_a_down_source_counts_only_after_its_last_value(a):
         got = line_not_read(s, ln.id, at(0), at(200))
         assert got["gaps"][0]["start"] == at(100).isoformat() and got["machines"] == ["Capper", "Filler"]
         assert line_not_read(s, ln.id, at(0), at(90)) is None
-        assert s.conn.execute(text("select count(*) from connection_signal")).scalar_one() >= 1
+        assert s.conn.execute(text("select count(*) from connection_signal_all")).scalar_one() >= 1
 
 
 def test_the_shift_report_keeps_the_line_once_signed(a):

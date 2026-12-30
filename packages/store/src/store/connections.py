@@ -6,7 +6,10 @@
 * The signal map names, for each address (tag, topic or column), one machine of the line and one role.
   `save_map` replaces the whole map (a person confirmed every row in the wizard).
 * Raw signals are kept (deduped on connection, address, ts) so every KPI traces back to them and the wizard can
-  preview events before the connection is turned on.
+  preview events before the connection is turned on. A value is a row of ``connection_value`` under its signal's
+  number (``connection_series``, brief 381: a third of the space). Values written before that are still in
+  ``connection_signal`` until ``move_values`` has moved them, so every read looks in both (``values_at`` and the view
+  ``connection_signal_all``).
 * Raw values older than the company's raw setting are removed by the daily job (brief 376). The job first writes the
   connection's `raw_removed_before`; a rebuild never reaches behind it, so what was worked out from removed values
   stays. Each address keeps the value that was in force at that line (the state or count the next hour is worked out
@@ -46,6 +49,7 @@ MAX_GAPS_READ = 2_000
 MAX_SIGNALS_IN = 5_000       # raw signals per upload
 MAX_SIGNALS_READ = 100_000   # raw signals read in one page; a rebuild reads every page of its window (brief 358)
 MAX_TEXT = 200
+FIRST_SLICE = timedelta(hours=2)   # signals_between: the first stretch of time read at once
 DEFAULT_AUTOMATION = {"open_incident_on_fault": False}
 
 _SECRET = re.compile(r"://[^/\s@]*:[^/\s@]*@|(pass(word|wd)?|pwd|secret|token|api[_-]?key)\s*[=:]", re.I)
@@ -242,6 +246,57 @@ def _touch(s: TenantSession, connection_id: UUID, sets: str = "", **params: Any)
     if execute(s, sql, id=connection_id, **params) == 0:
         raise StoreNotFound(f"connection {connection_id} not found",
                             details={"table": "connection", "id": str(connection_id)})
+
+
+# ---- where the values are (brief 381) -------------------------------------------------------------
+#
+# Each helper is SQL text built from column names and bound parameters only, never from a value.
+
+def _halves(connection: str, address: str, where: str) -> tuple[str, str]:
+    return ("select v.ts, v.value_num, v.value_text, v.received_at from connection_value v where v.series_id = "
+            f"(select k.id from connection_series k where k.connection_id = {connection} and k.address = {address}) "
+            f"and {where}",
+            "select o.ts, o.value_num, o.value_text, o.received_at from connection_signal o "
+            f"where o.connection_id = {connection} and o.address = {address} and {where}")
+
+
+def values_at(connection: str, address: str, where: str = "true") -> str:
+    """(ts, value_num, value_text, received_at) of one signal, old and new rows together, as a FROM item. ``where``
+    goes inside each half: Postgres does not use an index for a condition written around them."""
+    new, old = _halves(connection, address, where)
+    return f"({new} union all {old})"
+
+
+def first_values(connection: str, address: str, where: str = "true", *, newest: bool = True, limit: str = "1") -> str:
+    """The newest (or oldest) ``limit`` values of one signal, as a FROM item. Each half is ordered and cut on its own, so
+    each is read from its index however much it holds."""
+    order = f"order by ts {'desc' if newest else 'asc'} limit {limit}"
+    new, old = _halves(connection, address, where)
+    return f"(select * from (({new} {order}) union all ({old} {order})) both_halves {order})"
+
+
+def newest_ts(connection: str) -> str:
+    """The time of the newest value of a connection: one index probe for each of its signals."""
+    return ("greatest((select max(m.ts) from connection_series k cross join lateral (select v.ts from connection_value v "
+            f"where v.series_id = k.id order by v.ts desc limit 1) m where k.connection_id = {connection}), "
+            f"(select max(o.ts) from connection_signal o where o.connection_id = {connection}))")
+
+
+def _first_ts_after(connection: str, at_: str) -> str:
+    return ("least((select min(m.ts) from connection_series k cross join lateral (select v.ts from connection_value v "
+            f"where v.series_id = k.id and v.ts > {at_} order by v.ts limit 1) m where k.connection_id = {connection}), "
+            f"(select min(o.ts) from connection_signal o where o.connection_id = {connection} and o.ts > {at_}))")
+
+
+#: the addresses of connection :c that hold a value in either table; the old one is walked by its index, never scanned
+_ADDRESSES = """
+    with recursive old(address) as (
+      (select address from connection_signal where connection_id = :c order by address limit 1)
+      union all
+      select (select x.address from connection_signal x where x.connection_id = :c and x.address > old.address
+              order by x.address limit 1) from old where old.address is not null),
+    a(address) as (select address from old where address is not null
+                   union select address from connection_series where connection_id = :c)"""
 
 
 # ---- connection -----------------------------------------------------------------------------------
@@ -458,21 +513,16 @@ def read_candidates(s: TenantSession, connection_id: UUID, until: datetime) -> N
 def latest_values(s: TenantSession, connection_id: UUID, addresses: Sequence[str]) -> dict[str, LatestValue]:
     """For each address with a reading: its newest value, when that value began and when reading it began."""
     require_visible(s, "connection", connection_id)
-    got = rows(s, """
+    recent = "ts >= n.ts - interval '1 hour'"
+    differs = "(value_num is distinct from n.value_num or value_text is distinct from n.value_text)"
+    after_change = (f"{recent} and ts > coalesce((select d.ts from "
+                    f"{first_values(':c', 'a.address', differs)} d), '-infinity')")
+    got = rows(s, f"""
         select a.address, n.value_num, n.value_text, n.received_at,
-               (select min(x.received_at) from connection_signal x
-                 where x.connection_id = :c and x.address = a.address and x.ts >= n.ts - interval '1 hour'
-                   and x.ts > coalesce((select d.ts from connection_signal d
-                                         where d.connection_id = :c and d.address = a.address
-                                           and (d.value_num is distinct from n.value_num
-                                                or d.value_text is distinct from n.value_text)
-                                         order by d.ts desc limit 1), '-infinity')) as changed_at,
-               (select min(f.received_at) from connection_signal f
-                 where f.connection_id = :c and f.address = a.address
-                   and f.ts >= n.ts - interval '1 hour') as watched_since
+               (select min(x.received_at) from {values_at(':c', 'a.address', after_change)} x) as changed_at,
+               (select min(f.received_at) from {values_at(':c', 'a.address', recent)} f) as watched_since
           from unnest(cast(:a as text[])) as a(address)
-          join lateral (select value_num, value_text, received_at, ts from connection_signal
-                         where connection_id = :c and address = a.address order by ts desc limit 1) n on true
+          join lateral {first_values(':c', 'a.address')} n on true
     """, c=connection_id, a=list(addresses)[:MAX_MAP])
     return {r.address: LatestValue(value=r.value_text if r.value_num is None else f"{r.value_num:.15g}",
                                    read_at=r.received_at, changed_at=r.changed_at, watched_since=r.watched_since)
@@ -491,6 +541,47 @@ def _split(v: Any) -> tuple[Optional[float], Optional[str]]:
     return None, str(v)[:MAX_TEXT]
 
 
+def writes_new(s: TenantSession | ServiceSession) -> bool:
+    """Where an upload writes (brief 381): false until the move of the old values has been started."""
+    return bool(one_or_none(s, "select writes_new from connection_value_store").writes_new)
+
+
+def _insert_values(s: TenantSession, connection_id: UUID, addresses: list[str], times: list[datetime],
+                   nums: list[Optional[float]], texts: list[Optional[str]], received_at: datetime) -> int:
+    """One statement for the whole upload: a round trip per value made a week's backlog take days (brief 363). A value
+    held already, in either table, is left as it is. Returns how many were new."""
+    sent = ("unnest(cast(:a as text[]), cast(:ts as timestamptz[]), cast(:n as double precision[]), "
+            "cast(:x as text[])) with ordinality as u(address, ts, num, txt, n_)")
+    params: dict[str, Any] = {"t": s.tenant_id, "c": connection_id, "r": received_at, "a": addresses, "ts": times,
+                              "n": nums, "x": texts}
+    if not writes_new(s):
+        return execute(
+            s, "insert into connection_signal (id, tenant_id, connection_id, address, ts, value_num, value_text, "
+               "received_at) select u.id, :t, :c, u.address, u.ts, u.num, u.txt, :r from unnest(cast(:ids as uuid[]), "
+               "cast(:a as text[]), cast(:ts as timestamptz[]), cast(:n as double precision[]), cast(:x as text[])) "
+               "with ordinality as u(id, address, ts, num, txt, n_) where not exists (select 1 from connection_series k "
+               "join connection_value v on v.series_id = k.id where k.connection_id = :c and k.address = u.address "
+               "and v.ts = u.ts) order by u.n_ on conflict (connection_id, address, ts) do nothing",
+            ids=[uuid7() for _ in addresses], **params)
+    _ensure_series(s, s.tenant_id, connection_id, addresses)
+    return execute(
+        s, "insert into connection_value (ts, received_at, value_num, series_id, tenant_id, value_text) "
+           f"select u.ts, :r, u.num, k.id, :t, u.txt from {sent} "
+           "join connection_series k on k.connection_id = :c and k.address = u.address "
+           "where not exists (select 1 from connection_signal o where o.connection_id = :c and o.address = u.address "
+           "and o.ts = u.ts) order by k.id, u.ts, u.n_ on conflict (series_id, ts) do nothing", **params)
+
+
+def _ensure_series(s: TenantSession | ServiceSession, tenant_id: UUID, connection_id: UUID,
+                   addresses: Sequence[str]) -> None:
+    """A number for each signal not seen before (asked first, so an upload of known signals uses no numbers)."""
+    execute(s, "insert into connection_series (tenant_id, connection_id, address) "
+               "select :t, :c, a.address from (select distinct unnest(cast(:a as text[])) as address) a "
+               "where not exists (select 1 from connection_series k where k.connection_id = :c and "
+               "k.address = a.address) order by a.address on conflict (connection_id, address) do nothing",
+            t=tenant_id, c=connection_id, a=list(addresses))
+
+
 def save_signals(s: TenantSession, connection_id: UUID, items: Sequence[SignalIn], *,
                  received_at: datetime) -> SaveSignalsResult:
     """Keep raw values (a repeat of the same address and time is a duplicate), update last value / last seen."""
@@ -505,11 +596,10 @@ def save_signals(s: TenantSession, connection_id: UUID, items: Sequence[SignalIn
     mapped = {r.address for r in rows(s, "select address from signal_map where connection_id = :c", c=connection_id)}
     unmapped = 0
     newest: dict[str, SignalIn] = {}
-    ids, addresses, times, nums, texts = [], [], [], [], []
+    addresses, times, nums, texts = [], [], [], []
     for it in items:
         addr = it.address.strip()
         num, txt = _split(it.value)
-        ids.append(uuid7())
         addresses.append(addr)
         times.append(it.ts)
         nums.append(num)
@@ -519,14 +609,7 @@ def save_signals(s: TenantSession, connection_id: UUID, items: Sequence[SignalIn
         cur = newest.get(addr)
         if cur is None or it.ts > cur.ts:
             newest[addr] = it
-    # one statement for the whole upload: a round trip per value made a week's backlog take days (brief 363)
-    accepted = 0 if not items else execute(
-        s, "insert into connection_signal (id, tenant_id, connection_id, address, ts, value_num, value_text, "
-           "received_at) select u.id, :t, :c, u.address, u.ts, u.num, u.txt, :r from unnest(cast(:ids as uuid[]), "
-           "cast(:a as text[]), cast(:ts as timestamptz[]), cast(:n as double precision[]), cast(:x as text[])) "
-           "with ordinality as u(id, address, ts, num, txt, n_) order by u.n_ "
-           "on conflict (connection_id, address, ts) do nothing",
-        t=s.tenant_id, c=connection_id, r=received_at, ids=ids, a=addresses, ts=times, n=nums, x=texts)
+    accepted = 0 if not items else _insert_values(s, connection_id, addresses, times, nums, texts, received_at)
     dup = len(items) - accepted
     latest = [(a, _split(it.value), it.ts) for a, it in newest.items() if a in mapped]
     if latest:
@@ -549,23 +632,34 @@ def _raw(r: Any) -> RawSignal:
 
 def signals_between(s: TenantSession, connection_id: UUID, start: datetime, end: datetime, *,
                     addresses: Optional[Sequence[str]] = None) -> list[RawSignal]:
-    """Every raw value with start <= ts < end, oldest first. Read in pages: a rebuild replaces the whole window, so
-    a value left out here would be time taken out of the numbers without anyone being told."""
+    """Every raw value with start <= ts < end, oldest first. Read a slice of time after the other, the slice growing
+    over quiet stretches and each one in pages: a rebuild replaces the whole window, so a value left out here would be
+    time taken out of the numbers without anyone being told."""
     require_visible(s, "connection", connection_id)
     extra = " and address = any(:addrs)" if addresses is not None else ""
     out: list[RawSignal] = []
-    after = ""
-    params: dict[str, Any] = {"c": connection_id, "a": start, "b": end, "n": MAX_SIGNALS_READ}
+    params: dict[str, Any] = {"c": connection_id, "n": MAX_SIGNALS_READ}
     if addresses is not None:
         params["addrs"] = list(addresses)
-    while True:
-        got = rows(s, "select address, ts, value_num, value_text from connection_signal where connection_id = :c "
-                      f"and ts >= :a and ts < :b{extra}{after} order by ts, address limit :n", **params)
-        out += [_raw(r) for r in got]
-        if len(got) < MAX_SIGNALS_READ:
-            return out
-        after = " and (ts, address) > (:at, :addr)"                    # (address, ts) is unique per connection
-        params.update(a=got[-1].ts, at=got[-1].ts, addr=got[-1].address)
+    at_, step = start, FIRST_SLICE
+    while at_ < end:
+        upto = end if end - at_ <= step else at_ + step
+        after, got_here = "", 0
+        params.update(a=at_, b=upto)
+        while True:
+            got = rows(s, "select address, ts, value_num, value_text from connection_signal_all where "
+                          f"connection_id = :c and ts >= :a and ts < :b{extra}{after} order by ts, address limit :n",
+                       **params)
+            out += [_raw(r) for r in got]
+            got_here += len(got)
+            if len(got) < MAX_SIGNALS_READ:
+                break
+            after = " and (ts, address) > (:at, :addr)"                # (address, ts) is unique per connection
+            params.update(a=got[-1].ts, at=got[-1].ts, addr=got[-1].address)
+        at_ = upto
+        if got_here < MAX_SIGNALS_READ // 4:
+            step *= 4
+    return out
 
 
 def last_before(s: TenantSession, connection_id: UUID, at_: datetime, addresses: Sequence[str]) -> list[RawSignal]:
@@ -575,15 +669,14 @@ def last_before(s: TenantSession, connection_id: UUID, at_: datetime, addresses:
     # one index probe per address: `distinct on` read every older value, so each batch of a long backlog cost more
     # than the one before (brief 363)
     got = rows(s, "select a.address, x.ts, x.value_num, x.value_text from unnest(cast(:addrs as text[])) a(address) "
-                  "cross join lateral (select ts, value_num, value_text from connection_signal s where "
-                  "s.connection_id = :c and s.address = a.address and s.ts < :at order by s.ts desc limit 1) x",
+                  f"cross join lateral {first_values(':c', 'a.address', 'ts < :at')} x",
                c=connection_id, addrs=list(addresses), at=at_)
     return sorted((_raw(r) for r in got), key=lambda r: (r.ts, r.address))
 
 
 def timestamps_since(s: TenantSession, connection_id: UUID, since: datetime) -> dict[str, list[datetime]]:
     """Value times per address since `since` (bounded), for gap checks."""
-    got = rows(s, "select address, ts from connection_signal where connection_id = :c and ts >= :a "
+    got = rows(s, "select address, ts from connection_signal_all where connection_id = :c and ts >= :a "
                   "order by address, ts limit :n", c=connection_id, a=since, n=MAX_SIGNALS_READ)
     out: dict[str, list[datetime]] = {}
     for r in got:
@@ -631,23 +724,23 @@ def line_unread(s: TenantSession, line_id: UUID, start: datetime, end: datetime)
     got = rows(s, "(select g.started_at as a, g.ended_at as b, g.reason as what from connection_gap g "
                   "join connection c on c.id = g.connection_id where c.line_id = :l and c.status = 'on' "
                   "and g.ended_at > :a and g.started_at < :b order by g.started_at desc limit :n) union all "
-                  "(select greatest(max(x.ts), (select max(until_at) from connection_reading r where r.connection_id = c.id)), "
+                  "(select greatest(n.ts, (select max(until_at) from connection_reading r where r.connection_id = c.id)), "
                   "cast(null as timestamptz), c.endpoint_label from connection c "
-                  "join connection_signal x on x.connection_id = c.id where c.line_id = :l and c.status = 'on' "
-                  "and c.health->>'status' = 'down' group by c.id, c.endpoint_label)",
+                  f"cross join lateral (select {newest_ts('c.id')} as ts) n where c.line_id = :l and c.status = 'on' "
+                  "and c.health->>'status' = 'down' and n.ts is not null)",
                l=line_id, a=start, b=end, n=MAX_GAPS_READ)
     return [(r.a, r.b, r.what) for r in got]
 
 
 def unread_machines(s: TenantSession, line_id: UUID, start: datetime, end: datetime) -> list[str]:
     """The machines fed by a connection of the line that has a gap in [start, end) or cannot be read now."""
-    return [r.name for r in rows(s, """
+    return [r.name for r in rows(s, f"""
         select distinct m.name from connection c
         join signal_map sm on sm.connection_id = c.id join machine m on m.id = sm.machine_id
         where c.line_id = :l and c.status = 'on' and (
           exists (select 1 from connection_gap g where g.connection_id = c.id and g.ended_at > :a and g.started_at < :b)
           or (c.health->>'status' = 'down'
-              and (select max(x.ts) from connection_signal x where x.connection_id = c.id) < :b))
+              and {newest_ts('c.id')} < :b))
         order by 1 limit 200
     """, l=line_id, a=start, b=end)]
 
@@ -713,7 +806,7 @@ _OFFSET_SQL = ("coalesce((select k.seconds from clock_correction k where k.conne
 
 #: up to where this connection's values are in and worked out (least() leaves nulls aside). ``holds_from`` is the oldest
 #: value the plant PC says it has still to send, written by the API only when it reads as a time (brief 379)
-_RECEIVED_SQL = ("least((select max(v.ts) from connection_signal v where v.connection_id = c.id), "
+_RECEIVED_SQL = (f"least({newest_ts('c.id')}, "
                  "(select least(u.from_ts, u.pending_from) from connection_catch_up u where u.connection_id = c.id "
                  "and u.done_at is null), cast(c.health->>'holds_from' as timestamptz))")
 
@@ -744,17 +837,11 @@ def removal_line(t: RemovalTarget, now: datetime) -> datetime:
 def removable(s: ServiceSession, connection_id: UUID, line: datetime) -> list[tuple[str, datetime]]:
     """(address, keep) for each address with values to remove: everything older than `keep`, the newest value before
     `line`. One index probe per address, never a scan of the values."""
-    got = rows(s, """
-        with recursive a(address) as (
-          (select address from connection_signal where connection_id = :c order by address limit 1)
-          union all
-          select (select x.address from connection_signal x where x.connection_id = :c and x.address > a.address
-                  order by x.address limit 1) from a where a.address is not null)
+    got = rows(s, f"""{_ADDRESSES}
         select a.address, k.ts from a
-        cross join lateral (select ts from connection_signal where connection_id = :c and address = a.address
-                            and ts < :line order by ts desc limit 1) k
-        where exists (select 1 from connection_signal o where o.connection_id = :c and o.address = a.address
-                      and o.ts < k.ts)""", c=connection_id, line=line)
+        cross join lateral {first_values(':c', 'a.address', 'ts < :line')} k
+        where exists (select 1 from {values_at(':c', 'a.address', 'ts < k.ts')} o)""",
+               c=connection_id, line=line)
     return [(r.address, r.ts) for r in got]
 
 
@@ -767,16 +854,69 @@ def mark_removed(s: ServiceSession, connection_id: UUID, line: datetime, now: da
 def remove_batch(s: ServiceSession, connection_id: UUID, address: str, keep: datetime,
                  batch: int = REMOVE_BATCH) -> int:
     """Remove the oldest `batch` values of one address older than `keep`, noting the hours they fell in."""
+    note = """, hours as (
+          insert into connection_data_hour (tenant_id, connection_id, hour)
+          select distinct tenant_id, cast(:c as uuid), date_trunc('hour', ts, 'UTC') from gone
+          on conflict do nothing)
+        select count(*) as n from gone"""
+    total, batch = 0, max(batch, 1)
+    for gone in (                            # the old table first: it holds the older values
+            """with gone as (
+              delete from connection_signal where ctid = any(array(
+                select ctid from connection_signal where connection_id = :c and address = :a and ts < :k
+                order by ts limit :n)) returning tenant_id, ts)""",
+            """with gone as (
+              delete from connection_value where ctid = any(array(
+                select v.ctid from connection_value v join connection_series k on k.id = v.series_id
+                where k.connection_id = :c and k.address = :a and v.ts < :k order by v.ts limit :n))
+              returning tenant_id, ts)"""):
+        if total < batch:
+            total += int(one_or_none(s, gone + note, c=connection_id, a=address, k=keep, n=batch - total).n)
+    return total
+
+
+MOVE_BATCH = 5000
+
+
+def start_new_writes(s: ServiceSession) -> None:
+    """From now uploads write to ``connection_value``. The previous release cannot see those: start the move only once
+    there is no going back to it."""
+    execute(s, "update connection_value_store set writes_new = true")
+
+
+def old_connections(s: ServiceSession) -> list[tuple[UUID, UUID]]:
+    """(tenant, connection) for every connection, of all companies, that still has values in the old table."""
+    return [(r.tenant_id, r.id) for r in rows(
+        s, "select c.tenant_id, c.id from connection c where exists (select 1 from connection_signal o "
+           "where o.connection_id = c.id) order by c.tenant_id, c.id")]
+
+
+def old_addresses(s: ServiceSession, connection_id: UUID) -> list[str]:
+    return [r.address for r in rows(s, """
+        with recursive old(address) as (
+          (select address from connection_signal where connection_id = :c order by address limit 1)
+          union all
+          select (select x.address from connection_signal x where x.connection_id = :c and x.address > old.address
+                  order by x.address limit 1) from old where old.address is not null)
+        select address from old where address is not null""", c=connection_id)]
+
+
+def move_batch(s: ServiceSession, tenant_id: UUID, connection_id: UUID, address: str, batch: int = MOVE_BATCH) -> int:
+    """Move the oldest `batch` values of one signal to the new table, in this transaction: a reader sees each value in
+    one place or the other. Returns how many left the old table."""
+    _ensure_series(s, tenant_id, connection_id, [address])
     r = one_or_none(s, """
         with gone as (
           delete from connection_signal where ctid = any(array(
-            select ctid from connection_signal where connection_id = :c and address = :a and ts < :k
-            order by ts limit :n)) returning tenant_id, connection_id, ts),
-        hours as (
-          insert into connection_data_hour (tenant_id, connection_id, hour)
-          select distinct tenant_id, connection_id, date_trunc('hour', ts, 'UTC') from gone
-          on conflict do nothing)
-        select count(*) as n from gone""", c=connection_id, a=address, k=keep, n=max(batch, 1))
+            select ctid from connection_signal where connection_id = :c and address = :a order by ts limit :n))
+          returning tenant_id, ts, received_at, value_num, value_text),
+        put as (
+          insert into connection_value (ts, received_at, value_num, series_id, tenant_id, value_text)
+          select g.ts, g.received_at, g.value_num, k.id, g.tenant_id, g.value_text from gone g
+          cross join (select id from connection_series where connection_id = :c and address = :a) k
+          order by g.ts
+          on conflict (series_id, ts) do nothing)
+        select count(*) as n from gone""", c=connection_id, a=address, n=max(batch, 1))
     return int(r.n)
 
 
@@ -793,11 +933,15 @@ def behind_values(s: ServiceSession, now: datetime, slack: timedelta) -> dict[UU
             select least(cast(:now as timestamptz) - make_interval(days => t.raw_days) - cast(:slack as interval)
                          - make_interval(secs => t.off), t.received) as line) l
         cross join lateral (
-            select x.ts + make_interval(secs => t.off) as ts from connection_signal x
-            where x.connection_id = t.id and x.ts < l.line and exists (
-                select 1 from connection_signal y where y.connection_id = t.id and y.address = x.address
-                and y.ts > x.ts and y.ts < l.line)
-            order by x.ts limit 1) o
+            select min(f.ts) + make_interval(secs => t.off) as ts from (
+              select k.address from connection_series k where k.connection_id = t.id
+              union select distinct o.address from connection_signal o where o.connection_id = t.id) a
+            cross join lateral (
+              select w.ts, count(*) over () as n
+                from {first_values('t.id', 'a.address', 'ts < l.line', newest=False, limit='2')} w
+              order by w.ts limit 1) f
+            where f.n > 1) o
+        where o.ts is not null
         group by t.tenant_id""", now=now, slack=slack)
     return {r.tenant_id: r.oldest for r in got}
 
@@ -874,7 +1018,8 @@ def periods_until(s: TenantSession, connection_id: UUID, at_: datetime,
 
 def any_signal_between(s: TenantSession, connection_id: UUID, start: datetime, end: datetime) -> bool:
     """Whether a raw value with start <= ts < end is held: one index probe, however long the stretch."""
-    return one_or_none(s, "select 1 as a from connection_signal where connection_id = :c and ts >= :a and ts < :b limit 1",
+    return one_or_none(s, "select 1 as a from connection_signal_all where connection_id = :c and ts >= :a and ts < :b "
+                          "limit 1",
                        c=connection_id, a=start, b=end) is not None
 
 
@@ -906,7 +1051,7 @@ def move_stops(s: TenantSession, connection_id: UUID, since: datetime, moved,
 
 def next_signal_at(s: TenantSession, connection_id: UUID, after: datetime) -> Optional[datetime]:
     """The time of the oldest value held that is newer than `after`."""
-    r = one_or_none(s, "select min(ts) as a from connection_signal where connection_id = :c and ts > :at",
+    r = one_or_none(s, f"select {_first_ts_after(':c', ':at')} as a",
                     c=connection_id, at=after)
     return r.a if r is not None else None
 
@@ -927,7 +1072,7 @@ def log_thinned(s: TenantSession, connection_id: UUID, start: datetime, end: dat
 
 def last_signal_at(s: TenantSession, connection_id: UUID) -> Optional[datetime]:
     """The time of the newest value held from this connection."""
-    r = one_or_none(s, "select max(ts) as a from connection_signal where connection_id = :c", c=connection_id)
+    r = one_or_none(s, f"select {newest_ts(':c')} as a", c=connection_id)
     return r.a if r is not None else None
 
 
@@ -942,24 +1087,28 @@ def source_lag(s: TenantSession, connection_id: UUID, since: datetime, enough: O
     delay is no larger, so None is returned from one index probe: the full question reads every value since `since`,
     which while a backlog is worked in includes all that was read since the link came back (brief 372)."""
     if enough is not None:
-        newest = one_or_none(s, "select extract(epoch from (received_at - ts)) as lag from connection_signal "
-                                "where connection_id = :c and ts >= :a order by ts desc limit 1",
+        newest = one_or_none(s, "select extract(epoch from (m.received_at - m.ts)) as lag from ("
+                                "select x.ts, x.received_at from connection_series k cross join lateral (select ts, "
+                                "received_at from connection_value where series_id = k.id and ts >= :a "
+                                "order by ts desc limit 1) x where k.connection_id = :c union all (select ts, "
+                                "received_at from connection_signal where connection_id = :c and ts >= :a "
+                                "order by ts desc limit 1)) m order by m.ts desc limit 1",
                              c=connection_id, a=since)
         if newest is None or float(newest.lag) <= enough:
             return None
     r = one_or_none(s, "select count(distinct received_at) as n, "
-                       "min(extract(epoch from (received_at - ts))) as lag from connection_signal "
+                       "min(extract(epoch from (received_at - ts))) as lag from connection_signal_all "
                        "where connection_id = :c and ts >= :a", c=connection_id, a=since)
     return float(r.lag) if r is not None and r.n >= BEHIND_MIN_UPLOADS and r.lag is not None else None
 
 
 def unread_now(s: TenantSession, line_id: UUID) -> list[tuple[str, datetime]]:
     """(endpoint name, time of its last value) for each connection of the line that is on and cannot be read now."""
-    return [(r.endpoint_label, r.last) for r in rows(s, """
-        select c.endpoint_label, greatest(max(x.ts), (select max(until_at) from connection_reading g
-                                                      where g.connection_id = c.id)) as last
-        from connection c join connection_signal x on x.connection_id = c.id
-        where c.line_id = :l and c.status = 'on' and c.health->>'status' = 'down' group by c.id, c.endpoint_label
+    return [(r.endpoint_label, r.last) for r in rows(s, f"""
+        select c.endpoint_label, greatest(n.ts, (select max(until_at) from connection_reading g
+                                                 where g.connection_id = c.id)) as last
+        from connection c cross join lateral (select {newest_ts('c.id')} as ts) n
+        where c.line_id = :l and c.status = 'on' and c.health->>'status' = 'down' and n.ts is not null
     """, l=line_id)]
 
 
@@ -1079,4 +1228,6 @@ __all__ = [
     "timestamps_since",
     "REMOVE_BATCH", "Removed", "RemovalTarget", "behind_values", "extend_stop", "kept_from", "mark_removed",
     "newest_stop_states", "removable", "removal_line", "removal_targets", "remove_batch", "removed_values",
+    "MOVE_BATCH", "first_values", "move_batch", "newest_ts", "old_addresses", "old_connections", "start_new_writes", "values_at",
+    "writes_new",
 ]
