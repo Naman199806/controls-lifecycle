@@ -45,6 +45,13 @@ def oldest_waiting(edge: Any, now: datetime, more_than: int) -> Optional[datetim
     return oldest if oldest is not None and now - oldest > LATE else None
 
 
+def oldest_held(edge: Any) -> Optional[datetime]:
+    """The time of the oldest value the collector still holds; None when it holds none or does not say."""
+    if edge is None or not edge.buffer_depth:
+        return None
+    return _parse(edge.oldest_buffered_ts)
+
+
 def all_sent(edge: Any, in_this_upload: int) -> bool:
     return edge is not None and edge.buffer_depth is not None and edge.buffer_depth <= in_this_upload
 
@@ -137,4 +144,5 @@ async def backlog_turn(tenant: str) -> AsyncIterator[None]:
 
 
 __all__ = ["BACKLOG_SLOTS", "LineCatchUp", "WAITING_HEARTBEAT", "ahead", "all_sent", "backlog_turn", "from_before",
-           "hour_completed", "line_summary", "noted", "oldest_waiting", "reached", "seconds_left"]
+           "hour_completed", "line_summary", "noted", "oldest_held",
+           "oldest_waiting", "reached", "seconds_left"]

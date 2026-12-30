@@ -12,5 +12,6 @@ import source from "../../messages/source/es.json" with { type: "json" };
 import shell from "../../messages/shell/es.json" with { type: "json" };
 import settingsnav from "../../messages/settingsnav/es.json" with { type: "json" };
 import rawkept from "../../messages/rawkept/es.json" with { type: "json" };
+import changeovervalues from "../../messages/changeovervalues/es.json" with { type: "json" };
 
-export const spanish: Record<string, string> = { ...es, ...floor, ...connect, ...kpilive, ...machinetest, ...identity, ...apikeys, ...source, ...shell, ...settingsnav, ...rawkept, ...beforevisit };
+export const spanish: Record<string, string> = { ...es, ...floor, ...connect, ...kpilive, ...machinetest, ...identity, ...apikeys, ...source, ...shell, ...settingsnav, ...rawkept, ...beforevisit, ...changeovervalues };

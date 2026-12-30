@@ -26,7 +26,11 @@ def env(monkeypatch):
     db = MagicMock(name="changeovers")
     db.line_ref.return_value = {**data["line"], "plant_id": "p1"}
     db.get_setting.return_value = data["setting"]
-    db.signals.side_effect = lambda s, cid, addr, a, b: data["products"] if addr.endswith("Recipe") else data["counts"]
+    db.signals.side_effect = lambda s, cid, addr, a, b, every=False: data["products"] if addr.endswith("Recipe") else data["counts"]
+    db.value_before.return_value = None
+    db.clock.return_value = (None, None)
+    db.found_state.return_value = (None, [])
+    db.stored.return_value = []
     db.changeover_stops.return_value = []
     db.runs.return_value = data["runs"]
     db.templates.return_value = data["templates"]

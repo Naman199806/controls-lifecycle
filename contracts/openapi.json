@@ -944,6 +944,210 @@
         "title": "ActualKpis",
         "type": "object"
       },
+      "AddsUpOut": {
+        "properties": {
+          "cannot_say": {
+            "anyOf": [
+              {
+                "enum": [
+                  "no_counter",
+                  "no_reading",
+                  "readings_removed",
+                  "two_counters"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cannot Say"
+          },
+          "counter_end": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AddsUpReading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "counter_start": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AddsUpReading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "difference": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difference"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "title": "Machine Name",
+            "type": "string"
+          },
+          "parts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The parts in our numbers for this shift",
+            "title": "Parts"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/AddsUpReason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "adds_up",
+              "explained",
+              "differs",
+              "cannot_say"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "time_zone": {
+            "title": "Time Zone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "machine_id",
+          "machine_name",
+          "start",
+          "end",
+          "time_zone",
+          "status"
+        ],
+        "title": "AddsUpOut",
+        "type": "object"
+      },
+      "AddsUpReading": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "at",
+          "value"
+        ],
+        "title": "AddsUpReading",
+        "type": "object"
+      },
+      "AddsUpReason": {
+        "properties": {
+          "after": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "kind": {
+            "enum": [
+              "reset",
+              "not_read",
+              "first_reading_late",
+              "hours_differ"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "parts": {
+            "description": "Our parts minus the counter's difference, from this cause alone",
+            "title": "Parts",
+            "type": "integer"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          }
+        },
+        "required": [
+          "kind",
+          "parts"
+        ],
+        "title": "AddsUpReason",
+        "type": "object"
+      },
       "AdminHealthOut": {
         "properties": {
           "error_total": {
@@ -13248,6 +13452,18 @@
             ],
             "title": "Planned Minutes"
           },
+          "raw_removed": {
+            "default": false,
+            "description": "The raw readings around it were removed (company setting)",
+            "title": "Raw Removed",
+            "type": "boolean"
+          },
+          "rule": {
+            "default": "",
+            "description": "The rule the times were worked out by; empty for floor taps only",
+            "title": "Rule",
+            "type": "string"
+          },
           "run_id": {
             "anyOf": [
               {
@@ -13288,6 +13504,14 @@
           "to_product": {
             "title": "To Product",
             "type": "string"
+          },
+          "values": {
+            "description": "The values they were worked out from",
+            "items": {
+              "$ref": "#/components/schemas/ChangeoverValue"
+            },
+            "title": "Values",
+            "type": "array"
           }
         },
         "required": [
@@ -14072,6 +14296,31 @@
           "steps"
         ],
         "title": "ChangeoverTemplate",
+        "type": "object"
+      },
+      "ChangeoverValue": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "signal": {
+            "description": "product: the product or recipe tag; count: the good-parts counter",
+            "title": "Signal",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "signal",
+          "at",
+          "value"
+        ],
+        "title": "ChangeoverValue",
         "type": "object"
       },
       "ChannelIn": {
@@ -141293,6 +141542,70 @@
           }
         },
         "summary": "Line Kpi Check",
+        "tags": [
+          "kpis"
+        ]
+      }
+    },
+    "/lines/{line_id}/kpi-check/adds-up": {
+      "get": {
+        "description": "The machine's counter at the start and the end of one ended shift, beside the parts in our numbers. Reads only.",
+        "operationId": "adds_up_lines__line_id__kpi_check_adds_up_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shift_start",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "Shift Start",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddsUpOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Adds Up",
         "tags": [
           "kpis"
         ]

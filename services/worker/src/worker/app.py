@@ -67,6 +67,7 @@ def make_app() -> Celery:
                        "project-weekly-drafts": {"task": "worker.project_weekly_drafts",
                                                  "schedule": crontab(minute=0, hour=5, day_of_week=1)},
                        "ts-refresh-rollups": {"task": "worker.ts_refresh_rollups", "schedule": crontab(minute="*")},
+                       "store-changeovers": {"task": "worker.store_changeovers", "schedule": crontab(minute=5)},
                        "ts-maintenance": {"task": "worker.ts_maintenance", "schedule": crontab(minute=10, hour=2)},
                        "tenant-delete-due": {"task": "worker.tenant_delete_due", "schedule": crontab(minute=50)},
                        "tenant-retention": {"task": "worker.tenant_retention", "schedule": crontab(minute=35, hour=2)},

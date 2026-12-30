@@ -59,6 +59,22 @@ says when it was really reading (`connection_reading`, brief 368): inside a stre
 two stretches is "not read" (a `connection_gap`), the stop ends there ("not read after this") and a new one starts when
 reading returns. A collector older than that: silence counts while it was heard without a break (`heard_since`).
 
+## Every part is counted once (brief 379)
+
+The finished hours must be the same however the values arrive. `tests/property/test_counted_once.py` sends one history
+in one piece and in any batches (late, twice, out of order, with the daily removal job between) and compares; CI runs it
+with a fixed seed on a pull request and a new one every night (`.github/workflows/counted-once.yml`). The rules it
+holds `_rebuild` and `_upload` to:
+
+* A rebuild stops early (`_behind_newer`) only for a catch-up that comes oldest first; the end of the catch-up works out
+  where it meets what was sent beside it. Anything else is worked out up to now.
+* Quiet hours are built at the next upload: up to 13 hours back always, up to 31 days back only across hours that hold
+  no value (reading days of values again in one upload took many minutes).
+* The daily job removes nothing from the oldest value the plant PC says it has still to send (`holds_from`).
+
+"Does it add up" on the KPI check page (`GET /lines/{id}/kpi-check/adds-up`, `rules.signals.add_up`) shows one machine's
+counter at both ends of a shift beside our parts and what lies between. It only reads.
+
 ## If you change this
 
 - **Hits:** OEE and availability, the loss tree, weekly review top stops, fault history matching, shift reports.

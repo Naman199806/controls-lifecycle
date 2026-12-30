@@ -19,3 +19,5 @@ Not a root package in `.importlinter`; tests may import any package.
 CI jobs `e2e`, `stack`, `security`, `perf`, `guards`, `midnight` in `ci.yml`; `browser-mock` and `browser-perf` in `ci-browser.yml`; `load` in `perf-load.yml` (load seed, a year of tags, the machine card; a PR that touches the slow routes runs the full seed, `perf/scale.py`). Nightly failures on main go into one GitHub issue (`perf/nightly_issue.py`). Locally run only the tests for what you changed.
 
 See also: [map/AGENTS.md](../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).
+
+`property/` (brief 379): one plant history sent in one piece and in pieces must give the same stops and parts (Hypothesis, real Postgres, `e2e/counted_once.py` drives it); `.github/workflows/counted-once.yml`.

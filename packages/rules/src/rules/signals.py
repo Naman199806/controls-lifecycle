@@ -410,6 +410,65 @@ def to_periods(counts: Sequence[CountPeriod]) -> list[kpi.Period]:
                        ref="; ".join(c.refs + c.reject_refs)) for c in counts]
 
 
+# ---- does it add up (brief 379) ---------------------------------------------------------------
+
+class CounterReading(_Frozen):
+    at: datetime
+    value: int
+
+
+class AddUpReason(_Frozen):
+    """One thing that makes the parts counted differ from the counter's difference, and by how many parts."""
+    kind: Literal["reset", "not_read", "first_reading_late"]
+    start: datetime
+    end: datetime
+    before: int
+    after: int
+    parts: int                    # counted minus difference, from this cause alone
+
+
+class AddUp(_Frozen):
+    first: Optional[CounterReading]      # the counter as read at the start of the period
+    last: Optional[CounterReading]
+    difference: Optional[int]
+    counted: Optional[int]               # by the counting rule above, from the same readings
+    reasons: tuple[AddUpReason, ...] = ()
+
+
+def add_up(readings: Sequence[Signal], start: datetime, end: datetime,
+           gaps: Sequence[tuple[datetime, datetime]] = ()) -> AddUp:
+    """One counter over (start, end]: its reading at both ends, the difference, the parts the counting rule gives, and
+    what lies between the two numbers: ``difference + sum(reason.parts) == counted``. Only reads; changes nothing."""
+    ordered = sorted((s for s in readings if s.ts <= end and _number(s.value) is not None), key=Signal._key)
+    before = [s for s in ordered if s.ts <= start]
+    own = before[-1:] + [s for s in ordered if s.ts > start]
+    if not own:
+        return AddUp(first=None, last=None, difference=None, counted=None)
+
+    def reading(s: Signal) -> CounterReading:
+        return CounterReading(at=s.ts, value=int(round(_number(s.value))))
+
+    first, last = reading(own[0]), reading(own[-1])
+    reasons: list[AddUpReason] = []
+    if not before:
+        reasons.append(AddUpReason(kind="first_reading_late", start=start, end=first.at, before=first.value,
+                                   after=first.value, parts=0))
+    counted = 0
+    for ts, parts, prev, now in _deltas(own)[0]:
+        a, b = reading(prev), reading(now)
+        cut = next(((gs, ge) for gs, ge in _merged(gaps) if prev.ts < ge and ts > gs), None)
+        if cut:
+            if b.value != a.value:
+                reasons.append(AddUpReason(kind="not_read", start=cut[0], end=cut[1], before=a.value, after=b.value,
+                                           parts=a.value - b.value))
+            continue
+        counted += int(round(parts))
+        if b.value < a.value:
+            reasons.append(AddUpReason(kind="reset", start=prev.ts, end=ts, before=a.value, after=b.value,
+                                       parts=a.value))
+    return AddUp(first=first, last=last, difference=last.value - first.value, counted=counted, reasons=tuple(reasons))
+
+
 # ---- report ---------------------------------------------------------------------------------
 
 def _unknown_perf(o: kpi.Oee) -> kpi.Oee:
@@ -595,7 +654,7 @@ def assess_health(*, last_seen: Mapping[str, datetime], timestamps: Mapping[str,
 __all__ = [
     "DEFAULT_STATE_RULE", "Gap", "Health", "IDLE_TEXT", "MachineConfig", "MachineKpi", "REASON_GRACE", "ROLES",
     "RunEvent", "CountPeriod", "Signal", "SignalReport", "StateRule", "Suggestion", "assess_health",
-    "build_events", "count_periods", "report", "split_periods", "suggest_roles", "to_periods", "to_stops",
+    "build_events", "count_periods", "report", "AddUp", "AddUpReason", "CounterReading", "add_up", "split_periods", "suggest_roles", "to_periods", "to_stops",
     "without_gaps",
 ]
 

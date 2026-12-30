@@ -1,6 +1,6 @@
 /** Synthetic sample for the demo line (no API configured), labelled as sample data on screen. Three shifts: one inside
  *  the limits although its parts cancel, one outside with something left unexplained, one without the plant's number. */
-import type { LiveCheck, LiveMetric, LiveShift } from "./live-types";
+import type { AddsUp, LiveCheck, LiveMetric, LiveShift } from "./live-types";
 
 const LIVE = "live connection · Sample PLC";
 const EXPORT = "export: sample-counts.csv row 2";
@@ -64,5 +64,22 @@ export function sampleLiveCheck(lineId: string, lineName: string): LiveCheck {
     limits_agreed_after_start: false,
     method: { values: { planned_counted_as_downtime: false, short_stop_minutes: 3, count_machine_id: null }, agreed_by: "Sample plant manager", at: "2026-11-24T09:00:00Z" },
     count_machine_id: "sample-filler", count_machines: [{ id: "sample-filler", name: "Filler" }], has_pilot: true, missing: [],
+  };
+}
+
+/** "Does it add up" for a sample shift: a shift with time not read shows the parts that passed in it. */
+export function sampleAddsUp(machineId: string, shift: LiveShift): AddsUp {
+  const parts = shift.metrics.find((x) => x.metric === "good")?.ours ?? 0;
+  const missed = shift.unread_minutes ? 40 : 0;
+  const from = 41200, difference = parts + missed;
+  const gap = new Date(Date.parse(shift.start) + 3 * 3600_000);
+  return {
+    machine_id: machineId, machine_name: "Filler", start: shift.start, end: shift.end, time_zone: "UTC",
+    status: missed ? "explained" : "adds_up", cannot_say: null, parts, difference,
+    counter_start: { at: shift.start, value: from }, counter_end: { at: shift.end, value: from + difference },
+    reasons: missed ? [{
+      kind: "not_read", start: gap.toISOString(), end: new Date(gap.getTime() + shift.unread_minutes! * 60_000).toISOString(),
+      before: from + 280, after: from + 280 + missed, parts: -missed,
+    }] : [],
   };
 }

@@ -9,6 +9,7 @@ import { ErrorNotice } from "@/components/ui/error-notice";
 import { Answer, Details } from "@/components/ui/page-parts";
 import { Badge, Button, Card, CardHeader, EmptyState, Field, Input, Select } from "@/components/ui/primitives";
 import { useKpiLiveT } from "@/lib/i18n/kpilive";
+import { AddsUpCard } from "./adds-up";
 import { addNote, agreeLimits, stateMethod, typeTheirs } from "./live-api";
 import { METRICS, answer, clock, figure, largest, signed, sourceText, statusText, theirEdge, typedNumber } from "./live-logic";
 import type { LiveCheck, LiveMetric, LiveShift, LiveStopPair, MetricName } from "./live-types";
@@ -29,6 +30,7 @@ export function LiveView({ data, lineId, onChanged }: { data: LiveCheck; lineId:
         </ul>
       )}
       <Terms data={data} lineId={lineId} onChanged={onChanged} />
+      <AddsUpCard data={data} lineId={lineId} />
       {stops.length > 0 && (
         <Card aria-label={t("kpilive.largest")}>
           <CardHeader title={t("kpilive.largest")} subtitle={t("kpilive.largest_sub")} />

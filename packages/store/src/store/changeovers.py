@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Mapping, Optional, Sequence
 from uuid import UUID
 
-from . import loss_tree, loss_tree_rules
+from . import connections, loss_tree, loss_tree_rules, source_clock
 from ._sql import execute, one_or_none, require_visible, rows
 from .errors import StoreInvalidInput, StoreNotFound
 from .session import TenantSession
@@ -80,11 +80,26 @@ def save_template(s: TenantSession, line_id: UUID, from_product: str, to_product
 
 # ---- what detection reads --------------------------------------------------------------------------------------------
 
-def signals(s: TenantSession, connection_id: UUID, address: str, start: datetime, end: datetime) -> list[tuple[datetime, Any]]:
+def signals(s: TenantSession, connection_id: UUID, address: str, start: datetime, end: datetime, *,
+            every: bool = False) -> list[tuple[datetime, Any]]:
+    """One tag's values in [start, end), oldest first. ``every``: all of them in pages (what is stored is made from a
+    bounded stretch and may leave none out); else the newest ``MAX_SIGNALS``."""
+    if every:
+        return [(r.ts, r.value) for r in connections.signals_between(s, connection_id, start, end, addresses=[address])]
     got = rows(s, "select ts, value_num, value_text from connection_signal where connection_id = :c and address = :a "
                   "and ts >= :s and ts < :e order by ts desc limit :n",
                c=connection_id, a=address, s=start, e=end, n=MAX_SIGNALS)
     return [(r.ts, r.value_num if r.value_num is not None else r.value_text) for r in reversed(got)]
+
+
+def value_before(s: TenantSession, connection_id: UUID, address: str, at: datetime) -> Optional[tuple[datetime, Any]]:
+    got = connections.last_before(s, connection_id, at, [address])
+    return (got[0].ts, got[0].value) if got else None
+
+
+def clock(s: Any, connection_id: UUID) -> tuple[Any, Optional[datetime]]:
+    """(the clock correction in force, the time before which the connection's raw values were removed)."""
+    return source_clock.active(s, connection_id), connections.kept_from(s, [connection_id])
 
 
 def changeover_stops(s: TenantSession, line_id: UUID, plant_id: UUID, start: datetime, end: datetime) -> list[dict[str, Any]]:
@@ -109,6 +124,94 @@ def changeover_stops(s: TenantSession, line_id: UUID, plant_id: UUID, start: dat
         if r.reason_id == "changeover" or loss_tree_rules.classify(stop, nodes, entries) == "setup_changeover" or (not tree["exists"] and CHANGEOVER_WORDS.search(text)):
             out.append({"id": str(r.id), "start": r.started_at, "end": None if r.is_open else r.ended_at})
     return out
+
+
+# ---- what was found in the values (brief 380) ------------------------------------------------------------------------
+
+#: the line before which this row's connection has had its raw values removed, in the time the numbers are shown in
+_REMOVED = ("(select c.raw_removed_before + make_interval(secs => coalesce((select k.seconds from clock_correction k "
+            "where k.connection_id = c.id and k.undone_at is null and k.until_ts is null limit 1), 0)) "
+            "from connection c where c.id = f.connection_id)")
+#: a row whose values are all still held (not removed, its connection still there): it can be worked out again
+_HELD = f"(exists (select 1 from connection c where c.id = f.connection_id) and f.started_at >= coalesce({_REMOVED}, f.started_at))"
+
+_FOUND = ("started_at", "ended_at", "settled_at", "connection_id", "from_product", "to_product", "status", "trigger_kind",
+          "stop_ids", "rule", "came_from")
+
+
+def found_targets(s: Any) -> list[tuple[UUID, UUID]]:
+    """(tenant, line) for every line whose changeovers are found in a connection's values (all companies; the job)."""
+    return [(r.tenant_id, r.line_id) for r in rows(
+        s, "select tenant_id, line_id from changeover_setting where connection_id is not null order by tenant_id, line_id")]
+
+
+def lines_of(s: Any, connection_id: UUID) -> list[UUID]:
+    return [r.line_id for r in rows(s, "select line_id from changeover_setting where connection_id = :c", c=connection_id)]
+
+
+def found_state(s: Any, line_id: UUID) -> tuple[Optional[datetime], list[list[Any]]]:
+    """(complete up to, the changeover stops the stored rows were made from)."""
+    r = one_or_none(s, "select upto, stops from changeover_found_state where line_id = :l", l=line_id)
+    return (None, []) if r is None else (r.upto, _json(r.stops))
+
+
+def lock_state(s: Any, tenant_id: UUID, line_id: UUID) -> tuple[Optional[datetime], list[list[Any]]]:
+    """The same, held until the caller commits: two jobs, or a job and a late upload, never cross."""
+    execute(s, "insert into changeover_found_state (tenant_id, line_id) values (:t, :l) on conflict (line_id) do nothing",
+            t=tenant_id, l=line_id)
+    r = one_or_none(s, "select upto, stops from changeover_found_state where line_id = :l for update", l=line_id)
+    return r.upto, _json(r.stops)
+
+
+def redo(s: Any, line_id: UUID, since: Optional[datetime]) -> None:
+    """What the stored rows are made from changed at `since` (None: the settings): from there on they are read from the
+    values again until the job has stored them again. Rows whose values were removed are never touched."""
+    if since is None:
+        execute(s, "update changeover_found_state set upto = null, stops = '[]'::jsonb where line_id = :l", l=line_id)
+    elif since < datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0):
+        # nothing of the running hour is stored yet, so live uploads never wait here. A step the job is in the middle of
+        # holds the row: this waits for it and then applies.
+        execute(s, "update changeover_found_state set upto = case when upto > :s then :s else upto end where line_id = :l",
+                l=line_id, s=since)
+
+
+def stored(s: Any, line_id: UUID, start: datetime, upto: Optional[datetime]) -> list[dict[str, Any]]:
+    """Stored changeovers from `start`, oldest first: those complete up to `upto`, and every one whose values are gone."""
+    got = rows(s, f"select {', '.join(_FOUND)}, {_HELD} as held from changeover_found f where f.line_id = :l "
+                  f"and f.started_at >= :a and (f.settled_at < coalesce(cast(:u as timestamptz), '-infinity') "
+                  f"or not {_HELD}) order by f.started_at desc limit :n", l=line_id, a=start, u=upto, n=MAX_STOPS)
+    return [{**{k: getattr(r, k) for k in _FOUND}, "held": r.held, "stop_ids": _json(r.stop_ids),
+             "came_from": _json(r.came_from)} for r in reversed(got)]
+
+
+def replace_found(s: Any, tenant_id: UUID, line_id: UUID, connection_id: UUID, since: datetime, upto: datetime,
+                  items: Sequence[Mapping[str, Any]], stops: Sequence[Sequence[Any]]) -> None:
+    """Put `items` in place of the rows settled from `since` to `upto` and record that they are complete up to `upto`.
+    A row whose values were removed stays, and nothing is written over the stretch it covers."""
+    execute(s, f"delete from changeover_found f where f.line_id = :l and f.settled_at >= :a and f.settled_at < :u and {_HELD}",
+            l=line_id, a=since, u=upto)
+    for it in items:
+        execute(s, f"insert into changeover_found (tenant_id, line_id, {', '.join(_FOUND)}) "
+                   "select :t, :l, cast(:started_at as timestamptz), cast(:ended_at as timestamptz), "
+                   "cast(:settled_at as timestamptz), :connection_id, :from_product, :to_product, :status, :trigger_kind, "
+                   "cast(:stop_ids as jsonb), :rule, cast(:came_from as jsonb) "
+                   f"where not exists (select 1 from changeover_found f where f.line_id = :l and not {_HELD} "
+                   "and f.started_at <= :settled_at and coalesce(f.ended_at, f.started_at) >= :started_at) "
+                   "on conflict (line_id, started_at) do nothing",
+                t=tenant_id, l=line_id, **{**it, "connection_id": connection_id, "stop_ids": json.dumps(it["stop_ids"]),
+                                           "came_from": json.dumps(it["came_from"])})
+    execute(s, "update changeover_found_state set upto = :u, stops = cast(:s as jsonb) where line_id = :l",
+            l=line_id, u=upto, s=json.dumps([list(x) for x in stops]))
+
+
+def keep_upto(s: Any, line_id: UUID, upto: datetime) -> None:
+    execute(s, "update changeover_found_state set upto = :u where line_id = :l", l=line_id, u=upto)
+
+
+def oldest_value(s: Any, connection_id: UUID, addresses: Sequence[str]) -> Optional[datetime]:
+    got = [one_or_none(s, "select min(ts) as a from connection_signal where connection_id = :c and address = :a",
+                       c=connection_id, a=x).a for x in addresses]
+    return min((t for t in got if t is not None), default=None)
 
 
 # ---- runs and taps ---------------------------------------------------------------------------------------------------

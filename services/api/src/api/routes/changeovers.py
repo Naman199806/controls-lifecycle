@@ -7,8 +7,9 @@ PUT  /lines/{line_id}/changeovers/templates  standard internal / external steps 
 POST /lines/{line_id}/changeovers/projects   mark a project (brief 201) as the SMED work for a pair
 POST /changeovers/sync                       start / step / undo / finish / details, from the phone's outbox (retry-safe)
 
-Changeovers are detected when read, by fixed rules (``rules.changeovers``); nothing detected is stored and no model
-decides anything. Read-only toward plant systems: nothing here writes to a PLC, MES or CMMS.
+Changeovers are found by fixed rules (``rules.changeovers``) and stored once they can no longer change
+(``rules.changeover_store``, brief 380); the page reads the stored ones and, after them, the values. No model decides
+anything. Read-only toward plant systems: nothing here writes to a PLC, MES or CMMS.
 """
 from __future__ import annotations
 
@@ -20,6 +21,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from rules import changeover_store as found
 from rules import changeovers as rules
 from rules import shift as shift_rules
 
@@ -34,8 +36,6 @@ MATCH_BEFORE = timedelta(minutes=30)
 MATCH_AFTER = timedelta(hours=12)
 MAX_BATCH = 100
 MAX_STEPS = 60
-END_RULE = ("Starts at the last good part of the old product; ends at the first good part of the new product made at "
-            "{pct:g}% or more of the ideal rate, held for {sustain:g} minutes.")
 
 
 # ---- schemas ----------------------------------------------------------------------------------------------------------
@@ -78,6 +78,12 @@ class ChangeoverStepTime(BaseModel):
     minutes: Optional[float]
 
 
+class ChangeoverValue(BaseModel):
+    signal: str = Field(description="product: the product or recipe tag; count: the good-parts counter")
+    at: datetime
+    value: str
+
+
 class ChangeoverEntry(BaseModel):
     key: str
     run_id: Optional[str]
@@ -93,6 +99,9 @@ class ChangeoverEntry(BaseModel):
     crew: str
     notes: str
     steps: list[ChangeoverStepTime]
+    rule: str = Field(default="", description="The rule the times were worked out by; empty for floor taps only")
+    values: list[ChangeoverValue] = Field(default_factory=list, description="The values they were worked out from")
+    raw_removed: bool = Field(default=False, description="The raw readings around it were removed (company setting)")
 
 
 class ChangeoverPair(BaseModel):
@@ -208,19 +217,6 @@ def _shift_name(line: dict[str, Any], when: datetime) -> str:
         return ""
 
 
-def detect(data: dict[str, Any], now: datetime) -> list[rules.Changeover]:
-    st = data.get("setting")
-    stops = [rules.ChangeStop(x["id"], x["start"], x["end"]) for x in data.get("stops", [])]
-    events = [rules.ProductEvent(t, str(int(v)) if isinstance(v, float) and v.is_integer() else str(v))
-              for t, v in data.get("products", []) if v is not None]
-    counts = [rules.Sample(t, float(v)) for t, v in data.get("counts", []) if isinstance(v, (int, float))]
-    cfg = rules.Settings(
-        ideal_rate_per_min=st["ideal_rate_per_min"], target_pct=st["target_pct"], sustain_minutes=st["sustain_minutes"],
-        ideal_by_product=st["ideal_by_product"]) if st else rules.Settings(ideal_rate_per_min=1)
-    # without a setting there is no rate, so stop-only changeovers cannot be timed (counts stay empty)
-    return rules.detect(events, counts if st else [], stops, cfg, now=now)
-
-
 def _steps_of(run: Optional[dict[str, Any]]) -> list[ChangeoverStepTime]:
     if not run:
         return []
@@ -241,22 +237,26 @@ def build_log(data: dict[str, Any], now: datetime) -> list[ChangeoverEntry]:
         return t["planned_minutes"] if t else None
 
     def entry(key: str, run: Optional[dict[str, Any]], a: str, b: str, start: datetime, end: Optional[datetime],
-              status: str, source: str) -> ChangeoverEntry:
+              status: str, source: str, from_values: Optional[dict[str, Any]] = None) -> ChangeoverEntry:
+        seen = from_values or {}
         return ChangeoverEntry(
+            rule=seen.get("rule", ""), values=seen.get("came_from", []), raw_removed=seen.get("raw_removed", False),
             key=key, run_id=run["id"] if run else None, from_product=a, to_product=b, start=start, end=end,
             minutes=None if end is None else round((end - start).total_seconds() / 60, 1), planned_minutes=planned(a, b, run),
             status=status, source=source, shift=_shift_name(line, start), crew=run["crew"] if run else "",
             notes=run["notes"] if run else "", steps=_steps_of(run))
 
     out = []
-    for c in detect(data, now):
-        near = [r for r in free if c.start - MATCH_BEFORE <= r["started_at"] <= (c.end or c.start + MATCH_AFTER)]
-        run = min(near, key=lambda r: abs((r["started_at"] - c.start).total_seconds()), default=None)
+    got = data["found"] if "found" in data else [found.as_found(c, data) for c in found.detect(data, now)]
+    for c in got:
+        start, end = c["started_at"], c["ended_at"]
+        near = [r for r in free if start - MATCH_BEFORE <= r["started_at"] <= (end or start + MATCH_AFTER)]
+        run = min(near, key=lambda r: abs((r["started_at"] - start).total_seconds()), default=None)
         if run:
             free.remove(run)
-        a = c.from_product or (run["from_product"] if run else "") or ""
-        b = c.to_product or (run["to_product"] if run else "") or ""
-        out.append(entry(c.start.isoformat(), run, a, b, c.start, c.end, c.status, "data"))
+        a = c["from_product"] or (run["from_product"] if run else "") or ""
+        b = c["to_product"] or (run["to_product"] if run else "") or ""
+        out.append(entry(start.isoformat(), run, a, b, start, end, c["status"], "data", c))
     for r in free:
         out.append(entry(r["id"], r, r["from_product"], r["to_product"], r["started_at"], r["finished_at"],
                          "done" if r["finished_at"] else "in_progress", "floor"))
@@ -298,7 +298,7 @@ def build_overview(data: dict[str, Any], *, days: int, now: datetime) -> Changeo
         projects.append(ChangeoverProject(**p, check=check))
     return ChangeoverOverview(
         line_id=line["id"], line_name=line["name"], days=days,
-        end_rule=END_RULE.format(pct=st["target_pct"] if st else 90, sustain=st["sustain_minutes"] if st else 5),
+        end_rule=found.rule_text(st),
         setting=ChangeoverSetting(**st) if st else None, connections=data.get("connections", []), log=log,
         pairs=build_pairs(log), weekly=rules.weekly(timed, line["tz"]), templates=data.get("templates", []),
         projects=projects)
@@ -326,18 +326,13 @@ def load(s: Any, line_id: UUID, days: int, now: datetime) -> dict[str, Any]:
     line = db.line_ref(s, line_id)
     start = now - timedelta(days=days)
     st = db.get_setting(s, line_id)
-    products: list[Any] = []
-    counts: list[Any] = []
+    out = {"line": line, "setting": st, "runs": db.runs(s, line_id, start), "templates": db.templates(s, line_id),
+           "projects": db.smed_projects(s, line_id), "connections": db.connection_options(s, line_id)}
     if st and st["connection_id"]:
-        cid = UUID(st["connection_id"])
-        if st["product_address"]:
-            products = db.signals(s, cid, st["product_address"], start, now)
-        if st["count_address"]:
-            counts = db.signals(s, cid, st["count_address"], start, now)
-    return {"line": line, "setting": st, "products": products, "counts": counts,
-            "stops": db.changeover_stops(s, line_id, line["plant_id"], start, now), "runs": db.runs(s, line_id, start),
-            "templates": db.templates(s, line_id), "projects": db.smed_projects(s, line_id),
-            "connections": db.connection_options(s, line_id)}
+        out["found"] = found.page(db, s, line, line_id, st, start, now)
+    else:                                               # no values to read: what the stops alone show
+        out["stops"] = db.changeover_stops(s, line_id, line["plant_id"], start, now)
+    return out
 
 
 def _user(principal: Any) -> Optional[UUID]:
@@ -377,6 +372,7 @@ def save_settings(line_id: UUID, body: ChangeoverSetting, principal=WRITE) -> Ch
     _need(principal, "plant:write")
     with tenant_db(principal) as s:
         db.save_setting(s, line_id, _user(principal), body.model_dump())
+        db.redo(s, line_id, None)                       # other tags or rates: found again where the values are held
     return ChangeoverSaved()
 
 

@@ -1,8 +1,8 @@
 /** Our number beside theirs (brief 369). Reads exports and live rows; the writes store only what a person typed, agreed
  *  or noted, in Racklore. Nothing goes to a plant system. Offline: the synthetic sample, changed in memory only. */
 import { api, API_CONFIGURED } from "@/lib/api";
-import { sampleLiveCheck } from "./live-sample";
-import type { LimitsBody, LiveCheck, MethodBody, NoteBody, TypedBody } from "./live-types";
+import { sampleAddsUp, sampleLiveCheck } from "./live-sample";
+import type { AddsUp, LimitsBody, LiveCheck, LiveShift, MethodBody, NoteBody, TypedBody } from "./live-types";
 
 const path = (lineId: string, tail: string) => `/lines/${encodeURIComponent(lineId)}/kpi-check/${tail}`;
 const offline = new Map<string, LiveCheck>();
@@ -23,6 +23,11 @@ export async function getLiveCheck(lineId: string, lineName: string, range: { fr
   if (range.from) query.from = range.from;
   if (range.to) query.to = range.to;
   return api.get<LiveCheck>(path(lineId, "shifts"), { query });
+}
+
+export async function getAddsUp(lineId: string, machineId: string, shift: LiveShift): Promise<AddsUp> {
+  if (!API_CONFIGURED) return sampleAddsUp(machineId, shift);
+  return api.get<AddsUp>(path(lineId, "adds-up"), { query: { machine_id: machineId, shift_start: shift.start } });
 }
 
 export async function addNote(lineId: string, body: NoteBody): Promise<void> {

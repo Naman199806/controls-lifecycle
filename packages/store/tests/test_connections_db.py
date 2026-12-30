@@ -181,6 +181,9 @@ def test_derived_rows_feed_the_kpi_reads_and_replace_cleanly(a):
                             ideal_cycle_seconds=2.0, trace=["Good@06:00", "Good@07:00"])
         new = cn.replace_derived(s, c.id, at(0), at(60), [stop], [run])
         assert [n.reason_code for n in new] == ["F12"]
+        assert cn.any_signal_between(s, c.id, at(0), at(90)) is False
+        cn.save_signals(s, c.id, [cn.SignalIn("State", at(5), 1)], received_at=at(6))
+        assert cn.any_signal_between(s, c.id, at(5), at(6)) and not cn.any_signal_between(s, c.id, at(0), at(5))
         evs = kpis.events_for_line(s, ln.id, at(0), at(60))
         runs = kpis.runs_for_line(s, ln.id, at(0), at(60))
         assert [(e.machine_id, e.reason_code, e.planned, e.started_at, e.ended_at) for e in evs] == [
@@ -199,7 +202,9 @@ def test_derived_rows_feed_the_kpi_reads_and_replace_cleanly(a):
         assert cn.newest_stops(s, c.id, at(35)) == {m1.id: (at(30), at(40))} == cn.newest_stops(s, c.id, at(59))
         assert cn.newest_stops(s, c.id, at(30)) == {}
         assert cn.periods_until(s, c.id, at(90)) == at(60) and cn.periods_until(s, c.id, at(0)) is None
-        assert cn.periods_until(s, c.id, at(60 * 14)) is None                    # too long ago to say nothing changed
+        assert cn.periods_until(s, c.id, at(60 * 40)) == at(60)                 # quiet over a weekend (brief 379)
+        assert cn.periods_until(s, c.id, at(60 * 24 * 40)) is None              # too long ago to say nothing changed
+        assert cn.periods_until(s, c.id, at(60 * 14), back=timedelta(hours=13)) is None
         assert cn.stops_crossing(s, c.id, at(35)) == {m1.id: at(40)} and cn.stops_crossing(s, c.id, at(40)) == {}
         longer = replace(stop, end=at(50))
         assert cn.replace_derived(s, c.id, at(35), at(60), [longer], [], {m1.id: at(30)}) == []

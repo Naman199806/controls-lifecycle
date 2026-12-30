@@ -1,0 +1,8 @@
+{
+  "covalues.title": "The values it came from",
+  "covalues.product": "Product tag: {value}",
+  "covalues.count": "Good-parts counter: {value}",
+  "covalues.rule": "Rule: {rule}",
+  "covalues.removed": "The raw readings around this changeover were removed (your raw data setting). These stored values remain.",
+  "covalues.none": "No values were stored: only the stop reason was used."
+}

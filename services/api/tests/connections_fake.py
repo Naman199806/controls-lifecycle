@@ -347,9 +347,12 @@ class FakeConnections:
                 out[e.machine_id] = (e.started_at, e.ended_at)
         return out
 
-    def periods_until(self, s, cid, at_):
+    def any_signal_between(self, s, cid, start, end):
+        return any(start <= t < end for _a, t in self.signals.get(self._c(s, cid).id, {}))
+
+    def periods_until(self, s, cid, at_, back=QUIET_UP_TO):
         return max((r.ended_at for r in self.kpis.runs if r.source_file == f"conn:{cid}"
-                    and at_ - QUIET_UP_TO <= r.started_at < at_), default=None)
+                    and at_ - back <= r.started_at < at_), default=None)
 
     def stops_crossing(self, s, cid, at_):
         out = {}
@@ -432,6 +435,16 @@ class FakeCatchUp:
                         a == m.address and ts >= row.reconnected_at for a, ts in self.conns.signals.get(c.id, {})):
                     out.add(m.machine_id)
         return out
+
+
+class FakeChangeovers:
+    """What a rebuild tells store.changeovers (brief 380)."""
+
+    def __init__(self):
+        self.redone: list[tuple] = []
+
+    def redo(self, s, line_id, since):
+        self.redone.append((line_id, since))
 
 
 class FakeSourceClock:
@@ -534,6 +547,8 @@ def install_fake_connections(monkeypatch, db, kpis: FakeKpis | None = None, *, c
     monkeypatch.setattr(store, "catch_up", conns.catch_up, raising=False)
     conns.clocks = FakeSourceClock(conns)
     monkeypatch.setattr(store, "source_clock", conns.clocks, raising=False)
+    conns.changeovers = FakeChangeovers()
+    monkeypatch.setattr(store, "changeovers", conns.changeovers, raising=False)
     return conns, kpis, incidents
 
 

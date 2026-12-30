@@ -191,3 +191,52 @@ def test_changeover_stops_without_a_tree_use_the_word_with_a_tree_use_the_loss_t
     with b() as s:
         with pytest.raises(StoreNotFound):
             C.changeover_stops(s, lid, pid, start, end)
+
+
+def test_what_was_found_is_stored_read_and_never_replaced_behind_the_removal_line(a, b):
+    hour = NOW.replace(minute=0, second=0)
+    early, late = hour - timedelta(hours=50), hour - timedelta(hours=5)
+
+    def row(start, **over):
+        base = {"started_at": start, "ended_at": start + timedelta(minutes=30), "settled_at": start + timedelta(minutes=30),
+                "from_product": "A", "to_product": "B", "status": "done", "trigger_kind": "tag", "stop_ids": [],
+                "rule": "sample rule", "came_from": [{"signal": "count", "at": start.isoformat(), "value": "1"}]}
+        return {**base, **over}
+
+    with a() as s:
+        _p, ln, _m = world(s)
+        c = connections.create(s, ln.id, "opcua", "Sample PLC")
+        C.save_setting(s, ln.id, s.user_id, values(c.id))
+        assert (s.tenant_id, ln.id) in C.found_targets(s) and C.lines_of(s, c.id) == [ln.id]
+        assert C.found_state(s, ln.id) == (None, [])
+        assert C.lock_state(s, s.tenant_id, ln.id) == (None, [])
+        connections.save_signals(s, c.id, [connections.SignalIn("Prod", early, "A"), connections.SignalIn("Count", late, 4)],
+                                 received_at=NOW)
+        assert C.oldest_value(s, c.id, ["Prod", "Count"]) == early and C.oldest_value(s, c.id, ["Other"]) is None
+        assert C.signals(s, c.id, "Prod", early, NOW, every=True) == [(early, "A")]
+        assert C.value_before(s, c.id, "Count", NOW) == (late, 4) and C.value_before(s, c.id, "Count", early) is None
+        assert C.clock(s, c.id) == (None, None)
+
+        C.replace_found(s, s.tenant_id, ln.id, c.id, early, hour, [row(early), row(late)], [["s1", "x", None]])
+        assert C.found_state(s, ln.id) == (hour, [["s1", "x", None]])
+        assert [r["started_at"] for r in C.stored(s, ln.id, early, hour)] == [early, late]
+        assert C.stored(s, ln.id, early, None) == []               # not worked out yet and all held: read from values
+        C.redo(s, ln.id, hour - timedelta(hours=10))
+        assert C.found_state(s, ln.id)[0] == hour - timedelta(hours=10)
+        C.redo(s, ln.id, hour - timedelta(hours=1))                # never forward
+        C.redo(s, ln.id, hour + timedelta(days=3650))              # nothing of an unfinished hour is stored
+        assert C.found_state(s, ln.id)[0] == hour - timedelta(hours=10)
+        C.keep_upto(s, ln.id, hour)
+
+        # the values behind the early one are removed: it stays, whatever is worked out again
+        s.conn.execute(text("update connection set raw_removed_before = :t where id = :c"),
+                       {"t": hour - timedelta(hours=24), "c": c.id})
+        C.replace_found(s, s.tenant_id, ln.id, c.id, early, hour,
+                        [row(early + timedelta(minutes=5), to_product="C"), row(late, to_product="D")], [])
+        got = C.stored(s, ln.id, early, hour)
+        assert [(r["started_at"], r["to_product"], r["held"]) for r in got] == [(early, "B", False), (late, "D", True)]
+        C.redo(s, ln.id, None)
+        assert C.found_state(s, ln.id) == (None, [])
+        assert [r["started_at"] for r in C.stored(s, ln.id, early, None)] == [early]
+    with b() as s:
+        assert C.stored(s, ln.id, early, hour) == [] and C.lines_of(s, c.id) == []

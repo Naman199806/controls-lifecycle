@@ -1,0 +1,68 @@
+name: Every part is counted once
+
+# Brief 379: one plant history (SIMULATED, synthetic values) sent in one piece and again in any batches, late, twice,
+# out of order, with the daily removal job in between: the finished hours must hold the same stops and parts.
+# On a pull request a fixed seed, under 5 minutes; every night a new seed and many more examples.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "tests/property/**"
+      - "tests/e2e/counted_once.py"
+      - ".github/workflows/counted-once.yml"
+      - "services/api/src/api/routes/connections.py"
+      - "services/api/src/api/routes/source_clock.py"
+      - "services/api/src/api/catch_up.py"
+      - "packages/store/src/store/connections.py"
+      - "packages/store/src/store/catch_up.py"
+      - "packages/store/src/store/timeseries/retention.py"
+      - "packages/rules/src/rules/signals.py"
+      - "packages/rules/src/rules/source_clock.py"
+      - "db/migrations/**"
+  schedule:
+    - cron: "41 1 * * *"
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: "Seed to run again (empty: a new one)"
+        default: ""
+
+concurrency:
+  group: counted-once-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  property:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ github.event_name == 'pull_request' && 10 || 90 }}
+    env:
+      STORE_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "PIP_CONSTRAINT=$GITHUB_WORKSPACE/constraints.txt" >> "$GITHUB_ENV"   # exact versions (brief 320)
+        shell: bash
+      - run: python3 scripts/ci/docker_images.py postgres
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tests/e2e/requirements.txt
+      - run: pip install -r tests/e2e/requirements.txt hypothesis
+      - name: The same history, however it arrives
+        env:
+          COUNTED_ONCE_EXAMPLES: ${{ github.event_name == 'pull_request' && '15' || '300' }}
+          SEED: ${{ github.event_name == 'pull_request' && '379' || inputs.seed || github.run_id }}
+        run: |
+          echo "seed $SEED, $COUNTED_ONCE_EXAMPLES examples (run again: workflow_dispatch with this seed)" | tee -a "$GITHUB_STEP_SUMMARY"
+          set -o pipefail
+          pytest -q -p no:cacheprovider --durations=0 tests/property --hypothesis-seed="$SEED" | tee counted-once.txt
+      - name: Open or update the nightly issue
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tests/perf/nightly_issue.py "Every part is counted once" counted-once.txt
