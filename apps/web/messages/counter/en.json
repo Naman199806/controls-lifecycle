@@ -1,0 +1,23 @@
+{
+  "counter.title": "Counters",
+  "counter.sub": "Where each counter starts again. A counter that rolls over loses no parts; any other drop is a reset.",
+  "counter.role_good_count": "Good parts",
+  "counter.role_reject_count": "Rejected parts",
+  "counter.found": "Starts again after {limit}, seen {seen} times.",
+  "counter.found_once": "Starts again after {limit}, seen once.",
+  "counter.none": "No roll-over seen. A lower reading counts as a reset unless it was near a known limit and fits the machine's speed.",
+  "counter.set_limit": "Set by a person: starts again after {limit}. Seen {seen} times.",
+  "counter.by_hand": "Set by a person: it is reset by hand. Every lower reading is a reset.",
+  "counter.type": "The source says it is {type}.",
+  "counter.change": "Change",
+  "counter.how": "How it starts again",
+  "counter.how_rule": "Let the rule decide",
+  "counter.how_limit": "It starts again after a limit",
+  "counter.how_hand": "It is reset by hand",
+  "counter.limit": "Limit",
+  "counter.need": "Enter the last number it shows before it starts again, a whole number from 1 to 4,294,967,295.",
+  "counter.save": "Save",
+  "counter.cancel": "Cancel",
+  "counter.saved": "Saved. The numbers are worked out again as far back as the readings are held.",
+  "counter.loading": "Loading the counters"
+}

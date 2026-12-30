@@ -45,28 +45,36 @@ times = st.one_of(
 
 @st.composite
 def histories(draw, machines=MACHINES):
-    out = {}
+    """The history as read, and the parts truly made by each machine up to each counter reading."""
+    out, truth = {}, {}
     moments = draw(st.lists(times, min_size=2, max_size=14))
     for m in machines:
-        good, reject = draw(st.integers(0, 990)), 0
+        good, reject, made = draw(st.one_of(st.integers(0, 990), st.integers(940, 999))), 0, 0
+        last = START
         out[(m, "Good", START)] = good
+        truth[(m, START)] = 0
         out[(m, "State", START)] = 1
         for t in sorted(draw(st.lists(st.one_of(times, st.sampled_from(moments)), min_size=1, max_size=12))):
             what = draw(st.sampled_from(["state", "state", "count", "count", "count", "reset", "reject", "code"]))
             if what == "state":
                 out[(m, "State", t)] = draw(st.sampled_from([0, 1, 1, 2, 3]))
-            elif what == "count":
-                good = (good + draw(st.integers(0, 40))) % 1000           # rolls over at 999
-                out[(m, "Good", t)] = good
-            elif what == "reset":
-                good = draw(st.integers(0, 5))
-                out[(m, "Good", t)] = good
+            elif what in ("count", "reset") and (m, "Good", t) not in out:
+                if what == "reset" and good < 800:             # by hand; near the limit no reading could tell
+                    good = draw(st.integers(0, 5))
+                    d = good
+                else:                                          # 2 s a part: what the machine can have made since
+                    d = draw(st.integers(0, min(40, int((t - last).total_seconds() // 2))))
+                    good = (good + d) % 1000                   # rolls over at 999
+                made, last = made + d, t
+                truth[(m, t)] = made
+                if draw(st.integers(0, 5)):                    # now and then the reading is lost on the way
+                    out[(m, "Good", t)] = good
             elif what == "reject":
                 reject += draw(st.integers(0, 5))
                 out[(m, "Reject", t)] = reject
             else:
                 out[(m, "Code", t)] = draw(st.sampled_from([0, 7, 9]))
-    return sorted((Value(m, tag, t, v) for (m, tag, t), v in out.items()), key=lambda v: (v.ts, v.address))
+    return sorted((Value(m, tag, t, v) for (m, tag, t), v in out.items()), key=lambda v: (v.ts, v.address)), truth
 
 
 @st.composite
@@ -141,7 +149,7 @@ def forget(engine) -> None:
 
 def check(engine, api, data, *, offset=timedelta(0), split=False, export=False):
     client, who, clock = api
-    history = data.draw(histories(), label="history")
+    history, truth = data.draw(histories(), label="history")
     groups = [(m,) for m in MACHINES] if split else [MACHINES]
     told = data.draw(st.booleans(), label="collector says when it was reading")
     calendar = data.draw(st.booleans(), label="shift calendar")
@@ -178,6 +186,9 @@ def check(engine, api, data, *, offset=timedelta(0), split=False, export=False):
             for m in group:
                 assert parts(b[1], m) == (expected_parts(everything, m, "Good", cutoff),
                                           expected_parts(everything, m, "Reject", cutoff)), f"parts of {m}"
+                made = max((truth[(m, v.ts)] for v in mine if v.machine == m and v.tag == "Good" and v.ts <= cutoff),
+                           default=0)
+                assert parts(b[1], m)[0] <= made, f"more parts than {m} made"
         assert pieces_line == whole_line, "what the line's numbers read differs"
     finally:
         forget(engine)

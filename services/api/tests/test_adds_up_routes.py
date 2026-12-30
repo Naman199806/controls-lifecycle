@@ -32,7 +32,8 @@ def _setup(monkeypatch, *, readings=((0, 100), (60, 160)), parts=60, counters=1,
         N(machine_id=str(MID), started_at=at(0), good=parts)] if parts is not None else []), raising=False)
     monkeypatch.setattr(store, "connections", N(
         list_connections=lambda s, **kw: N(items=[conn] * counters),
-        get_map=lambda s, c: [N(address="Good", machine_id=MID, role="good_count")],
+        get_map=lambda s, c: [N(address="Good", machine_id=MID, role="good_count",
+                              params={"ideal_cycle_seconds": 2})],
         last_before=lambda s, c, a, addr: [v for v in values if v.ts < a][-1:],
         signals_between=lambda s, c, a, b, addresses=None: [v for v in values if a <= v.ts < b],
         gaps_between=lambda s, c, a, b: []), raising=False)

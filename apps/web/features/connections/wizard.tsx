@@ -21,6 +21,7 @@ import {
 } from "./api";
 import { ClockPanel } from "../source-clock/clock-panel";
 import { READ_ONLY } from "./connections-view";
+import { CountersPanel } from "./counters";
 import { ProgramMapping } from "./program-mapping";
 import { SignalApproval } from "./signal-approval";
 import { SourceIdentityCard } from "./source-identity";
@@ -367,6 +368,7 @@ function TurnOnStep({ c, onChanged }: { c: Connection; onChanged: () => void }) 
         </div>
       </Card>
       <ClockPanel lineId={c.line_id} connectionId={c.id} />
+      <CountersPanel connectionId={c.id} />
       <HealthPanel c={c} />
     </div>
   );

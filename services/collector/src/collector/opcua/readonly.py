@@ -365,6 +365,14 @@ class ReadOnlySession:
             out.append((ch.nodeid.to_string(), name.to_string()))
         return out
 
+    async def _data_type(self, node_id: str) -> Optional[str]:
+        """The variant type the node says it holds (Int16, UInt32 ...), a read. None when it does not say."""
+        try:
+            return (await self._need().get_node(node_id).read_data_type_as_variant_type()).name
+        except Exception:                                     # a folder, a custom type, or a server that refuses
+            log.debug("opcua data type not read", exc_info=True)
+            return None
+
     async def subscribe(self, node_ids: Sequence[str], period_ms: int,
                         callback: Callable[[str, Reading], None], *, queue_size: int = QUEUE_SIZE) -> None:
         """Data-change subscription (a read on the server's schedule). `callback(node_id, reading)`."""

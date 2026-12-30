@@ -1,0 +1,23 @@
+{
+  "counter.title": "Contadores",
+  "counter.sub": "Dónde vuelve a empezar cada contador. Un contador que da la vuelta no pierde piezas; cualquier otra bajada es una puesta a cero.",
+  "counter.role_good_count": "Piezas buenas",
+  "counter.role_reject_count": "Piezas rechazadas",
+  "counter.found": "Vuelve a empezar después de {limit}, visto {seen} veces.",
+  "counter.found_once": "Vuelve a empezar después de {limit}, visto una vez.",
+  "counter.none": "No se ha visto ninguna vuelta. Una lectura menor cuenta como puesta a cero salvo que estuviera cerca de un límite conocido y cuadre con la velocidad de la máquina.",
+  "counter.set_limit": "Fijado por una persona: vuelve a empezar después de {limit}. Visto {seen} veces.",
+  "counter.by_hand": "Fijado por una persona: se pone a cero a mano. Toda lectura menor es una puesta a cero.",
+  "counter.type": "El origen dice que es {type}.",
+  "counter.change": "Cambiar",
+  "counter.how": "Cómo vuelve a empezar",
+  "counter.how_rule": "Que decida la regla",
+  "counter.how_limit": "Vuelve a empezar después de un límite",
+  "counter.how_hand": "Se pone a cero a mano",
+  "counter.limit": "Límite",
+  "counter.need": "Escriba el último número que muestra antes de volver a empezar, un número entero de 1 a 4.294.967.295.",
+  "counter.save": "Guardar",
+  "counter.cancel": "Cancelar",
+  "counter.saved": "Guardado. Los números se calculan de nuevo hasta donde se conservan las lecturas.",
+  "counter.loading": "Cargando los contadores"
+}

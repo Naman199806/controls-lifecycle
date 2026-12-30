@@ -75,6 +75,14 @@ holds `_rebuild` and `_upload` to:
 "Does it add up" on the KPI check page (`GET /lines/{id}/kpi-check/adds-up`, `rules.signals.add_up`) shows one machine's
 counter at both ends of a shift beside our parts and what lies between. It only reads.
 
+## A counter that rolls over (brief 382)
+
+`rules.signals.counter_step` tells a wrap from a reset: the last reading near a known limit (999 to 4,294,967,295,
+narrowed by the data type the source reports) and parts that fit the ideal cycle time. Anything else is a reset. A
+person can set the limit or "reset by hand" per counter (`GET|PUT /connections/{id}/counters`, columns on
+`signal_map`, migration 0382); it wins, is on the connection's log and the numbers are rebuilt as far back as raw
+values are held. A hand reset right at a limit cannot be told from a wrap.
+
 ## If you change this
 
 - **Hits:** OEE and availability, the loss tree, weekly review top stops, fault history matching, shift reports.

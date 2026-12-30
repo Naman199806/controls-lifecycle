@@ -75,6 +75,14 @@ def plan(addrs: list[Addr], max_regs: int) -> list[tuple[str, int, int, list[Add
 
 class ModbusSource(PlcSource):
     kind = "modbus"
+
+    def _data_type(self, address: str) -> Optional[str]:
+        """The type the address declares (u16, i32 ...). A scaled value is not the counter's own number."""
+        try:
+            a = Addr(address)
+        except PlcBadAddress:
+            return None
+        return None if a.scale is not None or a.shift else a.type
     default_port = 502
 
     def __init__(self, host: str, *, unit_id: int = 1, **kw: Any) -> None:

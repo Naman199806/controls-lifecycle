@@ -69,6 +69,14 @@ def _tpkt(payload: bytes) -> bytes:
 
 class SiemensSource(PlcSource):
     kind = "siemens"
+
+    def _data_type(self, address: str) -> Optional[str]:
+        """The type the address declares (u16, i32 ...). A scaled value is not the counter's own number."""
+        try:
+            a = Addr(address)
+        except PlcBadAddress:
+            return None
+        return None if a.scale is not None or a.shift else a.type
     default_port = 102
 
     def __init__(self, host: str, *, rack: int = 0, slot: int = 2, **kw: Any) -> None:

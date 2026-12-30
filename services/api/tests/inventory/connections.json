@@ -5,6 +5,7 @@
   "/connections/{connection_id}": "matrix",
   "/connections/{connection_id}/browse": "matrix",
   "/connections/{connection_id}/collector/map": "matrix",
+  "/connections/{connection_id}/counters": "matrix",
   "/connections/{connection_id}/events": "matrix",
   "/connections/{connection_id}/health": "matrix",
   "/connections/{connection_id}/identity": "matrix",
@@ -37,6 +38,10 @@
    "action": "connections.edit"
   },
   "PUT /connections/{connection_id}/automation": {
+   "group": "plant",
+   "action": "connections.edit"
+  },
+  "PUT /connections/{connection_id}/counters": {
    "group": "plant",
    "action": "connections.edit"
   },

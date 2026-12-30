@@ -383,12 +383,15 @@ class AddsUpReading(BaseModel):
 
 
 class AddsUpReason(BaseModel):
-    kind: Literal["reset", "not_read", "first_reading_late", "hours_differ"]
+    kind: Literal["reset", "wrap", "not_read", "first_reading_late", "hours_differ"]
     start: Optional[datetime] = None
     end: Optional[datetime] = None
     before: Optional[int] = None
     after: Optional[int] = None
     parts: int = Field(description="Our parts minus the counter's difference, from this cause alone")
+    gave: Optional[int] = Field(default=None, description="The parts counted between the two readings")
+    limit: Optional[int] = Field(default=None, description="The limit it started again after, or was near")
+    why: Optional[Literal["by_hand", "not_near", "no_speed", "too_fast"]] = None
 
 
 class AddsUpOut(BaseModel):
@@ -415,7 +418,7 @@ def adds_up(line_id: UUID, machine_id: UUID, shift_start: datetime,
     from rules import signals as sg
     from store import kpi_check as db
 
-    from .connections import _corrected, _signals
+    from .connections import _configs, _corrected, _signals
 
     start = _utc(shift_start)
     with tenant_db(principal) as s:
@@ -451,8 +454,10 @@ def adds_up(line_id: UUID, machine_id: UUID, shift_start: datetime,
             return out
         after = timedelta(microseconds=1)
         sigs = _signals(cs, s, conn.id, mine, shift.start + after, shift.end + after)
+        config = next(m for m in _configs(cs.get_map(s, conn.id), conn.line_id)[0] if m.machine_id == str(machine_id))
         got = sg.add_up(sigs, shift.start, shift.end,
-                        [(g.start, g.end) for g in cs.gaps_between(s, conn.id, shift.start, shift.end)])
+                        [(g.start, g.end) for g in cs.gaps_between(s, conn.id, shift.start, shift.end)],
+                        counter=config.good_counter, ideal_cycle_seconds=config.ideal_cycle_seconds)
     if got.first is None or got.last is None:
         out.cannot_say = "no_reading"
         return out

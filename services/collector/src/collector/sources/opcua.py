@@ -160,7 +160,8 @@ class OpcuaSource(Source):
                     out.append(Node(address=child_id, name=name, kind="folder"))
                     await walk(child_id, name, depth - 1)
                 elif not child_id.startswith("i="):            # skip the standard Server object tree
-                    out.append(Node(address=child_id, name=name))
+                    reads = getattr(self._session, "_data_type", None)
+                    out.append(Node(address=child_id, name=name, data_type=await reads(child_id) if reads else None))
 
         await walk(path or OBJECTS, "", self._depth)
         return out

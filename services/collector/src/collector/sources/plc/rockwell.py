@@ -13,12 +13,16 @@ refused with a clear message: name the members you want. Multi-tag packets batch
 from __future__ import annotations
 
 import asyncio
+import logging
 import re
 import struct
 from typing import Any, Optional
 
+from collector.sources.base import Node
 from collector.sources.plc.base import PlcSource
 from collector.sources.plc.errors import PlcBadAddress, PlcProtocolError
+
+log = logging.getLogger("collector.sources.plc")
 
 TYPES = {0xC1: "?", 0xC2: "<b", 0xC3: "<h", 0xC4: "<i", 0xC5: "<q", 0xC6: "<B", 0xC7: "<H", 0xC8: "<I",
          0xCA: "<f", 0xCB: "<d"}
@@ -57,6 +61,17 @@ def read_tag_request(name: str) -> bytes:
     return bytes([0x4C, len(p) // 2]) + p + struct.pack("<H", 1)
 
 
+NAMES = {0xC3: "INT", 0xC4: "DINT", 0xC7: "UINT", 0xC8: "UDINT"}
+
+
+def reply_type(reply: bytes) -> Optional[str]:
+    """The integer type a good read reply names, for a counter's limit."""
+    if len(reply) < 4 or reply[2]:
+        return None
+    data = reply[4 + reply[3] * 2:]
+    return NAMES.get(struct.unpack("<H", data[:2])[0]) if len(data) >= 2 else None
+
+
 def decode_reply(reply: bytes) -> Any:
     """One CIP reply (service|0x80, reserved, status, ext size, ext..., data) to a value, or PlcProtocolError."""
     if len(reply) < 4:
@@ -78,6 +93,18 @@ def decode_reply(reply: bytes) -> Any:
 
 class RockwellSource(PlcSource):
     kind = "rockwell"
+    types: Optional[dict[str, str]] = None
+
+    async def browse(self, path: Optional[str] = None) -> list[Node]:
+        """The tags set up on this PC, each read once so its type is known."""
+        try:
+            await self.read(list(self.tags))
+        except Exception:                                 # not reachable now: listed without types
+            log.debug("plc types not read", exc_info=True)
+        return await super().browse(path)
+
+    def _data_type(self, address: str) -> Optional[str]:
+        return (self.types or {}).get(address)
     default_port = 44818
 
     def __init__(self, host: str, *, slot: int = 0, **kw: Any) -> None:
@@ -181,6 +208,9 @@ class RockwellSource(PlcSource):
                 replies = [rep[o[i]:o[i + 1]] for i in range(cnt)]
             for j, rp in zip(g, replies):
                 v = decode_reply(rp)
+                kind = reply_type(rp)
+                if kind and j[2] is None and not j[3]:           # a scaled value is not the counter's own number
+                    self.types = {**(self.types or {}), j[0]: kind}
                 if not isinstance(v, PlcProtocolError) and isinstance(v, (int, float)) and not isinstance(v, bool) and (j[2] is not None or j[3]):
                     v = v * (j[2] if j[2] is not None else 1.0) + j[3]
                     v = round(v, 6)

@@ -2815,6 +2815,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/connections/{connection_id}/counters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Counters
+         * @description Each mapped counter: the limit it was found to start again after, how often the held values show it, and what a
+         *     person set (brief 382).
+         */
+        get: operations["counters_connections__connection_id__counters_get"];
+        /**
+         * Set Counter
+         * @description Set the limit a counter starts again after, or that it is reset by hand (or neither: the rule decides). It wins
+         *     over the rule, is logged, and the numbers are worked out again as far back as the raw values are held.
+         */
+        put: operations["set_counter_connections__connection_id__counters_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/connections/{connection_id}/events": {
         parameters: {
             query?: never;
@@ -19768,10 +19794,20 @@ export interface components {
             /** End */
             end?: string | null;
             /**
+             * Gave
+             * @description The parts counted between the two readings
+             */
+            gave?: number | null;
+            /**
              * Kind
              * @enum {string}
              */
-            kind: "reset" | "not_read" | "first_reading_late" | "hours_differ";
+            kind: "reset" | "wrap" | "not_read" | "first_reading_late" | "hours_differ";
+            /**
+             * Limit
+             * @description The limit it started again after, or was near
+             */
+            limit?: number | null;
             /**
              * Parts
              * @description Our parts minus the counter's difference, from this cause alone
@@ -19779,6 +19815,8 @@ export interface components {
             parts: number;
             /** Start */
             start?: string | null;
+            /** Why */
+            why?: ("by_hand" | "not_near" | "no_speed" | "too_fast") | null;
         };
         /** AdminHealthOut */
         AdminHealthOut: {
@@ -22299,6 +22337,11 @@ export interface components {
         BrowseItem: {
             /** Address */
             address: string;
+            /**
+             * Data Type
+             * @description The integer type the source reports
+             */
+            data_type?: string | null;
             /** Name */
             name?: string | null;
         };
@@ -25959,6 +26002,62 @@ export interface components {
         CountOut: {
             /** Unread */
             unread: number;
+        };
+        /** CounterIn */
+        CounterIn: {
+            /** Address */
+            address: string;
+            /**
+             * Limit
+             * @description It starts again after this
+             */
+            limit?: number | null;
+            /**
+             * Reset By Hand
+             * @default false
+             */
+            reset_by_hand: boolean;
+        };
+        /** CounterOut */
+        CounterOut: {
+            /** Address */
+            address: string;
+            /** Data Type */
+            data_type?: string | null;
+            /**
+             * Found Limit
+             * @description The limit the held values show it starts again after
+             */
+            found_limit?: number | null;
+            /** Last At */
+            last_at?: string | null;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Machine Name */
+            machine_name?: string | null;
+            /**
+             * Reset By Hand
+             * @default false
+             */
+            reset_by_hand: boolean;
+            /** Role */
+            role: string;
+            /**
+             * Seen
+             * @description Times the held values show it starting again there
+             * @default 0
+             */
+            seen: number;
+            /** Set Limit */
+            set_limit?: number | null;
+        };
+        /** CountersOut */
+        CountersOut: {
+            /** Items */
+            items: components["schemas"]["CounterOut"][];
         };
         /** Counts */
         Counts: {
@@ -68008,6 +68107,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SignalsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    counters_connections__connection_id__counters_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_counter_connections__connection_id__counters_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CounterIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CounterOut"];
                 };
             };
             /** @description Validation Error */

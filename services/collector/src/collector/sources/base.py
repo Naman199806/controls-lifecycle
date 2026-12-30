@@ -34,6 +34,7 @@ class Node:
     address: str          # what the signal map stores (node id, topic / metric path, point path, column)
     name: str             # a readable path for people and for name-based role suggestions
     kind: str = "value"   # value | folder
+    data_type: Optional[str] = None   # the integer type the source reports (Int16, DINT ...): where a counter rolls over
 
 
 @dataclass(frozen=True, slots=True)

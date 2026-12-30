@@ -6,7 +6,7 @@ import { programChecksMock, programSuggestionsMock } from "./program-mock";
 import type { approveBody, SignalPlan } from "./signal-groups";
 import { signalMock } from "./signal-mock";
 import type {
-  BrowseResult, ConnEvent, Connection, ConnectionKind, Health, MachineChecks, MapItem, Preview, ProgramSuggestions,
+  BrowseResult, ConnEvent, Connection, ConnectionKind, Counter, CounterSetting, Health, MachineChecks, MapItem, Preview, ProgramSuggestions,
 } from "./types";
 
 const enc = encodeURIComponent;
@@ -76,6 +76,16 @@ export async function setAutoIncident(id: string, open: boolean): Promise<Connec
 export async function getHealth(id: string): Promise<Health> {
   if (!API_CONFIGURED) return offline().health(id);
   return api.get<Health>(`/connections/${enc(id)}/health`);
+}
+
+export async function getCounters(id: string): Promise<Counter[]> {
+  if (!API_CONFIGURED) return offline().counters(id);
+  return (await api.get<{ items: Counter[] }>(`/connections/${enc(id)}/counters`)).items;
+}
+
+export async function setCounter(id: string, body: CounterSetting): Promise<Counter> {
+  if (!API_CONFIGURED) return offline().setCounter(id, body);
+  return api.put<Counter>(`/connections/${enc(id)}/counters`, { body });
 }
 
 export async function listEvents(id: string): Promise<ConnEvent[]> {

@@ -219,11 +219,18 @@ def parts(runs: list, machine: str) -> tuple[int, int]:
 
 
 def expected_parts(history, machine: str, tag: str, cutoff: datetime) -> int:
-    """Counted here from the readings alone: the differences up to ``cutoff``; after a reading lower than the one before
-    (a reset, or a counter that rolled over) the new reading is the count."""
-    readings = [v.value for v in sorted(history, key=lambda v: v.ts)
+    """Counted here from the readings alone: the differences up to ``cutoff``. A reading lower than the one before is a
+    counter that rolled over at 999 when the last was within a tenth of it and the parts fit 2 s a part (brief 382);
+    otherwise it was reset, and the new reading is the count. Rejects have no ideal cycle of their own here: the good
+    counter's is the machine's."""
+    readings = [(v.ts, v.value) for v in sorted(history, key=lambda v: v.ts)
                 if v.machine == machine and v.tag == tag and v.ts <= cutoff]
-    return sum(b - a if b >= a else b for a, b in zip(readings, readings[1:]))
+    total = 0
+    for (then, a), (now, b) in zip(readings, readings[1:]):
+        wrapped = 999 - a + 1 + b
+        fits = 900 <= a <= 999 and b <= 999 and wrapped <= (now - then).total_seconds() / 2 * 1.25 + 2
+        total += b - a if b >= a else wrapped if fits else b
+    return total
 
 
 def floor_hour(ts: datetime) -> datetime:

@@ -134,6 +134,31 @@ class LiveConnectionPage(BaseModel):
 class BrowseItem(BaseModel):
     address: str = Field(min_length=1, max_length=500)
     name: Optional[str] = Field(default=None, max_length=500)
+    data_type: Optional[str] = Field(default=None, max_length=40, description="The integer type the source reports")
+
+
+class CounterIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    address: str = Field(min_length=1, max_length=500)
+    limit: Optional[int] = Field(default=None, ge=1, le=4_294_967_295, description="It starts again after this")
+    reset_by_hand: bool = False
+
+
+class CounterOut(BaseModel):
+    address: str
+    machine_id: UUID
+    machine_name: Optional[str] = None
+    role: str
+    data_type: Optional[str] = None
+    set_limit: Optional[int] = None
+    reset_by_hand: bool = False
+    found_limit: Optional[int] = Field(default=None, description="The limit the held values show it starts again after")
+    seen: int = Field(default=0, description="Times the held values show it starting again there")
+    last_at: Optional[datetime] = None
+
+
+class CountersOut(BaseModel):
+    items: list[CounterOut]
 
 
 class LiveSuggestionOut(BaseModel):
@@ -1090,8 +1115,65 @@ def collector_browse(connection_id: UUID, body: CollectorBrowseIn,
     """The collector's connection test: what it could browse, or the error it got (shown in the wizard)."""
     with tenant_db(principal) as s:
         key_lines.connection(_store(), s, principal, connection_id)
-        return _out(_store().save_browse(s, connection_id, [i.model_dump() for i in body.items], ok=body.ok,
-                                         error=body.error))
+        st = _store()
+        before = _counter_types(st, s, connection_id)
+        conn = st.save_browse(s, connection_id, [i.model_dump() for i in body.items], ok=body.ok, error=body.error)
+        if _counter_types(st, s, connection_id) != before:       # the type narrows the limits: count again (brief 382)
+            _count_again(st, s, conn)
+        return _out(conn)
+
+
+def _counter_types(st: Any, s: Any, connection_id: UUID) -> dict[str, Optional[str]]:
+    return {r.address: r.data_type for r in st.get_map(s, connection_id) if r.role in st.COUNTER_ROLES}
+
+
+def _count_again(st: Any, s: Any, conn: Any) -> None:
+    """Work the numbers out again as far back as the raw values are held, as after a clock correction. Nothing is paged
+    and no incident is opened."""
+    if conn.status != "on":
+        return
+    first, newest = st.first_signal_at(s, conn.id), st.last_signal_at(s, conn.id)
+    if first is not None and newest is not None:
+        _rebuild(st, s, conn, first, newest, in_order=True)
+
+
+def _counter_out(st: Any, s: Any, cid: UUID, row: Any, ideal: Optional[float]) -> CounterOut:
+    from rules import signals as sg
+
+    rule = sg.CounterRule(data_type=row.data_type, limit=row.counter_limit, reset_by_hand=row.counter_reset_by_hand)
+    limit, seen, last = sg.wraps_seen(st.counter_drops(s, cid, row.address), rule, ideal)
+    return CounterOut(address=row.address, machine_id=row.machine_id, machine_name=row.machine_name, role=row.role,
+                      data_type=row.data_type, set_limit=row.counter_limit, reset_by_hand=row.counter_reset_by_hand,
+                      found_limit=limit, seen=seen, last_at=last)
+
+
+def _ideals(rows: list[Any]) -> dict[UUID, Optional[float]]:
+    """Each machine's ideal cycle time, kept on its good counter."""
+    return {r.machine_id: float(r.params.get("ideal_cycle_seconds") or 0) or None
+            for r in rows if r.role == "good_count"}
+
+
+@router.get("/connections/{connection_id}/counters", response_model=CountersOut)
+def counters(connection_id: UUID, principal=Depends(require("plant:read"))) -> CountersOut:
+    """Each mapped counter: the limit it was found to start again after, how often the held values show it, and what a
+    person set (brief 382)."""
+    st = _store()
+    with tenant_db(principal) as s:
+        rows = st.get_map(s, connection_id)
+        ideal = _ideals(rows)
+        return CountersOut(items=[_counter_out(st, s, connection_id, r, ideal.get(r.machine_id))
+                                  for r in rows if r.role in st.COUNTER_ROLES])
+
+
+@router.put("/connections/{connection_id}/counters", response_model=CounterOut)
+def set_counter(connection_id: UUID, body: CounterIn, principal=Depends(require("plant:write"))) -> CounterOut:
+    """Set the limit a counter starts again after, or that it is reset by hand (or neither: the rule decides). It wins
+    over the rule, is logged, and the numbers are worked out again as far back as the raw values are held."""
+    st = _store()
+    with tenant_db(principal) as s:
+        row = st.set_counter(s, connection_id, body.address, limit=body.limit, reset_by_hand=body.reset_by_hand)
+        _count_again(st, s, st.get(s, connection_id))
+        return _counter_out(st, s, connection_id, row, _ideals(st.get_map(s, connection_id)).get(row.machine_id))
 
 
 @router.post("/connections/{connection_id}/collector/signals", response_model=SignalsOut)

@@ -1113,15 +1113,40 @@
             ],
             "title": "End"
           },
+          "gave": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The parts counted between the two readings",
+            "title": "Gave"
+          },
           "kind": {
             "enum": [
               "reset",
+              "wrap",
               "not_read",
               "first_reading_late",
               "hours_differ"
             ],
             "title": "Kind",
             "type": "string"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The limit it started again after, or was near",
+            "title": "Limit"
           },
           "parts": {
             "description": "Our parts minus the counter's difference, from this cause alone",
@@ -1139,6 +1164,23 @@
               }
             ],
             "title": "Start"
+          },
+          "why": {
+            "anyOf": [
+              {
+                "enum": [
+                  "by_hand",
+                  "not_near",
+                  "no_speed",
+                  "too_fast"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Why"
           }
         },
         "required": [
@@ -8011,6 +8053,19 @@
             "minLength": 1,
             "title": "Address",
             "type": "string"
+          },
+          "data_type": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The integer type the source reports",
+            "title": "Data Type"
           },
           "name": {
             "anyOf": [
@@ -18421,6 +18476,149 @@
           "unread"
         ],
         "title": "CountOut",
+        "type": "object"
+      },
+      "CounterIn": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Address",
+            "type": "string"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "maximum": 4294967295.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "It starts again after this",
+            "title": "Limit"
+          },
+          "reset_by_hand": {
+            "default": false,
+            "title": "Reset By Hand",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "address"
+        ],
+        "title": "CounterIn",
+        "type": "object"
+      },
+      "CounterOut": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "data_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Type"
+          },
+          "found_limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The limit the held values show it starts again after",
+            "title": "Found Limit"
+          },
+          "last_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last At"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "reset_by_hand": {
+            "default": false,
+            "title": "Reset By Hand",
+            "type": "boolean"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "seen": {
+            "default": 0,
+            "description": "Times the held values show it starting again there",
+            "title": "Seen",
+            "type": "integer"
+          },
+          "set_limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set Limit"
+          }
+        },
+        "required": [
+          "address",
+          "machine_id",
+          "role"
+        ],
+        "title": "CounterOut",
+        "type": "object"
+      },
+      "CountersOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CounterOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CountersOut",
         "type": "object"
       },
       "Counts": {
@@ -130190,6 +130388,102 @@
           }
         },
         "summary": "Collector Signals",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/connections/{connection_id}/counters": {
+      "get": {
+        "description": "Each mapped counter: the limit it was found to start again after, how often the held values show it, and what a\nperson set (brief 382).",
+        "operationId": "counters_connections__connection_id__counters_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Counters",
+        "tags": [
+          "connections"
+        ]
+      },
+      "put": {
+        "description": "Set the limit a counter starts again after, or that it is reset by hand (or neither: the rule decides). It wins\nover the rule, is logged, and the numbers are worked out again as far back as the raw values are held.",
+        "operationId": "set_counter_connections__connection_id__counters_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CounterIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CounterOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Counter",
         "tags": [
           "connections"
         ]

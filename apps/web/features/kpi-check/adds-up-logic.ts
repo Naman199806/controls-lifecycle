@@ -10,8 +10,10 @@ export function verdict(t: Translate, got: AddsUp): string {
 }
 
 export function reasonText(t: Translate, r: AddsUpReason, time: (iso: string) => string): string {
-  return t(`kpilive.adds_why_${r.kind}`, {
+  const vars = {
     from: r.start ? time(r.start) : "", to: r.end ? time(r.end) : "",
-    before: r.before ?? 0, after: r.after ?? 0, parts: signed(r.parts),
-  });
+    before: r.before ?? 0, after: r.after ?? 0, parts: signed(r.parts), gave: r.gave ?? 0, limit: r.limit ?? 0,
+  };
+  const said = t(`kpilive.adds_why_${r.kind}`, vars);
+  return r.kind === "reset" && r.why && r.why !== "not_near" ? `${said} ${t(`kpilive.adds_unsure_${r.why}`, vars)}` : said;
 }
