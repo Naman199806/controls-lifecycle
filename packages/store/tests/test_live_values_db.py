@@ -186,6 +186,34 @@ def test_a_value_takes_at_most_a_third(clean, a):
     assert size / n <= 338 / 3
 
 
+def test_is_the_state_known_reads_one_value_a_machine(clean, a):
+    """The live page asks it every few seconds while a line catches up; it read every value since the link came back."""
+    from store import catch_up, machines
+
+    names = [f"Sample {i:02d}" for i in range(40)]
+    with a() as s:
+        ln, _m1, _m2, c = connected(s)
+        made = {n: machines.create(s, ln.id, n).id for n in names}
+        cn.save_map(s, c.id, [cn.MapIn(n, made[n], "run_state", {"running": [1]}) for n in names])
+        upload(s, c.id, [cn.SignalIn(n, at(0), 1) for n in names])
+        s.conn.execute(text("update connection set status = 'on' where id = :c"), {"c": c.id})
+        catch_up.start(s, c.id, from_ts=at(-3600), reconnected_at=at(-60))
+        assert catch_up.not_known(s, list(made.values())) == set()
+    with clean.begin() as db:
+        db.execute(text("insert into connection_value (ts, value_num, series_id, tenant_id) select "
+                        "cast(:a as timestamptz) + g * interval '1 second', g % 2, k.id, k.tenant_id "
+                        "from connection_series k cross join generate_series(1000, 5000) g where k.connection_id = :c"),
+                   {"a": T0, "c": c.id})
+        db.execute(text("analyze"))
+    with a() as s:
+        plan = s.conn.execute(text(
+            "explain (analyze, buffers, format json) select m.id from machine m where m.id = any(:ids) and "
+            + catch_up.NOT_KNOWN_SQL.format(machine="m.id")), {"ids": list(made.values())}).scalar_one()[0]["Plan"]
+        read = plan["Shared Hit Blocks"] + plan["Shared Read Blocks"]
+        assert read < 20 * len(names), f"{read} blocks for {len(names)} machines"
+        assert catch_up.not_known(s, list(made.values())) == set()
+
+
 def test_nothing_reads_the_old_table_alone():
     """While values move, a reader of only one table misses some: two of brief 382's did when the briefs met."""
     import ast

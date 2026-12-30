@@ -13,6 +13,7 @@ from typing import Any, Optional
 from uuid import UUID
 
 from ._sql import execute, one_or_none, rows
+from .connections import first_values
 from .session import TenantSession
 from .walkdowns import uuid7
 
@@ -74,13 +75,14 @@ def open_for_line(s: TenantSession, line_id: UUID) -> list[CatchUp]:
 
 
 #: True for a machine (`{machine}`) whose connection is catching up and has not read its state since it came back.
+#: Asks for the newest value only: through the view of both tables it read everything sent since the link came back, for
+#: each look at the live page (30 s in a week's catch-up).
 NOT_KNOWN_SQL = """exists (
     select 1 from signal_map sm
     join connection n on n.id = sm.connection_id and n.status = 'on'
     join connection_catch_up cu on cu.connection_id = sm.connection_id and cu.done_at is null
     where sm.machine_id = {machine} and sm.role = 'run_state' and not exists (
-        select 1 from connection_signal_all x
-        where x.connection_id = sm.connection_id and x.address = sm.address and x.ts >= cu.reconnected_at))"""
+        select 1 from """ + first_values("sm.connection_id", "sm.address") + """ x where x.ts >= cu.reconnected_at))"""
 
 
 def not_known(s: TenantSession, machine_ids: Sequence[UUID]) -> set[UUID]:
