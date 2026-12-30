@@ -21,6 +21,15 @@ class Sim:
         self.max_connections = 0
         self._server: asyncio.AbstractServer | None = None
         self._writers: set[asyncio.StreamWriter] = set()
+        self.identity: dict[str, Any] | None = None    # brief 377; None: the device offers none
+        self.bad_identity: str | None = None           # "rubbish" or "silent"
+
+    async def misbehaves(self, w) -> bool:
+        """An identity request answered with bytes that are not the protocol, or not at all."""
+        if self.bad_identity == "rubbish":
+            w.write(b"<html><body>\x00\xff nonsense</body></html>" * 4)
+            await w.drain()
+        return self.bad_identity is not None
 
     async def start(self, port: int = 0) -> "Sim":
         self._server = await asyncio.start_server(self._wrap, "127.0.0.1", port)
@@ -74,7 +83,14 @@ class ModbusSim(Sim):
             pdu = await r.readexactly(ln - 1)
             fc = pdu[0]
             self.seen.append(fc)
-            if fc not in (1, 2, 3, 4):
+            if fc == 0x2B and self.identity is not None:
+                if await self.misbehaves(w):
+                    continue
+                first = pdu[3]
+                objs = [(k, v.encode("latin-1")) for k, v in sorted(self.identity.items())
+                        if (k < 3) == (pdu[2] == 1) and k >= first]
+                out = bytes([0x2B, 0x0E, pdu[2], 1, 0, 0, len(objs)]) + b"".join(bytes([k, len(v)]) + v for k, v in objs)
+            elif fc not in (1, 2, 3, 4):
                 out = bytes([fc | 0x80, 1])
             else:
                 start, count = struct.unpack(">HH", pdu[1:5])
@@ -105,6 +121,14 @@ class McSim(Sim):
             head = await r.readexactly(9)
             body = await r.readexactly(struct.unpack("<H", head[7:9])[0])
             _timer, cmd, sub = struct.unpack("<HHH", body[:6])
+            if cmd == 0x0101:
+                self.seen.append(cmd)
+                if await self.misbehaves(w):
+                    continue
+                end, data = (0xC059, b"") if self.identity is None else (0, self.identity["model"].ljust(16).encode() + b"\x12\x34")
+                w.write(b"\xd0\x00" + head[2:7] + struct.pack("<HH", 2 + len(data), end) + data)
+                await w.drain()
+                continue
             start = int.from_bytes(body[6:9], "little")
             code, points = body[9], struct.unpack("<H", body[10:12])[0]
             self.seen.append(cmd)
@@ -146,6 +170,22 @@ class S7Sim(Sim):
             pdu = await self._rx(r)
             s7 = pdu[3:]
             ref = s7[4:6]
+            if s7[1] == 7:                              # userdata: read SZL
+                self.seen.append("szl")
+                if await self.misbehaves(w):
+                    continue
+                szl = struct.unpack(">H", s7[22:24])[0]
+                recs = (self.identity or {}).get(szl, [])
+                if recs:
+                    body = struct.pack(">HHHH", szl, 0, len(recs[0]), len(recs)) + b"".join(recs)
+                    data = bytes([0xFF, 9]) + struct.pack(">H", len(body)) + body
+                else:
+                    data = bytes([0x0A, 0, 0, 0])
+                params = bytes([0, 1, 0x12, 8, 0x12, 0x84, 1, 1, 0, 0, 0, 0])
+                w.write(self._frame(b"\x02\xf0\x80\x32\x07\x00\x00" + ref + struct.pack(">HH", len(params), len(data))
+                                    + params + data))
+                await w.drain()
+                continue
             func = s7[10]
             self.seen.append(func)
             if func == 0xF0:
@@ -215,6 +255,11 @@ class CipSim(Sim):
                 o.append(pos)
                 pos += len(rp)
             return bytes([0x8A, 0, 0, 0]) + struct.pack("<H", n) + b"".join(struct.pack("<H", x) for x in o) + b"".join(reps)
+        if svc == 0x01 and self.identity is not None:
+            i = self.identity
+            name = i["product"].encode("latin-1")
+            return bytes([0x81, 0, 0, 0]) + struct.pack("<HHHBBHIB", i["vendor"], 14, 55, i["major"], i["minor"], 0,
+                                                        i["serial"], len(name)) + name
         if svc != 0x4C:
             return bytes([svc | 0x80, 0, 0x08, 0])
         try:
@@ -247,6 +292,9 @@ class CipSim(Sim):
                 mlen = struct.unpack("<H", msg[8:10])[0]
                 inner = msg[10:10 + mlen]
                 self.slots.append(msg[10 + mlen + (mlen & 1) + 3])
+                if inner[0] == 0x01 and await self.misbehaves(w):
+                    self.seen.append(0x01)
+                    continue
                 rep = self._read(inner)
                 out = struct.pack("<IHH", 0, 0, 2) + struct.pack("<HH", 0, 0) + struct.pack("<HH", 0xB2, len(rep)) + rep
             else:

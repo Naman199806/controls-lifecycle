@@ -290,6 +290,21 @@ def connections_down(s: Any, *, now: datetime, store_module: Any = None) -> list
     return out
 
 
+IDENTITY_LOOKBACK = timedelta(days=7)
+
+
+def identity_changes(s: Any, *, now: datetime, store_module: Any = None) -> list[Any]:
+    """Sources that changed who they say they are (brief 377), on connections that are on."""
+    from worker.schedules.content import IdentityChanged
+
+    st = store_module
+    if st is None:
+        import store.source_identity as st
+    return [IdentityChanged(x.record.connection_id, x.line_id, x.line_name, x.endpoint_label, x.record.changed_at,
+                            x.record.change_kind, x.record.previous or {}, x.record.identity)
+            for x in st.changed_since(s, now - IDENTITY_LOOKBACK)]
+
+
 class StoreFacts:
     """``run.Facts`` over the store readers, each call in its own tenant session (RLS)."""
 
@@ -360,6 +375,10 @@ class StoreFacts:
     def connections_down(self):
         with self._s() as s:
             return connections_down(s, now=now())
+
+    def identity_changes(self):
+        with self._s() as s:
+            return identity_changes(s, now=now())
 
     def plant_pc(self):
         with self._s() as s:
@@ -441,5 +460,5 @@ def notifications_tick() -> dict:
     return tick_all(_store_engine())
 
 
-__all__ = ["StoreEventRepo", "StoreFacts", "StoreOemRepo", "StoreRepo", "app_url", "connections_down", "notifications_queue_tick", "notifications_tick", "now", "queue_tick_all", "signing_key", "platform_email_config",
+__all__ = ["StoreEventRepo", "StoreFacts", "StoreOemRepo", "StoreRepo", "app_url", "connections_down", "identity_changes", "notifications_queue_tick", "notifications_tick", "now", "queue_tick_all", "signing_key", "platform_email_config",
            "set_clock", "tick_all", "to_periods", "to_stops"]

@@ -1,4 +1,4 @@
-"""Mitsubishi MELSEC MC protocol, 3E binary frame over TCP, read-only. Only command 0401 (batch read) is built.
+"""Mitsubishi MELSEC MC protocol, 3E binary frame over TCP, read-only. Only the commands 0401 (batch read) and 0101 (read type name) are built.
 
 Address:  <device><number>[:<type>][*<scale>][+<offset>]     D100   D100:i16*0.1   D200:f32   M10   X1F   Y20
     D  data register (word)        M  internal relay (bit)
@@ -93,6 +93,21 @@ class MitsubishiSource(PlcSource):
         if self._rw:
             self._rw[1].close()
             self._rw = None
+
+    async def _identity(self) -> dict[str, Any]:
+        """Read CPU model name (command 0101, a read): MELSEC Communication Protocol Reference Manual, "Read type name".
+        It gives the model name and nothing else."""
+        r, w = self._rw  # type: ignore[misc]
+        body = struct.pack("<HHH", 0x0010, 0x0101, 0)
+        w.write(b"\x50\x00" + bytes([self.network, self.pc]) + struct.pack("<HBH", 0x03FF, 0, len(body)) + body)
+        await w.drain()
+        head = await r.readexactly(9)
+        if head[:2] != b"\xd0\x00":
+            raise PlcProtocolError("unexpected MC reply")
+        data = await r.readexactly(struct.unpack("<H", head[7:9])[0])
+        if struct.unpack("<H", data[:2])[0]:
+            return {}                         # this CPU does not offer it
+        return {"product": data[2:18].strip()}
 
     async def _batch_read(self, dev: str, start: int, points: int) -> list[int]:
         code, is_bit, _ = DEVICES[dev]

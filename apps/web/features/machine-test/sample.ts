@@ -1,4 +1,5 @@
 /** Offline sample (no API configured): a run kept in memory. It is always a simulator, and its figures are made up. */
+import { SAMPLE_IDENTITY } from "@/features/connections/identity-api";
 import type { Report, Run, StartBody, TapBody } from "./api";
 import { standing } from "./logic";
 
@@ -51,6 +52,7 @@ export const sample = {
         ends_at: new Date(now.getTime() + body.minutes * 60_000).toISOString(), stopped_at: null, running: true,
         source: "simulator", limits: limits(body.minutes, body.plc_cycle_s) },
       as_of: now.toISOString(), kept_at: null, endpoint_label: "Sample PLC", line_name: "Filler line 1", clock_corrected: false,
+      identity: SAMPLE_IDENTITY, simulator: null,
       taps: [], overall: "cannot_say", lines: [], stops: [],
     });
     return get(id);

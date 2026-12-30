@@ -245,6 +245,48 @@ def connection_down_alert(c: ConnectionDown) -> Alert:
 
 
 @dataclass(frozen=True)
+class IdentityChanged:
+    """A connection that is on whose source now says it is something else (brief 377)."""
+    id: Any
+    line_id: Any
+    line_name: Optional[str]
+    endpoint_label: str
+    at: datetime
+    kind: str
+    before: dict
+    after: dict
+
+
+_IDENTITY_KINDS = {"another_device": "it looks like another device", "software_updated": "its software was updated",
+                   "certificate": "it has a new certificate",
+                   "changed": "what it says about itself changed, and it offers nothing that tells whether it is the "
+                              "same device"}
+
+
+def _said(who: dict) -> str:
+    """The source's own words for an alert. No serial number (it stays on the page), and no character a chat tool
+    would read as a mention or a link: a device chooses these words."""
+    words = [who.get(f) for f in ("manufacturer", "product", "version", "broker")] + list(who.get("nodes") or [])[:3]
+    text = " ".join(str(w) for w in words if w)
+    return "".join(c for c in text if c not in "<>[]()@`*|")[:200] or "no name"
+
+
+def identity_changed_alert(c: IdentityChanged) -> Alert:
+    """One alert per change: the group carries when it happened."""
+    where = c.line_name or "the line"
+    more = [word for f, word in (("serial", "serial number"), ("certificate", "certificate"))
+            if c.before.get(f) and c.after.get(f) and c.before[f] != c.after[f]]
+    also = f" The {' and '.join(more)} changed; open the connection to see before and after." if more else ""
+    return Alert(type="connection_identity", group=f"connection_identity:{c.id}:{c.at.isoformat()}",
+                 title=f"Source changed: {c.endpoint_label} ({where})",
+                 text=f"The source of {c.endpoint_label} on {where} changed at {c.at.strftime('%Y-%m-%d %H:%M')} UTC: "
+                      f"{_IDENTITY_KINDS[c.kind]}. Before: {_said(c.before)}. Now: {_said(c.after)}.{also} "
+                      "This is what the source reports about itself. Values keep coming; nothing is blocked.",
+                 link=f"/settings/integrations/connections?id={c.id}",
+                 line_ids=(str(c.line_id),) if c.line_id else ())
+
+
+@dataclass(frozen=True)
 class PlantPcProblem:
     """One open problem of a plant's collector PC (brief 367), past the night rule."""
     tenant_id: Any
@@ -330,7 +372,7 @@ def render_text(report: Report, app_url: str) -> str:
     return "\n".join(out).strip() + "\n"
 
 
-__all__ = ["Alert", "ConnectionDown", "Fig", "Line", "Report", "alert_digest_report", "alert_report", "bulletin_alert",
-           "connection_down_alert", "critical_fault_alert", "incident_figures", "line_daily_report", "mins", "my_work_report",
+__all__ = ["Alert", "ConnectionDown", "IdentityChanged", "Fig", "Line", "Report", "alert_digest_report", "alert_report", "bulletin_alert",
+           "connection_down_alert", "critical_fault_alert", "identity_changed_alert", "incident_figures", "line_daily_report", "mins", "my_work_report",
            "oem_monthly_report", "pct", "plant_weekly_report", "production_figures", "render_text", "rules_calendar",
            "shift_end_report", "spare_alert", "word"]

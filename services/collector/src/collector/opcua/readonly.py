@@ -11,6 +11,7 @@ them, the collector refuses to run (see docs/integrations/opcua.md, "Create a re
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import logging
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -273,6 +274,19 @@ class ReadOnlySession:
     async def server_time(self) -> Optional[datetime]:
         got = (await self.read(["i=2258"]))[0]             # Server.ServerStatus.CurrentTime
         return _utc(got.value) if got.good and isinstance(got.value, datetime) else None
+
+    async def identity(self) -> dict[str, Any]:
+        """Server.ServerStatus.BuildInfo, the namespace array and the server's own certificate (OPC UA Part 5, 6.3.1),
+        all read. A node the server does not give is left out."""
+        ids = ["i=2263", "i=2261", "i=2262", "i=2264", "i=2265", "i=2255"]
+        maker, product, uri, version, build, namespaces = [r.value if r.good else None for r in await self.read(ids)]
+        cert = getattr(getattr(self._need(), "security_policy", None), "peer_certificate", None)
+        if build and version and str(build) != str(version):
+            version = f"{version} build {build}"
+        return {"manufacturer": maker, "product": product, "product_uri": uri, "version": version or build,
+                "certificate": hashlib.sha256(cert).hexdigest() if cert else None,
+                # the first is always the OPC UA standard's own
+                "namespaces": list(namespaces[1:]) if isinstance(namespaces, (list, tuple)) else []}
 
     async def history(self, node_id: str, start: datetime, end: datetime) -> Optional[tuple[list[Reading], bool]]:
         """Raw values the server kept in [start, end], oldest first (HistoryRead, a read), and whether that is all of

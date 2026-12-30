@@ -63,7 +63,11 @@ test("a later try gets them, for the screens and the shell, and the shown langua
 test("the file served to browsers is every Spanish catalog, and the offline worker keeps it", () => {
   const route = read("app", "(files)", "i18n", "es.json", "route.ts");
   assert.match(route, /words-es/);
+<<<<<<< HEAD
   for (const f of ["lib/i18n/es.json", "messages/es.json", "messages/connect/es.json", "messages/kpilive/es.json", "messages/machinetest/es.json", "messages/apikeys/es.json", "messages/source/es.json", "messages/shell/es.json", "messages/settingsnav/es.json", "messages/rawkept/es.json"]) assert.ok(read("lib", "i18n", "words-es.ts").includes(f.replace("lib/i18n/", "./").replace(/^messages/, "../../messages")), f);
+=======
+  for (const f of ["lib/i18n/es.json", "messages/es.json", "messages/connect/es.json", "messages/kpilive/es.json", "messages/machinetest/es.json", "messages/identity/es.json", "messages/apikeys/es.json", "messages/source/es.json", "messages/shell/es.json", "messages/settingsnav/es.json"]) assert.ok(read("lib", "i18n", "words-es.ts").includes(f.replace("lib/i18n/", "./").replace(/^messages/, "../../messages")), f);
+>>>>>>> origin/Naman199806/377-The-PLC-says-who-it-is
   const sw = read("public", "sw.js");
   assert.ok(sw.includes(`const SPANISH = "${ES_URL}"`));
   assert.match(sw, /PRECACHE = \[[^\]]*SPANISH/);
@@ -72,7 +76,11 @@ test("the file served to browsers is every Spanish catalog, and the offline work
 
 test("words kept in their own file are asked for with their own hook", () => {
   // `useT` does not know them: the page would show "kpilive.question" instead of the sentence
+<<<<<<< HEAD
   const own = ["connect", "kpilive", "machinetest", "apikeys", "source", "settingsnav", "rawkept"].flatMap((d) => Object.keys(JSON.parse(readFileSync(join(WEB, `messages/${d}/en.json`), "utf8"))));
+=======
+  const own = ["connect", "kpilive", "machinetest", "identity", "apikeys", "source", "settingsnav"].flatMap((d) => Object.keys(JSON.parse(readFileSync(join(WEB, `messages/${d}/en.json`), "utf8"))));
+>>>>>>> origin/Naman199806/377-The-PLC-says-who-it-is
   const prefixes = [...new Set(own.map((k) => k.split(".")[0]))];
   const asks = new RegExp(`\\bt\\([\`"](${prefixes.join("|")})\\.`);
   const files = ["app", "features", "components"].flatMap((d) => readdirSync(join(WEB, d), { recursive: true, encoding: "utf8" })

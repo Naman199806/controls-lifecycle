@@ -25,7 +25,13 @@ from rules.machine_test import what_it_is
 from ..db import tenant_db
 from ..deps import require
 from .. import source_clock as sck
+<<<<<<< HEAD
 from .connections import _bad, _clocks, _machines, _store
+=======
+from .. import source_identity as sid
+from .connections import _bad, _clocks, _configs, _machines, _signals, _store
+from .go_live import looks_simulated
+>>>>>>> origin/Naman199806/377-The-PLC-says-who-it-is
 
 router = APIRouter(tags=["connections"])
 
@@ -124,16 +130,37 @@ class MachineTestReport(BaseModel):
     endpoint_label: str
     line_name: Optional[str]
     clock_corrected: bool
+    identity: Optional[sid.SourceIdentityOut] = Field(default=None, description="As the source reports it; none when "
+                                                      "the collector has sent nothing")
+    simulator: Optional[sid.SimulatorOut] = None
     taps: list[MachineTestTap]
     overall: Verdict
     lines: list[MachineTestLine]
     stops: list[MachineTestStop]
 
 
+<<<<<<< HEAD
+=======
+def what_it_is(conn: Any, *, sample: bool, identity: Optional[dict[str, Any]] = None) -> Source:
+    """Simulator or real machine, from the connection itself. Any sign of a simulator wins, a source that names itself
+    as a known one first among them (rules.known_simulators); "real" needs a tag list the source gave the collector,
+    without our simulator's marks. Everything else is "unknown", never "real". The page shows the source's own name."""
+    listed = [str(x.get(k, "")).lower() for x in conn.browse for k in ("address", "name")]
+    if (sample or sid.simulator_of(identity) is not None or looks_simulated(conn.endpoint_label)
+            or any(m in v for v in listed for m in SIMULATOR_MARKS)):
+        return "simulator"
+    if listed and conn.kind in CAN_SHOW_REAL and conn.health.get("collector"):
+        return "real"
+    return "unknown"
+
+
+>>>>>>> origin/Naman199806/377-The-PLC-says-who-it-is
 def _source(s: Any, conn: Any) -> Source:
     import store
 
-    return what_it_is(conn, sample=bool(store.line_setup.get_setup(s, conn.line_id).sample))
+    row = sid.current(s, conn.id)
+    return what_it_is(conn, sample=bool(store.line_setup.get_setup(s, conn.line_id).sample),
+                      identity=None if row is None else row.identity)
 
 
 def _tests():
@@ -174,11 +201,27 @@ def _report(s: Any, run: Any, now: datetime) -> MachineTestReport:
 
 def _judged(s: Any, run: Any, now: datetime) -> MachineTestReport:
     conn = _store().get(s, run.connection_id)
+<<<<<<< HEAD
     obs, corrected = observe(s, conn, run.machine_id, run.started_at, mt.judged_end(run, now))
     return MachineTestReport.model_validate(mt.report_body(
         run, conn, machine_name=_machines(s, conn.line_id).get(run.machine_id),
         source=mt.source_of_run(run.source, _source(s, conn)), obs=obs, corrected=corrected,
         taps=_tests().taps(s, run.id), now=now))
+=======
+    end = max(min(now, run.over_at()), run.started_at + timedelta(seconds=1))
+    obs, corrected = observe(s, conn, run.machine_id, run.started_at, end)
+    taps = _tests().taps(s, run.id)
+    limits = mt.Limits(**run.limits)
+    res = mt.judge(limits, run.started_at, end, [mt.Tap(t.kind, t.at, t.value) for t in taps], obs)
+    who = sid.current(s, conn.id)
+    return MachineTestReport(
+        run=_run_out(run, _machines(s, conn.line_id), now, _worst(run.source, _source(s, conn))), as_of=end,
+        endpoint_label=conn.endpoint_label, line_name=conn.line_name, clock_corrected=corrected,
+        identity=None if who is None else sid.shown(who.identity),
+        simulator=None if who is None else sid.simulator_of(who.identity),
+        taps=[MachineTestTap(kind=t.kind, at=t.at, value=t.value) for t in taps], overall=res.overall,
+        lines=[MachineTestLine(**vars(x)) for x in res.lines], stops=[MachineTestStop(**vars(p)) for p in res.stops])
+>>>>>>> origin/Naman199806/377-The-PLC-says-who-it-is
 
 
 @router.get("/connections/{connection_id}/machine-tests", response_model=MachineTestPage)

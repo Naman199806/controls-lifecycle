@@ -146,6 +146,36 @@ class SiemensSource(PlcSource):
             out.append(a.decode(body) if rc == 0xFF and len(body) >= 1 else PlcProtocolError(f"S7 {RC.get(rc, f'return code 0x{rc:02X}')}"))
         return out
 
+    async def _read_szl(self, szl: int) -> list[bytes]:
+        """One system status list: userdata, CPU functions, "read SZL" (a read). [] when the CPU does not offer it."""
+        r, w = self._rw  # type: ignore[misc]
+        params = bytes([0x00, 0x01, 0x12, 0x04, 0x11, 0x44, 0x01, 0x00])
+        data = b"\xff\x09\x00\x04" + struct.pack(">HH", szl, 0)
+        w.write(_tpkt(b"\x02\xf0\x80" + struct.pack(">BBHHHH", 0x32, 7, 0, self._next(), len(params), len(data))
+                      + params + data))
+        await w.drain()
+        resp = await self._recv()
+        if len(resp) < 13 or resp[3] != 0x32 or resp[4] != 7:
+            raise PlcProtocolError("unexpected S7 reply")
+        plen, dlen = struct.unpack(">HH", resp[9:13])
+        got = resp[13 + plen:13 + plen + dlen]
+        if len(got) < 12 or got[0] != 0xFF:
+            return []
+        size = struct.unpack(">H", got[8:10])[0]
+        body = got[12:]
+        return [body[i:i + size] for i in range(0, len(body) - size + 1, size)] if size >= 28 else []
+
+    async def _identity(self) -> dict[str, Any]:
+        # SZL 0x001C component identification (34-byte records), 0x0011 module identification (28-byte records):
+        # Siemens "System Software for S7-300/400, System and Standard Functions", SZL-ID W#16#xy1C and W#16#xy11
+        parts = {struct.unpack(">H", x[:2])[0]: x[2:34].split(b"\0", 1)[0].strip() for x in await self._read_szl(0x001C)}
+        modules = {struct.unpack(">H", x[:2])[0]: x for x in await self._read_szl(0x0011)}
+        order = modules[1][2:22].split(b"\0", 1)[0].strip() if 1 in modules else b""
+        fw = modules.get(7)
+        return {"manufacturer": parts.get(4), "serial": parts.get(5),
+                "product": b" ".join(x for x in (parts.get(7), order) if x),
+                "version": f"V{fw[25]}.{fw[26]}.{fw[27]}" if fw is not None and fw[24:25] == b"V" else None}
+
     async def _read_batch(self, addresses: list[str]) -> dict[str, Any]:
         out: dict[str, Any] = {}
         parsed: list[Addr] = []
