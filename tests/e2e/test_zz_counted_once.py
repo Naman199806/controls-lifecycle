@@ -116,8 +116,9 @@ def test_does_it_add_up(engine, api):
 
     got = ok(client.get(url, params=query))
     assert (got["counter_start"]["value"], got["counter_end"]["value"], got["difference"]) == (980, 30, -950)
-    assert (got["status"], got["parts"]) == ("explained", 48)
-    assert [(r["kind"], r["before"], r["after"], r["parts"]) for r in got["reasons"]] == [("reset", 998, 4, 998)]
+    assert (got["status"], got["parts"]) == ("explained", 50)         # 998 -> 4 is a wrap at 999 (brief 382): 6 parts
+    assert [(r["kind"], r["before"], r["after"], r["gave"], r["limit"], r["parts"]) for r in got["reasons"]] == [
+        ("wrap", 998, 4, 6, 999, 1000)]
     assert got["difference"] + sum(r["parts"] for r in got["reasons"]) == got["parts"]
     assert worked_out(p, floor_hour(END)) == before                       # it never changes a number
 

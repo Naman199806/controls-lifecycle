@@ -1,6 +1,7 @@
 /** Both languages at once, for scripts and tests (the review sheet, catalog checks). The app uses ./index or ./shell. */
 import { addSpanish } from "./es-words";
 import { connectCatalogs } from "./connect-catalog";
+import { counterCatalogs } from "./counter-catalog";
 import { catalogs } from "./index";
 import { kpiLiveCatalogs } from "./kpilive-catalog";
 import { machineTestCatalogs } from "./machinetest-catalog";
@@ -14,6 +15,6 @@ import { changeoverValuesCatalogs } from "./changeovervalues-catalog";
 import { spanish } from "./words-es";
 
 addSpanish(spanish);
-Object.assign(catalogs.en, connectCatalogs.en, kpiLiveCatalogs.en, machineTestCatalogs.en, identityCatalogs.en, apiKeysCatalogs.en, sourceCatalogs.en, settingsNavCatalogs.en, rawKeptCatalogs.en, beforeVisitCatalogs.en, changeoverValuesCatalogs.en);
+Object.assign(catalogs.en, connectCatalogs.en, counterCatalogs.en, kpiLiveCatalogs.en, machineTestCatalogs.en, identityCatalogs.en, apiKeysCatalogs.en, sourceCatalogs.en, settingsNavCatalogs.en, rawKeptCatalogs.en, beforeVisitCatalogs.en, changeoverValuesCatalogs.en);
 
 export * from "./index";

@@ -40,8 +40,11 @@ from .walkdowns import uuid7
 KINDS = ("opcua", "mqtt", "sql", "pi", "canary", "mes_rest", "mes_sql", "plc")
 STATUSES = ("draft", "tested", "mapped", "on", "off")
 ROLES = ("run_state", "good_count", "reject_count", "fault_code", "speed")
+COUNTER_ROLES = ("good_count", "reject_count")
+MAX_COUNTER_LIMIT = 4_294_967_295
+MAX_DROPS = 2_000            # places a counter went down that are looked at for "seen N times", newest first
 EVENT_KINDS = ("created", "tested", "test_failed", "browsed", "mapped", "on", "off", "down", "up", "degraded",
-               "automation")
+               "automation", "counter")
 MAX_BROWSE = 5_000           # browse rows kept on the connection
 MAX_MAP = 2_000              # mapped addresses per connection
 MAX_GAPS_IN = 500            # gaps per upload
@@ -98,6 +101,9 @@ class MapRow:
     last_value: Optional[str]
     last_seen: Optional[datetime]
     approval_id: Optional[UUID] = None                   # brief 365: the rows one approval covered
+    data_type: Optional[str] = None                      # brief 382: as the source reports it
+    counter_limit: Optional[int] = None                  # brief 382: set by a person
+    counter_reset_by_hand: bool = False
 
 
 @dataclass(frozen=True)
@@ -384,11 +390,18 @@ def save_browse(s: TenantSession, connection_id: UUID, items: Sequence[Mapping[s
     for it in list(items)[:MAX_BROWSE]:
         addr = str(it.get("address") or "").strip()[:500]
         if addr:
-            clean.append({"address": addr, "name": str(it.get("name") or addr)[:200]})
+            kept = {"address": addr, "name": str(it.get("name") or addr)[:200]}
+            if it.get("data_type"):
+                kept["data_type"] = str(it["data_type"])[:40]
+            clean.append(kept)
     status = "tested" if c.status == "draft" else c.status
     _touch(s, connection_id, "browse = cast(:b as jsonb), status = :st, last_seen = coalesce(last_seen, now())",
            b=json.dumps(clean), st=status)
     log_event(s, connection_id, "tested", {"browsed": len(clean)})
+    types = {x["address"]: x["data_type"] for x in clean if x.get("data_type")}
+    for r in get_map(s, connection_id):
+        if r.address in types and types[r.address] != r.data_type:
+            execute(s, "update signal_map set data_type = :d where id = :id", d=types[r.address], id=r.id)
     return get(s, connection_id)
 
 
@@ -397,13 +410,15 @@ def save_browse(s: TenantSession, connection_id: UUID, items: Sequence[Mapping[s
 def _map_row(r: Any) -> MapRow:
     return MapRow(id=r.id, address=r.address, machine_id=r.machine_id, machine_name=r.machine_name, role=r.role,
                   params=_json(r.params, {}), confirmed_by=r.confirmed_by, confirmed_at=r.confirmed_at,
-                  last_value=r.last_value, last_seen=r.last_seen, approval_id=r.approval_id)
+                  last_value=r.last_value, last_seen=r.last_seen, approval_id=r.approval_id, data_type=r.data_type,
+                  counter_limit=r.counter_limit, counter_reset_by_hand=r.counter_reset_by_hand)
 
 
 def get_map(s: TenantSession, connection_id: UUID) -> list[MapRow]:
     require_visible(s, "connection", connection_id)
     got = rows(s, "select m.id, m.address, m.machine_id, mc.name as machine_name, m.role, m.params, m.confirmed_by, "
-                  "m.confirmed_at, m.last_value, m.last_seen, m.approval_id from signal_map m "
+                  "m.confirmed_at, m.last_value, m.last_seen, m.approval_id, m.data_type, "
+                  "m.counter_limit, m.counter_reset_by_hand from signal_map m "
                   "left join machine mc on mc.id = m.machine_id where m.connection_id = :c "
                   "order by m.address limit :n", c=connection_id, n=MAX_MAP)
     return [_map_row(r) for r in got]
@@ -442,13 +457,21 @@ def _checked(s: TenantSession, c: Connection, items: Sequence[MapIn]) -> list[Ma
 
 
 def _insert_row(s: TenantSession, connection_id: UUID, it: MapIn, *, approval_id: Optional[UUID] = None,
-                prev: Optional[MapRow] = None) -> None:
+                prev: Optional[MapRow] = None, data_type: Optional[str] = None) -> None:
+    same = prev is not None and (prev.machine_id, prev.role) == (it.machine_id, it.role)
     execute(s, "insert into signal_map (id, tenant_id, connection_id, address, machine_id, role, params, "
-               "confirmed_by, last_value, last_seen, approval_id) values (:id, :t, :c, :a, :m, :r, cast(:p as jsonb), "
-               ":u, :lv, :ls, :ap)",
+               "confirmed_by, last_value, last_seen, approval_id, data_type, counter_limit, counter_reset_by_hand) "
+               "values (:id, :t, :c, :a, :m, :r, cast(:p as jsonb), :u, :lv, :ls, :ap, :dt, :cl, :ch)",
             id=uuid7(), t=s.tenant_id, c=connection_id, a=it.address, m=it.machine_id, r=it.role,
             p=json.dumps(it.params, default=str), u=s.user_id, lv=prev.last_value if prev else None,
-            ls=prev.last_seen if prev else None, ap=approval_id)
+            ls=prev.last_seen if prev else None, ap=approval_id,
+            dt=data_type or (prev.data_type if prev else None),
+            cl=prev.counter_limit if same else None, ch=prev.counter_reset_by_hand if same else False)
+
+
+def _types(c: Connection) -> dict[str, str]:
+    """The data type the source reported for each address it listed."""
+    return {b["address"]: b["data_type"] for b in c.browse if b.get("data_type")}
 
 
 def save_map(s: TenantSession, connection_id: UUID, items: Sequence[MapIn]) -> list[MapRow]:
@@ -464,11 +487,46 @@ def save_map(s: TenantSession, connection_id: UUID, items: Sequence[MapIn]) -> l
         prev = old.get(it.address)
         same = prev is not None and (prev.machine_id, prev.role) == (it.machine_id, it.role)
         _insert_row(s, connection_id, it, approval_id=prev.approval_id if prev is not None and same else None,
-                    prev=prev)
+                    prev=prev, data_type=_types(c).get(it.address))
     status = "mapped" if c.status in ("draft", "tested") and clean else c.status
     _touch(s, connection_id, "status = :st", st=status)
     log_event(s, connection_id, "mapped", {"signals": len(clean)})
     return get_map(s, connection_id)
+
+
+def set_counter(s: TenantSession, connection_id: UUID, address: str, *, limit: Optional[int],
+                reset_by_hand: bool) -> MapRow:
+    """What a person says about one mapped counter: it starts again after ``limit``, or it is reset by hand, or
+    (neither) the rule decides. Logged on the connection."""
+    old = next((r for r in get_map(s, connection_id) if r.address == address), None)
+    if old is None or old.role not in COUNTER_ROLES:
+        raise _bad("address", "that address is not mapped as a counter on this connection")
+    if limit is not None and (reset_by_hand or not 1 <= limit <= MAX_COUNTER_LIMIT):
+        raise _bad("limit", f"give a limit from 1 to {MAX_COUNTER_LIMIT}, or say it is reset by hand, not both")
+    execute(s, "update signal_map set counter_limit = :l, counter_reset_by_hand = :h where id = :id",
+            l=limit, h=bool(reset_by_hand), id=old.id)
+    log_event(s, connection_id, "counter", {
+        "address": address, "limit": limit, "reset_by_hand": bool(reset_by_hand), "was_limit": old.counter_limit,
+        "was_reset_by_hand": old.counter_reset_by_hand, "by": str(s.user_id) if s.user_id else None})
+    _touch(s, connection_id)
+    return next(r for r in get_map(s, connection_id) if r.id == old.id)
+
+
+def counter_drops(s: TenantSession, connection_id: UUID, address: str) -> list[tuple[float, datetime, float, datetime]]:
+    """Where this counter's held values went down: (value before, its time, value, its time), newest first."""
+    require_visible(s, "connection", connection_id)
+    got = rows(s, "select pv, pts, value_num, ts from (select value_num, ts, lag(value_num) over w as pv, "
+                  "lag(ts) over w as pts from connection_signal where connection_id = :c and address = :a "
+                  "and value_num is not null window w as (order by ts)) x where value_num < pv "
+                  "order by ts desc limit :n", c=connection_id, a=address, n=MAX_DROPS)
+    return [(r.pv, r.pts, r.value_num, r.ts) for r in got]
+
+
+def first_signal_at(s: TenantSession, connection_id: UUID) -> Optional[datetime]:
+    """The source time of the oldest raw value still held."""
+    require_visible(s, "connection", connection_id)
+    r = one_or_none(s, "select min(ts) as at from connection_signal where connection_id = :c", c=connection_id)
+    return r.at if r is not None else None
 
 
 def approve_signals(s: TenantSession, connection_id: UUID, approval_id: UUID, items: Sequence[MapIn]) -> list[MapRow]:
@@ -482,7 +540,7 @@ def approve_signals(s: TenantSession, connection_id: UUID, approval_id: UUID, it
     for it in clean:
         if it.address in addresses or (it.machine_id, it.role) in signals:
             raise _bad("address", f"{it.address!r} or this machine's {it.role} is already approved")
-        _insert_row(s, connection_id, it, approval_id=approval_id)
+        _insert_row(s, connection_id, it, approval_id=approval_id, data_type=_types(c).get(it.address))
     status = "mapped" if c.status in ("draft", "tested") and clean else c.status
     _touch(s, connection_id, "status = :st", st=status)
     log_event(s, connection_id, "mapped", {"signals": len(old) + len(clean), "approved": len(clean)})
