@@ -10,7 +10,7 @@ from uuid import UUID, uuid4
 
 import store
 from kpis_fake import FakeEvent, FakeKpis, FakeRun
-from store import connections as real
+from store import connections as real, source_identity
 from store.catch_up import CatchUp
 from store.connections import QUIET_UP_TO
 from store.connections import (  # noqa: F401  (the route reads these names from the module)
@@ -447,6 +447,25 @@ class FakeChangeovers:
         self.redone.append((line_id, since))
 
 
+class FakeSourceIdentity:
+    """store.source_identity in memory (brief 377). Without it every heartbeat of the plant rig was answered with 500."""
+    Identity, Changed = source_identity.Identity, source_identity.Changed
+
+    def __init__(self, conns: "FakeConnections"):
+        self.conns, self.rows = conns, {}
+
+    def get(self, s, cid):
+        self.conns._c(s, cid)
+        return self.rows.get(UUID(str(cid)))
+
+    def save(self, s, x):
+        self.conns._c(s, x.connection_id)
+        self.rows[UUID(str(x.connection_id))] = x
+
+    def changed_since(self, s, since):
+        return []
+
+
 class FakeSourceClock:
     """store.source_clock in memory (brief 366)."""
 
@@ -547,6 +566,8 @@ def install_fake_connections(monkeypatch, db, kpis: FakeKpis | None = None, *, c
     monkeypatch.setattr(store, "catch_up", conns.catch_up, raising=False)
     conns.clocks = FakeSourceClock(conns)
     monkeypatch.setattr(store, "source_clock", conns.clocks, raising=False)
+    conns.identities = FakeSourceIdentity(conns)
+    monkeypatch.setattr(store, "source_identity", conns.identities, raising=False)
     conns.changeovers = FakeChangeovers()
     monkeypatch.setattr(store, "changeovers", conns.changeovers, raising=False)
     return conns, kpis, incidents

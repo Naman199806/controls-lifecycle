@@ -589,7 +589,7 @@ def _behind_newer(st: Any, s: Any, cid: UUID, last_ts: datetime) -> Optional[dat
     would work out the whole week again. A stop already known to run past it keeps its end (see `_rebuild`).
 
     Only for that case (brief 379): whatever stands past it was built without these values, so the end of the catch-up
-    works it out again, and values that come in any other order are worked out up to now."""
+    works it out again. Values older than what is already worked out are worked out from there to the furthest point."""
     newer = st.next_signal_at(s, cid, last_ts)
     stop = _hour(last_ts) + timedelta(hours=2)
     return stop if newer is not None and newer >= stop else None
@@ -667,11 +667,11 @@ def _work_out_pending(st: Any, s: Any, conn: Any, row: Any, *, final: bool = Fal
         return row, None, []
     # from no later than where the last one got to: the hours between stood without these values
     first = min(x for x in (row.pending_from, row.upto) if x is not None)
-    last = row.pending_to or first
-    older = row.upto is not None and row.pending_from is not None and row.pending_from < row.upto    # not oldest first
-    rebuilt, new = _rebuild(st, s, conn, first, last, in_order=True,
-                            until=None if final or older else _behind_newer(st, s, conn.id, last))
-    upto = max(row.upto or last, last)
+    # to the furthest point reached so far, also when these values are older than it: two batches of one upload overlap
+    # by a moment nearly every time, and working out up to now for that made each hour of a week cost the whole week
+    upto = max(x for x in (row.pending_to, row.upto) if x is not None)
+    rebuilt, new = _rebuild(st, s, conn, first, upto, in_order=True,
+                            until=None if final else _behind_newer(st, s, conn.id, upto))
     return replace(row, upto=upto, pending_from=None, pending_to=None), rebuilt, new
 
 

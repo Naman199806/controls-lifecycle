@@ -33,7 +33,8 @@ def test_maintainx_check_counts_and_names_fields_only():
     assets = next(r for r in rep.resources if r.resource == "assets")
     assert "manufacturer" in assets.fields and "criticalityId" in assets.fields and "extraFields" in assets.fields
     assert assets.missing_required == [] and "criticality" in assets.found
-    text = format_report(rep) + json.dumps(rep.to_dict())
+    doc = {k: v for k, v in rep.to_dict().items() if k != "checked_at"}      # its microseconds can spell "2017"
+    text = format_report(rep) + json.dumps(doc)
     assert KEY not in text
     for v in VALUES:
         assert v not in text, f"a value leaked into the report: {v}"
