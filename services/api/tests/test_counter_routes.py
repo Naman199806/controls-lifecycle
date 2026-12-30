@@ -29,7 +29,6 @@ def _setup(monkeypatch, *, status="on"):
 
     drops = [(32_760.0, T0, 5.0, T0 + timedelta(minutes=1))]
     monkeypatch.setattr(store, "connections", N(
-        COUNTER_ROLES=("good_count", "reject_count"),
         get=lambda s, c: N(id=CID, line_id=LID, status=status), get_map=lambda s, c: [row, state],
         set_counter=set_counter, counter_drops=lambda s, c, a: drops, first_signal_at=lambda s, c: T0,
         last_signal_at=lambda s, c: T0 + timedelta(hours=1)), raising=False)

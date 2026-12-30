@@ -741,6 +741,7 @@ def _upload(st: Any, s: Any, conn: Any, body: SignalsIn, res: Any) -> tuple[Opti
 
 
 LAG_OVER = timedelta(minutes=15)
+COUNTER_ROLES = ("good_count", "reject_count")
 
 
 def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[datetime], *,
@@ -1124,7 +1125,7 @@ def collector_browse(connection_id: UUID, body: CollectorBrowseIn,
 
 
 def _counter_types(st: Any, s: Any, connection_id: UUID) -> dict[str, Optional[str]]:
-    return {r.address: r.data_type for r in st.get_map(s, connection_id) if r.role in st.COUNTER_ROLES}
+    return {r.address: r.data_type for r in st.get_map(s, connection_id) if r.role in COUNTER_ROLES}
 
 
 def _count_again(st: Any, s: Any, conn: Any) -> None:
@@ -1162,7 +1163,7 @@ def counters(connection_id: UUID, principal=Depends(require("plant:read"))) -> C
         rows = st.get_map(s, connection_id)
         ideal = _ideals(rows)
         return CountersOut(items=[_counter_out(st, s, connection_id, r, ideal.get(r.machine_id))
-                                  for r in rows if r.role in st.COUNTER_ROLES])
+                                  for r in rows if r.role in COUNTER_ROLES])
 
 
 @router.put("/connections/{connection_id}/counters", response_model=CounterOut)
