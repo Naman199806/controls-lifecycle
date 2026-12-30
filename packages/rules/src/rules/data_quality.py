@@ -593,6 +593,9 @@ def assess_inputs(inputs: Any, *, start: datetime, end: datetime, now: datetime)
     """``assess`` over what ``store.data_quality.line_inputs`` returns (read by attribute, so the store and the
     rules stay apart): mapped signals with their limits (``min`` / ``max`` / ``counter_max`` in the map's params,
     from the machine's record), raw samples, the collector clock and the derived stops."""
+    kept = getattr(inputs, "kept_from", None)      # nothing before this is held: that is not a gap (brief 376)
+    if kept is not None and start < kept:
+        start = min(kept, end)
     specs, seen = [], set()
     for m in inputs.signals:
         if m.address in seen:                      # one address, one signal: the same tag on two connections is one

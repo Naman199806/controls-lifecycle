@@ -7,6 +7,10 @@
   `save_map` replaces the whole map (a person confirmed every row in the wizard).
 * Raw signals are kept (deduped on connection, address, ts) so every KPI traces back to them and the wizard can
   preview events before the connection is turned on.
+* Raw values older than the company's raw setting are removed by the daily job (brief 376). The job first writes the
+  connection's `raw_removed_before`; a rebuild never reaches behind it, so what was worked out from removed values
+  stays. Each address keeps the value that was in force at that line (the state or count the next hour is worked out
+  from), which for a quiet address is also its last value.
 * `replace_derived` writes the stops and production periods that `rules.signals` built (in the API) into
   downtime_event (source 'connection') and production_run, with the raw-signal trace on each row; brief 75's
   KPI reads then use them like imported rows. Rows of a window are replaced, never duplicated.
@@ -20,14 +24,14 @@ import math
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 from uuid import UUID
 
 from ._sql import execute, one_or_none, require_visible, rows
 from .errors import StoreInvalidInput, StoreNotFound
 from .pagination import Page, clamp_limit, decode_cursor, encode_cursor
-from .session import TenantSession
+from .session import ServiceSession, TenantSession
 from .walkdowns import uuid7
 
 KINDS = ("opcua", "mqtt", "sql", "pi", "canary", "mes_rest", "mes_sql", "plc")
@@ -65,6 +69,8 @@ class Connection:
     created_at: datetime
     updated_at: datetime
     candidates_until: Optional[datetime] = None          # brief 365: read the tags waiting for approval until then
+    raw_removed_before: Optional[datetime] = None   # source time; raw values before it were removed (brief 376)
+    raw_removed_at: Optional[datetime] = None
 
 
 @dataclass(frozen=True)
@@ -198,7 +204,7 @@ def _aware(ts: Any, name: str) -> datetime:
 
 
 _COLS = ("c.id, c.line_id, l.name as line_name, c.kind, c.endpoint_label, c.status, c.last_seen, c.health, "
-         "c.browse, c.automation, c.created_at, c.updated_at, c.candidates_until, "
+         "c.browse, c.automation, c.created_at, c.updated_at, c.candidates_until, c.raw_removed_before, c.raw_removed_at, "
          "(select count(*) from signal_map m where m.connection_id = c.id) as mapped")
 _FROM = "from connection c left join line l on l.id = c.line_id"
 
@@ -208,7 +214,8 @@ def _conn(r: Any) -> Connection:
                       endpoint_label=r.endpoint_label, status=r.status, last_seen=r.last_seen,
                       health=_json(r.health, {}), browse=_json(r.browse, []),
                       automation={**DEFAULT_AUTOMATION, **_json(r.automation, {})}, mapped=int(r.mapped),
-                      created_at=r.created_at, updated_at=r.updated_at, candidates_until=r.candidates_until)
+                      created_at=r.created_at, updated_at=r.updated_at, candidates_until=r.candidates_until,
+                      raw_removed_before=r.raw_removed_before, raw_removed_at=r.raw_removed_at)
 
 
 def check_label(label: Optional[str]) -> str:
@@ -683,6 +690,163 @@ def reading_until(s: TenantSession, connection_id: UUID) -> Optional[datetime]:
     return r.b if r is not None else None
 
 
+# ---- old raw values go (brief 376) -----------------------------------------------------------------
+
+REMOVE_BATCH = 5000
+
+
+@dataclass(frozen=True)
+class RemovalTarget:
+    tenant_id: UUID
+    connection_id: UUID
+    raw_days: int                        # the company's one raw setting
+    offset_s: float                      # seconds the source's clock is behind (negative: ahead)
+    received_to: Optional[datetime]      # its newest value, or where an unfinished catch-up began: the plant PC may
+                                         # still hold what comes after, so nothing there is past the setting yet
+
+
+#: how far behind a source's clock is: the accepted correction, else what brief 366 judged it to be
+_OFFSET_SQL = ("coalesce((select k.seconds from clock_correction k where k.connection_id = c.id and k.undone_at is null "
+               "and k.until_ts is null limit 1), case when c.health->'clock'->>'verdict' in ('behind', 'ahead') "
+               "then cast(c.health->'clock'->>'offset_s' as double precision) end, 0)")
+
+
+#: up to where this connection's values are in and worked out (least() leaves nulls aside)
+_RECEIVED_SQL = ("least((select max(v.ts) from connection_signal v where v.connection_id = c.id), "
+                 "(select least(u.from_ts, u.pending_from) from connection_catch_up u where u.connection_id = c.id "
+                 "and u.done_at is null))")
+
+
+def removal_targets(s: ServiceSession, connection_id: Optional[UUID] = None) -> list[RemovalTarget]:
+    """Every connection of every company, with what decides how far back its raw values are kept. With an id only that
+    one, its row locked: what is decided stands until the caller commits."""
+    one = connection_id is not None
+    if one:
+        execute(s, "select 1 from connection where id = :c for update", c=connection_id)
+    got = rows(s, "select c.tenant_id, c.id, coalesce(t.raw_days, 30) as raw_days, "
+                  f"{_OFFSET_SQL} as offset_s, {_RECEIVED_SQL} as received_to from connection c "
+                  f"left join ts_settings t on t.tenant_id = c.tenant_id {'where c.id = :c ' if one else ''}"
+                  "order by c.tenant_id, c.id", **({"c": connection_id} if one else {}))
+    return [RemovalTarget(r.tenant_id, r.id, int(r.raw_days), float(r.offset_s), r.received_to) for r in got]
+
+
+def removal_line(t: RemovalTarget, now: datetime) -> datetime:
+    """The source time below which this connection's values are past the setting: a whole hour (numbers are built by the
+    hour), never past what was received and worked out: after an outage longer than the setting, the numbers for it are
+    still to come."""
+    line = now - timedelta(days=t.raw_days, seconds=t.offset_s)
+    if t.received_to is not None:
+        line = min(line, t.received_to)
+    return line.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)
+
+
+def removable(s: ServiceSession, connection_id: UUID, line: datetime) -> list[tuple[str, datetime]]:
+    """(address, keep) for each address with values to remove: everything older than `keep`, the newest value before
+    `line`. One index probe per address, never a scan of the values."""
+    got = rows(s, """
+        with recursive a(address) as (
+          (select address from connection_signal where connection_id = :c order by address limit 1)
+          union all
+          select (select x.address from connection_signal x where x.connection_id = :c and x.address > a.address
+                  order by x.address limit 1) from a where a.address is not null)
+        select a.address, k.ts from a
+        cross join lateral (select ts from connection_signal where connection_id = :c and address = a.address
+                            and ts < :line order by ts desc limit 1) k
+        where exists (select 1 from connection_signal o where o.connection_id = :c and o.address = a.address
+                      and o.ts < k.ts)""", c=connection_id, line=line)
+    return [(r.address, r.ts) for r in got]
+
+
+def mark_removed(s: ServiceSession, connection_id: UUID, line: datetime, now: datetime) -> None:
+    """Written (and committed) before the first value goes, so no rebuild reaches behind it. It never moves back."""
+    execute(s, "update connection set raw_removed_before = greatest(coalesce(raw_removed_before, :l), :l), "
+               "raw_removed_at = :n where id = :c", c=connection_id, l=line, n=now)
+
+
+def remove_batch(s: ServiceSession, connection_id: UUID, address: str, keep: datetime,
+                 batch: int = REMOVE_BATCH) -> int:
+    """Remove the oldest `batch` values of one address older than `keep`, noting the hours they fell in."""
+    r = one_or_none(s, """
+        with gone as (
+          delete from connection_signal where ctid = any(array(
+            select ctid from connection_signal where connection_id = :c and address = :a and ts < :k
+            order by ts limit :n)) returning tenant_id, connection_id, ts),
+        hours as (
+          insert into connection_data_hour (tenant_id, connection_id, hour)
+          select distinct tenant_id, connection_id, date_trunc('hour', ts, 'UTC') from gone
+          on conflict do nothing)
+        select count(*) as n from gone""", c=connection_id, a=address, k=keep, n=max(batch, 1))
+    return int(r.n)
+
+
+def behind_values(s: ServiceSession, now: datetime, slack: timedelta) -> dict[UUID, datetime]:
+    """Company -> the oldest live value still held more than `slack` past its raw setting. The one value per address
+    that was in force at the removal line is not counted: a value counts only when a newer one of the same address is
+    past the limit too."""
+    got = rows(s, f"""
+        select t.tenant_id, min(o.ts) as oldest
+        from (select c.tenant_id, c.id, {_OFFSET_SQL} as off, coalesce(st.raw_days, 30) as raw_days,
+                     date_trunc('hour', {_RECEIVED_SQL}, 'UTC') as received
+              from connection c left join ts_settings st on st.tenant_id = c.tenant_id) t
+        cross join lateral (
+            select least(cast(:now as timestamptz) - make_interval(days => t.raw_days) - cast(:slack as interval)
+                         - make_interval(secs => t.off), t.received) as line) l
+        cross join lateral (
+            select x.ts + make_interval(secs => t.off) as ts from connection_signal x
+            where x.connection_id = t.id and x.ts < l.line and exists (
+                select 1 from connection_signal y where y.connection_id = t.id and y.address = x.address
+                and y.ts > x.ts and y.ts < l.line)
+            order by x.ts limit 1) o
+        group by t.tenant_id""", now=now, slack=slack)
+    return {r.tenant_id: r.oldest for r in got}
+
+
+#: the removal line in the time the numbers are shown in (an accepted clock correction added)
+_KEPT_SQL = ("select max(c.raw_removed_before + make_interval(secs => coalesce((select k.seconds from clock_correction k "
+             "where k.connection_id = c.id and k.undone_at is null and k.until_ts is null limit 1), 0))) as a "
+             "from connection c where ")
+
+
+def kept_from(s: TenantSession, connection_ids: Sequence[UUID]) -> Optional[datetime]:
+    """From when all of these connections still hold their raw values; None when nothing was ever removed."""
+    if not connection_ids:
+        return None
+    return one_or_none(s, _KEPT_SQL + "c.id = any(:ids)", ids=list(connection_ids)).a
+
+
+@dataclass(frozen=True)
+class Removed:
+    connection_id: UUID
+    line_id: Optional[UUID]
+    label: str
+    before: datetime
+    on: datetime
+
+
+def removed_values(s: TenantSession, line_id: Optional[UUID] = None) -> list[Removed]:
+    """The connections (of one line, or all) whose old raw values have been removed."""
+    extra = " and line_id = :l" if line_id is not None else ""
+    got = rows(s, "select id, line_id, endpoint_label, raw_removed_before, raw_removed_at from connection where "
+                  f"raw_removed_before is not null{extra} order by raw_removed_before desc, id limit 200",
+               **({} if line_id is None else {"l": line_id}))
+    return [Removed(r.id, r.line_id, r.endpoint_label, r.raw_removed_before, r.raw_removed_at) for r in got]
+
+
+def extend_stop(s: TenantSession, connection_id: UUID, machine_id: UUID, started_at: datetime,
+                ended_at: datetime) -> None:
+    """A stop whose start is older than the values held: only its end moves; its start and reason stay as they are."""
+    execute(s, "update downtime_event set ended_at = greatest(started_at, :e) where connection_id = :c and "
+               "machine_id = :m and started_at = :a", c=connection_id, m=machine_id, a=started_at, e=ended_at)
+
+
+def newest_stop_states(s: TenantSession, connection_id: UUID, at_: datetime) -> dict[UUID, Optional[str]]:
+    """Machine -> the state (stopped / faulted / none) of its newest derived stop that starts before `at_`."""
+    got = rows(s, "select distinct on (machine_id) machine_id, live_state from downtime_event where connection_id = :c "
+                  "and started_at < :at and machine_id is not null order by machine_id, started_at desc",
+               c=connection_id, at=at_)
+    return {r.machine_id: r.live_state for r in got}
+
+
 # ---- derived KPI rows -------------------------------------------------------------------------------
 
 def newest_stops(s: TenantSession, connection_id: UUID, at_: datetime) -> dict[UUID, tuple[datetime, datetime]]:
@@ -713,11 +877,14 @@ def stops_crossing(s: TenantSession, connection_id: UUID, at_: datetime) -> dict
     return {r.machine_id: r.b for r in got}
 
 
-def move_stops(s: TenantSession, connection_id: UUID, since: datetime, moved) -> int:
+def move_stops(s: TenantSession, connection_id: UUID, since: datetime, moved,
+               not_before: Optional[datetime] = None) -> int:
     """Move this connection's derived stops from `since` on to new times (a clock correction, brief 366): in place, so
-    the reasons, incidents and tags on them stay. ``moved(time)`` gives a time's new value."""
+    the reasons, incidents and tags on them stay. ``moved(time)`` gives a time's new value. A stop that began before
+    ``not_before`` was worked out from values that are gone, and keeps its times (brief 376)."""
     got = rows(s, "select id, machine_id, started_at, ended_at from downtime_event where connection_id = :c and "
-                  "ended_at >= :a and machine_id is not null", c=connection_id, a=since)
+                  "ended_at >= :a and started_at >= coalesce(cast(:n as timestamptz), '-infinity') and machine_id is not null",
+               c=connection_id, a=since, n=not_before)
     new = [(r, moved(r.started_at), moved(r.ended_at)) for r in got]
     new = [(r, a, max(a, b)) for r, a, b in new if (a, b) != (r.started_at, r.ended_at)]
     for r, _a, _b in new:                     # two steps: one stop may move onto the time another is leaving
@@ -901,4 +1068,6 @@ __all__ = [
     "LatestValue", "approve_signals", "latest_values", "read_candidates", "remove_approved", "save_browse", "save_map", "save_signals", "set_automation", "set_health", "set_live_states", "set_status", "source_lag",
     "signals_between", "touch_live", "unread_now",
     "timestamps_since",
+    "REMOVE_BATCH", "Removed", "RemovalTarget", "behind_values", "extend_stop", "kept_from", "mark_removed",
+    "newest_stop_states", "removable", "removal_line", "removal_targets", "remove_batch", "removed_values",
 ]

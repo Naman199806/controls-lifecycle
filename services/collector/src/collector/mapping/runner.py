@@ -41,6 +41,7 @@ log = logging.getLogger("collector.connection")
 
 CHECK_EVERY_S = 5.0                      # how often a quiet source is asked "are you still there?"
 READ_TIMEOUT_S = 30.0
+IDENTIFY_TIMEOUT_S = 15.0                 # brief 377: a source that answers this late offers nothing this time
 
 
 def _watch_times(cfg: ConnectionConfig, source: Source) -> tuple[float, float]:
@@ -83,6 +84,7 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
     watch = DeliveryWatch(clock=clock, grace_s=watch_grace, quiet_after_s=cfg.quiet_after_s)
     recovered: dict[str, Any] = {}                       # the last resubscribe: at (monotonic), reason
     said: dict[str, Any] = {"status": "up"}              # the last heartbeat's words
+    who: Optional[dict[str, Any]] = None                 # what the source says it is (brief 377); None: not asked yet
 
     def on_value(v: Value) -> None:
         watch.delivered(v)
@@ -111,18 +113,31 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
             log.warning("a stretch could not be read: %s to %s, %s", g.start.isoformat(), g.end.isoformat(), g.reason,
                         extra={"kind": cfg.kind})
 
+    async def ask_identity() -> None:
+        """Never in the way of the values: whatever the source does with the question, reading goes on. What it says is
+        not logged (a serial number is plant data)."""
+        nonlocal who
+        try:
+            who = await asyncio.wait_for(source.identify(), IDENTIFY_TIMEOUT_S)
+        except Exception as e:
+            who = {}
+            log.warning("the source did not say what it is (%s)", type(e).__name__, extra={"kind": cfg.kind})
+
     async def report() -> None:
         if not stats["connected"] and stats["last_error"] is None:
             return                          # just started, still connecting: neither up nor down is known yet
         quiet = watch.quiet_for() if stats["connected"] else None
         status = "down" if not stats["connected"] else "quiet" if quiet is not None else "up"
         said.update(status=status, quiet_for_s=quiet, error=None if stats["connected"] else stats["last_error"])
+        if stats["connected"] and source.identifies_by_listening:
+            await ask_identity()
         again = None if not recovered else {"ago_s": round(max(0.0, clock() - recovered["at"]), 1),
                                              "reason": recovered["reason"][:500], "count": stats["resubscribes"]}
         await asyncio.to_thread(uplink.send_health, status, buffered=buffer.count(),
                                 error=None if stats["connected"] else stats["last_error"], quiet_for_s=quiet,
                                 resubscribed=again, source_clock=meter.report(clock()),
-                                waiting_nodes=source._waiting_nodes() if stats["connected"] else ())
+                                waiting_nodes=source._waiting_nodes() if stats["connected"] else (),
+                                identity=who if stats["connected"] else None)
 
     async def current_values(addresses: list[str]) -> Optional[list[Value]]:
         try:
@@ -200,6 +215,9 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
             kept = False
             listed: Optional[set[str]] = None          # what the last listing sent to the API held
             try:
+                await ask_identity()                   # before polling: a PLC is asked on the same session
+                if who:
+                    await report()
                 if resumed:
                     stats["resumed"] = stats.get("resumed", 0) + 1
                     watch.subscribed(current)

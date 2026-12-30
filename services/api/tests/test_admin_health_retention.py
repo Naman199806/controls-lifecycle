@@ -37,3 +37,15 @@ def test_no_readings_and_unreadable():
     assert h["status"] == "ok" and h["parts"]["retention"]["line"] == "No raw readings held."
     h = health(None)
     assert h["parts"]["retention"]["status"] == "unknown" and h["retention"]["raw_days"] is None
+
+
+def test_live_values_past_the_setting_turn_it_red_and_are_the_oldest_shown():
+    """Brief 376: ``live_oldest`` is only there when a live value is past the setting by more than the slack."""
+    late = NOW - timedelta(days=33)
+    h = health({**held(timedelta(days=2)), "live_oldest": late})
+    assert h["parts"]["retention"] == {
+        "status": "bad", "line": "Retention is behind: oldest live value is 33 days old; the setting is 30 days."}
+    assert h["retention"]["oldest_reading"] == late
+    assert health({**held(timedelta(days=2)), "live_oldest": None})["status"] == "ok"
+    one = health({"raw_days": 1, "oldest": None, "default_rows": 0, "live_oldest": NOW - timedelta(days=3)})
+    assert one["parts"]["retention"]["line"].endswith("the setting is 1 day.")

@@ -193,7 +193,8 @@ class SqlSource:
         shifts = _one(s, "select coalesce(max(jsonb_array_length(shifts)), 0) from line_shift_calendar "
                          "where tenant_id = :t and line_id = :l", t=t, l=l)[0]
         lock = _one(s, "select locked_at from pilot_baseline_lock where tenant_id = :t and line_id = :l", t=t, l=l)
-        sig = _one(s, "select min(sg.ts) from connection_signal sg join connection c on c.id = sg.connection_id "
+        sig = _one(s, "select min(sg.ts) from (select tenant_id, connection_id, ts from connection_signal union all "
+                      "select tenant_id, connection_id, hour from connection_data_hour) sg join connection c on c.id = sg.connection_id "
                       "and c.tenant_id = sg.tenant_id where sg.tenant_id = :t and c.line_id = :l", t=t, l=l)[0]
         win = _one(s, "select r.summary, r.confirmed_at from pilot_result r join pilot p on p.id = r.pilot_id "
                       "and p.tenant_id = r.tenant_id where r.tenant_id = :t and p.line_id = :l and r.confirmed_at is not null "

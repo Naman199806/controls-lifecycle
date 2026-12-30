@@ -7,8 +7,11 @@ import { expect, test } from "@playwright/test";
 
 test("every sidebar link opens a page, not a 404", async ({ page, request }) => {
   await page.goto("/");
+  const primary = page.getByRole("navigation", { name: "Primary" });
+  await expect(primary.locator("[data-nav-ready]")).toHaveAttribute("data-nav-ready", "true");
+  await primary.getByRole("button", { name: /^All pages/ }).click();
   const hrefs = await page.locator("nav a[href^='/']").evaluateAll((els) => [...new Set(els.map((e) => (e as HTMLAnchorElement).getAttribute("href")!.split("#")[0]))]);
-  expect(hrefs.length).toBeGreaterThan(5);
+  expect(hrefs.length).toBeGreaterThan(20);
   for (const h of hrefs) {
     const res = await request.get(h);
     expect(res.status(), `${h} should exist`).toBeLessThan(400);

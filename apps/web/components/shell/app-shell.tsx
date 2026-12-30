@@ -241,7 +241,9 @@ function NavList({ pathname, review, onNavigate, collapsed }: {
   const on = activeKey(pathname, [...top, ...tasks, ...inside]);
   const onTop = [...top, ...tasks].some((i) => navKey(i) === on);
   const current = onTop ? null : sections.find((s) => s.items.some((i) => navKey(i) === on))?.key ?? null;
-  const { isOpen, toggle } = useSectionState(current, pathname, current !== null);
+  // Until the role is known the start entries are not there yet: a page of theirs must not open All pages for a moment.
+  const waiting = !focusOn && !role;
+  const { isOpen, toggle } = useSectionState(current, pathname, current !== null && !waiting);
   const allOpen = isOpen("all");
   const openAll = () => {
     if (!collapsed) { toggle("all"); return; }
@@ -282,6 +284,11 @@ function NavList({ pathname, review, onNavigate, collapsed }: {
           </div>
           {!focusOn && !collapsed && (view.hidden > 0 || view.overflow > 0) && (
             <p data-nav-note className="px-3 py-1 text-xs text-sidebar-ink/70">{view.hidden > 0 ? hiddenNote(view.hidden) : overflowNote(view.overflow)}</p>
+          )}
+          {waiting && (
+            <div aria-hidden data-nav-waiting className="space-y-0.5">
+              {[1, 2, 3, 4, 5].map((n) => <div key={n} className="h-10 md:h-9" />)}
+            </div>
           )}
           {tasks.length > 0 && (
             <ul data-nav-tasks aria-label={t("shell.tasks")} className={cx("space-y-0.5", collapsed && "border-t border-white/10 pt-1")}>

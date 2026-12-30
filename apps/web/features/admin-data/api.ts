@@ -96,7 +96,7 @@ export async function cancelDeletion(id: string): Promise<DeletionRequest> {
 let readings: ReadingRetention = { raw_days: 30, minute_days: 395, hour_days: null, is_default: true, lines: [] };
 const readingLines = (r: ReadingRetention): ReadingRetention => ({
   ...r, lines: [
-    { data: "Raw readings", kept: `${r.raw_days} days`, detail: "Every tag value as it was read from the plant, then deleted." },
+    { data: "Raw readings", kept: `${r.raw_days} days`, detail: "Every value as it was read from the plant, then deleted. A live signal keeps its newest value and the one in force at the limit." },
     { data: "Per-minute values", kept: `${r.minute_days} days`, detail: "Count, average, minimum and maximum for each tag and minute." },
     { data: "Per-hour values", kept: r.hour_days === null ? "kept" : `kept for ${r.hour_days} days`, detail: "The same figures per hour, for long trends." },
   ],

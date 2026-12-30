@@ -23,6 +23,7 @@ import { ClockPanel } from "../source-clock/clock-panel";
 import { READ_ONLY } from "./connections-view";
 import { ProgramMapping } from "./program-mapping";
 import { SignalApproval } from "./signal-approval";
+import { SourceIdentityCard } from "./source-identity";
 import { WaitingNodes } from "./waiting-nodes";
 import {
   HEALTH_TEXT, ROLES, STATE_TEXT, STEPS, agoText, applyPatterns, currentStep, diagnosticBundle, diagnosticFilename, draftRows,
@@ -30,6 +31,7 @@ import {
 } from "./logic";
 import type { ConnEvent, Connection, Health, Preview, SignalRole } from "./types";
 import { MachineTestLink } from "@/features/machine-test/link";
+import { RawKeptNote } from "../raw-kept/lazy";
 
 function Steps({ at, reached, done, onPick }: { at: number; reached: number; done: boolean; onPick: (i: number) => void }) {
   return (
@@ -303,6 +305,7 @@ function HealthPanel({ c }: { c: Connection }) {
   return (
     <Card>
       <CardHeader title="Health" subtitle="Last value seen, stale signals, gaps and clock drift" actions={<Badge tone={ht.tone}>{ht.label}</Badge>} />
+      <div className="px-4 pt-3 empty:hidden"><RawKeptNote lineId={c.line_id ?? undefined} connectionId={c.id} /></div>
       <div className="space-y-3 px-4 py-3">
         {h.data.alert && <Notice tone="danger" role="alert">{h.data.alert}</Notice>}
         {h.data.warnings.map((w) => <Notice key={w} tone="accent">{w}</Notice>)}
@@ -391,6 +394,7 @@ export function ConnectionWizard({ id }: { id: string }) {
       </div>
       <Steps at={step} reached={reached} done={c.status === "on"} onPick={setStep} />
       <WaitingNodes c={c} />
+      {c.status !== "draft" && <SourceIdentityCard connectionId={c.id} />}
       {step === 0 && (
         <Card><CardHeader title="Source" subtitle={READ_ONLY} />
           <dl className="grid gap-2 px-4 py-3 text-sm sm:grid-cols-3">

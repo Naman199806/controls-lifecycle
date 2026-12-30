@@ -1,4 +1,5 @@
-"""Modbus TCP, read-only. Only function codes 1, 2, 3 and 4 are ever built; there is no encoder for any other.
+"""Modbus TCP, read-only. Only the read functions 1, 2, 3, 4 and Read Device Identification (0x2B / 0x0E) are ever
+built; there is no encoder for any other.
 
 Address:  <table>:<offset>[:<type>][*<scale>][+<offset>]       offset is the 0-based protocol address
     table  co (coils, fc1) | di (discrete inputs, fc2) | hr (holding registers, fc3) | ir (input registers, fc4)
@@ -107,6 +108,31 @@ class ModbusSource(PlcSource):
             code = body[1] if len(body) > 1 else 0
             raise PlcProtocolError(f"Modbus exception {code}: {EXC.get(code, 'unknown')}")
         return body[2:2 + body[1]] if body[0] == fc else b""
+
+    async def _identity(self) -> dict[str, Any]:
+        """Read Device Identification (function 0x2B, MEI type 0x0E, a read): the basic objects 0-2, then the regular
+        ones where the device has them (Modbus Application Protocol 1.1b3, 6.21)."""
+        r, w = self._rw  # type: ignore[misc]
+        got: dict[int, bytes] = {}
+        for code, first in ((1, 0), (2, 3)):
+            self._tid = (self._tid + 1) & 0xFFFF
+            w.write(struct.pack(">HHHBBBBB", self._tid, 0, 5, self.unit_id, 0x2B, 0x0E, code, first))
+            await w.drain()
+            tid, pid, length, _unit = struct.unpack(">HHHB", await r.readexactly(7))
+            body = await r.readexactly(length - 1)
+            if tid != self._tid or pid != 0 or len(body) < 2:
+                raise PlcProtocolError("unexpected Modbus reply")
+            if body[0] == 0xAB:               # the device does not offer it: a normal answer
+                break
+            if body[0] != 0x2B or body[1] != 0x0E or len(body) < 7:
+                raise PlcProtocolError("unexpected Modbus reply")
+            at = 7
+            for _ in range(body[6]):
+                if at + 2 > len(body):
+                    break
+                got[body[at]] = body[at + 2:at + 2 + body[at + 1]]
+                at += 2 + body[at + 1]
+        return {"manufacturer": got.get(0), "product": got.get(4) or got.get(5) or got.get(1), "version": got.get(2)}
 
     async def _read_batch(self, addresses: list[str]) -> dict[str, Any]:
         out: dict[str, Any] = {}

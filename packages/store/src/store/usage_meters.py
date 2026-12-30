@@ -14,7 +14,7 @@ from uuid import UUID
 
 from . import routing, tickets
 from ._sql import execute, one_or_none, paged_by_id, rows
-from .connections import _json
+from .connections import _json, kept_from
 from .errors import StoreInvalidInput, StoreInvalidTransition, StoreNotFound
 from .pagination import Page
 from .session import ServiceSession, TenantSession
@@ -356,6 +356,6 @@ def targets(ss: ServiceSession, limit: int = 5000) -> list[tuple[UUID, UUID, UUI
 
 
 __all__ = ["KINDS", "Machine", "Meter", "Plan", "RawSample", "SIGNAL_ROLES", "Signal", "add_manual", "create_plan",
-           "ensure_meter", "get_plan", "has_signal", "last_manual", "list_plans", "machine", "manual_readings",
+           "ensure_meter", "get_plan", "has_signal", "kept_from", "last_manual", "list_plans", "machine", "manual_readings",
            "meter_spans", "meters", "open_ticket", "replace_signal_usage", "retire_plan", "samples", "services",
            "set_check", "set_warn_pct", "signal_for", "signals", "targets", "ticket_closed", "usage", "warn_pct"]

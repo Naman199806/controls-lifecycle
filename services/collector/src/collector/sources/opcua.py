@@ -17,6 +17,7 @@ from typing import Any, Optional, Sequence
 from collector.errors import CollectorConfigError
 from collector.opcua.readonly import QUEUE_SIZE, OpcuaUnavailable, ReadOnlySession, Reading
 from collector.sources.base import MAX_BROWSE, Callback, Node, Source, SourceGap, Value
+from collector.sources.identity import offered
 
 OBJECTS = "i=85"
 SERVER_STATE_NODE = "i=2259"            # Server.ServerStatus.State
@@ -74,6 +75,9 @@ class OpcuaSource(Source):
         if not isinstance(now, datetime):
             return None
         return now.replace(tzinfo=timezone.utc) if now.tzinfo is None else now
+
+    async def identify(self) -> dict[str, Any]:
+        return offered(**await self._session.identity())
 
     async def suspend(self) -> bool:
         await Source.unsubscribe(self)

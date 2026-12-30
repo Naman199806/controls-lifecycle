@@ -83,6 +83,11 @@ def retention_part(r: Optional[dict], now: datetime) -> Part:
     if r is None:
         return Part("unknown", "Retention was not read.")
     stray = r["default_rows"]
+    live = r.get("live_oldest")                      # only set when past the setting by more than the slack (brief 376)
+    if live is not None:
+        days = max((now - live).days, 0)
+        return Part("bad", f"Retention is behind: oldest live value is {days} days old; the setting is "
+                           f"{r['raw_days']} {'day' if r['raw_days'] == 1 else 'days'}.")
     where = f" {stray} {'row' if stray == 1 else 'rows'} in the default partition." if stray else ""
     if r["oldest"] is None:
         return Part("ok", "No raw readings held." + where)
@@ -111,7 +116,8 @@ def tenant_health(tenant: dict, connections: list[dict], collector_last_seen: Op
             "requests": stats["requests"], "error_rate": stats["error_rate"], "slowest": stats["slowest"],
             "error_reports": error_reports,
             "retention": {"raw_days": retention and retention["raw_days"],
-                          "oldest_reading": retention and retention["oldest"],
+                          "oldest_reading": retention and min(
+                              filter(None, (retention["oldest"], retention.get("live_oldest"))), default=None),
                           "default_rows": retention["default_rows"] if retention else 0}}
 
 

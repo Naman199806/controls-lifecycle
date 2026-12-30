@@ -7,6 +7,7 @@
   "/connections/{connection_id}/collector/map": "matrix",
   "/connections/{connection_id}/events": "matrix",
   "/connections/{connection_id}/health": "matrix",
+  "/connections/{connection_id}/identity": "matrix",
   "/connections/{connection_id}/map": "matrix",
   "/connections/{connection_id}/preview": "matrix"
  },

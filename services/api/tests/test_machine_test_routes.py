@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace as N
 
 import store
+from rules.machine_test import source_of_run
 from store.errors import StoreInvalidInput
 
 from api.routes import machine_tests as mr
@@ -33,7 +34,7 @@ def test_a_simulator_never_reads_as_a_real_machine():
     assert mr.what_it_is(_conn(), sample=True) == "simulator"
     for unsure in (_conn(collector=None), _conn(kind="sql"), N(**{**vars(_conn()), "browse": []})):
         assert mr.what_it_is(unsure, sample=False) == "unknown"
-    assert mr._worst("simulator", "real") == "simulator" and mr._worst("unknown", "real") == "unknown"
+    assert source_of_run("simulator", "real") == "simulator" and source_of_run("unknown", "real") == "unknown"
 
 
 def _setup(monkeypatch, *, value_seen=True, state_mapped=True):
@@ -73,6 +74,7 @@ def _setup(monkeypatch, *, value_seen=True, state_mapped=True):
         arrivals=lambda s, c, a, x, y: [(r.ts, r.ts + timedelta(seconds=1)) for r in raw if r.ts < y],
         reading_stretches=lambda s, c, a, b: [(a, b)]), raising=False)
     monkeypatch.setattr(store, "source_clock", N(active=lambda s, i: None), raising=False)
+    monkeypatch.setattr(store, "source_identity", N(get=lambda s, i: None), raising=False)
     monkeypatch.setattr(store, "line_setup", N(get_setup=lambda s, i: N(sample=False)), raising=False)
     monkeypatch.setattr(mr, "_machines", lambda s, i: {MID: "Filler"})
     c, _ = client_for(mr.router, scopes=WRITE)

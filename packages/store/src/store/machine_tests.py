@@ -70,6 +70,20 @@ def for_connection(s: TenantSession, connection_id: UUID) -> list[Run]:
                                   c=connection_id, n=MAX_RUNS)]
 
 
+def unkept(s: TenantSession, connection_id: UUID, line: datetime) -> list[Run]:
+    """Runs with no kept result that reach (an hour either side) behind `line`: their values are about to go."""
+    return [_run(r) for r in rows(
+        s, f"{_RUN} where connection_id = :c and result is null and started_at - interval '1 hour' < :l "
+           "order by started_at limit :n", c=connection_id, l=line, n=MAX_READINGS)]
+
+
+def about_machine(s: TenantSession, machine_id: UUID, line_id: UUID) -> tuple[Optional[str], bool]:
+    """(the machine's name, whether its line is sample data), for a report built outside a request."""
+    r = one_or_none(s, "select (select name from machine where id = :m) as name, "
+                       "(select sample from line_setup where line_id = :l) as sample", m=machine_id, l=line_id)
+    return r.name, bool(r.sample)
+
+
 def start(s: TenantSession, connection_id: UUID, machine_id: UUID, person_name: str, *, started_at: datetime,
           ends_at: datetime, limits: dict[str, Any], source: str) -> Run:
     """One run at a time on a connection. The connection row is locked, so two starts cannot both win."""
@@ -142,5 +156,5 @@ def reading_stretches(s: TenantSession, connection_id: UUID, start_: datetime,
     return None
 
 
-__all__ = ["MAX_RUNS", "MAX_TAPS", "Run", "TapRow", "add_tap", "arrivals", "for_connection", "get",
+__all__ = ["MAX_RUNS", "MAX_TAPS", "Run", "TapRow", "about_machine", "unkept", "add_tap", "arrivals", "for_connection", "get",
            "keep_result", "reading_stretches", "start", "stop", "taps"]

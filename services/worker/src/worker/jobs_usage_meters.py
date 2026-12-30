@@ -89,9 +89,14 @@ def refresh_meters(s: Any, machine_id: UUID, now: datetime, *, store: Any, dq_st
         first = today - timedelta(days=BACKFILL_DAYS)
         if m.computed_to is not None:
             first = max(first, min(m.computed_to, today) - timedelta(days=1))
+        used = [sig for role in store.SIGNAL_ROLES[m.kind] if (sig := store.signal_for(sigs, m.kind, role))]
+        # days whose values were removed keep the usage counted from them (brief 376)
+        kept = store.kept_from(s, [sig.connection_id for sig in used + ([counter] if counter else [])])
+        if kept is not None:
+            whole = kept.date() if kept == um.day_start(kept.date()) else kept.date() + timedelta(days=1)
+            first = max(first, min(whole, today))
         start = um.day_start(first)
         usage: dict = {}
-        used = [sig for role in store.SIGNAL_ROLES[m.kind] if (sig := store.signal_for(sigs, m.kind, role))]
         holes = []
         if m.kind == "run_hours" and counter is not None:
             holes = _silences(machine_id, counter, [dq.Sample(r.ts, r.value, r.received_at)

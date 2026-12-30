@@ -68,8 +68,15 @@ The nightly job `worker.ts_maintenance` removes readings past their limit, in wh
 small batches, after building the hourly figures (and minute figures still inside their own limit). A reading can
 outlast its limit by up to a day. Readings from imported history files are not removed by this schedule.
 
-**Not yet covered:** values read over a live connection (table `connection_signal`) are not removed by this job. They are kept
-until the connection or the company is deleted. Brief 376 brings them under the same setting.
+Values read over a live connection (OPC UA, MQTT, PLC, historian; table `connection_signal`) go by the same raw setting,
+in the same job, in small batches. For each signal two values can be older than the setting: its newest one (the
+machine's state now) and the one in force at the removal line (the hours after it are worked out from it). The line is a
+whole hour, so a value can outlast its limit by up to a day and an hour. A source whose clock is known to be wrong is
+judged by the corrected time. Stops, counts and KPIs already worked out are not changed: a later rebuild, clock
+correction or late backlog stops at the removal line. The hours that had values are kept (hour and connection only). A
+"test on one machine" keeps its result; one nobody opened is judged before its values go. What is read from the raw values
+each time a page opens, such as changeovers found from the product tag, reaches back only as far as the values do, and
+the page says so.
 
 `GET /admin/health` shows, per company, the oldest raw reading against the setting and turns red when it is more than
 26 hours past it.

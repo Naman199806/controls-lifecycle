@@ -57,6 +57,7 @@ READ_RULES: dict[str, str] = {
     "/connections/{connection_id}/collector/map": "page:connect-data",
     "/connections/{connection_id}/events": "page:connect-data",
     "/connections/{connection_id}/health": "page:data-health",
+    "/connections/{connection_id}/identity": "page:connect-data",
     "/connections/{connection_id}/map": "page:connect-data",
     "/connections/{connection_id}/preview": "page:connect-data",
     "/migration/projects": "page:migrate",

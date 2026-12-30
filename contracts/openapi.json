@@ -16892,6 +16892,68 @@
         "title": "ConnectIn",
         "type": "object"
       },
+      "ConnectionIdentityOut": {
+        "properties": {
+          "change": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IdentityChangeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "first_seen": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Seen"
+          },
+          "identity": {
+            "$ref": "#/components/schemas/SourceIdentityOut"
+          },
+          "last_seen": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen"
+          },
+          "reported": {
+            "description": "False: the collector has sent no identity (not yet, or an older collector)",
+            "title": "Reported",
+            "type": "boolean"
+          },
+          "simulator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SimulatorOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "reported",
+          "identity"
+        ],
+        "title": "ConnectionIdentityOut",
+        "type": "object"
+      },
       "ConnectionIn": {
         "additionalProperties": false,
         "properties": {
@@ -31676,6 +31738,16 @@
             ],
             "title": "Error"
           },
+          "identity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceIdentityIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "quiet_for_s": {
             "anyOf": [
               {
@@ -33339,6 +33411,43 @@
           "your_name"
         ],
         "title": "IdeaProjectIn",
+        "type": "object"
+      },
+      "IdentityChangeOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "before": {
+            "$ref": "#/components/schemas/SourceIdentityOut"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "another_device",
+              "software_updated",
+              "certificate",
+              "changed"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "fields",
+          "at",
+          "before"
+        ],
+        "title": "IdentityChangeOut",
         "type": "object"
       },
       "IdentitySection": {
@@ -51845,6 +51954,17 @@
             "title": "Endpoint Label",
             "type": "string"
           },
+          "identity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceIdentityOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As the source reports it; none when the collector has sent nothing"
+          },
           "kept_at": {
             "anyOf": [
               {
@@ -51888,6 +52008,16 @@
           },
           "run": {
             "$ref": "#/components/schemas/MachineTestRun"
+          },
+          "simulator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SimulatorOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "stops": {
             "items": {
@@ -81532,6 +81662,19 @@
             "title": "End",
             "type": "string"
           },
+          "kept_from": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when the values reached behind what is still kept: nothing before this was worked out again (brief 376)",
+            "title": "Kept From"
+          },
           "periods": {
             "title": "Periods",
             "type": "integer"
@@ -83272,6 +83415,73 @@
           "submitted_at"
         ],
         "title": "ReminderOut",
+        "type": "object"
+      },
+      "RemovedOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RemovedValues"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "raw_days": {
+            "title": "Raw Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "raw_days",
+          "items"
+        ],
+        "title": "RemovedOut",
+        "type": "object"
+      },
+      "RemovedValues": {
+        "properties": {
+          "connection_id": {
+            "format": "uuid",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "removed_before": {
+            "description": "Raw values older than this (the source's own time) are gone",
+            "format": "date-time",
+            "title": "Removed Before",
+            "type": "string"
+          },
+          "removed_on": {
+            "description": "When the daily job last removed some",
+            "format": "date-time",
+            "title": "Removed On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connection_id",
+          "line_id",
+          "label",
+          "removed_before",
+          "removed_on"
+        ],
+        "title": "RemovedValues",
         "type": "object"
       },
       "RepairAnswerIn": {
@@ -95721,6 +95931,25 @@
         "title": "SimulateIn",
         "type": "object"
       },
+      "SimulatorOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "source": {
+            "description": "Where the simulator's own words are shown",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "source"
+        ],
+        "title": "SimulatorOut",
+        "type": "object"
+      },
       "SkillEvidence": {
         "additionalProperties": false,
         "properties": {
@@ -97207,6 +97436,214 @@
           "span_s"
         ],
         "title": "SourceClockIn",
+        "type": "object"
+      },
+      "SourceIdentityIn": {
+        "description": "As the source said it. Unknown fields are left aside, so a newer collector is never refused for them.",
+        "properties": {
+          "broker": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker"
+          },
+          "certificate": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certificate"
+          },
+          "manufacturer": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manufacturer"
+          },
+          "namespaces": {
+            "items": {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Namespaces",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Nodes",
+            "type": "array"
+          },
+          "product": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product"
+          },
+          "product_uri": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Uri"
+          },
+          "serial": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serial"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "title": "SourceIdentityIn",
+        "type": "object"
+      },
+      "SourceIdentityOut": {
+        "description": "In the source's own words, as plain text.",
+        "properties": {
+          "broker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker"
+          },
+          "certificate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SHA-256 of the server's own certificate",
+            "title": "Certificate"
+          },
+          "manufacturer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manufacturer"
+          },
+          "namespaces": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Namespaces",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "product": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product"
+          },
+          "product_uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Uri"
+          },
+          "serial": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serial"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "title": "SourceIdentityOut",
         "type": "object"
       },
       "SourceIn": {
@@ -129603,6 +130040,50 @@
           }
         },
         "summary": "Health",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/connections/{connection_id}/identity": {
+      "get": {
+        "description": "What the source says about itself, with when it was first and last heard and the last change (brief 377).",
+        "operationId": "connection_identity_connections__connection_id__identity_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionIdentityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Connection Identity",
         "tags": [
           "connections"
         ]
@@ -177332,6 +177813,56 @@
           }
         },
         "summary": "Put Retention",
+        "tags": [
+          "settings"
+        ]
+      }
+    },
+    "/settings/data-retention/removed": {
+      "get": {
+        "operationId": "removed_values_settings_data_retention_removed_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "line_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Line Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemovedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Removed Values",
         "tags": [
           "settings"
         ]

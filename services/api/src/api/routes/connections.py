@@ -11,6 +11,7 @@ Wizard (people; plant:read to look, plant:write to change):
     PUT  /connections/{id}/automation       {open_incident_on_fault}: off by default
     GET  /connections/{id}/health           last value seen, stale tags, gaps, clock drift, "connection down"
     GET  /connections/{id}/events           the health log
+    GET  /connections/{id}/identity         who the source says it is (brief 377)
 
 Collector (an API key with ingest:write; outbound HTTPS from the plant):
     GET  /collector/connections             what the installed service may run: id, kind, name (brief 334)
@@ -38,6 +39,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validato
 from .. import catch_up as cu
 from .. import key_lines
 from .. import source_clock as sck
+from .. import source_identity as sid
 from ..db import tenant_db
 from ..deps import require
 
@@ -250,6 +252,8 @@ class Rebuilt(BaseModel):
     end: datetime
     stops: int
     periods: int
+    kept_from: Optional[datetime] = Field(default=None, description="Set when the values reached behind what is still "
+                                          "kept: nothing before this was worked out again (brief 376)")
 
 
 class IncidentOpened(BaseModel):
@@ -326,6 +330,8 @@ class HealthIn(_In):
     waiting_nodes: list[Annotated[str, Field(max_length=300)]] = Field(default_factory=list, max_length=200)
     # brief 366, its own block: an older collector sends none, which reads "cannot tell"
     source_clock: Optional[SourceClockIn] = None
+    # brief 377: what the source says about itself; an older collector sends none
+    identity: Optional[sid.SourceIdentityIn] = None
     # brief 368: oldest first; an older collector sends no such list, and a status from the supervisor sends none
     reading: Optional[list[ReadStretchIn]] = Field(default=None, max_length=500)
 
@@ -478,23 +484,7 @@ def _configs(rows: list[Any], line_id: UUID):
     """Signal map rows -> rules.signals machine configs and address -> (machine, role)."""
     from rules import signals as sg
 
-    by_machine: dict[UUID, dict[str, Any]] = {}
-    addr: dict[str, tuple[str, str]] = {}
-    for r in rows:
-        mid = UUID(str(r.machine_id))
-        cfg = by_machine.setdefault(mid, {})
-        addr[r.address] = (str(mid), r.role)
-        p = r.params or {}
-        if r.role == "run_state" and any(p.get(k) for k in ("running", "stopped", "faulted", "idle")):
-            cfg["state_rule"] = sg.StateRule(**{k: tuple(p.get(k) or ()) for k in ("running", "stopped", "faulted",
-                                                                                   "idle")})
-        elif r.role == "good_count":
-            cfg["ideal_cycle_seconds"] = float(p.get("ideal_cycle_seconds") or 0) or None
-        elif r.role == "fault_code":
-            cfg["reasons"] = {str(k): str(v) for k, v in (p.get("reasons") or {}).items()}
-            cfg["planned_codes"] = frozenset(str(x) for x in (p.get("planned_codes") or ()))
-    machines = [sg.MachineConfig(machine_id=str(mid), line_id=str(line_id), **cfg) for mid, cfg in by_machine.items()]
-    return machines, addr
+    return sg.machine_configs(rows, line_id)
 
 
 def _shift_windows(s: Any, line_id: UUID, start: datetime, end: datetime):
@@ -527,13 +517,7 @@ def _signals(st: Any, s: Any, cid: UUID, addr: dict[str, tuple[str, str]], start
     from rules import signals as sg
 
     raw = st.last_before(s, cid, start, list(addr)) + st.signals_between(s, cid, start, end, addresses=list(addr))
-    out = []
-    for r in raw:
-        m = addr.get(r.address)
-        if m is not None:
-            out.append(sg.Signal(machine_id=m[0], role=m[1], ts=r.ts, value=r.value,
-                                 ref=f"{r.address}@{r.ts.isoformat()}"))
-    return out
+    return sg.signals_from(raw, addr)
 
 
 def _inputs(st: Any, s: Any, conn: Any, start: datetime, end: datetime, *, speed: bool):
@@ -653,6 +637,19 @@ def _running_stops(st: Any, s: Any, conn: Any, running: dict[UUID, tuple[datetim
     return out
 
 
+def _carried_on(st: Any, s: Any, conn: Any, early: dict, built: list[Any], ws: datetime) -> dict[UUID, Any]:
+    """Machine -> the stretch opening at `ws` that is the same stop as the one begun before it (same state)."""
+    if not early:
+        return {}
+    states = st.newest_stop_states(s, conn.id, ws)
+    out: dict[UUID, Any] = {}
+    for e in built:
+        mid = UUID(e.machine_id)
+        if mid in early and e.is_stop and e.start == ws and states.get(mid) in (None, e.state):
+            out[mid] = e
+    return out
+
+
 def _work_out_pending(st: Any, s: Any, conn: Any, row: Any) -> tuple[Any, Optional[Rebuilt], list]:
     """Work what is stored but waiting into the numbers; the row with nothing left pending."""
     if row.pending_from is None:
@@ -720,7 +717,16 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
         first_ts = st.fix.apply(first_ts)
         last_ts = None if last_ts is None else st.fix.apply(last_ts)
         until = None if until is None else st.fix.apply(until)
-    ws = _hour(first_ts)
+    # A count read exactly on the hour closes the hour before it (rules.signals.count_periods): that hour is built again.
+    ws = _hour(first_ts - timedelta(microseconds=1))
+    # Raw values before this were removed (brief 376): what was worked out from them stays as it is.
+    line = getattr(conn, "raw_removed_before", None)
+    floor = None
+    if line is not None:
+        floor = st.fix.apply(line) if isinstance(st, sck.Corrected) else line
+        floor = _hour(floor) if floor == _hour(floor) else _hour(floor) + timedelta(hours=1)
+        if (last_ts or first_ts) < floor or (until is not None and until <= floor):
+            return Rebuilt(start=floor, end=floor, stops=0, periods=0, kept_from=floor), []
     told = bool((conn.health or {}).get("reading"))           # the collector says when it was reading (brief 368)
     known_from = None
     if not in_order:
@@ -730,6 +736,9 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
     reach = st.periods_until(s, conn.id, ws)
     if reach is not None and reach < ws and (known_from is None or reach >= known_from):    # hours not finished yet
         ws = _hour(reach)
+    clipped = floor is not None and (ws < floor or first_ts < floor)
+    if floor is not None:
+        ws = max(ws, floor)
     from rules.data_quality import CLOCK_LIMIT_S
 
     # Looked at over a quarter of an hour at least: right after a full hour too few uploads could say that the source's
@@ -753,11 +762,23 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
     built, counts = _events_and_counts(sigs, machines, start=ws, end=end, shifts=shifts, gaps=gaps)
     running = _running(st, s, conn, sigs, machines, ws, known_from)
     events = [e for e in built if UUID(e.machine_id) not in running]
+    # a stop that began before the values held: its start cannot be worked out again, only how long it goes on
+    early = {m: (a, b) for m, (a, b) in running.items() if floor is not None and a < floor}
+    running = {m: v for m, v in running.items() if m not in early}
+    events = [e for e in events if UUID(e.machine_id) not in early]
+    carried = _carried_on(st, s, conn, early, built, ws)
     events += _running_stops(st, s, conn, running, sigs, machines, ws, end)
     if until is not None and end == until:                    # what is held past it already says when that stop ended
         past = st.stops_crossing(s, conn.id, until)
         events = [e.model_copy(update={"end": past[UUID(e.machine_id)]})
                   if e.is_stop and e.end == until and UUID(e.machine_id) in past else e for e in events]
+    for mid, (since, _until) in early.items():
+        mine = [e for e in built if UUID(e.machine_id) == mid]
+        if mid in carried:
+            st.extend_stop(s, conn.id, mid, since, carried[mid].end)
+        elif any(e.start == ws and not e.is_stop for e in mine):        # it was running again by then
+            st.extend_stop(s, conn.id, mid, since, ws)
+        events += [e for e in mine if e is not carried.get(mid)]
     stops = [st.DerivedStop(machine_id=UUID(e.machine_id), state=e.state, start=e.start, end=e.end,
                             reason_code=e.reason_code, reason_text=e.reason_text, planned=e.planned, trace=e.refs)
              for e in events if e.is_stop]
@@ -766,8 +787,10 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
             for c in counts]
     new = st.replace_derived(s, conn.id, ws, clear_to, stops, runs, {m: a for m, (a, _b) in running.items()})
     if live:                                                  # not when told it is down: that is not news from it
-        st.set_live_states(s, conn.id, _current_states(st, events, {str(m): a for m, (a, _b) in running.items()}, ws, end))
-    return Rebuilt(start=ws, end=end, stops=len(stops), periods=len(runs)), new
+        now_in = events + [e.model_copy(update={"start": early[m][0]}) for m, e in carried.items()]
+        since = {str(m): a for m, (a, _b) in {**running, **early}.items()}
+        st.set_live_states(s, conn.id, _current_states(st, now_in, since, ws, end))
+    return Rebuilt(start=ws, end=end, stops=len(stops), periods=len(runs), kept_from=floor if clipped else None), new
 
 
 def _open_incidents(s: Any, conn: Any, faults: list, outage: Any = None) -> list[IncidentOpened]:
@@ -998,6 +1021,14 @@ def _delivery_words(health: Mapping[str, Any], now: datetime) -> list[str]:
     if again and now - datetime.fromisoformat(again["at"]) < SHOW_RESUBSCRIBE:
         out.append(f"the collector subscribed again at {utc(again['at'])} UTC: {again['reason']}")
     return out
+
+
+@router.get("/connections/{connection_id}/identity", response_model=sid.ConnectionIdentityOut)
+def connection_identity(connection_id: UUID, principal=Depends(require("plant:read"))) -> sid.ConnectionIdentityOut:
+    """What the source says about itself, with when it was first and last heard and the last change (brief 377)."""
+    with tenant_db(principal) as s:
+        _store().get(s, connection_id)
+        return sid.out(s, connection_id)
 
 
 # ---- collector ------------------------------------------------------------------------------------
@@ -1252,6 +1283,8 @@ def collector_health(connection_id: UUID, body: HealthIn,
             event = "degraded"
             health_["warnings"] = _delivery_words(health_, now)
         st.set_health(s, connection_id, health_, event=event)
+        if body.identity is not None and body.status in ("up", "quiet"):     # brief 377
+            sid.take(s, connection_id, body.identity, now)
         since = _take_reading(st, s, st.get(s, connection_id), body.reading)
         if event != "down":
             _open_incidents(s, conn, _reread(st, s, st.get(s, connection_id), since, body.edge))

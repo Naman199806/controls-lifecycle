@@ -430,3 +430,45 @@ def test_a_quiet_tag_added_to_the_map_sends_the_value_heard_before(tmp_path):
 
     asyncio.run(asyncio.wait_for(scenario(), 15))
     assert sent() == [("State", 1, T0), ("Good", 40, T0)]
+
+
+@pytest.mark.parametrize("answer", ["says", "raises", "late"])
+def test_runner_sends_who_the_source_is_and_reads_on_whatever_it_answers(tmp_path, monkeypatch, answer):
+    """Brief 377."""
+    from collector.mapping import runner
+
+    monkeypatch.setattr(runner, "IDENTIFY_TIMEOUT_S", 0.1)
+
+    class Says(FakeSource):
+        async def identify(self):
+            if answer == "raises":
+                raise ValueError("<html>rubbish</html>")
+            if answer == "late":
+                await asyncio.sleep(30)
+            return {"product": "Sample PLC", "serial": "SAMPLE-1"}
+
+    api = FakeApi(map_items=[{"address": "ns=2;s=Filler3.State", "machine_id": "m1", "role": "run_state", "params": {}}])
+    cfg = ConnectionConfig(api_url="https://api.example.test", api_key_env="K", connection_id=CID, kind="opcua",
+                           source={}, state_dir=tmp_path, flush_interval_s=0.05, health_interval_s=0.05,
+                           map_refresh_s=0.1, reconnect_max_s=0.05)
+    src = Says()
+
+    async def scenario():
+        stop = asyncio.Event()
+        task = asyncio.create_task(run_connection(cfg, source=src, http=client(api), stop=stop, stats_out={}))
+        for _ in range(200):
+            if src.cb:
+                break
+            await asyncio.sleep(0.02)
+        src.cb(Value("ns=2;s=Filler3.State", 3, T0))
+        for _ in range(200):
+            if api.posted("/collector/signals") and any("identity" in h for h in api.posted("/collector/health")):
+                break
+            await asyncio.sleep(0.02)
+        stop.set()
+        await task
+
+    asyncio.run(asyncio.wait_for(scenario(), 20))
+    assert api.posted("/collector/signals")[0]["items"][0]["value"] == 3
+    said = [h["identity"] for h in api.posted("/collector/health") if "identity" in h]
+    assert said[-1] == ({"product": "Sample PLC", "serial": "SAMPLE-1"} if answer == "says" else {})

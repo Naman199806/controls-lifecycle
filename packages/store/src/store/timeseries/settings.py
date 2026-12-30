@@ -58,7 +58,8 @@ def trust_summary(s: TenantSession) -> list[dict[str, str]]:
     hourly = "kept" if r.hour_days is None else f"kept for {r.hour_days} days"
     return [
         {"data": "Raw readings", "kept": f"{r.raw_days} days",
-         "detail": "Every tag value as it was read from the plant, then deleted."},
+         "detail": "Every value as it was read from the plant, then deleted. A live signal keeps its newest "
+                   "value and the one in force at the limit."},
         {"data": "Per-minute values", "kept": f"{r.minute_days} days",
          "detail": "Count, average, minimum and maximum for each tag and minute."},
         {"data": "Per-hour values", "kept": hourly, "detail": "The same figures per hour, for long trends."},

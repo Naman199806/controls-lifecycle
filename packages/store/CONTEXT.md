@@ -19,6 +19,7 @@ One job: the only code that reads or writes Postgres; every tenant read goes thr
 - `src/store/not_read.py` (brief 358): what of a window was not read on a line; the one read behind the KPI page, handovers, weekly review and cockpit.
 - `src/store/kpi_check.py` (brief 369): the two sides of a shift read apart (live connection rows, imported rows), and what a person typed, agreed or noted. Append-only; the newest counts.
 - `src/store/machine_tests.py` (brief 374): a "Test on one machine" run, its appended taps, and the arrival times and reading stretches its verdicts need.
+- `src/store/source_identity.py` (brief 377): one row per connection of what its source says it is, with the previous words and when they changed. Migration `0377`.
 - `src/store/one_source.py` (brief 373): which source counted in a period, and the choices of the export (`line_source_choice`, undone rows kept). Numbers are read from the views `production_counted` and `downtime_counted`, not from the two tables. Migration `0373_one_source.sql`.
 - `src/store/repairs.py`, `src/store/carry.py` (brief 359): the lasting-or-temporary answer, and what a handover carries (open items, safety, picks, the frozen copy). Migration `0363_repair_carry.sql`.
 - `src/store/manual_words.py` (brief 356): each manual's lines and words (`manual_words`), under RLS; `backlog` lists the manuals still to do, ids only, for the worker.
@@ -55,4 +56,4 @@ See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/
 
 `manual_scans.py` is table `machine_manual` (brief 332): pages with and without text per uploaded manual and the cursor of the OCR job.
 
-`image_cleanup.py` keeps size and hash rows true when the picture clean-up rewrites a file (brief 323).
+`image_cleanup.py` keeps size and hash rows true when the picture clean-up rewrites a file (brief 323). Brief 376: `connections.py` also removes old raw values (`removal_targets`, `removable`, `remove_batch`, `mark_removed`), and `timeseries/retention.py` `apply_live_retention` runs it in small transactions; `retention_health` reports `live_oldest`.

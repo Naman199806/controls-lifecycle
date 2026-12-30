@@ -147,7 +147,7 @@ test("plant hub: Overview, Map, KPIs, Roadmap, Sharing, Add data", () => {
 });
 
 test("strict hierarchy: every app route maps to exactly one place (plant, line, machine or an app area)", () => {
-  const CHROME_FREE = ["/login", "/invite", "/onboarding", "/design", "/oem", "/floor", "/it-review", "/embed", "/screen", "/try", "/unsubscribe", "/trust"];
+  const CHROME_FREE = ["/login", "/invite", "/onboarding", "/design", "/oem", "/floor", "/it-review", "/embed", "/screen", "/try", "/unsubscribe", "/trust", "/before-visit"];
   for (const r of appRoutes()) {
     const path = sample(r);
     const place = placeOf(path);

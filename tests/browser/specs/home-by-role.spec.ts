@@ -93,6 +93,7 @@ test.describe("home by role @ 1440", () => {
     await as(page, "maintenance");
     await page.goto("/");
     await expect(page.locator("[data-role-home]")).toBeVisible();
+    await page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: /^All pages/ }).click();   // its links are only there once it is open
     await expect(pins.first()).toHaveText("My machines");
     await roleControl(page).selectOption("manager");
     await expect(pins.first()).toHaveText("Plant");

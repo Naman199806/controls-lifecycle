@@ -127,6 +127,16 @@ class RockwellSource(PlcSource):
             off += 4 + ln
         raise PlcProtocolError("no CIP data in reply")
 
+    async def _identity(self) -> dict[str, Any]:
+        """Get_Attributes_All (0x01, a read) on the CPU's Identity object, class 1 instance 1 (CIP Vol 1, 5-2)."""
+        reply = await self._send(b"\x01\x02\x20\x01\x24\x01")
+        if len(reply) < 4 or reply[2]:
+            raise PlcProtocolError("the identity request was refused")
+        d = reply[4 + reply[3] * 2:]
+        vendor, _type, _code, major, minor, _status, serial, n = struct.unpack("<HHHBBHIB", d[:15])
+        return {"manufacturer": "Rockwell Automation" if vendor == 1 else f"vendor id {vendor}",     # ODVA vendor 1
+                "product": d[15:15 + n], "version": f"{major}.{minor}", "serial": f"{serial:08X}"}
+
     async def _read_batch(self, addresses: list[str]) -> dict[str, Any]:
         out: dict[str, Any] = {}
         jobs: list[tuple[str, str, Optional[float], float]] = []
