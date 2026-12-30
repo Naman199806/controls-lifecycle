@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createClient, setActiveTenantId } from "./client";
+import { createClient, forgetSharedReads, setActiveTenantId } from "./client";
 
 function capture() {
   const seen: Headers[] = [];
@@ -109,4 +109,32 @@ test("a read the frame and the page share is reused for a moment, others are not
   await write;
   await ask("/focus");
   assert.equal(out.length, 5);
+});
+
+test("a read that overtook a write is not kept, and the next person never gets the last one's answer (brief 384)", async () => {
+  const out: string[] = [];
+  const open: (() => void)[] = [];
+  const fetch = ((url: string, init: RequestInit) => new Promise<Response>((done) => {
+    out.push(`${init.method} ${url}`);
+    open.push(() => done(new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } })));
+  })) as unknown as typeof globalThis.fetch;
+  const c = createClient({ baseUrl: "http://api", fetch, wakeOnColdStart: false });
+  const write = c.put("/focus");
+  const early = c.get("/focus");
+  await tick();
+  open[1]();
+  await early;
+  open[0]();
+  await write;
+  const after = c.get("/focus");
+  await tick();
+  assert.equal(out.length, 3);
+  open[2]();
+  await after;
+  forgetSharedReads();
+  const next = c.get("/focus");
+  await tick();
+  assert.equal(out.length, 4);
+  open[3]();
+  await next;
 });

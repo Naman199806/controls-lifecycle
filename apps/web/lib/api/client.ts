@@ -60,6 +60,12 @@ export function setAccessTokenProvider(fn: (() => Promise<string | null>) | unde
   defaultTokenProvider = fn;
 }
 
+let person = 0;
+/** Somebody else is signed in, or nobody: an answer shared between parts of the frame is never shown to the next person. */
+export function forgetSharedReads() {
+  person += 1;
+}
+
 let sessionExpiredHandler: (() => void) | undefined;
 /** Registered by the auth provider: called once when the API says the session is over (401). */
 export function setSessionExpiredHandler(fn: (() => void) | undefined) {
@@ -94,11 +100,18 @@ export function createClient(opts: ClientOptions = {}) {
 
   function request<T>(method: Method, path: string, o: RequestOptions = {}): Promise<T> {
     // After a write, an answer asked for before it may be old: nobody joins it.
-    if (method !== "get") { shared.clear(); return requestOnce<T>(method, path, o); }
+    // Nor one asked for while the write was on its way: the server may have answered it first.
+    if (method !== "get") {
+      shared.clear();
+      const written = requestOnce<T>(method, path, o);
+      const drop = () => shared.clear();
+      written.then(drop, drop);
+      return written;
+    }
     // Brief 260: a hover or focus already asked for this read: use that answer (once, while fresh).
     if (!o.signal && !opts.fetch) { const hit = takeWarm<T>(warmKey(path, o.query)); if (hit) return hit; }
     if (o.signal) return read<T>(path, o);
-    const key = JSON.stringify([opts.getTenantId ? opts.getTenantId() : activeTenantId, warmKey(path, o.query)]);
+    const key = JSON.stringify([person, opts.getTenantId ? opts.getTenantId() : activeTenantId, warmKey(path, o.query)]);
     const same = shared.get(key);
     if (same && Date.now() < same.until) return same.answer as Promise<T>;
     const entry = { answer: read<T>(path, o), until: Number.POSITIVE_INFINITY };

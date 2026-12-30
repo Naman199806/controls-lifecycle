@@ -10,7 +10,6 @@ import { getLine, getPlant } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { useLoad } from "@/features/plants/use-load";
-import { CatchUpNote } from "@/features/catch-up/catch-up-note";
 import { ClockNote } from "@/features/source-clock/lazy";
 import { LineTabs } from "@/features/lines/line-tabs";
 import { useMachineRedirect } from "@/features/lines/machine-redirect";
@@ -23,8 +22,10 @@ import { getDataQuality } from "@/features/data-quality/api";
 import { windowHours } from "@/features/data-quality/logic";
 import { API_CONFIGURED } from "@/lib/api";
 
-// only lines split into areas have it
-const AreaNumbers = dynamic(() => import("@/features/line-areas/area-numbers").then((m) => m.AreaNumbers));
+// only while a line catches up after an outage
+const CatchUpNote = dynamic(() => import("@/features/catch-up/catch-up-note").then((m) => m.CatchUpNote), { loading: () => null });
+// only lines split into areas have it; each with its own fallback, or the page blanks while it loads
+const AreaNumbers = dynamic(() => import("@/features/line-areas/area-numbers").then((m) => m.AreaNumbers), { loading: () => null });
 // below the answer, so it loads after it
 const MesImportCard = dynamic(() => import("@/features/kpis/import-card").then((m) => m.MesImportCard), { loading: () => <SkeletonRows rows={2} /> });
 

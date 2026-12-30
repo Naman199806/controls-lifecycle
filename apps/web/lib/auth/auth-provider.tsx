@@ -2,7 +2,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
-import { setAccessTokenProvider, setSessionExpiredHandler } from "@/lib/api/client";
+import { forgetSharedReads, setAccessTokenProvider, setSessionExpiredHandler } from "@/lib/api/client";
 import { loginUrlFor } from "./session-expiry";
 import { AUTH_ENABLED } from "./config";
 import { supabaseBrowser } from "./browser-client";
@@ -37,7 +37,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setReady(true);
       });
       // The session is known as soon as the cookie is read; asking the sign-in server again only confirms it.
-      const { data } = sb.auth.onAuthStateChange((_event, session) => { setUser(session?.user ?? null); setReady(true); });
+      let who: string | null | undefined;
+      const { data } = sb.auth.onAuthStateChange((_event, session) => {
+        const now = session?.user.id ?? null;
+        if (who !== undefined && who !== now) forgetSharedReads();
+        who = now;
+        setUser(session?.user ?? null);
+        setReady(true);
+      });
       off = () => data.subscription.unsubscribe();
     });
     return () => {
