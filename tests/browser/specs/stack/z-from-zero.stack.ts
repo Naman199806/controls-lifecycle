@@ -54,7 +54,7 @@ const settle = async (page: Page) => { await page.waitForLoadState("networkidle"
 let admin: Page;
 let operator: Page;
 const contexts: BrowserContext[] = [];
-/** API calls refused as signed-out after the person had signed in: a signed-in screen must never make one. */
+/** API calls refused, from the very first page (brief 384): signed out, or without a company, nothing may ask. */
 const refused: string[] = [];
 
 async function newPage(browser: Browser, options: Parameters<Browser["newContext"]>[0]): Promise<Page> {
@@ -126,12 +126,20 @@ async function sayYes(): Promise<number> {
 
 test("sign in, then the company, the plant and the line", async () => {
   const t = truth();
+  watch(admin, "admin");
+  const asked: string[] = [];
+  const note = (r: { url(): string; method(): string }) => { if (r.url().startsWith(API) && r.method() !== "OPTIONS") asked.push(r.url().slice(API.length)); };
+  admin.on("request", note);
+
   await step("admin", "Sign in", async () => {
     await go(admin, "/login");
     await signIn(admin, PEOPLE.admin.email);
     await expect(admin).toHaveURL(/\/onboarding/);
   });
-  watch(admin, "admin");
+  // Brief 384: with no company yet, only the list of companies is asked for.
+  await settle(admin);
+  admin.off("request", note);
+  expect([...new Set(asked.filter((url) => !url.startsWith("/auth/sso/discover")))]).toEqual(["/tenants/me"]);
 
   await step("admin", "Create the company, plant and line", async () => {
     await admin.getByLabel("Company name").fill(t.plant);
@@ -364,6 +372,7 @@ test("an operator joins from the invite and does the floor part on a phone", asy
   });
 
   operator = await newPage(browser, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  watch(operator, "operator");
   await step("operator", "Sign in from the invite and join", async () => {
     await go(operator, link.trim());
     await expect(operator).toHaveURL(/\/login/);
@@ -378,7 +387,6 @@ test("an operator joins from the invite and does the floor part on a phone", asy
     await expect(operator.getByTestId("first-day")).toHaveCount(0);
     expect(await operator.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
-  watch(operator, "operator");
 
   await step("admin", "See the operator by name, on the line", async () => {
     await go(admin, `/lines/${lineId}/members`);
@@ -427,7 +435,9 @@ test("changing the operator's job, then removing them, takes effect on their nex
   expect((await gone).status()).toBe(204);
   await expect(row).toHaveCount(0);
 
-  answer = nextMembers();
+  // Brief 384: with no company the frame asks nothing; what the page had begun to ask is refused, and they start over.
+  const refusedNow = operator.waitForResponse((r) => r.url().startsWith(API) && r.status() === 401);
   await operator.reload();
-  expect((await answer).status()).toBe(401);
+  await refusedNow;
+  await expect(operator).toHaveURL(/\/onboarding/);
 });

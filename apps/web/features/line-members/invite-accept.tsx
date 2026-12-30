@@ -20,7 +20,9 @@ export function InviteAccept() {
   const [lineNames, setLineNames] = useState<string[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const { refresh, select } = useTenant();
+  const { tenants, refresh, select } = useTenant();
+  // Brief 384: the lines are the company's: somebody not yet in one may not read them.
+  const member = !AUTH_ENABLED || !!tenants?.length;
   const key = preset.lineIds.join(",");
   const [name, setName] = useState("");
   const typed = useRef(false);
@@ -36,11 +38,11 @@ export function InviteAccept() {
   }, []);
 
   useEffect(() => {
-    if (!key) return;
+    if (!key || !member) return;
     let live = true;
     loadAllLines().then((all) => { if (live) setLineNames(key.split(",").map((id) => all.find((l) => l.id === id)?.name ?? "")); }, () => {});
     return () => { live = false; };
-  }, [key]);
+  }, [key, member]);
 
   async function accept() {
     setBusy(true); setError(null);

@@ -36,7 +36,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(data.user);
         setReady(true);
       });
-      const { data } = sb.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
+      // The session is known as soon as the cookie is read; asking the sign-in server again only confirms it.
+      const { data } = sb.auth.onAuthStateChange((_event, session) => { setUser(session?.user ?? null); setReady(true); });
       off = () => data.subscription.unsubscribe();
     });
     return () => {

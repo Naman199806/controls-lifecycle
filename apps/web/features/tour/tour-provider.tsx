@@ -15,6 +15,8 @@ import {
 import { DEMO_TOUR_NAME, demoStepsFor } from "./demo-steps";
 import { SamplePlantBadge } from "./sample-badge";
 import { useRole } from "@/features/roles";
+import { useTenant } from "@/features/tenants/tenant-provider";
+import { useAuth } from "@/lib/auth/auth-provider";
 import { TOUR_NAME, tourStepsFor } from "./steps";
 
 interface TourApi {
@@ -141,8 +143,12 @@ const OPTIONAL_ROUTES = [...new Set(tourStepsFor().flatMap((s) => (s.requires ? 
 function useAvailableSteps(mode: TourMode): TourStep[] {
   const { role } = useRole();
   const [found, setFound] = useState<ReadonlySet<string>>(() => new Set());
+  const { enabled, user } = useAuth();
+  const { tenants } = useTenant();
+  // Brief 384: the tour walks pages inside the app; nobody to walk, nothing to look for.
+  const nobody = enabled && !(user && tenants?.length);
   useEffect(() => {
-    if (!OPTIONAL_ROUTES.length) return;
+    if (!OPTIONAL_ROUTES.length || nobody) return;
     let cancelled = false;
     const probe = (path: string) => fetch(path, { method: "HEAD", cache: "no-store" })
       .then((r) => (routeFound(r.status) ? path : null), () => null);
@@ -150,7 +156,7 @@ function useAvailableSteps(mode: TourMode): TourStep[] {
       if (!cancelled) setFound(new Set(hits.filter((h): h is string => h != null)));
     });
     return () => { cancelled = true; };
-  }, []);
+  }, [nobody]);
   return useMemo(
     () => (mode === "demo" ? demoStepsFor() : activeSteps(tourStepsFor(role), (p) => found.has(p))), [found, role, mode]);
 }
