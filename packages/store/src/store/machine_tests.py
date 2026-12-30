@@ -139,7 +139,7 @@ def arrivals(s: TenantSession, connection_id: UUID, addresses: Sequence[str], st
              end: datetime) -> list[tuple[datetime, datetime]]:
     """(the value's own time, when we received it) for values stamped within an hour of [start, end)."""
     return [(r.ts, r.received_at) for r in rows(
-        s, "select ts, received_at from connection_signal where connection_id = :c and address = any(:a) "
+        s, "select ts, received_at from connection_signal_all where connection_id = :c and address = any(:a) "
            "and ts >= cast(:s as timestamptz) - interval '1 hour' "
            "and ts < cast(:e as timestamptz) + interval '1 hour' order by ts limit :n",
         c=connection_id, a=list(addresses), s=start_, e=end, n=MAX_READINGS)]

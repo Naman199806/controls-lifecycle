@@ -103,7 +103,7 @@ def line_inputs(s: TenantSession, line_id: UUID, start: datetime, end: datetime)
                                         _json(r.params, {})))
         addrs = [m.address for m in signals]
         got = rows(s, "select connection_id, address, ts, value_num, value_text, received_at from ("
-                      "select connection_id, address, ts, value_num, value_text, received_at from connection_signal "
+                      "select connection_id, address, ts, value_num, value_text, received_at from connection_signal_all "
                       "where connection_id = any(:ids) and address = any(:addrs) and ts >= :a and ts < :b "
                       "order by ts desc limit :n) x order by ts, address", ids=ids, addrs=addrs, a=start, b=end,
                    n=MAX_SAMPLES + 1)

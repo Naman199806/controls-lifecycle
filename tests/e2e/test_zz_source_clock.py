@@ -91,7 +91,7 @@ def test_a_clock_behind_is_said_corrected_and_undone(engine, app):
 
     before = stops(engine, cid)
     assert [t for _i, t in before] == [stamped(60)]
-    raw = rows(engine, "select address, ts, value_num from connection_signal where connection_id = :c order by 1, 2", cid)
+    raw = rows(engine, "select address, ts, value_num from connection_signal_all where connection_id = :c order by 1, 2", cid)
 
     fixed = ok(c.post(f"/connections/{cid}/clock-correction",
                       json={"seconds": 420, "from": (NOW - timedelta(hours=3)).isoformat()}))
@@ -100,7 +100,7 @@ def test_a_clock_behind_is_said_corrected_and_undone(engine, app):
     send(c, cid, [("State", stamped(90), 2), ("State", stamped(85), 1)])               # a late upload keeps it
     now_stops = stops(engine, cid)
     assert [t for _i, t in now_stops] == [NOW - timedelta(minutes=90), NOW - timedelta(minutes=60)]
-    assert raw == [r for r in rows(engine, "select address, ts, value_num from connection_signal where connection_id = :c "
+    assert raw == [r for r in rows(engine, "select address, ts, value_num from connection_signal_all where connection_id = :c "
                                            "order by 1, 2", cid) if not (r[0] == "State" and r[1] in (stamped(90), stamped(85)))]
 
     who.current = principal(tenant=other, user=other_uid, scopes=SCOPES)

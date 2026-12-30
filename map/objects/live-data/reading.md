@@ -10,7 +10,7 @@ entity: packages/store/src/store/connections.py
 
 # Reading (signal sample)
 
-There are two storage paths for the same idea: `connection_signal` rows (current) and `process_sample` rows with a `live_source` (older).
+There are two storage paths for the same idea: live-connection values (current: `connection_value`, with `connection_signal` for those not moved yet) and `process_sample` rows with a `live_source` (older).
 
 ## Why this shape
 
@@ -18,7 +18,7 @@ Raw values are kept so a KPI can be traced to them and a person can preview even
 
 ## Shape
 
-- Current: `connection_signal` insert and read (`store/connections.py:386`, `:423`, `:434`).
+- Current (brief 381, `0381_live_value_narrow.sql`): `connection_value(series_id, ts, value)` under `connection_series(connection, address)`, one index, about 108 bytes a value. `connection_signal` is the old table, read beside it until `python -m worker.move_values` has emptied it. Read through `connections.values_at` / `first_values` / `newest_ts` or the view `connection_signal_all`; never one table alone. A condition, order and limit must go inside each half, or Postgres reads the whole signal.
 - Older: `POST /collector/samples` to `live.save_samples` into `process_sample` with source file, opcua or mqtt (`routes/collector_ingest.py:120`, `store/live.py:194`, `0020_process_parameters.sql:84`, `0024_live_sources.sql:15`).
 - Guards before KPIs: `rules/ingest_guards/` (counters, gaps, units, timeline).
 

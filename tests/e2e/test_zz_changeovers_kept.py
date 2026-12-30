@@ -144,7 +144,7 @@ def test_the_pages_are_the_same_after_the_values_are_removed(engine, app):
     before = read_pages(c, clock, line)
 
     assert maintain(engine, now=NOW)["deleted_live_values"] > 0
-    assert rows(engine, "select count(*) from connection_signal where connection_id = :c and ts < :t",
+    assert rows(engine, "select count(*) from connection_signal_all where connection_id = :c and ts < :t",
                 c=cid, t=at(-72))[0][0] <= 3
 
     after = read_pages(c, clock, line)

@@ -19,7 +19,7 @@ Secrets never reach the cloud: a connection stores only a kind and a label. The 
 ## Shape
 
 - `connection(kind, endpoint label, status, last_seen, health, browse result, automation rules)` (`0045_connections.sql:19`).
-- `connection_event` health log (`:74`); `connection_signal` raw values, deduped on (connection, address, ts) (`:94`).
+- `connection_event` health log (`:74`); raw values, deduped on (connection, address, ts): `connection_value` + `connection_series` (brief 381), `connection_signal` (`:94`) for those not moved yet, both in the view `connection_signal_all`.
 - `connection_gap` (`0336_connection_gap.sql`, brief 336): a stretch that could not be read after a dropped link; left out of the derived stops and runs.
 - `connection_reading` (`0368_connection_reading.sql`, brief 368): the stretches the collector recorded on the plant PC as really read. Sent with uploads and heartbeats (`reading`); the holes between them are written to `connection_gap`, and nothing is rebuilt past the last moment read. `health.reading` marks a collector that keeps them.
 - `clock_correction` (`0366_clock_correction.sql`, brief 366): a person's accepted shift of one source's times from a date, applied while numbers are worked out (`services/api/src/api/source_clock.py`); stored values keep their own time. The judged clock state is in `health.clock` (rule: `packages/rules/src/rules/source_clock.py`); read with `GET /clocks`.

@@ -164,7 +164,7 @@ class Stack:
         import psycopg
 
         with psycopg.connect(DB, connect_timeout=5) as c:   # read only
-            rows = c.execute("select value_num, ts from connection_signal where connection_id = %s and address = %s "
+            rows = c.execute("select value_num, ts from connection_signal_all where connection_id = %s and address = %s "
                              "order by ts", (self.info["connection_id"], ADDRESS)).fetchall()
         return [(int(v), ts) for v, ts in rows]
 

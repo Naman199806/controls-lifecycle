@@ -184,7 +184,7 @@ def pilot_data(s: Any, org: Any, line_ids: Sequence[str], now: datetime, rules: 
         shifts = one_or_none(s, "select coalesce(max(jsonb_array_length(shifts)), 0) as n from line_shift_calendar where line_id = :l",
                              l=UUID(lid)).n
         lock = one_or_none(s, "select locked_at from pilot_baseline_lock where line_id = :l", l=UUID(lid))
-        sig = one_or_none(s, "select min(sg.ts) as ts from (select tenant_id, connection_id, ts from connection_signal union all "
+        sig = one_or_none(s, "select min(sg.ts) as ts from (select tenant_id, connection_id, ts from connection_signal_all union all "
                              "select tenant_id, connection_id, hour from connection_data_hour) sg join connection c on c.id = sg.connection_id "
                              "and c.tenant_id = sg.tenant_id where c.line_id = :l", l=UUID(lid))
         win = one_or_none(s, "select r.summary, r.confirmed_at from pilot_result r join pilot p on p.id = r.pilot_id and "
