@@ -74,9 +74,11 @@ machine's state now) and the one in force at the removal line (the hours after i
 whole hour, so a value can outlast its limit by up to a day and an hour. A source whose clock is known to be wrong is
 judged by the corrected time. Stops, counts and KPIs already worked out are not changed: a later rebuild, clock
 correction or late backlog stops at the removal line. The hours that had values are kept (hour and connection only). A
-"test on one machine" keeps its result; one nobody opened is judged before its values go. What is read from the raw values
-each time a page opens, such as changeovers found from the product tag, reaches back only as far as the values do, and
-the page says so.
+"test on one machine" keeps its result; one nobody opened is judged before its values go. Changeovers found from the
+product tag are stored once the hour they end in is finished (table `changeover_found`: times, product before and after,
+the rule and the few values they came from), and are worked out once more before their values go, so they stay. What is
+read from the raw values each time a page opens (the 3D replay of past output) reaches back only as far as the values do,
+and the page says so.
 
 `GET /admin/health` shows, per company, the oldest raw reading against the setting and turns red when it is more than
 26 hours past it.

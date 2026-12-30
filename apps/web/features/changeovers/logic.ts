@@ -123,7 +123,7 @@ export function withDemoOps(log: Entry[], ops: Queued[], lineId: string): Entry[
     if (!start) continue;
     out.push({ key: start.run_id, run_id: start.run_id, from_product: start.from_product ?? "", to_product: start.to_product ?? "", start: start.at,
       end: end.at, minutes: Math.round((Date.parse(end.at) - Date.parse(start.at)) / 6000) / 10, planned_minutes: null, status: "done",
-      source: "floor", shift: "", crew: "", notes: "", steps: [] });
+      source: "floor", shift: "", crew: "", notes: "", steps: [], rule: "", values: [], raw_removed: false });
   }
   return out.sort((a, b) => Date.parse(b.start) - Date.parse(a.start));
 }

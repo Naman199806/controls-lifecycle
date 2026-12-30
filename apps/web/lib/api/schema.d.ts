@@ -24209,6 +24209,18 @@ export interface components {
             notes: string;
             /** Planned Minutes */
             planned_minutes: number | null;
+            /**
+             * Raw Removed
+             * @description The raw readings around it were removed (company setting)
+             * @default false
+             */
+            raw_removed: boolean;
+            /**
+             * Rule
+             * @description The rule the times were worked out by; empty for floor taps only
+             * @default
+             */
+            rule: string;
             /** Run Id */
             run_id: string | null;
             /** Shift */
@@ -24232,6 +24244,11 @@ export interface components {
             steps: components["schemas"]["ChangeoverStepTime"][];
             /** To Product */
             to_product: string;
+            /**
+             * Values
+             * @description The values they were worked out from
+             */
+            values?: components["schemas"]["ChangeoverValue"][];
         };
         /** ChangeoverFloor */
         ChangeoverFloor: {
@@ -24517,6 +24534,21 @@ export interface components {
              * @default
              */
             to_product: string;
+        };
+        /** ChangeoverValue */
+        ChangeoverValue: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Signal
+             * @description product: the product or recipe tag; count: the good-parts counter
+             */
+            signal: string;
+            /** Value */
+            value: string;
         };
         /** ChannelIn */
         ChannelIn: {

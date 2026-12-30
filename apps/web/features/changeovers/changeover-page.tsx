@@ -14,6 +14,7 @@ import { HBar } from "@/components/charts";
 import type { Entry, Op, Overview, Pair, StepStat, Week } from "./types";
 import { Needs } from "@/features/write-access/needs";
 import { RawKeptNote } from "../raw-kept/lazy";
+import { CameFrom } from "./values";
 
 const AREA = "w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink";
 const when = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -132,6 +133,7 @@ function LogRow({ lineId, e, onChange }: { lineId: string; e: Entry; onChange: (
               {e.steps.map((s) => <li key={s.id} className="flex justify-between gap-3 py-1"><span>{s.name}</span><span className="tabular-nums">{s.minutes == null ? "not tapped" : mins(s.minutes)}{s.target ? ` (target ${s.target})` : ""}</span></li>)}
             </ul>
           )}
+          <CameFrom entry={e} />
           <Field label="Crew"><Input value={crew} maxLength={200} onChange={(x) => setCrew(x.target.value)} /></Field>
           <Field label="Notes"><textarea className={AREA} rows={2} value={notes} maxLength={2000} onChange={(x) => setNotes(x.target.value)} /></Field>
           {error != null && <ErrorNotice error={error} />}
