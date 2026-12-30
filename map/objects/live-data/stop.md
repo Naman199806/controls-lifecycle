@@ -70,7 +70,8 @@ holds `_rebuild` and `_upload` to:
   where it meets what was sent beside it. Anything else is worked out up to now.
 * Quiet hours are built at the next upload: up to 13 hours back always, up to 31 days back only across hours that hold
   no value (reading days of values again in one upload took many minutes).
-* The daily job removes nothing from the oldest value the plant PC says it has still to send (`holds_from`).
+* The daily job removes nothing from the oldest value the plant PC says it has still to send (`holds_from`). A value
+  exactly on the hour closes the hour before it, so that hour is kept too (brief 382).
 
 "Does it add up" on the KPI check page (`GET /lines/{id}/kpi-check/adds-up`, `rules.signals.add_up`) shows one machine's
 counter at both ends of a shift beside our parts and what lies between. It only reads.

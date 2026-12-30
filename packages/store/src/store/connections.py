@@ -770,10 +770,13 @@ _OFFSET_SQL = ("coalesce((select k.seconds from clock_correction k where k.conne
 
 
 #: up to where this connection's values are in and worked out (least() leaves nulls aside). ``holds_from`` is the oldest
-#: value the plant PC says it has still to send, written by the API only when it reads as a time (brief 379)
+#: value the plant PC says it has still to send, written by the API only when it reads as a time (brief 379). What is
+#: still to be worked out counts from a microsecond before: a value exactly on the hour closes the hour before it
+#: (rules.signals.count_periods), and that hour must stay whole (brief 382)
 _RECEIVED_SQL = ("least((select max(v.ts) from connection_signal v where v.connection_id = c.id), "
                  "(select least(u.from_ts, u.pending_from) from connection_catch_up u where u.connection_id = c.id "
-                 "and u.done_at is null), cast(c.health->>'holds_from' as timestamptz))")
+                 "and u.done_at is null) - interval '1 microsecond', "
+                 "cast(c.health->>'holds_from' as timestamptz) - interval '1 microsecond')")
 
 
 def removal_targets(s: ServiceSession, connection_id: Optional[UUID] = None) -> list[RemovalTarget]:
