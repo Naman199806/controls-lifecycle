@@ -123,6 +123,16 @@ def test_the_job_keeps_the_hour_that_a_value_on_the_hour_closes(engine, api):
     assert any((a, b) == (at(60), at(120)) for _m, a, b, *_ in runs)
 
 
+def test_the_job_keeps_the_quiet_hours_before_a_catch_up(engine, api):
+    """Nothing was read from 19:00 to 21:05 and a catch-up began there: the job removed up to 21:00 before those hours
+    were built (found by the property test, brief 382)."""
+    first = (*FIRST, v(60 - 1 / 60_000_000, "State", 0))
+    newer = (v(305, "State", 0), v(26 * 60, "State", 0), *LAST)
+    (_stops, runs), _p = both_ways(engine, api, [Upload(first), Upload((v(185, "State", 0),), after=timedelta(hours=2)),
+                                                 Upload(newer, job=True)], raw_days=1)
+    assert {(at(60), at(120)), (at(120), at(180))} <= {(a, b) for _m, a, b, *_ in runs}
+
+
 def test_does_it_add_up(engine, api):
     client, who, clock = api
     tid, uid = new_company(engine, client, who, clock)
