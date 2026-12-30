@@ -1,0 +1,8 @@
+{
+  "covalues.title": "Valores de los que sale",
+  "covalues.product": "Etiqueta de producto: {value}",
+  "covalues.count": "Contador de piezas buenas: {value}",
+  "covalues.rule": "Regla: {rule}",
+  "covalues.removed": "Las lecturas sin procesar alrededor de este cambio de formato se eliminaron (según su ajuste de datos sin procesar). Estos valores guardados permanecen.",
+  "covalues.none": "No se guardaron valores: solo se usó el motivo de la parada."
+}

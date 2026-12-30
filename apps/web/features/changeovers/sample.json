@@ -73,7 +73,41 @@
      "target": 5.0,
      "minutes": 6.0
     }
-   ]
+   ],
+   "rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+   "values": [
+    {
+     "signal": "product",
+     "at": "2026-12-07T07:01:00Z",
+     "value": "1 L"
+    },
+    {
+     "signal": "product",
+     "at": "2026-12-09T07:01:00Z",
+     "value": "330 ml"
+    },
+    {
+     "signal": "count",
+     "at": "2026-12-09T06:59:00Z",
+     "value": "204980"
+    },
+    {
+     "signal": "count",
+     "at": "2026-12-09T07:00:00Z",
+     "value": "205080"
+    },
+    {
+     "signal": "count",
+     "at": "2026-12-09T07:49:00Z",
+     "value": "205300"
+    },
+    {
+     "signal": "count",
+     "at": "2026-12-09T07:54:00Z",
+     "value": "205780"
+    }
+   ],
+   "raw_removed": false
   },
   {
    "key": "2026-12-07T07:00:00+00:00",
@@ -125,7 +159,41 @@
      "target": 5.0,
      "minutes": 6.0
     }
-   ]
+   ],
+   "rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+   "values": [
+    {
+     "signal": "product",
+     "at": "2026-12-03T07:01:00Z",
+     "value": "500 ml"
+    },
+    {
+     "signal": "product",
+     "at": "2026-12-07T07:01:00Z",
+     "value": "1 L"
+    },
+    {
+     "signal": "count",
+     "at": "2026-12-07T06:59:00Z",
+     "value": "195840"
+    },
+    {
+     "signal": "count",
+     "at": "2026-12-07T07:00:00Z",
+     "value": "195940"
+    },
+    {
+     "signal": "count",
+     "at": "2026-12-07T07:36:00Z",
+     "value": "196160"
+    },
+    {
+     "signal": "count",
+     "at": "2026-12-07T07:41:00Z",
+     "value": "196640"
+    }
+   ],
+   "raw_removed": false
   },
   {
    "key": "2026-12-03T07:00:00+00:00",
@@ -177,7 +245,41 @@
      "target": 5.0,
      "minutes": 5.0
     }
-   ]
+   ],
+   "rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+   "values": [
+    {
+     "signal": "product",
+     "at": "2026-12-02T07:01:00Z",
+     "value": "330 ml"
+    },
+    {
+     "signal": "product",
+     "at": "2026-12-03T07:01:00Z",
+     "value": "500 ml"
+    },
+    {
+     "signal": "count",
+     "at": "2026-12-03T06:59:00Z",
+     "value": "186700"
+    },
+    {
+     "signal": "count",
+     "at": "2026-12-03T07:00:00Z",
+     "value": "186800"
+    },
+    {
+     "signal": "count",
+     "at": "2026-12-03T07:46:00Z",
+     "value": "187020"
+    },
+    {
+     "signal": "count",
+     "at": "2026-12-03T07:51:00Z",
+     "value": "187500"
+    }
+   ],
+   "raw_removed": false
   },
   {
    "key": "2026-12-02T07:00:00+00:00",
@@ -229,7 +331,41 @@
      "target": 5.0,
      "minutes": 5.0
     }
-   ]
+   ],
+   "rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+   "values": [
+    {
+     "signal": "product",
+     "at": "2026-11-30T07:01:00Z",
+     "value": "1 L"
+    },
+    {
+     "signal": "product",
+     "at": "2026-12-02T07:01:00Z",
+     "value": "330 ml"
+    },
+    {
+     "signal": "count",
+     "at": "2026-12-02T06:59:00Z",
+     "value": "177560"
+    },
+    {
+     "signal": "count",
+     "at": "2026-12-02T07:00:00Z",
+     "value": "177660"
+    },
+    {
+     "signal": "count",
+     "at": "2026-12-02T07:46:00Z",
+     "value": "177880"
+    },
+    {
+     "signal": "count",
+     "at": "2026-12-02T07:51:00Z",
+     "value": "178360"
+    }
+   ],
+   "raw_removed": false
   },
   {
    "key": "2026-11-30T07:00:00+00:00",
@@ -281,7 +417,41 @@
      "target": 5.0,
      "minutes": 5.0
     }
-   ]
+   ],
+   "rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+   "values": [
+    {
+     "signal": "product",
+     "at": "2026-11-26T07:01:00Z",
+     "value": "500 ml"
+    },
+    {
+     "signal": "product",
+     "at": "2026-11-30T07:01:00Z",
+     "value": "1 L"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-30T06:59:00Z",
+     "value": "168420"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-30T07:00:00Z",
+     "value": "168520"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-30T07:33:00Z",
+     "value": "168740"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-30T07:38:00Z",
+     "value": "169220"
+    }
+   ],
+   "raw_removed": false
   },
   {
    "key": "2026-11-26T07:00:00+00:00",
@@ -333,7 +503,41 @@
      "target": 5.0,
      "minutes": 6.0
     }
-   ]
+   ],
+   "rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+   "values": [
+    {
+     "signal": "product",
+     "at": "2026-11-25T07:01:00Z",
+     "value": "330 ml"
+    },
+    {
+     "signal": "product",
+     "at": "2026-11-26T07:01:00Z",
+     "value": "500 ml"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-26T06:59:00Z",
+     "value": "159280"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-26T07:00:00Z",
+     "value": "159380"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-26T07:55:00Z",
+     "value": "159600"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-26T08:00:00Z",
+     "value": "160080"
+    }
+   ],
+   "raw_removed": false
   },
   {
    "key": "2026-11-25T07:00:00+00:00",
@@ -385,7 +589,41 @@
      "target": 5.0,
      "minutes": 6.0
     }
-   ]
+   ],
+   "rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+   "values": [
+    {
+     "signal": "product",
+     "at": "2026-11-23T07:01:00Z",
+     "value": "1 L"
+    },
+    {
+     "signal": "product",
+     "at": "2026-11-25T07:01:00Z",
+     "value": "330 ml"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-25T06:59:00Z",
+     "value": "150140"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-25T07:00:00Z",
+     "value": "150240"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-25T07:55:00Z",
+     "value": "150460"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-25T08:00:00Z",
+     "value": "150940"
+    }
+   ],
+   "raw_removed": false
   },
   {
    "key": "2026-11-23T07:00:00+00:00",
@@ -437,7 +675,41 @@
      "target": 5.0,
      "minutes": 6.0
     }
-   ]
+   ],
+   "rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+   "values": [
+    {
+     "signal": "product",
+     "at": "2026-11-19T07:01:00Z",
+     "value": "500 ml"
+    },
+    {
+     "signal": "product",
+     "at": "2026-11-23T07:01:00Z",
+     "value": "1 L"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-23T06:59:00Z",
+     "value": "141000"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-23T07:00:00Z",
+     "value": "141100"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-23T07:42:00Z",
+     "value": "141320"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-23T07:47:00Z",
+     "value": "141800"
+    }
+   ],
+   "raw_removed": false
   },
   {
    "key": "2026-11-19T07:00:00+00:00",
@@ -489,7 +761,41 @@
      "target": 5.0,
      "minutes": 5.0
     }
-   ]
+   ],
+   "rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+   "values": [
+    {
+     "signal": "product",
+     "at": "2026-11-18T07:01:00Z",
+     "value": "330 ml"
+    },
+    {
+     "signal": "product",
+     "at": "2026-11-19T07:01:00Z",
+     "value": "500 ml"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-19T06:59:00Z",
+     "value": "131860"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-19T07:00:00Z",
+     "value": "131960"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-19T07:52:00Z",
+     "value": "132180"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-19T07:57:00Z",
+     "value": "132660"
+    }
+   ],
+   "raw_removed": false
   },
   {
    "key": "2026-11-18T07:00:00+00:00",
@@ -541,7 +847,41 @@
      "target": 5.0,
      "minutes": 5.0
     }
-   ]
+   ],
+   "rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+   "values": [
+    {
+     "signal": "product",
+     "at": "2026-11-16T07:01:00Z",
+     "value": "1 L"
+    },
+    {
+     "signal": "product",
+     "at": "2026-11-18T07:01:00Z",
+     "value": "330 ml"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-18T06:59:00Z",
+     "value": "122720"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-18T07:00:00Z",
+     "value": "122820"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-18T07:52:00Z",
+     "value": "123040"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-18T07:57:00Z",
+     "value": "123520"
+    }
+   ],
+   "raw_removed": false
   },
   {
    "key": "2026-11-16T07:00:00+00:00",
@@ -593,7 +933,41 @@
      "target": 5.0,
      "minutes": 5.0
     }
-   ]
+   ],
+   "rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+   "values": [
+    {
+     "signal": "product",
+     "at": "2026-11-12T07:01:00Z",
+     "value": "500 ml"
+    },
+    {
+     "signal": "product",
+     "at": "2026-11-16T07:01:00Z",
+     "value": "1 L"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-16T06:59:00Z",
+     "value": "113580"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-16T07:00:00Z",
+     "value": "113680"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-16T07:39:00Z",
+     "value": "113900"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-16T07:44:00Z",
+     "value": "114380"
+    }
+   ],
+   "raw_removed": false
   },
   {
    "key": "2026-11-12T07:00:00+00:00",
@@ -645,7 +1019,41 @@
      "target": 5.0,
      "minutes": 6.0
     }
-   ]
+   ],
+   "rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+   "values": [
+    {
+     "signal": "product",
+     "at": "2026-11-11T07:01:00Z",
+     "value": "330 ml"
+    },
+    {
+     "signal": "product",
+     "at": "2026-11-12T07:01:00Z",
+     "value": "500 ml"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-12T06:59:00Z",
+     "value": "104440"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-12T07:00:00Z",
+     "value": "104540"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-12T07:48:00Z",
+     "value": "104760"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-12T07:53:00Z",
+     "value": "105240"
+    }
+   ],
+   "raw_removed": false
   },
   {
    "key": "2026-11-11T07:00:00+00:00",
@@ -697,7 +1105,41 @@
      "target": 5.0,
      "minutes": 6.0
     }
-   ]
+   ],
+   "rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+   "values": [
+    {
+     "signal": "product",
+     "at": "2026-11-09T07:01:00Z",
+     "value": "1 L"
+    },
+    {
+     "signal": "product",
+     "at": "2026-11-11T07:01:00Z",
+     "value": "330 ml"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-11T06:59:00Z",
+     "value": "95300"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-11T07:00:00Z",
+     "value": "95400"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-11T07:48:00Z",
+     "value": "95620"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-11T07:53:00Z",
+     "value": "96100"
+    }
+   ],
+   "raw_removed": false
   },
   {
    "key": "2026-11-09T07:00:00+00:00",
@@ -749,7 +1191,41 @@
      "target": 5.0,
      "minutes": 6.0
     }
-   ]
+   ],
+   "rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+   "values": [
+    {
+     "signal": "product",
+     "at": "2026-11-05T07:01:00Z",
+     "value": "500 ml"
+    },
+    {
+     "signal": "product",
+     "at": "2026-11-09T07:01:00Z",
+     "value": "1 L"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-09T06:59:00Z",
+     "value": "86160"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-09T07:00:00Z",
+     "value": "86260"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-09T07:48:00Z",
+     "value": "86480"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-09T07:53:00Z",
+     "value": "86960"
+    }
+   ],
+   "raw_removed": false
   },
   {
    "key": "2026-11-05T07:00:00+00:00",
@@ -801,7 +1277,41 @@
      "target": 5.0,
      "minutes": 5.0
     }
-   ]
+   ],
+   "rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+   "values": [
+    {
+     "signal": "product",
+     "at": "2026-11-04T07:01:00Z",
+     "value": "330 ml"
+    },
+    {
+     "signal": "product",
+     "at": "2026-11-05T07:01:00Z",
+     "value": "500 ml"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-05T06:59:00Z",
+     "value": "77020"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-05T07:00:00Z",
+     "value": "77120"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-05T07:51:00Z",
+     "value": "77340"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-05T07:56:00Z",
+     "value": "77820"
+    }
+   ],
+   "raw_removed": false
   },
   {
    "key": "2026-11-04T07:00:00+00:00",
@@ -853,7 +1363,41 @@
      "target": 5.0,
      "minutes": 5.0
     }
-   ]
+   ],
+   "rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+   "values": [
+    {
+     "signal": "product",
+     "at": "2026-11-02T07:01:00Z",
+     "value": "1 L"
+    },
+    {
+     "signal": "product",
+     "at": "2026-11-04T07:01:00Z",
+     "value": "330 ml"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-04T06:59:00Z",
+     "value": "67880"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-04T07:00:00Z",
+     "value": "67980"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-04T07:51:00Z",
+     "value": "68200"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-04T07:56:00Z",
+     "value": "68680"
+    }
+   ],
+   "raw_removed": false
   },
   {
    "key": "2026-11-02T07:00:00+00:00",
@@ -905,7 +1449,41 @@
      "target": 5.0,
      "minutes": 5.0
     }
-   ]
+   ],
+   "rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+   "values": [
+    {
+     "signal": "product",
+     "at": "2026-10-29T07:01:00Z",
+     "value": "500 ml"
+    },
+    {
+     "signal": "product",
+     "at": "2026-11-02T07:01:00Z",
+     "value": "1 L"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-02T06:59:00Z",
+     "value": "58740"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-02T07:00:00Z",
+     "value": "58840"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-02T07:51:00Z",
+     "value": "59060"
+    },
+    {
+     "signal": "count",
+     "at": "2026-11-02T07:56:00Z",
+     "value": "59540"
+    }
+   ],
+   "raw_removed": false
   },
   {
    "key": "2026-10-29T07:00:00+00:00",
@@ -957,7 +1535,41 @@
      "target": 5.0,
      "minutes": 6.0
     }
-   ]
+   ],
+   "rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+   "values": [
+    {
+     "signal": "product",
+     "at": "2026-10-28T07:01:00Z",
+     "value": "330 ml"
+    },
+    {
+     "signal": "product",
+     "at": "2026-10-29T07:01:00Z",
+     "value": "500 ml"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-29T06:59:00Z",
+     "value": "49600"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-29T07:00:00Z",
+     "value": "49700"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-29T07:54:00Z",
+     "value": "49920"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-29T07:59:00Z",
+     "value": "50400"
+    }
+   ],
+   "raw_removed": false
   },
   {
    "key": "2026-10-28T07:00:00+00:00",
@@ -1009,7 +1621,41 @@
      "target": 5.0,
      "minutes": 6.0
     }
-   ]
+   ],
+   "rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+   "values": [
+    {
+     "signal": "product",
+     "at": "2026-10-26T07:01:00Z",
+     "value": "1 L"
+    },
+    {
+     "signal": "product",
+     "at": "2026-10-28T07:01:00Z",
+     "value": "330 ml"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-28T06:59:00Z",
+     "value": "40460"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-28T07:00:00Z",
+     "value": "40560"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-28T07:54:00Z",
+     "value": "40780"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-28T07:59:00Z",
+     "value": "41260"
+    }
+   ],
+   "raw_removed": false
   },
   {
    "key": "2026-10-26T07:00:00+00:00",
@@ -1061,7 +1707,41 @@
      "target": 5.0,
      "minutes": 6.0
     }
-   ]
+   ],
+   "rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+   "values": [
+    {
+     "signal": "product",
+     "at": "2026-10-22T07:01:00Z",
+     "value": "500 ml"
+    },
+    {
+     "signal": "product",
+     "at": "2026-10-26T07:01:00Z",
+     "value": "1 L"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-26T06:59:00Z",
+     "value": "31320"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-26T07:00:00Z",
+     "value": "31420"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-26T07:54:00Z",
+     "value": "31640"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-26T07:59:00Z",
+     "value": "32120"
+    }
+   ],
+   "raw_removed": false
   },
   {
    "key": "2026-10-22T07:00:00+00:00",
@@ -1113,7 +1793,41 @@
      "target": 5.0,
      "minutes": 5.0
     }
-   ]
+   ],
+   "rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+   "values": [
+    {
+     "signal": "product",
+     "at": "2026-10-21T07:01:00Z",
+     "value": "330 ml"
+    },
+    {
+     "signal": "product",
+     "at": "2026-10-22T07:01:00Z",
+     "value": "500 ml"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-22T06:59:00Z",
+     "value": "22180"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-22T07:00:00Z",
+     "value": "22280"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-22T07:44:00Z",
+     "value": "22500"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-22T07:49:00Z",
+     "value": "22980"
+    }
+   ],
+   "raw_removed": false
   },
   {
    "key": "2026-10-21T07:00:00+00:00",
@@ -1165,7 +1879,41 @@
      "target": 5.0,
      "minutes": 5.0
     }
-   ]
+   ],
+   "rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+   "values": [
+    {
+     "signal": "product",
+     "at": "2026-10-19T07:01:00Z",
+     "value": "1 L"
+    },
+    {
+     "signal": "product",
+     "at": "2026-10-21T07:01:00Z",
+     "value": "330 ml"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-21T06:59:00Z",
+     "value": "13040"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-21T07:00:00Z",
+     "value": "13140"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-21T07:44:00Z",
+     "value": "13360"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-21T07:49:00Z",
+     "value": "13840"
+    }
+   ],
+   "raw_removed": false
   },
   {
    "key": "2026-10-19T07:00:00+00:00",
@@ -1217,7 +1965,41 @@
      "target": 5.0,
      "minutes": 5.0
     }
-   ]
+   ],
+   "rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+   "values": [
+    {
+     "signal": "product",
+     "at": "2026-10-19T06:00:00Z",
+     "value": "500 ml"
+    },
+    {
+     "signal": "product",
+     "at": "2026-10-19T07:01:00Z",
+     "value": "1 L"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-19T06:59:00Z",
+     "value": "3900"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-19T07:00:00Z",
+     "value": "4000"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-19T07:44:00Z",
+     "value": "4220"
+    },
+    {
+     "signal": "count",
+     "at": "2026-10-19T07:49:00Z",
+     "value": "4700"
+    }
+   ],
+   "raw_removed": false
   }
  ],
  "pairs": [

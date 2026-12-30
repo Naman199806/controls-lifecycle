@@ -434,6 +434,16 @@ class FakeCatchUp:
         return out
 
 
+class FakeChangeovers:
+    """What a rebuild tells store.changeovers (brief 380)."""
+
+    def __init__(self):
+        self.redone: list[tuple] = []
+
+    def redo(self, s, line_id, since):
+        self.redone.append((line_id, since))
+
+
 class FakeSourceClock:
     """store.source_clock in memory (brief 366)."""
 
@@ -534,6 +544,8 @@ def install_fake_connections(monkeypatch, db, kpis: FakeKpis | None = None, *, c
     monkeypatch.setattr(store, "catch_up", conns.catch_up, raising=False)
     conns.clocks = FakeSourceClock(conns)
     monkeypatch.setattr(store, "source_clock", conns.clocks, raising=False)
+    conns.changeovers = FakeChangeovers()
+    monkeypatch.setattr(store, "changeovers", conns.changeovers, raising=False)
     return conns, kpis, incidents
 
 

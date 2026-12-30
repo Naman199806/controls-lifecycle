@@ -122,6 +122,7 @@ def _reapply(s: Any, conn: Any, old: Optional[rule.Correction], new: Optional[ru
     if getattr(conn, "raw_removed_before", None) is not None:
         held_from = conn.raw_removed_before if old is None else old.apply(conn.raw_removed_before)
     st.move_stops(s, conn.id, edge, moved, not_before=held_from)
+    connections._changeovers().redo(s, conn.line_id, edge)          # also for a connection that is off (brief 380)
     newest = st.last_signal_at(s, conn.id)
     if conn.status != "on" or newest is None:
         return

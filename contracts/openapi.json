@@ -13248,6 +13248,18 @@
             ],
             "title": "Planned Minutes"
           },
+          "raw_removed": {
+            "default": false,
+            "description": "The raw readings around it were removed (company setting)",
+            "title": "Raw Removed",
+            "type": "boolean"
+          },
+          "rule": {
+            "default": "",
+            "description": "The rule the times were worked out by; empty for floor taps only",
+            "title": "Rule",
+            "type": "string"
+          },
           "run_id": {
             "anyOf": [
               {
@@ -13288,6 +13300,14 @@
           "to_product": {
             "title": "To Product",
             "type": "string"
+          },
+          "values": {
+            "description": "The values they were worked out from",
+            "items": {
+              "$ref": "#/components/schemas/ChangeoverValue"
+            },
+            "title": "Values",
+            "type": "array"
           }
         },
         "required": [
@@ -14072,6 +14092,31 @@
           "steps"
         ],
         "title": "ChangeoverTemplate",
+        "type": "object"
+      },
+      "ChangeoverValue": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "signal": {
+            "description": "product: the product or recipe tag; count: the good-parts counter",
+            "title": "Signal",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "signal",
+          "at",
+          "value"
+        ],
+        "title": "ChangeoverValue",
         "type": "object"
       },
       "ChannelIn": {

@@ -91,6 +91,11 @@ def _catch_up():
     return catch_up
 
 
+def _changeovers():
+    from store import changeovers
+    return changeovers
+
+
 # ---- schemas ----------------------------------------------------------------------------------
 
 class _In(BaseModel):
@@ -739,6 +744,7 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
     clipped = floor is not None and (ws < floor or first_ts < floor)
     if floor is not None:
         ws = max(ws, floor)
+    _changeovers().redo(s, conn.line_id, ws)                 # stored changeovers from here on are read again (380)
     from rules.data_quality import CLOCK_LIMIT_S
 
     # Looked at over a quarter of an hour at least: right after a full hour too few uploads could say that the source's

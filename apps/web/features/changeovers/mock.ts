@@ -1,6 +1,7 @@
 /** The demo without an API: sample.json is made by the server's own rules (services/api/tests/test_changeovers_routes.py),
  *  so the numbers follow the real fixed rules. What a person does in the demo is kept in this browser. */
 import sample from "./sample.json";
+import { removedValues } from "../raw-kept/api";
 import { applyOps, withDemoOps, type Queued } from "./logic";
 import type { Floor, Op, OpResult, Overview, Setting, Template } from "./types";
 
@@ -19,7 +20,9 @@ const templatesOf = (d: Demo, lineId: string) => d.templates[lineId] ?? data.tem
 export async function mockOverview(lineId: string): Promise<Overview> {
   await tick();
   const d = read();
-  return { ...data, line_id: lineId, log: withDemoOps(data.log, d.ops, lineId), setting: d.settings[lineId] ?? data.setting, templates: templatesOf(d, lineId),
+  const { items } = await removedValues();               // the sample of brief 376, when a test asks for it
+  const log = data.log.map((e) => ({ ...e, raw_removed: e.source === "data" && items.some((i) => e.start < i.removed_before) }));
+  return { ...data, line_id: lineId, log: withDemoOps(log, d.ops, lineId), setting: d.settings[lineId] ?? data.setting, templates: templatesOf(d, lineId),
     projects: [...(d.links[lineId] ?? []), ...data.projects] };
 }
 
