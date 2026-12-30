@@ -134,6 +134,12 @@ export function AppShell({ children }: { children: ReactNode }) {
  * it changed (brief 350: 40 ms of each step of a drag). The context bar is rendered before `#main`. */
 const HIDE_PAGE_CRUMBS = '[data-context-trail] ~ #main nav[aria-label="Breadcrumb"]{display:none}';
 
+/** Sign-in is in the server's HTML without the frame: hidden only once the page's own mark was read, the sidebar painted
+ *  first and then jumped away (brief 384). */
+function NoFrameAtSignIn() {
+  return usePathname() === "/login" ? <style>{"[data-shell-chrome]{display:none}"}</style> : null;
+}
+
 function ShellFrame({ frame, children }: { frame: Frame; children: ReactNode }) {
   const { collapsed, drawerOpen, setDrawerOpen } = useShell();
   const closeDrawer = useCallback(() => setDrawerOpen(false), [setDrawerOpen]);
@@ -144,6 +150,7 @@ function ShellFrame({ frame, children }: { frame: Frame; children: ReactNode }) 
   // Every part keeps its place (false when absent), so the page is never remounted as the frame comes and goes.
   return (
     <div className="min-h-screen md:flex">
+      <Suspense fallback={null}><NoFrameAtSignIn /></Suspense>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2 focus:shadow-pop">
         {t("shell.skip")}
       </a>

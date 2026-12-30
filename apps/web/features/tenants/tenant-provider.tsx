@@ -41,7 +41,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
   useState(() => { setActiveTenantId(readStored()); return null; });
   const [tenants, setTenants] = useState<Tenant[] | null>(null);
   // From the start the remembered one, so the page is not thrown away and asked again when the list arrives.
-  const [activeId, setActiveId] = useState<string | null>(readStored);
+  const [activeId, setActiveId] = useState<string | null>(() => (enabled ? readStored() : null));
   const [resolvedFor, setResolvedFor] = useState<string | null>(null);
   const [onPublic, setOnPublic] = useState<boolean | null>(null);
   const router = useRouter();
