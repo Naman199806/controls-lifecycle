@@ -49,6 +49,7 @@ test.describe("one role, and role navigation @ 1440", () => {
     await page.goto("/");
     await ready(page);
     await page.evaluate(() => { (window as unknown as { __same?: boolean }).__same = true; });
+    await primary(page).getByRole("button", { name: /^All pages/ }).click();      // its links are only there once it is open
     await expect(area(page).first()).toHaveText("Plant");
     await roleControl(page).selectOption("maintenance");
     await expect(page.getByRole("heading", { level: 1, name: "Home · Maintenance" })).toBeVisible();
