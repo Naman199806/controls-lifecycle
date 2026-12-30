@@ -37,18 +37,18 @@ for (const locale of ["en", "es"] as const) {
       await page.goto("/before-visit");
       await expect(page.locator("[data-shell-chrome]").first()).toBeHidden();
       await shot("questions");
-      await page.getByLabel(w.maker).selectOption("rockwell");
+      await page.getByRole("main").getByLabel(w.maker).selectOption("rockwell");
       await page.getByRole("textbox", { name: w.model }).fill("1769-L33ER");
-      await page.getByLabel(w.server).selectOption("none");
-      await page.getByLabel(w.port).selectOption("yes");
+      await page.getByRole("main").getByLabel(w.server).selectOption("none");
+      await page.getByRole("main").getByLabel(w.port).selectOption("yes");
       await page.getByRole("textbox", { name: w.approver }).fill("Sample Owner");
-      await page.getByLabel(w.pc).selectOption("yes");
-      await page.getByLabel(w.counter).selectOption("yes");
+      await page.getByRole("main").getByLabel(w.pc).selectOption("yes");
+      await page.getByRole("main").getByLabel(w.counter).selectOption("yes");
       await page.getByRole("button", { name: w.show }).click();
       const answer = page.getByRole("region", { name: w.result });
       await expect(answer.getByRole("heading", { name: w.can, exact: true })).toBeVisible();
 
-      await page.getByLabel(w.maker).selectOption("siemens");
+      await page.getByRole("main").getByLabel(w.maker).selectOption("siemens");
       await page.getByRole("textbox", { name: w.model }).fill("CPU 1214C");
       await expect(answer.getByRole("heading", { name: w.canIf })).toBeVisible();
       await expect(answer).toContainText("PUT/GET");
