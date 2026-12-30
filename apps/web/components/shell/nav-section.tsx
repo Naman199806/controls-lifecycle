@@ -136,7 +136,7 @@ export function NavSectionBlock({ section, open, onToggle, current, ...link }: O
 
 /**
  * All pages (brief 375): the one door to everything the start menu leaves out. Shut, it shows the badges waiting inside.
- * In the collapsed rail it widens the sidebar and opens.
+ * In the collapsed rail it widens the sidebar and opens. Shut, its dozens of links are not built: they slowed every page.
  */
 export function AllPages({ open, onToggle, current, items, badges, collapsed, children }: {
   open: boolean; onToggle: () => void; current: boolean; items: NavItem[]; badges: BadgeCounts; collapsed?: boolean; children?: ReactNode;
@@ -169,7 +169,7 @@ export function AllPages({ open, onToggle, current, items, badges, collapsed, ch
         )}
         {!collapsed && <Icon name="chevron" className={cx("size-3.5 shrink-0 text-sidebar-ink/60", !open && "rotate-180")} />}
       </button>
-      {!collapsed && <div id={`${id}-all`} hidden={!open} className="pt-1">{children}</div>}
+      {!collapsed && <div id={`${id}-all`} hidden={!open} className="pt-1">{open && children}</div>}
     </div>
   );
 }
