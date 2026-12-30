@@ -136,8 +136,9 @@ const HIDE_PAGE_CRUMBS = '[data-context-trail] ~ #main nav[aria-label="Breadcrum
 
 /** Sign-in is in the server's HTML without the frame: hidden only once the page's own mark was read, the sidebar painted
  *  first and then jumped away (brief 384). */
+const HIDE_FRAME = "[data-shell-chrome]{display:none}";
 function NoFrameAtSignIn() {
-  return usePathname() === "/login" ? <style>{"[data-shell-chrome]{display:none}"}</style> : null;
+  return usePathname() === "/login" ? <style>{HIDE_FRAME}</style> : null;
 }
 
 function ShellFrame({ frame, children }: { frame: Frame; children: ReactNode }) {
