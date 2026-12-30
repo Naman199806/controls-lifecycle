@@ -26,10 +26,14 @@ function record(page: Page): Sent[] {
   return sent;
 }
 
-/** Long enough for everything a page starts by itself, the frame's late parts included. */
+/** Until nothing new has gone out for a second and a half: the frame's late parts have had their turn. */
 async function settled(page: Page): Promise<void> {
-  await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
-  await page.waitForTimeout(1_000);
+  let last = Date.now();
+  const sent = () => { last = Date.now(); };
+  page.on("request", sent);
+  await page.waitForLoadState("load");
+  await expect.poll(() => Date.now() - last, { timeout: 15_000 }).toBeGreaterThan(1_500);
+  page.off("request", sent);
 }
 
 for (const path of PUBLIC_PAGES) {

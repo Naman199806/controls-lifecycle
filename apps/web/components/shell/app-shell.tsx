@@ -38,8 +38,6 @@ import { NewTicketButton, NewTicketShortcut } from "./new-ticket-button";
 import { NavSearch, NavSearchResults } from "./nav-search";
 import { AllPages, NavLink, NavSectionBlock, useSectionState } from "./nav-section";
 import { PersonaMenu } from "./persona-menu";
-import { RoleBanner } from "./role-banner";
-import { NoJobNotice } from "@/features/personas/no-job-notice";
 import { useRole } from "@/features/roles";
 import { ShellStateProvider, useShell } from "./shell-state";
 import { TenantMenu } from "./tenant-menu";
@@ -60,6 +58,9 @@ import { RouteFocus } from "./route-focus";
 // render null until then, so the server never renders them: no `ssr: false` (it makes Next's instant validation bail on every route).
 const AccountSettingsSync = dynamic(() => import("@/features/floor-mode/account-sync").then((m) => m.AccountSettingsSync));
 const CommandPalette = dynamic(() => import("@/features/search/command-palette").then((m) => m.CommandPalette));
+// Brief 384 (bundle budget): both show for few people, and only once the frame's data is in.
+const RoleBanner = dynamic(() => import("./role-banner").then((m) => m.RoleBanner));
+const NoJobNotice = dynamic(() => import("@/features/personas/no-job-notice").then((m) => m.NoJobNotice));
 const CustomizePanel = dynamic(() => import("./customize-panel").then((m) => m.CustomizePanel));
 /** Fetched after first paint: nearly every company has AI on, so nobody waits for this banner's code. If the fetch fails
  *  (the connection dropped just then) there is no banner; a lazy component would take the whole shell down instead. */
