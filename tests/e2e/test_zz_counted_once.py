@@ -80,6 +80,18 @@ def test_older_values_arriving_after_newer_ones_do_not_cut_a_stop_in_two(engine,
     assert [(a, b) for _m, a, b, *_ in stops] == [(at(72), floor_hour(END))]
 
 
+def test_a_backlog_window_starts_where_the_last_one_got_to(engine, api):
+    """A backlog was worked in window by window with hours between them: a stop that ran through those hours ended
+    where the first window did."""
+    newer = (v(15 * 60, "State", 1), v(30 * 60, "Good", 130))
+    first = (*FIRST, v(5 * 60, "State", 0))
+    then = (v(24 * 60, "Good", 120),)
+    last = (v(40 * 60, "State", 1), v(40 * 60, "Good", 140))
+    (stops, _runs), _p = both_ways(engine, api, [Upload(newer), Upload(first, late=True), Upload(then, late=True),
+                                                 Upload(last)])
+    assert [(a, b) for _m, a, b, *_ in stops] == [(at(5 * 60), at(15 * 60))]
+
+
 def test_the_daily_job_keeps_what_the_plant_pc_still_holds(engine, api):
     """Newer values arrived first and the job removed raw values before the older ones came: their parts counted for
     nothing."""
