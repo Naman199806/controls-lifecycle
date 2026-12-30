@@ -61,6 +61,55 @@ Because the collector only reads, there is nothing to undo on the PLC, broker or
 4. Close the firewall rows from section 1.
 5. To delete what we stored, ask us and we confirm in writing.
 
+## 6. Before the visit
+
+Days before, send the shop the page **Before the visit** (`/before-visit`, no account needed; the connect page has a
+button that copies the link). Seven questions, none needs a programmer. The answer is *We can read this*, *We can, if ...*,
+*We cannot today*, or *Ask us* for a model we do not know. It comes from fixed rules in one file
+(`apps/web/features/before-visit/rules.ts`), each naming the document it rests on; no AI decides. Nothing typed there
+is sent or stored: the shop copies or prints the answer and sends it. `/before-visit/list` is the one-page visit list.
+
+What no answer promises:
+
+* A **parts count** needs a counter in the PLC. No counter on the screen usually means none to read.
+* The **reason for a stop** needs a fault code in the PLC; otherwise a person says.
+* **History**: nothing from before we connect, except where a historian or OPC UA server keeps it.
+* **Tag names**: read directly, a PLC gives no list. The controls engineer (or the program export) names them.
+* It also needs a free network port, a Windows PC on the same network that may stay on, and somebody who may say yes.
+
+### Which controllers we can read
+
+| Maker, model as printed | Directly | What it needs |
+|---|---|---|
+| Rockwell 1756-L8x, 5069-L, 1769-L..E (ControlLogix, CompactLogix) | yes, EtherNet/IP | tag names, External Access not None |
+| Rockwell 1756-L6x, L7x | yes, EtherNet/IP | the same, and an Ethernet module in the rack |
+| Siemens S7-1200, S7-1500 | yes, S7 protocol | PUT/GET permitted, a non-optimised data block |
+| Siemens S7-300, S7-400 | yes, S7 protocol | a PN port or an Ethernet CP, addresses |
+| Mitsubishi iQ-R, iQ-F (FX5), Q with built-in Ethernet (UDE, UDV) | yes, MC protocol 3E | a 3E port opened in GX Works, device numbers |
+| Rockwell Micro800, MicroLogix, SLC; Siemens LOGO!, S7-200; Mitsubishi FX3 and earlier | no driver | an OPC UA server in front of it |
+| Anything else | ask us | never promised from the questions |
+
+An OPC UA server or MQTT broker that already shows the machine's values is read instead ([opcua.md](opcua.md),
+[mqtt.md](mqtt.md)). A model we do not know stays *ask us* even then. The direct drivers are described in
+[collector.md](../collector.md); they are tested against simulators, not against every controller in this table.
+
+### The check on a laptop: `collector reach`
+
+At the machine, or by the shop's own person, with nothing installed and no internet:
+
+```
+collector.exe reach 192.168.0.10
+collector.exe reach opc.tcp://192.168.0.10:4840 --user controls-ro
+collector.exe reach 192.168.0.20 --kind siemens --tag DB1.DBX0.0 --tag DB1.DBD2
+```
+
+It says whether the device answers, on which port, which security setting fits, and which tags look like a running
+state and a counter, then `RESULT:` with the same three answers, and writes `reach-<date>.txt` to send us. Without a
+port it tries only the usual ones (4840, 8883, 1883, 44818, 102, 502, 5007) on that one address, one at a time; it never
+scans a network and it stops after a minute. It only reads. The password is asked for, never written; the file holds the
+address, the answers and at most five tag values. Exit code: 0 we can read it, 1 we can if, 2 we cannot today.
+Options: `--kind`, `--user`, `--security`, `--certificate`, `--private-key`, `--ca-file`, `--topic`, `--slot`, `--out`.
+
 ## How each claim is tested
 
 All run in CI by `.github/workflows/plantkit-real-servers.yml`. Locally: `pip install -e "packages/integrations/plantkit[dev]" amqtt`, then `pytest packages/integrations/plantkit`.

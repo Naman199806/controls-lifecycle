@@ -8,7 +8,7 @@ One job: the on-prem, read-only agent on a plant PC: watches export folders and 
 - The signal map a person confirmed, fetched from the API (`mapping/uplink.py`).
 
 ## Does
-Normalises values (`normalize/normaliser.py`), keeps them in a local SQLite buffer (`mapping/buffer.py`) and outbox (`outbox.py`), uploads oldest-first with frozen batch ids.
+Normalises values (`normalize/normaliser.py`), keeps them in a local SQLite buffer (`mapping/buffer.py`) and outbox (`outbox.py`), uploads oldest-first with frozen batch ids. Before a visit (brief 378): `reach.py` is `collector reach <address>`: no config, key, internet or service. One address, the usual protocol ports only, one connection at a time, 60 s at most, only reads. It reuses the drivers in `sources/` and the naming rules in `parser.tagmap`, and writes one text file (no password, at most five tag values). The web page of the same brief is `apps/web/features/before-visit/`; their supported list is `docs/connect/field-guide.md` section 6. A new driver changes all three.
 
 ## Delivery watchdog (brief 333)
 `mapping/watchdog.py`: a link that answers does not prove values arrive. Sources with a direct read (OPC UA, SQL, MES, historians) are read now and then; a value that differs from the last delivered one, with nothing arriving for the grace time, means subscribe again, take the current values and say why (log, data health). A constant tag never differs. MQTT has no direct read: it subscribes again when every tag that normally changes is quiet longer than ever (at least 10 min). Health says "quiet" after 2 min with nothing new, not "up". The API must be updated before a collector that sends this.

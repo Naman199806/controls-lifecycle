@@ -6,7 +6,7 @@
 import { purposeFor } from "../../components/shell/page-purpose";
 
 /** Written help on routes that have no one-line purpose (each covers its sub-paths, as in pages.ts). */
-export const HELP_WITHOUT_PURPOSE = ["/screen", "/onboarding"];
+export const HELP_WITHOUT_PURPOSE = ["/screen", "/onboarding", "/before-visit"];
 
 export function hasHelp(pathname: string | null | undefined): boolean {
   const path = (pathname ?? "").split(/[?#]/)[0].replace(/\/+$/, "") || "/";

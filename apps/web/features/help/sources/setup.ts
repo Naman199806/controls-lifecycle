@@ -107,6 +107,16 @@ export const SETUP_PAGES: HelpPage[] = [
     task("Check read-only", "Open the access list.", "Confirm nothing writes to the plant.", "Sign off."),
     task("Share it", "Copy the link.", "Send it to IT.", "It opens without a sign-in."),
   ]),
+  page("/before-visit", "Before the visit", "What a shop can tell us days before, without a programmer or an account.", [
+    task("Answer the questions", "Read the PLC label.", "Answer the seven questions.", "Show the answer."),
+    task("Send the answer", "Copy it as text, or print it.", "Attach the photo of the label.", "Send it to us."),
+    task("Open the visit list", "Choose the visit list.", "Print it.", "Take it to the machine."),
+  ]),
+  page("/before-visit/list", "Visit list", "The one page to take to the machine.", [
+    task("Print it", "Choose Print.", "Pick one page.", "Take it with you."),
+    task("Run the visit", "Follow the order.", "Read the owner's part aloud.", "Stop if we cannot read it."),
+    task("Go back", "Choose Back to the questions.", "Answer them.", "Show the answer."),
+  ]),
   page("/use-cases", "Use cases", "Worked examples of what the app does.", [
     task("Find your case", "Read the list.", "Open the closest.", "Read its steps."),
     task("Try it", "Open the case.", "Choose Try.", "Use the sample data."),
