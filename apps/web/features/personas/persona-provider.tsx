@@ -7,6 +7,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTenant } from "@/features/tenants/tenant-provider";
+import { useFrameData } from "@/components/shell/frame-data";
 import { fallbackProfile, getMyProfile, resetMyProfile, setFallback, setMyLines as saveMyLines, setMyProfile } from "./api";
 import { migratedPersona, ROLE_KEY } from "@/features/roles/logic";
 import { isAdminRole, type Persona, type Profile } from "./logic";
@@ -35,14 +36,16 @@ export function PersonaProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [offline, setOffline] = useState(false);
 
+  const data = useFrameData();
   useEffect(() => {
+    if (!data) return;
     let live = true;
     getMyProfile().then(
       (p) => { if (live) { setProfile(p); setOffline(false); } },
       () => { if (live) { setProfile(fallbackProfile(userId, role)); setOffline(true); } },
     );
     return () => { live = false; };
-  }, [userId, role, active?.id]);
+  }, [data, userId, role, active?.id]);
 
   const update = useCallback(async (patch: { persona?: Persona; home_line_id?: string | null }) => {
     if (offline) { setProfile(setFallback(userId, role, patch)); return; }

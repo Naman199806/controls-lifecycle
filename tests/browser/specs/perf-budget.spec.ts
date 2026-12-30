@@ -13,6 +13,7 @@ const MAX_CLS = 0.1;
 const RUNS = Number(process.env.PERF_RUNS ?? 3);
 const median = (xs: (number | null)[]) => { const v = xs.map((x) => x ?? Infinity).sort((p, q) => p - q); return v[Math.floor(v.length / 2)]; };
 const PAGES: [string, string][] = [
+  ["Sign in", "/login"],   // brief 384: the first page anyone sees
   ["Home", "/"],
   ["Me", "/me"],
   ["My lines", "/my-lines"],
