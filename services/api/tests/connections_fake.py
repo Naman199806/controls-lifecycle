@@ -347,6 +347,9 @@ class FakeConnections:
                 out[e.machine_id] = (e.started_at, e.ended_at)
         return out
 
+    def any_signal_between(self, s, cid, start, end):
+        return any(start <= t < end for _a, t in self.signals.get(self._c(s, cid).id, {}))
+
     def periods_until(self, s, cid, at_, back=QUIET_UP_TO):
         return max((r.ended_at for r in self.kpis.runs if r.source_file == f"conn:{cid}"
                     and at_ - back <= r.started_at < at_), default=None)

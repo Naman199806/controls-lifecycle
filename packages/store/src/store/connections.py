@@ -872,6 +872,12 @@ def periods_until(s: TenantSession, connection_id: UUID, at_: datetime,
     return r.b if r is not None else None
 
 
+def any_signal_between(s: TenantSession, connection_id: UUID, start: datetime, end: datetime) -> bool:
+    """Whether a raw value with start <= ts < end is held: one index probe, however long the stretch."""
+    return one_or_none(s, "select 1 as a from connection_signal where connection_id = :c and ts >= :a and ts < :b limit 1",
+                       c=connection_id, a=start, b=end) is not None
+
+
 def stops_crossing(s: TenantSession, connection_id: UUID, at_: datetime) -> dict[UUID, datetime]:
     """Machine -> end of its derived stop that starts before `at_` and runs past it (for a rebuild that stops there)."""
     got = rows(s, "select machine_id, max(ended_at) as b from downtime_event where connection_id = :c and "
@@ -1065,7 +1071,7 @@ def replace_derived(s: TenantSession, connection_id: UUID, start: datetime, end:
 
 __all__ = [
     "Connection", "ConnectionGap", "ConnEvent", "DEFAULT_AUTOMATION", "GapIn", "gaps_between", "line_gaps", "log_thinned", "move_stops", "next_signal_at", "stops_crossing",
-    "save_gaps", "Reading", "save_reading", "reading_upto", "reading_until", "DerivedRun", "DerivedStop", "KINDS", "MapIn", "MapRow",
+    "save_gaps", "Reading", "save_reading", "reading_upto", "reading_until", "DerivedRun", "DerivedStop", "KINDS", "any_signal_between", "MapIn", "MapRow",
     "LiveStateIn", "RawSignal", "ROLES", "STATUSES", "SaveSignalsResult", "SignalIn", "check_label", "create", "newest_stops", "periods_until",
     "get", "get_map", "last_before", "last_signal_at", "list_connections", "list_events", "log_event", "replace_derived",
     "LatestValue", "approve_signals", "latest_values", "read_candidates", "remove_approved", "save_browse", "save_map", "save_signals", "set_automation", "set_health", "set_live_states", "set_status", "source_lag",

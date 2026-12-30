@@ -68,7 +68,8 @@ holds `_rebuild` and `_upload` to:
 
 * A rebuild stops early (`_behind_newer`) only for a catch-up that comes oldest first; the end of the catch-up works out
   where it meets what was sent beside it. Anything else is worked out up to now.
-* Quiet hours are built at the next upload, looking back up to 31 days (`periods_until`).
+* Quiet hours are built at the next upload: up to 13 hours back always, up to 31 days back only across hours that hold
+  no value (reading days of values again in one upload took many minutes).
 * The daily job removes nothing from the oldest value the plant PC says it has still to send (`holds_from`).
 
 "Does it add up" on the KPI check page (`GET /lines/{id}/kpi-check/adds-up`, `rules.signals.add_up`) shows one machine's

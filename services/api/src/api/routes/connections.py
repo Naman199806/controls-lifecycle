@@ -50,7 +50,7 @@ MAX_SIGNALS = 5_000
 MAX_BROWSE_IN = 5_000
 MAX_MAP_IN = 2_000
 TURN_ON_LOOKBACK = timedelta(hours=24)     # raw values already received when a connection is turned on
-TURN_ON_QUIET = timedelta(hours=13)
+CLOSE_BACK = timedelta(hours=13)
 HEALTH_GAP_WINDOW = timedelta(hours=1)
 DEFAULT_PREVIEW_MINUTES = 10
 
@@ -742,7 +742,13 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
         run = _read_since(st, s, conn, ws) if told else None
         # an older collector: the last upload's own time can be a little before the first heartbeat that was noted
         known_from = run or datetime.fromisoformat(_heard(conn, _now())["heard_since"]) - READING_STILL
-    reach = st.periods_until(s, conn.id, ws, **({} if quiet is None else {"back": quiet}))
+    reach = st.periods_until(s, conn.id, ws, back=quiet or CLOSE_BACK)
+    if reach is None and quiet is None:
+        # further back (a shut weekend) only across hours that hold no value: values there were worked out as they came,
+        # and reading days of them again made one upload take many minutes
+        far = st.periods_until(s, conn.id, ws)
+        if far is not None and not st.any_signal_between(s, conn.id, far + timedelta(microseconds=1), ws):
+            reach = far
     if reach is not None and reach < ws and (known_from is None or reach >= known_from):    # hours not finished yet
         ws = _hour(reach)
     clipped = floor is not None and (ws < floor or first_ts < floor)
@@ -963,7 +969,7 @@ def set_status(connection_id: UUID, body: LiveStatusIn, principal=Depends(requir
         raw = st.signals_between(s, connection_id, now - TURN_ON_LOOKBACK, now + timedelta(days=1))
         if raw:
             # the hours it was switched off stay empty, past the lookback it always had
-            _rebuild(st, s, conn, raw[0].ts, raw[-1].ts, quiet=TURN_ON_QUIET)
+            _rebuild(st, s, conn, raw[0].ts, raw[-1].ts, quiet=CLOSE_BACK)
         return _out(st.get(s, connection_id))
 
 

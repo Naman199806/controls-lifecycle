@@ -225,6 +225,10 @@ class Corrected:
         t = self._st.last_signal_at(s, cid)
         return None if t is None else self.fix.apply(t)
 
+    def any_signal_between(self, s: Any, cid: UUID, start: datetime, end: datetime) -> bool:
+        """Only values that are inside whichever way the correction moved them."""
+        return self._st.any_signal_between(s, cid, start + self._reach, end - self._reach)
+
     def source_lag(self, s: Any, cid: UUID, since: datetime, enough: Optional[float] = None) -> Optional[float]:
         taken = self.fix.seconds if self.fix.until_ts is None else 0.0
         lag = self._st.source_lag(s, cid, since - self._reach, None if enough is None else enough + taken)
