@@ -701,7 +701,8 @@ class RemovalTarget:
     connection_id: UUID
     raw_days: int                        # the company's one raw setting
     offset_s: float                      # seconds the source's clock is behind (negative: ahead)
-    pending_from: Optional[datetime]     # values stored during a catch-up and not yet worked into the numbers
+    received_to: Optional[datetime]      # its newest value, or where an unfinished catch-up began: the plant PC may
+                                         # still hold what comes after, so nothing there is past the setting yet
 
 
 #: how far behind a source's clock is: the accepted correction, else what brief 366 judged it to be
@@ -710,21 +711,32 @@ _OFFSET_SQL = ("coalesce((select k.seconds from clock_correction k where k.conne
                "then cast(c.health->'clock'->>'offset_s' as double precision) end, 0)")
 
 
-def removal_targets(s: ServiceSession) -> list[RemovalTarget]:
-    """Every connection of every company, with what decides how far back its raw values are kept."""
+#: up to where this connection's values are in and worked out (least() leaves nulls aside)
+_RECEIVED_SQL = ("least((select max(v.ts) from connection_signal v where v.connection_id = c.id), "
+                 "(select least(u.from_ts, u.pending_from) from connection_catch_up u where u.connection_id = c.id "
+                 "and u.done_at is null))")
+
+
+def removal_targets(s: ServiceSession, connection_id: Optional[UUID] = None) -> list[RemovalTarget]:
+    """Every connection of every company, with what decides how far back its raw values are kept. With an id only that
+    one, its row locked: what is decided stands until the caller commits."""
+    one = connection_id is not None
+    if one:
+        execute(s, "select 1 from connection where id = :c for update", c=connection_id)
     got = rows(s, "select c.tenant_id, c.id, coalesce(t.raw_days, 30) as raw_days, "
-                  f"{_OFFSET_SQL} as offset_s, (select u.pending_from from connection_catch_up u where "
-                  "u.connection_id = c.id and u.done_at is null) as pending_from from connection c "
-                  "left join ts_settings t on t.tenant_id = c.tenant_id order by c.tenant_id, c.id")
-    return [RemovalTarget(r.tenant_id, r.id, int(r.raw_days), float(r.offset_s), r.pending_from) for r in got]
+                  f"{_OFFSET_SQL} as offset_s, {_RECEIVED_SQL} as received_to from connection c "
+                  f"left join ts_settings t on t.tenant_id = c.tenant_id {'where c.id = :c ' if one else ''}"
+                  "order by c.tenant_id, c.id", **({"c": connection_id} if one else {}))
+    return [RemovalTarget(r.tenant_id, r.id, int(r.raw_days), float(r.offset_s), r.received_to) for r in got]
 
 
 def removal_line(t: RemovalTarget, now: datetime) -> datetime:
     """The source time below which this connection's values are past the setting: a whole hour (numbers are built by the
-    hour), never past a value that is stored but not yet worked out."""
+    hour), never past what was received and worked out: after an outage longer than the setting, the numbers for it are
+    still to come."""
     line = now - timedelta(days=t.raw_days, seconds=t.offset_s)
-    if t.pending_from is not None:
-        line = min(line, t.pending_from)
+    if t.received_to is not None:
+        line = min(line, t.received_to)
     return line.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)
 
 
@@ -773,11 +785,12 @@ def behind_values(s: ServiceSession, now: datetime, slack: timedelta) -> dict[UU
     past the limit too."""
     got = rows(s, f"""
         select t.tenant_id, min(o.ts) as oldest
-        from (select c.tenant_id, c.id, {_OFFSET_SQL} as off, coalesce(st.raw_days, 30) as raw_days
+        from (select c.tenant_id, c.id, {_OFFSET_SQL} as off, coalesce(st.raw_days, 30) as raw_days,
+                     date_trunc('hour', {_RECEIVED_SQL}, 'UTC') as received
               from connection c left join ts_settings st on st.tenant_id = c.tenant_id) t
         cross join lateral (
-            select cast(:now as timestamptz) - make_interval(days => t.raw_days) - cast(:slack as interval)
-                   - make_interval(secs => t.off) as line) l
+            select least(cast(:now as timestamptz) - make_interval(days => t.raw_days) - cast(:slack as interval)
+                         - make_interval(secs => t.off), t.received) as line) l
         cross join lateral (
             select x.ts + make_interval(secs => t.off) as ts from connection_signal x
             where x.connection_id = t.id and x.ts < l.line and exists (

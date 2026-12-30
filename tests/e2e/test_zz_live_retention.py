@@ -253,7 +253,7 @@ def test_one_company_failing_does_not_stop_another(engine, app):
         tid, uid = company(engine, name)
         who.current = principal(tenant=tid, user=uid, scopes=SCOPES)
         *_, cid = build(engine, app, tid, uid)
-        send(c, clock, cid, [("Filler.State", at(h), 1) for h in (-40, -30, -20)])
+        send(c, clock, cid, [("Filler.State", at(h), 1) for h in (-40, -30, -20)] + [("Filler.Good", NOW, 1)])
         cids.append((tid, cid))
 
     def settle(tenant_id, connection_id, line):
@@ -262,5 +262,49 @@ def test_one_company_failing_does_not_stop_another(engine, app):
 
     done = apply_live_retention(engine, now=NOW, settle=settle)
     assert done["live_failures"] == 1
-    assert len(held(engine, cids[0][1])) == 3 and len(held(engine, cids[1][1])) == 1
+    assert len(held(engine, cids[0][1])) == 4 and len(held(engine, cids[1][1])) == 2
     assert rows(engine, "select raw_removed_before from connection where id = :c", c=cids[0][1]) == [(None,)]
+
+
+def test_an_outage_longer_than_the_setting_is_counted_in_full(engine, app):
+    """Three days without a link, values kept for one day, the daily job running all along: once the plant PC has sent
+    what it held, the numbers are those of a company that keeps everything."""
+    from v3_harness import principal
+    from worker.jobs_timeseries import maintain
+
+    c, who, clock = app
+    good, values = 0, []
+    for m in range(0, 5 * 24 * 60, 10):                          # five days; two stops inside the outage
+        h = m / 60
+        running = not (30 <= h < 32.5 or 70 <= h < 71)
+        good += 10 if running else 0
+        values += [("Filler.State", at(h), 1 if running else 0), ("Filler.Good", at(h), good)]
+    lost, back = at(26), at(98)
+    before, waiting = [v for v in values if v[1] < lost], [v for v in values if lost <= v[1] < back]
+    numbers = []
+    for days in (1, 60):
+        tid, uid = company(engine, f"Outage, {days} days kept")
+        who.current = principal(tenant=tid, user=uid, scopes=SCOPES)
+        *_, cid = build(engine, app, tid, uid, label=f"Sample PLC {days}", raw_days=days)
+        for i in range(0, len(before), 72):
+            send(c, clock, cid, before[i:i + 72])
+        for h in (30, 50, 74, 97):
+            maintain(engine, now=at(h))
+        for i in range(0, len(waiting), 72):
+            part = waiting[i:i + 72]
+            send(c, clock, cid, part, upto=back + timedelta(seconds=i), late=True,
+                 edge={"buffer_depth": len(waiting) - i, "oldest_buffered_ts": part[0][1].isoformat()})
+            maintain(engine, now=clock["now"])                   # and once between every two uploads
+        rest = [v for v in values if v[1] >= back]
+        for i in range(0, len(rest), 72):
+            send(c, clock, cid, rest[i:i + 72])
+        maintain(engine, now=at(5 * 24))
+        got = worked_out(engine, cid)
+        numbers.append(([r[2:] for r in got[0]], [r[1:] for r in got[1]]))
+        if days == 1:
+            assert min(ts for _a, ts in held(engine, cid)) >= at(4 * 24 - 1)      # and afterwards the old ones are gone
+    assert numbers[0] == numbers[1]
+    assert [(a, b) for a, b, *_ in numbers[0][0]] == [(at(30), at(32.5)), (at(70), at(71))]
+    # every part of the finished hours, also those counted by a value read exactly on the hour
+    counter = {t: v for a, t, v in values if a == "Filler.Good"}
+    assert sum(r[2] for r in numbers[0][1] if r[1] <= at(119)) == counter[at(119)] - counter[at(0)]

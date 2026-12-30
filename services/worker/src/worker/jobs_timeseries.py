@@ -49,7 +49,7 @@ def settle_machine_tests(engine, tenant_id: UUID, connection_id: UUID, line: dat
     and reads as the API's (``rules.machine_test``)."""
     from rules import machine_test as mt
     from rules import source_clock as sck
-    from store import connections, machine_tests, service_session, source_clock
+    from store import connections, machine_tests, service_session, source_clock, source_identity
 
     t_now = now or datetime.now(timezone.utc)
     with service_session(engine) as s:
@@ -58,11 +58,13 @@ def settle_machine_tests(engine, tenant_id: UUID, connection_id: UUID, line: dat
             conn = connections.get(s, run.connection_id)
             name, sample = machine_tests.about_machine(s, run.machine_id, conn.line_id)
             fix = sck.of(source_clock.active(s, conn.id))
+            who = source_identity.get(s, conn.id)
+            said = None if who is None else who.identity
             obs = mt.observe(connections, machine_tests, s, conn, run.machine_id, run.started_at,
                              mt.judged_end(run, t_now), fix)
             body = mt.report_body(run, conn, machine_name=name,
-                                  source=mt.source_of_run(run.source, mt.what_it_is(conn, sample=sample)), obs=obs,
-                                  corrected=fix is not None, taps=machine_tests.taps(s, run.id), now=t_now)
+                                  source=mt.source_of_run(run.source, mt.what_it_is(conn, sample=sample, identity=said)), obs=obs,
+                                  corrected=fix is not None, taps=machine_tests.taps(s, run.id), now=t_now, identity=said)
             kept = json.loads(json.dumps(body, default=lambda v: v.isoformat() if isinstance(v, datetime) else str(v)))
             machine_tests.keep_result(s, run.id, kept, t_now)
     return len(runs)

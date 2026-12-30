@@ -717,7 +717,8 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
         first_ts = st.fix.apply(first_ts)
         last_ts = None if last_ts is None else st.fix.apply(last_ts)
         until = None if until is None else st.fix.apply(until)
-    ws = _hour(first_ts)
+    # A count read exactly on the hour closes the hour before it (rules.signals.count_periods): that hour is built again.
+    ws = _hour(first_ts - timedelta(microseconds=1))
     # Raw values before this were removed (brief 376): what was worked out from them stays as it is.
     line = getattr(conn, "raw_removed_before", None)
     floor = None

@@ -10,6 +10,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, Optional, Sequence
 
+from . import known_simulators
 from . import signals as sg
 from .source_clock import Corrected, Correction
 
@@ -312,12 +313,13 @@ SIMULATOR_MARKS = (";s=filler3.", "filler3/", "synthplant/line1edge/")
 CAN_SHOW_REAL = ("opcua", "mqtt", "plc")
 
 
-def what_it_is(conn: Any, *, sample: bool) -> str:
-    """Simulator or real machine, from the connection itself. Any sign of a simulator wins; "real" needs a tag list the
+def what_it_is(conn: Any, *, sample: bool, identity: Optional[dict[str, Any]] = None) -> str:
+    """Simulator or real machine, from the connection itself. Any sign of a simulator wins, a source that names itself as a
+    known one (rules.known_simulators) first among them; "real" needs a tag list the
     source gave the collector, without our simulator's marks. Everything else is "unknown", never "real"."""
     listed = [str(x.get(k, "")).lower() for x in conn.browse for k in ("address", "name")]
     label = conn.endpoint_label.lower()
-    if sample or any(w in label for w in SIMULATED_WORDS) or any(m in v for v in listed for m in SIMULATOR_MARKS):
+    if (sample or known_simulators.match(identity) is not None or any(w in label for w in SIMULATED_WORDS) or any(m in v for v in listed for m in SIMULATOR_MARKS)):
         return "simulator"
     if listed and conn.kind in CAN_SHOW_REAL and conn.health.get("collector"):
         return "real"
@@ -377,9 +379,10 @@ def judged_end(run: Any, now: datetime) -> datetime:
 
 
 def report_body(run: Any, conn: Any, *, machine_name: Optional[str], source: str, obs: Observed, corrected: bool,
-                taps: Sequence[Any], now: datetime) -> dict[str, Any]:
+                taps: Sequence[Any], now: datetime, identity: Optional[dict[str, Any]] = None) -> dict[str, Any]:
     """The report of a run as the API returns it and the database keeps it (times still as datetimes)."""
     end = judged_end(run, now)
+    sim = known_simulators.match(identity)
     res = judge(Limits(**run.limits), run.started_at, end, [Tap(t.kind, t.at, t.value) for t in taps], obs)
     out = res.as_dict()
     return {
@@ -388,5 +391,6 @@ def report_body(run: Any, conn: Any, *, machine_name: Optional[str], source: str
                 "ends_at": run.ends_at, "stopped_at": run.stopped_at, "running": now < run.over_at(),
                 "source": source, "limits": dict(run.limits)},
         "as_of": end, "kept_at": None, "endpoint_label": conn.endpoint_label, "line_name": conn.line_name,
-        "clock_corrected": corrected, "taps": [{"kind": t.kind, "at": t.at, "value": t.value} for t in taps],
+        "clock_corrected": corrected, "identity": identity,
+        "simulator": None if sim is None else {"name": sim.name, "source": sim.source}, "taps": [{"kind": t.kind, "at": t.at, "value": t.value} for t in taps],
         "overall": out["overall"], "lines": out["lines"], "stops": out["stops"]}

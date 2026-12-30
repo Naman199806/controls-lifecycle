@@ -52,7 +52,10 @@ def apply_live_retention(engine: Engine, *, now: Optional[datetime] = None, batc
                 continue
             if settle is not None:
                 settle(t.tenant_id, t.connection_id, line)
-            with service_session(engine) as s:
+            with service_session(engine) as s:      # asked again under a lock: an upload may have begun a catch-up
+                still = connections.removal_targets(s, t.connection_id)
+                if not still or connections.removal_line(still[0], t_now) < line:
+                    continue                        # the next run takes it
                 connections.mark_removed(s, t.connection_id, line, t_now)
             for address, keep in todo:
                 gone = batch

@@ -56,6 +56,10 @@ test("a replayed shift says it too", async ({ page }) => {
   await page.addInitScript(() => window.localStorage.setItem("rl.sample.rawRemoved", "1"));
   await page.goto("/lines/line-a1/3d?sample=30");
   await page.getByRole("button", { name: "Replay a shift" }).click();
+  // a device that is likely to be slow starts in 2D, which draws no belts and so needs no note
+  const anyway = page.getByRole("button", { name: "Show 3D anyway" });
+  await expect(anyway.or(page.locator("[data-motion-panel]")).first()).toBeVisible({ timeout: 30_000 });
+  if (await anyway.isVisible()) await anyway.click();
   await expect(note(page)).toContainText(SAID.en);
   await shot(page, "replay-en", 1440);
 });

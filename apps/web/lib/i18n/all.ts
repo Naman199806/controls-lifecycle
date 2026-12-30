@@ -13,14 +13,6 @@ import { rawKeptCatalogs } from "./rawkept-catalog";
 import { spanish } from "./words-es";
 
 addSpanish(spanish);
-<<<<<<< HEAD
-<<<<<<< HEAD
-Object.assign(catalogs.en, connectCatalogs.en, kpiLiveCatalogs.en, machineTestCatalogs.en, apiKeysCatalogs.en, sourceCatalogs.en, settingsNavCatalogs.en, rawKeptCatalogs.en);
-=======
-Object.assign(catalogs.en, connectCatalogs.en, kpiLiveCatalogs.en, machineTestCatalogs.en, identityCatalogs.en, apiKeysCatalogs.en, sourceCatalogs.en, settingsNavCatalogs.en);
->>>>>>> origin/Naman199806/377-The-PLC-says-who-it-is
-=======
-Object.assign(catalogs.en, connectCatalogs.en, kpiLiveCatalogs.en, machineTestCatalogs.en, apiKeysCatalogs.en, sourceCatalogs.en, settingsNavCatalogs.en, beforeVisitCatalogs.en);
->>>>>>> origin/Naman199806/378-Know-before-you-go
+Object.assign(catalogs.en, connectCatalogs.en, kpiLiveCatalogs.en, machineTestCatalogs.en, identityCatalogs.en, apiKeysCatalogs.en, sourceCatalogs.en, settingsNavCatalogs.en, rawKeptCatalogs.en, beforeVisitCatalogs.en);
 
 export * from "./index";

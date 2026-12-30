@@ -65,3 +65,46 @@ def test_the_line_never_passes_values_still_waiting_for_the_numbers():
     assert cn.removal_line(t, NOW) == LINE - timedelta(days=5)
     assert cn.removal_line(cn.RemovalTarget(t.tenant_id, t.connection_id, 30, 3600.0, None), NOW) \
         == LINE - timedelta(hours=1)
+
+
+def test_an_outage_longer_than_the_setting_stops_the_line_at_what_was_received(a, engine, tenants):
+    """The plant PC still holds what came after its last value: the line waits there, and health is not red for it."""
+    from store import catch_up
+
+    with a() as s:
+        c, _m, _line = _connection(s)
+        _save(s, c, "count", 70, 60, 50)                         # nothing for 50 days, the setting is 30
+    apply_live_retention(engine, now=NOW)
+    last = (NOW - timedelta(days=50)).replace(minute=0)
+    with a() as s:
+        assert _ages(s, c) == [50, 60] and cn.kept_from(s, [c.id]) == last
+        catch_up.start(s, c.id, from_ts=last + timedelta(hours=1), reconnected_at=NOW)
+        _save(s, c, "count", 49, 48, 0)                          # it is back: old values and, beside them, new ones
+    apply_live_retention(engine, now=NOW)
+    with a() as s:
+        assert {48, 49} <= set(_ages(s, c)) and cn.kept_from(s, [c.id]) == last + timedelta(hours=1)
+    with service_session(engine) as s:
+        assert {r["tenant_id"]: r for r in retention_health(s, now=NOW)}[str(tenants[0].tenant_id)]["live_oldest"] is None
+        execute_done = "update connection_catch_up set done_at = now() where connection_id = :c"
+        from sqlalchemy import text
+        s.conn.execute(text(execute_done), {"c": c.id})
+    apply_live_retention(engine, now=NOW)
+    with a() as s:
+        assert _ages(s, c) == [0, 48]
+
+
+def test_a_catch_up_that_begins_while_the_job_runs_keeps_its_values(a, engine):
+    from store import catch_up
+
+    with a() as s:
+        c, _m, _line = _connection(s)
+        _save(s, c, "count", 50, 45, 40, 0)
+
+    def settle(_tenant, cid, _line):                             # between the first look and the line being written
+        if cid == c.id:
+            with a() as s:
+                catch_up.start(s, c.id, from_ts=NOW - timedelta(days=48), reconnected_at=NOW)
+
+    apply_live_retention(engine, now=NOW, settle=settle)
+    with a() as s:
+        assert _ages(s, c) == [0, 40, 45, 50] and cn.get(s, c.id).raw_removed_before is None

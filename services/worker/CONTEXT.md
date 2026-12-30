@@ -26,9 +26,7 @@ See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/
 `jobs_passages.py` also stores a manual's words (brief 356, AI on or off); `worker.index_manual_words` (beat, every 2 minutes) does the manuals read before. `jobs_passages.py` (brief 355) embeds a manual's passages inside the two jobs that read it; only with a provider, AI on and budget left. It never fails them.
 
 `jobs_clean_images.py` is the one-off, re-runnable clean-up of pictures stored before brief 323 (`scripts/clean_stored_images.py`).
-<<<<<<< HEAD
 
 `jobs_timeseries.py` `ts_maintenance` also removes old live values (brief 376), after keeping the result of any unopened machine test that needs them.
-=======
+
 Brief 377: a source that says it is something else raises one `connection_identity` alert to the connection alerts' audience.
->>>>>>> origin/Naman199806/377-The-PLC-says-who-it-is

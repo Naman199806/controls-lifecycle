@@ -16,7 +16,6 @@ import { LineTabs } from "@/features/lines/line-tabs";
 import { useMachineRedirect } from "@/features/lines/machine-redirect";
 import { getLineKpis } from "@/features/kpis/api";
 import { AreaFilter } from "@/features/line-areas/area-filter";
-import { AreaNumbers } from "@/features/line-areas/area-numbers";
 import { useLineArea } from "@/features/line-areas/use-line-area";
 import { useT } from "@/lib/i18n/use-locale";
 import { LineKpiView } from "@/features/kpis/kpi-view";
@@ -24,6 +23,8 @@ import { getDataQuality } from "@/features/data-quality/api";
 import { windowHours } from "@/features/data-quality/logic";
 import { API_CONFIGURED } from "@/lib/api";
 
+// only lines split into areas have it
+const AreaNumbers = dynamic(() => import("@/features/line-areas/area-numbers").then((m) => m.AreaNumbers));
 // below the answer, so it loads after it
 const MesImportCard = dynamic(() => import("@/features/kpis/import-card").then((m) => m.MesImportCard), { loading: () => <SkeletonRows rows={2} /> });
 
