@@ -78,6 +78,27 @@ test.describe("live against theirs", () => {
     expect(await page.locator('[data-metric="oee"]').filter(visible).first().innerText()).toBe(oee);
   });
 
+  test("does it add up: one machine and one shift, at three widths in both languages", async ({ page }) => {
+    for (const [lang, title, check, start] of [["en", "Does it add up?", "Check", "Counter at the start"],
+      ["es", "¿Cuadra la cuenta?", "Comprobar", "Contador al inicio"]]) {
+      await page.addInitScript((l) => window.localStorage.setItem("rl.locale", l), lang);
+      for (const width of [390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(`${PAGE}?view=live`);
+        const card = page.getByRole("region", { name: title }).filter(visible);
+        await card.getByRole("combobox").nth(1).selectOption({ index: 1 });   // the shift with time not read
+        await card.getByRole("button", { name: check }).click();
+        await expect(card.getByRole("status")).toContainText("764");
+        await expect(card.getByText(start)).toBeVisible();
+        await expect(card.getByRole("list")).toContainText("-40");
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+        if (process.env.SCREENSHOTS !== "1") continue;
+        await card.scrollIntoViewIfNeeded();
+        await card.screenshot({ path: `../../docs/pictures/379/adds-up-${lang}-${width}.png` });
+      }
+    }
+  });
+
   test("in Spanish", async ({ page }) => {
     await page.addInitScript(() => window.localStorage.setItem("rl.locale", "es"));
     await page.goto(`${PAGE}?view=live`);

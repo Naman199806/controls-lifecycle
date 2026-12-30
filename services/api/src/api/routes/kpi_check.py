@@ -15,6 +15,11 @@ POST /lines/{id}/kpi-check/limits             the limits agreed with the plant (
 POST /lines/{id}/kpi-check/method             how the plant says it counts
 POST /lines/{id}/kpi-check/notes              why a difference is right or wrong (changes no number)
 
+Does it add up (brief 379), one machine and one shift:
+
+GET  /lines/{id}/kpi-check/adds-up?machine_id=&shift_start=   the counter at the start and the end as read, the
+                                              difference, our parts, and what lies between them (changes no number)
+
 Read-only toward plant systems: it reads imported MES exports and live-connection rows (store) and computes with fixed
 rules (rules.kpi_check). No LLM.
 """
@@ -370,6 +375,98 @@ class LiveCheckNoteIn(BaseModel):
     stance: Literal["right", "wrong"]
     reason: str = Field(min_length=1, max_length=1000)
     name: str = Field(min_length=1, max_length=120)
+
+
+class AddsUpReading(BaseModel):
+    at: datetime
+    value: int
+
+
+class AddsUpReason(BaseModel):
+    kind: Literal["reset", "not_read", "first_reading_late", "hours_differ"]
+    start: Optional[datetime] = None
+    end: Optional[datetime] = None
+    before: Optional[int] = None
+    after: Optional[int] = None
+    parts: int = Field(description="Our parts minus the counter's difference, from this cause alone")
+
+
+class AddsUpOut(BaseModel):
+    machine_id: UUID
+    machine_name: str
+    start: datetime
+    end: datetime
+    time_zone: str
+    status: Literal["adds_up", "explained", "differs", "cannot_say"]
+    cannot_say: Optional[Literal["no_counter", "no_reading", "readings_removed", "two_counters"]] = None
+    counter_start: Optional[AddsUpReading] = None
+    counter_end: Optional[AddsUpReading] = None
+    difference: Optional[int] = None
+    parts: Optional[int] = Field(default=None, description="The parts in our numbers for this shift")
+    reasons: list[AddsUpReason] = Field(default_factory=list)
+
+
+@router.get("/lines/{line_id}/kpi-check/adds-up", response_model=AddsUpOut)
+def adds_up(line_id: UUID, machine_id: UUID, shift_start: datetime,
+            principal=Depends(require("plant:read")), now: datetime = Depends(get_now)) -> AddsUpOut:
+    """The machine's counter at the start and the end of one ended shift, beside the parts in our numbers. Reads only."""
+    import store
+    from rules import shift as rs
+    from rules import signals as sg
+    from store import kpi_check as db
+
+    from .connections import _corrected, _signals
+
+    start = _utc(shift_start)
+    with tenant_db(principal) as s:
+        store.lines.get(s, line_id)                                              # 404 for another company's line
+        name = store.machines.get(s, machine_id)
+        if str(name.line_id) != str(line_id):
+            raise HTTPException(404, "that machine is not on this line")
+        cal = _calendar(s, line_id)
+        windows = [] if cal is None else rs.shift_windows(cal, start - timedelta(days=1), start + timedelta(days=1))
+        shift = next((w for w in windows if w.start == start and w.end <= now), None)
+        if shift is None:
+            raise HTTPException(422, "shift_start must be the start of an ended shift of this line's calendar")
+        out = AddsUpOut(machine_id=machine_id, machine_name=name.name, start=shift.start, end=shift.end,
+                        time_zone=cal.tz, status="cannot_say")
+        ours = [r.good for r in db.live_counts(s, line_id, shift.start, shift.end)
+                if r.machine_id == str(machine_id) and shift.start <= r.started_at < shift.end]
+        out.parts = sum(ours) if ours else None
+        st = store.connections
+        counters = []
+        for conn in st.list_connections(s, line_id=line_id, limit=200).items:
+            mine = {r.address: (str(r.machine_id), r.role) for r in st.get_map(s, conn.id)
+                    if str(r.machine_id) == str(machine_id) and r.role == "good_count"}
+            if mine:
+                counters.append((conn, mine))
+        if len(counters) != 1:
+            out.cannot_say = "two_counters" if counters else "no_counter"
+            return out
+        conn, mine = counters[0]
+        cs = _corrected(st, s, conn.id)
+        held = conn.raw_removed_before
+        if held is not None and (held if cs is st else cs.fix.apply(held)) > shift.start:
+            out.cannot_say = "readings_removed"
+            return out
+        after = timedelta(microseconds=1)
+        sigs = _signals(cs, s, conn.id, mine, shift.start + after, shift.end + after)
+        got = sg.add_up(sigs, shift.start, shift.end,
+                        [(g.start, g.end) for g in cs.gaps_between(s, conn.id, shift.start, shift.end)])
+    if got.first is None or got.last is None:
+        out.cannot_say = "no_reading"
+        return out
+    out.counter_start = AddsUpReading(at=got.first.at, value=got.first.value)
+    out.counter_end = AddsUpReading(at=got.last.at, value=got.last.value)
+    out.difference = got.difference
+    out.parts = out.parts or 0
+    out.reasons = [AddsUpReason(**r.model_dump()) for r in got.reasons]
+    if out.parts != got.counted:                  # the hours in our numbers are not (yet) what the readings give
+        out.reasons.append(AddsUpReason(kind="hours_differ", parts=out.parts - got.counted))
+        out.status = "differs"
+    else:
+        out.status = "adds_up" if out.parts == out.difference else "explained"
+    return out
 
 
 def _utc(t: datetime) -> datetime:

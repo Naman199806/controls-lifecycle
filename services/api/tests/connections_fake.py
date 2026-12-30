@@ -347,9 +347,9 @@ class FakeConnections:
                 out[e.machine_id] = (e.started_at, e.ended_at)
         return out
 
-    def periods_until(self, s, cid, at_):
+    def periods_until(self, s, cid, at_, back=QUIET_UP_TO):
         return max((r.ended_at for r in self.kpis.runs if r.source_file == f"conn:{cid}"
-                    and at_ - QUIET_UP_TO <= r.started_at < at_), default=None)
+                    and at_ - back <= r.started_at < at_), default=None)
 
     def stops_crossing(self, s, cid, at_):
         out = {}

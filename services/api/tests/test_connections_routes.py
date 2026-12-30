@@ -590,6 +590,18 @@ def _send(c, cid, items, size):
     return out
 
 
+def _as_the_collector(c, cid, items, size, waiting):
+    """Batches as the plant PC sends them: each says what it still holds (`waiting`: what stays queued behind these)."""
+    out = []
+    for i in range(0, len(items), size):
+        queued = items[i:] + waiting
+        r = _batch(cid, c, items[i:i + size], late=items[i][1] < t(7, 30), edge={
+            "buffer_depth": len(queued), "oldest_buffered_ts": iso(min(x[1] for x in queued))})
+        assert r.status_code == 200, r.text
+        out.append(r.json())
+    return out
+
+
 def test_live_values_sent_beside_a_backlog_give_the_same_stops_and_counts(env):
     c, _who, _conns, kpis, _inc, ids = env
     day = _week()
@@ -598,9 +610,10 @@ def test_live_values_sent_beside_a_backlog_give_the_same_stops_and_counts(env):
         assert c.post(f"/connections/{cid}/status", json={"on": True}).status_code == 200
     _send(c, in_order, day, 40)
     live = [x for x in day if x[1] >= t(7, 30)]                  # read after the link came back
-    _send(c, beside, live, 40)
-    old = _send(c, beside, [x for x in day if x[1] < t(7, 30)], 40)
-    ends = [datetime.fromisoformat(o["rebuilt"]["end"]) for o in old]
+    backlog = [x for x in day if x[1] < t(7, 30)]
+    _as_the_collector(c, beside, live, 40, backlog)
+    old = _as_the_collector(c, beside, backlog, 40, [])
+    ends = [datetime.fromisoformat(o["rebuilt"]["end"]) for o in old if o["rebuilt"]]
     assert ends[0] <= t(5) and ends[-1] == NOW                   # bounded while far behind, to now once caught up
     assert _derived(kpis, beside) == _derived(kpis, in_order) and _derived(kpis, beside)[0]
 

@@ -6209,6 +6209,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/kpi-check/adds-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Adds Up
+         * @description The machine's counter at the start and the end of one ended shift, beside the parts in our numbers. Reads only.
+         */
+        get: operations["adds_up_lines__line_id__kpi_check_adds_up_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/kpi-check/limits": {
         parameters: {
             query?: never;
@@ -19688,6 +19708,77 @@ export interface components {
             quality: number | null;
             /** Total Count */
             total_count: number;
+        };
+        /** AddsUpOut */
+        AddsUpOut: {
+            /** Cannot Say */
+            cannot_say?: ("no_counter" | "no_reading" | "readings_removed" | "two_counters") | null;
+            counter_end?: components["schemas"]["AddsUpReading"] | null;
+            counter_start?: components["schemas"]["AddsUpReading"] | null;
+            /** Difference */
+            difference?: number | null;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string;
+            /**
+             * Parts
+             * @description The parts in our numbers for this shift
+             */
+            parts?: number | null;
+            /** Reasons */
+            reasons?: components["schemas"]["AddsUpReason"][];
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "adds_up" | "explained" | "differs" | "cannot_say";
+            /** Time Zone */
+            time_zone: string;
+        };
+        /** AddsUpReading */
+        AddsUpReading: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Value */
+            value: number;
+        };
+        /** AddsUpReason */
+        AddsUpReason: {
+            /** After */
+            after?: number | null;
+            /** Before */
+            before?: number | null;
+            /** End */
+            end?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "reset" | "not_read" | "first_reading_late" | "hours_differ";
+            /**
+             * Parts
+             * @description Our parts minus the counter's difference, from this cause alone
+             */
+            parts: number;
+            /** Start */
+            start?: string | null;
         };
         /** AdminHealthOut */
         AdminHealthOut: {
@@ -75032,6 +75123,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KpiCheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adds_up_lines__line_id__kpi_check_adds_up_get: {
+        parameters: {
+            query: {
+                machine_id: string;
+                shift_start: string;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddsUpOut"];
                 };
             };
             /** @description Validation Error */

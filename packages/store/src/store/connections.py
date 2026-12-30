@@ -711,10 +711,11 @@ _OFFSET_SQL = ("coalesce((select k.seconds from clock_correction k where k.conne
                "then cast(c.health->'clock'->>'offset_s' as double precision) end, 0)")
 
 
-#: up to where this connection's values are in and worked out (least() leaves nulls aside)
+#: up to where this connection's values are in and worked out (least() leaves nulls aside). ``holds_from`` is the oldest
+#: value the plant PC says it has still to send, written by the API only when it reads as a time (brief 379)
 _RECEIVED_SQL = ("least((select max(v.ts) from connection_signal v where v.connection_id = c.id), "
                  "(select least(u.from_ts, u.pending_from) from connection_catch_up u where u.connection_id = c.id "
-                 "and u.done_at is null))")
+                 "and u.done_at is null), cast(c.health->>'holds_from' as timestamptz))")
 
 
 def removal_targets(s: ServiceSession, connection_id: Optional[UUID] = None) -> list[RemovalTarget]:
@@ -859,13 +860,15 @@ def newest_stops(s: TenantSession, connection_id: UUID, at_: datetime) -> dict[U
     return {r.machine_id: (r.started_at, r.ended_at) for r in got}
 
 
-QUIET_UP_TO = timedelta(hours=13)
+QUIET_UP_TO = timedelta(days=31)
 
 
-def periods_until(s: TenantSession, connection_id: UUID, at_: datetime) -> Optional[datetime]:
-    """How far the derived periods before `at_` reach, when one began in the last hours; None when there is none."""
+def periods_until(s: TenantSession, connection_id: UUID, at_: datetime,
+                  back: timedelta = QUIET_UP_TO) -> Optional[datetime]:
+    """How far the derived periods before `at_` reach, when one began within `back`; None when there is none. A plant
+    can be quiet for a whole weekend or longer: nothing changes, nothing is sent, and those hours are still its own."""
     r = one_or_none(s, "select max(ended_at) as b from production_run where connection_id = :c and started_at < :at "
-                       "and started_at >= :a", c=connection_id, at=at_, a=at_ - QUIET_UP_TO)
+                       "and started_at >= :a", c=connection_id, at=at_, a=at_ - back)
     return r.b if r is not None else None
 
 

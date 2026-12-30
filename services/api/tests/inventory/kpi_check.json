@@ -1,6 +1,7 @@
 {
  "read": {
   "/lines/{line_id}/kpi-check": "shared",
+  "/lines/{line_id}/kpi-check/adds-up": "shared",
   "/lines/{line_id}/kpi-check/shifts": "shared"
  },
  "write": {

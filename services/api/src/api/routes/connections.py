@@ -50,6 +50,7 @@ MAX_SIGNALS = 5_000
 MAX_BROWSE_IN = 5_000
 MAX_MAP_IN = 2_000
 TURN_ON_LOOKBACK = timedelta(hours=24)     # raw values already received when a connection is turned on
+TURN_ON_QUIET = timedelta(hours=13)
 HEALTH_GAP_WINDOW = timedelta(hours=1)
 DEFAULT_PREVIEW_MINUTES = 10
 
@@ -577,10 +578,13 @@ def _current_states(st: Any, events: list[Any], since: dict[str, datetime], star
 
 
 def _behind_newer(st: Any, s: Any, cid: UUID, last_ts: datetime) -> Optional[datetime]:
-    """Where to stop rebuilding for a backfill that has newer values far ahead of it (brief 362: a collector sends what
-    it reads now beside an old backlog). The end of the hour after the batch; None when nothing newer is beyond that,
-    so the rebuild runs to now as usual. Without this every batch of a week's backlog would work out the whole week
-    again. A stop already known to run past it keeps its end (see `_rebuild`)."""
+    """Where to stop rebuilding while a backlog is coming in, oldest first, with newer values far ahead of it (brief
+    362: a collector sends what it reads now beside an old backlog). The end of the hour after the batch; None when
+    nothing newer is beyond that, so the rebuild runs to now as usual. Without this every batch of a week's backlog
+    would work out the whole week again. A stop already known to run past it keeps its end (see `_rebuild`).
+
+    Only for that case (brief 379): whatever stands past it was built without these values, so the end of the catch-up
+    works it out again, and values that come in any other order are worked out up to now."""
     newer = st.next_signal_at(s, cid, last_ts)
     stop = _hour(last_ts) + timedelta(hours=2)
     return stop if newer is not None and newer >= stop else None
@@ -650,13 +654,19 @@ def _carried_on(st: Any, s: Any, conn: Any, early: dict, built: list[Any], ws: d
     return out
 
 
-def _work_out_pending(st: Any, s: Any, conn: Any, row: Any) -> tuple[Any, Optional[Rebuilt], list]:
-    """Work what is stored but waiting into the numbers; the row with nothing left pending."""
-    if row.pending_from is None:
+def _work_out_pending(st: Any, s: Any, conn: Any, row: Any, *, final: bool = False
+                      ) -> tuple[Any, Optional[Rebuilt], list]:
+    """Work what is stored but waiting into the numbers; the row with nothing left pending. ``final``: the catch-up ends
+    here, so where the backlog meets what was sent beside it is worked out too, up to now."""
+    if row.pending_from is None and not (final and row.upto is not None):
         return row, None, []
-    rebuilt, new = _rebuild(st, s, conn, row.pending_from, row.pending_to, in_order=True,
-                            until=_behind_newer(st, s, conn.id, row.pending_to))
-    upto = max(row.upto or row.pending_to, row.pending_to)
+    # from no later than where the last one got to: the hours between stood without these values
+    first = min(x for x in (row.pending_from, row.upto) if x is not None)
+    last = row.pending_to or first
+    older = row.upto is not None and row.pending_from is not None and row.pending_from < row.upto    # not oldest first
+    rebuilt, new = _rebuild(st, s, conn, first, last, in_order=True,
+                            until=None if final or older else _behind_newer(st, s, conn.id, last))
+    upto = max(row.upto or last, last)
     return replace(row, upto=upto, pending_from=None, pending_to=None), rebuilt, new
 
 
@@ -675,8 +685,7 @@ def _upload(st: Any, s: Any, conn: Any, body: SignalsIn, res: Any) -> tuple[Opti
     if row is None:
         if conn.status != "on" or res.first_ts is None or not res.accepted:
             return None, [], None
-        rebuilt, new = _rebuild(st, s, conn, res.first_ts, res.last_ts,
-                                until=_behind_newer(st, s, conn.id, res.last_ts))
+        rebuilt, new = _rebuild(st, s, conn, res.first_ts, res.last_ts)
         return rebuilt, new, None
 
     rebuilt, new = None, []
@@ -688,13 +697,12 @@ def _upload(st: Any, s: Any, conn: Any, body: SignalsIn, res: Any) -> tuple[Opti
         row = cu.noted(row, res.first_ts, res.last_ts, now)
         finished = finished or cu.reached(row, res.last_ts)
         if finished or cu.hour_completed(row):
-            row, rebuilt, new = _work_out_pending(st, s, conn, row)
+            row, rebuilt, new = _work_out_pending(st, s, conn, row, final=finished)
     else:                                    # read since the link came back (or a resend): worked out as it arrives
         if finished:
-            row, _old, new = _work_out_pending(st, s, conn, row)
+            row, _old, new = _work_out_pending(st, s, conn, row, final=True)
         if conn.status == "on" and res.first_ts is not None and res.accepted:
-            rebuilt, more = _rebuild(st, s, conn, res.first_ts, res.last_ts, in_order=finished,
-                                     until=_behind_newer(st, s, conn.id, res.last_ts))
+            rebuilt, more = _rebuild(st, s, conn, res.first_ts, res.last_ts, in_order=finished)
             new = new + more
     if finished:
         row = replace(row, done_at=now)
@@ -706,7 +714,8 @@ LAG_OVER = timedelta(minutes=15)
 
 
 def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[datetime], *,
-             live: bool = True, until: Optional[datetime] = None, in_order: bool = False) -> tuple[Rebuilt, list]:
+             live: bool = True, until: Optional[datetime] = None, in_order: bool = False,
+             quiet: Optional[timedelta] = None) -> tuple[Rebuilt, list]:
     """Rebuild this connection's KPI rows from the hour of `first_ts` to now. A stop that was running then is worked
     out from its own start. (Moving the whole window back to it instead read hours again for every upload, and once
     five hours in a row began with some machine stopped, cut a stop in two: brief 363.)
@@ -733,7 +742,7 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
         run = _read_since(st, s, conn, ws) if told else None
         # an older collector: the last upload's own time can be a little before the first heartbeat that was noted
         known_from = run or datetime.fromisoformat(_heard(conn, _now())["heard_since"]) - READING_STILL
-    reach = st.periods_until(s, conn.id, ws)
+    reach = st.periods_until(s, conn.id, ws, **({} if quiet is None else {"back": quiet}))
     if reach is not None and reach < ws and (known_from is None or reach >= known_from):    # hours not finished yet
         ws = _hour(reach)
     clipped = floor is not None and (ws < floor or first_ts < floor)
@@ -953,7 +962,8 @@ def set_status(connection_id: UUID, body: LiveStatusIn, principal=Depends(requir
         now = _now()
         raw = st.signals_between(s, connection_id, now - TURN_ON_LOOKBACK, now + timedelta(days=1))
         if raw:
-            _rebuild(st, s, conn, raw[0].ts, raw[-1].ts)
+            # the hours it was switched off stay empty, past the lookback it always had
+            _rebuild(st, s, conn, raw[0].ts, raw[-1].ts, quiet=TURN_ON_QUIET)
         return _out(st.get(s, connection_id))
 
 
@@ -1092,10 +1102,12 @@ def _signals_sync(principal: Any, connection_id: UUID, body: SignalsIn) -> Signa
         # read again: the save holds this connection's row, and a live and a backlog upload can arrive together
         conn = st.get(s, connection_id)
         if body.edge is not None:
-            _keep_edge(st, s, conn, body.edge, body.sent_at)
+            _keep_edge(st, s, conn, body.edge, body.sent_at, len(body.items))
         conn = st.get(s, connection_id)
         health_ = dict(conn.health)
         _keeps_reading(health_, body.reading, older=True)
+        if body.edge is None:                              # no report, no claim: nothing is held back for it
+            health_.pop("holds_from", None)
         if health_ != conn.health:
             st.set_health(s, connection_id, health_)
             conn = st.get(s, connection_id)
@@ -1215,11 +1227,25 @@ def _keeps_reading(health: dict[str, Any], stretches: Optional[list[ReadStretchI
         health.pop("reading", None)
 
 
-def _keep_edge(st: Any, s: Any, conn: Any, edge: EdgeHealthIn, sent_at: Optional[datetime]) -> None:
+def _keep_edge(st: Any, s: Any, conn: Any, edge: EdgeHealthIn, sent_at: Optional[datetime],
+               in_this_upload: int) -> None:
     """Remember the newest edge health next to the heartbeat (merge: the heartbeat fields stay)."""
     doc = edge.model_dump()
     doc["reported_at"] = _now().isoformat()
-    st.set_health(s, conn.id, {**conn.health, "edge": doc, **_heard(conn, _now())})
+    health_ = {**conn.health, "edge": doc, **_heard(conn, _now())}
+    _keeps_holding(health_, edge, in_this_upload)
+    st.set_health(s, conn.id, health_)
+
+
+def _keeps_holding(health: dict[str, Any], edge: Optional[EdgeHealthIn], in_this_upload: int = 0) -> None:
+    """The time of the oldest value the plant PC says it has still to send (brief 379): the daily job removes nothing
+    from there on, in whatever order the values come. Kept only while it holds more than it is sending now, and only
+    when the time reads as one."""
+    oldest = None if cu.all_sent(edge, in_this_upload) else cu.oldest_held(edge)
+    if oldest is None:
+        health.pop("holds_from", None)
+    else:
+        health["holds_from"] = oldest.isoformat()
 
 
 @router.post("/connections/{connection_id}/collector/health", response_model=LiveConnectionOut)
@@ -1252,6 +1278,10 @@ def collector_health(connection_id: UUID, body: HealthIn,
             health_.update({k: conn.health[k] for k in ("heard_at", "heard_since")})
         if conn.health.get("reading"):
             health_["reading"] = True
+        if conn.health.get("holds_from") and (body.edge is not None or body.buffered):
+            health_["holds_from"] = conn.health["holds_from"]
+        if body.edge is not None:
+            _keeps_holding(health_, body.edge)
         _keeps_reading(health_, body.reading, older=body.status in ("up", "quiet"))
         if body.status in ("up", "quiet"):                                  # brief 366
             health_["clock"] = source_clock_rule.judge(
@@ -1312,7 +1342,7 @@ def _heartbeat_catch_up(st: Any, s: Any, conn: Any, body: HealthIn, now: datetim
     finished = body.status != "waiting" and body.buffered == 0 and now - row.last_at > timedelta(seconds=30)
     if conn.status != "on" or not (finished or (row.pending_from is not None and now - row.last_at > cu.QUIET)):
         return
-    row, _rebuilt, new = _work_out_pending(st, s, conn, row)
+    row, _rebuilt, new = _work_out_pending(st, s, conn, row, final=finished)
     _open_incidents(s, conn, new, row)
     repo.save(s, replace(row, done_at=now) if finished else row)
 

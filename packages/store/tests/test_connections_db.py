@@ -199,7 +199,9 @@ def test_derived_rows_feed_the_kpi_reads_and_replace_cleanly(a):
         assert cn.newest_stops(s, c.id, at(35)) == {m1.id: (at(30), at(40))} == cn.newest_stops(s, c.id, at(59))
         assert cn.newest_stops(s, c.id, at(30)) == {}
         assert cn.periods_until(s, c.id, at(90)) == at(60) and cn.periods_until(s, c.id, at(0)) is None
-        assert cn.periods_until(s, c.id, at(60 * 14)) is None                    # too long ago to say nothing changed
+        assert cn.periods_until(s, c.id, at(60 * 40)) == at(60)                 # quiet over a weekend (brief 379)
+        assert cn.periods_until(s, c.id, at(60 * 24 * 40)) is None              # too long ago to say nothing changed
+        assert cn.periods_until(s, c.id, at(60 * 14), back=timedelta(hours=13)) is None
         assert cn.stops_crossing(s, c.id, at(35)) == {m1.id: at(40)} and cn.stops_crossing(s, c.id, at(40)) == {}
         longer = replace(stop, end=at(50))
         assert cn.replace_derived(s, c.id, at(35), at(60), [longer], [], {m1.id: at(30)}) == []
