@@ -68,7 +68,8 @@ The nightly job `worker.ts_maintenance` removes readings past their limit, in wh
 small batches, after building the hourly figures (and minute figures still inside their own limit). A reading can
 outlast its limit by up to a day. Readings from imported history files are not removed by this schedule.
 
-Values read over a live connection (OPC UA, MQTT, PLC, historian; table `connection_signal`) go by the same raw setting,
+Values read over a live connection (OPC UA, MQTT, PLC, historian; tables `connection_value` and,
+for values written before they were moved, `connection_signal`) go by the same raw setting,
 in the same job, in small batches. For each signal two values can be older than the setting: its newest one (the
 machine's state now) and the one in force at the removal line (the hours after it are worked out from it). The line is a
 whole hour, so a value can outlast its limit by up to a day and an hour. A source whose clock is known to be wrong is

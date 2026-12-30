@@ -79,6 +79,14 @@ def plan(addrs: list[Addr], max_points: int) -> list[tuple[str, int, int, list[A
 
 class MitsubishiSource(PlcSource):
     kind = "mitsubishi"
+
+    def _data_type(self, address: str) -> Optional[str]:
+        """The type the address declares (u16, i32 ...). A scaled value is not the counter's own number."""
+        try:
+            a = Addr(address)
+        except PlcBadAddress:
+            return None
+        return None if a.scale is not None or a.shift else a.type
     default_port = 5007
 
     def __init__(self, host: str, *, network: int = 0, station: int = 0xFF, **kw: Any) -> None:

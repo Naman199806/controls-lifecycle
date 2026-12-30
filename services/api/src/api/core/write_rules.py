@@ -177,6 +177,7 @@ POST /connections/{connection_id}/clock-correction
 POST /connections/{connection_id}/clock-correction/end
 POST /connections/{connection_id}/status
 PUT /connections/{connection_id}/automation
+PUT /connections/{connection_id}/counters
 PUT /connections/{connection_id}/map
 POST /lines/{line_id}/signal-groups/read
 POST /lines/{line_id}/signal-groups/approve

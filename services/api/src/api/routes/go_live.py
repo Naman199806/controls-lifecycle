@@ -37,7 +37,7 @@ MAX_STATIONS = 200
 
 
 #: when values arrived: the ones still held, and the hours of the ones removed by retention (brief 376)
-HELD_TIMES = ("(select tenant_id, connection_id, ts from connection_signal union all "
+HELD_TIMES = ("(select tenant_id, connection_id, ts from connection_signal_all union all "
               "select tenant_id, connection_id, hour from connection_data_hour)")
 
 

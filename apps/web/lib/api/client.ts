@@ -12,6 +12,10 @@ export type { paths };
 
 const DEFAULT_TIMEOUT_MS = 30_000;
 
+/** Brief 384: what the frame and the page under it both read, one a moment after the other. */
+const SHARED_READS = /^\/(focus|org|plants|plants\/[^/]+\/lines|review\/pending|bulletin-alerts)$/;
+export const SHARED_MS = 3_000;
+
 export class ApiError extends Error {
   constructor(
     public readonly code: string,
@@ -56,6 +60,12 @@ export function setAccessTokenProvider(fn: (() => Promise<string | null>) | unde
   defaultTokenProvider = fn;
 }
 
+let person = 0;
+/** Somebody else is signed in, or nobody: an answer shared between parts of the frame is never shown to the next person. */
+export function forgetSharedReads() {
+  person += 1;
+}
+
 let sessionExpiredHandler: (() => void) | undefined;
 /** Registered by the auth provider: called once when the API says the session is over (401). */
 export function setSessionExpiredHandler(fn: (() => void) | undefined) {
@@ -84,11 +94,39 @@ export function createClient(opts: ClientOptions = {}) {
   const apiKey = opts.apiKey ?? process.env.NEXT_PUBLIC_API_KEY;
   const doFetch = opts.fetch ?? ((...a: Parameters<typeof fetch>) => fetch(...a));
 
+  /** Brief 384: the reads on their way (and, for SHARED_READS, just answered). The frame's parts ask for the same
+   *  things: one request does. */
+  const shared = new Map<string, { answer: Promise<unknown>; until: number }>();
+
   function request<T>(method: Method, path: string, o: RequestOptions = {}): Promise<T> {
-    if (method !== "get") return requestOnce<T>(method, path, o);
+    // After a write, an answer asked for before it may be old: nobody joins it.
+    // Nor one asked for while the write was on its way: the server may have answered it first.
+    if (method !== "get") {
+      shared.clear();
+      const written = requestOnce<T>(method, path, o);
+      const drop = () => shared.clear();
+      written.then(drop, drop);
+      return written;
+    }
     // Brief 260: a hover or focus already asked for this read: use that answer (once, while fresh).
     if (!o.signal && !opts.fetch) { const hit = takeWarm<T>(warmKey(path, o.query)); if (hit) return hit; }
-    return withRetry(() => requestOnce<T>(method, path, o), o.signal, opts.retry);
+    if (o.signal) return read<T>(path, o);
+    const key = JSON.stringify([person, opts.getTenantId ? opts.getTenantId() : activeTenantId, warmKey(path, o.query)]);
+    const same = shared.get(key);
+    if (same && Date.now() < same.until) return same.answer as Promise<T>;
+    const entry = { answer: read<T>(path, o), until: Number.POSITIVE_INFINITY };
+    shared.set(key, entry);
+    const done = (keep: boolean) => {
+      if (shared.get(key) !== entry) return;
+      if (keep && SHARED_READS.test(path)) entry.until = Date.now() + SHARED_MS;
+      else shared.delete(key);
+    };
+    entry.answer.then(() => done(true), () => done(false));
+    return entry.answer as Promise<T>;
+  }
+
+  function read<T>(path: string, o: RequestOptions): Promise<T> {
+    return withRetry(() => requestOnce<T>("get", path, o), o.signal, opts.retry);
   }
 
   async function requestOnce<T>(method: Method, path: string, o: RequestOptions = {}): Promise<T> {

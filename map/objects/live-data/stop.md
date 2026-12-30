@@ -70,10 +70,19 @@ holds `_rebuild` and `_upload` to:
   where it meets what was sent beside it. Anything else is worked out up to now.
 * Quiet hours are built at the next upload: up to 13 hours back always, up to 31 days back only across hours that hold
   no value (reading days of values again in one upload took many minutes).
-* The daily job removes nothing from the oldest value the plant PC says it has still to send (`holds_from`).
+* The daily job removes nothing after the last value before what is still to come or to be worked out (`holds_from`,
+  `pending_from`): the hours between the two are finished only with the waiting value, and need the ones before it.
 
 "Does it add up" on the KPI check page (`GET /lines/{id}/kpi-check/adds-up`, `rules.signals.add_up`) shows one machine's
 counter at both ends of a shift beside our parts and what lies between. It only reads.
+
+## A counter that rolls over (brief 382)
+
+`rules.signals.counter_step` tells a wrap from a reset: the last reading near a known limit (999 to 4,294,967,295,
+narrowed by the data type the source reports) and parts that fit the ideal cycle time. Anything else is a reset. A
+person can set the limit or "reset by hand" per counter (`GET|PUT /connections/{id}/counters`, columns on
+`signal_map`, migration 0382); it wins, is on the connection's log and the numbers are rebuilt as far back as raw
+values are held. A hand reset right at a limit cannot be told from a wrap.
 
 ## If you change this
 

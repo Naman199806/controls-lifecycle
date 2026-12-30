@@ -1,5 +1,5 @@
 /** Offline stand-in for the /connections API (no API configured): a synthetic filler line, made up values. */
-import type { BrowseResult, ConnEvent, Connection, ConnectionKind, Health, MapItem, Preview, PreviewEvent } from "./types";
+import type { BrowseResult, ConnEvent, Connection, ConnectionKind, Counter, CounterSetting, Health, MapItem, Preview, PreviewEvent } from "./types";
 
 const ADDR = (k: ConnectionKind, tag: string) =>
   k === "opcua" ? `ns=2;s=Line1.Filler.${tag}` : k === "mqtt" ? `spBv1.0/Plant/Line1Edge/Filler/${tag}` : `Line1.Filler.${tag}`;
@@ -15,10 +15,13 @@ function config(c: Pick<Connection, "id" | "kind" | "endpoint_label" | "line_nam
     `endpoint = "opc.tcp://<server>:4840"\nusername = "<read-only user>"\npassword_env = "OPCUA_PASSWORD"\n`;
 }
 
-interface State { conns: Connection[]; maps: Record<string, MapItem[]>; events: Record<string, ConnEvent[]>; seq: number }
+interface State {
+  conns: Connection[]; maps: Record<string, MapItem[]>; events: Record<string, ConnEvent[]>; seq: number;
+  counters: Record<string, CounterSetting>;
+}
 
 export function mockStore(now: () => number = () => Date.now()) {
-  const st: State = { conns: [], maps: {}, events: {}, seq: 0 };
+  const st: State = { conns: [], maps: {}, events: {}, seq: 0, counters: {} };
   const iso = (ms: number) => new Date(ms).toISOString();
   const log = (id: string, kind: string, detail: Record<string, unknown> = {}) =>
     (st.events[id] ??= []).unshift({ kind, detail, at: iso(now()) });
@@ -28,7 +31,31 @@ export function mockStore(now: () => number = () => Date.now()) {
     return c;
   };
 
+  /** Sample: the good counter is a 16-bit one that has started again; the reject counter has not yet. */
+  const counter = (id: string, m: MapItem): Counter => {
+    const set = st.counters[`${id} ${m.address}`];
+    const good = m.role === "good_count";
+    const found = !set?.reset_by_hand && good ? (set?.limit ?? 32_767) : null;
+    return {
+      address: m.address, machine_id: m.machine_id, machine_name: "Filler PLC cell", role: m.role,
+      data_type: good ? "Int16" : null, set_limit: set?.limit ?? null, reset_by_hand: set?.reset_by_hand ?? false,
+      found_limit: found, seen: found ? 4 : 0, last_at: found ? iso(now() - 3 * 3_600_000) : null,
+    };
+  };
+  const counted = (id: string) => (st.maps[id] ?? []).filter((m) => m.role === "good_count" || m.role === "reject_count");
+
   const api = {
+    counters(id: string): Counter[] {
+      find(id);
+      return counted(id).map((m) => counter(id, m));
+    },
+    setCounter(id: string, body: CounterSetting): Counter {
+      const m = counted(id).find((x) => x.address === body.address);
+      if (!m) throw new Error("That address is not mapped as a counter");
+      st.counters[`${id} ${body.address}`] = body;
+      log(id, "counter", { ...body });
+      return counter(id, m);
+    },
     list(lineId?: string): Connection[] {
       return st.conns.filter((c) => !lineId || c.line_id === lineId);
     },

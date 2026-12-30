@@ -557,9 +557,18 @@ class Journey:
             self.book.click(page.get_by_role("button", name="Remove member"))
             expect(row).to_have_count(0)
             gone = self.pages["technician"]
-            with gone.expect_response(lambda r: r.url.endswith("/me/profile")) as answer:
+            api = self.run.stack.api
+            told: list[tuple[int, str]] = []
+            gone.on("response", lambda r: told.append((r.status, r.url))
+                    if r.url.startswith(api) and r.request.method != "OPTIONS" else None)
+            # brief 384: the frame asks for nothing without a company; what the page itself had begun to ask is refused
+            with gone.expect_response(lambda r: r.url.startswith(api) and r.status == 401):
                 gone.goto("/")
-            assert answer.value.status == 401, f"the removed person's next request: {answer.value.status}"
+            expect(gone).to_have_url(re.compile(r"/onboarding"))
+            settle(gone)
+            open_to_all = ("/tenants/me", "/health", "/telemetry/web")
+            got = [u for status, u in told if status < 400 and not u.split("?")[0].endswith(open_to_all)]
+            assert not got, f"the removed person still got an answer from {got}"
 
         self.step("admin", "See the collector and hold its updates", update)
         self.step("admin", "Hand over the leaver's work", hand_over)

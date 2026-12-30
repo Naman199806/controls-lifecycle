@@ -9,6 +9,7 @@ from typing import Any, Optional
 from uuid import UUID
 
 from ._sql import rows
+from .connections import first_values
 from .session import TenantSession
 
 MAX_COUNTERS = 200
@@ -47,14 +48,11 @@ def readings(s: TenantSession, connection_id: UUID, address: str, start: datetim
              end: datetime) -> list[tuple[datetime, float]]:
     """The last reading of each minute of [start, end), oldest first: one index look-up a minute, however often the
     collector reads."""
-    got = rows(s, """
+    minute = "ts >= g.at and ts < g.at + interval '1 minute' and ts < :b and value_num is not null"
+    got = rows(s, f"""
         select x.ts, x.value_num
         from generate_series(cast(:a as timestamptz), cast(:b as timestamptz), interval '1 minute') as g(at)
-        cross join lateral (
-            select ts, value_num from connection_signal
-            where connection_id = :c and address = :ad and ts >= g.at and ts < g.at + interval '1 minute'
-              and ts < :b and value_num is not null
-            order by ts desc limit 1) x
+        cross join lateral {first_values(':c', ':ad', minute)} x
         order by x.ts""", c=connection_id, ad=address, a=start, b=end)
     return [(r.ts, float(r.value_num)) for r in got]
 

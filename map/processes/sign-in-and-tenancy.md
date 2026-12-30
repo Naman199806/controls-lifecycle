@@ -28,6 +28,10 @@ A collector's key (only `ingest:write` and `jobs:read`) is also held to the coll
 
 4. Every tenant policy is `tenant_id in (select my_tenant_ids())` (`db/migrations/0001_core_schema.sql:24`, `:203`); `db/tests` fail a new table without it.
 
+## In the browser
+
+Nothing that needs a session is sent before it is known, and nothing that needs a company before there is one (brief 384). A new public request goes in `apps/web/lib/api/public-requests.ts`, else `z-public-pages.stack.ts` fails.
+
 ## If you change this
 
 - **Hits:** every route, SSO and SCIM, API keys, the collector key, tenant deletion, `docs/auth.md`.

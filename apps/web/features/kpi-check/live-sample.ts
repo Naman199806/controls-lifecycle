@@ -71,15 +71,20 @@ export function sampleLiveCheck(lineId: string, lineName: string): LiveCheck {
 export function sampleAddsUp(machineId: string, shift: LiveShift): AddsUp {
   const parts = shift.metrics.find((x) => x.metric === "good")?.ours ?? 0;
   const missed = shift.unread_minutes ? 40 : 0;
-  const from = 41200, difference = parts + missed;
+  // the sample shift with nothing missed rolls its 16-bit counter over, the other one only climbs
+  const from = missed ? 12_200 : 32_400, to = missed ? from + parts + missed : from + parts - 32_768;
+  const difference = to - from;
   const gap = new Date(Date.parse(shift.start) + 3 * 3600_000);
   return {
     machine_id: machineId, machine_name: "Filler", start: shift.start, end: shift.end, time_zone: "UTC",
-    status: missed ? "explained" : "adds_up", cannot_say: null, parts, difference,
-    counter_start: { at: shift.start, value: from }, counter_end: { at: shift.end, value: from + difference },
+    status: "explained", cannot_say: null, parts, difference,
+    counter_start: { at: shift.start, value: from }, counter_end: { at: shift.end, value: to },
     reasons: missed ? [{
       kind: "not_read", start: gap.toISOString(), end: new Date(gap.getTime() + shift.unread_minutes! * 60_000).toISOString(),
       before: from + 280, after: from + 280 + missed, parts: -missed,
-    }] : [],
+    }] : [{
+      kind: "wrap", start: new Date(gap.getTime() - 60_000).toISOString(), end: gap.toISOString(),
+      before: 32_750, after: 12, gave: 30, limit: 32_767, parts: 30 - (12 - 32_750),
+    }],
   };
 }

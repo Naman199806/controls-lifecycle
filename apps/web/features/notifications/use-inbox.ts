@@ -21,6 +21,8 @@ export function useInbox() {
   const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
+    // Brief 384: who is looking decides what is in it; asking before that is known asks everything twice.
+    if (persona === null) return;
     let live = true;
     const reload = () => { loadInbox(persona, homeLineId).then((d) => { if (live) { setData(d); setNow(new Date()); } }, () => { /* best effort */ }); };
     const readLocal = () => { if (live) { setDone(readDone()); setSnoozed(readSnoozed()); setNow(new Date()); } };

@@ -56,6 +56,13 @@ export interface Health {
   gaps: { address: string; start: string; end: string; minutes: number }[]; clock_drift_seconds: number | null;
   buffered: number | null; warnings: string[]; alert: string | null; signals: SignalHealth[];
 }
+/** One mapped counter (brief 382): where it was found to start again, and what a person set. */
+export interface Counter {
+  address: string; machine_id: string; machine_name: string | null; role: string; data_type: string | null;
+  set_limit: number | null; reset_by_hand: boolean; found_limit: number | null; seen: number; last_at: string | null;
+}
+export interface CounterSetting { address: string; limit: number | null; reset_by_hand: boolean }
+
 export interface ConnEvent { kind: string; detail: Record<string, unknown>; at: string }
 
 /** Tags that map themselves (brief 281): suggestions read from the PLC program, with the evidence for each. */

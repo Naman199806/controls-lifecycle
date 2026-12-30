@@ -115,7 +115,7 @@ def signals(machine_id, *names):
 
 def stored(engine, address):
     with engine.begin() as conn:
-        return [r[0] for r in conn.execute(text("select value_num from connection_signal where address = :a "
+        return [r[0] for r in conn.execute(text("select value_num from connection_signal_all where address = :a "
                                                 "order by ts"), {"a": address})]
 
 
@@ -192,7 +192,7 @@ def test_a_pushed_tag_map_is_applied_without_losing_data(engine, plant, tmp_path
     assert [n for n in (1, 2, 3, 4, 5) if n not in counts] == []
     assert stats["dropped"] == 0 and stats["evicted"] == 0
     with engine.begin() as conn:
-        assert conn.execute(text("select count(*) from connection_signal where value_text = 'F12'")).scalar_one() == 1
+        assert conn.execute(text("select count(*) from connection_signal_all where value_text = 'F12'")).scalar_one() == 1
 
     r = staff.post(f"/collector-fleet/{row['id']}/config/1/revert")     # and back again
     assert r.status_code == 200 and r.json()["configs"][0]["reverted_from"] == 1

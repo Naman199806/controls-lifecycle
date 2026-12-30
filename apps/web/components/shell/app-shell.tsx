@@ -2,12 +2,18 @@
 import { ServerStatusFooter, StaleDataNote } from "@/features/server-status";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useCallback, useEffect, useId, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { cx } from "@/components/ui/primitives";
 import AuthMenu from "@/components/AuthMenu";
 import { useUnreadAlerts } from "@/features/alerts/unread-badge";
 import { focusPhoneBar, useFocus } from "@/features/focus";
 import { API_CONFIGURED } from "@/lib/api";
+import { useAuth } from "@/lib/auth/auth-provider";
+import { AUTH_ENABLED } from "@/lib/auth/config";
+import { isFramelessPath, isPublicPath } from "@/lib/auth/paths";
+import { useTenant } from "@/features/tenants/tenant-provider";
+import { isBare, subscribeBare } from "./bare-mark";
+import { FrameData } from "./frame-data";
 import { navLabel } from "@/lib/i18n/nav-label";
 import { useShellT } from "@/lib/i18n/shell";
 import { PersonaProvider, usePersona } from "@/features/personas/persona-provider";
@@ -32,8 +38,6 @@ import { NewTicketButton, NewTicketShortcut } from "./new-ticket-button";
 import { NavSearch, NavSearchResults } from "./nav-search";
 import { AllPages, NavLink, NavSectionBlock, useSectionState } from "./nav-section";
 import { PersonaMenu } from "./persona-menu";
-import { RoleBanner } from "./role-banner";
-import { NoJobNotice } from "@/features/personas/no-job-notice";
 import { useRole } from "@/features/roles";
 import { ShellStateProvider, useShell } from "./shell-state";
 import { TenantMenu } from "./tenant-menu";
@@ -54,6 +58,9 @@ import { RouteFocus } from "./route-focus";
 // render null until then, so the server never renders them: no `ssr: false` (it makes Next's instant validation bail on every route).
 const AccountSettingsSync = dynamic(() => import("@/features/floor-mode/account-sync").then((m) => m.AccountSettingsSync));
 const CommandPalette = dynamic(() => import("@/features/search/command-palette").then((m) => m.CommandPalette));
+// Brief 384 (bundle budget): both show for few people, and only once the frame's data is in.
+const RoleBanner = dynamic(() => import("./role-banner").then((m) => m.RoleBanner));
+const NoJobNotice = dynamic(() => import("@/features/personas/no-job-notice").then((m) => m.NoJobNotice));
 const CustomizePanel = dynamic(() => import("./customize-panel").then((m) => m.CustomizePanel));
 /** Fetched after first paint: nearly every company has AI on, so nobody waits for this banner's code. If the fetch fails
  *  (the connection dropped just then) there is no banner; a lazy component would take the whole shell down instead. */
@@ -72,15 +79,53 @@ function LazyPalette(props: { open: boolean; onClose: () => void; seed: string; 
   return props.open ? <CommandPalette {...props} /> : null;
 }
 
+/**
+ * Brief 384: what of the frame this page gets. `live` draws it and lets it ask for its data; `waiting` keeps its room
+ * while the session and the company are not yet known; `none` is a page without it, or a person with nothing to fill it.
+ * The frame stays once drawn: a session that ends mid-work is brief 330's business. Without sign-in it is always live.
+ */
+type Frame = { state: "live" | "waiting" | "none"; account: boolean };
+
+function useFrame(path: string | null): Frame {
+  const { user, ready } = useAuth();
+  const { resolved, tenants } = useTenant();
+  const bare = useSyncExternalStore(subscribeBare, isBare, () => false);
+  const frameless = path !== null && (isFramelessPath(path) || bare);
+  const signedOut = ready && !user;
+  const noCompany = resolved && tenants?.length === 0;
+  const member = ready && !!user && resolved && !noCompany;
+  const [was, setWas] = useState(false);
+  if (AUTH_ENABLED && path !== null && !frameless && member && !was) setWas(true);
+  if (!AUTH_ENABLED) return { state: "live", account: true };
+  // The person's floor settings follow them onto the floor pages too; a public page is nobody's.
+  const account = signedOut || (member && path !== null && !isPublicPath(path));
+  if (frameless) return { state: "none", account };
+  if (was) return { state: "live", account };
+  return { state: signedOut || noCompany ? "none" : "waiting", account };
+}
+
+/** Tells the shell where it is. Separate so usePathname sits inside Suspense. */
+function Where({ onChange }: { onChange: (path: string) => void }) {
+  const pathname = usePathname() ?? "/";
+  // Before any effect of this render asks for anything.
+  useLayoutEffect(() => onChange(pathname), [pathname, onChange]);
+  return null;
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
+  const [path, setPath] = useState<string | null>(null);
+  const frame = useFrame(path);
   return (
-    <ShellStateProvider>
-      <PersonaProvider>
-        <SidebarPrefsProvider>
-          <ShellFrame>{children}</ShellFrame>
-        </SidebarPrefsProvider>
-      </PersonaProvider>
-    </ShellStateProvider>
+    <FrameData.Provider value={frame.state === "live"}>
+      <ShellStateProvider>
+        <PersonaProvider>
+          <SidebarPrefsProvider>
+            {AUTH_ENABLED && <Suspense fallback={null}><Where onChange={setPath} /></Suspense>}
+            <ShellFrame frame={frame}>{children}</ShellFrame>
+          </SidebarPrefsProvider>
+        </PersonaProvider>
+      </ShellStateProvider>
+    </FrameData.Provider>
   );
 }
 
@@ -89,45 +134,58 @@ export function AppShell({ children }: { children: ReactNode }) {
  * it changed (brief 350: 40 ms of each step of a drag). The context bar is rendered before `#main`. */
 const HIDE_PAGE_CRUMBS = '[data-context-trail] ~ #main nav[aria-label="Breadcrumb"]{display:none}';
 
-function ShellFrame({ children }: { children: ReactNode }) {
+/** Sign-in is in the server's HTML without the frame: hidden only once the page's own mark was read, the sidebar painted
+ *  first and then jumped away (brief 384). */
+const HIDE_FRAME = "[data-shell-chrome]{display:none}";
+function NoFrameAtSignIn() {
+  return usePathname() === "/login" ? <style>{HIDE_FRAME}</style> : null;
+}
+
+function ShellFrame({ frame, children }: { frame: Frame; children: ReactNode }) {
   const { collapsed, drawerOpen, setDrawerOpen } = useShell();
   const closeDrawer = useCallback(() => setDrawerOpen(false), [setDrawerOpen]);
   const { t } = useShellT();
+  const live = frame.state === "live";
+  const room = frame.state !== "none";
 
+  // Every part keeps its place (false when absent), so the page is never remounted as the frame comes and goes.
   return (
     <div className="min-h-screen md:flex">
+      <Suspense fallback={null}><NoFrameAtSignIn /></Suspense>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2 focus:shadow-pop">
         {t("shell.skip")}
       </a>
 
-      <aside data-shell-chrome aria-label={t("shell.main")} className={cx("hidden shrink-0 bg-sidebar transition-[width] md:block", collapsed ? "w-16" : "w-60")}>
-        <div className="sticky top-0 h-screen"><SidebarBody collapsed={collapsed} /></div>
-      </aside>
+      {room && <aside data-shell-chrome aria-label={t("shell.main")} className={cx("hidden shrink-0 bg-sidebar transition-[width] md:block", collapsed ? "w-16" : "w-60")}>
+        {live && <div className="sticky top-0 h-screen"><SidebarBody collapsed={collapsed} /></div>}
+      </aside>}
 
-      <header data-shell-chrome className="sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-white/5 bg-sidebar px-3 md:hidden">
+      {room && <header data-shell-chrome className="sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-white/5 bg-sidebar px-3 md:hidden">
         <Link href="/" className="rounded-md px-1 py-2 text-sidebar-ink"><Wordmark tone="light" /></Link>
-        <div className="ml-auto flex items-center gap-1"><NewTicketButton className="h-10" /><InboxBell /><Suspense fallback={null}><TopBarReview /></Suspense></div>
-      </header>
+        {live && <div className="ml-auto flex items-center gap-1"><NewTicketButton className="h-10" /><InboxBell /><Suspense fallback={null}><TopBarReview /></Suspense></div>}
+      </header>}
 
-      <Drawer open={drawerOpen} onClose={closeDrawer} />
+      {live && <Drawer open={drawerOpen} onClose={closeDrawer} />}
 
       <div className="flex min-h-[calc(100vh-3.5rem)] min-w-0 flex-1 flex-col md:min-h-screen">
         <style>{HIDE_PAGE_CRUMBS}</style>
-        <Suspense fallback={<div data-shell-chrome className="h-12 border-b border-line bg-surface" />}><ContextBar /></Suspense>
+        {room && (live
+          ? <Suspense fallback={<div data-shell-chrome className="h-12 border-b border-line bg-surface" />}><ContextBar /></Suspense>
+          : <div data-shell-chrome className="h-12 border-b border-line bg-surface" />)}
         <main id="main" className="outline-none mx-auto w-full max-w-[1400px] flex-1 px-4 pb-6 pt-5 md:px-8 md:py-7">
           <StaleDataNote />
-          <LazyAiOffBanner />
-          <Suspense fallback={null}><RoleBanner /></Suspense>
-          <NoJobNotice />
-          <Suspense fallback={null}><MergedPageTabs /></Suspense>
+          {live && <LazyAiOffBanner />}
+          {live && <Suspense fallback={null}><RoleBanner /></Suspense>}
+          {live && <NoJobNotice />}
+          {live && <Suspense fallback={null}><MergedPageTabs /></Suspense>}
           {children}
         </main>
         <ServerStatusFooter className="mb-24 md:mb-0" />
       </div>
 
-      <Suspense fallback={null}><RouteFocus /><ShellExtras /></Suspense>
-      <AccountSettingsSync />
-      <CustomizePanel />
+      <Suspense fallback={null}><RouteFocus />{live && <ShellExtras />}</Suspense>
+      {frame.account && <AccountSettingsSync />}
+      {live && <CustomizePanel />}
     </div>
   );
 }

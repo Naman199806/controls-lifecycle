@@ -8,6 +8,7 @@ import { usePersona } from "@/features/personas/persona-provider";
 import { listPlants } from "@/features/plants/api";
 import { useRole } from "@/features/roles";
 import { useTenant } from "@/features/tenants/tenant-provider";
+import { useFrameData } from "@/components/shell/frame-data";
 import { useCanOpen } from "./access";
 import { getSidebar, saveSidebar, type MySidebar, type PlantSidebar } from "./api";
 import { compose, type Ctx, type Prefs, type View } from "./logic";
@@ -49,11 +50,13 @@ export function SidebarPrefsProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const queue = useRef<Promise<void>>(Promise.resolve());
 
+  const asks = useFrameData();
   useEffect(() => {
+    if (!asks) return;
     let live = true;
     getSidebar(userId, firstPlant).then((data) => { if (live) setState({ who, data }); });
     return () => { live = false; };
-  }, [who, userId]);
+  }, [asks, who, userId]);
 
   const data = state && state.who === who ? state.data : null;
   const matrixRole = role === "line-owner" ? "line_owner" : role;

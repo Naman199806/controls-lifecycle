@@ -101,6 +101,38 @@ def test_the_daily_job_keeps_what_the_plant_pc_still_holds(engine, api):
     assert parts(runs, "Filler")[0] == 20
 
 
+def test_the_daily_job_keeps_what_the_hours_before_a_waiting_value_need(engine, api):
+    """The hours between the last value worked out and the first one waiting are finished only with the waiting one. The
+    job had removed the values before it by then: the hour stayed two seconds long and the ones after it were missing."""
+    first = (*FIRST, v(59.99, "State", 0))
+    waiting = (v(120, "State", 0),)
+    then = (v(185, "State", 0), v(1559, "State", 0), v(1560, "State", 0))
+    (_stops, runs), _p = both_ways(engine, api, [
+        Upload(first), Upload(waiting, after=timedelta(hours=2)), Upload(then, job=True), Upload(tuple(LAST))], raw_days=1)
+    covered = sorted((a, b) for _m, a, b, *_ in runs)
+    assert covered[0][0] == START and all(x[1] == y[0] for x, y in zip(covered, covered[1:]))
+
+
+def test_the_job_keeps_the_hour_that_a_value_on_the_hour_closes(engine, api):
+    """The plant PC still held a value stamped 20:00 sharp; the job removed up to 20:00 and 19:00 to 20:00 was never
+    finished (found by the property test, brief 382)."""
+    first = (*FIRST, v(60 - 1 / 60_000_000, "State", 0))
+    newer = (v(185, "State", 0), v(26 * 60, "State", 0), *LAST)
+    (_stops, runs), _p = both_ways(engine, api, [Upload(first), Upload((v(120, "State", 0),), after=timedelta(hours=2)),
+                                                 Upload(newer, job=True)], raw_days=1)
+    assert any((a, b) == (at(60), at(120)) for _m, a, b, *_ in runs)
+
+
+def test_the_job_keeps_the_quiet_hours_before_a_catch_up(engine, api):
+    """Nothing was read from 19:00 to 21:05 and a catch-up began there: the job removed up to 21:00 before those hours
+    were built (found by the property test, brief 382)."""
+    first = (*FIRST, v(60 - 1 / 60_000_000, "State", 0))
+    newer = (v(305, "State", 0), v(26 * 60, "State", 0), *LAST)
+    (_stops, runs), _p = both_ways(engine, api, [Upload(first), Upload((v(185, "State", 0),), after=timedelta(hours=2)),
+                                                 Upload(newer, job=True)], raw_days=1)
+    assert {(at(60), at(120)), (at(120), at(180))} <= {(a, b) for _m, a, b, *_ in runs}
+
+
 def test_does_it_add_up(engine, api):
     client, who, clock = api
     tid, uid = new_company(engine, client, who, clock)
@@ -116,8 +148,9 @@ def test_does_it_add_up(engine, api):
 
     got = ok(client.get(url, params=query))
     assert (got["counter_start"]["value"], got["counter_end"]["value"], got["difference"]) == (980, 30, -950)
-    assert (got["status"], got["parts"]) == ("explained", 48)
-    assert [(r["kind"], r["before"], r["after"], r["parts"]) for r in got["reasons"]] == [("reset", 998, 4, 998)]
+    assert (got["status"], got["parts"]) == ("explained", 50)         # 998 -> 4 is a wrap at 999 (brief 382): 6 parts
+    assert [(r["kind"], r["before"], r["after"], r["gave"], r["limit"], r["parts"]) for r in got["reasons"]] == [
+        ("wrap", 998, 4, 6, 999, 1000)]
     assert got["difference"] + sum(r["parts"] for r in got["reasons"]) == got["parts"]
     assert worked_out(p, floor_hour(END)) == before                       # it never changes a number
 

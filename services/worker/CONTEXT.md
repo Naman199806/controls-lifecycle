@@ -29,4 +29,6 @@ See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/
 
 `jobs_timeseries.py` `ts_maintenance` also removes old live values (brief 376), after keeping the result of any unopened machine test that needs them and storing the changeovers found in them. `store_changeovers` (hourly, brief 380) stores the finished ones and works a line's history out once.
 
+Brief 381: `python -m worker.move_values` (by hand, not scheduled) moves old live values to the narrow table; see `docs/runbooks/capacity.md`.
+
 Brief 377: a source that says it is something else raises one `connection_identity` alert to the connection alerts' audience.

@@ -41,6 +41,7 @@ from catch_up_server import _peak_mb
 STATES = {2: "idle", 3: "faulted"}
 TARGET_HOURS = 2.5
 FAIL_HOURS = 3.0
+FAIL_PAGE_SECONDS = 5.0           # 95th percentile of a page of the line while it catches up; the slowest is near 1.7 s
 LIVE_TARGET_S = 10.0
 
 
@@ -324,6 +325,10 @@ def main(argv: list[str] | None = None) -> int:
     (Path(a.out) / "week.md").write_text(text, encoding="utf-8")
     print(text)
     good = result["hours"] is not None and result["hours"] <= a.fail_hours
+    slow = {k: v for k, v in result["pages_p95_s"].items() if v > FAIL_PAGE_SECONDS}
+    if slow:
+        print(f"pages slower than {FAIL_PAGE_SECONDS:g} s while catching up: {slow}")
+        good = False
     return 0 if good and not result["wrong"] and not result["values_left"] else 1
 
 

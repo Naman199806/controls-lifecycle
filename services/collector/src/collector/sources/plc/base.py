@@ -104,7 +104,11 @@ class PlcSource(Source):
 
     async def browse(self, path: Optional[str] = None) -> list[Node]:
         # these protocols have no (safe, cheap) tag listing: offer the addresses set up on this PC
-        return [Node(t, t) for t in self.tags]
+        return [Node(t, t, data_type=self._data_type(t)) for t in self.tags]
+
+    def _data_type(self, address: str) -> Optional[str]:
+        """The integer type of a tag, when the address itself or a reply says it."""
+        return None
 
     async def read(self, addresses: Sequence[str]) -> list[Value]:
         if not self._up:

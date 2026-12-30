@@ -20,6 +20,11 @@ Rules, in plain words:
 * Counts. The difference between two readings of a counter is the parts made between them; a reading lower than
   the one before means the counter was reset, and the new value is the count since the reset. The parts go to
   the period in which the later reading falls (start exclusive, end inclusive).
+* Wraps (brief 382). A lower reading is a wrap, not a reset, when the one before it was within `NEAR_LIMIT` of a
+  known limit (`LIMITS`, narrowed by the data type the source reports) and the parts that gives (up to the limit,
+  one to start again, then the new reading) fit what the machine can make in that time at its ideal cycle
+  (`SPEED_MARGIN`, `SPEED_SLACK`). A signed counter starts again at its negative end. Anything else is a reset,
+  also when it cannot be told (no ideal cycle). A limit a person set, or "reset by hand", wins.
 * Periods. The window is split on the hour and on shift edges; with a shift calendar only shift time is in a
   period, so time between shifts is planned (not scheduled) and never a loss. Planned breaks are line-wide
   planned stops.
@@ -111,6 +116,95 @@ class StateRule:
 DEFAULT_STATE_RULE = StateRule()
 
 
+# ---- counters that start again (brief 382) ---------------------------------------------------
+
+LIMITS = (999, 9_999, 32_767, 65_535, 99_999, 999_999, 2_147_483_647, 4_294_967_295)
+NEAR_LIMIT = 0.10          # the last reading was within this share of the limit
+SPEED_MARGIN = 1.25        # parts may run this much over what the ideal cycle gives in the time between two readings,
+SPEED_SLACK = 2            # plus this many (readings are not taken on the exact instant)
+# the names OPC UA servers and PLCs give their integer types -> (highest value, signed)
+_TYPES = {
+    **dict.fromkeys(("int16", "int", "word [signed]", "i16"), (32_767, True)),
+    **dict.fromkeys(("uint16", "uint", "word", "u16"), (65_535, False)),
+    **dict.fromkeys(("int32", "dint", "counter", "i32"), (2_147_483_647, True)),
+    **dict.fromkeys(("uint32", "udint", "dword", "u32"), (4_294_967_295, False)),
+}
+
+
+@dataclass(frozen=True)
+class CounterRule:
+    """What is known about one counter: the data type its source reports, and what a person set."""
+    data_type: Optional[str] = None
+    limit: Optional[int] = None          # "starts again after N", set by a person
+    reset_by_hand: bool = False          # "it is reset by hand": every drop is a reset
+
+
+PLAIN_COUNTER = CounterRule()
+
+
+@dataclass(frozen=True)
+class CounterStep:
+    """The parts between two readings, and why. `why` is set on a reset: by_hand, not_near, no_speed or too_fast."""
+    kind: Literal["count", "wrap", "reset"]
+    parts: float
+    limit: Optional[int] = None
+    why: Optional[str] = None
+
+
+def counter_step(prev: float, cur: float, seconds: float, rule: CounterRule = PLAIN_COUNTER,
+                 ideal_cycle_seconds: Optional[float] = None) -> CounterStep:
+    """One step of a counter from `prev` to `cur`, `seconds` apart (see the module rules)."""
+    top, signed = _TYPES.get((rule.data_type or "").strip().lower(), (None, None))
+    possible = (None if not ideal_cycle_seconds
+                else max(seconds, 0.0) / ideal_cycle_seconds * SPEED_MARGIN + SPEED_SLACK)
+    since_reset = max(cur, 0.0)
+    if cur >= prev:
+        # a signed counter cleared by hand while negative would read as a huge run of parts
+        if prev < 0 <= cur and possible is not None and cur - prev > possible:
+            return CounterStep("reset", since_reset, why="too_fast")
+        return CounterStep("count", cur - prev)
+    if rule.reset_by_hand:
+        return CounterStep("reset", since_reset, why="by_hand")
+    if rule.limit is not None:
+        limits: tuple[int, ...] = (rule.limit,)
+    else:
+        limits = tuple(x for x in LIMITS if top is None or x <= top)
+    near: list[tuple[float, int]] = []
+    for limit in limits:
+        if prev > limit or cur > limit:
+            continue
+        if rule.limit is None and limit - prev > limit * NEAR_LIMIT:
+            continue
+        if cur >= 0:
+            near.append((limit - prev + 1 + cur, limit))
+        elif signed is not False and limit in (32_767, 2_147_483_647, rule.limit) and cur >= -limit - 1:
+            near.append((cur - prev + 2 * (limit + 1), limit))
+    if not near:
+        return CounterStep("reset", since_reset, why="not_near")
+    parts, limit = min(near)
+    if possible is None:
+        if rule.limit is None:
+            return CounterStep("reset", since_reset, limit=limit, why="no_speed")
+    elif parts > possible:
+        return CounterStep("reset", since_reset, limit=limit, why="too_fast")
+    return CounterStep("wrap", parts, limit=limit)
+
+
+def wraps_seen(drops: Iterable[tuple[float, datetime, float, datetime]], rule: CounterRule,
+               ideal_cycle_seconds: Optional[float]) -> tuple[Optional[int], int, Optional[datetime]]:
+    """Of the places a counter went down (value before, its time, value, its time): the limit found, how many times
+    it started again there, and when it last did."""
+    seen: dict[int, list[datetime]] = defaultdict(list)
+    for prev, prev_ts, cur, ts in drops:
+        got = counter_step(prev, cur, (ts - prev_ts).total_seconds(), rule, ideal_cycle_seconds)
+        if got.kind == "wrap":
+            seen[got.limit].append(ts)
+    if not seen:
+        return None, 0, None
+    limit = max(seen, key=lambda x: (len(seen[x]), x))
+    return limit, len(seen[limit]), max(seen[limit])
+
+
 @dataclass(frozen=True)
 class MachineConfig:
     machine_id: str
@@ -119,6 +213,8 @@ class MachineConfig:
     state_rule: StateRule = DEFAULT_STATE_RULE
     reasons: Mapping[str, str] = field(default_factory=dict)          # fault code -> text
     planned_codes: frozenset[str] = frozenset()                         # codes that mean a planned stop
+    good_counter: CounterRule = PLAIN_COUNTER
+    reject_counter: CounterRule = PLAIN_COUNTER
 
 
 # ---- outputs --------------------------------------------------------------------------------
@@ -163,6 +259,7 @@ class CountPeriod(_Frozen):
     ideal_cycle_seconds: Optional[float]
     resets: int
     skipped: int
+    wraps: int = 0                # times a counter started again at its limit
     refs: list[str]               # good counter readings that gave the count (first, last)
     reject_refs: list[str]
 
@@ -352,8 +449,9 @@ def _number(v: Any) -> Optional[float]:
     return f if math.isfinite(f) else None
 
 
-def _deltas(readings: list[Signal]) -> tuple[list[tuple[datetime, float, Signal, Signal]], int, int]:
-    """(ts, parts, previous reading, this reading) for each step; resets and skipped (non-numeric) counted."""
+def _deltas(readings: list[Signal], rule: CounterRule = PLAIN_COUNTER, ideal: Optional[float] = None
+            ) -> tuple[list[tuple[datetime, float, Signal, Signal, CounterStep]], int, int]:
+    """(ts, parts, previous reading, this reading, the step) for each step; resets and skipped (non-numeric) counted."""
     out = []
     resets = skipped = 0
     prev: Optional[tuple[float, Signal]] = None
@@ -363,12 +461,9 @@ def _deltas(readings: list[Signal]) -> tuple[list[tuple[datetime, float, Signal,
             skipped += 1
             continue
         if prev is not None:
-            if v >= prev[0]:
-                d = v - prev[0]
-            else:
-                d = v
-                resets += 1
-            out.append((s.ts, d, prev[1], s))
+            step = counter_step(prev[0], v, (s.ts - prev[1].ts).total_seconds(), rule, ideal)
+            resets += step.kind == "reset"
+            out.append((s.ts, step.parts, prev[1], s, step))
         prev = (v, s)
     return out, resets, skipped
 
@@ -384,8 +479,9 @@ def count_periods(signals: Sequence[Signal], machines: Sequence[MachineConfig],
     for m in sorted(machines, key=lambda m: m.machine_id):
         if m.machine_id not in goods and m.machine_id not in rejects:
             continue
-        g, g_resets, g_skip = _deltas(goods.get(m.machine_id, []))
-        r, r_resets, r_skip = _deltas(rejects.get(m.machine_id, []))
+        g, g_resets, g_skip = _deltas(goods.get(m.machine_id, []), m.good_counter, m.ideal_cycle_seconds)
+        r, r_resets, r_skip = _deltas(rejects.get(m.machine_id, []), m.reject_counter, m.ideal_cycle_seconds)
+        wraps = sum(x[4].kind == "wrap" for x in (*g, *r))
         # parts made across a stretch that was not read are not put in any period
         g = [x for x in g if not any(x[2].ts < ge and x[0] > gs for gs, ge in gaps)]
         r = [x for x in r if not any(x[2].ts < ge and x[0] > gs for gs, ge in gaps)]
@@ -397,7 +493,7 @@ def count_periods(signals: Sequence[Signal], machines: Sequence[MachineConfig],
                 machine_id=m.machine_id, line_id=m.line_id, shift=label, start=a, end=b,
                 good=int(round(sum(x[1] for x in gi))), reject=int(round(sum(x[1] for x in ri))),
                 ideal_cycle_seconds=m.ideal_cycle_seconds,
-                resets=(g_resets + r_resets) if first else 0, skipped=(g_skip + r_skip) if first else 0,
+                resets=(g_resets + r_resets) if first else 0, skipped=(g_skip + r_skip) if first else 0, wraps=wraps if first else 0,
                 refs=[gi[0][2].ref, gi[-1][3].ref] if gi else [],
                 reject_refs=[ri[0][2].ref, ri[-1][3].ref] if ri else []))
             first = False
@@ -419,12 +515,15 @@ class CounterReading(_Frozen):
 
 class AddUpReason(_Frozen):
     """One thing that makes the parts counted differ from the counter's difference, and by how many parts."""
-    kind: Literal["reset", "not_read", "first_reading_late"]
+    kind: Literal["reset", "wrap", "not_read", "first_reading_late"]
     start: datetime
     end: datetime
     before: int
     after: int
     parts: int                    # counted minus difference, from this cause alone
+    gave: Optional[int] = None    # the parts counted between the two readings (a wrap or a reset)
+    limit: Optional[int] = None   # the limit it started again after, or was near
+    why: Optional[str] = None     # why a drop was taken as a reset
 
 
 class AddUp(_Frozen):
@@ -436,7 +535,8 @@ class AddUp(_Frozen):
 
 
 def add_up(readings: Sequence[Signal], start: datetime, end: datetime,
-           gaps: Sequence[tuple[datetime, datetime]] = ()) -> AddUp:
+           gaps: Sequence[tuple[datetime, datetime]] = (), *, counter: CounterRule = PLAIN_COUNTER,
+          ideal_cycle_seconds: Optional[float] = None) -> AddUp:
     """One counter over (start, end]: its reading at both ends, the difference, the parts the counting rule gives, and
     what lies between the two numbers: ``difference + sum(reason.parts) == counted``. Only reads; changes nothing."""
     ordered = sorted((s for s in readings if s.ts <= end and _number(s.value) is not None), key=Signal._key)
@@ -454,7 +554,7 @@ def add_up(readings: Sequence[Signal], start: datetime, end: datetime,
         reasons.append(AddUpReason(kind="first_reading_late", start=start, end=first.at, before=first.value,
                                    after=first.value, parts=0))
     counted = 0
-    for ts, parts, prev, now in _deltas(own)[0]:
+    for ts, parts, prev, now, step in _deltas(own, counter, ideal_cycle_seconds)[0]:
         a, b = reading(prev), reading(now)
         cut = next(((gs, ge) for gs, ge in _merged(gaps) if prev.ts < ge and ts > gs), None)
         if cut:
@@ -463,9 +563,10 @@ def add_up(readings: Sequence[Signal], start: datetime, end: datetime,
                                            parts=a.value - b.value))
             continue
         counted += int(round(parts))
-        if b.value < a.value:
-            reasons.append(AddUpReason(kind="reset", start=prev.ts, end=ts, before=a.value, after=b.value,
-                                       parts=a.value))
+        if step.kind != "count":
+            gave = int(round(parts))
+            reasons.append(AddUpReason(kind=step.kind, start=prev.ts, end=ts, before=a.value, after=b.value,
+                                       parts=gave - (b.value - a.value), gave=gave, limit=step.limit, why=step.why))
     return AddUp(first=first, last=last, difference=last.value - first.value, counted=counted, reasons=tuple(reasons))
 
 
@@ -534,6 +635,9 @@ def report(signals: Sequence[Signal], machines: Sequence[MachineConfig], *, star
     resets = sum(c.resets for c in counts)
     if resets:
         warnings.append(f"{resets} counter reset(s) seen: counted from zero after each reset")
+    wraps = sum(c.wraps for c in counts)
+    if wraps:
+        warnings.append(f"{wraps} counter roll-over(s) seen: counted through the limit")
     line = kpi.oee(periods, stops, key="line")
     if not counted or any(not m.ideal_cycle_seconds for m in machines if m.machine_id in counted):
         line = _unknown_perf(line)        # a line OEE missing a machine's parts or ideal cycle would read low
@@ -655,7 +759,7 @@ __all__ = [
     "DEFAULT_STATE_RULE", "Gap", "Health", "IDLE_TEXT", "MachineConfig", "MachineKpi", "REASON_GRACE", "ROLES",
     "RunEvent", "CountPeriod", "Signal", "SignalReport", "StateRule", "Suggestion", "assess_health",
     "build_events", "count_periods", "report", "AddUp", "AddUpReason", "CounterReading", "add_up", "split_periods", "suggest_roles", "to_periods", "to_stops",
-    "without_gaps",
+    "without_gaps", "CounterRule", "CounterStep", "LIMITS", "PLAIN_COUNTER", "counter_step", "wraps_seen",
 ]
 
 
@@ -668,6 +772,10 @@ def machine_configs(rows: Sequence[Any], line_id: Any) -> tuple[list["MachineCon
         cfg = by_machine.setdefault(mid, {})
         addr[r.address] = (str(mid), r.role)
         p = r.params or {}
+        if r.role in ("good_count", "reject_count"):
+            cfg["good_counter" if r.role == "good_count" else "reject_counter"] = CounterRule(
+                data_type=getattr(r, "data_type", None), limit=getattr(r, "counter_limit", None),
+                reset_by_hand=bool(getattr(r, "counter_reset_by_hand", False)))
         if r.role == "run_state" and any(p.get(k) for k in ("running", "stopped", "faulted", "idle")):
             cfg["state_rule"] = StateRule(**{k: tuple(p.get(k) or ()) for k in ("running", "stopped", "faulted",
                                                                                    "idle")})

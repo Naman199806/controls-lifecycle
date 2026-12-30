@@ -178,7 +178,9 @@ class Uplink:
         return m
 
     def send_browse(self, nodes: Sequence[Node], *, ok: bool, error: Optional[str] = None) -> None:
-        body = {"ok": ok, "error": error, "items": [{"address": n.address, "name": n.name} for n in nodes]}
+        body = {"ok": ok, "error": error, "items": [
+            {"address": n.address, "name": n.name, **({"data_type": n.data_type} if n.data_type else {})}
+            for n in nodes]}
         self._http.post(self._path("browse"), json=body).raise_for_status()
 
     def check_ntp(self) -> None:

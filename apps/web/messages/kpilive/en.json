@@ -116,6 +116,10 @@
   "kpilive.adds_cannot_two_counters": "Cannot say: two connections read a counter for this machine.",
   "kpilive.adds_why_label": "Why they differ",
   "kpilive.adds_why_reset": "At {to} the counter went back from {before} to {after} (reset or rolled over). We count from zero from there: {parts}.",
+  "kpilive.adds_why_wrap": "At {to} the counter started again after {limit}: it read {before}, then {after}. We counted {gave} parts between those two readings ({parts} against the difference).",
+  "kpilive.adds_unsure_by_hand": "A person set this counter as reset by hand.",
+  "kpilive.adds_unsure_no_speed": "It was near {limit}, but with no ideal cycle time we cannot tell whether it rolled over, so it is a reset.",
+  "kpilive.adds_unsure_too_fast": "The machine could not have made enough parts in that time to roll over, so it is a reset.",
   "kpilive.adds_why_not_read": "Not read from {from} to {to}: the counter went from {before} to {after}. We do not put those parts in any hour: {parts}.",
   "kpilive.adds_why_first_reading_late": "Nothing was read before this shift: we start at the first reading, {after} at {to} ({parts}).",
   "kpilive.adds_why_hours_differ": "Our stored hours and the readings differ by {parts}. Values may still be on their way from the plant PC."

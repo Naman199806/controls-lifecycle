@@ -6,10 +6,10 @@ import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { MeHub } from "@/features/me-hub/me-hub";
 import { Overview } from "@/features/me-hub/overview";
 import { PageSkeleton } from "@/components/ui/skeleton";
-import { DisplaySettings } from "@/features/settings-forms/display-settings";
 
 // Brief 245: only the tab on screen is loaded; the others come on demand (with 239's skeleton while they do).
 const tabLoading = () => <PageSkeleton shape="cards" />;
+const DisplaySettings = dynamic(() => import("@/features/settings-forms/display-settings").then((m) => m.DisplaySettings), { loading: tabLoading });
 const FloorModeSettings = dynamic(() => import("@/features/floor-mode/floor-mode-settings").then((m) => m.FloorModeSettings), { loading: tabLoading });
 const GoalsRoute = dynamic(() => import("@/app/goals/page"), { loading: tabLoading });
 const MyWorkPage = dynamic(() => import("@/app/my-work/page"), { loading: tabLoading });

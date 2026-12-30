@@ -173,6 +173,7 @@ def test_one_machine_runs(engine, monkeypatch):
     assert kept["kept_at"] and (kept["lines"], kept["stops"]) == (good["lines"], good["stops"])
     with engine.begin() as conn:
         conn.execute(text("delete from connection_signal where connection_id = :c"), {"c": cid})
+        conn.execute(text("delete from connection_series where connection_id = :c"), {"c": cid})
     assert c.put(f"/connections/{cid}/map", json={"items": []}).status_code == 200
     clock["now"] = at(60 * 24 * 90)
     assert c.get(f"/machine-tests/{run_id}").json() == kept

@@ -86,8 +86,8 @@ def signals(s: TenantSession, connection_id: UUID, address: str, start: datetime
     bounded stretch and may leave none out); else the newest ``MAX_SIGNALS``."""
     if every:
         return [(r.ts, r.value) for r in connections.signals_between(s, connection_id, start, end, addresses=[address])]
-    got = rows(s, "select ts, value_num, value_text from connection_signal where connection_id = :c and address = :a "
-                  "and ts >= :s and ts < :e order by ts desc limit :n",
+    got = rows(s, "select ts, value_num, value_text from "
+                  f"{connections.first_values(':c', ':a', 'ts >= :s and ts < :e', limit=':n')} x order by ts desc",
                c=connection_id, a=address, s=start, e=end, n=MAX_SIGNALS)
     return [(r.ts, r.value_num if r.value_num is not None else r.value_text) for r in reversed(got)]
 
@@ -209,7 +209,7 @@ def keep_upto(s: Any, line_id: UUID, upto: datetime) -> None:
 
 
 def oldest_value(s: Any, connection_id: UUID, addresses: Sequence[str]) -> Optional[datetime]:
-    got = [one_or_none(s, "select min(ts) as a from connection_signal where connection_id = :c and address = :a",
+    got = [one_or_none(s, f"select min(ts) as a from {connections.first_values(':c', ':a', newest=False)} x",
                        c=connection_id, a=x).a for x in addresses]
     return min((t for t in got if t is not None), default=None)
 
