@@ -117,6 +117,11 @@ test.describe("My work on a phone @ 390", () => {
 test.describe("the two new roles", () => {
   const primary = (page: Page) => page.getByRole("navigation", { name: "Primary" });
   const pins = (page: Page) => primary(page).locator("[data-nav-pins] a");
+  /** The department's pages are under All pages, whose links are only there once it is open. */
+  const area = async (page: Page) => {
+    await primary(page).getByRole("button", { name: /^All pages/ }).click();
+    return primary(page).locator('[data-nav-section="area"] a');
+  };
 
   test("the Role control offers five roles and Quality sees its department's pages", async ({ page }) => {
     await seeded(page, {}, "quality");
@@ -125,7 +130,7 @@ test.describe("the two new roles", () => {
     await expect(role).toHaveValue("quality");
     await expect(role.locator("option")).toHaveText(["Line owner", "Plant manager", "Maintenance", "Quality", "Controls"]);
     await expect(pins(page)).toHaveText(["Home"]);                                    // brief 246: the department section holds its pages
-    await expect(primary(page).locator('[data-nav-section="area"] a')).toHaveText(["My lines", "Tickets", "Incidents", "Operator rounds", "Line book", /^Weekly review/, "Reports"]);
+    await expect(await area(page)).toHaveText(["My lines", "Tickets", "Incidents", "Operator rounds", "Line book", /^Weekly review/, "Reports"]);
   });
 
   test("Controls starts with the data pages, and a page outside the role still opens with a banner", async ({ page }) => {
@@ -133,7 +138,7 @@ test.describe("the two new roles", () => {
     await page.goto("/");
     await expect(page.getByRole("combobox", { name: "Role" })).toHaveValue("controls");
     await expect(pins(page)).toHaveText(["Home"]);
-    await expect(primary(page).locator('[data-nav-section="area"] a')).toHaveText(["Machines", "What changed", "HMI screens", "Connect data", "Data health", "Tickets", "Line book"]);
+    await expect(await area(page)).toHaveText(["Machines", "What changed", "HMI screens", "Connect data", "Data health", "Tickets", "Line book"]);
     // The company owner never gets the role banner (brief 330): open the page as a plain member.
     await page.addInitScript(() => window.localStorage.setItem("cl.active-tenant.v1", "0193a000-0000-7000-8000-0000lakeside"));
     await page.goto("/spares");
