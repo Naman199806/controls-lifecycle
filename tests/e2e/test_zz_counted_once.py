@@ -101,6 +101,18 @@ def test_the_daily_job_keeps_what_the_plant_pc_still_holds(engine, api):
     assert parts(runs, "Filler")[0] == 20
 
 
+def test_the_daily_job_keeps_what_the_hours_before_a_waiting_value_need(engine, api):
+    """The hours between the last value worked out and the first one waiting are finished only with the waiting one. The
+    job had removed the values before it by then: the hour stayed two seconds long and the ones after it were missing."""
+    first = (*FIRST, v(59.99, "State", 0))
+    waiting = (v(120, "State", 0),)
+    then = (v(185, "State", 0), v(1559, "State", 0), v(1560, "State", 0))
+    (_stops, runs), _p = both_ways(engine, api, [
+        Upload(first), Upload(waiting, after=timedelta(hours=2)), Upload(then, job=True), Upload(tuple(LAST))], raw_days=1)
+    covered = sorted((a, b) for _m, a, b, *_ in runs)
+    assert covered[0][0] == START and all(x[1] == y[0] for x, y in zip(covered, covered[1:]))
+
+
 def test_does_it_add_up(engine, api):
     client, who, clock = api
     tid, uid = new_company(engine, client, who, clock)

@@ -281,11 +281,12 @@ def first_values(connection: str, address: str, where: str = "true", *, newest: 
     return f"(select * from (({new} {order}) union all ({old} {order})) both_halves {order})"
 
 
-def newest_ts(connection: str) -> str:
-    """The time of the newest value of a connection: one index probe for each of its signals."""
+def newest_ts(connection: str, before: str = "'infinity'") -> str:
+    """The time of the newest value of a connection (before ``before``): one index probe for each of its signals."""
     return ("greatest((select max(m.ts) from connection_series k cross join lateral (select v.ts from connection_value v "
-            f"where v.series_id = k.id order by v.ts desc limit 1) m where k.connection_id = {connection}), "
-            f"(select max(o.ts) from connection_signal o where o.connection_id = {connection}))")
+            f"where v.series_id = k.id and v.ts < {before} order by v.ts desc limit 1) m "
+            f"where k.connection_id = {connection}), (select max(o.ts) from connection_signal o "
+            f"where o.connection_id = {connection} and o.ts < {before}))")
 
 
 def _first_ts_after(connection: str, at_: str) -> str:
@@ -516,8 +517,8 @@ def counter_drops(s: TenantSession, connection_id: UUID, address: str) -> list[t
     """Where this counter's held values went down: (value before, its time, value, its time), newest first."""
     require_visible(s, "connection", connection_id)
     got = rows(s, "select pv, pts, value_num, ts from (select value_num, ts, lag(value_num) over w as pv, "
-                  "lag(ts) over w as pts from connection_signal where connection_id = :c and address = :a "
-                  "and value_num is not null window w as (order by ts)) x where value_num < pv "
+                  f"lag(ts) over w as pts from {values_at(':c', ':a', 'value_num is not null')} both_ "
+                  "window w as (order by ts)) x where value_num < pv "
                   "order by ts desc limit :n", c=connection_id, a=address, n=MAX_DROPS)
     return [(r.pv, r.pts, r.value_num, r.ts) for r in got]
 
@@ -525,7 +526,7 @@ def counter_drops(s: TenantSession, connection_id: UUID, address: str) -> list[t
 def first_signal_at(s: TenantSession, connection_id: UUID) -> Optional[datetime]:
     """The source time of the oldest raw value still held."""
     require_visible(s, "connection", connection_id)
-    r = one_or_none(s, "select min(ts) as at from connection_signal where connection_id = :c", c=connection_id)
+    r = one_or_none(s, f"select {_first_ts_after(':c', "'-infinity'")} as at", c=connection_id)
     return r.at if r is not None else None
 
 
@@ -862,11 +863,15 @@ _OFFSET_SQL = ("coalesce((select k.seconds from clock_correction k where k.conne
                "then cast(c.health->'clock'->>'offset_s' as double precision) end, 0)")
 
 
-#: up to where this connection's values are in and worked out (least() leaves nulls aside). ``holds_from`` is the oldest
-#: value the plant PC says it has still to send, written by the API only when it reads as a time (brief 379)
-_RECEIVED_SQL = (f"least({newest_ts('c.id')}, "
-                 "(select least(u.from_ts, u.pending_from) from connection_catch_up u where u.connection_id = c.id "
-                 "and u.done_at is null), cast(c.health->>'holds_from' as timestamptz))")
+#: where the first value begins that is still to come or to be worked out; null when nothing is waiting. ``holds_from`` is
+#: the oldest value the plant PC says it has still to send, written by the API only when it reads as a time (brief 379)
+_WAITING_SQL = ("least((select least(u.from_ts, u.pending_from) from connection_catch_up u where u.connection_id = c.id "
+                "and u.done_at is null), cast(c.health->>'holds_from' as timestamptz))")
+#: up to where this connection's values are in and worked out: its newest value, or the newest one before what is
+#: waiting. Not the waiting value itself: the hours between the two are finished only when it is worked out, and need the
+#: values before them. (least() leaves nulls aside)
+_RECEIVED_SQL = (f"(select case when w.at_ is null then {newest_ts('c.id')} "
+                 f"else least(w.at_, {newest_ts('c.id', 'w.at_')}) end from (select {_WAITING_SQL} as at_) w)")
 
 
 def removal_targets(s: ServiceSession, connection_id: Optional[UUID] = None) -> list[RemovalTarget]:

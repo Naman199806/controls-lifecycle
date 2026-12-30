@@ -184,3 +184,23 @@ def test_a_value_takes_at_most_a_third(clean, a):
     assert n == 60_000
     print(f"bytes per value: {size / n:.1f}")
     assert size / n <= 338 / 3
+
+
+def test_nothing_reads_the_old_table_alone():
+    """While values move, a reader of only one table misses some: two of brief 382's did when the briefs met."""
+    import ast
+    from pathlib import Path
+
+    import store
+
+    root = Path(store.__file__).parent
+    only_old = {"old_connections", "old_addresses", "move_batch"}                   # the move itself
+    for path in sorted(root.rglob("*.py")):
+        src = path.read_text(encoding="utf-8")
+        for fn in (n for n in ast.walk(ast.parse(src)) if isinstance(n, ast.FunctionDef)):
+            sql = " ".join(c.value for c in ast.walk(fn) if isinstance(c, ast.Constant) and isinstance(c.value, str)
+                           and c is not (fn.body[0].value if isinstance(fn.body[0], ast.Expr) else None))
+            both = "connection_value" in sql or {"values_at", "first_values", "newest_ts"} & {
+                n.id for n in ast.walk(fn) if isinstance(n, ast.Name)}
+            if "from connection_signal " in sql and not both and fn.name not in only_old:
+                raise AssertionError(f"{path.name}: {fn.name} reads connection_signal without connection_value")

@@ -82,7 +82,8 @@ def test_an_outage_longer_than_the_setting_stops_the_line_at_what_was_received(a
         _save(s, c, "count", 49, 48, 0)                          # it is back: old values and, beside them, new ones
     apply_live_retention(engine, now=NOW)
     with a() as s:
-        assert {48, 49} <= set(_ages(s, c)) and cn.kept_from(s, [c.id]) == last + timedelta(hours=1)
+        # not even up to where the catch-up began: the hour of the last value before it is finished with what is coming
+        assert {48, 49, 50} <= set(_ages(s, c)) and cn.kept_from(s, [c.id]) == last
     with service_session(engine) as s:
         assert {r["tenant_id"]: r for r in retention_health(s, now=NOW)}[str(tenants[0].tenant_id)]["live_oldest"] is None
         execute_done = "update connection_catch_up set done_at = now() where connection_id = :c"
