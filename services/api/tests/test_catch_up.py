@@ -226,6 +226,23 @@ def test_two_hours_of_newer_values_sent_first_do_not_stretch_a_rebuild_over_the_
     assert conns.catch_up.rows[0].ahead_from == at(10)
 
 
+def test_batches_that_overlap_by_a_moment_do_not_work_out_the_whole_outage_each_time(env, clock):
+    """Two batches of one backlog nearly always overlap by a fraction of a second. Each of them then worked out
+    everything up to now: a week took 3.7 hours in place of two."""
+    c, _who, _conns, _kpis, _inc, ids = env
+    values, cid = day(), on(c, ids)
+    clock[0] = at(24 * 7)
+    post(c, cid, [(values[0][0], clock[0], values[0][2])], late=False, waiting=at(0), depth=len(values))
+    spans = []
+    for i in range(0, len(values), 40):
+        batch = list(values[i:i + 40])
+        if i:
+            batch[0] = (batch[0][0], values[i - 1][1] - timedelta(milliseconds=150), batch[0][2])
+        spans.append(post(c, cid, batch, late=True, depth=len(values) - i, waiting=batch[0][1])["rebuilt"])
+    took = [datetime.fromisoformat(x["end"]) - datetime.fromisoformat(x["start"]) for x in spans if x]
+    assert len(took) > 3 and max(took[:-1]) <= timedelta(hours=5), took
+
+
 # ---- a stop running where the window opens -----------------------------------------------------------------------
 
 STATE, FAULT, GOOD = (f"ns=2;s=Filler3.{x}" for x in ("State", "Fault", "Good"))
