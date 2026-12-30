@@ -24,6 +24,8 @@ def play(name: str) -> str:
 
 
 @pytest.mark.parametrize("name", scenario_names())
-def test_same_seed_stores_the_same_stops_twice(name):
+def test_same_seed_stores_the_same_stops_twice(name, caplog):
     first, second = play(name), play(name)
+    broke = [r for r in caplog.records if r.name == "api.errors" and r.getMessage() == "unhandled_exception"]
+    assert not broke, f"{name}: the rig's API answered {len(broke)} calls with an error of its own"     # a stand-in is missing
     assert first == second, f"{name}: two runs of the same seed stored different data"
