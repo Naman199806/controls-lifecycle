@@ -299,3 +299,18 @@ def test_a_stop_across_a_gap_keeps_the_reason_it_began_with(engine, api):
         history=(history, {(m, utc(24, 18)): 0 for m in ("Capper", "Filler")}), collector_says_when_it_was_reading=False,
         shift_calendar=False, last_reading=timedelta(0), not_read=[(gap, 1)],
         uploads=([Upload(tuple(history), after=timedelta(seconds=2))], False)), unread=True)
+
+
+def test_a_stop_whose_values_were_removed_does_not_run_on_through_a_gap(engine, api):
+    """Found Dec 31, 2026: both machines stood before, during and after three hours nothing was read. The values were
+    removed before the next upload, and the stop from before the gap was carried on straight through it."""
+    history = [Value(m, tag, utc(24, 18), v) for m in ("Capper", "Filler") for tag, v in (("Good", 0), ("State", 1))]
+    history += [Value("Capper", "State", utc(24, 18, 1), 0), Value("Filler", "State", utc(24, 18, 1), 0),
+                Value("Capper", "State", utc(24, 19) - US, 0), Value("Capper", "State", utc(24, 22), 0)]
+    later = Value("Capper", "State", utc(25, 19), 0)
+    check(engine, api, Fixed(
+        history=([*history, later], {(m, utc(24, 18)): 0 for m in ("Capper", "Filler")}),
+        collector_says_when_it_was_reading=False, shift_calendar=False, last_reading=timedelta(0),
+        not_read=[(utc(24, 19), 180)],
+        uploads=([Upload(tuple(history), after=timedelta(seconds=2)),
+                  Upload((later,), after=timedelta(seconds=2), job=True)], True)), unread=True)

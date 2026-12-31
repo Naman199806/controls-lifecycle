@@ -28,7 +28,7 @@ import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
-from typing import Any, Optional
+from typing import Any, NamedTuple, Optional
 from uuid import UUID
 
 from ._sql import execute, one_or_none, require_visible, rows
@@ -1058,6 +1058,21 @@ def extend_stop(s: TenantSession, connection_id: UUID, machine_id: UUID, started
                "machine_id = :m and started_at = :a", c=connection_id, m=machine_id, a=started_at, e=ended_at)
 
 
+class HeldStop(NamedTuple):
+    state: Optional[str]
+    reason_code: Optional[str]
+    reason_text: Optional[str]
+    planned: bool
+
+
+def held_stop(s: TenantSession, connection_id: UUID, machine_id: UUID, started_at: datetime) -> Optional[HeldStop]:
+    """What a derived stop says of itself, for one whose values were removed."""
+    r = one_or_none(s, "select live_state, reason_code, reason_text, planned from downtime_event where "
+                       "connection_id = :c and machine_id = :m and started_at = :a limit 1",
+                    c=connection_id, m=machine_id, a=started_at)
+    return None if r is None else HeldStop(r.live_state, r.reason_code, r.reason_text, r.planned)
+
+
 def newest_stop_states(s: TenantSession, connection_id: UUID, at_: datetime) -> dict[UUID, Optional[str]]:
     """Machine -> the state (stopped / faulted / none) of its newest derived stop that starts before `at_`."""
     got = rows(s, "select distinct on (machine_id) machine_id, live_state from downtime_event where connection_id = :c "
@@ -1325,7 +1340,7 @@ __all__ = [
     "LatestValue", "approve_signals", "latest_values", "read_candidates", "remove_approved", "save_browse", "save_map", "save_signals", "set_automation", "set_health", "set_live_states", "set_status", "source_lag",
     "signals_between", "touch_live", "unread_now",
     "timestamps_since",
-    "REMOVE_BATCH", "Removed", "RemovalTarget", "behind_values", "extend_stop", "kept_from", "mark_removed",
+    "REMOVE_BATCH", "Removed", "RemovalTarget", "behind_values", "extend_stop", "HeldStop", "held_stop", "kept_from", "mark_removed",
     "newest_stop_states", "removable", "removal_line", "removal_targets", "remove_batch", "removed_values",
     "MOVE_BATCH", "first_values", "move_batch", "newest_ts", "old_addresses", "old_connections", "start_new_writes", "values_at",
     "writes_new",

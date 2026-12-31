@@ -46,6 +46,6 @@ def test_a_stop_carried_past_the_line_is_the_one_with_the_same_state():
     other = uuid.uuid4()
     st = N(newest_stop_states=lambda s, cid, at: {MID: "stopped", other: "faulted"})
     built = [stop(MID, "stopped", ws), stop(other, "stopped", ws), stop(MID, "stopped", ws + timedelta(hours=1))]
-    got = connections._carried_on(st, None, N(id=CID), {MID: (ws, ws), other: (ws, ws)}, built, ws)
+    got = connections._carried_on(st, None, N(id=CID), {MID: (ws, ws), other: (ws, ws)}, built, ws, [])
     assert got == {MID: built[0]}
-    assert connections._carried_on(st, None, N(id=CID), {}, built, ws) == {}
+    assert connections._carried_on(st, None, N(id=CID), {}, built, ws, []) == {}
