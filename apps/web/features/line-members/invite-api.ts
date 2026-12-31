@@ -24,6 +24,7 @@ export async function sendInvites(
       const r = await inviteMember(tenantId, body);
       const rec: InviteRecord = {
         id: r.invite.id, email: r.invite.email, persona: preset.persona, job: preset.job, lineIds: preset.lineIds, token: r.token,
+        plant: preset.plant, lineNames: preset.lineNames,
         link: buildInviteLink(origin, r.token, { ...preset, companyId: tenantId }),
         createdAt: new Date().toISOString(), expiresAt: r.invite.expires_at,
       };
@@ -38,7 +39,7 @@ export async function sendInvites(
 
 /** A fresh link for the same person, role and lines. The older link is dropped from the list. */
 export async function resendInvite(tenantId: string, rec: InviteRecord, by: string, company: string): Promise<InviteRecord> {
-  const r = await sendInvites(tenantId, [rec.email], { persona: rec.persona, job: rec.job, lineIds: rec.lineIds, by, company });
+  const r = await sendInvites(tenantId, [rec.email], { persona: rec.persona, job: rec.job, lineIds: rec.lineIds, plant: rec.plant, lineNames: rec.lineNames, by, company });
   if (r.failed.length) throw new Error(r.failed[0].message);
   return r.sent[0];
 }

@@ -77,7 +77,8 @@ class Newcomer:
         return uuid.uuid5(_NS, f"newcomer-{self.key}")
 
 
-NEWCOMERS: tuple[Newcomer, ...] = (Newcomer("admin", "Sample Admin"), Newcomer("operator", "Sample Operator"))
+NEWCOMERS: tuple[Newcomer, ...] = (Newcomer("admin", "Sample Admin"), Newcomer("operator", "Sample Operator"),
+                                  Newcomer("invitee", "Sample Invitee"))   # brief 385: invited by the demo owner
 
 
 def roster() -> tuple[Person, ...]:

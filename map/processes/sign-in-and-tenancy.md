@@ -30,7 +30,7 @@ A collector's key (only `ingest:write` and `jobs:read`) is also held to the coll
 
 ## In the browser
 
-Nothing that needs a session is sent before it is known, and nothing that needs a company before there is one (brief 384). A new public request goes in `apps/web/lib/api/public-requests.ts`, else `z-public-pages.stack.ts` fails.
+Nothing that needs a session is sent before it is known, and nothing that needs a company before there is one (brief 384). A new public request goes in `apps/web/lib/api/public-requests.ts`, else `z-public-pages.stack.ts` fails. The sign-in page, the invite and the first setup show who invited from the link alone (`features/line-members/invite-logic.ts`); those words are never trusted for access. A refused invite is always "not found": the page does not say why (brief 385; `z-first-pages.stack.ts`).
 
 ## If you change this
 

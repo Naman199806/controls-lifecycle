@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DISPLAY_KEY, parseDisplay } from "../floor/display";
-import { endAccount, LOCALE_KEY, recordChoice, syncAccount, type AccountIo, type AccountSettings, type Choice } from "./account";
+import { endAccount, LOCALE_KEY, recordChoice, rememberSignInChoice, SIGN_IN_CHOICE_MS, syncAccount, type AccountIo, type AccountSettings, type Choice } from "./account";
 import { GLOVE_CHOSEN_KEY } from "./prefs";
 
 function memory(init: Record<string, string> = {}) {
@@ -115,5 +115,31 @@ test("a company default of Spanish applies only where neither the person nor the
 test("an answer that arrives after sign-out changes nothing", async () => {
   const s = memory({ [LOCALE_KEY]: "en" });
   await syncAccount(s, "ana", { get: async () => { endAccount(s); return { ...NONE, locale: "es" }; }, put: async () => {} });
+  assert.equal(s.getItem(LOCALE_KEY), "en");
+});
+
+test("the language picked at sign-in is kept for the person, once, and not forever (brief 385)", async () => {
+  const api = server({ ana: { ...NONE, locale: "en" } });
+  const s = memory({ [LOCALE_KEY]: "es" });
+  rememberSignInChoice(s, "es", 1_000);
+  await syncAccount(s, "ana", api.as("ana"), 2_000);
+  assert.deepEqual(api.sent, [{ locale: "es" }]);
+  assert.equal(s.getItem(LOCALE_KEY), "es");
+  await syncAccount(s, "ana", api.as("ana"), 3_000);
+  assert.equal(api.sent.length, 1);
+
+  const later = memory();
+  rememberSignInChoice(later, "es", 1_000);
+  const other = server({ bo: { ...NONE, locale: "en" } });
+  await syncAccount(later, "bo", other.as("bo"), 1_000 + SIGN_IN_CHOICE_MS + 1);
+  assert.deepEqual(other.sent, []);
+  assert.equal(later.getItem(LOCALE_KEY), "en");
+});
+
+test("with nothing picked at sign-in the person's own setting wins", async () => {
+  const api = server({ ana: { ...NONE, locale: "en" } });
+  const s = memory({ [LOCALE_KEY]: "es" });
+  await syncAccount(s, "ana", api.as("ana"), 2_000);
+  assert.deepEqual(api.sent, []);
   assert.equal(s.getItem(LOCALE_KEY), "en");
 });

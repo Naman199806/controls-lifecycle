@@ -6,17 +6,21 @@ import type { ReactNode } from "react";
 import { cx } from "@/components/ui/primitives";
 
 /** Numbered progress indicator for a short wizard. */
-export function Stepper({ steps, current }: { steps: string[]; current: number }) {
+export function Stepper({ steps, current, text }: {
+  steps: string[]; current: number;
+  /** The words around the steps, when the page is not in English. */
+  text?: { nav: string; position: string; done: string; here: string };
+}) {
   return (
-    <nav aria-label="Progress">
-      <p className="mb-2 text-xs font-medium text-ink-muted">Step {current} of {steps.length}</p>
+    <nav aria-label={text?.nav ?? "Progress"}>
+      <p className="mb-2 text-xs font-medium text-ink-muted">{text?.position ?? `Step ${current} of ${steps.length}`}</p>
       <ol className="flex items-center gap-2">
         {steps.map((label, i) => {
           const n = i + 1;
           const done = n < current;
           const here = n === current;
           return (
-            <li key={label} className={cx("flex min-w-0 items-center gap-2", here ? "flex-none sm:flex-1" : "flex-1")} aria-current={here ? "step" : undefined}>
+            <li key={label} className={cx("flex min-w-0 items-center gap-2", here ? "flex-none lg:flex-1" : "flex-1")} aria-current={here ? "step" : undefined}>
               <span
                 className={cx(
                   "flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums",
@@ -26,10 +30,10 @@ export function Stepper({ steps, current }: { steps: string[]; current: number }
                 )}
               >
                 {done ? <CheckIcon /> : n}
-                <span className="sr-only">{done ? " (done)" : here ? " (current)" : ""}</span>
+                <span className="sr-only">{done ? ` (${text?.done ?? "done"})` : here ? ` (${text?.here ?? "current"})` : ""}</span>
               </span>
-              {/* Below sm only the current step is named, so four steps fit at 390px; the rest keep a screen-reader label. */}
-              <span className={cx("truncate text-xs sm:text-sm", here ? "font-semibold text-ink" : "sr-only text-ink-muted sm:not-sr-only")}>{label}</span>
+              {/* Below lg only the current step is named, so five fit in either language; the rest keep a screen-reader label. */}
+              <span className={cx("truncate text-xs sm:text-sm", here ? "font-semibold text-ink" : "sr-only text-ink-muted lg:not-sr-only")}>{label}</span>
               {n < steps.length && <span aria-hidden className={cx("h-px flex-1", done ? "bg-success" : "bg-line-strong")} />}
             </li>
           );

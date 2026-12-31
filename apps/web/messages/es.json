@@ -691,5 +691,20 @@
   "carry.review_temporary": "Reparaciones provisionales de más de una semana",
   "carry.review_shifts": "Abiertos desde hace más de cinco turnos",
   "carry.review_days": "Abiertos desde hace más de cinco días (sin calendario de turnos)",
-  "carry.sign_needs_safety": "Conteste primero a seguridad y después firme."
+  "carry.sign_needs_safety": "Conteste primero a seguridad y después firme.",
+  "home.op_no_line": "Todavía no tiene una línea asignada",
+  "home.op_no_line_body": "Pida al propietario o a un administrador que elija su línea en Ajustes, en Equipo.",
+  "home.op_opening": "Abriendo su línea",
+  "home.op_your_line": "Su línea",
+  "home.op_stop": "Paro actual",
+  "home.op_since": "desde las {time}",
+  "home.op_no_reason": "Sin motivo",
+  "home.op_unread": "No se pudo leer el estado en vivo. Revise las máquinas.",
+  "home.op_none_stopped": "Ahora no hay nada parado.",
+  "home.op_no_data": "Ahora no llegan datos en vivo de esta línea.",
+  "home.op_give_reason": "Indicar el motivo del paro",
+  "home.op_handover": "Entrega de turno",
+  "home.op_handover_unread": "No se pudo leer la entrega de turno.",
+  "home.op_no_handover": "Todavía no hay entrega de turno para esta línea.",
+  "home.op_open_handover": "Abrir la entrega de turno"
 }

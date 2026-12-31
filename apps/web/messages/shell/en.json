@@ -121,5 +121,8 @@
   "nav.more": "More",
   "nav.spares": "Spares",
   "nav.stops": "Stops",
-  "nav.line_main": "Line main"
+  "nav.line_main": "Line main",
+  "shell.help": "Help for this page",
+  "shell.ai_off": "AI is off for your company.",
+  "shell.ai_off_body": "Nothing is sent to an AI provider. Results that come from fixed rules keep working."
 }

@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
-import { ErrorNotice } from "@/components/ui/error-notice";
 import { Button, ButtonLink } from "@/components/ui/primitives";
+import { PlainError } from "@/features/signin/plain-error";
+import { useUploadT } from "@/lib/i18n/upload";
 import { downloadReport, REPORTS_USE_API } from "./api";
 import { paperFor, reportPagePath } from "./report-url";
 import type { ReportFormat, ReportScope } from "./types";
@@ -13,11 +14,12 @@ import type { ReportFormat, ReportScope } from "./types";
  */
 export function ExportReportButton({ scope, id, plantId, printLink = true }:
   { scope: ReportScope; id: string; plantId?: string; printLink?: boolean }) {
+  const { t } = useUploadT();
   const [busy, setBusy] = useState<ReportFormat | null>(null);
   const [error, setError] = useState<unknown>(null);
 
   if (!REPORTS_USE_API) {
-    return <ButtonLink href={reportPagePath(scope, id)} className="h-10">Open risk report</ButtonLink>;
+    return <ButtonLink href={reportPagePath(scope, id)} className="h-10">{t("export.open")}</ButtonLink>;
   }
 
   async function run(format: ReportFormat) {
@@ -29,16 +31,16 @@ export function ExportReportButton({ scope, id, plantId, printLink = true }:
 
   return (
     <div className="flex flex-col items-stretch gap-2 sm:items-end">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Risk report">
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t("export.group")}>
         <Button className="h-10" disabled={busy != null} onClick={() => void run("xlsx")}>
-          {busy === "xlsx" ? "Preparing Excel…" : "Download Excel"}
+          {t(busy === "xlsx" ? "export.excel_busy" : "export.excel")}
         </Button>
         <Button className="h-10" disabled={busy != null} onClick={() => void run("pdf")}>
-          {busy === "pdf" ? "Preparing PDF…" : "Download PDF"}
+          {t(busy === "pdf" ? "export.pdf_busy" : "export.pdf")}
         </Button>
-        {printLink && <ButtonLink href={reportPagePath(scope, id)} variant="ghost" className="h-10">Print view</ButtonLink>}
+        {printLink && <ButtonLink href={reportPagePath(scope, id)} variant="ghost" className="h-10">{t("export.print")}</ButtonLink>}
       </div>
-      {error != null && <ErrorNotice error={error} />}
+      {error != null && <PlainError error={error} />}
     </div>
   );
 }
