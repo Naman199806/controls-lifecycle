@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cx } from "@/components/ui/primitives";
+import { linkOpens } from "@/features/access/logic";
+import { useAccessView } from "@/features/access/store";
 import { useSettingsNavT } from "@/lib/i18n/settingsnav";
 import { SETTINGS_GROUPS } from "./settings-groups";
 
@@ -9,13 +11,16 @@ import { SETTINGS_GROUPS } from "./settings-groups";
 export function SettingsNav() {
   const pathname = usePathname();
   const { t } = useSettingsNavT();
+  const view = useAccessView();
+  // Brief 392: a tab the server would refuse this person is not offered.
+  const groups = SETTINGS_GROUPS.map((g) => ({ key: g.key, items: g.items.filter((i) => linkOpens(view, i.href)) })).filter((g) => g.items.length > 0);
   // The longest address wins: /settings/integrations/partners is Partners, not Integrations too.
   const current = SETTINGS_GROUPS.flatMap((g) => g.items.map((i) => i.href as string))
     .filter((h) => pathname === h || pathname.startsWith(`${h}/`)).sort((a, b) => b.length - a.length)[0];
   return (
     <nav aria-label="Settings" className="-mx-4 overflow-x-auto border-b border-line px-4 lg:mx-0 lg:overflow-visible lg:border-0 lg:px-0">
       <div className="flex gap-4 lg:flex-col lg:gap-3">
-        {SETTINGS_GROUPS.map((g) => (
+        {groups.map((g) => (
           <div key={g.key} data-settings-group={g.key} className="flex items-center gap-1 lg:flex-col lg:items-stretch">
             <p id={`settings-${g.key}`} className="whitespace-nowrap text-xs font-semibold text-ink-muted lg:px-3 lg:pb-1">{t(`settingsnav.group_${g.key}`)}</p>
             <ul aria-labelledby={`settings-${g.key}`} className="flex gap-1 lg:flex-col">

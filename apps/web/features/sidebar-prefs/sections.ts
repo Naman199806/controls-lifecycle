@@ -47,7 +47,7 @@ const ME = ["me", "my-work", "my-scorecard", "my-contribution", "goals", "my-ale
 
 export type SidebarSection = NavSection<SidebarKey>;
 
-export function buildSections(who: Who, { can, admin, me = {} }: { can: CanOpen; admin: boolean | null; me?: Me }): SidebarSection[] {
+export function buildSections(who: Who, { can, admin, staff = false, me = {} }: { can: CanOpen; admin: boolean | null; staff?: boolean; me?: Me }): SidebarSection[] {
   const dept = departmentFor(who.role, who.department);
   const rows = departmentRows(dept);
   const labelOf = new Map(rows.filter((r) => r.label).map((r) => [r.key, r.label!]));
@@ -64,7 +64,8 @@ export function buildSections(who: Who, { can, admin, me = {} }: { can: CanOpen;
     { key: "me", label: "Me", icon: "home", items: ME.filter((k) => can(k) && !inArea.has(k)).map(personal) },
     { key: "area", label: DEPARTMENT_LABEL[dept] ?? "My area", icon: "plants", items: area },
     // Setup is for admins; an unknown admin flag (dev mode) locks nobody out.
-    ...(admin !== false ? [{ key: "setup" as const, label: "Setup", icon: "settings" as const, items: ["org", "settings", "admin"].filter(can).map((k) => pageByKey(k)!.item) }] : []),
+    // Brief 392: `can` offers Admin to Racklore staff only, and they need not be their company's owner (`staff`).
+    { key: "setup", label: "Setup", icon: "settings", items: (admin !== false ? ["org", "settings", "admin"] : staff ? ["admin"] : []).filter(can).map((k) => pageByKey(k)!.item) },
   ];
   return sections.filter((s) => s.items.length > 0);
 }

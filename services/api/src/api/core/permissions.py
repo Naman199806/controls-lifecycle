@@ -78,6 +78,40 @@ def require_permission(action: str, scope: str | None = "plant:write") -> Callab
     return dependency
 
 
+def require_company_admin() -> Callable[..., Any]:
+    """Brief 392: a company's own API keys, webhooks, integrations and partner connections belong to its owners and
+    admins (``company.settings``), reads as well as writes. Racklore staff and operator keys (the ``admin`` scope) pass
+    as before; no other key does."""
+    auth = require(None)
+
+    def dependency(request: Request, principal: Principal = Depends(auth),
+                   resolver: PermissionResolver = Depends(get_permission_resolver)) -> Principal:
+        if is_staff(principal):
+            return principal
+        scope = "plant:read" if request.method == "GET" else "plant:write"
+        if principal.kind != "user" or not principal.has_scope(scope):
+            raise HTTPException(403, "Not allowed to perform this action")
+        if not resolver.allowed(principal, "company.settings"):
+            log.info("permission refused", extra={"permission": "company.settings", "tenant_id_checked": principal.tenant_id})
+            note_change(request, permission="company.settings", refused=True)
+            raise forbidden("company.settings")
+        return principal
+
+    setattr(dependency, ACTION_ATTR, "company.settings")
+    return dependency
+
+
+def is_staff(principal: Principal) -> bool:
+    """Racklore staff and operator keys: the ``admin`` scope, which no company role gets."""
+    return principal.has_scope("admin")
+
+
+def staff_only(principal: Principal, what: str) -> None:
+    """For the parts of a company route that stay Racklore's (a secret held by our host is not the company's to name)."""
+    if not is_staff(principal):
+        raise HTTPException(403, f"Only Racklore staff can {what}")
+
+
 def permission_actions(dependant: Any) -> set[str]:
     """Every permission action found in a route's dependency tree (used by the coverage test)."""
     found: set[str] = set()
@@ -90,4 +124,5 @@ def permission_actions(dependant: Any) -> set[str]:
 
 
 __all__ = ["ACTION_ATTR", "DbPermissionResolver", "PermissionResolver", "forbidden", "get_permission_resolver",
-           "permission_actions", "require_permission"]
+           "permission_actions", "require_permission",
+           "require_company_admin", "is_staff", "staff_only"]

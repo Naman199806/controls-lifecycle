@@ -2,6 +2,7 @@
 import { useParams } from "next/navigation";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { useMayRead } from "@/features/access/may-read";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Card, EmptyState, PageHeader } from "@/components/ui/primitives";
 import { DepartmentQueue } from "@/features/department-work/department-queue";
@@ -43,7 +44,10 @@ function HubTab({ id, active, plantId }: { id: string; active: string; plantId: 
 /** /departments/<id>: one department (brief 226), as the first tab. */
 function Department() {
   const { id } = useParams<{ id: string }>();
-  const { active, bar, plant } = useHubTab(DEPARTMENT_TABS, `/departments/${encodeURIComponent(id)}`);
+  // Brief 392: an Overview the server refuses this person is not among the tabs, so "My department" opens on the rest.
+  const refused = useMayRead(`/my-team/departments/${id}`) === false;
+  const tabs = refused ? DEPARTMENT_TABS.filter((t) => t.key !== "overview") : DEPARTMENT_TABS;
+  const { active, bar, plant } = useHubTab(tabs, `/departments/${encodeURIComponent(id)}`);
   return (
     <div className="mx-auto max-w-[1400px] space-y-4">
       {bar("Department")}

@@ -21,7 +21,8 @@ import { needsOnboarding } from "@/features/tenants/logic";
 import { gateForPath } from "@/features/write-access/logic";
 import { Needs } from "@/features/write-access/needs";
 import { demoView, requestAccess, type AccessRequested } from "./api";
-import { accessForPath, isWriteLabel, openToAll, pageForPath, type AccessView } from "./logic";
+import { accessForPath, isWriteLabel, linkOpens, openToAll, pageForPath, type AccessView } from "./logic";
+import { NotForYou } from "./may-read";
 import { setAccessView } from "./store";
 import { cache, viewFor } from "./viewer";
 
@@ -99,6 +100,8 @@ export function PageGuard({ children }: { children: ReactNode }) {
 
   if (!open) return <PageSkeleton shape="list" heading />;
   if (waiting) return <PageSkeleton shape={SHAPES[key] ?? "list"} label="Checking your access" heading />;
+  // Brief 392: the Admin pages are Racklore staff's; an address opened by hand gets the one sentence.
+  if (key === "admin" && view?.refused) return linkOpens(view, "/admin") ? <>{children}</> : <NotForYou why="staff" />;
   if (found?.access === "none") return <NoAccess key={pathname} pageKey={found.key} label={found.label} adminName={view!.adminName} />;
   return <ReadOnly on={found?.access === "read-only"}><Needs action={gateForPath(pathname)}>{children}</Needs></ReadOnly>;
 }

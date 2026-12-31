@@ -15,6 +15,7 @@ import { buildAfternoon } from "./afternoon";
 import { buildChecklist } from "./checklist";
 import type { ChecklistItem, GoLiveFacts, ItemStatus, RehearsalReport } from "./checklist-types";
 import { StopReasonCoverageCard } from "@/features/stop-reasons/coverage-card";
+import { MayRead } from "@/features/access/may-read";
 
 const TONE: Record<ItemStatus, "success" | "accent" | "neutral"> = { done: "success", partial: "accent", todo: "neutral" };
 const LABEL: Record<ItemStatus, string> = { done: "Done", partial: "Partly done", todo: "To do" };
@@ -179,7 +180,7 @@ export function GoLivePage() {
             </Card>
             <Rehearsal plantId={f.plant_id} report={rehearsal.data ?? null} reload={rehearsal.reload} />
             <p className="text-xs text-ink-faint">
-              Read-only: nothing here writes to a PLC, MES or CMMS. <Link href="/go-live/timeline" className="underline">Day-one timeline</Link> · <Link href="/admin/go-live" className="underline">Platform doctor</Link>
+              Read-only: nothing here writes to a PLC, MES or CMMS. <Link href="/go-live/timeline" className="underline">Day-one timeline</Link><MayRead read="/admin/doctor"> · <Link href="/admin/go-live" className="underline">Platform doctor</Link></MayRead>
             </p>
           </>
         )}

@@ -44,6 +44,33 @@ export interface AccessView {
 /** Whether a page part may ask `read` (a route template or path). Only the server's list says no. */
 export const mayRead = (view: AccessView | null, read: string): boolean => !view?.refused?.includes(read);
 
+/** Racklore's own pages ask this; only staff may (`refused` on GET /access/me). */
+export const STAFF_READ = "/admin/pilots";
+
+/** The read a page cannot do without (the one its own `MayRead` names): a link to a refused one is not shown. */
+const PAGE_READS: Record<string, string> = {
+  "/company": "/company/overview",
+  "/departments": "/my-team/departments",
+  "/settings/ai-usage": "/ai-usage",
+  "/settings/api-keys": "/api-keys",
+  "/settings/developers": "/v1/webhooks",
+  "/settings/integrations": "/integrations",
+  "/settings/integrations/connections": "/connections",
+  "/settings/integrations/partners": "/partners",
+};
+
+/**
+ * Brief 392: whether a menu, tab or crumb may offer `href`: the page matrix and the server's refused list both let this
+ * person open it. Admin pages are Racklore's and are never offered before that is known; other pages are, until then.
+ */
+export function linkOpens(view: AccessView | null, href: string): boolean {
+  const path = clean(href);
+  if (path === "/admin" || path.startsWith("/admin/")) return !!view && (view.refused ? mayRead(view, STAFF_READ) : view.admin);
+  if (!view) return true;
+  const read = PAGE_READS[path];
+  return (!read || mayRead(view, read)) && accessForPath(path, view)?.access !== "none";
+}
+
 const cell = (row: Row, v: Viewer): Access =>
   (v.department ? row.cells[v.department]?.[v.level] ?? "none" : row.unplaced) as Access;
 
