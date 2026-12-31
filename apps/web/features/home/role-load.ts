@@ -22,8 +22,8 @@ const lite = (i: Awaited<ReturnType<typeof listIncidents>>["items"][number]): St
   machine_name: i.machine_name, status: i.status,
 });
 
-async function manager(): Promise<RoleCard[]> {
-  const [lines, pilots] = await Promise.all([loadAllLines(), soft(listLivePilots())]);
+async function manager(seesPilots: boolean): Promise<RoleCard[]> {
+  const [lines, pilots] = await Promise.all([loadAllLines(), seesPilots ? soft(listLivePilots()) : null]);
   const weeks: LineWeek[] = await Promise.all(lines.slice(0, MAX_LINES).map(async (l) => {
     const [month, week] = await Promise.all([lineKpis(l.id, l.name, 30), lineKpis(l.id, l.name, 7)]);
     const trend = month?.trend ?? [];
@@ -31,7 +31,7 @@ async function manager(): Promise<RoleCard[]> {
     return { lineId: l.id, lineName: l.name, hasData, ...weekVsBaseline(trend, week?.downtime, month?.downtime) };
   }));
   const worst = (pilots ?? []).sort((a, b) => ({ red: 0, amber: 1, green: 2 })[a.status] - ({ red: 0, amber: 1, green: 2 })[b.status])[0] ?? null;
-  return managerCards(weeks, worst);
+  return managerCards(weeks, seesPilots ? worst : undefined);
 }
 
 async function maintenance(): Promise<RoleCard[]> {
@@ -66,6 +66,6 @@ async function lineOwner(lineId: string | null): Promise<RoleCard[]> {
   return lineOwnerCards(input);
 }
 
-export function loadRoleCards(role: Role, homeLineId: string | null): Promise<RoleCard[]> {
-  return role === "manager" ? manager() : role === "maintenance" ? maintenance() : lineOwner(homeLineId);
+export function loadRoleCards(role: Role, homeLineId: string | null, seesPilots = true): Promise<RoleCard[]> {
+  return role === "manager" ? manager(seesPilots) : role === "maintenance" ? maintenance() : lineOwner(homeLineId);
 }

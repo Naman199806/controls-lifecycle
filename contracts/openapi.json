@@ -199,6 +199,13 @@
             "title": "Pages",
             "type": "object"
           },
+          "refused": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Refused",
+            "type": "array"
+          },
           "role": {
             "$ref": "#/components/schemas/AccessRole"
           },

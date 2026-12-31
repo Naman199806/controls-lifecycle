@@ -18,6 +18,7 @@ import { useTenant } from "@/features/tenants/tenant-provider";
 import { removeMember, resendInvite, revokeInvite, sendInvites, type SendResult } from "./invite-api";
 import { inviteMessage, inviteStatus, parseEmails, STATUS_LABEL, type InviteRecord, type InviteStatus } from "./invite-logic";
 import { readInvites } from "./invite-store";
+import { useMayRead } from "@/features/access/may-read";
 
 const TONE: Record<InviteStatus, "neutral" | "info" | "success" | "danger"> = { invited: "info", expired: "danger", joined: "neutral", active: "success" };
 
@@ -120,13 +121,14 @@ export function TeamInvitePanel() {
   const [busy, setBusy] = useState(false);
   const [tick, setTick] = useState(0);
   const tenantId = active?.id ?? null;
+  const mayInvites = useMayRead("/tenants/{tenant_id}/invites");
   const by = (members?.find((m) => m.user_id === userId) && memberLabel(members.find((m) => m.user_id === userId)!).primary) || "";
 
   useEffect(() => {
-    if (!tenantId) return;
+    if (!tenantId || mayInvites === undefined) return;
     let live = true;
     // The server's list is the truth; this browser adds the links it made. Members may not list invites.
-    listInvites(tenantId).catch(() => null).then((server) => {
+    (mayInvites ? listInvites(tenantId).catch(() => null) : Promise.resolve(null)).then((server) => {
       if (!live) return;
       const local = readInvites(tenantId);
       setInvites(server === null ? local : server.map((s): InviteRecord => local.find((r) => r.id === s.id) ?? {
@@ -138,7 +140,7 @@ export function TeamInvitePanel() {
     listMemberProfiles().then((p) => { if (live) setProfiles(p); }, () => {});
     loadAllLines().then((l) => { if (live) setLines(l); }, () => {});
     return () => { live = false; };
-  }, [tenantId, tick]);
+  }, [tenantId, tick, mayInvites]);
 
   const refresh = useCallback(() => setTick((t) => t + 1), []);
 

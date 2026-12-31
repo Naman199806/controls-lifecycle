@@ -153,7 +153,7 @@ test.describe("the agenda and meeting mode @ 1440", () => {
     await expect(form.getByRole("alert").first()).toContainText("owner");
     await expect(page.locator("[data-captured]")).toHaveCount(0);
     await form.getByLabel(/Owner/).selectOption({ index: 1 });
-    await form.getByLabel(/Due/).fill("2026-12-30");
+    await form.getByLabel(/Due/).fill(new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10));   // a fixed date goes past
     await form.getByRole("button", { name: /Add action/ }).click();
     await expect(page.locator('[data-captured="action"]')).toContainText("Replace the infeed sensor");
     await expect(page.getByTestId("meeting-title")).toHaveText("Top losses");  // typing never moved the screen

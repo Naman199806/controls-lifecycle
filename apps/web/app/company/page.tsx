@@ -12,6 +12,7 @@ import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { getCompanyOverview } from "@/features/rollup/api";
 import { BiggestLosses, Excluded, OperationsCard, PlantTable, TotalTiles, WhereToHelp } from "@/features/rollup/views";
+import { MayRead, NotForYou } from "@/features/access/may-read";
 
 function Overview() {
   const { data, error } = useLoad(getCompanyOverview, []);
@@ -56,7 +57,7 @@ function Company() {
       <PageHeader title="All plants this week"
         description="One row per plant, totals over the plants whose data is trusted, the biggest losses and where help is needed." />
       {bar("Company hub")}
-      {active === "overview" ? <Overview /> : <HubTab active={active} />}
+      {active === "overview" ? <MayRead read="/company/overview" otherwise={<NotForYou />} loading={<SkeletonRows rows={6} />}><Overview /></MayRead> : <HubTab active={active} />}
     </div>
   );
 }

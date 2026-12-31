@@ -16,6 +16,7 @@ import { PositionDialog } from "./position-dialog";
 import { OrgChart } from "./org-chart";
 import { OrgTree } from "./tree";
 import type { PositionView } from "./types";
+import { MayRead, NotForYou } from "@/features/access/may-read";
 
 type Tab = "chart" | "tree" | "list" | "import" | "health" | "departments";
 
@@ -73,7 +74,7 @@ export function OrgSettings() {
               allowed={view.me.can_edit} onAction={() => setTab("import")} />)}
         {tab === "list" && <OrgList view={view} onOpen={show} />}
         {tab === "import" && <ImportPanel onApplied={saved} />}
-        {tab === "health" && <HealthPanel />}
+        {tab === "health" && <MayRead read="/org/health" otherwise={<NotForYou />}><HealthPanel /></MayRead>}
         {tab === "departments" && <DepartmentsPanel view={view} onSaved={saved} />}
         {view.dotted_work.length > 0 && (
           <section aria-label="Dotted-line work">

@@ -40,3 +40,22 @@ test("a failed refresh keeps the cached view, and broken storage is ignored", as
   assert.equal(cache.read("a")?.userId, "u1");
   assert.equal(cache.read("b"), null);
 });
+
+test("one question for a page, and the next page asks again, so a changed role is followed (brief 386)", async () => {
+  let asked = 0;
+  const c = createViewCache(async () => view(`answer ${++asked}`), () => null);
+  const [a, b] = await Promise.all([c.forPage("u1:t1", "/tickets"), c.forPage("u1:t1", "/tickets")]);
+  assert.deepEqual([asked, a.userId, b.userId], [1, "answer 1", "answer 1"]);
+  await c.forPage("u1:t1", "/tickets");
+  assert.equal(asked, 1);
+  assert.equal((await c.forPage("u1:t1", "/plants")).userId, "answer 2");
+  assert.equal((await c.forPage("u1:t1", "/plants", true)).userId, "answer 3");
+  assert.equal((await c.forPage("u2:t1", "/plants")).userId, "answer 4");
+});
+
+test("a question that was not answered is asked again", async () => {
+  let asked = 0;
+  const c = createViewCache(async () => { if (++asked === 1) throw new Error("down"); return view("u1"); }, () => null);
+  await assert.rejects(c.forPage("u1:t1", "/x"));
+  assert.equal((await c.forPage("u1:t1", "/x")).userId, "u1");
+});

@@ -15,6 +15,7 @@ import { getDepartment, getPlantView, TEAM_USES_API } from "./api";
 import { DepartmentCards, Goals, Health, projectHref } from "./bits";
 import { dateText } from "./logic";
 import { PeopleTable } from "./people-table";
+import { MayRead, NotForYou } from "@/features/access/may-read";
 
 const sample = !TEAM_USES_API ? <Badge tone="info">Sample data</Badge> : undefined;
 
@@ -40,6 +41,10 @@ export function PlantDepartmentsView() {
 }
 
 export function DepartmentView({ departmentId }: { departmentId: string }) {
+  return <MayRead read={`/my-team/departments/${departmentId}`} otherwise={<NotForYou />} loading={<PageSkeleton shape="tiles" label="Loading department" heading />}><OneDepartment departmentId={departmentId} /></MayRead>;
+}
+
+function OneDepartment({ departmentId }: { departmentId: string }) {
   const plant = useSearchParams().get("plant") ?? undefined;
   const { data, error } = useLoad(() => getDepartment(departmentId, plant), [departmentId, plant ?? ""]);
   const facts = useHealth((data?.projects ?? []).map((p) => p.id));

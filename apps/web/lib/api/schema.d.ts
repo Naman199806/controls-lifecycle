@@ -19490,6 +19490,8 @@ export interface components {
             pages: {
                 [key: string]: "open" | "read-only" | "none";
             };
+            /** Refused */
+            refused?: string[];
             role: components["schemas"]["AccessRole"];
             /** User Id */
             user_id: string;

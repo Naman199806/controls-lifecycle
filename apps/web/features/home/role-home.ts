@@ -51,7 +51,8 @@ export function lineToLookAt(lines: LineWeek[]): LineWeek | null {
 
 export interface PilotLite { plan_id: string; plant: string; line: string; status: "green" | "amber" | "red"; status_reason: string; week: number; weeks_total: number }
 
-export function managerCards(lines: LineWeek[], pilot: PilotLite | null): RoleCard[] {
+/** `pilot` null: none is running. Undefined: the pilot list is not this person's to read, so there is no card. */
+export function managerCards(lines: LineWeek[], pilot: PilotLite | null | undefined): RoleCard[] {
   const withData = lines.filter((l) => l.hasData);
   const total = withData.reduce((n, l) => n + l.weekMinutes, 0);
   const base = withData.every((l) => l.baselineMinutes != null) && withData.length ? withData.reduce((n, l) => n + (l.baselineMinutes ?? 0), 0) : null;
@@ -77,7 +78,7 @@ export function managerCards(lines: LineWeek[], pilot: PilotLite | null): RoleCa
       key: "look-at", title: "The line to look at", value: "None yet", detail: "No line has downtime data to compare.",
       action: { label: "Add data", href: "/add-data" },
     },
-    pilot ? {
+    ...(pilot === undefined ? [] : [(pilot ? {
       key: "pilot", title: "Pilot status", value: { green: "On track", amber: "Watch", red: "Off track" }[pilot.status],
       detail: `${pilot.line}, week ${pilot.week} of ${pilot.weeks_total}. ${pilot.status_reason}`,
       action: { label: "Open the pilot", href: `/admin/pilots/${enc(pilot.plan_id)}` },
@@ -85,7 +86,7 @@ export function managerCards(lines: LineWeek[], pilot: PilotLite | null): RoleCa
     } : {
       key: "pilot", title: "Pilot status", value: "No pilot running", detail: "Start one to prove the downtime minutes you recover.",
       action: { label: "See the pilot plan", href: "/settings/plan" },
-    },
+    }) satisfies RoleCard]),
   ];
 }
 

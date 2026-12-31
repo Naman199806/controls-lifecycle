@@ -30,16 +30,19 @@ import {
   scorecardHref, topLosses, type LineCard,
 } from "./logic";
 import type { Hub, HubLine } from "./types";
+import { MayRead, NotForYou, useMayRead, useReads } from "@/features/access/may-read";
 
 const loading = (label: string) => <SkeletonRows rows={5} label={label} />;
 const link = "inline-flex min-h-11 items-center underline md:min-h-0";
 
 /** 219's view of each plant. A plant the viewer may not open (403) is reported, not hidden. */
 export function useOverviews(plantIds: string[]) {
-  return useLoad(async () => Promise.all(plantIds.map(async (id) => {
+  const may = useReads();
+  return useLoad(async () => !may ? new Promise<never>(() => {}) : Promise.all(plantIds.map(async (id) => {
+    if (!may(`/plants/${id}/overview`)) return { id, data: null as PlantOverview | null, error: null as unknown };   // brief 386: not asked
     try { return { id, data: await getPlantOverview(id), error: null as unknown }; }
     catch (error) { return { id, data: null as PlantOverview | null, error }; }
-  })), [plantIds.join(",")]);
+  })), [plantIds.join(","), may]);
 }
 
 /* ---------- Overview ---------- */
@@ -76,12 +79,14 @@ function AtRisk({ plantId }: { plantId: string }) {
 }
 
 export function PlantOverviewTab({ hub, plantId }: { hub: Hub; plantId: string }) {
-  const { data, error } = useLoad(() => getPlantOverview(plantId), [plantId]);
+  const may = useMayRead(`/plants/${plantId}/overview`);
+  const { data, error } = useLoad(() => (may ? getPlantOverview(plantId) : may === false ? Promise.resolve(null) : new Promise<never>(() => {})), [plantId, may]);
   return (
     <>
     {/* Brief 239: goals and departments load behind the placeholder, so the totals above do not push them down. */}
-    {!data && error == null && <PageSkeleton shape="detail" label="Loading lines" />}
-    <div className={data || error != null ? "space-y-4" : "hidden"}>
+    {!data && error == null && may !== false && <PageSkeleton shape="detail" label="Loading lines" />}
+    <div className={data || error != null || may === false ? "space-y-4" : "hidden"}>
+      {may === false && <NotForYou />}
       {error != null ? <ErrorNotice error={error} /> : data && (
         <>
           <TotalTiles totals={data.totals} counted={`${data.totals.lines_counted} trusted line(s)`} />
@@ -96,7 +101,7 @@ export function PlantOverviewTab({ hub, plantId }: { hub: Hub; plantId: string }
         <CardHeader title="Plant goals" subtitle="KPIs against their targets." />
         <GoalRows ownerIds={hub.goal_owner_ids.length ? hub.goal_owner_ids.slice(0, 1) : [plantId]} cascade={false} empty="No plant goals yet." />
       </Card>
-      <AtRisk plantId={plantId} />
+      <MayRead read={`/my-team/departments?plant_id=${plantId}`}><AtRisk plantId={plantId} /></MayRead>
       {data && (
         <>
           <LineTable rows={data.lines} />
@@ -184,11 +189,14 @@ export function LineCards({ hub, lines }: { hub: Hub; lines: HubLine[] }) {
 /* ---------- Departments ---------- */
 
 function PlantDepartments({ hub, plantId }: { hub: Hub; plantId: string }) {
+  const may = useReads();
   const view = useLoad(async () => {
-    try { return (await getPlantView(plantId)).departments; } catch { return []; }     // not yours to see: names and lines still show
-  }, [plantId]);
-  const queues = useLoad(async () => Object.fromEntries(await Promise.all(
-    hub.departments.map(async (d) => [d.key, await getQueue(d.key, plantId)] as const))), [plantId, hub.departments.length]);
+    if (!may) return new Promise<never>(() => {});
+    if (!may(`/my-team/departments?plant_id=${plantId}`)) return [];             // not yours to see: names and lines still show
+    try { return (await getPlantView(plantId)).departments; } catch { return []; }
+  }, [plantId, may]);
+  const queues = useLoad(async () => !may ? new Promise<never>(() => {}) : Object.fromEntries(await Promise.all(
+    hub.departments.filter((d) => may(`/departments/${d.key}/work`)).map(async (d) => [d.key, await getQueue(d.key, plantId)] as const))), [plantId, hub.departments.length, may]);
   return (
     <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
       {hub.departments.map((d) => {
@@ -287,10 +295,12 @@ function Gap({ title, items }: { title: string; items: { id: string; label: stri
 
 export function HealthTab({ hub, plantIds }: { hub: Hub; plantIds: string[] }) {
   const overviews = useOverviews(plantIds);
+  const may = useReads();
   const org = useLoad(async () => {
-    try { const [health, view] = await Promise.all([getHealth(), getOrg()]); return { health, view }; }
+    if (!may) return new Promise<never>(() => {});
+    try { const [health, view] = await Promise.all([may("/org/health") ? getHealth() : null, getOrg()]); return { health, view }; }
     catch { return { health: null, view: null }; }                 // owners, admins and operations only
-  }, []);
+  }, [may]);
   const unowned = hub.lines.filter((l) => l.owners.length === 0);
   const untrusted = (overviews.data ?? []).flatMap((o) => o.data?.lines.filter((l) => l.status !== "trusted") ?? []);
   const here = new Set(org.data?.view?.positions.filter((p) => !p.plant_id || plantIds.includes(p.plant_id)).map((p) => p.id));

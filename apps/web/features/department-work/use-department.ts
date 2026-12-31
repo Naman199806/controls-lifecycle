@@ -17,6 +17,7 @@ import {
   approvalOf, breachCount, cleanForm, existingDue, EXISTING_KIND_DEPARTMENT, kindOf, needsEscalation, slaDue, titleFor,
   words, type Approval, type Decision, type DepartmentKey, type StopPart,
 } from "./logic";
+import { useMayRead } from "@/features/access/may-read";
 
 export interface Row {
   id: string; number: string; title: string; status: Ticket["status"]; wait_reason: Ticket["wait_reason"]; priority: Ticket["priority"];
@@ -61,14 +62,16 @@ function useServerQueue(department: DepartmentKey): Queue {
   const plant = useRef<string | null>(null);
   const meRef = useRef(me);
   useEffect(() => { meRef.current = me; });
+  const may = useMayRead(`/departments/${department}/work`);
 
   useEffect(() => {
     let live = true;
+    if (may === undefined) return;
     (async () => {
       try {
         plant.current ??= (await listPlants())[0]?.id ?? null;
         const p = plant.current;
-        if (!p) { if (live) setState({ ready: true, rows: [], stops: [], error: "" }); return; }
+        if (!p || !may) { if (live) setState({ ready: true, rows: [], stops: [], error: "" }); return; }
         // A second breach escalates when leadership looks; a read-only person just sees what is already there.
         if (department === "plant_leadership") await api.post(`/plants/${p}/department-work/escalate`, { body: { your_name: meRef.current.name } }).catch(() => {});
         const q = await api.get<{ items: ApiItem[] }>(`/departments/${department}/work`, { query: { plant_id: p, limit: 200 } });

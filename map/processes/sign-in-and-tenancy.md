@@ -32,6 +32,8 @@ A collector's key (only `ingest:write` and `jobs:read`) is also held to the coll
 
 Nothing that needs a session is sent before it is known, and nothing that needs a company before there is one (brief 384). A new public request goes in `apps/web/lib/api/public-requests.ts`, else `z-public-pages.stack.ts` fails.
 
+No part of a page asks for what the signed-in person would be refused (brief 386). `GET /access/me` names those reads (`refused`, from `api/access_reads.py`, using the routes' own rules), and a part that needs one is wrapped in `<MayRead read="/route">` (`features/access/may-read.tsx`), asked again at each page. The route check is unchanged and still decides. A new read that only some people get goes in `access_reads.py`, else `z-role-walk.stack.ts` (CI job `role-walk`) fails.
+
 ## If you change this
 
 - **Hits:** every route, SSO and SCIM, API keys, the collector key, tenant deletion, `docs/auth.md`.
