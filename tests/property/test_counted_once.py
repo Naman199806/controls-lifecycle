@@ -224,7 +224,8 @@ def check(engine, api, data, *, offset=timedelta(0), split=False, export=False, 
 
 
 def run(examples: int):
-    return settings(max_examples=examples, deadline=None, database=None, print_blob=True, report_multiple_bugs=False,
+    # derandomize: on a CI server hypothesis otherwise ignores --hypothesis-seed and tries the same examples every night
+    return settings(max_examples=examples, deadline=None, derandomize=False, database=None, print_blob=True, report_multiple_bugs=False,
                     phases=[Phase.explicit, Phase.generate, *([] if os.environ.get("COUNTED_ONCE_NO_SHRINK") else
                                                               [Phase.shrink])],
                     suppress_health_check=[HealthCheck.too_slow, HealthCheck.data_too_large,
