@@ -106,10 +106,47 @@
   window.addEventListener("hashchange", openTabFromHash);
   openTabFromHash();
 
-  /* ---- Waitlist form: show that the submit is in progress ---------------------------------- */
+  /* ---- The phone menu closes once a link in it is followed (it opens without this file) ------ */
+  var menu = document.querySelector("details.menu");
+  if (menu) menu.addEventListener("click", function (e) { if (e.target.closest("a")) menu.open = false; });
+
+  /* ---- Waitlist form: a wrong field is named in words next to it; a good one shows it is sending. Without this
+   * file the browser's own messages do the same job. ----------------------------------------------- */
   var form = document.querySelector("form[name=waitlist]");
   if (form) {
-    form.addEventListener("submit", function () {
+    var words = { name: "Enter your name.", email: "Enter your work email.", company: "Enter your plant or company." };
+    var fields = Object.keys(words).map(function (id) { return document.getElementById(id); });
+    var check = function (input) {
+      var bad = !input.validity.valid || !input.value.trim();
+      var note = document.getElementById(input.id + "-error");
+      if (bad && !note) {
+        note = document.createElement("p");
+        note.className = "error";
+        note.id = input.id + "-error";
+        input.parentNode.appendChild(note);
+      }
+      if (bad) {
+        note.textContent = input.value.trim() ? "Enter an email address like name@company.com." : words[input.id];
+        input.setAttribute("aria-invalid", "true");
+        input.setAttribute("aria-describedby", note.id);
+      } else {
+        if (note) note.remove();
+        input.removeAttribute("aria-invalid");
+        input.removeAttribute("aria-describedby");
+      }
+      return !bad;
+    };
+    fields.forEach(function (input) {
+      input.addEventListener("input", function () { if (input.getAttribute("aria-invalid")) check(input); });
+    });
+    form.noValidate = true;
+    form.addEventListener("submit", function (e) {
+      var wrong = fields.filter(function (input) { return !check(input); });
+      if (wrong.length) {
+        e.preventDefault();
+        wrong[0].focus();
+        return;
+      }
       var button = form.querySelector("button[type=submit]");
       button.setAttribute("aria-busy", "true");
       button.textContent = "Sending";

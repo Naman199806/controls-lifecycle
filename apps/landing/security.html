@@ -39,6 +39,17 @@
         <a href="customers.html">Customers</a>
         <a href="about.html">About</a>
       </nav>
+      <details class="menu">
+        <summary>Menu</summary>
+        <nav aria-label="Main menu">
+          <a href="index.html#tour">Product</a>
+          <a href="pricing.html">Pilot program</a>
+          <a href="proof.html">Proof</a>
+          <a href="security.html" aria-current="page">Security</a>
+          <a href="customers.html">Customers</a>
+          <a href="about.html">About</a>
+        </nav>
+      </details>
       <a class="btn btn-outline btn-sm" href="index.html#waitlist">Join the waitlist</a>
     </div>
   </header>
@@ -62,7 +73,7 @@
           <div class="card">
             <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
             <h3>It only reads</h3>
-            <p>It reads live values from an OPC UA server, an MQTT broker, a SQL database or a historian, and the files your people export: stop logs, PLC projects, manuals, spares lists and work orders. There is no code in the product that writes to a PLC, robot, HMI, MES or CMMS.</p>
+            <p>It reads live values from an OPC UA server, an MQTT broker, a SQL database or a historian, and, if you set it up, from a PLC or your CMMS. It also reads the files your people export: stop logs, PLC projects, manuals, spares lists and work orders. There is no code in the product that writes to a PLC, robot, HMI, MES or CMMS.</p>
           </div>
           <div class="card">
             <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-offline"/></svg></span>
@@ -117,6 +128,7 @@
           <h2 id="permissions-title">What we ask for, source by source.</h2>
           <p class="section-lede">Each connector is built so that it cannot write, and a test fails if someone tries.</p>
         </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Sources we read">
         <table class="examples" aria-label="Read-only permissions per source">
           <thead><tr><th scope="col">Source</th><th scope="col">We ask for</th><th scope="col">We never</th></tr></thead>
           <tbody>
@@ -124,8 +136,12 @@
             <tr><td>OPC UA</td><td>A read-only user: read, browse, subscribe</td><td>Write a value or call a method; run with a user that could write</td></tr>
             <tr><td>SQL database</td><td>A read-only login and an allow-list of SELECT statements</td><td>Run anything but an allow-listed SELECT; commit a transaction</td></tr>
             <tr><td>Historian</td><td>A read token or read-only identity (PI Web API, Canary)</td><td>Write or annotate a value; send anything but GET requests</td></tr>
+            <tr><td>MQTT</td><td>A subscribe-only account for the topics you name</td><td>Publish a message</td></tr>
+            <tr><td>PLC (optional)</td><td>A network path to read the tags you name</td><td>Write a tag, or change the program or its mode</td></tr>
+            <tr><td>CMMS (optional)</td><td>An API key for MaintainX or Fiix</td><td>Create, change or close anything in it</td></tr>
           </tbody>
         </table>
+        </div>
       </div>
     </section>
 
@@ -187,9 +203,9 @@
         </nav>
         <nav class="footer-col" aria-label="Use cases">
           <p class="footer-head">Use cases</p>
-          <a href="index.html#uc-tab-owners">Line owners</a>
-          <a href="index.html#uc-tab-maint">Maintenance</a>
-          <a href="index.html#uc-tab-controls">Controls engineers</a>
+          <a href="index.html#for-owners">Line owners</a>
+          <a href="index.html#for-maintenance">Maintenance</a>
+          <a href="index.html#for-controls">Controls engineers</a>
         </nav>
         <nav class="footer-col" aria-label="Company">
           <p class="footer-head">Company</p>

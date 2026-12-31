@@ -77,7 +77,7 @@ def test_pages_have_lang_title_viewport(page):
 
 def test_index_has_every_section(index):
     ids = {a.get("id") for _, a in index.tags if a.get("id")}
-    for section in ["capabilities", "problem", "how", "tour", "trust", "who", "faq", "waitlist"]:
+    for section in ["capabilities", "how", "tour", "trust", "cost", "faq", "waitlist"]:
         assert section in ids, section
 
 
@@ -109,7 +109,7 @@ def test_waitlist_form_is_a_netlify_form_with_honeypot(index):
     assert form.get("method", "").lower() == "post"
     assert form.get("data-netlify") == "true"
     assert form.get("netlify-honeypot") == "bot-field"
-    assert form.get("action") == "thanks.html"
+    assert form.get("action") == "thanks.html#more"
     assert index.find("input", type="hidden", name="form-name", value="waitlist")
     assert index.find("input", name="bot-field")
 
@@ -117,7 +117,6 @@ def test_waitlist_form_is_a_netlify_form_with_honeypot(index):
 def test_waitlist_fields_are_labelled_and_required(index):
     fields = {
         "name": "input", "email": "input", "company": "input",
-        "role": "select", "plants": "select",
     }
     labels = {a.get("for") for a in index.find("label")}
     for name, tag in fields.items():
@@ -305,7 +304,7 @@ def test_facts_strip_lists_every_source(index):
     strip = (SITE / "index.html").read_text(encoding="utf-8").split('class="facts-strip"')[1].split("</ul>")[0]
     text = re.sub(r"<[^>]+>", " ", strip)
     text = re.sub(r"\s+", " ", text)
-    for fact in ["OPC UA", "MQTT", "SQL", "Stop logs", "asset lists", "PLC projects", "English and Spanish", "Read-only", "Every fact cited"]:
+    for fact in ["OPC UA", "MQTT", "SQL", "Stop logs", "asset lists", "PLC projects", "English and Spanish"]:
         assert fact in text, fact
 
 

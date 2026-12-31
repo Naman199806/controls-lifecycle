@@ -116,4 +116,4 @@ def test_new_pages_share_the_header_and_footer(page):
     assert c.find("header", **{"class": "site-header is-solid"})
     assert c.find("footer", **{"class": "site-footer dark"})
     current = [a for t, a in c.tags if t == "a" and a.get("aria-current") == "page"]
-    assert [a.get("href") for a in current] == [page]
+    assert {a.get("href") for a in current} == {page}  # the row and the phone menu
