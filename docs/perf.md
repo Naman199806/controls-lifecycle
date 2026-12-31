@@ -51,6 +51,8 @@ the tour provider, and the access matrix (`features/access/matrix.json`, loaded 
 JS is more than 5% above the figure below. If a change grows a route on purpose, update the figures in the same PR and
 say why in the description. Brief 319 raised `/lines/[id]` from 402.9 to 405.0: the Spanish words for the app shell,
 stop reasons and changeover (the route was already 5 kB under its limit before them).
+Brief 386 raised `/my-lines` from 370.9 to 372.1 and `/plant/[id]` from 362.1 to 363.3: the part that holds back a read
+a person would be refused adds 1.2 kB to every page, and both routes were within 0.5 kB of their limit.
 
 Brief 348 made Spanish a separate file (`/i18n/es.json`), fetched only by a Spanish reader, reset the figures to the
 sizes of that build and tightened the margin from 10% to 5%. Before and after, kB gzip: `/` 396.6 / 396.0, `/me`
@@ -62,8 +64,8 @@ sizes of that build and tightened the margin from 10% to 5%. Before and after, k
 {
   "/": 396.0,
   "/me": 382.6,
-  "/my-lines": 370.9,
-  "/plant/[id]": 362.1,
+  "/my-lines": 372.1,
+  "/plant/[id]": 363.3,
   "/lines/[id]": 423.6,
   "/tickets": 428.7,
   "/lines/[id]/kpis": 391.6,

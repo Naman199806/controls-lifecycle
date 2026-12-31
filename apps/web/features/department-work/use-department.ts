@@ -83,7 +83,7 @@ function useServerQueue(department: DepartmentKey): Queue {
       } catch (e) { if (live) setState((s) => ({ ...s, ready: true, error: message(e) })); }
     })();
     return () => { live = false; };
-  }, [department, tick]);
+  }, [department, tick, may]);
 
   const run = useCallback(async (fn: () => Promise<unknown>) => {
     try { await fn(); setTick((t) => t + 1); return true; } catch (e) { setState((s) => ({ ...s, error: message(e) })); return false; }

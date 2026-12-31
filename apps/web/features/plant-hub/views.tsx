@@ -42,7 +42,7 @@ export function useOverviews(plantIds: string[]) {
     if (!may(`/plants/${id}/overview`)) return { id, data: null as PlantOverview | null, error: null as unknown };   // brief 386: not asked
     try { return { id, data: await getPlantOverview(id), error: null as unknown }; }
     catch (error) { return { id, data: null as PlantOverview | null, error }; }
-  })), [plantIds.join(","), may]);
+  })), [plantIds.join(","), !!may]);   // useLoad compares deps as JSON: a function reads as null
 }
 
 /* ---------- Overview ---------- */
@@ -194,9 +194,9 @@ function PlantDepartments({ hub, plantId }: { hub: Hub; plantId: string }) {
     if (!may) return new Promise<never>(() => {});
     if (!may(`/my-team/departments?plant_id=${plantId}`)) return [];             // not yours to see: names and lines still show
     try { return (await getPlantView(plantId)).departments; } catch { return []; }
-  }, [plantId, may]);
+  }, [plantId, !!may]);
   const queues = useLoad(async () => !may ? new Promise<never>(() => {}) : Object.fromEntries(await Promise.all(
-    hub.departments.filter((d) => may(`/departments/${d.key}/work`)).map(async (d) => [d.key, await getQueue(d.key, plantId)] as const))), [plantId, hub.departments.length, may]);
+    hub.departments.filter((d) => may(`/departments/${d.key}/work`)).map(async (d) => [d.key, await getQueue(d.key, plantId)] as const))), [plantId, hub.departments.length, !!may]);
   return (
     <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
       {hub.departments.map((d) => {
@@ -300,7 +300,7 @@ export function HealthTab({ hub, plantIds }: { hub: Hub; plantIds: string[] }) {
     if (!may) return new Promise<never>(() => {});
     try { const [health, view] = await Promise.all([may("/org/health") ? getHealth() : null, getOrg()]); return { health, view }; }
     catch { return { health: null, view: null }; }                 // owners, admins and operations only
-  }, [may]);
+  }, [!!may]);
   const unowned = hub.lines.filter((l) => l.owners.length === 0);
   const untrusted = (overviews.data ?? []).flatMap((o) => o.data?.lines.filter((l) => l.status !== "trusted") ?? []);
   const here = new Set(org.data?.view?.positions.filter((p) => !p.plant_id || plantIds.includes(p.plant_id)).map((p) => p.id));

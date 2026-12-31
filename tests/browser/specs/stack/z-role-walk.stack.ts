@@ -112,9 +112,13 @@ async function signIn(browser: Browser, email: string) {
   await page.goto("/login");
   await page.getByLabel("Work email").fill(email);
   await page.getByRole("button", { name: "Email me a sign-in link" }).click();
-  const res = await page.request.get(`${AUTH}/_test/magic-link?email=${encodeURIComponent(email)}`);
-  expect(res.ok()).toBeTruthy();
-  await page.goto((await res.json()).link);
+  let link = "";
+  await expect.poll(async () => {                             // there once the request the click made has been answered
+    const res = await page.request.get(`${AUTH}/_test/magic-link?email=${encodeURIComponent(email)}`);
+    link = res.ok() ? (await res.json()).link : "";
+    return link;
+  }).not.toBe("");
+  await page.goto(link);
   await expect(page).not.toHaveURL(/\/(login|auth)(\/|\?|$)/);
   return { context, page };
 }
@@ -124,11 +128,10 @@ async function open(page: Page, url: string, busy: { pending: Set<unknown>; last
   busy.last = Date.now();
   await page.goto(url, { waitUntil: "load" }).catch(() => {});   // a page may send its visitor elsewhere
   const start = Date.now();
-  for (;;) {
+  await expect.poll(() => {
     const quiet = Date.now() - busy.last;
-    if ((quiet > 500 && busy.pending.size === 0) || quiet > 3_000 || Date.now() - start > 12_000) break;
-    await page.waitForTimeout(100);
-  }
+    return (quiet > 500 && busy.pending.size === 0) || quiet > 3_000 || Date.now() - start > 12_000;
+  }, { intervals: [100], timeout: 20_000 }).toBe(true);
 }
 
 test.skip(!process.env.STACK_WALK, "set STACK_WALK=1 (CI: the role-walk job)");
