@@ -1,0 +1,11 @@
+{
+ "read": {
+  "/imports/recheck": "shared"
+ },
+ "write": {
+  "POST /imports/recheck/{kind}/{import_id}": {
+   "group": "rule",
+   "why": "changes nothing: it computes or previews an answer (the API scope decides)"
+  }
+ }
+}

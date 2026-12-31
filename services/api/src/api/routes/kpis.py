@@ -23,6 +23,7 @@ from pydantic import BaseModel, Field
 from .. import downtime as downtime_api
 from ..db import tenant_db
 from ..schemas.parts_not_read import PartsNotReadOut
+from ..reading_choice import ReadingOut, decimal_field, format_key, keep, readings_out, with_kept
 from ..deps import read_upload, require
 
 router = APIRouter(tags=["kpis"])
@@ -32,7 +33,7 @@ PREVIEW_ROWS = 20
 MAX_SHOWN = 200
 MAX_DAYS = 92
 _EXTS = {".csv", ".txt", ".xlsx"}
-_FIELDS = ("kind", "column_map", "day_first")
+_FIELDS = ("kind", "column_map", "day_first", "decimal")
 
 Kind = Literal["downtime", "production"]
 
@@ -53,6 +54,7 @@ class KpiUnmatchedRow(BaseModel):
 
 
 class KpiPreviewOut(BaseModel):
+    readings: list[ReadingOut] = Field(default_factory=list, description="Columns that could be read both ways")
     detected_kind: Optional[Kind] = Field(description="Kind detected from the headers; null means pick one")
     kind: Optional[Kind]
     needs_mapping: bool = Field(description="True when a kind or column mapping must be set before importing")
@@ -69,6 +71,7 @@ class KpiPreviewOut(BaseModel):
 
 
 class KpiImportOut(BaseModel):
+    readings: list[ReadingOut] = Field(default_factory=list, description="Columns that could be read both ways")
     id: UUID
     filename: str
     kind: Kind
@@ -246,7 +249,7 @@ def _options(filename: str, fields: dict[str, str]) -> dict[str, Any]:
     day_first = None
     if fields.get("day_first"):
         day_first = fields["day_first"].strip().lower() in ("1", "true", "yes", "on")
-    return {"kind": kind, "column_map": column_map or None, "day_first": day_first}
+    return {"kind": kind, "column_map": column_map or None, "day_first": day_first, "decimal": decimal_field(fields)}
 
 
 def _import_out(i: Any) -> KpiImportOut:
@@ -357,7 +360,17 @@ def _w(w: Any) -> KpiWindow:
 async def preview_mes_export(request: Request, principal=Depends(require("ingest:write"))) -> KpiPreviewOut:
     filename, data, fields = await read_upload(request, SYNC_MAX_BYTES, fields=_FIELDS)
     opts = _options(filename, fields)
-    return await run_in_threadpool(_preview, data, opts)
+    return await run_in_threadpool(_preview_kept, principal, data, opts)
+
+
+def _key(data: bytes) -> str:
+    from parser.mes import preview_mes
+
+    return format_key("mes", preview_mes(data, 0)[0])
+
+
+def _preview_kept(principal, data: bytes, opts: dict[str, Any]) -> KpiPreviewOut:
+    return _preview(data, with_kept(principal, _key(data), opts))
 
 
 def _preview(data: bytes, opts: dict[str, Any]) -> KpiPreviewOut:
@@ -379,7 +392,7 @@ def _preview(data: bytes, opts: dict[str, Any]) -> KpiPreviewOut:
                              column_map=opts["column_map"] or {}, day_first=opts["day_first"], total_rows=0,
                              valid_rows=0, rejected=[])
     return KpiPreviewOut(**base, kind=r.kind, needs_mapping=False, column_map=r.column_map, day_first=r.day_first,
-                         total_rows=r.total_rows, valid_rows=r.valid_rows,
+                         total_rows=r.total_rows, valid_rows=r.valid_rows, readings=readings_out(r.readings),
                          rejected=[KpiRejectedRow(row=x.row_number, reason=x.reason) for x in r.rejected[:MAX_SHOWN]])
 
 
@@ -394,9 +407,12 @@ def _import_sync(principal, data: bytes, filename: str, opts: dict[str, Any]) ->
     from store import kpis as kpi_store  # not re-exported by store/__init__ yet (see PR notes)
     from parser.mes import import_mes
 
-    result = import_mes(data, **opts)  # parse errors -> 422 before a session opens
+    key = _key(data)
+    result = import_mes(data, **with_kept(principal, key, opts))  # parse errors -> 422 before anything is written
     with tenant_db(principal) as s:
-        return _import_out(kpi_store.save_import(s, PurePath(filename).name, result))
+        keep(s, key, opts)
+        out = _import_out(kpi_store.save_import(s, PurePath(filename).name, result))
+    return out.model_copy(update={"readings": readings_out(result.readings)})
 
 
 @router.get("/kpis/imports/{import_id}", response_model=KpiImportOut)

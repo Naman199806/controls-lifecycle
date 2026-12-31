@@ -26,6 +26,8 @@ function form(input: TableImportInput): FormData {
   if (input.locale) f.append("locale", input.locale);
   if (input.mapping) f.append("mapping", JSON.stringify(input.mapping));
   if (input.idealCycleSeconds) f.append("ideal_cycle_seconds", String(input.idealCycleSeconds));
+  if (input.decimal) f.append("decimal", input.decimal);
+  if (input.dateOrder) f.append("date_order", input.dateOrder);
   return f;
 }
 

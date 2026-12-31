@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Optional
 
+from parser.core.reading import decide_numbers
 from parser.core.catalog import normalize_catalog_number
 
 from .columns import WORK_ORDER_FIELDS, header_hits, map_columns
@@ -151,6 +152,11 @@ def _from_table(t: Table, filename: str) -> MessyWorkOrders:
     if "downtime" in cols:
         out.downtime_unit = column_unit(cols["downtime"])
     dates, durs = Counter(), Counter()
+    mark = None
+    if "downtime" in cols:
+        cells = [clean_cell(r.cells.get(cols["downtime"])) for r in t.rows]
+        reading = decide_numbers(cells)
+        mark = None if reading.source == "mixed" else reading.decimal
     for r in t.rows:
         c = r.cells
         opened = parse_date(c.get(cols["opened_at"]), order=out.date_order)
@@ -171,7 +177,7 @@ def _from_table(t: Table, filename: str) -> MessyWorkOrders:
                 out.issues.append(RowIssue(r.source_row, "closed_at", closed.problem or "unreadable", kept=True))
         minutes = None
         if "downtime" in cols:
-            d = parse_duration(c.get(cols["downtime"]), unit=out.downtime_unit or "hours")
+            d = parse_duration(c.get(cols["downtime"]), unit=out.downtime_unit or "hours", decimal=mark)
             if d.minutes is not None:
                 minutes = d.minutes
                 durs[d.rule] += 1

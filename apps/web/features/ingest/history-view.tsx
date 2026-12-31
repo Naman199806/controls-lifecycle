@@ -9,6 +9,7 @@ import { freshness, SOURCE_TITLES, type ImportRecord, type SourceKey } from "./h
 import { HISTORY_EVENT, historyFor, loadHub } from "./hub-store";
 import type { HubRow } from "./hub-logic";
 import { FreshBadge } from "./hub-view";
+import { FilesReadBefore } from "@/features/reading/before-card";
 
 const when = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
@@ -89,6 +90,7 @@ export function HistoryView({ source }: { source: SourceKey }) {
             </Table>
           )}
       </Card>
+      {(source === "work_orders" || source === "stops") && <FilesReadBefore />}
     </div>
   );
 }

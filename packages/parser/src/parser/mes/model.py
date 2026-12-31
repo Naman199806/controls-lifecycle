@@ -5,6 +5,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Literal, Optional
 
+from parser.core.reading import ColumnNote
+
 from parser.core.errors import AppError
 
 Kind = Literal["downtime", "production"]
@@ -108,6 +110,7 @@ class MesResult:
     rejected: list[RejectedRow] = field(default_factory=list)
     warnings: list[RowWarning] = field(default_factory=list)
     raw_rows: list[tuple[int, dict[str, str]]] = field(default_factory=list)
+    readings: list[ColumnNote] = field(default_factory=list)  # columns that read both ways (brief 394)
 
     @property
     def total_rows(self) -> int:

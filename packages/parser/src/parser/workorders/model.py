@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import Literal, Optional
 
 from parser.core.errors import AppError
+from parser.core.reading import ColumnNote
 
 WorkOrderType = Literal["corrective", "preventive", "inspection", "other"]
 
@@ -62,6 +63,7 @@ class WorkOrderResult:
     orders: list[WorkOrder] = field(default_factory=list)
     rejected: list[RejectedRow] = field(default_factory=list)
     raw_rows: list[tuple[int, dict[str, str]]] = field(default_factory=list)
+    readings: list[ColumnNote] = field(default_factory=list)  # columns that read both ways (brief 394)
 
     @property
     def total_rows(self) -> int:

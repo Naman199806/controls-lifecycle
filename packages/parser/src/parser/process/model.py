@@ -5,6 +5,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Literal, Optional
 
+from parser.core.reading import ColumnNote
+
 from parser.core.errors import AppError
 
 Layout = Literal["wide", "long"]
@@ -49,6 +51,7 @@ class ProcessImport:
     parameters: dict[str, ParameterSeries] = field(default_factory=dict)
     rejected: list[RejectedCell] = field(default_factory=list)
     total_rows: int = 0               # non-blank data rows read
+    readings: list[ColumnNote] = field(default_factory=list)  # columns that read both ways (brief 394)
 
     @property
     def sample_count(self) -> int:

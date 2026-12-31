@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useResult } from "@/lib/store";
 import { API_CONFIGURED } from "@/lib/api";
 import { Copilot } from "@/features/copilot/copilot";
+import { ReadingNotes } from "@/features/reading/notes";
 import { useStoreroom } from "@/features/storeroom/use-storeroom";
 import { SparesCell } from "@/features/storeroom/spares-cell";
 import { DataTable, type Column } from "@/components/ui/data-table";
@@ -52,7 +53,7 @@ export function InstalledBaseView() {
   const equipmentRows = useMemo(() => buildEquipmentRows(equipment.data ?? [], DEMO_LIFECYCLE), [equipment.data]);
   const shownEquipment = useMemo(() => filterEquipment(equipmentRows, category, q), [equipmentRows, category, q]);
   const showDevices = matchesCategory("plc_cell", category);
-  const { items, matches, rejected, busy, error, csvInput, upload: uploadStoreroom } = useStoreroom(result.devices);
+  const { items, matches, rejected, busy, error, csvInput, upload: uploadStoreroom, readings, reread } = useStoreroom(result.devices);
   // Brief 329: the list is saved to a plant's storeroom. With several plants the person says which.
   const plants = useLoad(listPlants, []);
   const [plantId, setPlantId] = useState("");
@@ -176,6 +177,7 @@ export function InstalledBaseView() {
 
       {error != null && <ErrorNotice error={error} />}
       {saveError != null && <ErrorNotice error={saveError} />}
+      <ReadingNotes readings={readings} disabled={busy} onSwitch={(s) => void reread(s.decimal)} />
       {saved && <p role="status" className="text-sm text-success">{saved}</p>}
       {matches && (
         <Card className="px-4 py-3 text-sm">

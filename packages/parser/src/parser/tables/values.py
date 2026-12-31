@@ -14,7 +14,8 @@ from datetime import date, datetime, time, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import Any, Iterable, Optional
 
-from parser.messy.normalise import DateRead, DurationRead, clean_cell, parse_date, parse_duration
+from parser.core.reading import COMMA, POINT, date_evidence, decide_dates, number_forms
+from parser.messy.normalise import DateRead, DurationRead, clean_cell, in_convention, parse_date, parse_duration
 
 #: Text that means "no value" in exports: SQL NULL, Excel errors, dashes.
 NULLS = frozenset({"", "null", "none", "nil", "n/a", "na", "#n/a", "nan", "-", "--", "—", "?", "(null)",
@@ -67,17 +68,17 @@ class DateOrder:
     reason: str
 
 
-def column_date_order(values: Iterable[Any], locale: Optional[str]) -> DateOrder:
+def column_date_order(values: Iterable[Any], locale: Optional[str], choice: Optional[str] = None) -> DateOrder:
     """How a column writes a/b/yyyy dates. The values decide when they can (a first number above 12 means day
     first; a second number above 12 means month first); otherwise the plant's locale does. When values point
     both ways the locale decides and the rows that cannot be read that way are reported, never swapped."""
-    first_big = second_big = False
-    for v in values:
-        if isinstance(v, str) and (m := _NUMERIC.match(clean_cell(v))):
-            a, b = int(m.group(1)), int(m.group(2))
-            first_big |= a > 12
-            second_big |= b > 12
+    cells = [clean_cell(v) for v in values if isinstance(v, str)]
+    first_big, second_big, _ = date_evidence(cells)
     loc = date_order_for_locale(locale)
+    got = decide_dates(cells, choice=choice, default=loc)
+    if got.source == "choice":
+        return DateOrder(got.order, "choice", "chosen by a person")
+    loc = got.order
     if first_big and not second_big:
         return DateOrder("day_first", "values", "a first number above 12 (such as 13/11) means day first")
     if second_big and not first_big:
@@ -182,8 +183,8 @@ def guess_plain_unit(values: Iterable[Any]) -> tuple[str, str]:
             continue
         if isinstance(v, (int, float)):
             nums.append(float(v))
-        elif isinstance(v, str) and re.fullmatch(r"\d+(?:[.,]\d+)?", clean_cell(v)):
-            nums.append(float(clean_cell(v).replace(",", ".")))
+        elif isinstance(v, str) and (got := read_number(v)) is not None and got >= 0:
+            nums.append(got)
     if not nums:
         return "minutes", "no plain numbers: minutes"
     nums.sort()
@@ -193,7 +194,7 @@ def guess_plain_unit(values: Iterable[Any]) -> tuple[str, str]:
     return "hours", f"plain numbers with no unit, median {med:g}: read as hours"
 
 
-def read_duration(value: Any, *, unit: str = "minutes") -> DurationRead:
+def read_duration(value: Any, *, unit: str = "minutes", decimal: Optional[str] = None) -> DurationRead:
     """Whole minutes from "1:30", "90 min", "90 minutos", "1,5 h", "1.5 Std", "1800 sec", an Excel time cell,
     or a plain number in ``unit`` (seconds | minutes | hours | days)."""
     if is_blank(value):
@@ -206,17 +207,21 @@ def read_duration(value: Any, *, unit: str = "minutes") -> DurationRead:
         if isinstance(value, (int, float)) and not isinstance(value, bool):
             return _seconds(Decimal(str(value)), str(value))
         t = clean_cell(value)
-        if re.fullmatch(r"\d+(?:[.,]\d+)?", t):
-            return _seconds(Decimal(t.replace(",", ".")), t)
+        plain = in_convention(t, decimal)
+        if plain is not None and re.fullmatch(r"\d+(?:\.\d+)?", plain):
+            return _seconds(Decimal(plain), t)
     if isinstance(value, str):
         t = clean_cell(value).lower()
         for pat, rep in _UNIT_WORDS:
             t = pat.sub(rep, t)
         t = re.sub(r"\s+", " ", t).strip()
+        shown, t = t, in_convention(t, decimal)
+        if t is None:
+            return DurationRead(None, "unreadable", f"does not fit how this column writes numbers: {shown[:40]!r}")
         if m := _SECONDS_IN_CELL.match(t):
-            return _seconds(Decimal(m.group(1).replace(",", ".")), t)
+            return _seconds(Decimal(m.group(1)), t)
         t = re.sub(r"(\d) (min|h)\b", r"\1\2", t)
-        return parse_duration(t, unit=unit if unit != "seconds" else "minutes")
+        return parse_duration(t, unit=unit if unit != "seconds" else "minutes", decimal=POINT)
     return parse_duration(value, unit=unit if unit != "seconds" else "minutes")
 
 
@@ -228,8 +233,9 @@ def _seconds(n: Decimal, raw: str) -> DurationRead:
 
 # ---- counts ------------------------------------------------------------------------------------------
 
-def read_count(value: Any) -> tuple[Optional[int], Optional[str]]:
-    """A whole, non-negative count: 41250, "41,250", "41.250", "41 250", 41250.0. Returns (count, problem)."""
+def read_count(value: Any, *, decimal: Optional[str] = None) -> tuple[Optional[int], Optional[str]]:
+    """A whole, non-negative count: 41250, "41,250", "41.250", "41 250", 41250.0. Returns (count, problem).
+    `decimal` is how the column writes numbers, when its other cells say so."""
     if is_blank(value):
         return None, None
     if isinstance(value, bool):
@@ -237,27 +243,29 @@ def read_count(value: Any) -> tuple[Optional[int], Optional[str]]:
     if isinstance(value, (int, float)):
         n = Decimal(str(value))
     else:
-        t = clean_cell(value).replace(" ", "").replace("'", "")
-        if re.fullmatch(r"\d{1,3}([,.]\d{3})+", t):
-            t = re.sub(r"[,.]", "", t)
-        try:
-            n = Decimal(t.replace(",", "."))
-        except InvalidOperation:
+        forms = number_forms(clean_cell(value))
+        if not forms:
             return None, f"not a count: {clean_cell(value)[:30]!r}"
+        if decimal is None:          # a count is whole, so only one of two readings can be meant
+            whole = [x for x in forms.values() if x == x.to_integral_value()]
+            n = max(whole) if whole else next(iter(forms.values()))
+        elif decimal in forms:
+            n = forms[decimal]
+        else:
+            return None, f"does not fit how this column writes numbers: {clean_cell(value)[:30]!r}"
     if n < 0 or n != n.to_integral_value():
         return None, f"not a whole count: {clean_cell(value)[:30]!r}"
     return int(n), None
 
 
-def read_number(value: Any) -> Optional[float]:
+def read_number(value: Any, *, decimal: Optional[str] = None) -> Optional[float]:
     if is_blank(value) or isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
         return float(value)
-    try:
-        return float(clean_cell(value).replace(",", "."))
-    except ValueError:
-        return None
+    forms = number_forms(clean_cell(value))
+    got = forms.get(decimal or (POINT if POINT in forms else COMMA))
+    return None if got is None else float(got)
 
 
 def as_text(value: Any) -> Optional[str]:

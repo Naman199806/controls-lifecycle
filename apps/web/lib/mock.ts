@@ -47,7 +47,7 @@ export const MOCK_ITEMS: StoreroomItem[] = [
   item({ catalog_number: "1756-ENBT", series: "A", raw_catalog_number: "1756-ENBT/A", description: "EtherNet/IP bridge", qty_on_hand: 0, bin_location: "MR-A-04", min_qty: 1, unit_cost: "1250.50" }),
 ];
 
-export const MOCK_IMPORT: StoreroomImportResult = { items: MOCK_ITEMS, rejected: [] };
+export const MOCK_IMPORT: StoreroomImportResult = { items: MOCK_ITEMS, rejected: [], readings: [] };
 
 /** Offline stand-in for POST /match. Display-only; the real verdict comes from the API's deterministic matcher. */
 export function mockMatch(devices: Device[], items: StoreroomItem[]): Match[] {

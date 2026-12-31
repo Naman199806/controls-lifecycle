@@ -9,6 +9,8 @@ import re
 from pathlib import Path
 from typing import Optional
 
+from parser.core.reading import DAY_FIRST, MONTH_FIRST, decide_dates, read_numeric_date
+
 from .formats import (
     DESCRIBING_FIELDS, GENERIC_FIELDS, PROFILES, REQUIRED_FIELDS, Profile, detect_format, fits, header_key,
 )
@@ -24,8 +26,6 @@ _CRIT_WORDS = {"A": 5, "B": 3, "C": 1, "CRITICAL": 5, "VERYHIGH": 5, "HIGH": 5, 
                "NORMAL": 3, "LOW": 1, "VERYLOW": 1}
 _YEAR = re.compile(r"^(\d{4})$")
 _ISO = re.compile(r"^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ].*)?$")
-_DOTTED = re.compile(r"^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s.*)?$")
-_SLASH = re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{4})(?:\s.*)?$")
 
 
 def parse_criticality(text: str) -> Optional[int]:
@@ -56,12 +56,12 @@ def parse_year(text: str, *, day_first: bool) -> Optional[int]:
         year, month, day = int(m.group(1)), int(m.group(2)), int(m.group(3))
         if not (1 <= month <= 12 and 1 <= day <= 31):
             year = None
-    elif m := _DOTTED.match(t):
-        year = int(m.group(3)) if 1 <= int(m.group(2)) <= 12 else None
-    elif m := _SLASH.match(t):
-        a, b = int(m.group(1)), int(m.group(2))
-        month = b if day_first else a
-        year = int(m.group(3)) if 1 <= month <= 12 else None
+    else:
+        try:
+            got = read_numeric_date(t, DAY_FIRST if day_first else MONTH_FIRST)
+        except ValueError:
+            got = None
+        year = got.year if got else None
     if year is None:
         raise ValueError(f"install year {t!r} is not a year or a date")
     if not MIN_YEAR <= year <= MAX_YEAR:
@@ -143,8 +143,13 @@ def import_assets(
     index = {fld: headers.index(h) for fld, h in cols.items()}
 
     result = AssetResult(format=fmt, headers=headers, column_map=cols)
+    body = list(it)
+    year_i = index.get("install_year")
+    dates = decide_dates([r[year_i] for r in body if year_i is not None and year_i < len(r)],
+                         default=DAY_FIRST if profile.day_first else MONTH_FIRST)
+    day_first = dates.order == DAY_FIRST
     first_seen: dict[str, int] = {}
-    for row_number, row in enumerate(it, start=2):
+    for row_number, row in enumerate(body, start=2):
         if not any(c.strip() for c in row):
             continue
         if len(result.raw_rows) >= max_rows:
@@ -158,7 +163,7 @@ def import_assets(
             return " ".join(row[i].split())[:MAX_CELL] if i is not None and i < len(row) else ""
 
         try:
-            asset = _row_to_asset(cell, row_number, profile)
+            asset = _row_to_asset(cell, row_number, day_first)
             if asset.external_id in first_seen:
                 raise ValueError(f"duplicate asset id {asset.external_id!r} "
                                  f"(first seen on row {first_seen[asset.external_id]})")
@@ -169,7 +174,7 @@ def import_assets(
     return result
 
 
-def _row_to_asset(cell, row_number: int, profile: Profile) -> AssetRow:
+def _row_to_asset(cell, row_number: int, day_first: bool) -> AssetRow:
     ext = cell("external_id")
     if not ext:
         raise ValueError("missing asset id")
@@ -182,7 +187,7 @@ def _row_to_asset(cell, row_number: int, profile: Profile) -> AssetRow:
         external_id=ext, description=cell("description") or None, manufacturer_raw=cell("manufacturer") or None,
         model_raw=cell("model") or None, serial=cell("serial") or None, location=cell("location") or None,
         parent=parent, criticality=parse_criticality(cell("criticality")),
-        install_year=parse_year(cell("install_year"), day_first=profile.day_first),
+        install_year=parse_year(cell("install_year"), day_first=day_first),
         category_raw=cell("category") or None, source_row=row_number,
     )
 
