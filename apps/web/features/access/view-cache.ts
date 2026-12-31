@@ -39,6 +39,21 @@ export function createViewCache(fetchView: () => Promise<AccessView>, storage: (
     return p;
   }
 
+  /**
+   * The answer for one page (brief 386): everyone on the page shares one question, and the next page asks again.
+   * `again` asks anew on the same page, for a viewer who has just changed what they are.
+   */
+  let page: { at: string; answer: Promise<AccessView> } | null = null;
+  function forPage(who: string, path: string, again = false): Promise<AccessView> {
+    const at = `${who} ${path}`;
+    if (again || page?.at !== at) {
+      const asked = { at, answer: load(who) };
+      page = asked;
+      asked.answer.catch(() => { if (page === asked) page = null; });   // not answered: the next one to need it asks
+    }
+    return page.answer;
+  }
+
   const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
-  return { read, load, subscribe };
+  return { read, load, forPage, subscribe };
 }

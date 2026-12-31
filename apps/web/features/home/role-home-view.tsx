@@ -15,6 +15,7 @@ import { UsageDue } from "@/features/usage-meters/usage-due";
 import { API_CONFIGURED } from "@/lib/api";
 import { loadRoleCards } from "./role-load";
 import type { RoleCard } from "./role-home";
+import { useMayRead } from "@/features/access/may-read";
 
 const TONE = { ok: "border-line", warn: "border-warn", bad: "border-danger" } as const;
 
@@ -34,7 +35,9 @@ function Card({ c }: { c: RoleCard }) {
 export function RoleHome({ role }: { role: Role }) {
   const { homeLineId } = usePersona();
   const { setDrawerOpen } = useShell();
-  const data = useLoad(() => loadRoleCards(role, homeLineId), [role, homeLineId]);
+  const may = useMayRead("/admin/pilots");
+  const seesPilots = role === "manager" ? may : true;       // only the manager's cards read the pilot list (brief 386)
+  const data = useLoad(() => (seesPilots === undefined ? new Promise<never>(() => {}) : loadRoleCards(role, homeLineId, seesPilots)), [role, homeLineId, seesPilots]);
   return (
     <div className="mx-auto max-w-[1400px] space-y-5" data-role-home={role}>
       <PageHeader title={`Home · ${ROLE_LABEL[role]}`} description={ROLE_HINT[role]}

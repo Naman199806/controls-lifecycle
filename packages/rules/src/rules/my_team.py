@@ -436,8 +436,9 @@ def _leads(r: Any, viewer: str, plant: Optional[str]) -> bool:
     return mine is None or mine == plant
 
 
-def department(r: Any, viewer: str, department_id: str, *, today: date, plant_id: Optional[str] = None) -> dict[str, Any]:
-    r = _cached(r)
+def _scope(r: Any, viewer: str, department_id: str, plant_id: Optional[str]) -> tuple[Any, list, Optional[str], bool, set]:
+    """What :func:`department` shows this viewer: the department, its members, which plant, all of it or their own
+    people. Raises when they see none of it."""
     dept = next((d for d in r.departments() if d is not None and str(d.id) == department_id), None)
     if dept is None:
         raise NotFound(department_id)
@@ -452,6 +453,21 @@ def department(r: Any, viewer: str, department_id: str, *, today: date, plant_id
     below = set(under(r, viewer))
     if not whole and not below & set(members):
         raise Forbidden(department_id)
+    return dept, members, plant, whole, below
+
+
+def may_see_department(r: Any, viewer: str, department_id: str) -> bool:
+    """Whether :func:`department` would answer this viewer (brief 386)."""
+    try:
+        _scope(_cached(r), viewer, department_id, None)
+    except Forbidden:
+        return False
+    return True
+
+
+def department(r: Any, viewer: str, department_id: str, *, today: date, plant_id: Optional[str] = None) -> dict[str, Any]:
+    r = _cached(r)
+    dept, members, plant, whole, below = _scope(r, viewer, department_id, plant_id)
     shown = members if whole else [u for u in members if u in below]
     agg = _aggregate(r, members, today)
     kpis = agg.pop("kpis")
@@ -466,6 +482,11 @@ def department(r: Any, viewer: str, department_id: str, *, today: date, plant_id
             "projects": sorted(projects, key=lambda x: (x["title"].lower(), x["id"])),
             "open_work": {"open": len(tickets), "overdue": sum(overdue(t, today) for t in tickets),
                           "waiting": sum(t.status == "waiting" for t in tickets)}}
+
+
+def may_see_plant(r: Any, viewer: str, plant_id: str) -> bool:
+    """Whether :func:`plant` would answer this viewer (brief 386: a page does not ask what would be refused)."""
+    return _leads(_cached(r), viewer, plant_id)
 
 
 def plant(r: Any, viewer: str, plant_id: str, *, today: date) -> dict[str, Any]:

@@ -9,9 +9,11 @@ import { reasonText, verdict } from "./adds-up-logic";
 import { getAddsUp } from "./live-api";
 import { clock } from "./live-logic";
 import type { AddsUp, LiveCheck } from "./live-types";
+import { usePartsReadT } from "@/lib/i18n/partsread";
 
 export function AddsUpCard({ data, lineId }: { data: LiveCheck; lineId: string }) {
   const { t, locale } = useKpiLiveT();
+  const { t: pt } = usePartsReadT();
   const machines = data.count_machines ?? [];
   const [machine, setMachine] = useState(data.count_machine_id ?? "");
   const [shift, setShift] = useState("");
@@ -68,8 +70,15 @@ export function AddsUpCard({ data, lineId }: { data: LiveCheck; lineId: string }
               {cell(t("kpilive.adds_counter_start"), got.counter_start?.value, got.counter_start?.at)}
               {cell(t("kpilive.adds_counter_end"), got.counter_end?.value, got.counter_end?.at)}
               {cell(t("kpilive.adds_difference"), got.difference)}
-              {cell(t("kpilive.adds_parts"), got.parts)}
+              {cell(t("kpilive.adds_parts"), got.parts == null ? got.parts : got.parts + (got.parts_not_read ?? 0))}
             </dl>
+          )}
+          {!!(got.parts_not_read || got.parts_not_read_at_least) && (
+            <p className="mt-3 text-sm text-ink" data-parts-not-read>
+              {pt(got.parts_not_read_at_least ? "partsread.adds_least" : "partsread.adds", { total: number((got.parts ?? 0) + (got.parts_not_read ?? 0)), n: number(got.parts_not_read ?? 0) })}
+              <span className="block text-ink-muted">{pt("partsread.rule")}</span>
+              {got.parts_not_read_at_least && <span className="block text-ink-muted">{pt("partsread.reset")}</span>}
+            </p>
           )}
           {(got.reasons ?? []).length > 0 && (
             <ul aria-label={t("kpilive.adds_why_label")} className="mt-3 space-y-1 text-sm text-ink">

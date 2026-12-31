@@ -17,6 +17,7 @@ import { loadTicket, plant } from "../tickets/server-store";
 import type { Person, Ticket } from "../tickets/types";
 import type { AccessLink } from "./logic";
 import { configFromApi, groupBoard, linkFromApi, mapTeamIds, stepsFor, type ApiLink, type ApiRouting, type BoardItem } from "./server-map";
+import { useMayRead } from "@/features/access/may-read";
 
 interface State { ready: boolean; cfg: RoutingConfig | null; links: AccessLink[]; error: string }
 let state: State = { ready: false, cfg: null, links: [], error: "" };
@@ -27,13 +28,15 @@ const snap = () => state;
 const message = (e: unknown) => (e instanceof ApiError ? e.message : e instanceof Error ? e.message : "That did not work.");
 const enc = encodeURIComponent;
 
+let askLinks = false;
+
 export async function loadSetup(): Promise<void> {
   const p = await plant();
   if (!p) { set({ ready: true }); return; }
   try {
     const [a, links] = await Promise.all([
       api.get<ApiRouting>(`/plants/${enc(p)}/routing`),
-      api.get<ApiLink[]>(`/plants/${enc(p)}/access-links`).catch(() => [] as ApiLink[]),
+      askLinks ? api.get<ApiLink[]>(`/plants/${enc(p)}/access-links`).catch(() => [] as ApiLink[]) : Promise.resolve([] as ApiLink[]),
     ]);
     set({ ready: true, cfg: configFromApi(a, ME), links: links.map((l) => linkFromApi(l)), error: "" });
   } catch (e) { set({ ready: true, error: message(e) }); }
@@ -59,9 +62,19 @@ export async function saveSetup(next: RoutingConfig): Promise<void> {
   await loadSetup();
 }
 
+/** Loads once it is known whether this person may see the links (brief 386). */
+function useSetup(): void {
+  const may = useMayRead("/plants/{plant_id}/access-links");
+  useEffect(() => {
+    if (may === undefined) return;
+    askLinks = may;
+    void loadSetup();
+  }, [may]);
+}
+
 export function useServerRoutingConfig(blank: () => RoutingConfig): { cfg: RoutingConfig; ready: boolean; error: string; update: (fn: (c: RoutingConfig) => RoutingConfig) => void } {
   const s = useSyncExternalStore(subscribe, snap, snap);
-  useEffect(() => { void loadSetup(); }, []);
+  useSetup();
   const update = useCallback((fn: (c: RoutingConfig) => RoutingConfig) => { if (state.cfg) void saveSetup(fn(state.cfg)); }, []);
   return { cfg: s.cfg ?? blank(), ready: s.ready, error: s.error, update };
 }
@@ -70,7 +83,7 @@ export function useServerRoutingConfig(blank: () => RoutingConfig): { cfg: Routi
 
 export function useServerAccessLinks() {
   const s = useSyncExternalStore(subscribe, snap, snap);
-  useEffect(() => { void loadSetup(); }, []);
+  useSetup();
   const make = useCallback(async (body: Record<string, unknown>): Promise<AccessLink> => {
     const p = await plant();
     if (!p) throw new Error("There is no plant yet.");

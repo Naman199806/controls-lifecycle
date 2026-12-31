@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your own stop log: minutes lost, no sign-up · Racklore</title>
+  <meta name="description" content="Drop a CSV or Excel stop log and see the minutes lost, the three biggest causes and the longest stop. It is worked out in your browser; the file is not sent anywhere.">
+  <meta name="theme-color" content="#1e1e1e">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/inter-subset-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/jetbrains-mono-subset-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/space-grotesk-subset-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="try.css">
+  <script src="try-core.js" defer></script>
+  <script src="try.js" defer></script>
+</head>
+<body class="try-page">
+  <a class="skip" href="#main">Skip to the stop log</a>
+
+  <header class="site-header is-solid">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="index.html" aria-label="Racklore home">
+        <svg class="logo-mark" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="0.75" y="0.75" width="22.5" height="22.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="10.6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="15.2" y="6" width="2.8" height="12" fill="currentColor"/></svg>
+        <span>Racklore</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="index.html#tour">Product</a>
+        <a href="pricing.html">Pilot program</a>
+        <a href="proof.html">Proof</a>
+        <a href="security.html">Security</a>
+        <a href="customers.html">Customers</a>
+        <a href="about.html">About</a>
+      </nav>
+      <a class="btn btn-outline btn-sm" href="index.html#waitlist">Join the waitlist</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section dark page-hero try-hero" aria-labelledby="try-title">
+      <div class="wrap">
+        <p class="kicker">Your own stop log, no sign-up</p>
+        <h1 id="try-title">See where your line lost its minutes.</h1>
+        <p class="section-lede">Drop a CSV or Excel stop log. You get the minutes lost, the three biggest causes, how often each came back and the longest stop.</p>
+        <p class="lead-offer">Nothing leaves your browser: after this page has loaded, it makes no request.</p>
+      </div>
+    </section>
+
+    <section class="section try-section" aria-label="Stop log">
+      <div class="wrap">
+        <div id="try-drop" class="try-box try-drop">
+          <label for="try-file">Your stop log (CSV, TSV or Excel .xlsx, up to 20 MB)</label>
+          <p class="try-hint">Drop it here or choose it. It needs a start time and an end time or a duration. Title rows and blank lines are fine.</p>
+          <input id="try-file" type="file" accept=".csv,.tsv,.txt,.xlsx,.xlsm">
+          <div class="try-or">
+            <button id="try-sample" class="btn btn-sm btn-outline" type="button">Use the sample</button>
+            <span class="try-hint">The sample is made-up: no real plant, machines or people.</span>
+          </div>
+        </div>
+        <noscript><p class="try-problem">This page needs JavaScript to read the file in your browser.</p></noscript>
+        <p id="try-error" class="try-problem" role="alert" hidden></p>
+
+        <div id="try-read" class="try-box" hidden>
+          <h2 class="try-h2">What was read</h2>
+          <ul id="try-read-lines" class="try-list" aria-live="polite"></ul>
+        </div>
+
+        <p id="try-problem" class="try-problem" role="status" hidden></p>
+
+        <div id="try-result" class="try-box" hidden>
+          <h2 class="try-h2">Your result</h2>
+          <p id="try-provenance" class="try-provenance"></p>
+          <dl class="try-stats">
+            <div class="try-stat is-accent">
+              <dt>Minutes lost</dt>
+              <dd id="try-stat-total"></dd>
+              <dd class="try-sub" id="try-stat-total-sub"></dd>
+            </div>
+            <div class="try-stat">
+              <dt>Longest stop</dt>
+              <dd id="try-stat-longest"></dd>
+              <dd class="try-sub" id="try-stat-longest-sub"></dd>
+            </div>
+            <div class="try-stat">
+              <dt>Average stop</dt>
+              <dd id="try-stat-mean"></dd>
+              <dd class="try-sub">Minutes lost divided by stops</dd>
+            </div>
+          </dl>
+          <h3 class="try-h3">Biggest causes that came back</h3>
+          <ol id="try-causes" class="try-causes"></ol>
+          <p id="try-no-causes" class="try-hint" hidden>No machine and reason comes up more than once in this file.</p>
+          <p class="try-hint">A cause is one machine with one reason (or fault code). Stops longer than 24 hours and exact repeats of a row are left out.</p>
+          <div class="try-actions">
+            <button id="try-pdf" class="btn btn-primary" type="button">Save as PDF</button>
+            <a id="try-roi" class="btn btn-outline" href="roi.html">Use these minutes on the cost calculator</a>
+            <a class="btn btn-outline" href="pricing.html">See the free pilot</a>
+          </div>
+          <p class="try-hint try-no-print">Save as PDF opens your browser's print dialog: choose Save as PDF. The cost calculator gets the average minutes per stop and nothing else.</p>
+        </div>
+
+        <div id="try-skipped" class="try-box" hidden>
+          <h2 class="try-h2">Left out, and why</h2>
+          <ul id="try-skipped-kinds" class="try-list"></ul>
+          <details id="try-skipped-rows" class="try-no-print">
+            <summary id="try-skipped-count">Row by row</summary>
+            <div class="try-scroll"><table id="try-skipped-table" class="try-table"></table></div>
+          </details>
+        </div>
+
+        <div id="try-columns" class="try-box try-no-print" hidden>
+          <h2 class="try-h2">Correct the columns</h2>
+          <p class="try-hint">Placed by the words in your column names. Change any that are wrong and the numbers follow.</p>
+          <div class="try-grid">
+            <div class="try-field">
+              <label for="col-start">Stop start</label>
+              <select id="col-start" aria-describedby="need-start"></select>
+              <p id="need-start" class="try-hint">required</p>
+            </div>
+            <div class="try-field">
+              <label for="col-end">Stop end</label>
+              <select id="col-end" aria-describedby="need-end"></select>
+              <p id="need-end" class="try-hint">this or a duration</p>
+            </div>
+            <div class="try-field">
+              <label for="col-duration">Duration</label>
+              <select id="col-duration" aria-describedby="need-duration"></select>
+              <p id="need-duration" class="try-hint">this or a stop end</p>
+            </div>
+            <div class="try-field">
+              <label for="col-machine">Machine</label>
+              <select id="col-machine" aria-describedby="need-machine"></select>
+              <p id="need-machine" class="try-hint">optional</p>
+            </div>
+            <div class="try-field">
+              <label for="col-reason">Reason</label>
+              <select id="col-reason" aria-describedby="need-reason"></select>
+              <p id="need-reason" class="try-hint">optional</p>
+            </div>
+            <div class="try-field">
+              <label for="col-code">Fault code</label>
+              <select id="col-code" aria-describedby="need-code"></select>
+              <p id="need-code" class="try-hint">optional</p>
+            </div>
+            <div class="try-field">
+              <label for="try-order">Date order</label>
+              <select id="try-order">
+                <option value="month_first">Month first: 11/02 is Nov 2</option>
+                <option value="day_first">Day first: 02/11 is Nov 2</option>
+              </select>
+              <p class="try-hint">for dates with the year last</p>
+            </div>
+            <div class="try-field">
+              <label for="try-header-row">Row with the column names</label>
+              <input id="try-header-row" type="number" min="1" step="1" inputmode="numeric">
+            </div>
+          </div>
+          <p class="try-hint">The first rows, as read:</p>
+          <div class="try-scroll"><table id="try-preview" class="try-table"></table></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer dark">
+    <div class="wrap footer-inner">
+      <div class="footer-cols">
+        <nav class="footer-col" aria-label="Racklore">
+          <p class="footer-head"><a class="wordmark" href="index.html" aria-label="Racklore home"><svg class="logo-mark" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="0.75" y="0.75" width="22.5" height="22.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="10.6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="15.2" y="6" width="2.8" height="12" fill="currentColor"/></svg><span>Racklore</span></a></p>
+          <a href="about.html">About</a>
+          <a href="customers.html">Customers</a>
+          <a href="integrators.html">Integrators</a>
+        </nav>
+        <nav class="footer-col" aria-label="Product">
+          <p class="footer-head">Product</p>
+          <a href="index.html#how">How it works</a>
+          <a href="index.html#line-main">Line main</a>
+          <a href="index.html#cap-kpis">OEE and KPIs</a>
+          <a href="index.html#cap-troubleshooting">Troubleshooting</a>
+          <a href="index.html#cap-spares">Spares</a>
+          <a href="testing.html">How we test</a>
+        </nav>
+        <nav class="footer-col" aria-label="Use cases">
+          <p class="footer-head">Use cases</p>
+          <a href="index.html#uc-tab-owners">Line owners</a>
+          <a href="index.html#uc-tab-maint">Maintenance</a>
+          <a href="index.html#uc-tab-controls">Controls engineers</a>
+        </nav>
+        <nav class="footer-col" aria-label="Company">
+          <p class="footer-head">Company</p>
+          <a href="security.html">Security</a>
+          <a href="pricing.html">Pilot program</a>
+          <a href="index.html#contact">Contact</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-fine">© 2026 Racklore · The AI partner for line owners · Read-only · No tracking, no cookies</p>
+        <p class="footer-legal"><a href="about.html#data">Privacy</a><span aria-hidden="true"> / </span><a href="pricing.html#terms">Terms</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

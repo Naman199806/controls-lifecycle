@@ -54,6 +54,7 @@ class Upload:
     late: bool = False
     job: bool = False            # the daily job runs before this upload
     heartbeat: bool = False      # and a heartbeat comes after it
+    gaps: tuple = ()             # (start, end) of stretches nothing was read, told after the values
 
 
 @dataclass
@@ -150,6 +151,23 @@ def post(p: Plant, values, *, start: datetime, late: bool = False, waiting=None,
     return ok(p.client.post(f"/connections/{p.cid}/collector/signals", json=body))
 
 
+def not_read(p: Plant, gaps) -> None:
+    """The collector says which stretches it could not read."""
+    p.act()
+    ok(p.client.post(f"/connections/{p.cid}/collector/gaps", json={"items": [
+        {"start": (a - p.offset).isoformat(), "end": (b - p.offset).isoformat(), "reason": "not read: the plant PC was off"}
+        for a, b in gaps]}))
+
+
+def unread_rows(p: Plant, cutoff: datetime) -> list:
+    """The parts not read, by machine name: (machine, role, from, to, parts, at_least)."""
+    names = {v: k for k, v in p.machine_ids.items()}
+    with p.engine.connect() as db:
+        return sorted((names[str(r.machine_id)], r.role, r.from_ts, r.to_ts, r.parts, r.at_least) for r in db.execute(
+            text("select machine_id, role, from_ts, to_ts, parts, at_least from parts_not_read "
+                 "where connection_id = :c and to_ts <= :x"), {"c": p.cid, "x": cutoff}))
+
+
 def heartbeat(p: Plant, *, start: datetime, waiting=None, depth: int = 0) -> None:
     p.act()
     body = {"status": "up", "buffered": depth, "sent_at": p.clock["now"].isoformat()}
@@ -184,6 +202,8 @@ def deliver(plants_uploads: list, *, start: datetime, end: datetime) -> None:
                 maintain(p.engine, now=clock["now"])
             post(p, up.values, start=start, late=up.late, depth=len(unsent),
                  waiting=min((v.ts for v in unsent), default=clock["now"]))
+            if up.gaps:
+                not_read(p, up.gaps)
             if up.heartbeat:
                 left = [v for x in uploads for v in x.values if v.ts <= clock["now"]]
                 heartbeat(p, start=start, depth=len(left), waiting=min((v.ts for v in left), default=None))

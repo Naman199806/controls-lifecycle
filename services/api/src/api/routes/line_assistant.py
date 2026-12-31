@@ -146,7 +146,7 @@ def build_line_context(line: Any, *, now: datetime, plant_name: Optional[str] = 
                        events: Sequence[Any] = (), params: Sequence[Any] = (), flags: Sequence[Any] = (),
                        orders: Sequence[Any] = (), parts: Sequence[Any] = (), proposals: Sequence[Any] = (),
                        alarm_docs: Optional[dict[str, Sequence[Any]]] = None, machine_tools: Any = None,
-                       records: Any = None):
+                       records: Any = None, unread: Sequence[Any] = ()):
     """Store rows -> ai.features.line_assistant.LineContext. ``orders`` are (machine_id, StoredWorkOrder);
     ``parts`` are (machine_id, KeyPartRow, lifecycle record or None, shelf count or None)."""
     from ai.features.line_assistant import (
@@ -179,7 +179,7 @@ def build_line_context(line: Any, *, now: datetime, plant_name: Optional[str] = 
     al = [a for mid, docs in (alarm_docs or {}).items() for a in _robot_alarms(str(mid), docs)]
     return LineContext(line_id=str(line.id), line_name=line.name, now=now, plant_name=plant_name, machines=ms,
                        runs=rs, events=es, params=ps, flags=fs, work_orders=ws, parts=sp, proposals=pr, alarms=al,
-                       machine_tools=machine_tools, records=records)
+                       machine_tools=machine_tools, records=records, unread=tuple(unread))
 
 
 def machine_tools_for(principal: Any) -> Callable[[str, str, dict], tuple[dict, list]]:
@@ -230,6 +230,7 @@ def load_line_context(s: Any, line_id: UUID, principal: Any, *, now: Optional[da
     runs = safe(lambda: kpi_store.runs_for_line(s, line_id, start, now)[:MAX_RUNS], [])
     events = safe(lambda: kpi_store.events_for_line(s, line_id, start, now)[:MAX_EVENTS], [])
     records = safe(lambda: downtime_read.line_records(s, line_id, start, now, now=now), None)
+    unread = safe(lambda: kpi_store.unread_rows(s, line_id, start, now), [])
     risk, params, flags, orders, parts, alarm_docs = {}, [], [], [], [], {}
     for m in machines:
         mid = m.id
@@ -264,7 +265,7 @@ def load_line_context(s: Any, line_id: UUID, principal: Any, *, now: Optional[da
     return build_line_context(line, now=now, plant_name=plant, machines=machines, risk=risk, runs=runs,
                               events=events, params=params, flags=flags, orders=orders, parts=parts,
                               proposals=proposals, alarm_docs=alarm_docs, machine_tools=machine_tools_for(principal),
-                              records=records)
+                              records=records, unread=unread)
 
 
 def get_line_context_loader() -> Callable[[Any, UUID], Any]:

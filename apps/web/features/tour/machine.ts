@@ -2,6 +2,7 @@
  * Guided demo tour: pure step machine and helpers (no React, no DOM), so they are unit-tested.
  * The tour only shows and navigates; it never changes data.
  */
+export { readSeen, SEEN_KEY, tourModeRequested, writeSeen, type TourMode } from "./seen";
 
 export interface TourContext {
   /** Device page found from the dashboard's top risk row, e.g. "/devices/Local". */
@@ -55,7 +56,6 @@ export type TourAction =
 export const IDLE: TourState = { status: "idle", index: 0, device: null };
 /** Demo default when the dashboard's top risk link can't be read. */
 export const DEFAULT_DEVICE_PATH = "/devices/Local";
-export const SEEN_KEY = "racklore.tour.seen";
 
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 
@@ -139,30 +139,6 @@ export function keyAction(key: string, typing: boolean): TourAction | null {
 /** `?tour=1` in the address bar. It is typed by hand, so it also works when a real API is configured. */
 export function startRequested(search: string): boolean {
   return new URLSearchParams(search).get("tour") === "1";
-}
-
-export type TourMode = "first-day" | "demo";
-
-/** Which tour the address bar asks for: `?tour=1` the first-day tour, `?tour=demo` the sales demo. */
-export function tourModeRequested(search: string): TourMode | null {
-  const v = new URLSearchParams(search).get("tour");
-  return v === "demo" ? "demo" : v === "1" ? "first-day" : null;
-}
-
-export function readSeen(storage: Pick<Storage, "getItem"> | undefined): boolean {
-  try {
-    return storage?.getItem(SEEN_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-export function writeSeen(storage: Pick<Storage, "setItem"> | undefined): void {
-  try {
-    storage?.setItem(SEEN_KEY, "1");
-  } catch {
-    /* private mode or storage disabled: the tour just isn't remembered */
-  }
 }
 
 export interface Rect { top: number; left: number; width: number; height: number }

@@ -46,7 +46,7 @@ ANON_KEY = "stack-test-anon-key"                       # placeholder: the stand-
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(REPO / "scripts"))
 
-from people import NEWCOMERS, ROSTER, seed_people  # noqa: E402  (needs the path edit above)
+from people import NEWCOMERS, ROSTER, WALKERS, seed_people  # noqa: E402  (needs the path edit above)
 
 
 def _log(event: str, **kw) -> None:
@@ -160,6 +160,10 @@ class Stack:
             users[p.email] = AuthUser(id=str(p.user_id), email=p.email, tenant_id=ids["tenant_id"], scopes=scopes, name=p.name)
         for n in NEWCOMERS:   # signed up, nothing else: the first day starts here (brief 325)
             users[n.email] = AuthUser(id=str(n.user_id), email=n.email, tenant_id="", scopes=(), name=n.name)
+        for w in WALKERS:   # brief 386: the role walk's operator, and an equipment builder's person with no company here
+            users[w.email] = AuthUser(id=str(w.user_id), email=w.email, name=w.name,
+                                      tenant_id=ids["tenant_id"] if w.job else "",
+                                      scopes=scopes if w.job else ("oem:read", "oem:write"))
         state = AuthState(secret=self.secret, users=users)
         self.httpd = serve(state, port=self.args.auth_port)
         self.auth = state.base_url

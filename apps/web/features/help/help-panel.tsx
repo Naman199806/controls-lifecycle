@@ -5,6 +5,7 @@
  * the steps are an ordered list. "Still stuck?" is a plain mailto link: nothing is sent from the app.
  */
 import { usePathname, useSearchParams } from "next/navigation";
+import { useShellT } from "@/lib/i18n/shell";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAccessView } from "@/features/access";
@@ -21,6 +22,7 @@ const typing = (el: Element | null) => {
 };
 
 export function HelpButton() {
+  const { t } = useShellT();
   const pathname = usePathname();
   const search = useSearchParams();
   const department = useAccessView()?.department;
@@ -58,7 +60,7 @@ export function HelpButton() {
   if (!help) return null;
   return (
     <>
-      <button ref={button} type="button" data-testid="help-button" aria-label="Help for this page" aria-haspopup="dialog" aria-expanded={open}
+      <button ref={button} type="button" data-testid="help-button" aria-label={t("shell.help")} aria-haspopup="dialog" aria-expanded={open}
         onClick={() => setOpen(true)}
         className="inline-flex size-11 md:size-9 items-center justify-center rounded-full border border-line text-sm font-semibold text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
         <span aria-hidden>?</span>

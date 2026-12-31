@@ -77,7 +77,28 @@ class Newcomer:
         return uuid.uuid5(_NS, f"newcomer-{self.key}")
 
 
-NEWCOMERS: tuple[Newcomer, ...] = (Newcomer("admin", "Sample Admin"), Newcomer("operator", "Sample Operator"))
+NEWCOMERS: tuple[Newcomer, ...] = (Newcomer("admin", "Sample Admin"), Newcomer("operator", "Sample Operator"),
+                                  Newcomer("invitee", "Sample Invitee"))   # brief 385: invited by the demo owner
+
+
+@dataclass(frozen=True)
+class Walker:
+    """Brief 386: a sample person the role walk needs and the roster has none of. ``job`` None: not of the plant at all
+    (an equipment builder's person, signed in with the OEM portal's scopes)."""
+    key: str
+    name: str
+    job: Optional[str]
+
+    @property
+    def email(self) -> str:
+        return f"walk.{self.key}@{DOMAIN}"
+
+    @property
+    def user_id(self) -> uuid.UUID:
+        return uuid.uuid5(_NS, f"walker-{self.key}")
+
+
+WALKERS: tuple[Walker, ...] = (Walker("operator", "Sample Walk Operator", "operator"), Walker("partner", "Sample Walk Partner", None))
 
 
 def roster() -> tuple[Person, ...]:
@@ -90,7 +111,7 @@ def seed_people(engine) -> dict:
     from store import lines, org, personas, plants, routing, service_session, tenant_session
 
     with engine.begin() as conn:   # as the connecting role: service_role has no grant on auth.users
-        for p in (*ROSTER, *NEWCOMERS):
+        for p in (*ROSTER, *NEWCOMERS, *WALKERS):
             conn.execute(text("insert into auth.users (id) values (:u) on conflict do nothing"), {"u": p.user_id})
     with service_session(engine) as s:
         for p in ROSTER:
@@ -119,7 +140,32 @@ def seed_people(engine) -> dict:
             existing = teams.get(name)
             routing.save_team(s, plant.id, name=name, team_id=existing["id"] if existing else None, members=members)
         _recent_stops(s, line_ids)
+    _seed_walkers(engine)
     return {p.department: str(p.user_id) for p in ROSTER}
+
+
+def _seed_walkers(engine) -> None:
+    """The operator: a plain member with the operator's job and a seat in Production, in no routing team. The partner:
+    the owner of a sample equipment builder's portal account, and no plant member."""
+    import seed_demo
+    from store import oem, org, personas, plants, service_session, tenant_session
+
+    operator, partner = WALKERS
+    with service_session(engine) as s:
+        s.conn.execute(text("insert into tenant_member (tenant_id, user_id, role) values (:t, :u, 'member') "
+                            "on conflict (tenant_id, user_id) do nothing"),
+                       {"t": seed_demo.DEMO_TENANT_ID, "u": operator.user_id})
+        if not oem.is_oem_member(s, partner.user_id):
+            _, code = oem.create_org(s, "Sample Filler Works")
+            oem.redeem_invite(s, code, partner.user_id)
+    with tenant_session(engine, seed_demo.DEMO_TENANT_ID, seed_demo.DEMO_USER_ID) as s:
+        personas.set_profile(s, operator.user_id, persona="maintenance")
+        s.conn.execute(text("update member_profile set job = :j where tenant_id = :t and user_id = :u"),
+                       {"j": operator.job, "t": s.tenant_id, "u": operator.user_id})
+        if str(operator.user_id) not in {pos.person_id for pos in org.load(s).positions}:
+            plant = next(pl for pl in plants.list(s).items if pl.name == seed_demo.PLANT_NAME)
+            org.create_position(s, title="Operator", level="individual", department="production",
+                                plant_id=str(plant.id), user_id=str(operator.user_id), name=operator.name)
 
 
 #: Stops from the last days, so the stop-cause lists of the Controls, Quality and Process engineering queues (which look

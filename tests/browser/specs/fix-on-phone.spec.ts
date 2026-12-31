@@ -11,7 +11,7 @@ async function landFromLabel(page: Page): Promise<void> {
   const row = page.getByRole("list", { name: "Machine labels" }).getByRole("listitem").filter({ hasText: "Filler PLC cell" });
   const code = (await row.getByTestId("label-code").textContent())?.trim() ?? "";
   await page.goto(`/floor/t/${code}`);
-  await expect(page.getByTestId("machine-card").getByRole("heading", { name: "Filler PLC cell" })).toBeVisible();
+  await expect(page.getByTestId("machine-card").getByRole("heading", { name: "Filler PLC cell", exact: true })).toBeVisible();
 }
 
 const noSideScroll = (page: Page) =>

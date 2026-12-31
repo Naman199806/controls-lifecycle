@@ -17,7 +17,7 @@ from uuid import UUID
 
 from parser.mes import LineRef, MachineRef, MesMatch, MesMatcher, MesResult, import_mes
 
-from . import known_names
+from . import known_names, parts_not_read
 from ._sql import execute, one_or_none, require_visible, rows
 from .connections import line_gaps, unread_machines, unread_now     # noqa: F401  the KPI routes read gaps with the rest (336, 345)
 from .errors import StoreNotFound
@@ -343,6 +343,12 @@ def run_starts(s: TenantSession, line_id: UUID, start: datetime, end: datetime) 
            "where line_id = :l and started_at >= :a and started_at < :b order by started_at, id limit :n) r "
            f"order by {day}, shift, started_at, id) first order by started_at, id",
         l=line_id, a=start, b=end, n=MAX_READ)))
+
+
+def unread_rows(s: TenantSession, line_id: UUID, start: datetime, end: datetime,
+                machine_id: Optional[UUID] = None) -> list:
+    """Parts made while not read that touch [start, end) (brief 383): store.parts_not_read."""
+    return parts_not_read.for_line(s, line_id, start, end, machine_id)
 
 
 def events_for_line(s: TenantSession, line_id: UUID, start: datetime, end: datetime, *,

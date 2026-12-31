@@ -216,6 +216,8 @@ class Rollup:
     spc_flags: int
     has_counts: bool
     shifts: float = 1.0                     # how many shifts the window spans (scales the downtime limit)
+    # brief 383: rules.signals.parts_not_read of the window. `good`, `scrap`, the rates and OEE are of the time read.
+    parts_not_read: Optional[Mapping[str, Any]] = None
 
 
 def _sec(dt: datetime) -> int:
@@ -258,7 +260,7 @@ def _mins(seconds: float) -> float:
 
 def rollup(periods: Sequence[Period], stops: Sequence[Stop], *, start: datetime, end: datetime,
            planned_output: Optional[int], safety_events: int, safety_reported: bool, spec_flags: int,
-           spc_flags: int, shifts: float = 1.0) -> Rollup:
+           spc_flags: int, shifts: float = 1.0, parts_not_read: Optional[Mapping[str, Any]] = None) -> Rollup:
     """Roll the facts of [start, end) up into the numbers the SQDC tiles judge."""
     if end <= start:
         raise ValueError("the window end must be after its start")
@@ -273,16 +275,18 @@ def rollup(periods: Sequence[Period], stops: Sequence[Stop], *, start: datetime,
     unplanned_s = _minus(unplanned_iv, planned_iv)
     planned_s = sum(b - a for a, b in planned_iv)
     o = oee(cur, stops, key="window") if cur else None
+    unread = parts_not_read["good"] if parts_not_read else 0      # made all the same: the plan counts them
+    counted = bool(cur) or bool(parts_not_read and parts_not_read["stretches"])
     return Rollup(
-        start=start, end=end, good=good, scrap=scrap, planned_output=planned_output,
-        attainment=(good / planned_output) if planned_output and cur else None,
+        start=start, end=end, good=good, scrap=scrap, planned_output=planned_output, parts_not_read=parts_not_read,
+        attainment=((good + unread) / planned_output) if planned_output and counted else None,
         scrap_rate=(scrap / (good + scrap)) if (good + scrap) else None,
         unplanned_minutes=_mins(unplanned_s), planned_minutes=_mins(planned_s),
         stops=sum(1 for s, _, _ in clipped if not s.planned),
         oee=o.oee if o else None, availability=o.availability if o else None,
         performance=o.performance if o else None, quality=o.quality if o else None,
         safety_events=safety_events, safety_reported=safety_reported, spec_flags=spec_flags, spc_flags=spc_flags,
-        has_counts=bool(cur), shifts=shifts)
+        has_counts=counted, shifts=shifts)
 
 
 # ---- tiles --------------------------------------------------------------------------------
@@ -378,8 +382,10 @@ class DayStatus:
 
 def daily_trend(cal: Calendar, periods: Sequence[Period], stops: Sequence[Stop], th: Thresholds, *, end: datetime,
                 days: int = 7, safety_by_day: Optional[Mapping[date, int]] = None,
-                spec_by_day: Optional[Mapping[date, int]] = None) -> list[DayStatus]:
+                spec_by_day: Optional[Mapping[date, int]] = None, unread: Sequence[Any] = ()) -> list[DayStatus]:
     """One SQDC status set per local production day, the last ``days`` days before ``end``."""
+    from .signals import parts_not_read      # signals imports this module: import here, not at the top
+
     zone = _zone(cal.tz)
     last_day = (end - timedelta(microseconds=1)).astimezone(zone).date()
     out: list[DayStatus] = []
@@ -391,7 +397,8 @@ def daily_trend(cal: Calendar, periods: Sequence[Period], stops: Sequence[Stop],
         safety = (safety_by_day or {}).get(d)
         r = rollup(periods, stops, start=a, end=b, planned_output=planned_for(cal, a, b),
                    safety_events=safety or 0, safety_reported=safety is not None,
-                   spec_flags=(spec_by_day or {}).get(d, 0), spc_flags=0, shifts=n_shifts)
+                   spec_flags=(spec_by_day or {}).get(d, 0), spc_flags=0, shifts=n_shifts,
+                   parts_not_read=parts_not_read(unread, [(a, b)]))
         out.append(DayStatus(day=d, start=a, end=b, statuses={t.key: t.status for t in sqdc_tiles(r, th)}))
     return out
 

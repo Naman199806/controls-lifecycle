@@ -34,7 +34,7 @@ def test_parts_across_a_stretch_that_was_not_read_are_named():
     gaps = [(START + timedelta(minutes=40), START + timedelta(minutes=50))]
     got = sg.add_up([at(0, 10), at(30, 20), at(60, 55), at(90, 60)], START, END, gaps)
     assert (got.difference, got.counted) == (50, 15)
-    assert [(r.kind, r.start, r.end, r.parts) for r in got.reasons] == [("not_read", *gaps[0], -35)]
+    assert (got.not_read, got.reasons) == (35, ())     # brief 383: inside the period, so its parts are kept
 
 
 def test_with_nothing_read_before_the_shift_the_first_reading_in_it_is_the_start():

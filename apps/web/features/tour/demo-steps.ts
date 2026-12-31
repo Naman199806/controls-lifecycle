@@ -1,7 +1,5 @@
 import type { TourStep } from "./machine";
 
-export const DEMO_TOUR_NAME = "Sales demo";
-
 /**
  * The ten-minute sales demo (brief 286): eight stops on the sample plant, in the order that sells. Each stop has
  * presenter notes (what to say, the question to ask the manager), shown only behind the Presenter notes toggle.

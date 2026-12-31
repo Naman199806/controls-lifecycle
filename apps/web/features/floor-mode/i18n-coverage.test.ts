@@ -40,6 +40,8 @@ export const FLOOR_FILES = [
   // brief 319: stop reasons and changeover at the machine
   "stop-reasons/stops-page.tsx", "stop-reasons/stops-view.tsx", "stop-reasons/logic.ts", "stop-reasons/reason-outbox.ts",
   "changeovers/floor-view.tsx",
+  // brief 385: an operator's first floor page
+  "home/operator-home.tsx",
 ].map((f) => join("features", ...f.split("/"))).concat([
   // brief 319: the parts of the app shell a floor user sees
   "shell/app-shell.tsx", "shell/nav-search.tsx", "shell/nav-section.tsx", "shell/new-ticket-button.tsx",

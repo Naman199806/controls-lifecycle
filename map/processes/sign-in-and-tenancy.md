@@ -30,7 +30,9 @@ A collector's key (only `ingest:write` and `jobs:read`) is also held to the coll
 
 ## In the browser
 
-Nothing that needs a session is sent before it is known, and nothing that needs a company before there is one (brief 384). A new public request goes in `apps/web/lib/api/public-requests.ts`, else `z-public-pages.stack.ts` fails.
+Nothing that needs a session is sent before it is known, and nothing that needs a company before there is one (brief 384). A new public request goes in `apps/web/lib/api/public-requests.ts`, else `z-public-pages.stack.ts` fails. The sign-in page, the invite and the first setup show who invited from the link alone (`features/line-members/invite-logic.ts`); those words are never trusted for access. A refused invite is always "not found": the page does not say why (brief 385; `z-first-pages.stack.ts`).
+
+No part of a page asks for what the signed-in person would be refused (brief 386). `GET /access/me` names those reads (`refused`, from `api/access_reads.py`, using the routes' own rules), and a part that needs one is wrapped in `<MayRead read="/route">` (`features/access/may-read.tsx`), asked again at each page. The route check is unchanged and still decides. A new read that only some people get goes in `access_reads.py`, else `z-role-walk.stack.ts` (CI job `role-walk`) fails.
 
 ## If you change this
 

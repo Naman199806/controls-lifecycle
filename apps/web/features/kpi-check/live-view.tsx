@@ -13,6 +13,7 @@ import { AddsUpCard } from "./adds-up";
 import { addNote, agreeLimits, stateMethod, typeTheirs } from "./live-api";
 import { METRICS, answer, clock, figure, largest, signed, sourceText, statusText, theirEdge, typedNumber } from "./live-logic";
 import type { LiveCheck, LiveMetric, LiveShift, LiveStopPair, MetricName } from "./live-types";
+import { PartsNotReadNote } from "@/features/parts-read/note";
 
 const TONE = { inside: "success", outside: "danger", not_compared: "neutral", no_limits: "info" } as const;
 
@@ -122,6 +123,7 @@ function Metric({ row }: { row: LiveMetric }) {
 function Shift({ shift, zone, locale, lineId, onChanged }: { shift: LiveShift; zone: string; locale: string; lineId: string; onChanged: () => void }) {
   const { t } = useKpiLiveT();
   const span = (a: string, b: string) => `${clock(a, zone, locale)}–${clock(b, zone, locale)}`;
+  const ours = (metric: string) => shift.metrics.find((m) => m.metric === metric)?.ours ?? 0;
   return (
     <div>
       <p className="text-xs text-ink-muted">
@@ -130,6 +132,8 @@ function Shift({ shift, zone, locale, lineId, onChanged }: { shift: LiveShift; z
           ? ` · ${t("kpilive.their_shift", { span: span(shift.their_start, shift.their_end) })}` : ""}
         {shift.unread_minutes > 0 ? ` · ${t("kpilive.unread", { n: shift.unread_minutes })}` : ""}
       </p>
+      <PartsNotReadNote value={shift.parts_not_read} counted={ours("good") - (shift.parts_not_read?.good ?? 0)}
+        rejects={ours("rejects") - (shift.parts_not_read?.reject ?? 0)} className="mt-2" />
       <ul>{shift.metrics.map((m) => <Metric key={m.metric} row={m} />)}</ul>
       {(shift.notes ?? []).length > 0 && (
         <ul aria-label={t("kpilive.notes")} className="space-y-1 text-sm">

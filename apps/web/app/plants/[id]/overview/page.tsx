@@ -9,9 +9,14 @@ import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { getPlantOverview } from "@/features/rollup/api";
 import { BiggestLosses, Excluded, LineTable, TotalTiles, WhereToHelp } from "@/features/rollup/views";
+import { MayRead, NotForYou } from "@/features/access/may-read";
 
 function PlantOverviewInner() {
   const { id } = useParams<{ id: string }>();
+  return <MayRead read={`/plants/${id}/overview`} otherwise={<NotForYou />} loading={<SkeletonRows rows={6} />}><Lines id={id} /></MayRead>;
+}
+
+function Lines({ id }: { id: string }) {
   const { data, error } = useLoad(() => getPlantOverview(id), [id]);
   return (
     <div className="mx-auto max-w-[1400px] space-y-4">

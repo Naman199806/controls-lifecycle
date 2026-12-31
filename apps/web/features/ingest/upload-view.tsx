@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { saveResult } from "@/lib/store";
 import { MOCK_RESULT } from "@/lib/mock";
 import { API_CONFIGURED, ingestFile } from "@/lib/api";
-import { ErrorNotice } from "@/components/ui/error-notice";
+import { PlainError } from "@/features/signin/plain-error";
+import { useUploadT } from "@/lib/i18n/upload";
 import { JobProgress } from "@/components/ui/job-progress";
 import {
   Button, ButtonLink, Card, CardHeader, PageHeader, Stat, StatusPill, Table, Td, Th, cx,
@@ -42,6 +43,7 @@ export function UploadView({ initialTarget, embedded = false, onImported, doneAc
   /** Replaces the "Open machine" button on the result card. */
   doneAction?: (o: UploadOutcome) => ReactNode;
 }) {
+  const { t, locale } = useUploadT();
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const picker = useTargetPicker(initialTarget, { allowPreview: !embedded });
@@ -50,13 +52,15 @@ export function UploadView({ initialTarget, embedded = false, onImported, doneAc
   const [fileName, setFileName] = useState<string | null>(null);
   const [job, setJob] = useState<JobState | null>(null);
   const [error, setError] = useState<unknown>(null);
+  // The refusal of a file we would not even send, in the person's language.
+  const [refused, setRefused] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<UploadOutcome | null>(null);
 
   async function handle(file: File | undefined) {
     if (!file || busy) return;
-    setError(null);
+    setError(null); setRefused(null);
     const problem = fileProblem(file);
-    if (problem) { setError(problem); recordImport({ source: "plc", file: file.name, result: "failed", rowsIn: 0, rowsSkipped: 0, message: problem }); return; }
+    if (problem) { setError(problem); setRefused(refusal(file)); recordImport({ source: "plc", file: file.name, result: "failed", rowsIn: 0, rowsSkipped: 0, message: problem }); return; }
     setBusy(true); setJob(null); setOutcome(null); setFileName(file.name);
     try {
       const machine = await resolveMachine(picker.resolved, machineNameFromFile(file.name));
@@ -91,12 +95,18 @@ export function UploadView({ initialTarget, embedded = false, onImported, doneAc
     }
   }
 
+  function refusal(file: File): string {
+    if (file.size === 0) return t("upload.empty");
+    if (ACCEPTED_FORMATS.some((f) => file.name.toLowerCase().endsWith(f.ext))) return t("upload.too_big");
+    return t("upload.bad_type", { formats: ACCEPTED_FORMATS.map((f) => f.label).join(", ") });
+  }
+
   function trySample() {
     handle(new File([SAMPLE_FILE_BODY], SAMPLE_FILE_NAME, { type: "application/xml" }));
   }
 
   function reset() {
-    setOutcome(null); setJob(null); setError(null); setFileName(null);
+    setOutcome(null); setJob(null); setError(null); setRefused(null); setFileName(null);
   }
 
   const targetReady = picker.ready;
@@ -111,21 +121,21 @@ export function UploadView({ initialTarget, embedded = false, onImported, doneAc
       )}
 
       {outcome ? (
-        <ResultCard outcome={outcome} onAgain={reset} doneAction={doneAction} />
+        <ResultCard outcome={outcome} onAgain={reset} doneAction={doneAction} embedded={embedded} />
       ) : (
         <>
           <Card>
-            <CardHeader title="1. Where do these devices belong?" subtitle="Pick the machine this controller runs. You can create a new one." />
+            <CardHeader title={t("upload.target_title")} subtitle={t("upload.target_sub")} />
             <div className="px-4 py-3"><TargetFields picker={picker} /></div>
           </Card>
 
           <Card>
-            <CardHeader title="2. Add the file" />
+            <CardHeader title={t("upload.file_title")} />
             <div className="space-y-3 px-4 py-3">
               <div
                 role="button"
                 tabIndex={0}
-                aria-label={busy ? `Reading ${fileName}… This usually takes a few seconds.` : "Drop a project file here or browse your computer"}
+                aria-label={busy ? `${t("upload.reading", { file: fileName ?? "" })} ${t("upload.seconds")}` : t("upload.drop_aria")}
                 aria-disabled={busy || !targetReady}
                 onDragOver={(e) => { e.preventDefault(); if (!busy) setOver(true); }}
                 onDragLeave={() => setOver(false)}
@@ -140,28 +150,28 @@ export function UploadView({ initialTarget, embedded = false, onImported, doneAc
               >
                 <span className="flex size-12 items-center justify-center rounded-full bg-surface text-ink-muted shadow-card"><UploadIcon /></span>
                 <p className="text-base font-semibold text-ink">
-                  {busy ? <>Reading <span className="font-mono text-sm">{fileName}</span>…</> : "Drop a project file here"}
+                  {busy ? <span className="break-all">{t("upload.reading", { file: fileName ?? "" })}</span> : t("upload.drop")}
                 </p>{" "}
-                <p className="text-sm text-ink-muted">{busy ? "This usually takes a few seconds." : <>or <span className="font-medium text-accent-strong underline underline-offset-2">browse your computer</span></>}</p>
+                <p className="text-sm text-ink-muted">{busy ? t("upload.seconds") : <>{t("upload.or")} <span className="font-medium text-accent-strong underline underline-offset-2">{t("upload.browse")}</span></>}</p>
               </div>
-              <input ref={input} type="file" accept={ACCEPT_ATTR} className="hidden" aria-label="PLC project file" onChange={(e) => handle(e.target.files?.[0])} />
+              <input ref={input} type="file" accept={ACCEPT_ATTR} className="hidden" aria-label={t("upload.file_aria")} onChange={(e) => handle(e.target.files?.[0])} />
 
-              <JobProgress state={job} />
-              {error != null && <ErrorNotice error={error} />}
+              <JobProgress state={job} text={{ label: t("upload.job_status"), queued: t("upload.job_queued"), running: t("upload.job_running"), succeeded: t("upload.job_done"), failed: t("upload.job_failed") }} />
+              {error != null && <PlainError error={error} text={refused ?? (locale === "en" ? undefined : t("upload.failed"))} />}
 
-              <ul className="grid gap-2 sm:grid-cols-3" aria-label="Accepted formats">
+              <ul className="grid gap-2 sm:grid-cols-3" aria-label={t("upload.formats")}>
                 {ACCEPTED_FORMATS.map((f) => (
                   <li key={f.ext} className="rounded-md border border-line px-3 py-2">
                     <p className="text-sm font-semibold text-ink">{f.label} <span className="font-normal text-ink-faint">· {f.vendor}</span></p>
-                    <p className="mt-0.5 text-xs text-ink-muted">{f.line}</p>
+                    <p className="mt-0.5 text-xs text-ink-muted">{t(`upload.fmt_${f.ext.slice(1)}`)}</p>
                   </li>
                 ))}
               </ul>
 
               {!API_CONFIGURED && (
                 <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
-                  <Button onClick={trySample} disabled={busy || !targetReady}>Try sample file</Button>
-                  <span className="text-xs text-ink-muted">Runs the demo flow with a synthetic Rockwell Automation controller (Filler_Line3). Nothing leaves your browser.</span>
+                  <Button onClick={trySample} disabled={busy || !targetReady}>{t("upload.sample")}</Button>
+                  <span className="text-xs text-ink-muted">{t("upload.sample_note")}</span>
                 </div>
               )}
             </div>
@@ -183,9 +193,13 @@ export function UploadView({ initialTarget, embedded = false, onImported, doneAc
   );
 }
 
-function ResultCard({ outcome, onAgain, doneAction }: {
-  outcome: UploadOutcome; onAgain: () => void; doneAction?: (o: UploadOutcome) => ReactNode;
+function ResultCard({ outcome, onAgain, doneAction, embedded }: {
+  outcome: UploadOutcome; onAgain: () => void; doneAction?: (o: UploadOutcome) => ReactNode; embedded: boolean;
 }) {
+  const { t, locale } = useUploadT();
+  // In English the pill and the chip keep their own words. A company being set up has no stock to show.
+  const pill = (c: string) => <StatusPill status={lifecycleOf(c)} label={locale === "en" ? undefined : t(`upload.status_${lifecycleOf(c)}`)} />;
+  const part = (c: string) => <PartChip catalog={c} stock={!embedded || locale === "en"} />;
   const { machine, devices, summary, warnings, fileName } = outcome;
   const rows = [...devices].sort((a, b) =>
     RISK_ORDER.indexOf(lifecycleOf(a.catalog_number)) - RISK_ORDER.indexOf(lifecycleOf(b.catalog_number)));
@@ -194,48 +208,48 @@ function ResultCard({ outcome, onAgain, doneAction }: {
   return (
     <Card>
       <CardHeader
-        title="Import complete"
-        subtitle={<><span className="font-mono">{fileName}</span>{machine ? <> → {machine.name}</> : " (preview only, not saved to a machine)"}</>}
+        title={t("upload.complete")}
+        subtitle={<><span className="font-mono">{fileName}</span>{machine ? <> → {machine.name}</> : ` ${t("upload.preview_only")}`}</>}
       />
       <div className="space-y-4 px-4 py-3">
         <div className="grid grid-cols-3 gap-2 sm:gap-4">
-          <Stat label="Devices found" value={summary.devices} />
-          <Stat label="End of Life" value={summary.endOfLife} tone={summary.endOfLife ? "accent" : undefined} />
-          <Stat label="Discontinued" value={summary.discontinued} tone={summary.discontinued ? "danger" : undefined} />
+          <Stat label={t("upload.found")} value={summary.devices} />
+          <Stat label={t("upload.status_end_of_life")} value={summary.endOfLife} tone={summary.endOfLife ? "accent" : undefined} />
+          <Stat label={t("upload.status_discontinued")} value={summary.discontinued} tone={summary.discontinued ? "danger" : undefined} />
         </div>
         {API_CONFIGURED ? (
-          <Notice tone="neutral">Lifecycle status is not known yet for {summary.unknown} of {summary.devices} devices. Open the machine to see its risk scores and spares coverage.</Notice>
+          <Notice tone="neutral">{t("upload.unknown_note", { unknown: summary.unknown, total: summary.devices })}</Notice>
         ) : (
-          <Notice tone="neutral">Mock mode: lifecycle statuses below are demo data for the sample controller.</Notice>
+          <Notice tone="neutral">{t("upload.mock_note")}</Notice>
         )}
         {warnings.length > 0 && (
-          <Notice tone="info" title={`${warnings.length} parser warning${warnings.length > 1 ? "s" : ""}`}>
+          <Notice tone="info" title={t("upload.warnings", { n: warnings.length })}>
             <ul className="list-disc pl-5">{warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
           </Notice>
         )}
 
         {rows.length === 0 ? (
           <p className="rounded-lg border border-dashed border-line-strong px-4 py-6 text-center text-sm text-ink-muted">
-            The file had no hardware modules. Check that the export includes the I/O configuration.
+            {t("upload.no_modules")}
           </p>
         ) : (
           <>
-            <ul className="space-y-2 md:hidden" aria-label="Devices by risk">
+            <ul className="space-y-2 md:hidden" aria-label={t("upload.by_risk")}>
               {rows.map((d) => (
                 <li key={d.name} className="rounded-md border border-line px-3 py-2">
-                  <div className="flex items-center justify-between gap-2"><PartChip catalog={d.catalog_number} /><StatusPill status={lifecycleOf(d.catalog_number)} /></div>
+                  <div className="flex items-center justify-between gap-2">{part(d.catalog_number)}{pill(d.catalog_number)}</div>
                   <p className="mt-0.5 text-xs text-ink-muted">{d.name} · {d.vendor}</p>
                 </li>
               ))}
             </ul>
             <div className="hidden md:block">
-              <Table aria-label="Devices by risk">
-                <thead><tr><Th>Status</Th><Th>Catalog number</Th><Th>Name</Th><Th>Vendor</Th><Th>Firmware</Th></tr></thead>
+              <Table aria-label={t("upload.by_risk")}>
+                <thead><tr><Th>{t("upload.col_status")}</Th><Th>{t("upload.col_catalog")}</Th><Th>{t("upload.col_name")}</Th><Th>{t("upload.col_vendor")}</Th><Th>{t("upload.col_firmware")}</Th></tr></thead>
                 <tbody>
                   {rows.map((d) => (
                     <tr key={d.name}>
-                      <Td><StatusPill status={lifecycleOf(d.catalog_number)} /></Td>
-                      <Td><PartChip catalog={d.catalog_number} /></Td>
+                      <Td>{pill(d.catalog_number)}</Td>
+                      <Td>{part(d.catalog_number)}</Td>
                       <Td>{d.name}</Td>
                       <Td className="text-ink-muted">{d.vendor}</Td>
                       <Td className="font-mono text-sm tabular-nums text-ink-muted">{d.firmware ?? "—"}</Td>
@@ -248,9 +262,9 @@ function ResultCard({ outcome, onAgain, doneAction }: {
         )}
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button onClick={onAgain} className="h-10">Upload another file</Button>
+          <Button onClick={onAgain} className="h-10">{t("upload.again")}</Button>
           {doneAction ? doneAction(outcome) : (
-            <ButtonLink href={href} variant="primary" className="h-10">{machine ? "Open machine" : "Open installed base"}</ButtonLink>
+            <ButtonLink href={href} variant="primary" className="h-10">{t(machine ? "upload.open_machine" : "upload.open_base")}</ButtonLink>
           )}
         </div>
       </div>

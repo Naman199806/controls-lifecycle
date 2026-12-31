@@ -8,20 +8,22 @@ import { useAuth } from "@/lib/auth/auth-provider";
 import { getReadingRetention, getRecordRetention } from "./api";
 import { DEFAULT_RETENTION } from "./logic";
 import type { RetentionLine } from "./types";
+import { useTenant } from "@/features/tenants/tenant-provider";
 
 export function CompanyRetention() {
   const signedIn = useAuth()?.user != null;
+  const company = useTenant().active?.id ?? null;                // signed in without one: nothing of theirs to read
   const [own, setOwn] = useState<RetentionLine[] | null>(null);
 
   useEffect(() => {
-    if (API_CONFIGURED && !signedIn) return;
+    if (API_CONFIGURED && (!signedIn || !company)) return;
     let gone = false;
     Promise.all([getReadingRetention(), getRecordRetention()]).then(
       ([a, b]) => { if (!gone) setOwn([...a.lines, ...b.lines]); },
       () => {},                                       // the defaults stay
     );
     return () => { gone = true; };
-  }, [signedIn]);
+  }, [signedIn, company]);
 
   const lines = own ?? DEFAULT_RETENTION;
   return (

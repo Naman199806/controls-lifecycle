@@ -82,6 +82,9 @@ class FakeKpis:
         self.unread_source = None               # and its unread_now (brief 345)
         self.machines_source = None             # and its unread_machines (brief 358)
 
+    def unread_rows(self, s, line_id, start, end, machine_id=None):
+        return []                                # parts made while not read (brief 383): tested on real Postgres
+
     def unread_now(self, s, line_id):
         return self.unread_source(s, line_id) if self.unread_source else []
 

@@ -199,6 +199,13 @@
             "title": "Pages",
             "type": "object"
           },
+          "refused": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Refused",
+            "type": "array"
+          },
           "role": {
             "$ref": "#/components/schemas/AccessRole"
           },
@@ -1019,6 +1026,18 @@
             ],
             "description": "The parts in our numbers for this shift",
             "title": "Parts"
+          },
+          "parts_not_read": {
+            "default": 0,
+            "description": "Parts of this shift made while not read, not in `parts`",
+            "title": "Parts Not Read",
+            "type": "integer"
+          },
+          "parts_not_read_at_least": {
+            "default": false,
+            "description": "A counter was reset while not read",
+            "title": "Parts Not Read At Least",
+            "type": "boolean"
           },
           "reasons": {
             "items": {
@@ -40824,6 +40843,17 @@
             ],
             "title": "Oee"
           },
+          "parts_not_read": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PartsNotReadOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Parts made while not read; availability, performance, quality and OEE leave them out"
+          },
           "performance": {
             "anyOf": [
               {
@@ -46686,6 +46716,17 @@
             "title": "Notes",
             "type": "array"
           },
+          "parts_not_read": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PartsNotReadOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Of our good parts and rejects: those of this shift made while not read"
+          },
           "start": {
             "format": "date-time",
             "title": "Start",
@@ -47582,6 +47623,17 @@
               }
             ],
             "title": "Oee Today"
+          },
+          "parts_not_read": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PartsNotReadOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Made today while not read; not in good_today / scrap_today, nor in OEE"
           },
           "scrap_today": {
             "anyOf": [
@@ -67919,6 +67971,86 @@
           "rejected"
         ],
         "title": "PartsImported",
+        "type": "object"
+      },
+      "PartsNotReadOut": {
+        "properties": {
+          "across": {
+            "description": "Stretches that cross its edge: their parts are in neither side",
+            "items": {
+              "$ref": "#/components/schemas/PartsStretch"
+            },
+            "title": "Across",
+            "type": "array"
+          },
+          "at_least": {
+            "title": "At Least",
+            "type": "boolean"
+          },
+          "good": {
+            "description": "Good parts of the stretches wholly inside this time; not in the counted fields",
+            "title": "Good",
+            "type": "integer"
+          },
+          "reject": {
+            "title": "Reject",
+            "type": "integer"
+          },
+          "stretches": {
+            "description": "The stretches inside this time, oldest first",
+            "items": {
+              "$ref": "#/components/schemas/PartsStretch"
+            },
+            "title": "Stretches",
+            "type": "array"
+          }
+        },
+        "required": [
+          "good",
+          "reject",
+          "at_least",
+          "stretches",
+          "across"
+        ],
+        "title": "PartsNotReadOut",
+        "type": "object"
+      },
+      "PartsStretch": {
+        "properties": {
+          "at_least": {
+            "description": "A counter was reset inside: the parts before it are not known",
+            "title": "At Least",
+            "type": "boolean"
+          },
+          "end": {
+            "description": "The first reading after",
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "good": {
+            "title": "Good",
+            "type": "integer"
+          },
+          "reject": {
+            "title": "Reject",
+            "type": "integer"
+          },
+          "start": {
+            "description": "Reading stopped",
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "good",
+          "reject",
+          "at_least"
+        ],
+        "title": "PartsStretch",
         "type": "object"
       },
       "PathItem": {

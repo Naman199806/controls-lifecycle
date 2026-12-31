@@ -1,0 +1,17 @@
+{
+  "ophome.no_line": "No line is set for you yet",
+  "ophome.no_line_body": "Ask an owner or admin to choose your line in Settings, under Team.",
+  "ophome.opening": "Opening your line",
+  "ophome.your_line": "Your line",
+  "ophome.stop": "Current stop",
+  "ophome.since": "since {time}",
+  "ophome.no_reason": "No reason given",
+  "ophome.unread": "Live status could not be read. Check the machines.",
+  "ophome.none_stopped": "Nothing is stopped right now.",
+  "ophome.no_data": "No live data from this line right now.",
+  "ophome.give_reason": "Give a stop reason",
+  "ophome.handover": "Handover",
+  "ophome.handover_unread": "The handover could not be read.",
+  "ophome.no_handover": "No handover for this line yet.",
+  "ophome.open_handover": "Open the handover"
+}

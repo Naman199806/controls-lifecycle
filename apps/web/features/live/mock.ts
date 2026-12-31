@@ -1,7 +1,9 @@
 /** Simulated line for mock mode (no API configured). Deterministic function of the minute of the
  *  viewer's day, so each poll moves the line forward: a filler that jams every 45 min, a capper that
  *  faults every 2 h, a labeler that is starved once an hour, and a case packer with no collector yet.
+ *  The first two machines (filler, capper) follow lib/mock/live-story, the same story the live KPI panel tells.
  *  Synthetic names and values only. */
+import { storyMachine } from "../../lib/mock/live-story";
 import type { LineLive, LiveMachine, LiveParameter, LiveState } from "./types";
 
 const MIN = 60_000;
@@ -58,10 +60,13 @@ export function simulateLine(lineId: string, lineName: string, nowMs = Date.now(
       const m = Math.floor((t - dayStart) / MIN);
       return ((m % sim.cycle) + sim.cycle) % sim.cycle;
     };
-    const cur = sim.stateAt(minuteOf(nowMs));
+    const story = storyMachine(i, nowMs);
+    const cur: { state: LiveState; code?: string; text?: string } = story
+      ? { state: story.state, code: story.code ?? undefined, text: story.text ?? undefined }
+      : sim.stateAt(minuteOf(nowMs));
     // walk back minute by minute to find when the current state began (bounded: one cycle)
     let since = nowMs - (nowMs % MIN);
-    for (let k = 1; k <= sim.cycle; k++) {
+    for (let k = 1; !story && k <= sim.cycle; k++) {
       const t = since - MIN;
       if (sim.stateAt(minuteOf(t)).state !== cur.state || t < dayStart) break;
       since = t;
@@ -76,6 +81,7 @@ export function simulateLine(lineId: string, lineName: string, nowMs = Date.now(
       prevDown = isDown;
     }
     const windowMin = Math.max((nowMs - dayStart) / MIN, 1);
+    if (story) { since = story.since; down = story.downMinutes; stops = story.stops; }
     const params: LiveParameter[] = sim.params.map((p, j) => {
       const values = Array.from({ length: 30 }, (_, k) => {
         const t = nowMs - (29 - k) * 10_000;
@@ -91,7 +97,7 @@ export function simulateLine(lineId: string, lineName: string, nowMs = Date.now(
       since: known ? new Date(since).toISOString() : null, duration_seconds: known ? Math.round((nowMs - since) / 1000) : null,
       reason_code: cur.state === "running" ? null : cur.code ?? null, reason_text: cur.state === "running" ? null : cur.text ?? null,
       source: sim.source, last_seen: known ? new Date(nowMs - 4_000).toISOString() : null, stale: !known,
-      running_pct_today: known ? Math.max(0, (windowMin - down) / windowMin) : null,
+      running_pct_today: story ? story.runningShare : known ? Math.max(0, (windowMin - down) / windowMin) : null,
       downtime_minutes_today: known ? Math.round(down * 10) / 10 : null, stops_today: known ? stops : 0, parameters: params,
     };
   });

@@ -1,7 +1,7 @@
-"""Build the landing page images from the app screenshots in docs/screenshots/47..66.
+"""Build the landing page images from the app screenshots in docs/screenshots (taken by capture.mjs).
 
 Run from the repo root:  py -3.12 apps/landing/scripts/build_images.py [name ...]
-(names limit the run to those images, e.g. tour-assets tour-manuals).
+(names limit the run to those images, e.g. tour-live tour-losses).
 Writes WebP files to apps/landing/img/ (a full size and a half size for srcset).
 All screenshots are demo data from the app in mock mode.
 """
@@ -17,18 +17,18 @@ OUT = ROOT / "apps" / "landing" / "img"
 
 # name: (source png, crop box or None)
 SHOTS = {
-    # How it works, one image per step
-    "asset-import": ("64/desktop-3-result.png", (272, 160, 1408, 545)),
-    "plant-machines": ("65/04-plant-machines-desktop.png", (272, 144, 1408, 758)),
-    "migration-plan": ("49/04-migration-plan-desktop.png", (400, 590, 1040, 1250)),
-    # Product tour, all 16:10 so switching tabs never shifts the layout
-    "tour-dashboard": ("47/home-desktop.png", (256, 16, 1424, 746)),
-    "tour-assets": ("64/desktop-3-result.png", (256, 16, 1424, 746)),
-    "tour-manuals": ("66/desktop-review.png", (256, 16, 1424, 746)),
-    "tour-device": ("49/01-overview-desktop.png", (70, 52, 1370, 864)),
-    "tour-review": ("50/review-desktop.png", (70, 56, 1370, 868)),
-    "tour-report": ("52/report-plant-desktop.png", (256, 96, 1424, 826)),
-    "walkdown-mobile": ("55/05-device-card-mobile.png", None),
+    # The statement's wide picture
+    "line-3d": ("site/line-3d.png", (20, 330, 1980, 970)),
+    # Product tour, all 16:10 so switching tabs never shifts the layout; the steps reuse three of them
+    "tour-live": ("site/live.png", (372, 335, 1900, 1290)),
+    "tour-losses": ("site/losses.png", (372, 340, 1900, 1295)),
+    "tour-handover": ("site/handover.png", (372, 400, 1900, 1355)),
+    "tour-ideas": ("site/ideas.png", (372, 1010, 1900, 1965)),
+    "tour-spares": ("site/spares.png", (372, 500, 1900, 1455)),
+    "stop-phone": ("site/stop-phone.png", None),
+    "stop-phone-es": ("site/stop-phone-es.png", None),
+    # How it works, first step
+    "connect": ("371/connect-en-1440.png", (495, 190, 1375, 740)),
 }
 
 

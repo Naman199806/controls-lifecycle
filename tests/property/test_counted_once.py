@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import os
 import sys
+from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 
@@ -25,7 +26,7 @@ for p in (ROOT / "tests" / "e2e", ROOT / "services" / "api" / "tests", ROOT):
     sys.path.insert(0, str(p))
 
 from counted_once import (MACHINES, Upload, Value, closing, connect, deliver, difference, expected_parts,  # noqa: E402
-                          floor_hour, new_company, new_line, parts, utc, worked_out)
+                          floor_hour, new_company, new_line, parts, unread_rows, utc, worked_out)
 from test_zz_one_downtime_number import engine  # noqa: E402,F401 - a fixture
 
 EXAMPLES = int(os.environ.get("COUNTED_ONCE_EXAMPLES", "25"))
@@ -147,7 +148,18 @@ def forget(engine) -> None:
         db.execute(text("truncate connection cascade"))
 
 
-def check(engine, api, data, *, offset=timedelta(0), split=False, export=False):
+def told_of(uploads, gaps) -> list:
+    """Each stretch is told with the first upload that holds a value read after it, as a collector back again does."""
+    left, out = list(gaps), []
+    for u in uploads:
+        newest = max((v.ts for v in u.values), default=START)
+        now_ = tuple(g for g in left if g[1] <= newest)
+        left = [g for g in left if g not in now_]
+        out.append(replace(u, gaps=now_))
+    return out
+
+
+def check(engine, api, data, *, offset=timedelta(0), split=False, export=False, unread=False):
     client, who, clock = api
     history, truth = data.draw(histories(), label="history")
     groups = [(m,) for m in MACHINES] if split else [MACHINES]
@@ -156,13 +168,25 @@ def check(engine, api, data, *, offset=timedelta(0), split=False, export=False):
     end = END + data.draw(st.sampled_from([timedelta(0), timedelta(minutes=30)]), label="last reading")
     cutoff = floor_hour(end - US)
     last = closing(history, end)
+    gaps = []
+    if unread:
+        for a, long in data.draw(st.lists(st.tuples(times, st.integers(1, 200)), min_size=1, max_size=3), label="not read"):
+            b = min(a + timedelta(minutes=long), end - timedelta(minutes=1))
+            if b > a and all(b < x or a > y for x, y in gaps):
+                gaps.append((a, b))
+        gaps.sort()
+
+    def read(values):                                    # nothing inside a stretch was ever read
+        return [v for v in values if not any(a < v.ts < b for a, b in gaps)]
+
+    history, last = read(history), list(last)
     plans = []
     job = False
     for group in groups:
         mine = [v for v in history if v.machine in group]
         uploads, with_job = data.draw(deliveries(mine), label=f"uploads of {group}")
         job = job or with_job
-        plans.append((group, mine, [*uploads, Upload(tuple(v for v in last if v.machine in group))]))
+        plans.append((group, mine, told_of([*uploads, Upload(tuple(v for v in last if v.machine in group))], gaps)))
     try:
         results = []
         for pieces in (False, True):
@@ -174,21 +198,26 @@ def check(engine, api, data, *, offset=timedelta(0), split=False, export=False):
             for group, mine, uploads in plans:
                 p = connect(engine, client, who, clock, tid, uid, line_id, ids, start=START, machines=group,
                             offset=offset, told=told)
-                one = [Upload(tuple([*mine, *[v for v in last if v.machine in group]]))]
+                one = [Upload(tuple([*mine, *[v for v in last if v.machine in group]]), gaps=tuple(gaps))]
                 sent.append((p, uploads if pieces else one))
             deliver(sent, start=START, end=end)
-            results.append(([worked_out(p, cutoff) for p, _u in sent], counted(engine, line_id, cutoff)))
-        (whole, whole_line), (pieces_, pieces_line) = results
-        for (group, mine, _u), a, b in zip(plans, whole, pieces_):
+            results.append(([worked_out(p, cutoff) for p, _u in sent], counted(engine, line_id, cutoff),
+                            [unread_rows(p, cutoff) for p, _u in sent]))
+        (whole, whole_line, whole_unread), (pieces_, pieces_line, pieces_unread) = results
+        for a, b in zip(whole_unread, pieces_unread):
+            assert b == a, "parts not read differ" + difference(b, a)
+        for (group, mine, _u), a, b, missed in zip(plans, whole, pieces_, pieces_unread):
             assert b[0] == a[0], "stops differ" + difference(b[0], a[0])
             assert b[1] == a[1], "production periods differ" + difference(b[1], a[1])
             everything = [*mine, *[v for v in last if v.machine in group]]
             for m in group:
-                assert parts(b[1], m) == (expected_parts(everything, m, "Good", cutoff),
-                                          expected_parts(everything, m, "Reject", cutoff)), f"parts of {m}"
+                not_read = tuple(sum(r[4] for r in missed if r[0] == m and r[1] == role) for role in ("good", "reject"))
+                assert tuple(x + y for x, y in zip(parts(b[1], m), not_read)) == (
+                    expected_parts(everything, m, "Good", cutoff),
+                    expected_parts(everything, m, "Reject", cutoff)), f"parts of {m} in hours plus not read"
                 made = max((truth[(m, v.ts)] for v in mine if v.machine == m and v.tag == "Good" and v.ts <= cutoff),
                            default=0)
-                assert parts(b[1], m)[0] <= made, f"more parts than {m} made"
+                assert parts(b[1], m)[0] + not_read[0] <= made, f"more parts than {m} made"
         assert pieces_line == whole_line, "what the line's numbers read differs"
     finally:
         forget(engine)
@@ -225,3 +254,9 @@ def test_two_connections_on_one_line(engine, api, data):
 @given(data=st.data())
 def test_a_line_that_also_has_an_export(engine, api, data):
     check(engine, api, data, export=True)
+
+
+@run(EXAMPLES * 2)
+@given(data=st.data())
+def test_with_stretches_nothing_was_read(engine, api, data):
+    check(engine, api, data, unread=True)

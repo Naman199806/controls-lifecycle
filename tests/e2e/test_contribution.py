@@ -89,8 +89,9 @@ def _seed(engine, ids):
 
         def ticket(key, number, title, kind="work_order", *, restricted=False, labels="{}", due=None):
             x("insert into ticket (id, tenant_id, plant_id, number, title, kind, status, close_reason, owner_id, "
-              "owner_name, line_id, restricted, labels, due_on, created_by_name, created_at) values (:i, :t, :p, :n, "
-              ":title, :k, 'done', 'fixed', :o, 'Tess', :l, :r, cast(:lb as text[]), :d, 'Tess', :at)", i=ids[key],
+              "owner_name, line_id, restricted, labels, due_on, created_by_name, created_at, updated_at) "
+              "values (:i, :t, :p, :n, "
+              ":title, :k, 'done', 'fixed', :o, 'Tess', :l, :r, cast(:lb as text[]), :d, 'Tess', :at, :at)", i=ids[key],
               t=t, p=ids["plant"], n=number, title=title, k=kind, o=me, l=ids["line"], r=restricted, lb=labels,
               d=due, at=OCT)
             x("insert into ticket_event (id, tenant_id, ticket_id, kind, text, by_name, at) values "
@@ -100,6 +101,8 @@ def _seed(engine, ids):
         ticket("secret", 1002, "Restricted job", restricted=True)
         ticket("idea", 1003, "Guard idea", "improvement")
         ticket("ppap", 1004, "PPAP sample", "follow_up")
+        # edited after the quarter ended: it still belongs to the day it was finished
+        x("update ticket set updated_at = '2027-02-03' where id = :i", i=ids["ppap"])
         for key, kind, dept, details, project in (
                 ("idea", "ci_idea", "continuous_improvement", {}, ids["project"]),
                 ("ppap", "ppap_item", "npi", {"status": "approved"}, None)):

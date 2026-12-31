@@ -99,7 +99,8 @@ def _tickets(s: TenantSession, person: UUID) -> list[SimpleNamespace]:
 
 def _department_requests(s: TenantSession, person: UUID) -> tuple[list, list, list]:
     """(ideas that became projects, engineering changes, PPAP items)."""
-    base = ("select w.ticket_id, w.kind_key, w.details, w.created_at, t.title, t.updated_at from department_work w "
+    base = (f"select w.ticket_id, w.kind_key, w.details, w.created_at, t.title, t.updated_at, {_CLOSED_ON} as closed_on "
+            "from department_work w "
             "join ticket t on t.id = w.ticket_id where not t.restricted and ")
     authored = rows(s, base + "w.author_id = :u and (w.kind_key = 'eng_change' or (w.kind_key = 'ci_idea' "
                               "and w.project_id is not null)) limit :n", u=person, n=MAX_ROWS)
@@ -113,7 +114,8 @@ def _department_requests(s: TenantSession, person: UUID) -> tuple[list, list, li
         when = r.created_at if r.raised else (r.verified_at or r.created_at)
         changes.append(SimpleNamespace(href=f"/lines/{r.line_id}/changes/{r.id}", title=f"{r.ref} {r.title}",
                                        role="raised" if r.raised else "checked", on=when.date()))
-    ppap = [SimpleNamespace(ticket_id=str(r.ticket_id), title=r.title, on=r.updated_at.date(),
+    # a finished item belongs to the day it was finished: a later comment or edit must not move it to another quarter
+    ppap = [SimpleNamespace(ticket_id=str(r.ticket_id), title=r.title, on=r.closed_on or r.updated_at.date(),
                             status=str((_json(r.details) or {}).get("status") or "not_started"))
             for r in rows(s, base + f"w.kind_key = 'ppap_item' and {_MINE} limit :n", u=person, n=MAX_ROWS)]
     return ideas, changes, ppap

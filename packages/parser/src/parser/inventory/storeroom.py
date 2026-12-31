@@ -137,8 +137,18 @@ def _read_text(source: str | Path | bytes) -> str:
         return data.decode("cp1252", errors="replace")  # typical Excel "CSV" export
 
 
+_DECIMAL_COMMA = re.compile(r"^-?(\d+|\d{1,3}(\.\d{3})+),\d{1,2}$")
+
+
+def _plain(cleaned: str) -> str:
+    """"12,50" and "1.234,50" are written with a decimal comma; "1,250" and "1,234.50" with a comma for thousands."""
+    if _DECIMAL_COMMA.match(cleaned):
+        return cleaned.replace(".", "").replace(",", ".")
+    return cleaned.replace(",", "")
+
+
 def _parse_int(text: str, what: str) -> int:
-    cleaned = text.strip().replace(",", "")
+    cleaned = _plain(text.strip())
     try:
         value = Decimal(cleaned)
     except InvalidOperation:
@@ -151,7 +161,7 @@ def _parse_int(text: str, what: str) -> int:
 
 
 def _parse_cost(text: str) -> Decimal:
-    cleaned = re.sub(r"[\s$€£,]", "", text)
+    cleaned = _plain(re.sub(r"[\s$€£]", "", text))
     try:
         value = Decimal(cleaned)
     except InvalidOperation:

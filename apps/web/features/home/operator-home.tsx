@@ -12,7 +12,8 @@ import type { Handover } from "@/features/handover/types";
 import { getLineLive } from "@/features/live/api";
 import { loadAllLines } from "@/features/personas/all-lines";
 import { stoppedNow } from "@/features/personas/jobs";
-import { useT } from "@/lib/i18n/use-locale";
+import { intlTag } from "@/lib/i18n/locale";
+import { useOpHomeT } from "@/lib/i18n/ophome";
 
 type Live = Awaited<ReturnType<typeof getLineLive>>;
 
@@ -20,10 +21,10 @@ type Live = Awaited<ReturnType<typeof getLineLive>>;
 interface Data { name: string; live?: Live | null; handover?: Handover | "none" | null }
 
 const REFRESH_MS = 30_000;
-const time = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
 
 export function OperatorHome({ lineId }: { lineId: string | null }) {
-  const { t } = useT();
+  const { t, locale } = useOpHomeT();
+  const time = (iso: string) => new Date(iso).toLocaleTimeString(intlTag(locale), { hour: "2-digit", minute: "2-digit" });
   const [data, setData] = useState<Data | null>(null);
 
   useEffect(() => {
@@ -31,7 +32,7 @@ export function OperatorHome({ lineId }: { lineId: string | null }) {
     let live = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const load = async () => {
-      const name = (await loadAllLines().catch(() => [])).find((l) => l.id === lineId)?.name ?? "Your line";
+      const name = (await loadAllLines().catch(() => [])).find((l) => l.id === lineId)?.name ?? "";
       const [status, handover] = await Promise.all([
         getLineLive(lineId, name).catch(() => null),
         listHandovers(lineId).then((p): Handover | "none" => p.items[0] ?? "none", () => null),
@@ -47,12 +48,12 @@ export function OperatorHome({ lineId }: { lineId: string | null }) {
   if (!lineId) {
     return (
       <Card className="mx-auto max-w-2xl px-4 py-4" data-testid="operator-home">
-        <h1 className="text-lg font-semibold text-ink">No line is set for you yet</h1>
-        <p className="mt-1 text-sm text-ink-muted">Ask an owner or admin to choose your line in Settings, under Team.</p>
+        <h1 className="text-lg font-semibold text-ink">{t("ophome.no_line")}</h1>
+        <p className="mt-1 text-sm text-ink-muted">{t("ophome.no_line_body")}</p>
       </Card>
     );
   }
-  if (!data) return <PageSkeleton shape="cards" label="Opening your line" heading />;
+  if (!data) return <PageSkeleton shape="cards" label={t("ophome.opening")} heading />;
 
   const stopped = stoppedNow(data.live?.machines ?? []);
   const read = data.live?.machines.some((m) => !m.stale && m.state !== "unknown") ?? false;
@@ -60,38 +61,37 @@ export function OperatorHome({ lineId }: { lineId: string | null }) {
 
   return (
     <div className="mx-auto max-w-2xl space-y-4" data-testid="operator-home">
-      <h1 className="text-xl font-semibold tracking-tight text-ink">{data.name}</h1>
+      <h1 className="text-xl font-semibold tracking-tight text-ink">{data.name || t("ophome.your_line")}</h1>
 
-      <Card aria-label="Current stop" data-testid="current-stop">
-        <CardHeader title="Current stop" />
+      <Card aria-label={t("ophome.stop")} data-testid="current-stop">
+        <CardHeader title={t("ophome.stop")} />
         {stopped.length > 0 ? (
           <ul className="divide-y divide-line">
             {stopped.map((s) => (
               <li key={s.id} className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-2 text-base text-ink">
-                <span><span className="font-semibold">{s.name}</span>: {s.reason}</span>
-                {s.since && <span className="text-sm text-ink-muted">since {time(s.since)}</span>}
+                <span><span className="font-semibold">{s.name}</span>: {s.reason === "No reason given" ? t("ophome.no_reason") : s.reason}</span>
+                {s.since && <span className="text-sm text-ink-muted">{t("ophome.since", { time: time(s.since) })}</span>}
               </li>
             ))}
           </ul>
         ) : (
           <p className="px-4 py-3 text-sm text-ink-muted">
-            {data.live === null ? "Live status could not be read. Check the machines."
-              : read ? "Nothing is stopped right now." : "No live data from this line right now."}
+            {t(data.live === null ? "ophome.unread" : read ? "ophome.none_stopped" : "ophome.no_data")}
           </p>
         )}
         <div className="border-t border-line px-4 py-3">
-          <ButtonLink href="/floor/stops" variant="primary" className="min-h-11">Give a stop reason</ButtonLink>
+          <ButtonLink href="/floor/stops" variant="primary" className="min-h-11">{t("ophome.give_reason")}</ButtonLink>
         </div>
       </Card>
 
-      <Card aria-label="Handover" data-testid="handover-summary">
-        <CardHeader title="Handover"
+      <Card aria-label={t("ophome.handover")} data-testid="handover-summary">
+        <CardHeader title={t("ophome.handover")}
           actions={h && h !== "none" ? <Badge tone={h.status === "acknowledged" ? "success" : "accent"}>{statusText(h.status, t)}</Badge> : undefined} />
         <p className="px-4 py-3 text-base text-ink">
-          {h === null ? "The handover could not be read." : h === "none" || !h ? "No handover for this line yet." : h.summary}
+          {h === null ? t("ophome.handover_unread") : h === "none" || !h ? t("ophome.no_handover") : h.summary}
         </p>
         <div className="border-t border-line px-4 py-3">
-          <ButtonLink href={`/lines/${encodeURIComponent(lineId)}/shift`} className="min-h-11">Open the handover</ButtonLink>
+          <ButtonLink href={`/lines/${encodeURIComponent(lineId)}/shift`} className="min-h-11">{t("ophome.open_handover")}</ButtonLink>
         </div>
       </Card>
     </div>

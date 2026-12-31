@@ -14,7 +14,7 @@ from store import connections as real, source_identity
 from store.catch_up import CatchUp
 from store.connections import QUIET_UP_TO
 from store.connections import (  # noqa: F401  (the route reads these names from the module)
-    DEFAULT_AUTOMATION, ConnectionGap, GapIn, KINDS, ROLES, ConnEvent, Connection, DerivedRun, DerivedStop, LiveStateIn, MapIn, MapRow, RawSignal,
+    DEFAULT_AUTOMATION, ConnectionGap, GapIn, KINDS, ROLES, ConnEvent, Connection, DerivedRun, DerivedStop, DerivedUnread, LiveStateIn, MapIn, MapRow, RawSignal,
     Reading, SaveSignalsResult, SignalIn, check_label,
 )
 from store.source_clock import CorrectionRow, SourceClock
@@ -38,7 +38,7 @@ class _Conn:
 
 
 class FakeConnections:
-    MapIn, SignalIn, DerivedStop, DerivedRun = MapIn, SignalIn, DerivedStop, DerivedRun
+    MapIn, SignalIn, DerivedStop, DerivedRun, DerivedUnread = MapIn, SignalIn, DerivedStop, DerivedRun, DerivedUnread
     LiveStateIn = LiveStateIn
     GapIn = GapIn
     Reading = Reading
@@ -337,6 +337,10 @@ class FakeConnections:
         c = self._c(s, cid)
         return min((ts for _a, ts in self.signals.get(c.id, {}) if ts > after), default=None)
 
+    def next_value_at(self, s, cid, addresses, at):
+        c = self._c(s, cid)
+        return min((ts for a, ts in self.signals.get(c.id, {}) if a in addresses and ts >= at), default=None)
+
     def _stops(self, cid):
         return [e for e in self.kpis.events if getattr(e, "source_file", None) == f"conn:{cid}" and e.machine_id]
 
@@ -367,7 +371,7 @@ class FakeConnections:
         if all(e.detail != detail for e in self.events.get(UUID(str(cid)), [])):
             self.log_event(s, cid, "degraded", detail)
 
-    def replace_derived(self, s, cid, start, end, stops, runs, running=None):
+    def replace_derived(self, s, cid, start, end, stops, runs, running=None, unread=()):
         c = self._c(s, cid)
         tag = f"conn:{cid}"
         since = running or {}

@@ -109,3 +109,11 @@ def test_vendor_conflict_not_matched():
     items = import_storeroom_csv("Part Number,Qty,Mfr\n1756-IB16/A,5,Siemens\n").items
     dev = next(d for d in parse_l5x(L5X).devices if d.name == "DI_Slot2")
     assert match_installed_base([dev], items)[0].match_type == "no_spare"
+
+
+@pytest.mark.parametrize("text, cost", [("12,50", "12.50"), ("€ 1.234,50", "1234.50"), ("1,250", "1250"),
+                                        ("$1,234.50", "1234.50"), ("0,5", "0.5")])
+def test_a_decimal_comma_is_not_a_thousand(text, cost):
+    from parser.inventory.storeroom import _parse_cost, _parse_int
+    assert _parse_cost(text) == Decimal(cost)
+    assert _parse_int("2,0", "quantity") == 2 and _parse_int("1,200", "quantity") == 1200

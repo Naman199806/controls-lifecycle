@@ -38,3 +38,5 @@ See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/
 `source_clock.py`: fixed limits (behind, ahead, jumping, cannot tell), the warning's words, when the order of two starts is uncertain, and the bounds of a correction. `data_quality.py` shows it as `source_clock` on the machine's state signal.
 
 `machine_test.py` also builds the report from the stores passed in (`observe`, `report_body`) so the API and the daily job judge a run the same way (brief 376); `source_clock.Corrected` moved here for the same reason. `changeover_store.py` (brief 380) does the same for stored changeovers.
+
+Brief 383: `signals.py` also says what was made while nothing was read (`unread_parts`) and which shift, day or run holds it (`parts_not_read`: inside counts, across an edge goes to neither).

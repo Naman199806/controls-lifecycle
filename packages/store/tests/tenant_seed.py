@@ -279,8 +279,10 @@ def seed(engine, tenants: list[tuple[uuid.UUID, uuid.UUID]]) -> tuple[Schema, di
                     failed[table] = str(e).splitlines()[0]
             if table in ctx["shared"]:
                 failed.pop(table, None)
-        conn.execute(text("select ts_ensure_minute_partitions(:a, :a)"), {"a": NOW})
-        conn.execute(text("select ts_ensure_partitions(:a, :a)"), {"a": NOW})
+        # the seeded times lie a few minutes back or 8 days on (_value): at a month's edge that is another partition
+        span = {"a": NOW - timedelta(days=1), "b": NOW + timedelta(days=8)}
+        conn.execute(text("select ts_ensure_minute_partitions(:a, :b)"), span)
+        conn.execute(text("select ts_ensure_partitions(:a, :b)"), span)
         for table in schema.order():
             for tenant, _ in tenants:
                 have = conn.execute(text(f'select * from "{table}" where "{schema.tables[table]}" = :t limit 1'),

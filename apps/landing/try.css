@@ -1,0 +1,74 @@
+/* "Your own stop log" (brief 388). The site tokens from styles.css; thin lines, square corners, outlined buttons.
+   No colours of its own except the print layout, which is black on white. */
+
+.try-section { padding-top: clamp(40px, 5vw, 72px); }
+.try-box { border: 1px solid var(--grid-strong); background: var(--panel); padding: 24px; margin-bottom: 24px; min-width: 0; }
+.try-drop { border-style: dashed; }
+.try-drop.is-over { border-color: var(--accent); }
+.try-drop label, .try-field label { font-size: 0.875rem; font-weight: 600; color: var(--ink); }
+.try-drop input { display: block; width: 100%; margin-top: 16px; font: inherit; color: var(--ink); }
+.try-drop input::file-selector-button {
+  min-height: 44px; margin-right: 12px; padding: 0 16px; font: inherit; font-weight: 600; cursor: pointer;
+  color: var(--ink); background: transparent; border: 1px solid var(--ink); border-radius: 0;
+}
+.try-or { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
+
+.try-h2 { font-size: 1.25rem; letter-spacing: -0.01em; margin-bottom: 8px; }
+.try-h3 { font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 24px 0 8px; }
+.try-hint, .try-sub { color: var(--muted); font-size: 0.875rem; margin: 4px 0 0; max-width: 70ch; overflow-wrap: anywhere; }
+.try-provenance { color: var(--muted); font-size: 0.875rem; }
+.try-problem { margin: 0 0 24px; padding: 14px 16px; border: 1px solid var(--accent); color: var(--ink); }
+.try-list { margin: 0; padding-left: 18px; list-style: disc; overflow-wrap: anywhere; }
+.try-list li { margin-top: 6px; }
+
+.try-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--grid-strong); border: 1px solid var(--grid-strong); margin: 16px 0 0; }
+.try-stat { background: var(--panel); padding: 16px; margin: 0; min-width: 0; }
+.try-stat dt { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.try-stat dd { margin: 6px 0 0; font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2rem); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.try-stat dd.try-sub { font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; }
+.try-stat.is-accent dd:not(.try-sub) { color: var(--accent); }
+
+.try-causes { margin: 0; padding: 0; list-style: none; counter-reset: cause; }
+.try-causes li { counter-increment: cause; position: relative; padding: 12px 0 12px 36px; border-top: 1px solid var(--grid-strong); overflow-wrap: anywhere; }
+.try-causes li::before { content: counter(cause); position: absolute; left: 4px; top: 12px; font-family: var(--font-mono); color: var(--accent); }
+.try-cause { margin: 0; font-weight: 600; }
+.try-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.try-actions .btn { white-space: normal; text-align: center; }
+
+.try-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 16px 0; }
+.try-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.try-field select, .try-field input {
+  width: 100%; min-width: 0; min-height: 44px; padding: 0 12px; font: inherit; color: var(--ink);
+  background: var(--bg); border: 1px solid var(--grid-strong); border-radius: 0; text-overflow: ellipsis;
+}
+.try-field .try-hint { margin: 0; }
+.try-scroll { overflow-x: auto; margin-top: 8px; }
+.try-table { border-collapse: collapse; font-family: var(--font-mono); font-size: 0.8125rem; }
+.try-table th, .try-table td { border: 1px solid var(--grid-strong); padding: 6px 10px; text-align: left; vertical-align: top; }
+#try-skipped-rows { margin-top: 12px; }
+#try-skipped-rows summary { cursor: pointer; min-height: 32px; }
+
+@media (max-width: 640px) {
+  .try-stats { grid-template-columns: minmax(0, 1fr); }
+  .try-box { padding: 16px; }
+}
+
+/* The one page to hand on: what was worked out, what was read, what was left out. */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  html, body, .try-page { background: #fff; color: #000; font-size: 9.5pt; }
+  .site-header, .site-footer, .skip, .try-hero, .try-drop, .try-actions, .try-no-print, noscript { display: none !important; }
+  .try-page main { display: flex; flex-direction: column; }
+  .section { padding: 0; border: 0; background: #fff; }
+  .try-box { background: #fff; border-color: #999; padding: 8px 10px; margin-bottom: 8px; }
+  .try-h2 { font-size: 12pt; margin-bottom: 4px; }
+  .try-h3 { margin: 10px 0 4px; }
+  .try-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); background: #999; border-color: #999; }
+  .try-stat { background: #fff; padding: 8px; }
+  .try-stat dd { font-size: 14pt; }
+  .try-stat.is-accent dd:not(.try-sub), .try-causes li::before { color: #000; }
+  .try-causes li { padding-top: 5px; padding-bottom: 5px; border-color: #999; }
+  .try-causes li::before { top: 5px; }
+  .try-hint, .try-sub, .try-stat dt, .try-h3, .try-provenance { color: #333; }
+  .try-problem { border-color: #000; color: #000; }
+}

@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 from typing import Any, Optional
 from uuid import UUID
 
-from . import documents, job_notes, line_members, live, problem_reports
+from . import documents, job_notes, line_members, live, parts_not_read, problem_reports
 from ._sql import one_or_none, rows
 from .errors import StoreNotFound
 from .session import TenantSession
@@ -113,6 +113,11 @@ def open_stop(s: TenantSession, machine_id: UUID) -> Optional[Stop]:
         select coalesce(live_state, 'stopped') as state, started_at, reason_code, reason_text, planned
         from downtime_event where machine_id = :m and is_open order by started_at desc limit 1""", m=machine_id)
     return Stop(r.state, r.started_at, None, r.reason_code, r.reason_text, r.planned) if r else None
+
+
+def unread(s: TenantSession, line_id: UUID, machine_id: UUID, start: datetime, end: datetime) -> list:
+    """One machine's parts made while not read that touch [start, end) (brief 383)."""
+    return parts_not_read.for_line(s, line_id, start, end, machine_id)
 
 
 def runs(s: TenantSession, machine_id: UUID, start: datetime, end: datetime) -> list[Run]:

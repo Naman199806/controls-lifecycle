@@ -23,8 +23,8 @@ function Picker() {
   const id = params?.get("line") ?? "";
   const next = params?.get("next") ?? "";
   const target = NEXT[next] ?? { title: "Machines on this line", href: (m: string) => `/machines/${encodeURIComponent(m)}` };
-  const line = useLoad(() => getLine(id), [id]);
-  const machines = useLoad(() => listMachines(id), [id]);
+  const line = useLoad(() => (id ? getLine(id) : Promise.resolve(null)), [id]);
+  const machines = useLoad(() => (id ? listMachines(id) : Promise.resolve([])), [id]);
   if (!id) return <ErrorNotice error={new Error("Pick a line first: open Lines, then Add data.")} />;
   if (line.error != null) return <ErrorNotice error={line.error} />;
   if (machines.error != null) return <ErrorNotice error={machines.error} />;

@@ -19,12 +19,13 @@ from typing import Any, Callable, Literal, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from ..core.auth import DEV_USER_ID, Principal, require
 from ..core.settings import get_settings
 from .. import downtime as downtime_api
 from ..db import check_owner, tenant_db
+from ..schemas.parts_not_read import PartsNotReadOut
 from .access import viewer_of
 from .live import LABELS, STALE_AFTER
 from .machine_ingest import build_robot_section
@@ -94,6 +95,8 @@ class LiveSection(Section):
     speed_unit: Optional[str] = None
     good_today: Optional[int] = None
     scrap_today: Optional[int] = None
+    parts_not_read: Optional[PartsNotReadOut] = Field(
+        default=None, description="Made today while not read; not in good_today / scrap_today, nor in OEE")
     oee_today: Optional[float] = None
 
 
@@ -411,6 +414,7 @@ class _Build:
 
     def live(self) -> LiveSection:
         from rules.kpi import oee
+        from rules.signals import parts_not_read
 
         st, signals = self.state(), self.signals()
         state, since = self.current()
@@ -418,12 +422,14 @@ class _Build:
         speed = next((x for x in signals if x.role == "speed"), None)
         runs, periods, stops = self._history(self.day)
         figure = oee(periods, stops, str(self.id)).oee if periods else None
+        missed = parts_not_read(self.repo.unread(self.s, self.who.line_id, self.id, self.day, self.now),
+                                [(self.day, self.now)])
         return LiveSection(
             **_head("PLC tags and production counts", seen, self.now), state=state, state_label=LABELS[state],
             since=since, stale=seen is None or self.now - seen > STALE_AFTER,
             speed=_number(speed.value) if speed else None, speed_unit=speed.unit if speed else None,
             good_today=sum(r.good for r in runs) if runs else None,
-            scrap_today=sum(r.scrap for r in runs) if runs else None, oee_today=figure)
+            scrap_today=sum(r.scrap for r in runs) if runs else None, oee_today=figure, parts_not_read=missed)
 
     def stop(self) -> StopSection:
         state, since = self.current()

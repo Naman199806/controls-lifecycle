@@ -59,3 +59,11 @@ test("resending replaces the earlier invite for the same email", () => {
   assert.equal(list.length, 1);
   assert.equal(list[0].token, "t2");
 });
+
+test("the link also names the plant and the lines, so they show before joining (brief 385)", () => {
+  const link = buildInviteLink("https://app.example", "t", { persona: "maintenance", lineIds: ["l1"], by: "Dana", company: "Acme", companyId: "c1", plant: "Akron", lineNames: ["Filler, line 1"] });
+  const q = new URL(link).searchParams;
+  const p = parseInvitePreset((k) => q.get(k), (k) => q.getAll(k));
+  assert.equal(p.plant, "Akron");
+  assert.deepEqual(p.lineNames, ["Filler, line 1"]);
+});

@@ -21,3 +21,5 @@ Not Python. Only `packages/store` may read or write these tables (see [db/README
 CI job `db` (`pytest -q db/tests`, parses SQL with `pglast`, asserts RLS on every tenant table).
 
 See also: [map/AGENTS.md](../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).
+
+`0383_parts_not_read.sql`: parts made while a connection was not read, one row per machine, role and stretch.

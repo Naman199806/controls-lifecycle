@@ -29,6 +29,7 @@ test("manager: three cards, each with one action", () => {
   assert.equal(cards[1].action.href, "/lines/b/story");
   assert.equal(cards[2].value, "Watch");
   assert.equal(managerCards([], null)[2].value, "No pilot running");
+  assert.deepEqual(managerCards([], undefined).map((c) => c.key).includes("pilot"), false);   // not theirs to read (brief 386)
 });
 
 test("maintenance: stops, repeat faults, spares at risk", () => {

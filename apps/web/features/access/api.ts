@@ -30,7 +30,7 @@ export function demoView(profile: Profile): AccessView {
 interface AccessMe {
   user_id: string; role: { department: string | null; level: string; admin: boolean };
   pages: Record<string, Access>; departments: Record<string, Access>; department_ids: Record<string, string>;
-  visible_people: string[] | null; admin_name: string;
+  visible_people: string[] | null; admin_name: string; refused?: string[];
 }
 
 export async function getAccess(): Promise<AccessView> {
@@ -38,6 +38,7 @@ export async function getAccess(): Promise<AccessView> {
   return {
     userId: m.user_id, admin: m.role.admin, department: m.role.department, level: m.role.level, pages: m.pages,
     departments: m.departments, departmentIds: m.department_ids, visiblePeople: m.visible_people, adminName: m.admin_name,
+    refused: m.refused ?? [],
   };
 }
 

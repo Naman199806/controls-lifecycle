@@ -19490,6 +19490,8 @@ export interface components {
             pages: {
                 [key: string]: "open" | "read-only" | "none";
             };
+            /** Refused */
+            refused?: string[];
             role: components["schemas"]["AccessRole"];
             /** User Id */
             user_id: string;
@@ -19760,6 +19762,18 @@ export interface components {
              * @description The parts in our numbers for this shift
              */
             parts?: number | null;
+            /**
+             * Parts Not Read
+             * @description Parts of this shift made while not read, not in `parts`
+             * @default 0
+             */
+            parts_not_read: number;
+            /**
+             * Parts Not Read At Least
+             * @description A counter was reset while not read
+             * @default false
+             */
+            parts_not_read_at_least: boolean;
             /** Reasons */
             reasons?: components["schemas"]["AddsUpReason"][];
             /**
@@ -34113,6 +34127,8 @@ export interface components {
             label: string;
             /** Oee */
             oee: number | null;
+            /** @description Parts made while not read; availability, performance, quality and OEE leave them out */
+            parts_not_read?: components["schemas"]["PartsNotReadOut"] | null;
             /** Performance */
             performance: number | null;
             /** Quality */
@@ -36285,6 +36301,8 @@ export interface components {
             not_compared_reason: string | null;
             /** Notes */
             notes?: components["schemas"]["LiveCheckNote"][];
+            /** @description Of our good parts and rejects: those of this shift made while not read */
+            parts_not_read?: components["schemas"]["PartsNotReadOut"] | null;
             /**
              * Start
              * Format: date-time
@@ -36621,6 +36639,8 @@ export interface components {
             good_today?: number | null;
             /** Oee Today */
             oee_today?: number | null;
+            /** @description Made today while not read; not in good_today / scrap_today, nor in OEE */
+            parts_not_read?: components["schemas"]["PartsNotReadOut"] | null;
             /** Scrap Today */
             scrap_today?: number | null;
             /** Since */
@@ -43498,6 +43518,52 @@ export interface components {
             rejected: components["schemas"]["Rejected"][];
             /** Written */
             written: number;
+        };
+        /** PartsNotReadOut */
+        PartsNotReadOut: {
+            /**
+             * Across
+             * @description Stretches that cross its edge: their parts are in neither side
+             */
+            across: components["schemas"]["PartsStretch"][];
+            /** At Least */
+            at_least: boolean;
+            /**
+             * Good
+             * @description Good parts of the stretches wholly inside this time; not in the counted fields
+             */
+            good: number;
+            /** Reject */
+            reject: number;
+            /**
+             * Stretches
+             * @description The stretches inside this time, oldest first
+             */
+            stretches: components["schemas"]["PartsStretch"][];
+        };
+        /** PartsStretch */
+        PartsStretch: {
+            /**
+             * At Least
+             * @description A counter was reset inside: the parts before it are not known
+             */
+            at_least: boolean;
+            /**
+             * End
+             * Format: date-time
+             * @description The first reading after
+             */
+            end: string;
+            /** Good */
+            good: number;
+            /** Reject */
+            reject: number;
+            /**
+             * Start
+             * Format: date-time
+             * @description Reading stopped
+             */
+            start: string;
         };
         /** PathItem */
         PathItem: {

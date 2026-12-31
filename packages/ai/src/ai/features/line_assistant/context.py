@@ -154,6 +154,7 @@ class LineContext:
     alarms: list[RobotAlarm] = field(default_factory=list)
     machine_tools: Optional[MachineTools] = None
     records: Any = None                 # ``rules.downtime.LineRecords`` of the lookback (brief 357)
+    unread: tuple = ()                  # stretches with parts made while not read (brief 383)
 
     def machine_name(self, machine_id: Optional[str]) -> Optional[str]:
         if machine_id is None:

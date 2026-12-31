@@ -179,7 +179,8 @@ export function parseTime(v: string, order: DateOrder): number | null {
 
 /** Minutes from "30", "00:30:00", "12 min", "1h 5m"; a header that says seconds or hours changes the unit. */
 export function parseDuration(v: string, header: string): number | null {
-  const s = v.trim().toLowerCase();
+  // "12,5" is twelve and a half; "1,250" is a thousand and more
+  const s = v.trim().toLowerCase().replace(/(\d),(\d{1,2})(?!\d)/g, "$1.$2");
   if (!s) return null;
   const hms = s.match(/^(\d+):(\d{2})(?::(\d{2}))?$/);
   if (hms) return +hms[1] * 60 + +hms[2] + (hms[3] ? +hms[3] / 60 : 0);

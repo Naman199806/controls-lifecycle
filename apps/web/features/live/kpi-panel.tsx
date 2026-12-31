@@ -11,6 +11,7 @@ import { ActNowCard } from "./act-now-card";
 import { getLiveKpis, saveThresholds } from "./kpi-api";
 import { KPI_REFRESH_MS, freshnessText, isOld, toPercent, reconcileText, validateThresholds } from "./kpi-logic";
 import type { LiveKpis, OeeBlock, Thresholds } from "./kpi-types";
+import { MayRead, NotForYou } from "@/features/access/may-read";
 
 function useNow(): number {
   const [now, setNow] = useState(() => Date.now());
@@ -55,7 +56,13 @@ function Thresholds({ lineId, limits, onSaved }: { lineId: string; limits: Thres
   );
 }
 
-export function LiveKpiPanel({ lineId, lineName, compact = false }: { lineId: string; lineName: string; compact?: boolean }) {
+type PanelProps = { lineId: string; lineName: string; compact?: boolean };
+
+export function LiveKpiPanel(props: PanelProps) {
+  return <MayRead read="/lines/{line_id}/live-kpis" otherwise={<NotForYou why="off" />}><Panel {...props} /></MayRead>;
+}
+
+function Panel({ lineId, lineName, compact = false }: PanelProps) {
   const { t } = useT();
   const now = useNow();
   const live = usePoll(() => getLiveKpis(lineId, lineName), KPI_REFRESH_MS, [lineId, lineName]);

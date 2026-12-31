@@ -1,0 +1,17 @@
+{
+  "ophome.no_line": "Todavía no tiene una línea asignada",
+  "ophome.no_line_body": "Pida al propietario o a un administrador que elija su línea en Ajustes, en Equipo.",
+  "ophome.opening": "Abriendo su línea",
+  "ophome.your_line": "Su línea",
+  "ophome.stop": "Paro actual",
+  "ophome.since": "desde las {time}",
+  "ophome.no_reason": "Sin motivo",
+  "ophome.unread": "No se pudo leer el estado en vivo. Revise las máquinas.",
+  "ophome.none_stopped": "Ahora no hay nada parado.",
+  "ophome.no_data": "Ahora no llegan datos en vivo de esta línea.",
+  "ophome.give_reason": "Indicar el motivo del paro",
+  "ophome.handover": "Entrega de turno",
+  "ophome.handover_unread": "No se pudo leer la entrega de turno.",
+  "ophome.no_handover": "Todavía no hay entrega de turno para esta línea.",
+  "ophome.open_handover": "Abrir la entrega de turno"
+}

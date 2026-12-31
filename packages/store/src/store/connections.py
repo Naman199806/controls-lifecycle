@@ -195,6 +195,17 @@ class DerivedRun:
     trace: list[str]
 
 
+@dataclass(frozen=True)
+class DerivedUnread:
+    """Parts a counter moved across a stretch that was not read (brief 383)."""
+    machine_id: UUID
+    role: str                # good | reject
+    start: datetime
+    end: datetime
+    parts: int
+    at_least: bool = False
+
+
 # ---- helpers ------------------------------------------------------------------------------------
 
 def _bad(field_name: str, message: str, **details: Any) -> StoreInvalidInput:
@@ -1119,6 +1130,17 @@ def next_signal_at(s: TenantSession, connection_id: UUID, after: datetime) -> Op
     return r.a if r is not None else None
 
 
+def next_value_at(s: TenantSession, connection_id: UUID, addresses: Sequence[str], at: datetime) -> Optional[datetime]:
+    """The time of the oldest value of these signals at or after `at` (brief 383: the counter reading a gap ends in)."""
+    found = []
+    for address in addresses:
+        r = one_or_none(s, f"select ts from {first_values(':c', ':ad', 'ts >= :at', newest=False)} v",
+                        c=connection_id, ad=address, at=at)
+        if r is not None:
+            found.append(r.ts)
+    return min(found, default=None)
+
+
 def log_thinned(s: TenantSession, connection_id: UUID, start: datetime, end: datetime, removed: int, reason: str,
                 addresses: Sequence[str]) -> None:
     """A stretch whose fast analog values the collector thinned (brief 362), once in the health log. Not a gap: the
@@ -1217,7 +1239,8 @@ def touch_live(s: TenantSession, connection_id: UUID) -> None:
 
 def replace_derived(s: TenantSession, connection_id: UUID, start: datetime, end: datetime,
                     stops: Sequence[DerivedStop], runs: Sequence[DerivedRun],
-                    running: Optional[Mapping[UUID, datetime]] = None) -> list[DerivedStop]:
+                    running: Optional[Mapping[UUID, datetime]] = None,
+                    unread: Sequence[DerivedUnread] = ()) -> list[DerivedStop]:
     """Replace this connection's derived rows starting in [start, end), and for each machine in `running` its stops
     from that earlier time on. Returns the faulted stops that were not there before (for automation hooks).
 
@@ -1278,12 +1301,24 @@ def replace_derived(s: TenantSession, connection_id: UUID, start: datetime, end:
                 id=uuid7(), t=s.tenant_id, l=c.line_id, m=rn.machine_id, k=key, sh=rn.shift, a=rn.start, b=rn.end,
                 g=max(0, int(rn.good)), r=max(0, int(rn.reject)), ideal=float(rn.ideal_cycle_seconds),
                 why=f"live connection {c.endpoint_label}"[:500], c=connection_id, tr=json.dumps(rn.trace[:20]))
+    # parts not read are placed by the first reading after them: the same rows of the window, worked out again
+    execute(s, "delete from parts_not_read where connection_id = :c and to_ts >= :a and to_ts < :b",
+            c=connection_id, a=start, b=end)
+    for u in unread:
+        if u.machine_id not in on_line or not (start <= u.end < end) or u.end <= u.start:
+            continue
+        execute(s, "insert into parts_not_read (id, tenant_id, connection_id, line_id, machine_id, role, from_ts, "
+                   "to_ts, parts, at_least) values (:id, :t, :c, :l, :m, :r, :a, :b, :n, :al) "
+                   "on conflict (connection_id, machine_id, role, to_ts) do update set from_ts = excluded.from_ts, "
+                   "parts = excluded.parts, at_least = excluded.at_least",
+                id=uuid7(), t=s.tenant_id, c=connection_id, l=c.line_id, m=u.machine_id, r=u.role, a=u.start, b=u.end,
+                n=u.parts, al=u.at_least)
     return new
 
 
 __all__ = [
-    "Connection", "ConnectionGap", "ConnEvent", "DEFAULT_AUTOMATION", "GapIn", "gaps_between", "line_gaps", "log_thinned", "move_stops", "next_signal_at", "stops_crossing",
-    "save_gaps", "Reading", "save_reading", "reading_upto", "reading_until", "DerivedRun", "DerivedStop", "KINDS", "any_signal_between", "MapIn", "MapRow",
+    "Connection", "ConnectionGap", "ConnEvent", "DEFAULT_AUTOMATION", "GapIn", "gaps_between", "line_gaps", "log_thinned", "move_stops", "next_signal_at", "next_value_at", "stops_crossing",
+    "save_gaps", "Reading", "save_reading", "reading_upto", "reading_until", "DerivedRun", "DerivedUnread", "DerivedStop", "KINDS", "any_signal_between", "MapIn", "MapRow",
     "LiveStateIn", "RawSignal", "ROLES", "STATUSES", "SaveSignalsResult", "SignalIn", "check_label", "create", "newest_stops", "periods_until",
     "get", "get_map", "last_before", "last_signal_at", "list_connections", "list_events", "log_event", "replace_derived",
     "LatestValue", "approve_signals", "latest_values", "read_candidates", "remove_approved", "save_browse", "save_map", "save_signals", "set_automation", "set_health", "set_live_states", "set_status", "source_lag",
