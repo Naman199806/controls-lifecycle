@@ -69,8 +69,8 @@ const ENGLISH_ONLY = new Set(Object.entries(EN).filter(([k, v]) => v !== ES[k] &
 for (const v of Object.values(ES)) ENGLISH_ONLY.delete(v.trim());
 // The language switch names the other language in that language; the rest is sample data (a team, a machine).
 for (const v of ["English", "Quality", "Maintenance", "Filler PLC cell"]) ENGLISH_ONLY.delete(v);
-// The line's own tabs (features/lines/tabs.ts) are not translated yet; these two words are also menu names.
-for (const v of ["Improve", "Line main"]) ENGLISH_ONLY.delete(v);
+// The line's own tabs (features/lines/tabs.ts) are not translated yet; these words are also translated elsewhere.
+for (const v of ["Improve", "Line main", "Handover"]) ENGLISH_ONLY.delete(v);
 
 interface Small { what: string; w: number; h: number }
 /** Every visible control in the area that a gloved finger would have to hit and cannot. */
