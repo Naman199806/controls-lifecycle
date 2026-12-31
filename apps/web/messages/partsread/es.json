@@ -1,0 +1,17 @@
+{
+  "partsread.label": "Piezas hechas sin lectura",
+  "partsread.title": "Piezas hechas sin lectura",
+  "partsread.total": "{total} piezas buenas, de las cuales {n} sin lectura ({times}).",
+  "partsread.total_least": "Al menos {total} piezas buenas, de las cuales al menos {n} sin lectura ({times}).",
+  "partsread.rejects": "{total} rechazos, de los cuales {n} sin lectura.",
+  "partsread.rejects_least": "Al menos {total} rechazos, de los cuales al menos {n} sin lectura.",
+  "partsread.span": "de {from} a {to} UTC",
+  "partsread.across": "{n} piezas buenas hechas sin lectura ({times}) cruzan el borde de este periodo, así que no están en ninguno de los dos lados.",
+  "partsread.across_least": "Al menos {n} piezas buenas hechas sin lectura ({times}) cruzan el borde de este periodo, así que no están en ninguno de los dos lados.",
+  "partsread.reset": "Un contador se puso a cero sin lectura, así que no se conocen las piezas anteriores a la puesta a cero.",
+  "partsread.rule": "Disponibilidad, rendimiento, calidad y OEE son del tiempo que se leyó. Ahí no se afirma nada sobre estas piezas.",
+  "partsread.cell": "{n} sin lectura",
+  "partsread.cell_least": "al menos {n} sin lectura",
+  "partsread.adds": "{total} piezas, de las cuales {n} sin lectura.",
+  "partsread.adds_least": "Al menos {total} piezas, de las cuales al menos {n} sin lectura."
+}

@@ -11,6 +11,8 @@ import { ClockNote } from "../source-clock/lazy";
 import { getSummary } from "./api";
 import { ageLabel, merge, pct, SECTION_TITLES, shown } from "./logic";
 import type { MachineSummary, SectionKey, Sections } from "./types";
+import { withNotRead } from "@/features/parts-read/logic";
+import { PartsNotReadNote } from "@/features/parts-read/note";
 
 const TemporaryRepairs = dynamic(() => import("../carry/temporary-list").then((m) => m.TemporaryRepairs));
 
@@ -40,8 +42,10 @@ const BODY: { [K in SectionKey]: (s: NonNullable<Sections[K]>) => ReactNode } = 
       <p className="font-semibold">{s.state_label}{s.stale && <span className="ml-2 text-danger">Data is stale</span>}</p>
       <Rows items={[
         ["Speed", s.speed == null ? null : `${s.speed} ${s.speed_unit ?? ""}`], ["OEE today", pct(s.oee_today)],
-        ["Good today", s.good_today?.toLocaleString("en-US")], ["Scrap today", s.scrap_today?.toLocaleString("en-US")],
+        ["Good today", s.good_today == null && !s.parts_not_read ? undefined : withNotRead(s.good_today ?? 0, s.parts_not_read).toLocaleString("en-US")],
+        ["Scrap today", s.scrap_today == null ? undefined : (s.scrap_today + (s.parts_not_read?.reject ?? 0)).toLocaleString("en-US")],
       ]} />
+      <PartsNotReadNote value={s.parts_not_read} counted={s.good_today ?? 0} rejects={s.scrap_today ?? 0} className="mt-2" />
     </>
   ),
   stop: (s) => (

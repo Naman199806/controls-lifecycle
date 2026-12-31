@@ -29,7 +29,12 @@ Rules, in plain words:
   period, so time between shifts is planned (not scheduled) and never a loss. Planned breaks are line-wide
   planned stops.
 * Gaps (brief 336). A stretch the collector could not read is neither running nor stopped: it is cut out of
-  every event and period, and the parts counted across it are not counted.
+  every event and period, and the parts counted across it are not counted in them.
+* Parts made while not read (brief 383). Those parts are kept for what they are: how many, on which machine, from when
+  reading stopped to the first reading after. They are never spread over hours. They belong to a shift, a day or a run
+  only when that stretch lies wholly inside it; one that crosses its edge is named beside it and added to neither side.
+  A reset inside the stretch hides the parts before it, so the count is "at least". Availability, performance, quality
+  and OEE are of the time that was read and never include them.
 * KPIs. Periods and stops go to `rules.kpi` unchanged, so OEE, availability, performance, quality, the loss
   Pareto and MTBF / MTTR follow the same definitions (and source) as file imports. Every event lists the raw
   signals it came from (`refs`), and every period the counter readings that gave its counts.
@@ -43,9 +48,9 @@ import math
 import re
 from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from uuid import UUID
-from typing import Any, Iterable, Literal, Mapping, Optional, Sequence
+from typing import Any, Iterable, Literal, Mapping, Optional, Protocol, Sequence
 
 from pydantic import BaseModel, ConfigDict
 
@@ -468,6 +473,108 @@ def _deltas(readings: list[Signal], rule: CounterRule = PLAIN_COUNTER, ideal: Op
     return out, resets, skipped
 
 
+def unread_from(before: datetime, after: datetime, gaps: Sequence[tuple[datetime, datetime]]) -> Optional[datetime]:
+    """Since when the parts between two counter readings were not read, or None when the stretch was read. Until reading
+    stopped the counter was seen not to change, so it is never earlier than the first gap between the two."""
+    cut = next((gs for gs, ge in _merged(gaps) if before < ge and after > gs), None)
+    return None if cut is None else max(before, cut)
+
+
+class UnreadParts(_Frozen):
+    machine_id: str
+    role: Literal["good", "reject"]
+    start: datetime          # reading stopped
+    end: datetime            # the first reading after
+    parts: int
+    at_least: bool = False   # a reset inside: the parts before it are not known
+
+
+def unread_parts(signals: Sequence[Signal], machines: Sequence[MachineConfig],
+                 gaps: Sequence[tuple[datetime, datetime]]) -> list[UnreadParts]:
+    """What each counter moved across a stretch that was not read: what `count_periods` leaves out."""
+    cuts = _merged(gaps)
+    if not cuts:
+        return []
+    found = {"good": _by_machine(signals, "good_count"), "reject": _by_machine(signals, "reject_count")}
+    out: list[UnreadParts] = []
+    for m in sorted(machines, key=lambda m: m.machine_id):
+        for role, counter in (("good", m.good_counter), ("reject", m.reject_counter)):
+            for ts, parts, prev, _now, step in _deltas(found[role].get(m.machine_id, []), counter,
+                                                      m.ideal_cycle_seconds)[0]:
+                since = unread_from(prev.ts, ts, cuts)
+                n, reset = int(round(parts)), step.kind == "reset"
+                if since is not None and (n > 0 or reset):
+                    out.append(UnreadParts(machine_id=m.machine_id, role=role, start=since, end=ts, parts=max(n, 0),
+                                           at_least=reset))
+    return out
+
+
+class UnreadRow(Protocol):
+    """A stored stretch of parts made while not read."""
+    start: datetime
+    end: datetime
+    good: int
+    reject: int
+    at_least: bool
+
+
+def _stretches(found: Iterable[UnreadRow]) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for r in sorted(found, key=lambda r: (r.start, r.end)):
+        last = out[-1] if out else None
+        if last is not None and r.start < last["end"]:          # the same outage on another machine or counter
+            last["end"] = max(last["end"], r.end)
+            last["good"] += r.good
+            last["reject"] += r.reject
+            last["at_least"] |= r.at_least
+        else:
+            out.append({"start": r.start, "end": r.end, "good": r.good, "reject": r.reject, "at_least": r.at_least})
+    return [{**x, "start": x["start"].isoformat(), "end": x["end"].isoformat()} for x in out]
+
+
+def parts_not_read(found: Sequence[UnreadRow], windows: Sequence[tuple[datetime, datetime]]) -> Optional[dict[str, Any]]:
+    """The parts not read of a time: one window (a shift, a day, a run), or several of one kind (a shift's days).
+    `good` / `reject` are those of the stretches lying wholly inside a window; `across` are the ones that cross an edge
+    and belong to neither side. None when there are none. Plain JSON, so a signed or frozen report can keep it."""
+    inside: list[UnreadRow] = []
+    across: list[UnreadRow] = []
+    for r in found:
+        if any(a <= r.start and r.end <= b for a, b in windows):
+            inside.append(r)
+        elif any(r.start < b and r.end > a for a, b in windows):
+            across.append(r)
+    if not inside and not across:
+        return None
+    return {"good": sum(r.good for r in inside), "reject": sum(r.reject for r in inside),
+            "at_least": any(r.at_least for r in inside), "stretches": _stretches(inside), "across": _stretches(across)}
+
+
+def not_read_times(stretches: Sequence[Mapping[str, Any]]) -> str:
+    """"17:00 to 17:12 UTC" for each stretch, the newest three."""
+    def hm(v: str) -> str:
+        return datetime.fromisoformat(v).astimezone(timezone.utc).strftime("%H:%M")
+
+    said = [f"{hm(x['start'])} to {hm(x['end'])} UTC" for x in stretches]
+    return ", ".join(said[-3:]) + (f" and {len(said) - 3} earlier" if len(said) > 3 else "")
+
+
+def not_read_words(value: Optional[Mapping[str, Any]], key: str = "good") -> tuple[str, str]:
+    """What to say after a number of parts that includes `value` (see `parts_not_read`): first about the parts in it,
+    then about the ones across its edge. Empty when there is nothing to say."""
+    if not value:
+        return "", ""
+    inside = across = ""
+    if value["stretches"] and (value[key] or value["at_least"]):
+        least = "at least " if value["at_least"] else ""
+        inside = f", of which {least}{value[key]} while not read ({not_read_times(value['stretches'])})"
+    more = sum(x[key] for x in value["across"])
+    if value["across"] and (more or any(x["at_least"] for x in value["across"])):
+        least = "at least " if any(x["at_least"] for x in value["across"]) else ""
+        across = (f"; {least}{more} more made while not read ({not_read_times(value['across'])}) cross the edge of this "
+                  "time and are in neither side of it")
+    return inside, across
+
+
 def count_periods(signals: Sequence[Signal], machines: Sequence[MachineConfig],
                   periods: Sequence[tuple[datetime, datetime, Optional[str]]],
                   gaps: Sequence[tuple[datetime, datetime]] = ()) -> list[CountPeriod]:
@@ -482,9 +589,10 @@ def count_periods(signals: Sequence[Signal], machines: Sequence[MachineConfig],
         g, g_resets, g_skip = _deltas(goods.get(m.machine_id, []), m.good_counter, m.ideal_cycle_seconds)
         r, r_resets, r_skip = _deltas(rejects.get(m.machine_id, []), m.reject_counter, m.ideal_cycle_seconds)
         wraps = sum(x[4].kind == "wrap" for x in (*g, *r))
-        # parts made across a stretch that was not read are not put in any period
-        g = [x for x in g if not any(x[2].ts < ge and x[0] > gs for gs, ge in gaps)]
-        r = [x for x in r if not any(x[2].ts < ge and x[0] > gs for gs, ge in gaps)]
+        # parts made across a stretch that was not read are not put in any period (see unread_parts)
+        cuts = _merged(gaps)
+        g = [x for x in g if unread_from(x[2].ts, x[0], cuts) is None]
+        r = [x for x in r if unread_from(x[2].ts, x[0], cuts) is None]
         first = True
         for a, b, label in periods:
             gi = [x for x in g if a < x[0] <= b]
@@ -531,6 +639,8 @@ class AddUp(_Frozen):
     last: Optional[CounterReading]
     difference: Optional[int]
     counted: Optional[int]               # by the counting rule above, from the same readings
+    not_read: int = 0                    # good parts of stretches not read that lie inside the period (brief 383)
+    not_read_at_least: bool = False
     reasons: tuple[AddUpReason, ...] = ()
 
 
@@ -538,7 +648,7 @@ def add_up(readings: Sequence[Signal], start: datetime, end: datetime,
            gaps: Sequence[tuple[datetime, datetime]] = (), *, counter: CounterRule = PLAIN_COUNTER,
           ideal_cycle_seconds: Optional[float] = None) -> AddUp:
     """One counter over (start, end]: its reading at both ends, the difference, the parts the counting rule gives, and
-    what lies between the two numbers: ``difference + sum(reason.parts) == counted``. Only reads; changes nothing."""
+    what lies between the two numbers: ``difference + sum(reason.parts) == counted + not_read``. Only reads."""
     ordered = sorted((s for s in readings if s.ts <= end and _number(s.value) is not None), key=Signal._key)
     before = [s for s in ordered if s.ts <= start]
     own = before[-1:] + [s for s in ordered if s.ts > start]
@@ -553,21 +663,27 @@ def add_up(readings: Sequence[Signal], start: datetime, end: datetime,
     if not before:
         reasons.append(AddUpReason(kind="first_reading_late", start=start, end=first.at, before=first.value,
                                    after=first.value, parts=0))
-    counted = 0
+    counted = unread = 0
+    at_least = False
     for ts, parts, prev, now, step in _deltas(own, counter, ideal_cycle_seconds)[0]:
         a, b = reading(prev), reading(now)
-        cut = next(((gs, ge) for gs, ge in _merged(gaps) if prev.ts < ge and ts > gs), None)
-        if cut:
+        since = unread_from(prev.ts, ts, gaps)
+        if since is None:
+            counted += int(round(parts))
+        elif since >= start:                       # wholly inside: its parts are the period's
+            unread += int(round(parts))
+            at_least = at_least or step.kind == "reset"
+        else:                                      # across the edge: in neither period
             if b.value != a.value:
-                reasons.append(AddUpReason(kind="not_read", start=cut[0], end=cut[1], before=a.value, after=b.value,
+                reasons.append(AddUpReason(kind="not_read", start=since, end=ts, before=a.value, after=b.value,
                                            parts=a.value - b.value))
             continue
-        counted += int(round(parts))
         if step.kind != "count":
             gave = int(round(parts))
             reasons.append(AddUpReason(kind=step.kind, start=prev.ts, end=ts, before=a.value, after=b.value,
                                        parts=gave - (b.value - a.value), gave=gave, limit=step.limit, why=step.why))
-    return AddUp(first=first, last=last, difference=last.value - first.value, counted=counted, reasons=tuple(reasons))
+    return AddUp(first=first, last=last, difference=last.value - first.value, counted=counted, not_read=unread,
+                 not_read_at_least=at_least, reasons=tuple(reasons))
 
 
 # ---- report ---------------------------------------------------------------------------------
@@ -759,7 +875,7 @@ __all__ = [
     "DEFAULT_STATE_RULE", "Gap", "Health", "IDLE_TEXT", "MachineConfig", "MachineKpi", "REASON_GRACE", "ROLES",
     "RunEvent", "CountPeriod", "Signal", "SignalReport", "StateRule", "Suggestion", "assess_health",
     "build_events", "count_periods", "report", "AddUp", "AddUpReason", "CounterReading", "add_up", "split_periods", "suggest_roles", "to_periods", "to_stops",
-    "without_gaps", "CounterRule", "CounterStep", "LIMITS", "PLAIN_COUNTER", "counter_step", "wraps_seen",
+    "without_gaps", "UnreadParts", "not_read_times", "not_read_words", "parts_not_read", "unread_from", "unread_parts", "CounterRule", "CounterStep", "LIMITS", "PLAIN_COUNTER", "counter_step", "wraps_seen",
 ]
 
 

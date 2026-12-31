@@ -17,6 +17,9 @@ import { GapNotice } from "./gap-notice";
 import { trustWithGaps } from "./gaps";
 import { changeText, emptyKpiText, formatCount, windowText } from "./logic";
 import type { KpiLoss, KpiOee, LineKpis } from "./types";
+import { cellText, withNotRead } from "@/features/parts-read/logic";
+import { usePartsReadT } from "@/lib/i18n/partsread";
+import { NotReadCell, PartsNotReadNote } from "@/features/parts-read/note";
 
 const SourceNote = dynamic(() => import("@/features/data-source/source-note"), { loading: () => null });   // brief 373: its own fallback, or the page blanks while it loads
 
@@ -67,6 +70,7 @@ export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: D
         </div>
       )}
       <GapNotice gaps={gaps} machines={data.gap_machines} />
+      <PartsNotReadNote value={c.parts_not_read} counted={i.good_count} rejects={i.scrap_count} />
       {c.warnings.length > 0 && (
         <ul className="rounded-lg border border-line bg-accent-soft px-4 py-2 text-sm text-ink">
           {c.warnings.map((w, n) => <li key={w}>{n === 0 && <><Explain term="coverage_warning" />: </>}{w}</li>)}
@@ -126,7 +130,7 @@ export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: D
         </section>
       )}
 
-      <p className="text-sm text-ink-muted"><Explain term="quality" /> <MetricValue kpi="quality" value={fromRatio(c.quality)} owner={owner} period={period} />: {formatCount(i.good_count)} good · {formatCount(i.scrap_count)} scrap.</p>
+      <p className="text-sm text-ink-muted"><Explain term="quality" /> <MetricValue kpi="quality" value={fromRatio(c.quality)} owner={owner} period={period} />: {formatCount(withNotRead(i.good_count, c.parts_not_read))} good · {formatCount(i.scrap_count + (c.parts_not_read?.reject ?? 0))} scrap.</p>
       <HowComputed oee={c} />
       </Details>
       {/* brief 373: last, because it arrives after the numbers and must not push them down */}
@@ -166,13 +170,14 @@ function TopLosses({ losses }: { losses: KpiLoss[] }) {
 }
 
 function OeeTable({ title, rows }: { title: string; rows: KpiOee[] }) {
+  const { t: pt } = usePartsReadT();
   return (
     <section className="space-y-2">
       <h2 className="text-sm font-semibold text-ink">{title}</h2>
       <MobileCards rows={rows.map((r) => ({
         key: r.key, title: r.label,
         cells: [["OEE", ratioText(r.oee)], ["Availability", ratioText(r.availability)], ["Performance", ratioText(r.performance)],
-          ["Quality", ratioText(r.quality)], ["Good / scrap", `${formatCount(r.inputs.good_count)} / ${formatCount(r.inputs.scrap_count)}`],
+          ["Quality", ratioText(r.quality)], ["Good / scrap", `${formatCount(withNotRead(r.inputs.good_count, r.parts_not_read))} / ${formatCount(r.inputs.scrap_count + (r.parts_not_read?.reject ?? 0))}${cellText(r.parts_not_read, pt) && ` (${cellText(r.parts_not_read, pt)})`}`],
           ["Unplanned down", minutesText(r.inputs.unplanned_downtime_minutes)]],
       }))} />
       <div className="hidden md:block"><Table>
@@ -187,8 +192,8 @@ function OeeTable({ title, rows }: { title: string; rows: KpiOee[] }) {
               <Td className="text-right tabular-nums" title={r.formula.availability}>{ratioText(r.availability)}</Td>
               <Td className="text-right tabular-nums" title={r.formula.performance}>{ratioText(r.performance)}</Td>
               <Td className="text-right tabular-nums" title={r.formula.quality}>{ratioText(r.quality)}</Td>
-              <Td className="text-right tabular-nums">{formatCount(r.inputs.good_count)}</Td>
-              <Td className="text-right tabular-nums">{formatCount(r.inputs.scrap_count)}</Td>
+              <Td className="text-right tabular-nums">{formatCount(withNotRead(r.inputs.good_count, r.parts_not_read))}<NotReadCell value={r.parts_not_read} /></Td>
+              <Td className="text-right tabular-nums">{formatCount(r.inputs.scrap_count + (r.parts_not_read?.reject ?? 0))}</Td>
               <Td className="text-right tabular-nums">{minutesText(r.inputs.unplanned_downtime_minutes)}</Td>
             </tr>
           ))}

@@ -284,6 +284,8 @@ class OurShift:
     stops: tuple[CmpStop, ...] = ()
     unread: tuple[tuple[datetime, datetime], ...] = ()
     source: str = "live connection"
+    # stretches that were not read whose parts `good` and `rejects` already hold, from the counter (brief 383)
+    held: tuple[tuple[datetime, datetime], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -468,10 +470,12 @@ def _steps(x: ShiftInput, method: TheirMethod) -> list[tuple[str, _State]]:
         pieces = [replace(b, start=max(b.start, u0), end=min(b.end, u1))
                   for b in log if b not in whole for u0, u1 in cur.unread if b.start < u1 and b.end > u0]
         rows = [r for r in t.rows if r.start >= cur.start and r.end <= cur.end and unseen(r.start, r.end)]
+        # their counts of a stretch are not added where the counter already gave ours (brief 383)
+        counts_to_add = [r for r in rows if not any(r.start < b and r.end > a for a, b in o.held)]
         if whole or pieces or rows:
             step("time_not_read", unread=(), stops=cur.stops + tuple(whole) + tuple(pieces),
-                 good=None if cur.good is None else cur.good + sum(r.good for r in rows),
-                 rejects=None if cur.rejects is None else cur.rejects + sum(r.rejects for r in rows))
+                 good=None if cur.good is None else cur.good + sum(r.good for r in counts_to_add),
+                 rejects=None if cur.rejects is None else cur.rejects + sum(r.rejects for r in counts_to_add))
     marked: list[CmpStop] = []
     for a in cur.stops:
         match = next((b for b in log if _same_stop(a, b)), None)

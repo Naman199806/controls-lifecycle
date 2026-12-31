@@ -4,6 +4,7 @@ import { connectCatalogs } from "./connect-catalog";
 import { counterCatalogs } from "./counter-catalog";
 import { catalogs } from "./index";
 import { kpiLiveCatalogs } from "./kpilive-catalog";
+import { partsReadCatalogs } from "./partsread-catalog";
 import { machineTestCatalogs } from "./machinetest-catalog";
 import { identityCatalogs } from "./identity-catalog";
 import { apiKeysCatalogs } from "./apikeys-catalog";
@@ -15,6 +16,6 @@ import { changeoverValuesCatalogs } from "./changeovervalues-catalog";
 import { spanish } from "./words-es";
 
 addSpanish(spanish);
-Object.assign(catalogs.en, connectCatalogs.en, counterCatalogs.en, kpiLiveCatalogs.en, machineTestCatalogs.en, identityCatalogs.en, apiKeysCatalogs.en, sourceCatalogs.en, settingsNavCatalogs.en, rawKeptCatalogs.en, beforeVisitCatalogs.en, changeoverValuesCatalogs.en);
+Object.assign(catalogs.en, connectCatalogs.en, counterCatalogs.en, kpiLiveCatalogs.en, partsReadCatalogs.en, machineTestCatalogs.en, identityCatalogs.en, apiKeysCatalogs.en, sourceCatalogs.en, settingsNavCatalogs.en, rawKeptCatalogs.en, beforeVisitCatalogs.en, changeoverValuesCatalogs.en);
 
 export * from "./index";

@@ -1,6 +1,7 @@
 /** Line KPI services. Read-only toward the MES: we import its exports, never write back.
  *  Offline (no API configured) they return the generated demo line (./demo-data) or an empty report. */
 import { api, API_CONFIGURED } from "@/lib/api";
+import { sampleNotRead } from "../parts-read/sample";
 import { DEMO_LINE_ID, DEMO_LINE_KPIS, DEMO_SUMMARY } from "./demo-data";
 import { emptyLineKpis } from "./logic";
 import type { KpiImport, KpiSummary, LineKpis, MesKind } from "./types";
@@ -12,7 +13,11 @@ export async function getLineKpis(lineId: string, lineName: string, days = 7): P
   if (!API_CONFIGURED) {
     await pause(200);
     if (lineId === DEMO_LINE_ID) {
-      const k = { ...DEMO_LINE_KPIS, line: { id: lineId, name: lineName } };
+      const missed = sampleNotRead("2026-12-06");                     // brief 383: parts made while not read
+      const [shift, ...shifts] = DEMO_LINE_KPIS.by_shift;
+      const k = { ...DEMO_LINE_KPIS, line: { id: lineId, name: lineName },
+        current: { ...DEMO_LINE_KPIS.current, parts_not_read: missed },
+        by_shift: [{ ...shift, parts_not_read: missed }, ...shifts] };
       // Brief 144: a one-day window is the demo week's last day ("OEE today"), as the API returns, not the whole week.
       return days === 1 ? { ...k, current: k.trend[k.trend.length - 1] } : k;
     }

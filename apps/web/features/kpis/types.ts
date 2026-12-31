@@ -1,3 +1,4 @@
+import type { PartsNotRead } from "../parts-read/logic";
 /**
  * Line KPI API shapes. They mirror the pydantic models in services/api/src/api/routes/kpis.py.
  * Swap these for `components["schemas"][...]` from lib/api/schema.d.ts once main.py registers the
@@ -34,6 +35,7 @@ export interface KpiOee {
   formula: Record<string, string>;
   warnings: string[];
   source: string;
+  parts_not_read?: PartsNotRead | null;       // brief 383: not in inputs.good_count, nor in OEE
 }
 
 export interface KpiChange {

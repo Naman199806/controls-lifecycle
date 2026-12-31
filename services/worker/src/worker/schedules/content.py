@@ -88,20 +88,27 @@ def rules_calendar(cal: Any):
 # ---- figures ------------------------------------------------------------------------------------------------
 
 def production_figures(periods: Sequence[Any], stops: Sequence[Any], *, start: datetime, end: datetime,
-                       planned: Optional[int], down: Sequence[Any], prefix: str = "") -> list[Fig]:
+                       planned: Optional[int], down: Sequence[Any], prefix: str = "",
+                       unread: Sequence[Any] = ()) -> list[Fig]:
     """Output vs plan and OEE over [start, end) from rules.shift.rollup; downtime and stops from ``down``, the
     ``rules.downtime`` choice of each line (brief 357)."""
     from rules import shift as rs
+    from rules import signals as sg
 
+    missed = sg.parts_not_read(unread, [(start, end)])              # brief 383: rows of rules.signals' own shape
     r = rs.rollup(periods, stops, start=start, end=end, planned_output=planned, safety_events=0,
-                  safety_reported=False, spec_flags=0, spc_flags=0)
+                  safety_reported=False, spec_flags=0, spc_flags=0, parts_not_read=missed)
+    made = r.good + (missed["good"] if missed else 0)
+    inside, across = sg.not_read_words(missed)
     out: list[Fig] = []
     if r.has_counts:
         if r.planned_output:
-            out.append(Fig(f"{prefix}output", "Output", f"Output {r.good} good units of {r.planned_output} planned "
-                                                        f"({pct(r.attainment)})", r.good, f"{SRC_ROLLUP}; {SRC_PLAN}"))
+            out.append(Fig(f"{prefix}output", "Output", f"Output {made} good units of {r.planned_output} planned "
+                                                        f"({pct(r.attainment)}){inside}{across}", made,
+                           f"{SRC_ROLLUP}; {SRC_PLAN}"))
         else:
-            out.append(Fig(f"{prefix}output", "Output", f"Output {r.good} good units (no plan set)", r.good, SRC_ROLLUP))
+            out.append(Fig(f"{prefix}output", "Output", f"Output {made} good units (no plan set){inside}{across}", made,
+                           SRC_ROLLUP))
         if r.oee is not None:
             out.append(Fig(f"{prefix}oee", "OEE", f"OEE {pct(r.oee)}: availability {pct(r.availability)}, "
                                                   f"performance {pct(r.performance)}, quality {pct(r.quality)}",
@@ -136,8 +143,8 @@ def incident_figures(counts: Any, voice: int, *, prefix: str = "") -> list[Fig]:
 
 def shift_end_report(*, line_id: Any, line_name: str, shift_name: str, shift_day: str, start: datetime,
                      end: datetime, periods: Sequence[Any], stops: Sequence[Any], planned: Optional[int],
-                     counts: Any, voice: int, down: Sequence[Any]) -> Report:
-    figs = (production_figures(periods, stops, start=start, end=end, planned=planned, down=down)
+                     counts: Any, voice: int, down: Sequence[Any], unread: Sequence[Any] = ()) -> Report:
+    figs = (production_figures(periods, stops, start=start, end=end, planned=planned, down=down, unread=unread)
             + incident_figures(counts, voice))
     return Report(kind="shift_end", title=f"End of shift: {line_name}, {shift_name}",
                   period=f"{shift_day} {shift_name} ({start.strftime('%H:%M')}-{end.strftime('%H:%M')} UTC)",

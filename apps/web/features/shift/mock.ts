@@ -1,5 +1,6 @@
 /** Synthetic shift data for mock mode (no API configured): one filler line, shift A of Dec 8 2026, a jam, a
  *  handover note and a few meeting actions. Kept in memory for the session. Every number here is made up. */
+import { sampleNotRead } from "../parts-read/sample";
 import type {
   MeetingAction, MeetingBoard, NewMeetingAction, ReportEdit, Section, ShiftOverview, ShiftReport, Tile,
 } from "./types";
@@ -70,7 +71,7 @@ export function mockReport(lineId = "line-a1", lineName = "Filler line 1"): Shif
     shift_name: "A", shift_day: "2026-12-08", start_at: "2026-12-08T06:00:00Z", end_at: "2026-12-08T14:00:00Z",
     status: "draft", tiles: TILES.map((t) => t.key === "safety"
       ? { ...t, status: "no_data", value: null, display: "—", reasons: ["No shift lead has reported safety for this period yet"] } : t),
-    numbers: {}, sections: secs,
+    numbers: { good: 3600, scrap: 14, parts_not_read: sampleNotRead("2026-12-08", "07") }, sections: secs,
     narrative: {
       origin: "ai", label: "AI suggestion · needs review · every line cites the shift facts", status: "ok", lines: [
         line("The line made 3600 of 4000 planned, 90.0% of plan.", ["output"]),

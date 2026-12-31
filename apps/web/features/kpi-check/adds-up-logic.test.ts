@@ -6,7 +6,7 @@ import type { AddsUp } from "./live-types";
 
 const got: AddsUp = {
   machine_id: "m", machine_name: "Filler", start: "2026-12-01T06:00:00Z", end: "2026-12-01T14:00:00Z", time_zone: "UTC",
-  status: "explained", cannot_say: null, parts: 48, difference: -950, reasons: [],
+  status: "explained", cannot_say: null, parts: 48, parts_not_read: 0, parts_not_read_at_least: false, difference: -950, reasons: [],
   counter_start: { at: "2026-12-01T06:00:00Z", value: 980 }, counter_end: { at: "2026-12-01T14:00:00Z", value: 30 },
 };
 

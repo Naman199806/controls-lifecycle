@@ -34,6 +34,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from rules.kpi_check import ShiftComparison, ShiftSummary
 
 from ..db import tenant_db
+from ..schemas.parts_not_read import PartsNotReadOut
 from ..deps import require
 
 router = APIRouter(tags=["kpis"])
@@ -267,6 +268,8 @@ class LiveCheckNote(BaseModel):
 
 class LiveCheckShift(ShiftComparison):
     notes: list[LiveCheckNote] = Field(default_factory=list)
+    parts_not_read: Optional[PartsNotReadOut] = Field(
+        default=None, description="Of our good parts and rejects: those of this shift made while not read")
 
 
 class LiveCheckLimitValues(BaseModel):
@@ -406,6 +409,8 @@ class AddsUpOut(BaseModel):
     counter_end: Optional[AddsUpReading] = None
     difference: Optional[int] = None
     parts: Optional[int] = Field(default=None, description="The parts in our numbers for this shift")
+    parts_not_read: int = Field(default=0, description="Parts of this shift made while not read, not in `parts`")
+    parts_not_read_at_least: bool = Field(default=False, description="A counter was reset while not read")
     reasons: list[AddsUpReason] = Field(default_factory=list)
 
 
@@ -455,8 +460,9 @@ def adds_up(line_id: UUID, machine_id: UUID, shift_start: datetime,
         after = timedelta(microseconds=1)
         sigs = _signals(cs, s, conn.id, mine, shift.start + after, shift.end + after)
         config = next(m for m in _configs(cs.get_map(s, conn.id), conn.line_id)[0] if m.machine_id == str(machine_id))
+        since = min((x.ts for x in sigs), default=shift.start)         # a gap before it can reach into the shift
         got = sg.add_up(sigs, shift.start, shift.end,
-                        [(g.start, g.end) for g in cs.gaps_between(s, conn.id, shift.start, shift.end)],
+                        [(g.start, g.end) for g in cs.gaps_between(s, conn.id, min(since, shift.start), shift.end)],
                         counter=config.good_counter, ideal_cycle_seconds=config.ideal_cycle_seconds)
     if got.first is None or got.last is None:
         out.cannot_say = "no_reading"
@@ -465,12 +471,13 @@ def adds_up(line_id: UUID, machine_id: UUID, shift_start: datetime,
     out.counter_end = AddsUpReading(at=got.last.at, value=got.last.value)
     out.difference = got.difference
     out.parts = out.parts or 0
+    out.parts_not_read, out.parts_not_read_at_least = got.not_read, got.not_read_at_least
     out.reasons = [AddsUpReason(**r.model_dump()) for r in got.reasons]
     if out.parts != got.counted:                  # the hours in our numbers are not (yet) what the readings give
         out.reasons.append(AddsUpReason(kind="hours_differ", parts=out.parts - got.counted))
         out.status = "differs"
     else:
-        out.status = "adds_up" if out.parts == out.difference else "explained"
+        out.status = "adds_up" if out.parts + got.not_read == out.difference else "explained"
     return out
 
 
@@ -519,7 +526,7 @@ def _recount(s: Any, line_id: UUID, machine_id: str, start: datetime, end: datet
         sigs = _signals(cs, s, conn.id, mine, start, end + timedelta(microseconds=1))
         if not sigs:
             continue
-        gaps = [(g.start, g.end) for g in cs.gaps_between(s, conn.id, start, end)]
+        gaps = [(g.start, g.end) for g in cs.gaps_between(s, conn.id, min(start, min(x.ts for x in sigs)), end)]
         got = sg.count_periods(sigs, [m for m in machines if m.machine_id == machine_id], [(start, end, None)], gaps)
         good, rejects = sum(c.good for c in got), sum(c.reject for c in got)
         total = (good, rejects) if total is None else (total[0] + good, total[1] + rejects)
@@ -562,6 +569,7 @@ def compare_line(s: Any, line_id: UUID, start: datetime, end: datetime, *, now: 
     """Every ended shift starting in [start, end): each side read from its own rows, compared by rules.kpi_check."""
     import store
     from rules import shift as rs
+    from rules import signals as sg
     from rules.kpi_check import (CmpStop, CountRow, OurShift, ShiftInput, TheirMethod, TheirShift, compare_shift,
                                  log_totals, summarize_shifts)
     from store import kpi_check as db
@@ -593,6 +601,9 @@ def compare_line(s: Any, line_id: UUID, start: datetime, end: datetime, *, now: 
     source = "live connection" + "".join(
         f" · {c.endpoint_label}" for c in store.connections.list_connections(s, line_id=line_id, limit=5).items)
     unread = _unread(s, line_id, mine[0].start, max(w.end for w in mine)) if mine else []
+    from store import kpis as kpi_store
+
+    missed = [r for r in (kpi_store.unread_rows(s, line_id, lo, hi) if mine else []) if r.machine_id == counting]
 
     # the plant's export rows, each in the shift it overlaps most (a row over half outside every shift is in none)
     line_rows = [r for r in export if r.machine_id is None]
@@ -609,10 +620,14 @@ def compare_line(s: Any, line_id: UUID, start: datetime, end: datetime, *, now: 
         counted = [r for r in counts if r.machine_id == counting]
         stops = tuple(CmpStop(start=e.started_at, end=e.ended_at, planned=e.planned, machine_id=e.machine_id,
                               reason=e.reason) for e in live_stops if e.ended_at > w.start and e.started_at < w.end)
+        nr = sg.parts_not_read(missed, [(w.start, w.end)])
+        read = (sum(r.good for r in counted), sum(r.scrap for r in counted))           # the parts in our hours
         ours = OurShift(
             present=bool(counts or stops),
-            good=sum(r.good for r in counted) if counted else None,
-            rejects=sum(r.scrap for r in counted) if counted else None,
+            good=read[0] + (nr["good"] if nr else 0) if counted else None,
+            rejects=read[1] + (nr["reject"] if nr else 0) if counted else None,
+            held=tuple((datetime.fromisoformat(x["start"]), datetime.fromisoformat(x["end"]))
+                       for x in (nr["stretches"] if nr else [])),
             ideal_cycle_seconds=counted[0].ideal_cycle_seconds if counted else None,
             stops=stops, unread=tuple((max(a, w.start), min(b, w.end)) for a, b in unread
                                       if b > w.start and a < w.end), source=source)
@@ -664,10 +679,14 @@ def compare_line(s: Any, line_id: UUID, start: datetime, end: datetime, *, now: 
                                 rows=tuple(CountRow(r.started_at, r.ended_at, r.good, r.scrap) for r in rows))
         recount = None
         if theirs and ours.good is not None:
-            recount = _ours_in(s, line_id, counting, (ours.good, ours.rejects or 0), w, their_window)
+            recount = _ours_in(s, line_id, counting, read, w, their_window)
+            if recount is not None:
+                theirs_nr = sg.parts_not_read(missed, [their_window])
+                if theirs_nr:
+                    recount = (recount[0] + theirs_nr["good"], recount[1] + theirs_nr["reject"])
         got = compare_shift(ShiftInput(key=w.start.isoformat(), label=w.key, start=w.start, end=w.end, ours=ours,
                                        theirs=theirs, ours_in_their_window=recount), method=method, limits=limits)
-        out.append(LiveCheckShift(**got.model_dump(), notes=[
+        out.append(LiveCheckShift(**got.model_dump(), parts_not_read=nr, notes=[
             LiveCheckNote(metric=n.metric, stance=n.stance, reason=n.reason, name=n.noted_by, at=n.created_at)
             for n in notes if n.shift_start == w.start]))
     out.sort(key=lambda x: x.start, reverse=True)

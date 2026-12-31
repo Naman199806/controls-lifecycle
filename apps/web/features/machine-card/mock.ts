@@ -1,4 +1,5 @@
 /** Sample data for the offline build (no API configured). Invented, and labelled "Sample data" on the card. */
+import { sampleNotRead } from "../parts-read/sample";
 import type { MachineSummary } from "./types";
 
 const ago = (now: number, seconds: number) => new Date(now - seconds * 1000).toISOString();
@@ -33,6 +34,7 @@ export function sampleSummary(machineId: string, name: string, part: "first" | "
         ...head("PLC tags and production counts", 20), state: stopped ? "faulted" : "running",
         state_label: stopped ? "Faulted" : "Running", since: ago(now, 720), stale: false, speed: stopped ? 0 : 118,
         speed_unit: "bpm", good_today: 18_420, scrap_today: 212, oee_today: 0.714,
+        parts_not_read: sampleNotRead(ago(now, 7200).slice(0, 10), "05"),
       },
       stop: {
         ...head("Live stop log", stopped ? 720 : 0), active: stopped, state: stopped ? "faulted" : "running",

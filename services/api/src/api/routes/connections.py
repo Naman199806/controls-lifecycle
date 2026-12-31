@@ -558,12 +558,14 @@ def _inputs(st: Any, s: Any, conn: Any, start: datetime, end: datetime, *, speed
     if not speed:                       # speed changes no stop and no count; leaving it unread halves a rebuild
         addr = {a: m for a, m in addr.items() if m[1] != "speed"}
     sigs = _signals(st, s, conn.id, addr, start, end)
+    # also a gap before the window: the counter's last reading before it can lie on the far side of one
+    since = min((x.ts for x in sigs if x.role in ("good_count", "reject_count")), default=start)
     return sigs, machines, _shift_windows(s, conn.line_id, start, end), [
-        (g.start, g.end) for g in st.gaps_between(s, conn.id, start, end)]
+        (g.start, g.end) for g in st.gaps_between(s, conn.id, min(since, start), end)]
 
 
 def _events_and_counts(sigs: list[Any], machines: list[Any], *, start: datetime, end: datetime,
-                       shifts: Optional[list[Any]], gaps: list[tuple[datetime, datetime]]) -> tuple[list, list]:
+                       shifts: Optional[list[Any]], gaps: list[tuple[datetime, datetime]]) -> tuple[list, list, list]:
     """The events and counts of `rules.signals.report`, without the KPIs an upload never reads, and each rule given one
     machine's values at a time: the report looks through every value once for each machine, which was most of what a
     backlog upload cost (brief 372). The same rules in the same order (test_rebuild_same.py holds them together)."""
@@ -576,6 +578,7 @@ def _events_and_counts(sigs: list[Any], machines: list[Any], *, start: datetime,
                for x, y in sg.without_gaps(a, b, gaps)]
     events: list[Any] = []
     counts: list[Any] = []
+    unread: list[Any] = []
     for m in sorted(machines, key=lambda m: m.machine_id):
         mine = own.get(m.machine_id, [])
         events += [e.model_copy(update={"start": a, "end": b}) for e in sg.build_events(mine, [m], start=start, end=end)
@@ -583,7 +586,8 @@ def _events_and_counts(sigs: list[Any], machines: list[Any], *, start: datetime,
         # nothing is known of a machine before its first reading
         since = min((x.ts for x in mine if x.role in ("run_state", "good_count", "reject_count")), default=start)
         counts += sg.count_periods(mine, [m], [(max(a, since), b, label) for a, b, label in windows if b > since], gaps)
-    return events, counts
+        unread += sg.unread_parts(mine, [m], gaps)
+    return events, counts, unread
 
 
 def _current_states(st: Any, events: list[Any], since: dict[str, datetime], start: datetime, end: datetime) -> list[Any]:
@@ -806,7 +810,7 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
         newest = st.last_signal_at(s, conn.id)               # the window excludes its end, so end just after it
         end = max(newest + timedelta(microseconds=1) if newest else end, ws + timedelta(seconds=1))
     sigs, machines, shifts, gaps = _inputs(st, s, conn, ws, end, speed=False)
-    built, counts = _events_and_counts(sigs, machines, start=ws, end=end, shifts=shifts, gaps=gaps)
+    built, counts, unread = _events_and_counts(sigs, machines, start=ws, end=end, shifts=shifts, gaps=gaps)
     running = _running(st, s, conn, sigs, machines, ws, known_from)
     events = [e for e in built if UUID(e.machine_id) not in running]
     # a stop that began before the values held: its start cannot be worked out again, only how long it goes on
@@ -832,7 +836,9 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
     runs = [st.DerivedRun(machine_id=UUID(c.machine_id), shift=c.shift, start=c.start, end=c.end, good=c.good,
                           reject=c.reject, ideal_cycle_seconds=c.ideal_cycle_seconds, trace=c.refs + c.reject_refs)
             for c in counts]
-    new = st.replace_derived(s, conn.id, ws, clear_to, stops, runs, {m: a for m, (a, _b) in running.items()})
+    new = st.replace_derived(s, conn.id, ws, clear_to, stops, runs, {m: a for m, (a, _b) in running.items()},
+                             [st.DerivedUnread(machine_id=UUID(u.machine_id), role=u.role, start=u.start, end=u.end,
+                                               parts=u.parts, at_least=u.at_least) for u in unread])
     if live:                                                  # not when told it is down: that is not news from it
         now_in = events + [e.model_copy(update={"start": early[m][0]}) for m, e in carried.items()]
         since = {str(m): a for m, (a, _b) in {**running, **early}.items()}
@@ -1234,6 +1240,13 @@ def collector_gaps(connection_id: UUID, body: GapsIn, principal=Depends(require(
         if gaps and conn.status == "on":
             first, last = min(g.start for g in gaps), max(g.end for g in gaps)
             behind = _behind_newer(st, s, connection_id, last) if _catch_up().open_row(s, connection_id) else None
+            if behind is not None:
+                # the parts that passed are placed by the first counter reading after the gap (brief 383): it can
+                # already be worked out, and holding back before it left them counted in that hour
+                counters = [m.address for m in st.get_map(s, conn.id) if m.role in ("good_count", "reject_count")]
+                reading = st.next_value_at(s, connection_id, counters, last)
+                if reading is not None:
+                    behind = max(behind, _hour(reading) + timedelta(hours=2))
             rebuilt, _new = _rebuild(st, s, conn, first, last, until=behind)
     return GapsOut(saved=saved, rebuilt=rebuilt)
 

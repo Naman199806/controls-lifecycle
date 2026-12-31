@@ -24,6 +24,15 @@ Raw values are kept so a KPI can be traced to them and a person can preview even
 
 Citations: `packages/store/src/store/connections.py:386`; `packages/store/src/store/live.py:194`; `services/api/src/api/routes/collector_ingest.py:120`; `packages/rules/src/rules/ingest_guards/pipeline.py:30`
 
+## Parts made while not read (brief 383)
+
+A counter that moved across a stretch nothing was read for says how many parts were made, not when. They are kept in
+`parts_not_read` (`db/migrations/0383_parts_not_read.sql`: machine, from, to, number), written with the hours around
+them by `connections.replace_derived`, never spread over hours. `rules.signals.parts_not_read` is the one rule for a
+shift, a day or a run: a stretch inside it is part of its number, one across its edge is named and added to neither.
+Availability, performance and OEE never use them. A new screen that shows parts for a shift or longer reads
+`store.parts_not_read.for_line` and applies that rule.
+
 ## Connected to
 
 - **owned-by:** [connection](../live-data/connection.md)

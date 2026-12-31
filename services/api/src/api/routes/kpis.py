@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field
 
 from .. import downtime as downtime_api
 from ..db import tenant_db
+from ..schemas.parts_not_read import PartsNotReadOut
 from ..deps import read_upload, require
 
 router = APIRouter(tags=["kpis"])
@@ -114,6 +115,8 @@ class KpiOee(BaseModel):
     formula: dict[str, str] = Field(description="Each KPI's formula with this period's numbers filled in")
     warnings: list[str]
     source: str = Field(description="Where the definitions come from (rule source)")
+    parts_not_read: Optional[PartsNotReadOut] = Field(
+        default=None, description="Parts made while not read; availability, performance, quality and OEE leave them out")
 
 
 class KpiChange(BaseModel):
@@ -288,9 +291,33 @@ def _stops(events: list[Any]):
             for e in events]
 
 
-def _oee_out(o: Any, label: Optional[str] = None) -> KpiOee:
+def _oee_out(o: Any, label: Optional[str] = None, unread: Optional[dict] = None) -> KpiOee:
     d = o.model_dump()
-    return KpiOee(**d, label=label or o.key)
+    return KpiOee(**d, label=label or o.key, parts_not_read=unread)
+
+
+def _not_read(rows: list[Any], rep: Any, windows: list[Any]) -> dict[str, Any]:
+    """The parts not read of each thing the report shows (rules.signals.parts_not_read), keyed as its rows are."""
+    from rules.signals import parts_not_read
+
+    start, stop = rep.window.start, rep.window.end
+
+    def cut(a: datetime, b: datetime) -> tuple[datetime, datetime]:
+        return max(a, start), min(b, stop)
+
+    def day(key: str) -> list[tuple[datetime, datetime]]:
+        a = datetime.fromisoformat(key).replace(tzinfo=timezone.utc)
+        return [cut(a, a + timedelta(days=1))]
+
+    return {
+        "current": parts_not_read(rows, [(start, stop)]),
+        "previous": parts_not_read(rows, [(rep.previous_window.start, rep.previous_window.end)]),
+        "day": {o.key: parts_not_read(rows, day(o.key)) for o in rep.trend},
+        "shift": {o.key: parts_not_read(rows, [cut(w.start, w.end) for w in windows if w.name == o.key])
+                  for o in rep.by_shift},
+        "machine": {o.key: parts_not_read([r for r in rows if r.machine_id == o.key], [(start, stop)])
+                    for o in rep.by_machine},
+    }
 
 
 def _loss(p: Any, names: dict[str, str], risk: dict[str, Optional[int]]) -> KpiLoss:
@@ -391,6 +418,8 @@ def line_kpis(line_id: UUID, days: int = Query(default=7, ge=1, le=MAX_DAYS),
     from rules.kpi import line_report
     from store.not_read import line_not_read
 
+    from .connections import _shift_windows
+
     start, stop = _window(end, days)
     prev_start = start - (stop - start)
     with tenant_db(principal) as s:
@@ -407,14 +436,18 @@ def line_kpis(line_id: UUID, days: int = Query(default=7, ge=1, le=MAX_DAYS),
         rep = line_report(_periods(runs), _stops(events), start=start, end=stop, line_id=str(line_id),
                           downtime_stops=downtime_api.kpi_stops(down))
         risk = _risk(s, sorted({p.machine_id for p in rep.top_losses if p.machine_id}))
+        missed = kpi_store.unread_rows(s, line_id, prev_start, stop)
+        nr = _not_read(missed, rep, (_shift_windows(s, line_id, start, stop) or []) if missed else [])
     in_window = sum(1 for r in runs if start <= r.started_at < stop)
     ev_window = sum(1 for e in events if e.ended_at > start and e.started_at < stop)
     return LineKpisOut(
         line=KpiRef(id=line_id, name=line), window=_w(rep.window), previous_window=_w(rep.previous_window),
-        current=_oee_out(rep.current, "This period"), previous=_oee_out(rep.previous, "Previous period"),
+        current=_oee_out(rep.current, "This period", nr["current"]),
+        previous=_oee_out(rep.previous, "Previous period", nr["previous"]),
         change=KpiChange(**rep.change.model_dump()),
-        trend=[_oee_out(o) for o in rep.trend], by_shift=[_oee_out(o, f"Shift {o.key}") for o in rep.by_shift],
-        by_machine=[_oee_out(o, names.get(o.key, o.key)) for o in rep.by_machine],
+        trend=[_oee_out(o, unread=nr["day"][o.key]) for o in rep.trend],
+        by_shift=[_oee_out(o, f"Shift {o.key}", nr["shift"][o.key]) for o in rep.by_shift],
+        by_machine=[_oee_out(o, names.get(o.key, o.key), nr["machine"][o.key]) for o in rep.by_machine],
         pareto_reason=[_loss(p, names, {}) for p in rep.pareto_reason],
         pareto_machine=[_loss(p, names, risk) for p in rep.pareto_machine],
         top_losses=[_loss(p, names, risk) for p in rep.top_losses],
