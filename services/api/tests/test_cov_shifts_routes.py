@@ -204,6 +204,7 @@ def env(monkeypatch):
     # brief 357: downtime is read through store.downtime, faked (conftest) from this stop log
     monkeypatch.setattr(store.kpis, "events_for_line", lambda sess, lid, a, b: _kpi(runs, events, a, b)[3],
                         raising=False)
+    monkeypatch.setattr(store.kpis, "unread_rows", lambda *a: [], raising=False)    # brief 383: on real Postgres
     return c, who, fake, line, runs, events
 
 

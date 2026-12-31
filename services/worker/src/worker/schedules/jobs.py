@@ -335,6 +335,12 @@ class StoreFacts:
                 events += kpis.events_for_line(s, lid, start, end)
         return to_periods(runs), to_stops(events)
 
+    def unread(self, line_ids, start, end):
+        """Parts made while not read that touch [start, end) (brief 383)."""
+        from store import kpis
+        with self._s() as s:
+            return [r for lid in line_ids for r in kpis.unread_rows(s, lid, start, end)]
+
     def downtime(self, line_ids, start, end):
         from rules import downtime as dt
         from store import downtime as read

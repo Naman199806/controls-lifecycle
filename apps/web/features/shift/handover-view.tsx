@@ -22,6 +22,10 @@ import { HandoverEditor } from "./handover-editor";
 import { reportStatusText, windowText } from "./logic";
 import { ReportView } from "./report-view";
 import type { Fact, ShiftReport } from "./types";
+import type { PartsNotRead } from "../parts-read/logic";
+import { PartsNotReadNote } from "../parts-read/note";
+
+interface ShiftNumbers { good?: number; scrap?: number; parts_not_read?: PartsNotRead | null }
 
 
 function FactList({ items, empty }: { items: Fact[]; empty: string }) {
@@ -128,6 +132,8 @@ export function HandoverView({ report, onChange, extraWatch = [] }: { report: Sh
       </Card>
       {error != null && <ErrorNotice error={error} />}
       <NotReadNotice value={report.not_read} />
+      <PartsNotReadNote value={(report.numbers as ShiftNumbers).parts_not_read} counted={(report.numbers as ShiftNumbers).good ?? 0}
+        rejects={(report.numbers as ShiftNumbers).scrap ?? 0} />
       <CarryBlock kind="report" id={report.id} signed={report.status !== "draft"} version={report.safety.events} onView={setCarry}
         onSafetyNone={async () => onChange(await editShiftReport(report.id, { safety_events: 0 }))} />
 

@@ -52,6 +52,6 @@ def messy(seed: int):
 def test_the_same_events_and_counts_as_the_whole_report(seed):
     values, machines, start, end, shifts, gaps = messy(seed)
     want = sg.report(values, machines, start=start, end=end, shifts=shifts, gaps=gaps)
-    events, counts = routes._events_and_counts(values, machines, start=start, end=end, shifts=shifts, gaps=gaps)
+    events, counts, _unread = routes._events_and_counts(values, machines, start=start, end=end, shifts=shifts, gaps=gaps)
     assert events == want.events
     assert counts == want.counts

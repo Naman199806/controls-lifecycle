@@ -17,6 +17,7 @@ from urllib.parse import quote
 from rules import downtime
 from rules.kpi import KPI_SOURCE, Period, Stop, line_report
 from rules.payback import PAYBACK_SOURCE
+from rules.signals import parts_not_read
 
 from ai.core.llm import ToolSpec
 from ai.features.line_assistant.context import Citation, LineContext, MachineRef
@@ -207,8 +208,10 @@ def line_kpis(ctx: LineContext, out: _Out, start: Any = None, end: Any = None, d
                        "share_pct": _pct(p.share)})
     result: dict[str, Any] = {
         "found": True, "window": {"start": _iso(s), "end": _iso(e)},
-        "current": {"source_id": sid, **_oee_dict(rep.current), "formula": rep.current.formula},
-        "previous": {"source_id": psid, **_oee_dict(rep.previous)},
+        "current": {"source_id": sid, **_oee_dict(rep.current), "formula": rep.current.formula,
+                    "parts_not_read": parts_not_read(ctx.unread, [(s, e)])},        # not in good_count, nor in OEE
+        "previous": {"source_id": psid, **_oee_dict(rep.previous),
+                     "parts_not_read": parts_not_read(ctx.unread, [(rep.previous_window.start, s)])},
         "change_points": {"oee": rep.change.oee_points, "availability": rep.change.availability_points,
                           "performance": rep.change.performance_points, "quality": rep.change.quality_points,
                           "direction": rep.change.direction},

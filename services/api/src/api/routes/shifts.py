@@ -401,6 +401,13 @@ def _kpi_inputs(s: Any, line_id: UUID, start: datetime, end: datetime):
     return _periods(runs), _stops(events), _machine_names(s, events), events
 
 
+def _unread(s: Any, line_id: UUID, start: datetime, end: datetime) -> list[Any]:
+    """Parts made while not read that touch [start, end) (brief 383)."""
+    from store import kpis as kpi_store
+
+    return kpi_store.unread_rows(s, line_id, start, end)
+
+
 def _line_name(s: Any, line_id: UUID) -> str:
     import store
 
@@ -438,10 +445,12 @@ def _hhmm(ts: datetime) -> str:
 def _build_facts(s: Any, line_id: UUID, window: Any, cal: CalendarIn, scope: Any = None) -> dict[str, Any]:
     """Read the shift's data and turn it into numbered facts per section, plus the SQDC tiles. No AI."""
     from rules import shift as rs
+    from rules import signals as sg
 
     repo = _repo()
     start, end = window.start, window.end
     periods, stops, names, events = _kpi_inputs(s, line_id, start, end)
+    missed = _unread(s, line_id, start, end)
     down = downtime_api.of_line(s, line_id, start, end)
     names.update({x.machine_id: x.machine_name for x in down.records if x.machine_name})
     flags = repo.process_flags(s, line_id, start, end)
@@ -460,12 +469,14 @@ def _build_facts(s: Any, line_id: UUID, window: Any, cal: CalendarIn, scope: Any
         stops = [x for x in stops if keep(x.machine_id)]
         events = [e for e in events if keep(e.machine_id)]
         flags = [f for f in flags if keep(f.machine_id)]
+        missed = [r for r in missed if keep(r.machine_id)]
+    nr = sg.parts_not_read(missed, [(start, end)])
     cur_report = repo.find_report(s, line_id, start)
     safety = cur_report.safety.get("events") if cur_report else None
     roll = rs.rollup(periods, stops, start=start, end=end, planned_output=rs.planned_for(_rules_calendar(cal), start, end),
                      safety_events=safety or 0, safety_reported=isinstance(safety, int),
                      spec_flags=sum(1 for f in flags if f.kind == "out_of_spec"),
-                     spc_flags=sum(1 for f in flags if f.kind == "spc_rule"))
+                     spc_flags=sum(1 for f in flags if f.kind == "spc_rule"), parts_not_read=nr)
     tiles = rs.sqdc_tiles(roll, _thresholds(cal))
     facts: dict[str, list[dict[str, Any]]] = {k: [] for k, _ in SECTION_TITLES}
 
@@ -478,7 +489,9 @@ def _build_facts(s: Any, line_id: UUID, window: Any, cal: CalendarIn, scope: Any
     elif roll.has_counts:
         plan = (f" of {roll.planned_output} planned ({_pct(roll.attainment)})" if roll.planned_output
                 else " (no plan set for this line)")
-        add("output", "output", f"Output {roll.good} good units{plan}", kpis_href)
+        inside, across = sg.not_read_words(nr)
+        add("output", "output", f"Output {roll.good + (nr['good'] if nr else 0)} good units{plan}{inside}{across}",
+            kpis_href)
         if roll.oee is not None:
             add("oee", "oee", f"OEE {_pct(roll.oee)}: availability {_pct(roll.availability)}, performance "
                               f"{_pct(roll.performance)}, quality {_pct(roll.quality)}", kpis_href)
@@ -515,7 +528,9 @@ def _build_facts(s: Any, line_id: UUID, window: Any, cal: CalendarIn, scope: Any
         add("incidents", f"hand-{h.id}", f"Handover ({who}) on {h.incident_title}: {h.text}",
             f"/incidents/{h.incident_id}")
     if roll.scrap_rate is not None and not scope:
-        add("quality", "scrap", f"Scrap {roll.scrap} units ({_pct(roll.scrap_rate)} of output)", kpis_href)
+        missed_scrap = nr["reject"] if nr else 0
+        more = f"; {missed_scrap} more while not read, not in that share" if missed_scrap else ""
+        add("quality", "scrap", f"Scrap {roll.scrap} units ({_pct(roll.scrap_rate)} of output){more}", kpis_href)
     for f in flags:
         kind = "Out of spec" if f.kind == "out_of_spec" else "SPC flag"
         add("process", f"flag-{f.id}", f"{kind} at {_hhmm(f.start_ts)}: {f.machine_name}, {f.parameter_name}: "
@@ -906,6 +921,7 @@ def acknowledge_shift_report(report_id: UUID, body: SignIn,
 def meeting_board(line_id: UUID, now: Optional[str] = Query(default=None, description="ISO 8601; default now"),
                   principal=Depends(require("plant:read"))) -> MeetingBoardOut:
     from rules import shift as rs
+    from rules import signals as sg
 
     at = _now(now)
     repo = _repo()
@@ -917,6 +933,7 @@ def meeting_board(line_id: UUID, now: Optional[str] = Query(default=None, descri
         rc, th = _rules_calendar(cal), _thresholds(cal)
         today = _today(cal, at)
         periods, stops, names, _ = _kpi_inputs(s, line_id, week_start, at)
+        missed = _unread(s, line_id, week_start, at)
         down = downtime_api.of_line(s, line_id, start, at)
         names.update({x.machine_id: x.machine_name for x in down.records if x.machine_name})
         flags = repo.process_flags(s, line_id, week_start, at)
@@ -929,7 +946,7 @@ def meeting_board(line_id: UUID, now: Optional[str] = Query(default=None, descri
                      safety_events=sum(safety_24.values()), safety_reported=bool(safety_24),
                      spec_flags=sum(1 for f in flags if f.kind == "out_of_spec" and f.start_ts >= start),
                      spc_flags=sum(1 for f in flags if f.kind == "spc_rule" and f.start_ts >= start),
-                     shifts=_shift_count(rc, start, at))
+                     shifts=_shift_count(rc, start, at), parts_not_read=sg.parts_not_read(missed, [(start, at)]))
     zone_days: dict[date, int] = {}
     from zoneinfo import ZoneInfo
 
@@ -942,7 +959,7 @@ def meeting_board(line_id: UUID, now: Optional[str] = Query(default=None, descri
             d = f.start_ts.astimezone(z).date()
             zone_days[d] = zone_days.get(d, 0) + 1
     trend = rs.daily_trend(rc, periods, stops, th, end=at, days=TREND_DAYS, safety_by_day=safety_days,
-                           spec_by_day=zone_days)
+                           spec_by_day=zone_days, unread=missed)
     acts = [_action_out(a, today) for a in actions]
     by_problem = {a.problem_key: a for a in acts if a.problem_key and a.status == "open"}
     problems = []

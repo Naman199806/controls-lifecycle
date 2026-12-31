@@ -1,0 +1,17 @@
+{
+  "partsread.label": "Parts made while not read",
+  "partsread.title": "Parts made while not read",
+  "partsread.total": "{total} good parts, of which {n} while not read ({times}).",
+  "partsread.total_least": "At least {total} good parts, of which at least {n} while not read ({times}).",
+  "partsread.rejects": "{total} rejects, of which {n} while not read.",
+  "partsread.rejects_least": "At least {total} rejects, of which at least {n} while not read.",
+  "partsread.span": "{from} to {to} UTC",
+  "partsread.across": "{n} good parts made while not read ({times}) cross the edge of this time, so they are in neither side of it.",
+  "partsread.across_least": "At least {n} good parts made while not read ({times}) cross the edge of this time, so they are in neither side of it.",
+  "partsread.reset": "A counter was reset while not read, so the parts before the reset are not known.",
+  "partsread.rule": "Availability, performance, quality and OEE are from the time that was read. Nothing is claimed for these parts there.",
+  "partsread.cell": "{n} not read",
+  "partsread.cell_least": "at least {n} not read",
+  "partsread.adds": "{total} parts, of which {n} while not read.",
+  "partsread.adds_least": "At least {total} parts, of which at least {n} while not read."
+}

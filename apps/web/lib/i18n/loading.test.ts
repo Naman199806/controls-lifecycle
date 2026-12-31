@@ -63,7 +63,7 @@ test("a later try gets them, for the screens and the shell, and the shown langua
 test("the file served to browsers is every Spanish catalog, and the offline worker keeps it", () => {
   const route = read("app", "(files)", "i18n", "es.json", "route.ts");
   assert.match(route, /words-es/);
-  for (const f of ["lib/i18n/es.json", "messages/es.json", "messages/connect/es.json", "messages/counter/es.json", "messages/kpilive/es.json", "messages/machinetest/es.json", "messages/identity/es.json", "messages/apikeys/es.json", "messages/source/es.json", "messages/shell/es.json", "messages/settingsnav/es.json", "messages/rawkept/es.json", "messages/beforevisit/es.json", "messages/signin/es.json", "messages/setup/es.json", "messages/upload/es.json"]) assert.ok(read("lib", "i18n", "words-es.ts").includes(f.replace("lib/i18n/", "./").replace(/^messages/, "../../messages")), f);
+  for (const f of ["lib/i18n/es.json", "messages/es.json", "messages/connect/es.json", "messages/counter/es.json", "messages/kpilive/es.json", "messages/partsread/es.json", "messages/machinetest/es.json", "messages/identity/es.json", "messages/apikeys/es.json", "messages/source/es.json", "messages/shell/es.json", "messages/settingsnav/es.json", "messages/rawkept/es.json", "messages/beforevisit/es.json", "messages/signin/es.json", "messages/setup/es.json", "messages/upload/es.json"]) assert.ok(read("lib", "i18n", "words-es.ts").includes(f.replace("lib/i18n/", "./").replace(/^messages/, "../../messages")), f);
   const sw = read("public", "sw.js");
   assert.ok(sw.includes(`const SPANISH = "${ES_URL}"`));
   assert.match(sw, /PRECACHE = \[[^\]]*SPANISH/);

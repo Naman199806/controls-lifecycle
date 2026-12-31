@@ -49,6 +49,7 @@ def _setup(monkeypatch, *, live=(), export=(), live_stops=(), log=(), method=Non
         add_terms=lambda *a: saved.append(a[1:]), add_note=lambda s, l, **kw: saved.append(kw)), raising=False)
     monkeypatch.setattr(kc, "_pilot_of", lambda s, i: N(id=uuid.uuid4(), start_date=date(2026, 11, 1)) if pilot else None)
     monkeypatch.setattr(kc, "_unread", lambda *a: [])
+    monkeypatch.setattr(store, "kpis", N(unread_rows=lambda *a: []), raising=False)
     monkeypatch.setattr(kc, "_recount", lambda s, l, m, a, b: recount(a) if recount else None)
     c, _ = client_for(kc.router, scopes=WRITE)
     c.app.dependency_overrides[kc.get_now] = lambda: NOW

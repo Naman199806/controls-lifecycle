@@ -67,6 +67,7 @@ class Facts(Protocol):
     def connections_down(self) -> list[Any]: ...      # optional: live connections that are on and down (brief 113)
     def identity_changes(self) -> list[Any]: ...      # optional: sources that say they are something else (brief 377)
     def plant_pc(self) -> list[Any]: ...              # optional: open problems of the collector PCs (brief 367)
+    def unread(self, line_ids: Sequence[UUID], start: datetime, end: datetime) -> list[Any]: ...  # optional (brief 383)
 
 
 @dataclass
@@ -199,7 +200,8 @@ def shift_end(t: Tick, recipients: Sequence[Any]) -> None:
                                     stops=stops, planned=rs.planned_for(rcal, w.start, w.end),
                                     counts=t.facts.incident_counts(line, w.start, w.end),
                                     voice=t.facts.voice_entries(line, w.start, w.end),
-                                    down=t.facts.downtime(line, w.start, w.end))
+                                    down=t.facts.downtime(line, w.start, w.end),
+                                    unread=_unread(t, line, w.start, w.end))
         key = f"{cal.line_id}:{w.start.isoformat()}"
         report = _worded(t, f"shift_end:{key}", report)
         for r in audience:
@@ -234,6 +236,12 @@ def _sched(kind: str, pref: Any):
         return None
 
 
+def _unread(t: Tick, ids: Sequence[UUID], start: datetime, end: datetime) -> list[Any]:
+    """Parts made while not read (brief 383)."""
+    read = getattr(t.facts, "unread", None)
+    return read(ids, start, end) if read else []
+
+
 def line_daily(t: Tick, recipients: Sequence[Any]) -> None:
     lines = {x.id: x for x in t.facts.lines()}
     cals = None
@@ -251,7 +259,8 @@ def line_daily(t: Tick, recipients: Sequence[Any]) -> None:
         for i, ln in enumerate(mine, 1):
             periods, stops = t.facts.production([ln.id], start, end)
             figs = C.production_figures(periods, stops, start=start, end=end, planned=_planned(cals, [ln.id], start, end),
-                                        down=t.facts.downtime([ln.id], start, end), prefix=f"l{i}-")
+                                        down=t.facts.downtime([ln.id], start, end), prefix=f"l{i}-",
+                                        unread=_unread(t, [ln.id], start, end))
             figs += C.incident_figures(t.facts.incident_counts([ln.id], start, end),
                                        t.facts.voice_entries([ln.id], start, end), prefix=f"l{i}-")
             per_line.append((ln, figs))
@@ -279,7 +288,7 @@ def plant_weekly(t: Tick, recipients: Sequence[Any]) -> None:
             ids = [x.id for x in plines]
             periods, stops = t.facts.production(ids, start, end)
             figs = C.production_figures(periods, stops, start=start, end=end, planned=_planned(cals, ids, start, end),
-                                        down=t.facts.downtime(ids, start, end))
+                                        down=t.facts.downtime(ids, start, end), unread=_unread(t, ids, start, end))
             figs += C.incident_figures(t.facts.incident_counts(ids, start, end), t.facts.voice_entries(ids, start, end))
             per_line = []
             for ln in plines:

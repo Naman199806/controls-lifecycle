@@ -88,9 +88,9 @@ test.describe("live against theirs", () => {
         const card = page.getByRole("region", { name: title }).filter(visible);
         await card.getByRole("combobox").nth(1).selectOption({ index: 1 });   // the shift with time not read
         await card.getByRole("button", { name: check }).click();
-        await expect(card.getByRole("status")).toContainText("764");
+        await expect(card.getByRole("status")).toContainText("804");
         await expect(card.getByText(start)).toBeVisible();
-        await expect(card.getByRole("list")).toContainText("-40");
+        await expect(card.locator("[data-parts-not-read]")).toContainText("40");       // brief 383: kept, not missing
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
         if (process.env.SCREENSHOTS !== "1") continue;
         await card.scrollIntoViewIfNeeded();
