@@ -34,7 +34,10 @@ function InviteForm({ tenantId, company, by, lines, onDone }: {
       e.preventDefault();
       if (!parsed.valid.length) return;
       setBusy(true);
-      const r = await sendInvites(tenantId, parsed.valid, { persona: JOB_PERSONA[job], job, lineIds: line ? [line] : [], by, company });
+      const chosen = lines.find((l) => l.id === line);
+      const r = await sendInvites(tenantId, parsed.valid, {
+        persona: JOB_PERSONA[job], job, lineIds: line ? [line] : [], by, company, plant: chosen?.plant, lineNames: chosen ? [chosen.name] : undefined,
+      });
       setBusy(false);
       onDone(r);
       setText(r.failed.map((f) => f.email).join("\n"));

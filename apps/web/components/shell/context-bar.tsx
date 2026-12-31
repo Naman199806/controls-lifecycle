@@ -16,6 +16,8 @@ import type { Department } from "@/features/org/types";
 import { getLine, getMachine, getPlant, listLines, listMachines, listPlants } from "@/features/plants/api";
 import { useCanOpen } from "@/features/sidebar-prefs/access";
 import { useTenant } from "@/features/tenants/tenant-provider";
+import { navLabel } from "@/lib/i18n/nav-label";
+import { useShellT } from "@/lib/i18n/shell";
 import type { Line, Machine, Plant } from "@/lib/types";
 import { tabCrumb } from "./breadcrumbs";
 import { routeContext, siblingHref, type ContextRef } from "./context";
@@ -197,6 +199,7 @@ const useCompanyName = () => useTenant().active?.name ?? "Company";
 function PlainTrail({ pathname, lastLine }: { pathname: string; lastLine: string | null }) {
   const company = useCompanyName();
   const can = useCanOpen();
+  const { t } = useShellT();
   const item = sectionItem(pathname);
   if (!item) return null;
   const onLines = pathname.startsWith("/lines");
@@ -205,8 +208,8 @@ function PlainTrail({ pathname, lastLine }: { pathname: string; lastLine: string
     <div className="flex items-center gap-1 whitespace-nowrap text-sm text-ink-muted" aria-label="Location">
       {item.key !== "company" && <><Level crumb={{ ...top, current: false }} /><Sep /></>}
       {item.key === "home"
-        ? <span className="px-1.5 py-1 font-medium text-ink" aria-current="location">Home</span>
-        : <Link href={onLines ? "/lines" : item.href} className={cx(SEG, "font-medium text-ink")}>{onLines ? "All lines" : item.label}</Link>}
+        ? <span className="px-1.5 py-1 font-medium text-ink" aria-current="location">{navLabel(t, "Home")}</span>
+        : <Link href={onLines ? "/lines" : item.href} className={cx(SEG, "font-medium text-ink")}>{onLines ? "All lines" : navLabel(t, item.label)}</Link>}
       {lastLine && !onLines && (
         <Link href={`/lines/${enc(lastLine)}`} className="ml-3 hidden rounded-md px-1.5 py-1 text-xs text-ink-muted hover:bg-surface-sunken hover:text-ink sm:inline">
           Back to my line

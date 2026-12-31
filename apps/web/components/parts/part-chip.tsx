@@ -22,6 +22,8 @@ export interface PartChipProps {
   alternate?: string | null;
   /** Hide the "Reserve" link (e.g. on the spares page itself). */
   noReserve?: boolean;
+  /** False where there is no stock to show yet (a company being set up): the number alone, and nothing is asked. */
+  stock?: boolean;
   /** Text shown instead of the catalog number (e.g. with its series). The badge still uses ``catalog``. */
   label?: string;
   /** Make the catalog number a link (e.g. to the device page). */
@@ -29,14 +31,14 @@ export interface PartChipProps {
   className?: string;
 }
 
-export function PartChip({ catalog, plantId, alternate, noReserve, label, href, className }: PartChipProps) {
-  const s = usePartAvailability(catalog, plantId ?? null);
+export function PartChip({ catalog, plantId, alternate, noReserve, stock = true, label, href, className }: PartChipProps) {
+  const s = usePartAvailability(stock ? catalog : null, plantId ?? null);
   const alt = usePartAvailability(alternate ?? null, plantId ?? null);
   const text = label ?? catalog;
   return (
     <span data-part-chip={catalog} className={cx("inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 align-baseline", className)}>
       {href ? <Link href={href} className="hover:underline"><CatalogNo>{text}</CatalogNo></Link> : <CatalogNo>{text}</CatalogNo>}
-      {s.state === "loading" && <span role="status" aria-label={`Loading stock of ${catalog}`} className="inline-block h-4 w-24 rounded bg-surface-sunken align-middle" />}
+      {stock && s.state === "loading" && <span role="status" aria-label={`Loading stock of ${catalog}`} className="inline-block h-4 w-24 rounded bg-surface-sunken align-middle" />}
       {s.state === "error" && <Badge tone="neutral">stock not available</Badge>}
       {s.state === "done" && (() => {
         const c = chipState(s.item, alternate && alt.state === "done" ? alt.item : null);

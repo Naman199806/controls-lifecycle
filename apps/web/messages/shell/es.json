@@ -121,5 +121,8 @@
   "nav.more": "Más",
   "nav.spares": "Refacciones",
   "nav.stops": "Paros",
-  "nav.line_main": "Página de la línea"
+  "nav.line_main": "Página de la línea",
+  "shell.help": "Ayuda de esta página",
+  "shell.ai_off": "La IA está desactivada en su empresa.",
+  "shell.ai_off_body": "No se envía nada a un proveedor de IA. Los resultados de las reglas fijas siguen funcionando."
 }

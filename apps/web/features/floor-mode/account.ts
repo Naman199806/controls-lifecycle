@@ -9,6 +9,9 @@ import { GLOVE_CHOSEN_KEY } from "./prefs";
 export const LOCALE_KEY = "rl.locale";
 const DEVICE_KEY = "racklore.floor.device.v1";
 const PENDING_KEY = "racklore.floor.pending.v1";
+const SIGN_IN_KEY = "racklore.signin.locale.v1";
+/** How long a language picked at sign-in waits for its sign-in (a mailed link is good for about this long). */
+export const SIGN_IN_CHOICE_MS = 2 * 3_600_000;
 
 export type Choice = SettingsChoice;
 export interface AccountSettings { locale: "en" | "es" | null; glove: boolean | null; glare: boolean | null; default_locale: "en" | "es" }
@@ -73,6 +76,18 @@ const refused = (e: unknown) => {
   return status >= 400 && status < 500 && status !== 401 && status !== 429;
 };
 
+/** Brief 385: the language switch on the first pages. Nobody may be signed in yet, so it waits for who does. */
+export function rememberSignInChoice(store: Store, locale: "en" | "es", now = Date.now()): void {
+  store.setItem(SIGN_IN_KEY, JSON.stringify({ locale, at: now }));
+}
+
+function takeSignInChoice(store: Store, who: string, now: number): void {
+  const c = json<{ locale: "en" | "es"; at: number }>(store, SIGN_IN_KEY);
+  if (!c) return;
+  store.removeItem(SIGN_IN_KEY);
+  if (now - c.at <= SIGN_IN_CHOICE_MS) setPending(store, who, { ...pendingFor(store, who), locale: c.locale });
+}
+
 export async function pushPending(store: Store, who: string, io: AccountIo): Promise<void> {
   const sending = pendingFor(store, who);
   if (!Object.keys(sending).length) return;
@@ -83,8 +98,9 @@ export async function pushPending(store: Store, who: string, io: AccountIo): Pro
 }
 
 /** Sign-in, and every time the signal comes back: send what waits, then take the account's settings. */
-export async function syncAccount(store: Store, who: string, io: AccountIo): Promise<void> {
+export async function syncAccount(store: Store, who: string, io: AccountIo, now = Date.now()): Promise<void> {
   beginAccount(store, who);
+  takeSignInChoice(store, who, now);
   await pushPending(store, who, io);
   let account: AccountSettings;
   try { account = await io.get(); } catch { return; }          // no signal: the cache stands

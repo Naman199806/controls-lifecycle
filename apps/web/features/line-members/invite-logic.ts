@@ -29,7 +29,11 @@ export function parseEmails(text: string): { valid: string[]; invalid: string[];
   return { valid: valid.slice(0, MAX_INVITES_AT_ONCE), invalid, tooMany };
 }
 
-export interface InvitePreset { persona: Persona; job?: Job; lineIds: string[]; by: string; company: string; companyId: string }
+export interface InvitePreset {
+  persona: Persona; job?: Job; lineIds: string[]; by: string; company: string; companyId: string;
+  /** Brief 385: the plant of their line and the lines' names, to show before they are a member. Words only. */
+  plant?: string; lineNames?: string[];
+}
 
 const clip = (s: string, n = 80) => s.trim().slice(0, n);
 
@@ -37,16 +41,23 @@ export function buildInviteLink(origin: string, token: string, p: InvitePreset):
   const q = new URLSearchParams({ r: p.persona, by: clip(p.by), co: clip(p.company), cid: p.companyId });
   if (p.job) q.set("j", p.job);
   if (p.lineIds.length) q.set("l", p.lineIds.slice(0, 50).join(","));
+  if (p.plant) q.set("pl", clip(p.plant));
+  for (const n of (p.lineNames ?? []).slice(0, 5)) q.append("ln", clip(n));
   return `${origin.replace(/\/$/, "")}/invite/${encodeURIComponent(token)}?${q.toString()}`;
 }
 
 /** Reads the preset back. Anything missing or odd falls back to "Line owner, no lines": never trusted for access. */
-export function parseInvitePreset(get: (k: string) => string | null): InvitePreset {
+export function parseInvitePreset(get: (k: string) => string | null, getAll: (k: string) => string[] = () => []): InvitePreset {
   const r = get("r");
   const persona = (PERSONAS as string[]).includes(r ?? "") ? (r as Persona) : "engineer";
   const lineIds = (get("l") ?? "").split(",").map((s) => s.trim()).filter((s) => /^[\w-]{1,80}$/.test(s)).slice(0, 50);
   const j = get("j");
-  return { persona, ...(isJob(j) ? { job: j } : {}), lineIds, by: clip(get("by") ?? ""), company: clip(get("co") ?? ""), companyId: clip(get("cid") ?? "", 80) };
+  const plant = clip(get("pl") ?? "");
+  const lineNames = getAll("ln").map((n) => clip(n)).filter(Boolean).slice(0, 5);
+  return {
+    persona, ...(isJob(j) ? { job: j } : {}), lineIds, by: clip(get("by") ?? ""), company: clip(get("co") ?? ""), companyId: clip(get("cid") ?? "", 80),
+    ...(plant ? { plant } : {}), ...(lineNames.length ? { lineNames } : {}),
+  };
 }
 
 /** Where the first login lands: that role's Home. */
@@ -73,7 +84,7 @@ export function inviteStatus(
 }
 
 export interface InviteRecord {
-  id: string; email: string; persona: Persona; job?: Job; lineIds: string[]; token: string; link: string;
+  id: string; email: string; persona: Persona; job?: Job; lineIds: string[]; token: string; link: string; plant?: string; lineNames?: string[];
   createdAt: string; expiresAt: string; joinedAt?: string | null; lastActiveAt?: string | null;
 }
 

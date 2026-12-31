@@ -4,6 +4,8 @@
  */
 import type { RiskReport } from "../reports/types";
 import type { DataSourceId } from "../ingest/onboarding-state";
+import { setupTranslator } from "../../lib/i18n/setup-catalog";
+import type { Translate } from "../../lib/i18n/locale";
 
 export type { DataSourceId };
 
@@ -87,10 +89,10 @@ export function machinesToResearch(r: RiskReport, machines: { id: string; name: 
   return machines.filter((m) => names.has(m.name)).map((m) => m.id).slice(0, MAX_RESEARCH_MACHINES);
 }
 
-export function researchSummary(o: { requested: number; failed: number }): string {
-  if (o.requested === 0 && o.failed === 0) return "Nothing to research: no machine has Unknown parts.";
-  const head = `Research requested for ${o.requested} machine${o.requested === 1 ? "" : "s"}.`;
-  return o.failed > 0 ? `${head} ${o.failed} could not be requested; try again later.` : `${head} Statuses update as sources are checked.`;
+export function researchSummary(o: { requested: number; failed: number }, t: Translate = setupTranslator("en")): string {
+  if (o.requested === 0 && o.failed === 0) return t("setup.research_none");
+  const head = t("setup.research_done", { n: o.requested });
+  return `${head} ${o.failed > 0 ? t("setup.research_failed", { failed: o.failed }) : t("setup.research_updates")}`;
 }
 
 export type NextStepId = "review" | "storeroom" | "work-orders";
