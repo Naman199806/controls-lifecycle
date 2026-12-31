@@ -1,0 +1,52 @@
+{
+  "about": "Synthetic sample cells. Read by parser.core.reading (Python) and apps/web/features/try/stop-log.ts (browser): both must give these.",
+  "numbers": [
+    {"text": "12,50", "point": null, "comma": "12.5"},
+    {"text": "1,250", "point": "1250", "comma": "1.25"},
+    {"text": "1.250", "point": "1.25", "comma": "1250"},
+    {"text": "1.250,00", "point": null, "comma": "1250"},
+    {"text": "1,250.00", "point": "1250", "comma": null},
+    {"text": "1 250,5", "point": null, "comma": "1250.5"},
+    {"text": "1'250.50", "point": "1250.5", "comma": null},
+    {"text": "-3,5", "point": null, "comma": "-3.5"},
+    {"text": "3,5-", "point": null, "comma": "-3.5"},
+    {"text": "(12.50)", "point": "-12.5", "comma": null},
+    {"text": "1 250", "point": "1250", "comma": "1250"},
+    {"text": "1.234.567,8", "point": null, "comma": "1234567.8"},
+    {"text": "0,250", "point": null, "comma": "0.25"},
+    {"text": "1250,000", "point": null, "comma": "1250"},
+    {"text": "42", "point": "42", "comma": "42"},
+    {"text": "05/06/2026", "point": null, "comma": null},
+    {"text": "06.05.26", "point": null, "comma": null},
+    {"text": "12,34,5", "point": null, "comma": null},
+    {"text": "1,250'000", "point": null, "comma": null},
+    {"text": "E101", "point": null, "comma": null},
+    {"text": "n/a", "point": null, "comma": null},
+    {"text": "", "point": null, "comma": null}
+  ],
+  "columns": [
+    {"values": ["12,50", "1,250"], "decimal": ",", "source": "column", "example": null},
+    {"values": ["1,250.00", "1,250"], "decimal": ".", "source": "column", "example": null},
+    {"values": ["1,250", "40"], "decimal": ".", "source": "default", "example": "1,250"},
+    {"values": ["1.250"], "decimal": ".", "source": "default", "example": "1.250"},
+    {"values": ["1.250"], "hint": ",", "decimal": ",", "source": "hint", "example": "1.250"},
+    {"values": ["1,250"], "choice": ",", "decimal": ",", "source": "choice", "example": "1,250"},
+    {"values": ["12,50", "3,75", "1.50", "1,250"], "decimal": ",", "source": "mixed", "example": "1,250"},
+    {"values": ["40", "7"], "decimal": ".", "source": "default", "example": null}
+  ],
+  "dates": [
+    {"text": "05/06/2026", "month_first": "2026-05-06", "day_first": "2026-06-05"},
+    {"text": "06.05.26", "month_first": "2026-06-05", "day_first": "2026-05-06"},
+    {"text": "13/11/2026", "month_first": null, "day_first": "2026-11-13"},
+    {"text": "11-13-2026", "month_first": "2026-11-13", "day_first": null},
+    {"text": "31.02.2026", "month_first": null, "day_first": null},
+    {"text": "05/06-2026", "month_first": null, "day_first": null}
+  ],
+  "date_columns": [
+    {"values": ["05/06/2026", "13/06/2026"], "order": "day_first", "source": "column", "example": null},
+    {"values": ["05/06/2026", "06/13/2026"], "order": "month_first", "source": "column", "example": null},
+    {"values": ["05/06/2026"], "order": "month_first", "source": "default", "example": "05/06/2026"},
+    {"values": ["06.05.26"], "order": "day_first", "source": "default", "example": "06.05.26"},
+    {"values": ["05/06/2026"], "choice": "day_first", "order": "day_first", "source": "choice", "example": "05/06/2026"}
+  ]
+}

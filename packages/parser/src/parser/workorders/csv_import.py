@@ -9,12 +9,15 @@ import csv
 import io
 import re
 from datetime import datetime, timezone
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from pathlib import Path
 from typing import Optional
 
 from parser.core.catalog import normalize_catalog_number
-
+from parser.core.reading import (
+    COMMA, DAY_FIRST, MONTH_FIRST, POINT, NumberReading, date_note, decide_dates, decide_numbers, file_hint, number_note,
+    read_numeric_date,
+)
 from .formats import GENERIC_FIELDS, PROFILES, REQUIRED_FIELDS, Profile, detect_format, fits, header_key, normalise_type
 from .model import RejectedRow, WorkOrder, WorkOrderLimitError, WorkOrderParseError, WorkOrderResult
 
@@ -43,54 +46,40 @@ def _read_text(source: str | Path | bytes) -> str:
 # ---- cell parsers (raise ValueError with a plain-words reason) ------------------------------
 
 _ISO = re.compile(r"^\d{4}-\d{2}-\d{2}([T ]\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:?\d{2})?$")
-_DOTTED = re.compile(r"^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$")
-_SLASH = re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp][Mm])?)?$")
 
 
 def parse_datetime(text: str, *, day_first: bool, what: str) -> datetime:
-    """ISO 8601, dd.mm.yyyy or a/b/yyyy (month first unless day_first), with optional time.
+    """ISO 8601 or a/b/year (also dotted, read by `day_first`), with optional time.
     A time without an offset is taken as UTC. Always returns an aware UTC datetime."""
     t = text.strip()
     try:
         if _ISO.match(t):
             dt = datetime.fromisoformat(t.replace("Z", "+00:00"))
-        elif m := _DOTTED.match(t):
-            d, mo, y, hh, mm, ss = m.groups()
-            dt = datetime(int(y), int(mo), int(d), int(hh or 0), int(mm or 0), int(ss or 0))
-        elif m := _SLASH.match(t):
-            a, b, y, hh, mm, ss, ampm = m.groups()
-            month, day = (int(b), int(a)) if day_first else (int(a), int(b))
-            hour = int(hh or 0)
-            if ampm:
-                if not 1 <= hour <= 12:
-                    raise ValueError
-                hour = hour % 12 + (12 if ampm.lower() == "pm" else 0)
-            if month > 12 and not day_first:
-                raise ValueError(f"{what} {t!r} is not month/day/year; set day_first for day/month/year files")
-            dt = datetime(int(y), month, day, hour, int(mm or 0), int(ss or 0))
         else:
-            raise ValueError
-    except ValueError as exc:
-        if exc.args and "day_first" in str(exc.args[0]):
-            raise
-        raise ValueError(f"{what} is not a date: {t!r}") from None
+            got = read_numeric_date(t, DAY_FIRST if day_first else MONTH_FIRST)
+            if got is None:
+                raise ValueError
+            dt = got
+    except ValueError:
+        hint = f"; set day_first for day/month/year files" if not day_first and _day_first_reads(t) else ""
+        raise ValueError(f"{what} is not a date: {t!r}{hint}") from None
     if dt.tzinfo is None:
         return dt.replace(tzinfo=timezone.utc)
     return dt.astimezone(timezone.utc)
 
 
-def parse_number(text: str, *, decimal_comma: bool, what: str) -> Decimal:
-    t = text.strip().replace(" ", "")
-    if decimal_comma and "," in t and "." not in t:
-        t = t.replace(",", ".")
-    else:
-        t = t.replace(",", "")
+def _day_first_reads(t: str) -> bool:
     try:
-        value = Decimal(t)
-    except InvalidOperation:
-        raise ValueError(f"{what} is not a number: {text!r}") from None
-    if not value.is_finite():
-        raise ValueError(f"{what} is not a number: {text!r}")
+        return read_numeric_date(t, DAY_FIRST) is not None
+    except ValueError:
+        return False
+
+
+def parse_number(text: str, *, what: str, decimal_comma: bool = False,
+                 reading: Optional[NumberReading] = None) -> Decimal:
+    """A non-negative number, read the way its column is (`reading`)."""
+    reading = reading or NumberReading(COMMA if decimal_comma else POINT)
+    value = reading.read(text.strip(), what=what)
     if value < 0:
         raise ValueError(f"{what} is negative: {text!r}")
     return value
@@ -168,9 +157,13 @@ def import_work_orders_csv(
     format: Optional[str] = None,  # noqa: A002  (matches the API field)
     column_map: Optional[dict[str, str]] = None,
     day_first: Optional[bool] = None,
+    decimal: Optional[str] = None,
     max_rows: int = MAX_ROWS,
 ) -> WorkOrderResult:
     """Parse a work-order CSV. The format is detected from the headers unless given.
+
+    `day_first` and `decimal` are what a person chose; without them each column is read as a whole
+    (`parser.core.reading`), with the format's convention as the default.
 
     `column_map` maps fields (see GENERIC_FIELDS) to header names; required for `generic` and
     overrides a detected profile's choice otherwise. `day_first` reads a/b/yyyy dates as
@@ -205,11 +198,26 @@ def import_work_orders_csv(
             details={"headers": headers})
     cols = _resolve_columns(profile, headers, column_map)
     index = {fld: headers.index(h) for fld, h in cols.items()}
-    dayfirst = profile.day_first if day_first is None else day_first
-
     result = WorkOrderResult(format=fmt, headers=headers, column_map=cols)
+    body = list(reader)
+
+    def column(fld: str) -> list[str]:
+        i = index.get(fld)
+        return [r[i] for r in body if i is not None and i < len(r)]
+
+    dates = decide_dates(column("opened_at") + column("closed_at"),
+                         choice=None if day_first is None else DAY_FIRST if day_first else MONTH_FIRST,
+                         default=DAY_FIRST if profile.day_first else MONTH_FIRST)
+    timed = [f for f in ("downtime_minutes", "downtime_hours", "downtime") if f in index]
+    hint = file_hint(column(f) for f in timed) or (
+        COMMA if profile.decimal_comma or getattr(dialect, "delimiter", ",") == ";" else None)
+    numbers = {f: decide_numbers(column(f), choice=decimal, hint=hint) for f in timed}
+    if note := date_note(cols["opened_at"], dates):
+        result.readings.append(note)
+    result.readings += [n for f, r in numbers.items() if (n := number_note(cols[f], r))]
+    dayfirst = dates.order == DAY_FIRST
     first_seen: dict[str, int] = {}
-    for row_number, row in enumerate(reader, start=2):
+    for row_number, row in enumerate(body, start=2):
         if not any(c.strip() for c in row):
             continue
         if len(result.raw_rows) >= max_rows:
@@ -223,7 +231,7 @@ def import_work_orders_csv(
             return row[i].strip() if i is not None and i < len(row) else ""
 
         try:
-            order = _row_to_order(cell, row_number, profile, dayfirst)
+            order = _row_to_order(cell, row_number, profile, dayfirst, numbers)
             if order.external_id in first_seen:
                 raise ValueError(f"duplicate work order id {order.external_id!r} "
                                  f"(first seen on row {first_seen[order.external_id]})")
@@ -234,7 +242,8 @@ def import_work_orders_csv(
     return result
 
 
-def _row_to_order(cell, row_number: int, profile: Profile, day_first: bool) -> WorkOrder:
+def _row_to_order(cell, row_number: int, profile: Profile, day_first: bool,
+                  numbers: dict[str, NumberReading]) -> WorkOrder:
     ext = cell("external_id")
     if not ext:
         raise ValueError("missing work order id")
@@ -250,7 +259,7 @@ def _row_to_order(cell, row_number: int, profile: Profile, day_first: bool) -> W
     for fld, per_unit in (("downtime_minutes", 1), ("downtime_hours", 60),
                           ("downtime", 60 if profile.downtime_unit == "hours" else 1)):
         if cell(fld):
-            value = parse_number(cell(fld), decimal_comma=profile.decimal_comma, what="downtime")
+            value = parse_number(cell(fld), reading=numbers[fld], what="downtime")
             downtime = int((value * per_unit).to_integral_value())
             break
 

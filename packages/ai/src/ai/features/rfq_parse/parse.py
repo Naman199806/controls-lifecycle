@@ -19,6 +19,7 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import Any, Literal, Optional, Sequence
 
+from parser import NumberReading, decide_numbers
 from parser.core import normalize_catalog_number
 from rules.sourcing import CONDITIONS
 
@@ -108,12 +109,16 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip().casefold()
 
 
-def _numbers(s: str) -> list[Decimal]:
+_NUMBER = re.compile(r"\d(?:[\d.,'\u2019]*\d)?")
+
+
+def _numbers(s: str, reading: NumberReading) -> list[Decimal]:
+    """The numbers in ``s``, read the way the whole reply writes them (brief 394)."""
     out = []
-    for m in re.findall(r"\d[\d,]*(?:\.\d+)?", s):
+    for token in _NUMBER.findall(s):
         try:
-            out.append(Decimal(m.replace(",", "")))
-        except InvalidOperation:
+            out.append(reading.read(token))
+        except ValueError:
             continue
     return out
 
@@ -133,9 +138,10 @@ _CURRENCY_HINTS = {"$": {"USD", "CAD", "AUD", "MXN", "NZD", "SGD"}, "€": {"EUR
 _TRACE = re.compile(r"trace|certific|\bc\s?of\s?c\b|\bcoc\b|conformance|paperwork|documentation", re.I)
 
 
-def _check(name: str, raw: Any, quote: str) -> tuple[Any, Optional[str]]:
+def _check(name: str, raw: Any, quote: str, reading: NumberReading = NumberReading()
+           ) -> tuple[Any, Optional[str]]:
     """The value if the quoted words say it, else (None, why)."""
-    nums = _numbers(quote)
+    nums = _numbers(quote, reading)
     if name == "catalog_number":
         if not isinstance(raw, str) or not raw.strip():
             return None, "not a catalog number"
@@ -252,6 +258,7 @@ def parse_quote(llm: Optional[LLMClient], text: str, lines: Sequence[RequestedLi
         return QuoteExtraction((), ai_status="failed", message="The AI could not read this reply: type the fields.",
                                model=model, usage=usage, calls=calls, truncated=truncated)
     hay = _norm(body)
+    reading = decide_numbers(_NUMBER.findall(body))
     items: list[ExtractedQuote] = []
     dropped: list[DroppedValue] = []
     for i, obj in enumerate(raw[:MAX_ITEMS]):
@@ -272,7 +279,7 @@ def parse_quote(llm: Optional[LLMClient], text: str, lines: Sequence[RequestedLi
             if _norm(quote) not in hay:
                 dropped.append(DroppedValue(i, name, shown, "quote not found in the reply"))
                 continue
-            got, why = _check(name, value, quote)
+            got, why = _check(name, value, quote, reading)
             if why:
                 dropped.append(DroppedValue(i, name, shown, why))
                 continue

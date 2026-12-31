@@ -157,14 +157,13 @@ def test_explicit_format_must_fit():
         import_work_orders_csv(FIX / "workorders_maximo.csv", format="excel")
 
 
-def test_slash_dates_month_first_unless_day_first():
-    text = "id,open,asset\nA,25/03/2025,M1\nB,03/04/2025,M1\n"
+def test_slash_dates_are_read_as_the_whole_column_says():
     cmap = {"external_id": "id", "opened_at": "open", "asset_ref": "asset"}
-    r = import_work_orders_csv(text, column_map=cmap)
-    assert "day_first" in reasons(r)[2]
-    assert by_id(r)["B"].opened_at == utc(2025, 3, 4)
-    r2 = import_work_orders_csv(text, column_map=cmap, day_first=True)
-    assert by_id(r2)["A"].opened_at == utc(2025, 3, 25) and by_id(r2)["B"].opened_at == utc(2025, 4, 3)
+    r = import_work_orders_csv("id,open,asset\nA,25/03/2025,M1\nB,03/04/2025,M1\n", column_map=cmap)
+    assert by_id(r)["A"].opened_at == utc(2025, 3, 25) and by_id(r)["B"].opened_at == utc(2025, 4, 3)
+    mixed = "id,open,asset\nA,25/03/2025,M1\nB,03/25/2025,M1\n"
+    r2 = import_work_orders_csv(mixed, column_map=cmap)
+    assert "day_first" in reasons(r2)[2] and by_id(r2)["B"].opened_at == utc(2025, 3, 25)
 
 
 def test_timezone_offsets_become_utc():

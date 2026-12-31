@@ -34,7 +34,10 @@ from parser.tables import (
     LANGUAGES, SKIP_REASONS, AnyTable, as_text, column_date_order, combine, concept_of, duration_unit_for_header, fold_header,
     guess_plain_unit, has_time, is_blank, read_count, read_datetime, read_duration, read_number, read_time_of_day,
 )
-from parser import WorkOrder, normalize_catalog_number
+from parser import (
+    ColumnNote, WorkOrder, date_note, decide_dates, decide_numbers, file_hint, normalize_catalog_number, number_forms,
+    number_note,
+)
 
 Target = Literal["stops", "work_orders", "production"]
 TARGETS: tuple[Target, ...] = ("stops", "work_orders", "production")
@@ -624,6 +627,7 @@ class CountRecord:
 @dataclass
 class Conversion:
     target: str
+    readings: list[ColumnNote] = field(default_factory=list)   # columns that read both ways (brief 394)
     stops: list[StopRecord] = field(default_factory=list)
     work_orders: list[WorkOrder] = field(default_factory=list)
     counts: list[CountRecord] = field(default_factory=list)
@@ -667,7 +671,7 @@ _PLANNED_YES = ("planned", "scheduled", "planificado", "programado", "geplant", 
 _UNIT_MIN = {"seconds": 1 / 60, "minutes": 1.0, "hours": 60.0, "days": 1440.0}
 
 
-def _exact_minutes(v: Any, unit: str) -> Optional[float]:
+def _exact_minutes(v: Any, unit: str, decimal: Optional[str] = None) -> Optional[float]:
     """A plain number of minutes (or seconds, hours, days) kept to the second: read_duration rounds to whole
     minutes, which loses about 0.3 min per stop on exports with decimal durations. None for anything else."""
     if isinstance(v, bool):
@@ -680,9 +684,11 @@ def _exact_minutes(v: Any, unit: str) -> Optional[float]:
         t = (as_text(v) or "").strip()
         if m := re.fullmatch(r"(\d+):([0-5]\d):([0-5]\d)", t):      # hh:mm:ss keeps its seconds
             return round(int(m[1]) * 60 + int(m[2]) + int(m[3]) / 60, 4)
-        if not re.fullmatch(r"\d+(?:[.,]\d+)?", t):
+        forms = number_forms(t)
+        got = forms.get(decimal or ("." if "." in forms else ","))
+        if got is None or t.startswith(("-", "(")) or t.endswith("-"):
             return None
-        n = float(t.replace(",", "."))
+        n = float(got)
     k = _UNIT_MIN.get(unit)
     return round(n * k, 4) if k and n >= 0 else None
 
@@ -741,9 +747,14 @@ def _wo_type(v: Any) -> str:
     return "other"
 
 
+_NUMERIC_FIELDS = ("duration", "downtime", "interval", "good", "bad", "total", "ideal_cycle_seconds",
+                   "ideal_rate_per_hour")
+
+
 def convert(t: AnyTable, target: str, mapping: Mapping[int, str], *, locale: Optional[str] = None,
             line_name: Optional[str] = None, source_name: str = "table",
-            duration_units: Optional[Mapping[str, str]] = None) -> Conversion:
+            duration_units: Optional[Mapping[str, str]] = None, decimal: Optional[str] = None,
+            date_order: Optional[str] = None) -> Conversion:
     """Records from a confirmed mapping (``check_mapping``). Rows that cannot be imported are listed with
     their reason; the file's own skipped rows (titles, totals, blanks, duplicates) are listed first."""
     cols: dict[str, int] = {f: i for i, f in mapping.items() if f not in (NOTES, SKIP)}
@@ -753,8 +764,22 @@ def convert(t: AnyTable, target: str, mapping: Mapping[int, str], *, locale: Opt
     out.skipped_columns = [t.headers[i] for i, f in mapping.items() if f == SKIP]
     out.skipped = [RowSkip(s.row, s.code, s.reason, "file") for s in t.skipped]
     date_idx = [cols[f] for f in ("start", "end", "date", "opened_at", "closed_at") if f in cols]
-    order = column_date_order([v for i in date_idx for v in t.column(i) if not is_blank(v)], locale).order
+    dated = [v for i in date_idx for v in t.column(i) if not is_blank(v)]
+    order = column_date_order(dated, locale, date_order).order
     out.date_order = order
+    if date_idx and (note := date_note(t.headers[date_idx[0]], decide_dates(
+            [v for v in dated if isinstance(v, str)], choice=date_order, default=order))):
+        out.readings.append(note)
+    numeric = {f: [v for v in t.column(cols[f]) if isinstance(v, str)] for f in _NUMERIC_FIELDS if f in cols}
+    hint = file_hint(numeric.values())
+    marks: dict[str, str] = {}
+    for f, values in numeric.items():
+        reading = decide_numbers(values, choice=decimal, hint=hint)
+        counts = f in ("good", "bad", "total")
+        if reading.source != "mixed" and (not counts or reading.source in ("choice", "column")):
+            marks[f] = reading.decimal
+        if not counts and (note := number_note(t.headers[cols[f]], reading)):
+            out.readings.append(note)
     units: dict[str, str] = {}
     for f in ("duration", "downtime", "interval"):
         if f in cols:
@@ -790,7 +815,7 @@ def convert(t: AnyTable, target: str, mapping: Mapping[int, str], *, locale: Opt
         day_v = get(row, "date")
         day = read_datetime(day_v, order=order).value if not is_blank(day_v) else None
         if target == "work_orders":
-            _work_order(out, row, get, notes, skip, day, order, units, source_name)
+            _work_order(out, row, get, notes, skip, day, order, units, source_name, marks)
             continue
         start_v = get(row, "start")
         if pair_states:
@@ -825,18 +850,18 @@ def convert(t: AnyTable, target: str, mapping: Mapping[int, str], *, locale: Opt
         if end is not None and target == "stops" and dur_f in cols and not is_blank(get(row, dur_f)):
             # Exports such as Evocon cut end times to the minute but give the exact duration: when the two
             # agree within a minute, the duration wins (brief 160 measured a 24.6% gap without this).
-            exact = _exact_minutes(get(row, dur_f), units.get(dur_f, "minutes"))
+            exact = _exact_minutes(get(row, dur_f), units.get(dur_f, "minutes"), marks.get(dur_f))
             if exact is not None and abs((end - start).total_seconds() / 60 - exact) <= 1:
                 end, end_rule = start + timedelta(minutes=exact), "duration"
         if end is None and dur_f in cols and _is_negative(get(row, dur_f)):
             skip(row, "negative_duration", str(_text(get(row, dur_f), 30)))
             continue
         if end is None and dur_f in cols and not is_blank(get(row, dur_f)):
-            d = read_duration(get(row, dur_f), unit=units.get(dur_f, "minutes"))
+            d = read_duration(get(row, dur_f), unit=units.get(dur_f, "minutes"), decimal=marks.get(dur_f))
             if d.minutes is None:
                 skip(row, "unreadable_duration", str(_text(get(row, dur_f), 30)))
                 continue
-            exact = _exact_minutes(get(row, dur_f), units.get(dur_f, "minutes")) if target == "stops" else None
+            exact = _exact_minutes(get(row, dur_f), units.get(dur_f, "minutes"), marks.get(dur_f)) if target == "stops" else None
             end, end_rule = start + timedelta(minutes=exact if exact is not None else d.minutes), "duration"
         if end is None:
             if target == "production" and how == "date":
@@ -865,9 +890,9 @@ def convert(t: AnyTable, target: str, mapping: Mapping[int, str], *, locale: Opt
                 reason=_text(get(row, "reason"), 1000), action=_text(get(row, "action"), 1000),
                 shift=_text(get(row, "shift"), 40), planned=planned, oee_loss=oee_loss, notes=notes(row)))
         else:
-            good, p1 = read_count(get(row, "good"))
-            bad, p2 = read_count(get(row, "bad"))
-            total, p3 = read_count(get(row, "total"))
+            good, p1 = read_count(get(row, "good"), decimal=marks.get("good"))
+            bad, p2 = read_count(get(row, "bad"), decimal=marks.get("bad"))
+            total, p3 = read_count(get(row, "total"), decimal=marks.get("total"))
             if p1 or p2 or p3:
                 skip(row, "bad_count", p1 or p2 or p3)
                 continue
@@ -876,8 +901,8 @@ def convert(t: AnyTable, target: str, mapping: Mapping[int, str], *, locale: Opt
             if good is None:
                 skip(row, "no_counts")
                 continue
-            ideal = read_number(get(row, "ideal_cycle_seconds"))
-            rate = read_number(get(row, "ideal_rate_per_hour"))
+            ideal = read_number(get(row, "ideal_cycle_seconds"), decimal=marks.get("ideal_cycle_seconds"))
+            rate = read_number(get(row, "ideal_rate_per_hour"), decimal=marks.get("ideal_rate_per_hour"))
             if ideal is None and rate:
                 ideal = 3600 / rate
             out.counts.append(CountRecord(row.source_row, start, end, _text(get(row, "shift"), 40), machine, line,
@@ -927,7 +952,7 @@ def _pair_states(out: Conversion, rows: list, get, notes, skip) -> None:
     out.skipped.sort(key=lambda r: (r.stage != "file", r.row))
 
 
-def _work_order(out: Conversion, row, get, notes, skip, day, order, units, source_name) -> None:
+def _work_order(out: Conversion, row, get, notes, skip, day, order, units, source_name, marks) -> None:
     opened_v = get(row, "opened_at")
     opened, how = _when(opened_v, day, order)
     if opened is None:
@@ -943,7 +968,7 @@ def _work_order(out: Conversion, row, get, notes, skip, day, order, units, sourc
             return
     dt = None
     if not is_blank(get(row, "downtime")):
-        d = read_duration(get(row, "downtime"), unit=units.get("downtime", "hours"))
+        d = read_duration(get(row, "downtime"), unit=units.get("downtime", "hours"), decimal=marks.get("downtime"))
         dt = d.minutes
     machine = _text(get(row, "machine"), 200)
     desc = _text(get(row, "description"), 2000)

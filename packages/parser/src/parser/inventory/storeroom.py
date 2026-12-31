@@ -20,6 +20,7 @@ from typing import Iterable, Literal, Optional
 from parser.core.catalog import normalize_catalog_number
 from parser.core.device import Device
 from parser.core.errors import AppError
+from parser.core.reading import COMMA, ColumnNote, NumberReading, decide_numbers, file_hint, number_note
 
 
 class StoreroomParseError(AppError, ValueError):
@@ -55,6 +56,7 @@ class StoreroomResult:
     items: list[StoreroomItem] = field(default_factory=list)
     rejected: list[RejectedRow] = field(default_factory=list)
     column_map: dict[str, str] = field(default_factory=dict)  # field -> header used
+    readings: list[ColumnNote] = field(default_factory=list)  # columns that read both ways (brief 394)
 
 
 # Canonical field -> accepted header aliases (compared after _key()).
@@ -137,22 +139,8 @@ def _read_text(source: str | Path | bytes) -> str:
         return data.decode("cp1252", errors="replace")  # typical Excel "CSV" export
 
 
-_DECIMAL_COMMA = re.compile(r"^-?(\d+|\d{1,3}(\.\d{3})+),\d{1,2}$")
-
-
-def _plain(cleaned: str) -> str:
-    """"12,50" and "1.234,50" are written with a decimal comma; "1,250" and "1,234.50" with a comma for thousands."""
-    if _DECIMAL_COMMA.match(cleaned):
-        return cleaned.replace(".", "").replace(",", ".")
-    return cleaned.replace(",", "")
-
-
-def _parse_int(text: str, what: str) -> int:
-    cleaned = _plain(text.strip())
-    try:
-        value = Decimal(cleaned)
-    except InvalidOperation:
-        raise ValueError(f"{what} is not a number: {text!r}") from None
+def _parse_int(text: str, what: str, reading: Optional[NumberReading] = None) -> int:
+    value = (reading or decide_numbers([text])).read(text.strip(), what=what)
     if value != value.to_integral_value():
         raise ValueError(f"{what} is not a whole number: {text!r}")
     if value < 0:
@@ -160,24 +148,25 @@ def _parse_int(text: str, what: str) -> int:
     return int(value)
 
 
-def _parse_cost(text: str) -> Decimal:
-    cleaned = _plain(re.sub(r"[\s$€£]", "", text))
-    try:
-        value = Decimal(cleaned)
-    except InvalidOperation:
-        raise ValueError(f"unit cost is not a number: {text!r}") from None
-    if not value.is_finite() or value < 0:
+def _money(text: str) -> str:
+    return re.sub(r"[\s$€£](?![0-9])|^[\s$€£]+", "", text.strip())
+
+
+def _parse_cost(text: str, reading: Optional[NumberReading] = None) -> Decimal:
+    value = (reading or decide_numbers([_money(text)])).read(_money(text), what="unit cost")
+    if value < 0:
         raise ValueError(f"unit cost is invalid: {text!r}")
     return value
 
 
 def import_storeroom_csv(source: str | Path | bytes,
-                         column_map: Optional[dict[str, str]] = None) -> StoreroomResult:
+                         column_map: Optional[dict[str, str]] = None,
+                         decimal: Optional[str] = None) -> StoreroomResult:
     """Read a storeroom CSV (path, text or bytes). Bad rows go to `rejected`.
 
     `column_map` maps field names (catalog_number, qty_on_hand, bin_location,
     description, manufacturer, min_qty, unit_cost) to header names, overriding
-    auto-detection.
+    auto-detection. `decimal` ("." or ",") is what a person chose for this kind of file.
     """
     text = _read_text(source)
     if not text.strip():
@@ -195,7 +184,13 @@ def import_storeroom_csv(source: str | Path | bytes,
     index = {fld: headers.index(h) for fld, h in cols.items()}
 
     result = StoreroomResult(column_map=cols)
-    for row_number, row in enumerate(reader, start=2):
+    body = list(reader)
+    numeric = {f: [_money(r[index[f]]) for r in body if index[f] < len(r)]
+               for f in ("qty_on_hand", "min_qty", "unit_cost") if f in index}
+    hint = file_hint(numeric.values()) or (COMMA if getattr(dialect, "delimiter", ",") == ";" else None)
+    readings = {f: decide_numbers(v, choice=decimal, hint=hint) for f, v in numeric.items()}
+    result.readings = [n for f, r in readings.items() if (n := number_note(cols[f], r))]
+    for row_number, row in enumerate(body, start=2):
         if not any(c.strip() for c in row):
             continue
         raw = {h: (row[i] if i < len(row) else "") for i, h in enumerate(headers) if h}
@@ -210,9 +205,9 @@ def import_storeroom_csv(source: str | Path | bytes,
                 raise ValueError("missing catalog number")
             if not cell("qty_on_hand"):
                 raise ValueError("missing quantity on hand")
-            qty = _parse_int(cell("qty_on_hand"), "quantity on hand")
-            min_qty = _parse_int(cell("min_qty"), "min qty") if cell("min_qty") else None
-            cost = _parse_cost(cell("unit_cost")) if cell("unit_cost") else None
+            qty = _parse_int(cell("qty_on_hand"), "quantity on hand", readings["qty_on_hand"])
+            min_qty = _parse_int(cell("min_qty"), "min qty", readings["min_qty"]) if cell("min_qty") else None
+            cost = _parse_cost(cell("unit_cost"), readings["unit_cost"]) if cell("unit_cost") else None
             base, series = normalize_catalog_number(raw_cat)
             result.items.append(StoreroomItem(
                 catalog_number=base, raw_catalog_number=raw_cat, series=series,

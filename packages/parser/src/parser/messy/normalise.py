@@ -12,8 +12,10 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
-from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Iterable, Optional
+
+from parser.core.reading import COMMA, POINT, decide_dates, number_forms
 
 # ---- text --------------------------------------------------------------------------------------------
 
@@ -91,18 +93,11 @@ def _month(name: str) -> int:
 def numeric_date_order(values: Iterable[str]) -> str:
     """How a column writes a/b/yyyy dates, from the values themselves.
 
-    ``day_first`` when some first number is above 12, ``month_first`` when some second number is above 12
-    or when nothing tells them apart (US CMMS exports are the common case). Mixed evidence keeps
-    ``month_first`` and the rows that cannot be month-first are reported unreadable, never swapped.
+    ``day_first`` when some first number is above 12, ``month_first`` when some second number is; when nothing
+    tells them apart, dotted dates are day first and the rest month first (US CMMS exports are the common case).
+    Mixed evidence keeps the default and the rows that cannot be read that way are reported, never swapped.
     """
-    first_big = second_big = False
-    for v in values:
-        m = _NUMERIC.match(clean_cell(v))
-        if m:
-            a, b = int(m.group(1)), int(m.group(2))
-            first_big |= a > 12
-            second_big |= b > 12
-    return "day_first" if first_big and not second_big else "month_first"
+    return decide_dates([clean_cell(v) for v in values]).order
 
 
 def parse_date(value: Any, *, order: str = "month_first") -> DateRead:
@@ -192,7 +187,27 @@ def column_unit(header: str) -> str:
     return "hours"
 
 
-def parse_duration(value: Any, *, unit: str = "hours") -> DurationRead:
+def in_convention(t: str, decimal: Optional[str]) -> Optional[str]:
+    """The text with each of its numbers rewritten plainly ("1.250,5 min" -> "1250.5 min"), read the way the
+    column is (``decimal``) or, without one, the only or usual way. None when a number does not fit the column."""
+    ok = True
+
+    def plain(m: re.Match[str]) -> str:
+        nonlocal ok
+        forms = number_forms(m.group(0))
+        if not forms or m.group(0).isdigit():
+            return m.group(0)
+        mark = decimal or (POINT if POINT in forms else COMMA)
+        if mark not in forms:
+            ok = False
+            return m.group(0)
+        return format(forms[mark], "f")
+
+    out = _NUMBER_TOKEN.sub(plain, t)
+    return out if ok else None
+
+
+def parse_duration(value: Any, *, unit: str = "hours", decimal: Optional[str] = None) -> DurationRead:
     """Downtime as whole minutes (half up).
 
     ``2 hrs``, ``90 min``, ``1h 30m``, ``1.5h``, ``45m``, ``1:30`` (h:mm) carry their own unit. A plain
@@ -208,6 +223,9 @@ def parse_duration(value: Any, *, unit: str = "hours") -> DurationRead:
     t = clean_cell(value).lower()
     if not t or t in ("-", "--", "n/a", "na", "none", "?"):
         return DurationRead(None, "empty")
+    shown, t = t, in_convention(t, decimal)
+    if t is None:
+        return DurationRead(None, "unreadable", f"does not fit how this column writes numbers: {shown[:40]!r}")
     if m := _HMM.match(t):
         h, mm, ss = m.groups()
         return _minutes(Decimal(int(h) * 60 + int(mm)) + Decimal(int(ss or 0)) / 60, "h_mm", t)
@@ -236,7 +254,8 @@ def _minutes(m: Decimal, rule: str, raw: str) -> DurationRead:
 
 # ---- quantities --------------------------------------------------------------------------------------
 
-_QTY = re.compile(r"^(-?\d+(?:[.,]\d+)?)\s*(ea|each|pcs?|pieces?|units?|x|nos?|qty)?\.?$")
+_UNIT_QTY = re.compile(r"^(\(?-?\d[\d.,' \u2019]*?-?\)?)\s*(ea|each|pcs?|pieces?|units?|x|nos?|qty)?\.?$")
+_NUMBER_TOKEN = re.compile(r"\d(?:[\d.,'\u2019 ]*\d)?")
 
 
 @dataclass(frozen=True)
@@ -246,7 +265,7 @@ class QuantityRead:
     problem: Optional[str] = None
 
 
-def parse_quantity(value: Any) -> QuantityRead:
+def parse_quantity(value: Any, *, decimal: Optional[str] = None) -> QuantityRead:
     """On-hand quantity: ``2``, ``2.0``, ``2 ea``, ``3 pcs``, ``two``. Blank, ``-`` and ``n/a`` are unknown
     (``None``, never zero). Fractions and negatives are unreadable."""
     if value is None:
@@ -258,11 +277,14 @@ def parse_quantity(value: Any) -> QuantityRead:
         return QuantityRead(None, "empty")
     if t in NUMBER_WORDS:
         return QuantityRead(NUMBER_WORDS[t], "word")
-    if m := _QTY.match(t):
-        try:
-            return _qty(Decimal(m.group(1).replace(",", ".")), "number_with_unit" if m.group(2) else "number", t)
-        except InvalidOperation:
-            pass
+    if m := _UNIT_QTY.match(t):
+        forms = number_forms(m.group(1))
+        if decimal is None and len(forms) == 2:        # a count is whole: "1.250" is a thousand and more
+            whole = [v for v in forms.values() if v == v.to_integral_value()]
+            forms = {POINT: whole[-1] if len(whole) == 1 else forms[POINT]}
+        mark = decimal or next(iter(forms), None)
+        if mark in forms:
+            return _qty(forms[mark], "number_with_unit" if m.group(2) else "number", t)
     return QuantityRead(None, "unreadable", f"not a quantity: {t[:40]!r}")
 
 

@@ -12,6 +12,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Optional
 
+from parser.core.reading import decide_numbers
 from parser.documents.pdf import PdfPage
 
 MIN_MM, MAX_MM = 100, 100_000
@@ -19,7 +20,7 @@ MAX_CLEAR_MM = 10_000
 
 _UNIT = {"mm": 1.0, "cm": 10.0, "m": 1000.0, "in": 25.4, "inch": 25.4, "inches": 25.4, "ft": 304.8, "feet": 304.8}
 _U = r"(mm|cm|m|inches|inch|in|feet|ft)\b"
-_N = r"(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)"
+_N = r"(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)"
 _X = r"\s*[x×X]\s*"
 _SIZE = re.compile(rf"{_N}\s*(?:{_U})?{_X}{_N}\s*(?:{_U})?(?:{_X}{_N}\s*(?:{_U})?)?", re.IGNORECASE)
 _ORDER = re.compile(rf"(?<![A-Za-z])([LWDH]){_X}([LWDH])(?:{_X}([LWDH]))?(?![A-Za-z])", re.IGNORECASE)
@@ -41,8 +42,10 @@ class SheetSize:
     quote: str
 
 
-def _mm(number: str, unit: str) -> int:
-    return round(float(number.replace(",", "")) * _UNIT[unit.lower()])
+def _mm(number: str, unit: str, others: tuple[Optional[str], ...] = ()) -> int:
+    """``others``: the line's other numbers, which say how this one is written."""
+    reading = decide_numbers([number, *others])
+    return round(float(reading.read(number)) * _UNIT[unit.lower()])
 
 
 def _size(line: str) -> Optional[tuple[int, int, Optional[int]]]:
@@ -66,7 +69,7 @@ def _size(line: str) -> Optional[tuple[int, int, Optional[int]]]:
     if len(letters) != len(numbers) or len(set(letters)) != len(letters):
         return None
     units = [u or unit for u in (u1, u2, u3)]
-    by = {letter: _mm(n, units[i]) for i, (letter, n) in enumerate(zip(letters, numbers))}
+    by = {letter: _mm(n, units[i], tuple(numbers)) for i, (letter, n) in enumerate(zip(letters, numbers))}
     # L runs along the line, W or D across it; with no L, W is along the line and D across.
     along, across = ("L", "W" if "W" in by else "D") if "L" in by else ("W", "D")
     width, depth, height = by.get(along), by.get(across), by.get("H")
