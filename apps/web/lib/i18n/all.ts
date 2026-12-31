@@ -18,9 +18,10 @@ import { signinCatalogs } from "./signin-catalog";
 import { setupCatalogs } from "./setup-catalog";
 import { uploadCatalogs } from "./upload-catalog";
 import { spanish } from "./words-es";
+import { readingCatalogs } from "./reading-catalog";
 
 addSpanish(spanish);
 Object.assign(catalogs.en, connectCatalogs.en, counterCatalogs.en, kpiLiveCatalogs.en, partsReadCatalogs.en, opHomeCatalogs.en, machineTestCatalogs.en, identityCatalogs.en, apiKeysCatalogs.en, sourceCatalogs.en, settingsNavCatalogs.en, rawKeptCatalogs.en, beforeVisitCatalogs.en, changeoverValuesCatalogs.en,
-  signinCatalogs.en, setupCatalogs.en, uploadCatalogs.en);
+  signinCatalogs.en, setupCatalogs.en, uploadCatalogs.en, readingCatalogs.en);
 
 export * from "./index";

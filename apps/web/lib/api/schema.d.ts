@@ -4203,6 +4203,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/imports/recheck": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Past Imports */
+        get: operations["list_past_imports_imports_recheck_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports/recheck/{kind}/{import_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recheck Import */
+        post: operations["recheck_import_imports_recheck__kind___import_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/incident-actions/{action_id}": {
         parameters: {
             query?: never;
@@ -22156,6 +22190,10 @@ export interface components {
         };
         /** Body_import_table_lines__line_id__table_import_post */
         Body_import_table_lines__line_id__table_import_post: {
+            /** Date Order */
+            date_order?: ("month_first" | "day_first") | null;
+            /** Decimal */
+            decimal?: ("." | ",") | null;
             /** Duration Units */
             duration_units?: string | null;
             /** File */
@@ -22222,6 +22260,10 @@ export interface components {
         };
         /** Body_preview_table_lines__line_id__table_import_preview_post */
         Body_preview_table_lines__line_id__table_import_preview_post: {
+            /** Date Order */
+            date_order?: ("month_first" | "day_first") | null;
+            /** Decimal */
+            decimal?: ("." | ",") | null;
             /** Duration Units */
             duration_units?: string | null;
             /** File */
@@ -27351,6 +27393,17 @@ export interface components {
              * @enum {string}
              */
             status: "same" | "changed" | "added" | "removed";
+        };
+        /** DifferenceOut */
+        DifferenceOut: {
+            /** Field */
+            field: string;
+            /** New */
+            new: string;
+            /** Row */
+            row: number;
+            /** Stored */
+            stored: string;
         };
         /** DimensionOut */
         DimensionOut: {
@@ -33994,6 +34047,11 @@ export interface components {
             kind: "downtime" | "production";
             /** Matched Rows */
             matched_rows: number;
+            /**
+             * Readings
+             * @description Columns that could be read both ways
+             */
+            readings?: components["schemas"]["api__reading_choice__ReadingOut"][];
             /** Rejected */
             rejected: components["schemas"]["KpiRejectedRow"][];
             /** Rejected Rows */
@@ -34202,6 +34260,11 @@ export interface components {
              * @description True when a kind or column mapping must be set before importing
              */
             needs_mapping: boolean;
+            /**
+             * Readings
+             * @description Columns that could be read both ways
+             */
+            readings?: components["schemas"]["api__reading_choice__ReadingOut"][];
             /** Rejected */
             rejected: components["schemas"]["KpiRejectedRow"][];
             /**
@@ -39381,7 +39444,7 @@ export interface components {
             /** Per Day */
             per_day: number | null;
             /** Readings */
-            readings: components["schemas"]["ReadingOut"][];
+            readings: components["schemas"]["api__routes__usage_meters__ReadingOut"][];
             /**
              * Source
              * @enum {string}
@@ -43565,6 +43628,33 @@ export interface components {
              */
             start: string;
         };
+        /** PastImportOut */
+        PastImportOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Filename */
+            filename: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "work_orders" | "mes" | "process";
+        };
+        /** PastImportPage */
+        PastImportPage: {
+            /** Items */
+            items: components["schemas"]["PastImportOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** PathItem */
         PathItem: {
             /**
@@ -46882,6 +46972,11 @@ export interface components {
              * @description True when a column mapping must be supplied before importing
              */
             needs_mapping: boolean;
+            /**
+             * Readings
+             * @description Columns that could be read both ways
+             */
+            readings?: components["schemas"]["api__reading_choice__ReadingOut"][];
             /** Rejected */
             rejected: components["schemas"]["RejectedRowOut"][];
             /** Required Fields */
@@ -48397,23 +48492,6 @@ export interface components {
             /** Your Name */
             your_name: string;
         };
-        /** ReadingOut */
-        ReadingOut: {
-            /** By Name */
-            by_name: string;
-            /**
-             * Day
-             * Format: date
-             */
-            day: string;
-            /** Reading */
-            reading: number;
-            /**
-             * Recorded At
-             * Format: date-time
-             */
-            recorded_at: string;
-        };
         /** ReasonIn */
         ReasonIn: {
             /** Reason */
@@ -48510,6 +48588,15 @@ export interface components {
             started_at: string;
             /** Stop Id */
             stop_id: string;
+        };
+        /** RecheckOut */
+        RecheckOut: {
+            /** Compared */
+            compared: number;
+            /** Differences */
+            differences: components["schemas"]["DifferenceOut"][];
+            /** Differing */
+            differing: number;
         };
         /** RecipientIn */
         RecipientIn: {
@@ -55427,6 +55514,11 @@ export interface components {
         StoreroomImportResponse: {
             /** Items */
             items: components["schemas"]["StoreroomItemModel"][];
+            /**
+             * Readings
+             * @default []
+             */
+            readings: components["schemas"]["api__reading_choice__ReadingOut"][];
             /** Rejected */
             rejected: components["schemas"]["RejectedRowOut"][];
         };
@@ -56221,6 +56313,12 @@ export interface components {
             preview_rows: {
                 [key: string]: unknown;
             }[];
+            /**
+             * Readings
+             * @description columns that could be read both ways
+             * @default []
+             */
+            readings: components["schemas"]["api__reading_choice__ReadingOut"][];
             /**
              * Ready
              * @description the import can run with this mapping as it is
@@ -60216,6 +60314,38 @@ export interface components {
              */
             min_days: number;
         };
+        /**
+         * ReadingOut
+         * @description A column that could be read both ways: ``example`` reads as ``value``; the switch would make it ``other``.
+         */
+        api__reading_choice__ReadingOut: {
+            /**
+             * Chosen
+             * @enum {string}
+             */
+            chosen: "." | "," | "month_first" | "day_first";
+            /** Column */
+            column: string;
+            /** Example */
+            example: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "number" | "date";
+            /** Other */
+            other: string;
+            /**
+             * Source
+             * @description choice, column, mixed, hint or default
+             */
+            source: string;
+            /**
+             * Value
+             * @description a plain number or an ISO date
+             */
+            value: string;
+        };
         /** PartOut */
         api__routes__admin_health__PartOut: {
             /** Line */
@@ -61449,6 +61579,11 @@ export interface components {
             layout: "wide" | "long";
             /** Parameters */
             parameters: components["schemas"]["ParameterOut"][];
+            /**
+             * Readings
+             * @description Columns that could be read both ways
+             */
+            readings?: components["schemas"]["api__reading_choice__ReadingOut"][];
             /** Rejected */
             rejected: components["schemas"]["RejectedCellOut"][];
             /** Rejected Rows */
@@ -62228,6 +62363,23 @@ export interface components {
             source: string;
             /** Work Order */
             work_order: string;
+        };
+        /** ReadingOut */
+        api__routes__usage_meters__ReadingOut: {
+            /** By Name */
+            by_name: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Reading */
+            reading: number;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
         };
         /** RecordOut */
         api__routes__walkdowns__RecordOut: {
@@ -71118,6 +71270,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HmiViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_past_imports_imports_recheck_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PastImportPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recheck_import_imports_recheck__kind___import_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "work_orders" | "mes" | "process";
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecheckOut"];
                 };
             };
             /** @description Validation Error */

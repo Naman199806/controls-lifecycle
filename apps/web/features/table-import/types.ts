@@ -2,6 +2,8 @@
  *  in contracts/openapi.json until it is registered in api.main (see the PR's integration notes); these mirror its
  *  pydantic models (TableImport*) field for field. Replace with `components["schemas"]` once regenerated. */
 
+import type { Reading } from "@/features/reading/notes";
+
 export type TableTarget = "stops" | "work_orders" | "production";
 export type ColumnOrigin = "saved" | "header" | "values" | "unplaced" | "ai" | "person";
 export type SavedStatus = "none" | "reused" | "changed";
@@ -33,6 +35,7 @@ export interface TableImportAi {
 }
 
 export interface TableImportPreview {
+  readings?: Reading[];
   line_id: string; line: string; source_name: string; file: TableImportFile; target: TableTarget; target_reason: string;
   targets: { name: TableTarget; label: string }[]; fields: TableImportField[]; columns: TableImportColumn[];
   saved: TableImportSaved; locale: string; date_order: "month_first" | "day_first"; date_order_reason: string;
@@ -58,4 +61,6 @@ export interface TableImportInput {
   locale?: string | null;
   mapping?: Record<string, string> | null;
   idealCycleSeconds?: number | null;
+  decimal?: "." | ",";
+  dateOrder?: "month_first" | "day_first";
 }

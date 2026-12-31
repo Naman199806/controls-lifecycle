@@ -3,6 +3,7 @@
  * can be tried and screenshotted. Detection mirrors parser.workorders.formats loosely; the real
  * parsing, validation and matching happen on the server.
  */
+import { dateNote, decideDates } from "../try/stop-log";
 import { FORMAT_LABELS, PREVIEW_LIMIT } from "./logic";
 import type { ImportOptions, WorkOrder, WorkOrderFormat, WorkOrderImport, WorkOrderPreview } from "./types";
 
@@ -71,7 +72,10 @@ export function mockPreview(text: string, o: ImportOptions): WorkOrderPreview {
   const rejected = needsMapping ? [] : rows
     .filter((r) => !String(r[columnMap.external_id] ?? "").trim() || !String(r[columnMap.opened_at] ?? "").trim())
     .map((r) => ({ row: Number(r.row_number), reason: String(r[columnMap.external_id] ?? "").trim() ? "missing open date" : "missing work order id" }));
+  const opened = rows.map((r) => String(r[columnMap.opened_at] ?? ""));
+  const note = needsMapping ? null : dateNote(columnMap.opened_at, decideDates(opened, o.dayFirst === undefined ? undefined : o.dayFirst ? "day_first" : "month_first"));
   return {
+    readings: note ? [note] : [],
     detected_format: detected?.name ?? null, format, needs_mapping: needsMapping, headers, column_map: columnMap,
     fields: MOCK_FIELDS, required_fields: ["external_id", "opened_at"], rows: rows.slice(0, PREVIEW_LIMIT),
     total_rows: needsMapping ? 0 : rows.length, valid_rows: needsMapping ? 0 : rows.length - rejected.length, rejected,

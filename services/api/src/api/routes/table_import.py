@@ -33,6 +33,7 @@ from pydantic import BaseModel, Field
 from rules import table_mapping as tm
 
 from ..db import tenant_db
+from ..reading_choice import ReadingOut, readings_out
 from ..deps import require
 
 log = logging.getLogger("api.table_import")
@@ -136,6 +137,7 @@ class TableImportAiOut(BaseModel):
 
 
 class TableImportPreviewOut(BaseModel):
+    readings: list[ReadingOut] = Field([], description="columns that could be read both ways")
     line_id: UUID
     line: str
     source_name: str
@@ -326,7 +328,8 @@ def _saved_state(saved: Any, t: AnyTable, target: str) -> tuple[SavedStatus, Tab
 def build_preview(*, f: AnyTableFile, sheet: Optional[str], line_id: Any, line: str, machines: list[tuple[str, str]],
                   aliases: dict[str, str], source_name: str, target: Optional[str], locale: str, saved: Any,
                   person: Optional[dict[str, str]], llm: Any, use_ai: bool,
-                  ideal_cycle_seconds: Optional[float], duration_units: dict[str, str]
+                  ideal_cycle_seconds: Optional[float], duration_units: dict[str, str],
+                  decimal: Optional[str] = None, date_order: Optional[str] = None
                   ) -> tuple[TableImportPreviewOut, Any]:
     """The preview, from what was read and what the line has. Pure apart from the optional AI call."""
     t = f.sheet(sheet)
@@ -381,7 +384,7 @@ def build_preview(*, f: AnyTableFile, sheet: Optional[str], line_id: Any, line: 
     try:
         idx = tm.check_mapping(t.headers, mapping, tgt)
         conv = tm.convert(t, tgt, idx, locale=locale, line_name=line, source_name=source_name,
-                          duration_units=duration_units)
+                          duration_units=duration_units, decimal=decimal, date_order=date_order)
         ms = tm.match_machines(_raw_machines(conv), machines, aliases)
         if tgt == "production" and "ideal_cycle_seconds" not in placed and "ideal_rate_per_hour" not in placed \
                 and not ideal_cycle_seconds:
@@ -404,7 +407,7 @@ def build_preview(*, f: AnyTableFile, sheet: Optional[str], line_id: Any, line: 
         saved=saved_out, locale=locale, date_order=conv.date_order if conv.data_rows else p.date_order,
         date_order_reason=p.date_order_reason, duration_units=conv.duration_units, missing=missing, needs=needs,
         ready=ready and not missing, no_questions=status == "reused" and ready and not person,
-        preview_rows=rows_out, summary=_summary_out(conv), machines=_machines_out(ms), ai=ai_out)
+        readings=readings_out(conv.readings), preview_rows=rows_out, summary=_summary_out(conv), machines=_machines_out(ms), ai=ai_out)
     return out, usage
 
 
@@ -416,7 +419,8 @@ def preview_table(line_id: UUID, file: Optional[UploadFile] = File(None), text: 
                   sheet: Optional[str] = Form(None), locale: Optional[str] = Form(None),
                   mapping: Optional[str] = Form(None), use_ai: bool = Form(True),
                   ideal_cycle_seconds: Optional[float] = Form(None, gt=0, le=86400),
-                  duration_units: Optional[str] = Form(None),
+                  duration_units: Optional[str] = Form(None), decimal: Optional[Literal[".", ","]] = Form(None),
+                  date_order: Optional[Literal["month_first", "day_first"]] = Form(None),
                   principal=Depends(require("ingest:write")), llm=Depends(get_table_mapping_llm)
                   ) -> TableImportPreviewOut:
     f = _read_upload(file, text)
@@ -433,7 +437,8 @@ def preview_table(line_id: UUID, file: Optional[UploadFile] = File(None), text: 
                                aliases=aliases, source_name=name, target=target, locale=loc, saved=saved,
                                person=person, llm=llm, use_ai=use_ai and principal.has_scope("ai:use"),
                                ideal_cycle_seconds=ideal_cycle_seconds,
-                               duration_units=units)
+                               duration_units=units, decimal=decimal or (saved and saved.options.get("decimal")),
+                               date_order=date_order or (saved and saved.options.get("date_order")))
     if usage:
         _log_usage(principal, *usage)
     return out
@@ -445,7 +450,8 @@ def import_table(line_id: UUID, file: Optional[UploadFile] = File(None), text: O
                  sheet: Optional[str] = Form(None), locale: Optional[str] = Form(None),
                  mapping: Optional[str] = Form(None), save_mapping: bool = Form(True),
                  ideal_cycle_seconds: Optional[float] = Form(None, gt=0, le=86400),
-                 duration_units: Optional[str] = Form(None),
+                 duration_units: Optional[str] = Form(None), decimal: Optional[Literal[".", ","]] = Form(None),
+                 date_order: Optional[Literal["month_first", "day_first"]] = Form(None),
                  principal=Depends(require("ingest:write"))) -> TableImportResultOut:
     f = _read_upload(file, text)
     person = _mapping_in(mapping)
@@ -476,7 +482,11 @@ def import_table(line_id: UUID, file: Optional[UploadFile] = File(None), text: O
             idx = tm.check_mapping(t.headers, person, tgt)
         except tm.MappingInvalid as exc:
             raise HTTPException(422, str(exc)) from None
-        conv = tm.convert(t, tgt, idx, locale=loc, line_name=ctx.line, source_name=name, duration_units=units)
+        kept = saved.options if saved is not None else {}
+        chose = bool(decimal or date_order)
+        decimal, date_order = decimal or kept.get("decimal"), date_order or kept.get("date_order")
+        conv = tm.convert(t, tgt, idx, locale=loc, line_name=ctx.line, source_name=name, duration_units=units,
+                          decimal=decimal, date_order=date_order)
         ms = tm.match_machines(_raw_machines(conv), ctx.machines, _aliases(s, ctx.line_id))
         ids = {raw: m.machine_id for raw, m in ms.items() if m.machine_id}
         skipped = [(x.row, x.reason) for x in conv.skipped]
@@ -507,7 +517,8 @@ def import_table(line_id: UUID, file: Optional[UploadFile] = File(None), text: O
             opts = {"locale": loc, "sheet": t.sheet, "duration_units": units}
             if ideal_cycle_seconds:
                 opts["ideal_cycle_seconds"] = ideal_cycle_seconds
-            if used_saved:
+            opts.update({k: v for k, v in (("decimal", decimal), ("date_order", date_order)) if v})
+            if used_saved and not chose:
                 m = saved
             else:
                 m = repo.save(s, ctx.line_id, source_name=name, target=tgt, signature=sig, headers=t.headers,

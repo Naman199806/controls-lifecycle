@@ -10,6 +10,7 @@ import { MachineTabs } from "@/features/machines/machine-tabs";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { explainDrift, getChart, listEvents, listParameters, setSpec, uploadProcessCsv, uploadSpecCsv } from "./api";
+import { ReadingNotes, type Reading, type Switched } from "@/features/reading/notes";
 import { ControlChart } from "./control-chart";
 import {
   AI_LABEL, RULE_LABEL, counts, fileProblem, fmtNum, fmtSpan, fmtTime, importSummary, parseSpec, sortParameters, specText,
@@ -241,7 +242,7 @@ export function ProcessView({ machineId }: { machineId: string }) {
   const events = useLoad(() => listEvents(machineId), [machineId]);
   const [rows, setRows] = useState<ProcessParameter[] | null>(null);
   const [picked, setSelected] = useState<string | null>(null);
-  const [upload, setUpload] = useState<{ busy?: boolean; message?: string; rejected?: string[]; error?: unknown }>({});
+  const [upload, setUpload] = useState<{ busy?: boolean; message?: string; rejected?: string[]; error?: unknown; file?: File; readings?: Reading[] }>({});
   const [chartKey, setChartKey] = useState(0);
   const dataInput = useRef<HTMLInputElement>(null);
   const specInput = useRef<HTMLInputElement>(null);
@@ -253,14 +254,14 @@ export function ProcessView({ machineId }: { machineId: string }) {
 
   function refresh() { setRows(null); params.reload(); events.reload(); setChartKey((k) => k + 1); }
 
-  async function onFile(file: File, kind: "data" | "spec") {
+  async function onFile(file: File, kind: "data" | "spec", pick?: Switched) {
     const problem = fileProblem(file);
     if (problem) { setUpload({ error: new Error(problem) }); return; }
     setUpload({ busy: true });
     try {
       if (kind === "data") {
-        const r = await uploadProcessCsv(machineId, file);
-        setUpload({ message: `${file.name}: ${importSummary(r)}`, rejected: r.rejected.slice(0, 5).map((x) => `Row ${x.row}, ${x.column}: ${x.reason}`) });
+        const r = await uploadProcessCsv(machineId, file, pick);
+        setUpload({ file, readings: r.readings, message: `${file.name}: ${importSummary(r)}`, rejected: r.rejected.slice(0, 5).map((x) => `Row ${x.row}, ${x.column}: ${x.reason}`) });
       } else {
         const r = await uploadSpecCsv(machineId, file);
         setUpload({ message: `${file.name}: spec limits set for ${r.applied.length} parameter${r.applied.length === 1 ? "" : "s"}.`,
@@ -311,6 +312,7 @@ export function ProcessView({ machineId }: { machineId: string }) {
             {upload.message && <p className="text-sm text-ink">{upload.message}</p>}
             {upload.rejected?.map((r) => <p key={r} className="text-xs text-ink-muted">{r}</p>)}
             {upload.error != null && <ErrorNotice error={upload.error} />}
+            <ReadingNotes readings={upload.readings} onSwitch={(s) => { if (upload.file) void onFile(upload.file, "data", s); }} />
           </Card>
         )}
 

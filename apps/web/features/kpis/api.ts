@@ -6,6 +6,9 @@ import { DEMO_LINE_ID, DEMO_LINE_KPIS, DEMO_SUMMARY } from "./demo-data";
 import { emptyLineKpis } from "./logic";
 import type { KpiImport, KpiSummary, LineKpis, MesKind } from "./types";
 
+import { addReading } from "@/features/reading/form";
+import type { Switched } from "@/features/reading/notes";
+
 const enc = encodeURIComponent;
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -31,7 +34,7 @@ export async function getKpiSummary(days = 7): Promise<KpiSummary> {
   return api.get<KpiSummary>("/kpis/summary", { query: { days } });
 }
 
-export async function importMesExport(file: File, kind: MesKind | "auto" = "auto"): Promise<KpiImport> {
+export async function importMesExport(file: File, kind: MesKind | "auto" = "auto", pick?: Switched): Promise<KpiImport> {
   if (!API_CONFIGURED) {
     await pause(400);
     return {
@@ -43,5 +46,5 @@ export async function importMesExport(file: File, kind: MesKind | "auto" = "auto
   const form = new FormData();
   form.append("file", file);
   form.append("kind", kind);
-  return api.post<KpiImport>("/kpis/import", { form });
+  return api.post<KpiImport>("/kpis/import", { form: addReading(form, pick) });
 }

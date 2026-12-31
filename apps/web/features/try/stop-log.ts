@@ -147,6 +147,117 @@ export function mappingReady(m: Mapping): boolean {
   return m.start !== undefined && (m.end !== undefined || m.duration !== undefined);
 }
 
+// ---------- how the plant writes numbers and dates ----------
+// The same rules as packages/parser/src/parser/core/reading.py (brief 394), checked against the same table of
+// examples (packages/parser/tests/fixtures/reading_examples.json). No imports: the public /try page is built from this file.
+
+export type Decimal = "." | ",";
+export type ReadingSource = "choice" | "column" | "mixed" | "hint" | "default";
+export interface NumberReading { decimal: Decimal; source: ReadingSource; example: string | null }
+export interface DateReading { order: DateOrder; source: ReadingSource; example: string | null }
+/** A column a person should look at: `example` reads as `value`; the switch would make it `other`. */
+export interface ColumnNote { column: string; kind: "number" | "date"; chosen: Decimal | DateOrder; source: string; example: string; value: string; other: string }
+
+const GROUP = " '\u2019\u00a0\u202f";
+const PATTERNS: [Decimal, RegExp][] = ([".", ","] as const).map((d) => {
+  const group = `[${d === "." ? "," : "\\."}${GROUP}]`;
+  const mark = d === "." ? "\\." : ",";
+  return [d, new RegExp(`^(?=[0-9]|${mark}[0-9])(?:[1-9][0-9]{0,2}(?:(${group})[0-9]{3}(?:\\1[0-9]{3})*)|[0-9]+)?(?:${mark}[0-9]*)?(?:[eE][+-]?[0-9]+)?$`)];
+});
+
+/** The cell read every way it can be: {decimal mark: value}. Empty when it fits neither. */
+export function numberForms(text: string): Partial<Record<Decimal, number>> {
+  let body = text.trim().replace(/\u2212/g, "-"), negative = false;
+  if (body.length > 2 && body.startsWith("(") && body.endsWith(")")) { negative = true; body = body.slice(1, -1).trim(); }
+  else if (/^[-+]/.test(body)) { negative = body[0] === "-"; body = body.slice(1).trim(); }
+  else if (body.endsWith("-")) { negative = true; body = body.slice(0, -1).trim(); }
+  const out: Partial<Record<Decimal, number>> = {};
+  if (!/[0-9]/.test(body)) return out;
+  for (const [decimal, pattern] of PATTERNS) {
+    if (!pattern.test(body)) continue;
+    const plain = [...body].filter((c) => /[0-9eE+-]/.test(c) || c === decimal).join("").replace(decimal, ".");
+    const v = Number(plain);
+    out[decimal] = negative && v ? -v : v;
+  }
+  return out;
+}
+
+const bare = (text: string) => text.trim().match(/^[\s$€£]*(.*?[0-9)][.,-]?)\s*(?:%|[$€£]|[A-Za-z]{1,8}\.?)?$/)?.[1] ?? text.trim();
+
+export function decideNumbers(values: string[], choice?: Decimal, hint?: Decimal): NumberReading {
+  let point = 0, comma = 0, both: string | null = null;
+  for (const raw of values) {
+    const v = bare(raw), forms = numberForms(v);
+    const p = forms["."], c = forms[","];
+    if (p !== undefined && c === undefined) point++;
+    else if (c !== undefined && p === undefined) comma++;
+    else if (p !== undefined && p !== c && both === null) both = v;
+  }
+  if (choice) return { decimal: choice, source: "choice", example: !(point || comma) || (point && comma) ? both : null };
+  const fallback = hint ?? ".";
+  if (point && comma) return { decimal: comma > point ? "," : point > comma ? "." : fallback, source: "mixed", example: both };
+  if (point || comma) return { decimal: point ? "." : ",", source: "column", example: null };
+  return { decimal: fallback, source: hint ? "hint" : "default", example: both };
+}
+
+/** The number in a cell of a column read this way; null when it fits neither way or not this column. */
+export function readNumber(text: string, r: NumberReading): number | null {
+  const forms = numberForms(text);
+  if (forms[r.decimal] !== undefined) return forms[r.decimal]!;
+  const only = Object.values(forms);
+  return r.source === "mixed" && only.length === 1 ? only[0] : null;
+}
+
+const NUMERIC = /^([0-9]{1,2})([/.\-])([0-9]{1,2})\2([0-9]{4}|[0-9]{2})(?:(?:[ T]+|, *)([0-9]{1,2}):([0-9]{2})(?::([0-9]{2})(?:\.[0-9]+)?)?(?:\s*([AaPp])\.?[Mm]\.?)?)?$/;
+
+export function decideDates(values: string[], choice?: DateOrder, fallback: DateOrder = "month_first"): DateReading {
+  let day = false, month = false, both: string | null = null;
+  for (const v of values) {
+    const m = v.trim().match(NUMERIC);
+    if (!m) continue;
+    const a = +m[1], b = +m[3];
+    if (a > 12 && b <= 12) day = true;
+    if (b > 12 && a <= 12) month = true;
+    if (both === null && a !== b && a >= 1 && a <= 12 && b >= 1 && b <= 12) both = v.trim();
+  }
+  if (choice) return { order: choice, source: "choice", example: day === month ? both : null };
+  if (day && !month) return { order: "day_first", source: "column", example: null };
+  if (month && !day) return { order: "month_first", source: "column", example: null };
+  const dotted = both !== null && both.split(/\s/)[0].includes(".");
+  return { order: dotted ? "day_first" : fallback, source: day ? "mixed" : "default", example: both };
+}
+
+/** a/b/year with an optional time, as milliseconds (clock time taken as UTC). null when it names no real day. */
+export function readNumericDate(text: string, order: DateOrder): number | null {
+  const m = text.trim().match(NUMERIC);
+  if (!m) return null;
+  const a = +m[1], b = +m[3];
+  const [day, month] = order === "day_first" ? [a, b] : [b, a];
+  const year = +m[4] + (m[4].length === 2 ? 2000 : 0);
+  let h = +(m[5] ?? 0);
+  const mi = +(m[6] ?? 0), se = +(m[7] ?? 0);
+  if (m[8]) { if (h < 1 || h > 12) return null; h = (h % 12) + (/p/i.test(m[8]) ? 12 : 0); }
+  if (month < 1 || month > 12 || day < 1 || h > 23 || mi > 59 || se > 59) return null;
+  const ms = Date.UTC(year, month - 1, day, h, mi, se);
+  return new Date(ms).getUTCDate() === day ? ms : null;
+}
+
+const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+
+export function numberNote(column: string, r: NumberReading): ColumnNote | null {
+  if (r.example === null) return null;
+  const forms = numberForms(r.example);
+  return { column, kind: "number", chosen: r.decimal, source: r.source, example: r.example,
+    value: String(forms[r.decimal]), other: String(forms[r.decimal === "." ? "," : "."]) };
+}
+
+export function dateNote(column: string, r: DateReading): ColumnNote | null {
+  if (r.example === null) return null;
+  const value = readNumericDate(r.example, r.order), other = readNumericDate(r.example, r.order === "day_first" ? "month_first" : "day_first");
+  return value === null || other === null ? null
+    : { column, kind: "date", chosen: r.order, source: r.source, example: r.example, value: isoDay(value), other: isoDay(other) };
+}
+
 // ---------- values ----------
 
 /** Milliseconds as if the clock time were UTC (no time zone is guessed; only differences and dates are used). */
@@ -155,38 +266,29 @@ export function parseTime(v: string, order: DateOrder): number | null {
   if (!s) return null;
   if (/^\d{5}(\.\d+)?$/.test(s)) { const n = Number(s); return n > 30000 && n < 80000 ? Math.round((n - 25569) * 86_400_000 / 60_000) * 60_000 : null; }
   const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
-  let y: number, mo: number, da: number, rest: string;
-  if (iso) { y = +iso[1]; mo = +iso[2]; da = +iso[3]; rest = iso[4] ? `${iso[4]}:${iso[5]}${iso[6] ? ":" + iso[6] : ""}` : ""; }
-  else {
-    const m = s.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2,4})(?:[ T,]+(.*))?$/);
-    if (!m) return null;
-    const a = +m[1], b = +m[2];
-    [mo, da] = order === "month_first" ? [a, b] : [b, a];
-    y = +m[3] < 100 ? 2000 + +m[3] : +m[3];
-    rest = m[4] ?? "";
-  }
-  let h = 0, mi = 0, se = 0;
-  if (rest) {
-    const t = rest.trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp][Mm])?/);
-    if (!t) return null;
-    h = +t[1]; mi = +t[2]; se = t[3] ? +t[3] : 0;
-    if (t[4]) { const pm = /p/i.test(t[4]); if (h === 12) h = pm ? 12 : 0; else if (pm) h += 12; }
-  }
+  if (!iso) return readNumericDate(s, order);
+  const y = +iso[1], mo = +iso[2], da = +iso[3], h = +(iso[4] ?? 0), mi = +(iso[5] ?? 0);
   if (mo < 1 || mo > 12 || da < 1 || da > 31 || h > 23 || mi > 59) return null;
-  const ms = Date.UTC(y, mo - 1, da, h, mi, se);
+  const ms = Date.UTC(y, mo - 1, da, h, mi, +(iso[6] ?? 0));
   return new Date(ms).getUTCMonth() === mo - 1 ? ms : null;
 }
 
 /** Minutes from "30", "00:30:00", "12 min", "1h 5m"; a header that says seconds or hours changes the unit. */
-export function parseDuration(v: string, header: string): number | null {
-  // "12,5" is twelve and a half; "1,250" is a thousand and more
-  const s = v.trim().toLowerCase().replace(/(\d),(\d{1,2})(?!\d)/g, "$1.$2");
-  if (!s) return null;
+export function parseDuration(v: string, header: string, reading: NumberReading = decideNumbers([v])): number | null {
+  // every number in the cell is read the way its column writes numbers
+  let misfit = false;
+  const s = v.trim().toLowerCase().replace(/\d(?:[\d.,'\u2019 ]*\d)?/g, (token) => {
+    if (/^\d+$/.test(token) || !Object.keys(numberForms(token)).length) return token;
+    const got = readNumber(token, reading);
+    if (got === null) misfit = true;
+    return got === null ? token : String(got);
+  });
+  if (!s || misfit) return null;
   const hms = s.match(/^(\d+):(\d{2})(?::(\d{2}))?$/);
   if (hms) return +hms[1] * 60 + +hms[2] + (hms[3] ? +hms[3] / 60 : 0);
   const hm = s.match(/^(?:(\d+(?:\.\d+)?)\s*h(?:ours?|rs?)?)?\s*(?:(\d+(?:\.\d+)?)\s*m(?:in(?:ute)?s?)?)?$/);
   if (hm && (hm[1] || hm[2])) return Number(hm[1] ?? 0) * 60 + Number(hm[2] ?? 0);
-  const n = Number(s.replace(/,/g, ""));
+  const n = Number(s);
   if (!Number.isFinite(n)) return null;
   const h = norm(header);
   if (/\b(sec|secs|seconds)\b/.test(h)) return n / 60;
@@ -203,6 +305,8 @@ export interface StopLogResult {
   rowsRead: number; stops: number; totalMinutes: number; mttrMinutes: number;
   perDay: DayLoss[]; baseline: { from: string; to: string; days: number; minutesPerDay: number };
   biggest: RepeatLoss | null; skipped: Skipped[];
+  /** How the date order was settled, and the columns that could be read both ways. */
+  order: DateOrder; readings: ColumnNote[];
 }
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -211,9 +315,15 @@ const MAX_STOP_MINUTES = 24 * 60;
 
 /** Rows after the header, the chosen columns, the date order: the stops that count, and every row that does not, with why.
  *  `row` numbers are the file's own (1 = first line), so a person can find them. Blank lines are not rows. */
-export function analyze(rows: string[][], headerRow: number, map: Mapping, order: DateOrder): StopLogResult {
+export function analyze(rows: string[][], headerRow: number, map: Mapping, chosenOrder?: DateOrder, chosenDecimal?: Decimal): StopLogResult {
   const headers = rows[headerRow] ?? [];
   const get = (r: string[], f: FieldKey) => (map[f] === undefined ? "" : (r[map[f] as number] ?? "").trim());
+  const column = (f: FieldKey) => rows.slice(headerRow + 1).map((r) => get(r, f));
+  const dates = decideDates([...column("start"), ...column("end")], chosenOrder);
+  const order = dates.order;
+  const numbers = decideNumbers(column("duration"), chosenDecimal);
+  const readings = [map.start === undefined ? null : dateNote(headers[map.start] ?? "", dates),
+    map.duration === undefined ? null : numberNote(headers[map.duration] ?? "", numbers)].filter((n): n is ColumnNote => n !== null);
   const seen = new Map<string, number>();
   const skipped: Skipped[] = [];
   const stops: { start: number; minutes: number; machine: string; reason: string }[] = [];
@@ -232,7 +342,7 @@ export function analyze(rows: string[][], headerRow: number, map: Mapping, order
       if (end < start) { skipped.push({ row, reason: "ends before it starts" }); continue; }
       minutes = (end - start) / 60_000;
     } else if (map.duration !== undefined) {
-      minutes = parseDuration(get(r, "duration"), headers[map.duration] ?? "");
+      minutes = parseDuration(get(r, "duration"), headers[map.duration] ?? "", numbers);
     }
     if (minutes === null) { skipped.push({ row, reason: map.end !== undefined ? "no end time or duration" : "no duration" }); continue; }
     if (minutes <= 0) { skipped.push({ row, reason: "zero minutes" }); continue; }
@@ -274,5 +384,6 @@ export function analyze(rows: string[][], headerRow: number, map: Mapping, order
     baseline: { from: perDay[0]?.date ?? "", to: perDay[perDay.length - 1]?.date ?? "", days: perDay.length, minutesPerDay: perDay.length ? r1(total / perDay.length) : 0 },
     biggest: repeats[0] ? { ...repeats[0], minutes: r1(repeats[0].minutes) } : null,
     skipped,
+    order, readings,
   };
 }

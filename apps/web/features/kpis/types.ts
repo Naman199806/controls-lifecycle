@@ -1,4 +1,6 @@
 import type { PartsNotRead } from "../parts-read/logic";
+import type { Reading } from "@/features/reading/notes";
+
 /**
  * Line KPI API shapes. They mirror the pydantic models in services/api/src/api/routes/kpis.py.
  * Swap these for `components["schemas"][...]` from lib/api/schema.d.ts once main.py registers the
@@ -112,6 +114,7 @@ export interface KpiSummary {
 }
 
 export interface KpiImport {
+  readings?: Reading[];
   id: string;
   filename: string;
   kind: MesKind;

@@ -7,6 +7,9 @@ import type {
 } from "./types";
 import { AI_LABEL } from "./logic";
 
+import { addReading } from "@/features/reading/form";
+import type { Switched } from "@/features/reading/notes";
+
 const enc = encodeURIComponent;
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let db: MockProcessDb | null = null;
@@ -36,11 +39,11 @@ export async function listEvents(machineId: string, parameterId?: string): Promi
   return (await api.get<EventPage>(`/machines/${enc(machineId)}/process/events`, { query: { limit: 100, parameter_id: parameterId } })).items;
 }
 
-export async function uploadProcessCsv(machineId: string, file: File): Promise<ProcessImportResult> {
+export async function uploadProcessCsv(machineId: string, file: File, pick?: Switched): Promise<ProcessImportResult> {
   if (!API_CONFIGURED) { await pause(500); return mockProcess.importCsv(mock(), machineId, file.name, await file.text()); }
   const form = new FormData();
   form.append("file", file);
-  return api.post<ProcessImportResult>(`/machines/${enc(machineId)}/process/import`, { form });
+  return api.post<ProcessImportResult>(`/machines/${enc(machineId)}/process/import`, { form: addReading(form, pick) });
 }
 
 export async function uploadSpecCsv(machineId: string, file: File): Promise<SpecImportResult> {

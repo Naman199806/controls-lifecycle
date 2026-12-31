@@ -169,7 +169,8 @@ def ingest_into_machine(self, document_ref: str, filename: str, machine_id: str,
 @app.task(bind=True, name="worker.import_work_orders", acks_late=True)
 def import_work_orders(self, document_ref: str, filename: str, user_id: str, request_id: str, tenant_id: str,
                        format: Optional[str] = None, column_map: Optional[dict] = None,  # noqa: A002
-                       day_first: Optional[bool] = None, job_id: Optional[str] = None) -> dict:
+                       day_first: Optional[bool] = None, job_id: Optional[str] = None,
+                       decimal: Optional[str] = None) -> dict:
     """Large CMMS export: parse, match and store work orders (tenant session, RLS). Read-only toward the CMMS."""
     def work() -> dict:
         import store
@@ -179,7 +180,7 @@ def import_work_orders(self, document_ref: str, filename: str, user_id: str, req
         try:
             with store.tenant_session(_store_engine(), tenant_id, user_id) as s:
                 imp = store.work_orders.import_csv(s, data, PurePath(filename).name, format=format,
-                                                   column_map=column_map, day_first=day_first)
+                                                   column_map=column_map, day_first=day_first, decimal=decimal)
         except WorkOrderParseError as exc:
             raise PermanentJobError(str(exc), exc.code) from exc
         return _to_dict(imp)

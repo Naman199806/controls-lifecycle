@@ -35,7 +35,8 @@ test("mappingProblems names what is missing", () => {
 });
 
 test("optionFields drops empty mappings and sends day_first only when set", () => {
-  assert.deepEqual(optionFields({ format: "auto", columnMap: { asset_ref: "" }, dayFirst: false }), { format: "auto" });
+  assert.deepEqual(optionFields({ format: "auto", columnMap: { asset_ref: "" } }), { format: "auto" });
+  assert.deepEqual(optionFields({ format: "auto", columnMap: {}, dayFirst: false, decimal: "," }), { format: "auto", day_first: "false", decimal: "," });
   assert.deepEqual(optionFields({ format: "generic", columnMap: { external_id: "Ticket" }, dayFirst: true }),
     { format: "generic", column_map: '{"external_id":"Ticket"}', day_first: "true" });
 });

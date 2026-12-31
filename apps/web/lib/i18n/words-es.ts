@@ -20,5 +20,6 @@ import changeovervalues from "../../messages/changeovervalues/es.json" with { ty
 import signin from "../../messages/signin/es.json" with { type: "json" };
 import setup from "../../messages/setup/es.json" with { type: "json" };
 import upload from "../../messages/upload/es.json" with { type: "json" };
+import reading from "../../messages/reading/es.json" with { type: "json" };
 
-export const spanish: Record<string, string> = { ...es, ...floor, ...connect, ...counter, ...kpilive, ...partsread, ...ophome, ...machinetest, ...identity, ...apikeys, ...source, ...shell, ...settingsnav, ...rawkept, ...beforevisit, ...changeovervalues, ...signin, ...setup, ...upload };
+export const spanish: Record<string, string> = { ...es, ...floor, ...connect, ...counter, ...kpilive, ...partsread, ...ophome, ...machinetest, ...identity, ...apikeys, ...source, ...shell, ...settingsnav, ...rawkept, ...beforevisit, ...changeovervalues, ...signin, ...setup, ...upload, ...reading };

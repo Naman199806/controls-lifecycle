@@ -1,0 +1,20 @@
+{
+  "reading.title": "Revise cómo se lee este archivo",
+  "reading.number": "{column}: {example} se lee como {value}.",
+  "reading.date": "{column}: {example} se lee como {value}.",
+  "reading.switch": "Leerlo como {other}",
+  "reading.before_title": "Archivos leídos antes",
+  "reading.before_body": "Los números y las fechas ahora se leen por columna completa. Los archivos no se guardaron: elija uno otra vez para ver qué cambiaría. No se cambia nada de lo guardado.",
+  "reading.before_none": "Ninguna importación anterior tiene números ni fechas.",
+  "reading.before_sample": "Datos de ejemplo",
+  "reading.before_choose": "Comparar {file}",
+  "reading.before_compare": "Comparar con el archivo",
+  "reading.before_checking": "Comparando",
+  "reading.before_same": "{compared} valores guardados comparados. Ninguno cambiaría.",
+  "reading.before_differs": "Cambiarían {differing} de {compared} valores guardados.",
+  "reading.before_nothing": "Nada de este archivo coincide con lo guardado, así que no se pudo comparar.",
+  "reading.before_row": "Fila {row}, {field}: guardado {stored}, ahora {new}",
+  "reading.before_refused": "no se lee",
+  "reading.before_failed": "No se pudo comparar ese archivo.",
+  "reading.before_more": "Mostrar importaciones anteriores"
+}

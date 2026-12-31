@@ -5,6 +5,7 @@ import { Badge, Button, Card, CardHeader, Field, Select } from "@/components/ui/
 import { NameQuestions } from "@/features/add-files/name-questions";
 import { useHandoff } from "@/features/add-files/use-handoff";
 import { importMesExport } from "./api";
+import { ReadingNotes, type Switched } from "@/features/reading/notes";
 import { fileProblem } from "./logic";
 import type { KpiImport, MesKind } from "./types";
 import { Needs } from "@/features/write-access/needs";
@@ -19,11 +20,11 @@ export function MesImportCard({ onImported }: { onImported: () => void }) {
   const problem = file ? fileProblem(file) : null;
   useHandoff("mes", (f) => { setFile(f); setResult(null); setError(null); });
 
-  async function upload() {
+  async function upload(pick?: Switched) {
     if (!file || problem) return;
     setBusy(true); setError(null); setResult(null);
     try {
-      setResult(await importMesExport(file, kind));
+      setResult(await importMesExport(file, kind, pick));
       onImported();
     } catch (e) {
       setError(e);
@@ -53,13 +54,14 @@ export function MesImportCard({ onImported }: { onImported: () => void }) {
           </Field>
         </div>
         {file && <p className="w-full text-xs text-ink-muted">Chosen: {file.name}</p>}
-        <Button variant="primary" disabled={!file || !!problem || busy} onClick={upload}>{busy ? "Importing…" : "Import file"}</Button>
+        <Button variant="primary" disabled={!file || !!problem || busy} onClick={() => void upload()}>{busy ? "Importing…" : "Import file"}</Button>
       </div>
       </Needs>
       {problem && <p className="px-4 pb-3 text-sm text-danger">{problem}</p>}
       {error != null && <div className="px-4 pb-3"><ErrorNotice error={error} /></div>}
       {result && <ImportResult r={result} />}
-      {result && result.unmatched.length > 0 && <Unmatched r={result} onAgain={upload} />}
+      {!!result?.readings?.length && <div className="px-4 pb-3"><ReadingNotes readings={result.readings} disabled={busy} onSwitch={(s) => void upload(s)} /></div>}
+      {result && result.unmatched.length > 0 && <Unmatched r={result} onAgain={() => void upload()} />}
     </Card>
   );
 }

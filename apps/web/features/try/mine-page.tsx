@@ -5,9 +5,10 @@ import { useMemo, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, Field, Input, Select, Stat, Table, Td, Th } from "@/components/ui/primitives";
 import { saveHandoff, signupHref } from "./handoff";
+import { ReadingNotes } from "@/features/reading/notes";
 import { SourceLabel } from "./source-label";
 import {
-  FIELDS, analyze, autoMap, findHeader, mappingReady, readFile, type DateOrder, type FieldKey, type Mapping, type StopLogResult,
+  FIELDS, analyze, autoMap, findHeader, mappingReady, readFile, type DateOrder, type Decimal, type FieldKey, type Mapping, type StopLogResult,
 } from "./stop-log";
 
 const NONE = "-1";
@@ -84,12 +85,13 @@ export default function MinePage() {
   const [rows, setRows] = useState<string[][] | null>(null);
   const [headerRow, setHeaderRow] = useState(0);
   const [map, setMap] = useState<Mapping>({});
-  const [order, setOrder] = useState<DateOrder>("month_first");
+  const [order, setOrder] = useState<DateOrder>();
+  const [decimal, setDecimal] = useState<Decimal>();
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
 
   async function choose(f: File | null) {
-    setFile(f); setRows(null); setError(null);
+    setFile(f); setRows(null); setError(null); setOrder(undefined); setDecimal(undefined);
     if (!f) return;
     setBusy(true);
     try {
@@ -100,7 +102,7 @@ export default function MinePage() {
   }
 
   const headers = rows?.[headerRow] ?? [];
-  const result = useMemo(() => (rows && mappingReady(map) ? analyze(rows, headerRow, map, order) : null), [rows, headerRow, map, order]);
+  const result = useMemo(() => (rows && mappingReady(map) ? analyze(rows, headerRow, map, order, decimal) : null), [rows, headerRow, map, order, decimal]);
   const sample = rows?.slice(headerRow + 1, headerRow + 6) ?? [];
 
   return (
@@ -122,7 +124,7 @@ export default function MinePage() {
             </Field>
           </div>
           <Field label="How the plant writes dates">
-            <Select aria-label="Date order" value={order} onChange={(e) => setOrder(e.target.value as DateOrder)}>
+            <Select aria-label="Date order" value={order ?? result?.order ?? "month_first"} onChange={(e) => setOrder(e.target.value as DateOrder)}>
               <option value="month_first">Month first: 11/02/2026 is Nov 2</option>
               <option value="day_first">Day first: 02/11/2026 is Nov 2</option>
             </Select>
@@ -155,6 +157,7 @@ export default function MinePage() {
           </div>
         </Card>
       )}
+      {result && <ReadingNotes readings={result.readings} onSwitch={(s) => { if (s.decimal) setDecimal(s.decimal); if (s.dateOrder) setOrder(s.dateOrder); }} />}
       {result && file && rows && <Result r={result} file={file} />}
     </main>
   );

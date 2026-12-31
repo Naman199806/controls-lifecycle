@@ -11,6 +11,7 @@ import { UnsavedGuard } from "@/components/form";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, ButtonLink, Card, Field, Input, Select, Skeleton, Stat, Table, Td, Th, cx } from "@/components/ui/primitives";
 import { importTable, previewTable } from "./api";
+import { ReadingNotes, type Switched } from "@/features/reading/notes";
 import { TemplatePicker } from "./template-picker";
 import { NameQuestions } from "@/features/add-files/name-questions";
 import type { ImportTemplate } from "@/features/pilot-ready/types";
@@ -39,14 +40,15 @@ export function TableImportView({ lineId, lineName }: { lineId: string; lineName
   const [preview, setPreview] = useState<TableImportPreview | null>(null);
   const [result, setResult] = useState<TableImportResult | null>(null);
   const [busy, setBusy] = useState<"read" | "import" | null>(null);
+  const [picked, setPicked] = useState<Switched>({});
   const [error, setError] = useState<unknown>(null);
 
   const name = sourceName.trim() || file?.name || "Pasted query result";
-  const input = (extra: { target?: TableTarget | null; sheet?: string | null; mapping?: Record<string, string> | null } = {}) => ({
+  const input = (extra: { target?: TableTarget | null; sheet?: string | null; mapping?: Record<string, string> | null } & Switched = {}) => ({
     file: mode === "file" ? file : null, text: mode === "paste" ? text : undefined, sourceName: name, locale,
     target: extra.target !== undefined ? extra.target : target, sheet: extra.sheet !== undefined ? extra.sheet : sheet,
     mapping: extra.mapping !== undefined ? extra.mapping : (Object.keys(edits).length ? edits : null),
-    idealCycleSeconds: ideal,
+    idealCycleSeconds: ideal, ...picked, ...extra,
   });
 
   async function read(extra: Parameters<typeof input>[0] = {}) {
@@ -150,7 +152,7 @@ export function TableImportView({ lineId, lineName }: { lineId: string; lineName
           checked={checked} setChecked={setChecked} open={open} canImport={canImport} onImport={doImport} onChoose={choose}
           onTarget={(t) => { setTarget(t); setEdits({}); read({ target: t, mapping: null }); }}
           onSheet={(s) => { setSheet(s); setEdits({}); read({ sheet: s, mapping: null }); }}
-          onRefresh={() => read()} />
+          onRefresh={() => read()} onReading={(s) => { setPicked((p) => ({ ...p, ...s })); void read(s); }} />
       )}
 
       {result && <ResultPanel r={result} lineId={lineId} onAnother={() => { setResult(null); setPreview(null); setFile(null); setText(""); setEdits({}); }} />}
@@ -159,7 +161,8 @@ export function TableImportView({ lineId, lineName }: { lineId: string; lineName
 }
 
 function PreviewPanel({ lineId, p, columns, lineName, busy, ideal, setIdeal, checked, setChecked, open, canImport, onImport, onChoose,
-  onTarget, onSheet, onRefresh }: { lineId: string;
+  onTarget, onSheet, onRefresh, onReading }: { lineId: string;
+  onReading: (s: Switched) => void;
   p: TableImportPreview; columns: TableImportColumn[]; lineName?: string | null; busy: "read" | "import" | null;
   ideal: number | null; setIdeal: (n: number | null) => void; checked: boolean; setChecked: (b: boolean) => void;
   open: string[]; canImport: boolean; onImport: () => void; onChoose: (h: string, f: string) => void;
@@ -195,6 +198,7 @@ function PreviewPanel({ lineId, p, columns, lineName, busy, ideal, setIdeal, che
           </div>
         </div>
         <p className="mt-2 text-xs text-ink-faint">Why: {p.target_reason}. Dates: {p.date_order === "day_first" ? "day first" : "month first"} ({p.date_order_reason}).</p>
+        <div className="mt-2 empty:hidden"><ReadingNotes readings={p.readings} disabled={busy != null} onSwitch={onReading} /></div>
         {personalDataColumns(p.columns).length > 0 && (
           <p role="alert" data-testid="personal-data-warning" className="mt-2 rounded-lg border border-danger/40 bg-danger/5 px-3 py-2 text-sm text-danger">
             Remove personal data before importing: {personalDataColumns(p.columns).join(", ")} looks like people&apos;s names.

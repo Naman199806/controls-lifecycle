@@ -1,0 +1,20 @@
+{
+  "reading.title": "Check how this file is read",
+  "reading.number": "{column}: {example} read as {value}.",
+  "reading.date": "{column}: {example} read as {value}.",
+  "reading.switch": "Read it as {other}",
+  "reading.before_title": "Files read before",
+  "reading.before_body": "Numbers and dates are now read a whole column at a time. The files were not kept, so choose one again to see what would differ. Nothing stored is changed.",
+  "reading.before_none": "No earlier imports hold numbers or dates.",
+  "reading.before_sample": "Sample data",
+  "reading.before_choose": "Compare {file}",
+  "reading.before_compare": "Compare with the file",
+  "reading.before_checking": "Comparing",
+  "reading.before_same": "{compared} stored values compared. None would differ.",
+  "reading.before_differs": "{differing} of {compared} stored values would differ.",
+  "reading.before_nothing": "Nothing in this file matches what was stored, so it could not be compared.",
+  "reading.before_row": "Row {row}, {field}: stored {stored}, now {new}",
+  "reading.before_refused": "not read",
+  "reading.before_failed": "That file could not be compared.",
+  "reading.before_more": "Show older imports"
+}

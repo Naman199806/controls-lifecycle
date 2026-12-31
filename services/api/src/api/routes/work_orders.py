@@ -25,6 +25,7 @@ from pydantic import BaseModel, Field
 
 from ..db import tenant_db
 from ..deps import MAX_BYTES, read_upload, require
+from ..reading_choice import ReadingOut, csv_headers, decimal_field, format_key, keep, readings_out, with_kept
 from .jobs import JobAccepted, _accept, _idem, _store_document
 
 router = APIRouter(tags=["work-orders"])
@@ -34,7 +35,7 @@ SYNC_MAX_BYTES = 1024 * 1024        # bigger uploads are imported by the worker
 PREVIEW_ROWS = 20
 MAX_REJECTED_SHOWN = 200
 _EXTS = {".csv", ".txt"}
-_FIELDS = ("format", "column_map", "day_first")
+_FIELDS = ("format", "column_map", "day_first", "decimal")
 
 Format = Literal["maximo", "sap_pm", "fiix", "maintainx", "generic"]
 
@@ -52,6 +53,7 @@ class FormatOut(BaseModel):
 
 
 class PreviewOut(BaseModel):
+    readings: list[ReadingOut] = Field(default_factory=list, description="Columns that could be read both ways")
     detected_format: Optional[Format] = Field(description="Format detected from headers; null means generic")
     format: Format
     needs_mapping: bool = Field(description="True when a column mapping must be supplied before importing")
@@ -160,7 +162,7 @@ def _options(filename: str, fields: dict[str, str]) -> dict[str, Any]:
     day_first = None
     if fields.get("day_first"):
         day_first = fields["day_first"].strip().lower() in ("1", "true", "yes", "on")
-    return {"format": fmt, "column_map": column_map or None, "day_first": day_first}
+    return {"format": fmt, "column_map": column_map or None, "day_first": day_first, "decimal": decimal_field(fields)}
 
 
 # ---- routes -------------------------------------------------------------------------------
@@ -169,7 +171,15 @@ def _options(filename: str, fields: dict[str, str]) -> dict[str, Any]:
 async def preview_work_orders(request: Request, principal=Depends(require("ingest:write"))) -> PreviewOut:
     filename, data, fields = await read_upload(request, MAX_BYTES, fields=_FIELDS)
     opts = _options(filename, fields)
-    return await run_in_threadpool(_preview, data, opts)
+    return await run_in_threadpool(_preview_kept, principal, data, opts)
+
+
+def _key(data: bytes) -> str:
+    return format_key("work_orders", csv_headers(data))
+
+
+def _preview_kept(principal, data: bytes, opts: dict[str, Any]) -> PreviewOut:
+    return _preview(data, with_kept(principal, _key(data), opts))
 
 
 def _preview(data: bytes, opts: dict[str, Any]) -> PreviewOut:
@@ -191,7 +201,7 @@ def _preview(data: bytes, opts: dict[str, Any]) -> PreviewOut:
         return PreviewOut(**base, format=opts["format"] or detected or "generic", needs_mapping=True,
                           column_map=opts["column_map"] or {}, total_rows=0, valid_rows=0, rejected=[])
     return PreviewOut(**base, format=r.format, needs_mapping=False, column_map=r.column_map,
-                      total_rows=r.total_rows, valid_rows=len(r.orders),
+                      total_rows=r.total_rows, valid_rows=len(r.orders), readings=readings_out(r.readings),
                       rejected=[RejectedRowOut(row=x.row_number, reason=x.reason)
                                 for x in r.rejected[:MAX_REJECTED_SHOWN]])
 
@@ -203,20 +213,28 @@ async def import_work_orders(request: Request, idempotency_key: Optional[str] = 
     idem = _idem(idempotency_key)
     filename, data, fields = await read_upload(request, MAX_BYTES, fields=_FIELDS)
     opts = _options(filename, fields)
+    asked, opts = opts, await run_in_threadpool(with_kept, principal, _key(data), opts)
     if len(data) > SYNC_MAX_BYTES:
+        await run_in_threadpool(_keep, principal, _key(data), asked)
         ref = await run_in_threadpool(_store_document, data, filename, principal.tenant_id)
         params = {"document_ref": ref, "filename": filename, "user_id": principal.user_id, **opts}
         accepted = await _accept(JOB_KIND, params, idem, principal.tenant_id)
         return JSONResponse(status_code=202, content=accepted.model_dump())
-    return await run_in_threadpool(_import_sync, principal, data, filename, opts)
+    return await run_in_threadpool(_import_sync, principal, data, filename, opts, asked)
 
 
-def _import_sync(principal, data: bytes, filename: str, opts: dict[str, Any]) -> ImportOut:
+def _keep(principal, key: str, asked: dict[str, Any]) -> None:
+    with tenant_db(principal) as s:
+        keep(s, key, asked)
+
+
+def _import_sync(principal, data: bytes, filename: str, opts: dict[str, Any], asked: dict[str, Any]) -> ImportOut:
     from parser.workorders import import_work_orders_csv
     from store import work_orders
 
     result = import_work_orders_csv(data, **opts)  # parse errors -> 422 before a session opens
     with tenant_db(principal) as s:
+        keep(s, _key(data), asked)
         return _import_out(work_orders.save_import(s, PurePath(filename).name, result))
 
 
