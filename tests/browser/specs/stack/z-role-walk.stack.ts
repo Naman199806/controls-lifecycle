@@ -109,7 +109,8 @@ export type Refusal = { role: string; page: string; status: number; method: stri
 async function signIn(browser: Browser, email: string) {
   const context = await browser.newContext({ baseURL: WEB });
   const page = await context.newPage();
-  await page.goto("/login");
+  await page.goto("/plants");                                 // the redirect is the app's own: the form is live by then
+  await expect(page).toHaveURL(/\/login/);
   await page.getByLabel("Work email").fill(email);
   await page.getByRole("button", { name: "Email me a sign-in link" }).click();
   let link = "";
