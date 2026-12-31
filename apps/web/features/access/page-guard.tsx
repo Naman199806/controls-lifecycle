@@ -20,19 +20,18 @@ import { isPublicPath } from "@/lib/auth/paths";
 import { needsOnboarding } from "@/features/tenants/logic";
 import { gateForPath } from "@/features/write-access/logic";
 import { Needs } from "@/features/write-access/needs";
-import { demoView, getAccess, requestAccess, type AccessRequested } from "./api";
+import { demoView, requestAccess, type AccessRequested } from "./api";
 import { accessForPath, isWriteLabel, openToAll, pageForPath, type AccessView } from "./logic";
 import { setAccessView } from "./store";
-import { createViewCache } from "./view-cache";
+import { cache, viewFor } from "./viewer";
 
-const cache = createViewCache(getAccess, () => (typeof window === "undefined" ? null : window.sessionStorage));
 const SHAPES: Record<string, PageShape> = { home: "cards", "my-lines": "cards", me: "tiles", "my-line": "detail", plant: "detail", tickets: "list" };
 
 /**
  * The viewer: computed from the persona switcher in the demo, else asked of the server. The last answer of this browser
  * session is used at once (brief 239) and refreshed behind the page.
  */
-function useViewer(needed: boolean): { view: AccessView | null; failed: boolean } {
+function useViewer(needed: boolean, pathname: string): { view: AccessView | null; failed: boolean } {
   const { profile } = usePersona();
   const { active, userId } = useTenant();
   const [failedFor, setFailedFor] = useState<string | null>(null);
@@ -40,6 +39,7 @@ function useViewer(needed: boolean): { view: AccessView | null; failed: boolean 
   const cacheKey = userId ? `${userId}:${tenant}` : null;
   const persona = profile?.persona;
   const asked = useRef<{ key: string; persona: string | undefined } | null>(null);
+
   const demo = useMemo(() => (!API_CONFIGURED && profile ? demoView(profile) : null), [profile]);
   const cached = useSyncExternalStore(cache.subscribe, () => (cacheKey ? cache.read(cacheKey) : null), () => null);
 
@@ -49,12 +49,12 @@ function useViewer(needed: boolean): { view: AccessView | null; failed: boolean 
     // Brief 384: the persona arriving after the question is not a reason to ask again; a changed one is.
     const before = asked.current;
     asked.current = { key: cacheKey, persona };
-    if (before?.key === cacheKey && (before.persona === undefined || before.persona === persona)) return;
-    cache.load(cacheKey).then(
+    const changed = before?.key === cacheKey && before.persona !== undefined && before.persona !== persona;
+    viewFor(cacheKey, pathname, changed).then(
       () => setFailedFor(null),
       () => setFailedFor(cacheKey),
     );
-  }, [needed, cacheKey, persona]);
+  }, [needed, cacheKey, persona, pathname]);
 
   // Hovering or focusing a menu link gets the answer ready before the click.
   useEffect(() => {
@@ -93,7 +93,7 @@ export function PageGuard({ children }: { children: ReactNode }) {
   const open = useOpen(pathname);
   // A public page is opened by its token or by anyone: there is no viewer to ask about.
   const key = !open || (AUTH_ENABLED && isPublicPath(pathname)) ? null : pageForPath(pathname);
-  const { view, failed } = useViewer(key !== null);
+  const { view, failed } = useViewer(key !== null, pathname);
   const found = key && view ? accessForPath(pathname, view) : null;
   const waiting = !!key && !view && !failed && !openToAll(key);
 

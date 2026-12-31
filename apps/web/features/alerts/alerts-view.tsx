@@ -18,6 +18,7 @@ import {
 import { scenarioFrom } from "./mock";
 import type { Alert, AlertFilter } from "./types";
 import { PartChip } from "@/components/parts/part-chip";
+import { MayRead } from "@/features/access/may-read";
 
 /** /alerts: what changed in the installed base, newest first, with the weekly digest setting. */
 export function AlertsView({ mock }: { mock?: string | null }) {
@@ -106,7 +107,7 @@ export function AlertsView({ mock }: { mock?: string | null }) {
       )}
       {actionError != null && <ErrorNotice error={actionError} className="mb-4" />}
 
-      <LiveAlertsPanel />
+      <MayRead read="/lines/{line_id}/live-alerts"><LiveAlertsPanel /></MayRead>
 
       <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-5">
         {counts ? <>

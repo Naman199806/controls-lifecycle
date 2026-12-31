@@ -10,6 +10,7 @@ import { useLoad } from "@/features/plants/use-load";
 import { getPortfolio } from "@/features/portfolio/api";
 import { parseFilters, visibleLines, visiblePlants } from "@/features/portfolio/logic";
 import { Explainer, ExportBar, FilterBar, LineTable, PlantTable } from "@/features/portfolio/views";
+import { MayRead, NotForYou } from "@/features/access/may-read";
 
 function Portfolio() {
   const filters = parseFilters(useSearchParams());
@@ -35,5 +36,5 @@ function Portfolio() {
 }
 
 export default function PortfolioPage() {
-  return <Suspense fallback={<SkeletonRows rows={6} />}><Portfolio /></Suspense>;
+  return <MayRead read="/portfolio" otherwise={<NotForYou />}><Suspense fallback={<SkeletonRows rows={6} />}><Portfolio /></Suspense></MayRead>;
 }

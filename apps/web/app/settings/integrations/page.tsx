@@ -6,6 +6,7 @@ import { IntegrationsView } from "@/features/integrations/integrations-view";
 import { SetupView } from "@/features/integrations/setup-view";
 import { guideFor } from "@/features/integrations/vendors";
 import { ListSkeleton } from "@/features/tenants/settings-ui";
+import { MayRead, NotForYou } from "@/features/access/may-read";
 
 function Content() {
   const guide = guideFor(useSearchParams().get("setup"));
@@ -13,5 +14,5 @@ function Content() {
 }
 
 export default function IntegrationsPage() {
-  return <Suspense fallback={<ListSkeleton rows={3} label="Loading integrations" />}><Content /></Suspense>;
+  return <MayRead read="/integrations" otherwise={<NotForYou why="staff" />}><Suspense fallback={<ListSkeleton rows={3} label="Loading integrations" />}><Content /></Suspense></MayRead>;
 }

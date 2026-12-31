@@ -16,7 +16,7 @@ Not a root package in `.importlinter`; tests may import any package.
 (From `.importlinter`; `lint-imports` in the CI job `boundaries` enforces it.)
 
 ## Checked by
-CI jobs `e2e`, `stack`, `security`, `perf`, `guards`, `midnight` in `ci.yml`; `browser-mock` and `browser-perf` in `ci-browser.yml`; `load` in `perf-load.yml` (load seed, a year of tags, the machine card; a PR that touches the slow routes runs the full seed, `perf/scale.py`). Nightly failures on main go into one GitHub issue (`perf/nightly_issue.py`). Locally run only the tests for what you changed.
+`browser/specs/stack/z-role-walk.stack.ts` (brief 386) opens every page as seven roles and fails on any 401, 403 or 404 not in `walk-allowed.ts`; it needs `STACK_WALK=1`. CI jobs `e2e`, `stack`, `role-walk`, `security`, `perf`, `guards`, `midnight` in `ci.yml`; `browser-mock` and `browser-perf` in `ci-browser.yml`; `load` in `perf-load.yml` (load seed, a year of tags, the machine card; a PR that touches the slow routes runs the full seed, `perf/scale.py`). Nightly failures on main go into one GitHub issue (`perf/nightly_issue.py`). Locally run only the tests for what you changed.
 
 See also: [map/AGENTS.md](../map/AGENTS.md) (what a change here hits), [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).
 

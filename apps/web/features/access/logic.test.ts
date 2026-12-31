@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { accessFor, accessForPath, canOpenIn, isWriteLabel, openToAll, pageForPath, viewerFor, viewOf } from "./logic";
+import { accessFor, accessForPath, canOpenIn, isWriteLabel, openToAll, pageForPath, viewerFor, viewOf, mayRead } from "./logic";
 
 const view = (persona: string, extra: Partial<Parameters<typeof viewOf>[1]> = {}) =>
   viewOf(viewerFor({ persona }), { userId: "me", adminName: "Dana", visiblePeople: ["me"], ...extra });
@@ -64,4 +64,13 @@ test("only pages restricted for someone wait for the viewer", () => {
 test("write controls are told apart from navigation and filters", () => {
   for (const s of ["Save permissions", "+ New ticket", "Delete", "Import CSV", "Close ticket"]) assert.equal(isWriteLabel(s), true, s);
   for (const s of ["Search", "Close", "Overview", "Next week", "Export CSV", "", null]) assert.equal(isWriteLabel(s), false, String(s));
+});
+
+test("a part asks unless the server's list says it would be refused (brief 386)", () => {
+  const v = { ...view("quality"), refused: ["/partners", "/plants/p1/overview"] };
+  assert.equal(mayRead(v, "/partners"), false);
+  assert.equal(mayRead(v, "/plants/p1/overview"), false);
+  assert.equal(mayRead(v, "/plants/p2/overview"), true);
+  assert.equal(mayRead(view("quality"), "/partners"), true);   // no list, as in the demo: the server decides
+  assert.equal(mayRead(null, "/partners"), true);
 });

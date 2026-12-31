@@ -37,7 +37,12 @@ export interface AccessView {
   /** null: everyone. */
   visiblePeople: string[] | null;
   adminName: string;
+  /** Brief 386: reads the server would refuse this person (`refused` on GET /access/me). Absent: not known. */
+  refused?: string[];
 }
+
+/** Whether a page part may ask `read` (a route template or path). Only the server's list says no. */
+export const mayRead = (view: AccessView | null, read: string): boolean => !view?.refused?.includes(read);
 
 const cell = (row: Row, v: Viewer): Access =>
   (v.department ? row.cells[v.department]?.[v.level] ?? "none" : row.unplaced) as Access;

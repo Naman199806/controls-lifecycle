@@ -13,6 +13,7 @@ import * as api from "./api";
 import { fullLink, itemsFromText, mailtoHref, smsHref } from "./logic";
 import type { ChangeRequest, Champion, InviteBatch, TeamStatus, Template } from "./types";
 import { Needs } from "@/features/write-access/needs";
+import { MayRead } from "@/features/access/may-read";
 
 type Fail = (e: unknown) => void;
 
@@ -162,7 +163,7 @@ export function SetupView() {
       <PageHeader title="Set up people" description="Invites, change requests, champions and each department's starting template." />
       {error != null && <ErrorNotice error={error} />}
       <Invites plants={plants} fail={setError} />
-      <Requests fail={setError} />
+      <MayRead read="/onboarding/change-requests"><Requests fail={setError} /></MayRead>
       <Card>
         <CardHeader title="Plant" />
         <div className="px-4 py-3"><Field label="Champions and templates for"><Select value={plant} onChange={(e) => setPlant(e.target.value)}>

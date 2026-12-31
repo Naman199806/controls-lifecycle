@@ -26,6 +26,7 @@ from rules import access as R
 from store import access as store_access
 from store import org as store_org
 
+from .. import access_reads
 from ..core.auth import DEV_USER_ID, Principal, get_authenticator
 from ..core.permissions import require_permission
 from ..core.settings import get_settings
@@ -92,6 +93,7 @@ class AccessMe(BaseModel):
     department_ids: dict[str, str]
     visible_people: Optional[list[str]]          # None: everyone
     admin_name: str
+    refused: list[str] = Field(default_factory=list)   # reads this person would be refused (api/access_reads.py)
 
 
 class AccessGrant(BaseModel):
@@ -146,6 +148,9 @@ class SqlSource:
     def grants(self) -> list[Any]:
         return store_access.grants(self.s)
 
+    def views(self, me: str, admin: bool) -> dict[str, Any]:
+        return access_reads.plant_views(self.s, me, admin)
+
     def add_grant(self, g: store_access.Grant) -> None:
         store_access.add_grant(self.s, g)
 
@@ -191,11 +196,14 @@ def _grants(src: Any) -> list[R.Grant]:
 
 
 @router.get("/me", response_model=AccessMe)
-def me(principal=Depends(require("plant:read")), factory=Depends(get_source_factory)) -> AccessMe:
+def me(request: Request, principal=Depends(require("plant:read")),
+       factory=Depends(get_source_factory)) -> AccessMe:
     _person_only(principal)
     with factory(principal) as src:
         f, grants = src.facts(), _grants(src)
         v = viewer_of(f)
+        views = src.views(f.user_id, v.admin) if hasattr(src, "views") else None
+        registered = set(access_reads.route_paths(request.app.routes))
         return AccessMe(
             user_id=f.user_id,
             role=AccessRole(department=v.department, level=v.level, admin=v.admin,
@@ -205,7 +213,8 @@ def me(principal=Depends(require("plant:read")), factory=Depends(get_source_fact
             departments={d: R.may_open_department(v, d, grants) for d in R.DEPARTMENTS},
             department_ids=src.department_ids(),
             visible_people=None if f.visible_people is None else list(f.visible_people),
-            admin_name=src.admin_name())
+            admin_name=src.admin_name(),
+            refused=access_reads.refused_reads(principal, f, grants, registered, views))
 
 
 def _matrix(src: Any, admin: bool) -> AccessMatrix:

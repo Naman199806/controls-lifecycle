@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ConnectionsView } from "@/features/connections/connections-view";
 import { MachineTestPage } from "@/features/machine-test/page-view";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
+import { MayRead, NotForYou } from "@/features/access/may-read";
 
 function Content() {
   const id = useSearchParams().get("id");
@@ -12,5 +13,5 @@ function Content() {
 }
 
 export default function TestOnOneMachinePage() {
-  return <Suspense fallback={<SkeletonRows rows={4} />}><Content /></Suspense>;
+  return <MayRead read="/connections" otherwise={<NotForYou />}><Suspense fallback={<SkeletonRows rows={4} />}><Content /></Suspense></MayRead>;
 }

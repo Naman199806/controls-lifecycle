@@ -17,6 +17,7 @@ import { PAPERCUT_COLUMNS } from "./columns";
 import { STATUS_LABEL, STATUSES, statusTone } from "./logic";
 import { openPapercut } from "./papercut-state";
 import type { Papercut, Status } from "./types";
+import { MayRead } from "@/features/access/may-read";
 
 const FIELD = "min-h-11 w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-base text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:min-h-9 md:text-sm";
 const when = (iso: string) => iso.slice(0, 10);
@@ -35,7 +36,7 @@ export function PapercutsView() {
   return (
     <div className="space-y-6">
       <MyPapercuts />
-      <AllPapercuts />
+      <MayRead read="/papercuts"><AllPapercuts /></MayRead>
     </div>
   );
 }

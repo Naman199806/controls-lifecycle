@@ -364,5 +364,8 @@
   "catch_up.minute": "Queda alrededor de 1 minuto.",
   "catch_up.minutes": "Quedan unos {n} minutos.",
   "catch_up.hour": "Queda alrededor de 1 hora.",
-  "catch_up.hours": "Quedan unas {n} horas."
+  "catch_up.hours": "Quedan unas {n} horas.",
+  "reads.role": "Su rol no incluye esto. Si lo necesita, pídalo a un administrador de la planta.",
+  "reads.staff": "Solo el personal de Racklore puede abrir esto. No falta nada de tu planta.",
+  "reads.off": "Esto todavía no está activado."
 }
