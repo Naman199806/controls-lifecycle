@@ -111,14 +111,19 @@ async function signIn(browser: Browser, email: string) {
   const page = await context.newPage();
   await page.goto("/plants");                                 // the redirect is the app's own: the form is live by then
   await expect(page).toHaveURL(/\/login/);
-  await page.getByLabel("Work email").fill(email);
-  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
   let link = "";
-  await expect.poll(async () => {                             // there once the request the click made has been answered
-    const res = await page.request.get(`${AUTH}/_test/magic-link?email=${encodeURIComponent(email)}`);
-    link = res.ok() ? (await res.json()).link : "";
-    return link;
-  }).not.toBe("");
+  await expect(async () => {                                  // on a slow machine the first click can come before the form listens
+    const send = page.getByRole("button", { name: "Email me a sign-in link" });
+    if (await send.isVisible()) {
+      await page.getByLabel("Work email").fill(email);
+      await send.click();
+    }
+    await expect.poll(async () => {                           // there once the request the click made has been answered
+      const res = await page.request.get(`${AUTH}/_test/magic-link?email=${encodeURIComponent(email)}`);
+      link = res.ok() ? (await res.json()).link : "";
+      return link;
+    }, { timeout: 8_000 }).not.toBe("");
+  }).toPass({ timeout: 45_000 });
   await page.goto(link);
   await expect(page).not.toHaveURL(/\/(login|auth)(\/|\?|$)/);
   return { context, page };

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import http.client
 import ipaddress
 import json
 import socket
@@ -73,6 +74,7 @@ class UnsafeTarget(ValueError):
 
 
 def _blocked(ip: ipaddress._BaseAddress, allow_private: bool) -> bool:
+    ip = getattr(ip, "ipv4_mapped", None) or ip      # ::ffff:10.0.0.5 is 10.0.0.5
     if ip.is_link_local or ip.is_multicast or ip.is_unspecified or ip.is_reserved:
         return True                      # includes the cloud metadata address 169.254.169.254
     return (ip.is_private or ip.is_loopback) and not allow_private
@@ -121,6 +123,36 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def _opener(allow_private: bool) -> urllib.request.OpenerDirector:
+    """Opens a URL without following redirects, and looks at the address it is really connected to before anything is
+    sent: a host name can be answered with a public address when it is checked and a private one a moment later."""
+    def guard(conn: http.client.HTTPConnection) -> None:
+        peer = conn.sock.getpeername()[0]
+        if not conn._tunnel_host and _blocked(ipaddress.ip_address(peer.split("%")[0]), allow_private):
+            conn.close()
+            raise UnsafeTarget("the webhook URL points to a private or reserved address")
+
+    class Http(http.client.HTTPConnection):
+        def connect(self):
+            super().connect()
+            guard(self)
+
+    class Https(http.client.HTTPSConnection):
+        def connect(self):
+            super().connect()
+            guard(self)
+
+    class HttpHandler(urllib.request.HTTPHandler):
+        def http_open(self, req):
+            return self.do_open(Http, req)
+
+    class HttpsHandler(urllib.request.HTTPSHandler):
+        def https_open(self, req):
+            return self.do_open(Https, req)
+
+    return urllib.request.build_opener(_NoRedirect, HttpHandler, HttpsHandler)
+
+
 def post(url: str, body: bytes, headers: dict[str, str], *, allow_private: bool = False) -> PostResult:
     """POST once. 2xx is success; anything else (including a redirect or a timeout) is a failed attempt."""
     try:
@@ -128,11 +160,13 @@ def post(url: str, body: bytes, headers: dict[str, str], *, allow_private: bool 
     except UnsafeTarget as exc:
         return PostResult(False, None, str(exc))
     req = urllib.request.Request(url, data=body, headers=headers, method="POST")
-    opener = urllib.request.build_opener(_NoRedirect)
+    opener = _opener(allow_private)
     try:
         with opener.open(req, timeout=TIMEOUT_SECONDS) as resp:
             resp.read(MAX_RESPONSE_BYTES)
             return PostResult(200 <= resp.status < 300, resp.status, None if 200 <= resp.status < 300 else f"HTTP {resp.status}")
+    except UnsafeTarget as exc:
+        return PostResult(False, None, str(exc))
     except urllib.error.HTTPError as exc:
         return PostResult(False, exc.code, f"HTTP {exc.code}")
     except (urllib.error.URLError, TimeoutError, OSError) as exc:

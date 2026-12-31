@@ -104,12 +104,12 @@ def test_sync_while_running_is_409_and_other_tenants_cannot_sync_or_read(api, en
     assert c.get("/partners").json()["items"] == []
 
 
-def test_api_keys_and_missing_admin_scope_are_refused(api, tenants):
+def test_api_keys_and_people_who_are_not_an_owner_are_refused(api, tenants):
     c, who = api
     who.current = Principal(kind="service", user_id=None, tenant_id=tenants[0].tid, scopes=ADMIN)
     r = c.get("/partners")
     assert r.status_code == 403 and "signed-in admin" in r.json()["detail"]
-    cov_pg.act(who, tenants[0], scopes=cov_pg.SCOPES)
+    cov_pg.act(who, tenants[0], role="viewer", scopes=cov_pg.SCOPES)          # a company's owner may (392), nobody else
     assert c.get("/partners").status_code == 403
     assert c.post("/partners", json={"partner": "copia", "secret_env": "PARTNER_X", "org": "acme"}).status_code == 403
     assert c.post(f"/partners/{uuid.uuid4()}/sync").status_code == 403
