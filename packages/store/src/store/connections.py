@@ -1130,15 +1130,16 @@ def next_signal_at(s: TenantSession, connection_id: UUID, after: datetime) -> Op
     return r.a if r is not None else None
 
 
-def next_value_at(s: TenantSession, connection_id: UUID, addresses: Sequence[str], at: datetime) -> Optional[datetime]:
-    """The time of the oldest value of these signals at or after `at` (brief 383: the counter reading a gap ends in)."""
-    found = []
+def next_values_at(s: TenantSession, connection_id: UUID, addresses: Sequence[str], at: datetime) -> list[datetime]:
+    """When each of these signals was next read at or after `at`, oldest first (brief 383: the counter reading a gap
+    ends in). Each counter has its own: rejects can be read again hours before the good parts are."""
+    found = set()
     for address in addresses:
         r = one_or_none(s, f"select ts from {first_values(':c', ':ad', 'ts >= :at', newest=False)} v",
                         c=connection_id, ad=address, at=at)
         if r is not None:
-            found.append(r.ts)
-    return min(found, default=None)
+            found.add(r.ts)
+    return sorted(found)
 
 
 def log_thinned(s: TenantSession, connection_id: UUID, start: datetime, end: datetime, removed: int, reason: str,
@@ -1317,7 +1318,7 @@ def replace_derived(s: TenantSession, connection_id: UUID, start: datetime, end:
 
 
 __all__ = [
-    "Connection", "ConnectionGap", "ConnEvent", "DEFAULT_AUTOMATION", "GapIn", "gaps_between", "line_gaps", "log_thinned", "move_stops", "next_signal_at", "next_value_at", "stops_crossing",
+    "Connection", "ConnectionGap", "ConnEvent", "DEFAULT_AUTOMATION", "GapIn", "gaps_between", "line_gaps", "log_thinned", "move_stops", "next_signal_at", "next_values_at", "stops_crossing",
     "save_gaps", "Reading", "save_reading", "reading_upto", "reading_until", "DerivedRun", "DerivedUnread", "DerivedStop", "KINDS", "any_signal_between", "MapIn", "MapRow",
     "LiveStateIn", "RawSignal", "ROLES", "STATUSES", "SaveSignalsResult", "SignalIn", "check_label", "create", "newest_stops", "periods_until",
     "get", "get_map", "last_before", "last_signal_at", "list_connections", "list_events", "log_event", "replace_derived",

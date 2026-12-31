@@ -260,3 +260,42 @@ def test_a_line_that_also_has_an_export(engine, api, data):
 @given(data=st.data())
 def test_with_stretches_nothing_was_read(engine, api, data):
     check(engine, api, data, unread=True)
+
+
+class Fixed:
+    """The draws of one example that once failed, by label."""
+
+    def __init__(self, **draws):
+        self.draws = draws
+
+    def draw(self, _strategy, label):
+        return self.draws[label.split(" of ")[0].replace(" ", "_")]
+
+
+def test_each_counter_is_read_again_in_its_own_time(engine, api):
+    """Found Dec 31, 2026: rejects were read again 3 hours after the gap, the good parts 19 hours after it. The hours were
+    worked out to the first of the two only, and the part made in the gap was in no number."""
+    on, stopped = 1, 0
+    gap = utc(24, 18, 59)
+    history = [Value(m, tag, utc(24, 18), v) for m in ("Capper", "Filler") for tag, v in (("Good", 0), ("State", on))]
+    history += [Value("Capper", "State", gap, stopped), Value("Filler", "State", gap, stopped),
+                Value("Filler", "Reject", utc(24, 21, 59), 0), Value("Filler", "Good", utc(25, 13, 59), 1),
+                Value("Filler", "State", utc(26, 8, 59), stopped)]
+    truth = {("Filler", utc(24, 18)): 0, ("Filler", utc(25, 13, 59)): 1, ("Capper", utc(24, 18)): 0}
+    check(engine, api, Fixed(
+        history=(history, truth), collector_says_when_it_was_reading=False, shift_calendar=False,
+        last_reading=timedelta(0), not_read=[(gap, 1)],
+        uploads=([Upload(tuple(history), after=timedelta(hours=2))], False)), unread=True)
+
+
+def test_a_stop_across_a_gap_keeps_the_reason_it_began_with(engine, api):
+    """Found Dec 31, 2026: the fault code came an hour after the stop, too late to be its reason. When the next upload
+    came, the half of the stop after the gap took it all the same."""
+    gap = utc(24, 19) - US
+    history = [Value(m, tag, utc(24, 18), v) for m in ("Capper", "Filler") for tag, v in (("Good", 0), ("State", 1))]
+    history += [Value("Capper", "State", utc(24, 18, 1), 0), Value("Capper", "Code", gap, 7), Value("Capper", "State", gap, 0),
+                Value("Filler", "State", gap, 0), Value("Filler", "State", utc(24, 20) - US, 0)]
+    check(engine, api, Fixed(
+        history=(history, {(m, utc(24, 18)): 0 for m in ("Capper", "Filler")}), collector_says_when_it_was_reading=False,
+        shift_calendar=False, last_reading=timedelta(0), not_read=[(gap, 1)],
+        uploads=([Upload(tuple(history), after=timedelta(seconds=2))], False)), unread=True)
