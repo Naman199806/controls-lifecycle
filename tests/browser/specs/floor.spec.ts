@@ -30,7 +30,7 @@ test.describe("floor app", () => {
     // Scan: the label opens /floor/t/<code>, which lands on the machine card.
     await page.goto(`/floor/t/${code}`);
     const card = page.getByTestId("machine-card");
-    await expect(card.getByRole("heading", { name: "Filler PLC cell" })).toBeVisible();
+    await expect(card.getByRole("heading", { name: "Filler PLC cell", exact: true })).toBeVisible();
     await expect(card.getByRole("region", { name: "Open faults" })).toContainText("Filler stops on low air pressure");
     await expect(card.getByRole("region", { name: "Last fixes" }).getByRole("listitem")).toHaveCount(3);
     await expect(card.getByRole("region", { name: "Spares" })).toContainText(/on shelf/);
@@ -100,7 +100,7 @@ test.describe("floor app", () => {
     const code = await printAndGetCode(page);
     await page.goto(`/floor/t/${code}`);
     const card = page.getByTestId("machine-card");
-    await expect(card.getByRole("heading", { name: "Filler PLC cell" })).toBeVisible();
+    await expect(card.getByRole("heading", { name: "Filler PLC cell", exact: true })).toBeVisible();
     const faults = await card.getByRole("region", { name: "Open faults" }).boundingBox();
     const fixes = await card.getByRole("region", { name: "Last fixes" }).boundingBox();
     expect(faults && fixes && Math.abs(faults.y - fixes.y) < 2 && fixes.x > faults.x).toBeTruthy();
