@@ -26,6 +26,17 @@
         <a href="customers.html">Customers</a>
         <a href="about.html">About</a>
       </nav>
+      <details class="menu">
+        <summary>Menu</summary>
+        <nav aria-label="Main menu">
+          <a href="index.html#tour">Product</a>
+          <a href="pricing.html">Pilot program</a>
+          <a href="proof.html">Proof</a>
+          <a href="security.html">Security</a>
+          <a href="customers.html">Customers</a>
+          <a href="about.html">About</a>
+        </nav>
+      </details>
       <a class="btn btn-outline btn-sm" href="index.html#waitlist">Join the waitlist</a>
     </div>
   </header>
@@ -35,8 +46,43 @@
       <div class="notice">
         <p class="status-pill"><span class="dot" aria-hidden="true"></span>Received</p>
         <h1>Thank you, you are on the list.</h1>
-        <p>We will email you at the work address you gave us to talk about a pilot. We do not share your details with anyone.</p>
+        <p>We will email you at the work address you gave us. We do not share your details with anyone.</p>
         <p>If your plant is air-gapped or has a specific security process, reply to that email and tell us. It helps us plan the first call.</p>
+        <p id="saved" class="saved" role="status">Saved. Thank you.</p>
+        <form id="more" class="form" name="waitlist-more" method="POST" action="thanks.html#saved">
+          <input type="hidden" name="form-name" value="waitlist">
+          <p class="hp">
+            <label for="bot-field">Leave this field empty</label>
+            <input id="bot-field" name="bot-field" tabindex="-1" autocomplete="off">
+          </p>
+          <p>Two more things, if you like. They are optional.</p>
+          <div class="field">
+            <label for="email">Work email, as above</label>
+            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required>
+          </div>
+          <div class="field">
+            <label for="role">Role</label>
+            <select id="role" name="role">
+              <option value="">Choose your role</option>
+              <option>Controls engineer</option>
+              <option>Maintenance or reliability</option>
+              <option>Plant or engineering manager</option>
+              <option>IT or OT security</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="plants">Number of plants</label>
+            <select id="plants" name="plants">
+              <option value="">Choose a number</option>
+              <option>1</option>
+              <option>2 to 5</option>
+              <option>6 to 20</option>
+              <option>More than 20</option>
+            </select>
+          </div>
+          <button class="btn btn-outline btn-block" type="submit">Send</button>
+        </form>
         <a class="btn btn-primary" href="index.html">Back to the home page</a>
       </div>
     </div>
@@ -62,9 +108,9 @@
         </nav>
         <nav class="footer-col" aria-label="Use cases">
           <p class="footer-head">Use cases</p>
-          <a href="index.html#uc-tab-owners">Line owners</a>
-          <a href="index.html#uc-tab-maint">Maintenance</a>
-          <a href="index.html#uc-tab-controls">Controls engineers</a>
+          <a href="index.html#for-owners">Line owners</a>
+          <a href="index.html#for-maintenance">Maintenance</a>
+          <a href="index.html#for-controls">Controls engineers</a>
         </nav>
         <nav class="footer-col" aria-label="Company">
           <p class="footer-head">Company</p>

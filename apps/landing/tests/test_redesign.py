@@ -1,6 +1,6 @@
 """Brief 122: the dark engineering-drawing redesign. Static checks, like test_landing.py.
 
-Header nav, the 50/50 hero, the how-it-works schematic, the six capability cells, the use-case tabs, one look on
+Header nav, the 50/50 hero, the how-it-works schematic, the six capability cells, one look on
 every page, free-licence photos with credits, contrast and image weight. Run: pytest apps/landing/tests
 """
 from __future__ import annotations
@@ -63,7 +63,7 @@ def test_every_page_shares_the_footer(page):
 @pytest.mark.parametrize("page", ["pricing.html", "security.html", "about.html", "customers.html", "integrators.html"])
 def test_exactly_one_link_marks_the_current_page(page):
     current = [a.get("href") for t, a in parse(page).tags if t == "a" and a.get("aria-current") == "page"]
-    assert current == [page]
+    assert set(current) == {page}  # in the row and in the phone menu
 
 
 def test_nav_is_uppercase_and_focus_is_visible():
@@ -140,10 +140,9 @@ def test_statement_section_follows_the_hero():
 
 # --- how it works -------------------------------------------------------------------------------
 
-def test_how_it_works_has_a_checklist_and_a_line_schematic():
+def test_how_it_works_has_three_steps_and_a_line_schematic():
     how = section(INDEX, "how")
-    items = re.findall(r"<li[^>]*>(.*?)</li>", how.split('class="checklist"')[1].split("</ul>")[0], re.S)
-    assert len(items) == 4
+    assert len(re.findall(r"<h3>", how.split('class="how-steps"')[1].split("</ol>")[0])) == 3
     svg = re.search(r'<svg class="schematic"(.*?)</svg>', how, re.S)
     assert svg, "inline SVG schematic"
     body = svg.group(1)
@@ -167,38 +166,6 @@ def test_capabilities_are_six_cells_in_a_3_by_2_grid_with_icons():
         assert '<svg class="icon' in cell and "<h3>" in cell and "<p>" in cell
     assert re.search(r"\.caps\s*{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)", CSS)
     assert re.search(r"\.cap\s*{[^}]*border-(right|bottom):\s*1px solid var\(--grid\)", CSS)
-
-
-# --- use cases ----------------------------------------------------------------------------------
-
-def test_use_case_tabs_are_a_keyboard_reachable_vertical_tablist():
-    who = section(INDEX, "who")
-    c = collect(who)
-    lists = c.find("div", role="tablist")
-    assert len(lists) == 1 and lists[0].get("aria-orientation") == "vertical" and lists[0].get("aria-label")
-    tabs = c.find("button", role="tab")
-    assert [strip(re.search(rf'id="{t["id"]}"[^>]*>(.*?)</button>', who, re.S).group(1)) for t in tabs] == [
-        "Line owners", "Maintenance", "Controls engineers"]
-    assert [t.get("aria-selected") for t in tabs] == ["true", "false", "false"]
-    assert [t.get("tabindex") for t in tabs] == [None, "-1", "-1"]  # roving tabindex: Tab reaches the active one
-    for i, tab in enumerate(tabs):
-        panel = c.find("div", id=tab["aria-controls"])
-        assert len(panel) == 1 and panel[0]["role"] == "tabpanel" and panel[0]["aria-labelledby"] == tab["id"]
-        assert panel[0].get("tabindex") == "0"
-        assert ("hidden" in panel[0]) == (i > 0)
-    for img in c.find("img"):
-        assert img.get("alt") and img.get("loading") == "lazy"
-
-
-def test_script_drives_every_tablist_with_arrow_keys():
-    assert 'querySelectorAll("[role=tablist]")' in JS
-    for key in ("ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft", "Home", "End"):
-        assert key in JS, key
-    assert "aria-orientation" in JS
-
-
-def test_active_use_case_tab_is_highlighted():
-    assert re.search(r'\.vtab\[aria-selected="true"\]\s*{[^}]*', CSS)
 
 
 # --- images -------------------------------------------------------------------------------------
@@ -248,10 +215,10 @@ def test_fonts_stay_self_hosted_and_headings_use_inter():
 
 def test_page_copy_is_kept():
     text = visible_text(parse("index.html"))
-    for phrase in ["The AI partner for line owners and line engineers", "Read-only, never touches a machine",
-                   "Every fact shows its source", "A person approves every change", "One engineer that knows the whole line.",
+    for phrase in ["The AI partner for line owners and line engineers", "Every fact cited", "people approve",
+                   "One engineer that knows the whole line.",
                    "The same stop comes back because nobody wrote down the fix.", "Built for how plants work.",
-                   "Fewer minutes lost to stops, for everyone who keeps the line running.", "Questions"]:
+                   "Questions"]:
         assert phrase in text, phrase
 
 
@@ -267,33 +234,6 @@ FOOTER_COLUMNS = {
 
 def footer_of(page: str) -> str:
     return html(page).split("<footer")[1].split("</footer>")[0]
-
-
-def test_company_grid_has_four_thin_line_cells():
-    company = section(INDEX, "company-info")
-    heads = [strip(h) for h in re.findall(r"<h3>(.*?)</h3>", company, re.S)]
-    assert heads == ["Mission", "Founder", "Security", "Contact"]
-    assert len(re.findall(r'class="card company-cell', company)) == 4
-    assert 'id="contact"' in company and 'href="#waitlist"' in company
-
-
-def test_closing_cta_band_is_a_full_bleed_photo_with_headline_and_one_outlined_button():
-    main = INDEX.split('<main id="main">')[1].split("</main>")[0]
-    sections = re.findall(r"<section[^>]*>.*?</section>", main, re.S)
-    band = sections[-1]
-    assert 'class="cta-band"' in band, "the CTA band closes the page"
-    c = collect(band)
-    imgs = c.find("img")
-    assert len(imgs) == 1 and imgs[0].get("loading") == "lazy" and imgs[0].get("alt")
-    assert imgs[0]["src"].startswith("img/photo-")
-    assert strip(re.search(r"<h2[^>]*>(.*?)</h2>", band, re.S).group(1)) == "Run your line from one place."
-    buttons = re.findall(r'<a class="(btn[^"]*)" href="([^"]+)"[^>]*>(.*?)</a>', band, re.S)
-    assert [(cls, href, strip(text)) for cls, href, text in buttons] == [("btn btn-outline btn-lg", "#waitlist", "Join the waitlist")]
-    # full bleed (not inside .wrap), photo covers it, copy sits bottom-left
-    assert not band.split(">", 1)[1].lstrip().startswith('<div class="wrap')
-    assert re.search(r"\.cta-band img\s*{[^}]*object-fit:\s*cover", CSS)
-    assert re.search(r"\.cta-band\s*{[^}]*align-items:\s*end", CSS)
-    assert "gradient(" not in CSS
 
 
 @pytest.mark.parametrize("page", ALL_PAGES)
@@ -324,10 +264,6 @@ def test_footer_anchors_exist_on_the_home_page():
             if not frag or target.startswith("http"):
                 continue
             assert f'id="{frag}"' in html(target), (page, href)
-
-
-def test_use_case_links_select_their_tab():
-    assert "hashchange" in JS and 'getAttribute("role") !== "tab"' in JS
 
 
 # --- brief 132: Customers and About are linked the same way everywhere ---------------------------

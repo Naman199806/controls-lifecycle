@@ -27,7 +27,7 @@ def test_structure_header_footer_and_current_page(page):
     assert c.find("link", rel="stylesheet", href="styles.css") and len(c.find("h1")) == 1
     assert c.find("header", **{"class": "site-header is-solid"}) and c.find("footer", **{"class": "site-footer dark"})
     current = [a for t, a in c.tags if t == "a" and a.get("aria-current") == "page"]
-    assert [a.get("href") for a in current] == [page]
+    assert [a.get("href") for a in current] == [page, page]  # the row and the phone menu
     for other in PAGES:
         assert f'href="{other}"' in html(page)
 
