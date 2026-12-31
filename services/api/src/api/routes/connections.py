@@ -551,13 +551,14 @@ def _signals(st: Any, s: Any, cid: UUID, addr: dict[str, tuple[str, str]], start
     return sg.signals_from(raw, addr)
 
 
-def _inputs(st: Any, s: Any, conn: Any, start: datetime, end: datetime, *, speed: bool):
-    """What the rules need for [start, end): the values, the machines, the shifts and what could not be read."""
+def _inputs(st: Any, s: Any, conn: Any, start: datetime, end: datetime, *, speed: bool, closing: bool = False):
+    """What the rules need for [start, end): the values, the machines, the shifts and what could not be read. With
+    `closing` also the values read exactly at `end`."""
     rows = st.get_map(s, conn.id)
     machines, addr = _configs(rows, conn.line_id)
     if not speed:                       # speed changes no stop and no count; leaving it unread halves a rebuild
         addr = {a: m for a, m in addr.items() if m[1] != "speed"}
-    sigs = _signals(st, s, conn.id, addr, start, end)
+    sigs = _signals(st, s, conn.id, addr, start, end + timedelta(microseconds=1) if closing else end)
     # also a gap before the window: the counter's last reading before it can lie on the far side of one
     since = min((x.ts for x in sigs if x.role in ("good_count", "reject_count")), default=start)
     return sigs, machines, _shift_windows(s, conn.line_id, start, end), [
@@ -796,7 +797,8 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
     if isinstance(st, sck.Corrected):
         first_ts = st.fix.apply(first_ts)
         last_ts = None if last_ts is None else st.fix.apply(last_ts)
-        until = None if until is None else st.fix.apply(until)
+        # rows are built by the hour of corrected time: never only up to the middle of one
+        until = None if until is None else _hour(st.fix.apply(until) + timedelta(hours=1) - timedelta(microseconds=1))
     # A count read exactly on the hour closes the hour before it (rules.signals.count_periods): that hour is built again.
     ws = _hour(first_ts - timedelta(microseconds=1))
     # Raw values before this were removed (brief 376): what was worked out from them stays as it is.
@@ -846,7 +848,8 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
     elif (conn.health or {}).get("status") == "down":        # a source that cannot be read: nothing past its last value
         newest = st.last_signal_at(s, conn.id)               # the window excludes its end, so end just after it
         end = max(newest + timedelta(microseconds=1) if newest else end, ws + timedelta(seconds=1))
-    sigs, machines, shifts, gaps = _inputs(st, s, conn, ws, end, speed=False)
+    # a count read exactly at `until` closes the hour that ends there
+    sigs, machines, shifts, gaps = _inputs(st, s, conn, ws, end, speed=False, closing=end == until)
     built, counts, unread = _events_and_counts(sigs, machines, start=ws, end=end, shifts=shifts, gaps=gaps)
     running = _running(st, s, conn, sigs, machines, ws, known_from)
     events = [e for e in built if UUID(e.machine_id) not in running]

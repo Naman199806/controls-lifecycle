@@ -901,11 +901,17 @@ def removal_targets(s: ServiceSession, connection_id: Optional[UUID] = None) -> 
 def removal_line(t: RemovalTarget, now: datetime) -> datetime:
     """The source time below which this connection's values are past the setting: a whole hour (numbers are built by the
     hour), never past what was received and worked out: after an outage longer than the setting, the numbers for it are
-    still to come."""
+    still to come. With a source clock that is off the hour is one of our time too: an hour of ours that is not finished
+    keeps all its values, also those the source wrote under the hour before."""
     line = now - timedelta(days=t.raw_days, seconds=t.offset_s)
     if t.received_to is not None:
         line = min(line, t.received_to)
-    return line.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    line, off = line.astimezone(timezone.utc), timedelta(seconds=t.offset_s)
+    return min(_hour_of(line), _hour_of(line + off) - off)
+
+
+def _hour_of(t: datetime) -> datetime:
+    return t.replace(minute=0, second=0, microsecond=0)
 
 
 def removable(s: ServiceSession, connection_id: UUID, line: datetime) -> list[tuple[str, datetime]]:
