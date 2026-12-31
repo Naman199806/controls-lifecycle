@@ -691,20 +691,5 @@
   "carry.review_temporary": "Temporary repairs older than a week",
   "carry.review_shifts": "Open for more than five shifts",
   "carry.review_days": "Open for more than five days (no shift calendar)",
-  "carry.sign_needs_safety": "Answer safety first, then sign.",
-  "home.op_no_line": "No line is set for you yet",
-  "home.op_no_line_body": "Ask an owner or admin to choose your line in Settings, under Team.",
-  "home.op_opening": "Opening your line",
-  "home.op_your_line": "Your line",
-  "home.op_stop": "Current stop",
-  "home.op_since": "since {time}",
-  "home.op_no_reason": "No reason given",
-  "home.op_unread": "Live status could not be read. Check the machines.",
-  "home.op_none_stopped": "Nothing is stopped right now.",
-  "home.op_no_data": "No live data from this line right now.",
-  "home.op_give_reason": "Give a stop reason",
-  "home.op_handover": "Handover",
-  "home.op_handover_unread": "The handover could not be read.",
-  "home.op_no_handover": "No handover for this line yet.",
-  "home.op_open_handover": "Open the handover"
+  "carry.sign_needs_safety": "Answer safety first, then sign."
 }

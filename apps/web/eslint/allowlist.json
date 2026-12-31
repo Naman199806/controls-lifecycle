@@ -590,7 +590,7 @@
     "features/tickets/tickets-view.tsx": {
       "arbitrary-value": 1
     },
-    "features/tour/tour-provider.tsx": {
+    "features/tour/tour-running.tsx": {
       "arbitrary-value": 5
     },
     "features/troubleshoot/troubleshoot-view.tsx": {

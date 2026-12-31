@@ -1,8 +1,7 @@
 "use client";
 import { Button, cx } from "@/components/ui/primitives";
 import { API_CONFIGURED } from "@/lib/api";
-import { DEMO_TOUR_NAME } from "./demo-steps";
-import { TOUR_NAME } from "./steps";
+import { DEMO_TOUR_NAME, TOUR_NAME } from "./seen";
 import { useTour } from "./tour-provider";
 
 /** The first-day tour (brief 176) is offered to everyone, in sample mode and with a real API; the sidebar entry reopens it. */

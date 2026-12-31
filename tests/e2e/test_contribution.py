@@ -101,6 +101,8 @@ def _seed(engine, ids):
         ticket("secret", 1002, "Restricted job", restricted=True)
         ticket("idea", 1003, "Guard idea", "improvement")
         ticket("ppap", 1004, "PPAP sample", "follow_up")
+        # edited after the quarter ended: it still belongs to the day it was finished
+        x("update ticket set updated_at = '2027-02-03' where id = :i", i=ids["ppap"])
         for key, kind, dept, details, project in (
                 ("idea", "ci_idea", "continuous_improvement", {}, ids["project"]),
                 ("ppap", "ppap_item", "npi", {"status": "approved"}, None)):

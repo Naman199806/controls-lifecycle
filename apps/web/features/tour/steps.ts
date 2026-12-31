@@ -1,8 +1,6 @@
 import type { Role } from "@/features/roles";
 import type { TourStep } from "./machine";
 
-export const TOUR_NAME = "Take the tour";
-
 /**
  * The first-day tour (brief 176): at most six steps, so a new person sees the whole product in a minute. Home with the
  * setup checklist, where files go in, where a stop is worked, the spares that need attention, Results, and what waits
