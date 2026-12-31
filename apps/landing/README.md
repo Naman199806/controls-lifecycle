@@ -10,6 +10,12 @@ no third-party requests. Separate from the product app in `apps/web`.
   (logo mark, Product / Pilot program / Proof / Security / Customers / About, Join the waitlist) and one footer.
 - `main.js`: progressive enhancement only (sticky header, section reveal, the product tour and use-case tabs, the form's
   progress). With it blocked the page still works. CSP allows `script-src 'self'` only.
+- `try.html`, `try.js`, `try.css`: "your own stop log, no sign-up" (brief 388). The file is read in the browser and
+  nothing is requested after the page has loaded. `try-core.js` is **generated** from the app's `/try` rules
+  (`apps/web/features/try/stop-log.ts`): after changing that file run `node apps/landing/scripts/build_try.mjs`
+  (Node 22.13 or newer) and check the result in; a test fails if it is stale. `try.js` only reads messy files (date order, decimal
+  comma), asks the same rules for three causes and the longest stop, and draws. The roi page takes the average minutes
+  per stop from the address (`roi.html#minutes_to_fix=...`).
 - `fonts/`: Space Grotesk, Inter and JetBrains Mono variable fonts, self-hosted and subset to Latin
   basics (OFL licences in `fonts/`). Re-subset with fontTools `pyftsubset` if you need more glyphs.
 - `img/`: WebP product pictures of the app in sample mode. `scripts/capture.mjs` takes them into `docs/screenshots/site`,
@@ -28,4 +34,5 @@ submissions show under Forms in the Netlify site.
     py -3.12 -m http.server 8058 --directory apps/landing
     pytest apps/landing
 
-CI runs the tests (job `site`). Merging does not publish: the Netlify site `rackloreai` is deployed by hand.
+The browser checks for `try.html` need `pip install -c constraints.txt playwright` and `playwright install chromium`
+(without them they are skipped locally, never in CI). The CI job `site` runs the tests. Merging does not publish: the Netlify site `rackloreai` is deployed by hand.
