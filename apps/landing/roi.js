@@ -201,6 +201,13 @@ if (typeof module !== "undefined" && module.exports) module.exports = RackloreRo
     render();
   });
   $("roi-pdf").addEventListener("click", function () { render(); window.print(); });
+  // The stop log page (try.html) hands its average minutes per stop over in the address, only when asked (brief 388).
+  var fromTry = /^#minutes_to_fix=(\d+(\.\d+)?)$/.exec(window.location.hash);
+  if (fromTry && Number(fromTry[1]) <= 10080) {
+    $("minutes_to_fix").value = fromTry[1];
+    set("roi-from-try", "Average minutes to fix is now " + fromTry[1] + ", taken from your stop log page. The other figures are still examples.");
+    $("roi-from-try").hidden = false;
+  }
   syncIndustry();
   render();
 })();

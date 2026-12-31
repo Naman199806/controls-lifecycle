@@ -24,7 +24,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pytest
+      - uses: actions/setup-node@v4   # try.html: its numbers against the app's /try rules (brief 388)
+        with:
+          node-version: "22"
+      - run: pip install pytest playwright
+      - run: python -m playwright install --with-deps chromium
       - run: pytest -q apps/landing
 
   parser:

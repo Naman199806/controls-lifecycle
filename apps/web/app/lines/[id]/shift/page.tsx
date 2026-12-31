@@ -51,24 +51,27 @@ function ShiftInner() {
   const [building, setBuilding] = useState(false);
   const [buildError, setBuildError] = useState<unknown>(null);
   const autoBuilt = useRef(false);
+  const asked = useRef(0);                    // only the handover asked for last is shown: a slower one never replaces it
   const reloadBoard = board.reload;
   const areas = useLineArea(id);
   const { t } = useT();
 
   async function build(shift: "last" | "current") {
+    const mine = ++asked.current;
     setBuilding(true);
     setBuildError(null);
     try {
       const r = await buildShiftReport(id, shift);
+      if (mine !== asked.current) return;
       setReport(r);
       router.replace(shiftHref(id, r.id));
       ov.reload();
-    } catch (e) { setBuildError(e); } finally { setBuilding(false); }
+    } catch (e) { if (mine === asked.current) setBuildError(e); } finally { if (mine === asked.current) setBuilding(false); }
   }
 
   // Auto-build at shift end: the last ended shift has no report yet, so build it once on open.
   useEffect(() => {
-    if (ov.data?.needs_build && !wanted && !day && !autoBuilt.current) {
+    if (ov.data?.needs_build && !wanted && !day && !autoBuilt.current && !asked.current) {
       autoBuilt.current = true;
       void build("last");
     }
