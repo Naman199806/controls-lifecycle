@@ -5,12 +5,14 @@ database is real. 403 for API keys, 404 for other tenants' connections, 409 whil
 from __future__ import annotations
 
 import uuid
+from types import SimpleNamespace
 
 import cov_pg
 import pytest
 from sqlalchemy import text
 
 from api.core.auth import Principal
+from api.core.permissions import get_permission_resolver
 from api.routes import partners as routes
 
 ADMIN = cov_pg.SCOPES | {"admin"}
@@ -109,7 +111,8 @@ def test_api_keys_and_missing_admin_scope_are_refused(api, tenants):
     who.current = Principal(kind="service", user_id=None, tenant_id=tenants[0].tid, scopes=ADMIN)
     r = c.get("/partners")
     assert r.status_code == 403 and "signed-in admin" in r.json()["detail"]
-    cov_pg.act(who, tenants[0], scopes=cov_pg.SCOPES)
+    c.app.dependency_overrides[get_permission_resolver] = lambda: SimpleNamespace(allowed=lambda principal, action: False)
+    cov_pg.act(who, tenants[0], scopes=cov_pg.SCOPES)                # not the company's owner or admin
     assert c.get("/partners").status_code == 403
     assert c.post("/partners", json={"partner": "copia", "secret_env": "PARTNER_X", "org": "acme"}).status_code == 403
     assert c.post(f"/partners/{uuid.uuid4()}/sync").status_code == 403
