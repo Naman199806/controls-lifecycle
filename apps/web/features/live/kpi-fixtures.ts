@@ -143,20 +143,18 @@ export const LIVE_KPI_FIXTURES = {
   "refresh_seconds": 10,
   "oee": {
    "availability": 0.5894736842105263,
-   "performance": 1.2053571428571428,
-   "quality": 0.9814814814814815,
-   "oee": 0.6973684210526315,
+   "performance": 0.9151785714285714,
+   "quality": 0.9804878048780488,
+   "oee": 0.5289473684210525,
    "formula": {
     "availability": "Availability = run time / planned production time = 112 / 190 min = 58.9%",
-    "performance": "Performance = ideal cycle time x total count / run time = 135.0 / 112 min = 120.5%",
-    "quality": "Quality = good / total = 2650 / 2700 = 98.1%",
-    "oee": "OEE = availability x performance x quality = 58.9% x 120.5% x 98.1% = 69.7%",
+    "performance": "Performance = ideal cycle time x total count / run time = 102.5 / 112 min = 91.5%",
+    "quality": "Quality = good / total = 2010 / 2050 = 98.0%",
+    "oee": "OEE = availability x performance x quality = 58.9% x 91.5% x 98.0% = 52.9%",
     "planned_production_time": "Planned production time = period time - planned downtime = 190 - 0 min = 190 min",
     "run_time": "Run time = planned production time - unplanned downtime - planned stops counted in OEE = 190 - 78 - 0 min = 112 min"
    },
-   "warnings": [
-    "performance is above 100%: the ideal cycle time is probably too slow; check it"
-   ],
+   "warnings": [],
    "source": "ISO 22400-2:2014 KPIs for manufacturing operations management (availability, effectiveness, quality ratio, OEE index) and Nakajima, Introduction to TPM (1988). Planned downtime is excluded from availability.",
    "inputs": {
     "period_minutes": 190.0,
@@ -164,10 +162,10 @@ export const LIVE_KPI_FIXTURES = {
     "planned_production_minutes": 190.0,
     "unplanned_downtime_minutes": 78.0,
     "run_minutes": 112.0,
-    "total_count": 2700,
-    "good_count": 2650,
-    "scrap_count": 50,
-    "ideal_output_minutes": 135.0,
+    "total_count": 2050,
+    "good_count": 2010,
+    "scrap_count": 40,
+    "ideal_output_minutes": 102.5,
     "periods": 1,
     "planned_loss_minutes": 0.0
    }
@@ -180,14 +178,14 @@ export const LIVE_KPI_FIXTURES = {
     "since": "2026-12-01T07:48:00Z",
     "oee": {
      "availability": 0.9578947368421052,
-     "performance": 0.7417582417582418,
-     "quality": 0.9814814814814815,
-     "oee": 0.6973684210526316,
+     "performance": 0.5631868131868132,
+     "quality": 0.9804878048780488,
+     "oee": 0.5289473684210526,
      "formula": {
       "availability": "Availability = run time / planned production time = 182 / 190 min = 95.8%",
-      "performance": "Performance = ideal cycle time x total count / run time = 135.0 / 182 min = 74.2%",
-      "quality": "Quality = good / total = 2650 / 2700 = 98.1%",
-      "oee": "OEE = availability x performance x quality = 95.8% x 74.2% x 98.1% = 69.7%",
+      "performance": "Performance = ideal cycle time x total count / run time = 102.5 / 182 min = 56.3%",
+      "quality": "Quality = good / total = 2010 / 2050 = 98.0%",
+      "oee": "OEE = availability x performance x quality = 95.8% x 56.3% x 98.0% = 52.9%",
       "planned_production_time": "Planned production time = period time - planned downtime = 190 - 0 min = 190 min",
       "run_time": "Run time = planned production time - unplanned downtime - planned stops counted in OEE = 190 - 8 - 0 min = 182 min"
      },
@@ -199,10 +197,10 @@ export const LIVE_KPI_FIXTURES = {
       "planned_production_minutes": 190.0,
       "unplanned_downtime_minutes": 8.0,
       "run_minutes": 182.0,
-      "total_count": 2700,
-      "good_count": 2650,
-      "scrap_count": 50,
-      "ideal_output_minutes": 135.0,
+      "total_count": 2050,
+      "good_count": 2010,
+      "scrap_count": 40,
+      "ideal_output_minutes": 102.5,
       "periods": 1,
       "planned_loss_minutes": 0.0
      }
@@ -215,20 +213,18 @@ export const LIVE_KPI_FIXTURES = {
     "since": "2026-12-01T08:00:00Z",
     "oee": {
      "availability": 0.631578947368421,
-     "performance": 1.15,
-     "quality": 0.9782608695652174,
-     "oee": 0.7105263157894737,
+     "performance": 0.8583333333333333,
+     "quality": 0.9781553398058253,
+     "oee": 0.5302631578947368,
      "formula": {
       "availability": "Availability = run time / planned production time = 120 / 190 min = 63.2%",
-      "performance": "Performance = ideal cycle time x total count / run time = 138.0 / 120 min = 115.0%",
-      "quality": "Quality = good / total = 2700 / 2760 = 97.8%",
-      "oee": "OEE = availability x performance x quality = 63.2% x 115.0% x 97.8% = 71.1%",
+      "performance": "Performance = ideal cycle time x total count / run time = 103.0 / 120 min = 85.8%",
+      "quality": "Quality = good / total = 2015 / 2060 = 97.8%",
+      "oee": "OEE = availability x performance x quality = 63.2% x 85.8% x 97.8% = 53.0%",
       "planned_production_time": "Planned production time = period time - planned downtime = 190 - 0 min = 190 min",
       "run_time": "Run time = planned production time - unplanned downtime - planned stops counted in OEE = 190 - 70 - 0 min = 120 min"
      },
-     "warnings": [
-      "performance is above 100%: the ideal cycle time is probably too slow; check it"
-     ],
+     "warnings": [],
      "source": "ISO 22400-2:2014 KPIs for manufacturing operations management (availability, effectiveness, quality ratio, OEE index) and Nakajima, Introduction to TPM (1988). Planned downtime is excluded from availability.",
      "inputs": {
       "period_minutes": 190.0,
@@ -236,10 +232,10 @@ export const LIVE_KPI_FIXTURES = {
       "planned_production_minutes": 190.0,
       "unplanned_downtime_minutes": 70.0,
       "run_minutes": 120.0,
-      "total_count": 2760,
-      "good_count": 2700,
-      "scrap_count": 60,
-      "ideal_output_minutes": 138.0,
+      "total_count": 2060,
+      "good_count": 2015,
+      "scrap_count": 45,
+      "ideal_output_minutes": 103.0,
       "periods": 1,
       "planned_loss_minutes": 0.0
      }
@@ -277,7 +273,7 @@ export const LIVE_KPI_FIXTURES = {
   "plan": {
    "total": 9000,
    "expected_now": 3562.5,
-   "actual": 2700
+   "actual": 2050
   },
   "thresholds": {
    "default_stop_minutes": 10.0,
@@ -287,13 +283,13 @@ export const LIVE_KPI_FIXTURES = {
   "reconciliation": {
    "checked": true,
    "ok": false,
-   "difference": -60,
-   "difference_pct": 2.1739,
+   "difference": -50,
+   "difference_pct": 2.381,
    "health_item": {
     "kind": "count_mismatch",
     "severity": "warning",
     "title": "Live count for Line 1 differs from the PLC's shift counter",
-    "detail": "2026-12-01: live 2700, PLC 2760: 60 fewer (2.2% of the PLC count; the limit is 1%). Check the part-count mapping and any dropped data.",
+    "detail": "2026-12-01: live 2050, PLC 2100: 50 fewer (2.4% of the PLC count; the limit is 1%). Check the part-count mapping and any dropped data.",
     "machine": "Line 1",
     "day": "2026-12-01"
    }

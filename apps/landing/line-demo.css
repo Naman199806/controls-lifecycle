@@ -1,0 +1,39 @@
+/* The sample line of #overview (brief 387), loaded with line-demo.js. Brief 122 look: thin lines, square, flat. */
+.line-demo { margin-top: 64px; text-align: left; border: 1px solid var(--grid-strong); }
+@media (max-width: 639px) { .line-demo { margin-top: 40px; } }
+
+.ld-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 12px 16px; border-bottom: 1px solid var(--grid); }
+.ld-label { flex: 1 1 220px; font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
+.ld-lost { font-family: var(--font-mono); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.ld-lost strong { display: inline-block; min-width: 3ch; font-weight: 600; color: var(--accent); }
+.ld-pause { min-width: 92px; min-height: 44px; }
+
+.ld-stage { padding: 12px 8px; }
+.ld-stage svg { display: block; width: 100%; height: auto; }
+.ld-belt { fill: none; stroke: var(--grid-strong); stroke-width: 10; }
+.ld-dot { fill: var(--muted); }
+.ld-machine rect { fill: var(--bg-2); stroke: var(--grid-strong); }
+.ld-machine path { stroke: var(--grid-strong); }
+.ld-machine text { fill: var(--ink); font-family: var(--font-sans); font-size: 13px; text-anchor: middle; }
+.ld-machine .ld-note { fill: var(--muted); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; }
+.ld-machine[data-state="stopped"] rect { stroke: var(--st-disc-d); stroke-width: 2.5; }
+.ld-machine[data-state="stopped"] .ld-note { fill: var(--st-disc-d); }
+.ld-machine.is-open { cursor: pointer; }
+.ld-machine.is-open:hover rect { fill: var(--panel); }
+.ld-machine:focus { outline: none; }
+.ld-machine:focus-visible rect { stroke: var(--accent); stroke-width: 3; }
+
+.ld-status { padding: 12px 16px; border-top: 1px solid var(--grid); font-weight: 500; }
+.ld-panel { padding: 20px 16px 24px; border-top: 1px solid var(--grid); background: var(--bg-2); min-height: 330px; }
+.ld-panel h3:focus { outline: none; }
+.ld-panel h3:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.ld-body { display: grid; gap: 12px; margin-top: 12px; justify-items: start; max-width: 62ch; }
+.ld-muted { color: var(--muted); font-size: 0.875rem; }
+.ld-why { border: 1px solid var(--grid-strong); padding: 4px 10px; font-size: 0.875rem; }
+.ld-body dl { display: grid; gap: 4px; margin: 0; font-size: 0.9375rem; }
+.ld-body dl div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 12px; }
+.ld-body dt { color: var(--muted); }
+.ld-body dd { margin: 0; }
+.ld-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.ld-end { font-size: 1.25rem; line-height: 1.4; }
+@media (max-width: 479px) { .ld-body dl div { grid-template-columns: 1fr; gap: 0; } .ld-actions, .ld-actions .btn { width: 100%; } }

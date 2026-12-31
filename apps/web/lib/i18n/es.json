@@ -366,6 +366,6 @@
   "catch_up.hour": "Queda alrededor de 1 hora.",
   "catch_up.hours": "Quedan unas {n} horas.",
   "reads.role": "Su rol no incluye esto. Si lo necesita, pídalo a un administrador de la planta.",
-  "reads.staff": "Solo el personal de Racklore puede abrir esto. No falta nada de tu planta.",
+  "reads.staff": "Solo el personal de Racklore puede abrir esto. No falta nada de su planta.",
   "reads.off": "Esto todavía no está activado."
 }

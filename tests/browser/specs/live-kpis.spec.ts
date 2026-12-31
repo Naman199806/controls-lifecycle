@@ -28,7 +28,9 @@ test.describe("live KPIs", () => {
     await expect(card.getByTestId("act-now-title")).toContainText("stopped");
     await expect(card.getByTestId("act-now-last-fix")).toContainText("Replaced infeed star wheel");
     await expect(card.getByTestId("act-now-crew")).toContainText("Priya N");
-    await expect(card.getByRole("link", { name: "Open a ticket" })).toHaveAttribute("href", /\/tickets\/new\?.*machine=filler/);
+    await expect(card.getByRole("link", { name: "Open a ticket" })).toHaveAttribute("href", /\/tickets\/new\?.*machine=mach-filler/);
+    // one story (brief 387): the machine the card names is the one whose own card says stopped
+    await expect(page.locator("#live-mach-filler")).toContainText("Stopped for 1 h 10 min");
   });
 
   test("the owner can edit the line's limits", async ({ page }) => {
