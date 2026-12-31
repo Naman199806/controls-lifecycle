@@ -16,7 +16,7 @@ JS = (SITE / "main.js").read_text(encoding="utf-8")
 INDEX = (SITE / "index.html").read_text(encoding="utf-8")
 ALL_PAGES = ["index.html", "pricing.html", "security.html", "testing.html", "about.html", "customers.html", "integrators.html",
              "thanks.html", "404.html", "lookup/index.html", "proof.html"]
-NAV = ["Product", "Pilot program", "Security", "Customers", "About"]
+NAV = ["Product", "Pilot program", "Proof", "Security", "Customers", "About"]
 
 
 def html(name: str) -> str:
@@ -40,7 +40,7 @@ def collect(fragment: str) -> Collector:
 # --- one header, one footer, one look on every page --------------------------------------------
 
 @pytest.mark.parametrize("page", ALL_PAGES)
-def test_header_has_logo_mark_five_nav_links_and_one_outlined_waitlist_button(page):
+def test_header_has_logo_mark_the_nav_links_and_one_outlined_waitlist_button(page):
     head = html(page).split("<header")[1].split("</header>")[0]
     c = collect("<header" + head)
     assert c.find("svg", **{"class": "logo-mark"}), "square grid logo mark"
@@ -250,8 +250,8 @@ def test_page_copy_is_kept():
     text = visible_text(parse("index.html"))
     for phrase in ["The AI partner for line owners and line engineers", "Read-only, never touches a machine",
                    "Every fact shows its source", "A person approves every change", "One engineer that knows the whole line.",
-                   "A discontinued part turns a small fault into a long stop.", "Built for how plants work.",
-                   "One list for the people who keep the line running.", "Questions"]:
+                   "The same stop comes back because nobody wrote down the fix.", "Built for how plants work.",
+                   "Fewer minutes lost to stops, for everyone who keeps the line running.", "Questions"]:
         assert phrase in text, phrase
 
 
