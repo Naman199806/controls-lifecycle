@@ -49,8 +49,11 @@ def with_kept(principal: Any, key: str, opts: dict[str, Any]) -> dict[str, Any]:
     """``opts`` (with ``decimal`` and ``day_first``) filled in from what was kept for this format."""
     from store import reading_choices
 
-    with tenant_db(principal) as s:
-        decimal, order = reading_choices.get(s, key)
+    try:
+        with tenant_db(principal) as s:
+            decimal, order = reading_choices.get(s, key)
+    except HTTPException:     # no database, or a key with no owner: nothing is kept for it, the file still reads
+        return dict(opts)
     out = dict(opts)
     out["decimal"] = out.get("decimal") or decimal
     if out.get("day_first") is None and order:

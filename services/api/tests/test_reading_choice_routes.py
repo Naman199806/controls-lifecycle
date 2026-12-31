@@ -30,3 +30,10 @@ def test_todays_reading_is_keyed_like_the_stored_rows(monkeypatch):
     assert got == {(2, "Temp"): 12.5}
     got = _new_values(None, "mes", b'machine,start,duration_minutes\nM1,2026-01-05 08:00,"12,50"\n')
     assert got[(2, "ended_at")].minute == 12
+
+
+def test_a_key_with_no_owner_still_reads_a_file():
+    from types import SimpleNamespace
+
+    asked = {"decimal": None}
+    assert reading_choice.with_kept(SimpleNamespace(user_id=None, tenant_id=None), "storeroom:x", asked) == asked

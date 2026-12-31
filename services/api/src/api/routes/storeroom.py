@@ -1,6 +1,7 @@
 """POST /storeroom/import."""
 from __future__ import annotations
 
+from contextlib import suppress
 from pathlib import PurePath
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -38,6 +39,6 @@ def _read(principal, data: bytes, key: str, asked: dict):
     opts = with_kept(principal, key, asked)
     result = import_storeroom_csv(data, decimal=opts["decimal"])
     if asked["decimal"]:
-        with tenant_db(principal) as s:
+        with suppress(HTTPException), tenant_db(principal) as s:     # an ownerless key has nowhere to keep it
             keep(s, key, asked)
     return result
