@@ -337,9 +337,10 @@ class FakeConnections:
         c = self._c(s, cid)
         return min((ts for _a, ts in self.signals.get(c.id, {}) if ts > after), default=None)
 
-    def next_value_at(self, s, cid, addresses, at):
+    def next_values_at(self, s, cid, addresses, at):
         c = self._c(s, cid)
-        return min((ts for a, ts in self.signals.get(c.id, {}) if a in addresses and ts >= at), default=None)
+        found = [min((ts for a, ts in self.signals.get(c.id, {}) if a == x and ts >= at), default=None) for x in addresses]
+        return sorted({ts for ts in found if ts is not None})
 
     def _stops(self, cid):
         return [e for e in self.kpis.events if getattr(e, "source_file", None) == f"conn:{cid}" and e.machine_id]

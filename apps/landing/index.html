@@ -64,6 +64,17 @@
         <a href="customers.html">Customers</a>
         <a href="about.html">About</a>
       </nav>
+      <details class="menu">
+        <summary>Menu</summary>
+        <nav aria-label="Main menu">
+          <a href="#tour">Product</a>
+          <a href="pricing.html">Pilot program</a>
+          <a href="proof.html">Proof</a>
+          <a href="security.html">Security</a>
+          <a href="customers.html">Customers</a>
+          <a href="about.html">About</a>
+        </nav>
+      </details>
       <a class="btn btn-outline btn-sm" href="#waitlist">Join the waitlist</a>
     </div>
   </header>
@@ -82,7 +93,10 @@
           </div>
         </div>
         <figure class="hero-media">
-          <img src="img/photo-line-robots.webp" srcset="img/photo-line-robots-sm.webp 800w, img/photo-line-robots.webp 1600w" sizes="(min-width: 1024px) 50vw, 100vw" width="1600" height="1400" fetchpriority="high" decoding="async" alt="Orange robot arms on both sides of a conveyor on a production line.">
+          <picture>
+            <source media="(max-width: 1023px)" srcset="img/photo-line-robots-sm.webp">
+            <img src="img/photo-line-robots.webp" srcset="img/photo-line-robots-sm.webp 800w, img/photo-line-robots.webp 1600w" sizes="(min-width: 1024px) 50vw, 100vw" width="1600" height="1400" fetchpriority="high" decoding="async" alt="Orange robot arms on both sides of a conveyor on a production line.">
+          </picture>
         </figure>
       </div>
     <ul class="facts-strip" aria-label="What Racklore works with">
@@ -90,8 +104,6 @@
       <li><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg><span><span class="fs-label">Your files</span>Stop logs · asset lists</span></li>
       <li><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg><span><span class="fs-label">Controls</span>PLC projects</span></li>
       <li><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span><span class="fs-label">On the floor</span>English and Spanish</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span><span class="fs-label">Plant access</span>Read-only</span></li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-cite"/></svg><span><span class="fs-label">Evidence</span>Every fact cited</span></li>
     </ul>
     </section>
 
@@ -99,9 +111,12 @@
     <section class="section statement" id="overview" aria-labelledby="statement-title">
       <div class="wrap">
         <h2 id="statement-title" class="reveal">Every stop, solved once.</h2>
-        <p class="section-lede reveal">Your whole line on one screen. When a machine stops you can read why, and what fixed it last time.</p>
+        <p class="section-lede reveal">The same stop comes back because nobody wrote down the fix. Here your whole line is on one screen: when a machine stops you read why, and what fixed it last time.</p>
         <figure class="line-shot reveal">
-          <img src="img/line-3d.webp" srcset="img/line-3d-sm.webp 980w, img/line-3d.webp 1960w" sizes="(min-width: 1200px) 1120px, calc(100vw - 48px)" width="1960" height="640" loading="lazy" decoding="async" alt="A sample line of 30 machines in 3D. Machine 17 has been stopped for 7 minutes because the label reel is empty, machine 28 for 15 minutes because the film broke, and machine 8 is running but holding the line back.">
+          <picture>
+            <source media="(max-width: 639px)" srcset="img/line-3d-sm.webp">
+            <img src="img/line-3d.webp" srcset="img/line-3d-sm.webp 980w, img/line-3d.webp 1960w" sizes="(min-width: 1200px) 1120px, calc(100vw - 48px)" width="1960" height="640" loading="lazy" decoding="async" alt="A sample line of 30 machines in 3D. Machine 17 has been stopped for 7 minutes because the label reel is empty, machine 28 for 15 minutes because the film broke, and machine 8 is running but holding the line back.">
+          </picture>
           <figcaption>The line in 3D, from the app. Demo data.</figcaption>
         </figure>
       </div>
@@ -123,6 +138,7 @@
           </li>
           <li class="cap reveal" id="cap-troubleshooting">
             <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-wrench"/></svg></span>
+            <p class="cap-for" id="for-controls">For controls engineers</p>
             <h3>The fix that worked last time</h3>
             <p>When a fault comes back you see the last repair that held, the manual page and the PLC rung, each with its source.</p>
           </li>
@@ -133,8 +149,9 @@
           </li>
           <li class="cap reveal" id="cap-kpis">
             <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-pareto"/></svg></span>
+            <p class="cap-for" id="for-owners">For line owners</p>
             <h3>OEE you can check</h3>
-            <p>Availability, performance and quality with the formula and the inputs shown, set beside your plant&#8217;s own numbers. Time we could not read is shown, never filled in.</p>
+            <p>Availability, performance and quality with the formula and the inputs shown, set beside your plant&#8217;s own numbers. Time we could not read is shown, never filled in. Each pilot reports downtime minutes recovered per line per month, from your own records.</p>
           </li>
           <li class="cap reveal">
             <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-bulb"/></svg></span>
@@ -143,134 +160,11 @@
           </li>
           <li class="cap reveal" id="cap-spares">
             <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-factory"/></svg></span>
+            <p class="cap-for" id="for-maintenance">For maintenance</p>
             <h3>Parts before they fail</h3>
             <p>Every machine, module and spare with its lifecycle status and source, matched to what is on your shelf, with the ones to buy first at the top.</p>
           </li>
         </ul>
-      </div>
-    </section>
-
-    <!-- Problem -->
-    <section class="section" id="problem" aria-labelledby="problem-title">
-      <div class="wrap problem-grid">
-        <div class="reveal">
-          <p class="kicker">The problem</p>
-          <h2 id="problem-title">The same stop comes back because nobody wrote down the fix.</h2>
-          <p class="section-lede">A machine stops, someone gets it running and everyone moves on. The next time it happens, on another shift, the search starts again, because what you need is in four places.</p>
-          <ul class="sources">
-            <li><span class="src-tag">The time</span>In the PLC, or on a paper log rounded to the nearest five minutes.</li>
-            <li><span class="src-tag">The reason</span>&#8220;Other&#8221;, or left empty at the end of the shift.</li>
-            <li><span class="src-tag">The fix</span>With the technician who did it, who is on nights this week.</li>
-            <li><span class="src-tag">The spare</span>In a storeroom list nobody has matched to the machines.</li>
-          </ul>
-        </div>
-
-        <div class="timelines reveal" role="group" aria-labelledby="tl-title">
-          <p id="tl-title" class="tl-title">Two ways the same stop ends</p>
-          <div class="tl tl-bad">
-            <p class="tl-name"><span class="dot dot-disc" aria-hidden="true"></span>Without the history</p>
-            <ol>
-              <li>The filler stops</li>
-              <li>Look for the fault in the manual</li>
-              <li>Call whoever fixed it last</li>
-              <li>Find out the spare is gone</li>
-              <li>Line restarts, nothing is written down</li>
-            </ol>
-            <p class="tl-band"><span>It comes back next week</span></p>
-          </div>
-          <div class="tl tl-good">
-            <p class="tl-name"><span class="dot dot-active" aria-hidden="true"></span>With Racklore</p>
-            <ol>
-              <li>The stop, its fault and the last fix that held are on one screen</li>
-              <li>A person confirms the cause and the repair</li>
-              <li>The fix is saved for the next shift</li>
-            </ol>
-            <p class="tl-band"><span>Solved once</span></p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- How it works: copy and checklist, line schematic, then the three steps -->
-    <section class="section section-alt" id="how" aria-labelledby="how-title">
-      <div class="wrap">
-        <div class="how-grid">
-          <div class="how-copy reveal">
-            <p class="kicker">How it works</p>
-            <h2 id="how-title">From the first connection to a fix that holds.</h2>
-            <p class="how-text">When a fault stops the line, Racklore looks in line main: your manuals, PLC projects and work-order history. It suggests likely causes and checks, each with its source, and the spare on your shelf. A person confirms the fix, and the lesson is saved for the next stop.</p>
-            <ul class="checklist" aria-label="At a glance">
-              <li><span class="box" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>Every stop, solved once</li>
-              <li><span class="box" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>Read-only, never touches a machine</li>
-              <li><span class="box" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>Every fact shows its source</li>
-              <li><span class="box" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>A person approves every change</li>
-            </ul>
-          </div>
-          <div class="how-diagram reveal" id="line-main">
-            <svg class="schematic" viewBox="0 0 440 430" role="img" aria-labelledby="sch-title sch-desc">
-              <title id="sch-title">From a fault to a saved lesson</title>
-              <desc id="sch-desc">A fault goes to line main, which holds your manuals, PLC projects and work-order history. Racklore suggests the fix and the spare, a person confirms it, and the lesson is saved back to line main for the next stop.</desc>
-              <defs><marker id="arw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0 0 8 4 0 8Z"/></marker></defs>
-              <text class="no" x="150" y="16">01</text>
-              <rect class="hot" x="150" y="24" width="140" height="50"/>
-              <text x="220" y="53" text-anchor="middle">FAULT</text>
-              <path class="wire" d="M220 74V116" marker-end="url(#arw)"/>
-              <text class="no" x="20" y="112">02</text>
-              <rect class="frame-box" x="20" y="120" width="400" height="170"/>
-              <text x="36" y="148">LINE MAIN</text>
-              <text class="sm" x="404" y="148" text-anchor="end">READ-ONLY</text>
-              <rect class="sub" x="36" y="168" width="116" height="96"/>
-              <text x="94" y="220" text-anchor="middle">MANUALS</text>
-              <rect class="sub" x="162" y="168" width="116" height="96"/>
-              <text x="220" y="220" text-anchor="middle">PLC</text>
-              <rect class="sub" x="288" y="168" width="116" height="96"/>
-              <text x="346" y="220" text-anchor="middle">HISTORY</text>
-              <path class="wire" d="M125 290V334" marker-end="url(#arw)"/>
-              <text class="no" x="40" y="330">03</text>
-              <rect x="40" y="338" width="170" height="52"/>
-              <text x="125" y="368" text-anchor="middle">FIX + SPARE</text>
-              <text class="sm" x="125" y="414" text-anchor="middle">A PERSON CONFIRMS</text>
-              <path class="wire" d="M210 364H246" marker-end="url(#arw)"/>
-              <text class="no" x="250" y="330">04</text>
-              <rect x="250" y="338" width="170" height="52"/>
-              <text x="335" y="368" text-anchor="middle">LESSON SAVED</text>
-              <text class="sm" x="335" y="414" text-anchor="middle">FOR THE NEXT STOP</text>
-              <path class="wire back" d="M335 338V294" marker-end="url(#arw)"/>
-            </svg>
-          </div>
-        </div>
-        <ol class="steps">
-          <li class="step reveal">
-            <div class="frame frame-browser"><span class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></span>
-              <img src="img/connect-sm.webp" srcset="img/connect-sm.webp 440w, img/connect.webp 880w" sizes="(min-width: 1024px) 380px, (min-width: 768px) 45vw, calc(100vw - 48px)" width="880" height="550" loading="lazy" decoding="async" alt="Connecting a sample line: the program on the plant PC has tested the connection and found 7 signals.">
-            </div>
-            <div class="step-text">
-              <span class="step-no"><svg class="icon" aria-hidden="true"><use href="#i-pulse"/></svg>Step 1</span>
-              <h3>Connect, or start from files</h3>
-              <p>A small program on a plant PC reads OPC UA, MQTT or a SQL database and sends the values out over HTTPS. It opens no ports and cannot write. No connection yet? Start from a stop log and an asset list.</p>
-            </div>
-          </li>
-          <li class="step reveal">
-            <div class="frame frame-browser"><span class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></span>
-              <img src="img/tour-losses-sm.webp" srcset="img/tour-losses-sm.webp 764w, img/tour-losses.webp 1528w" sizes="(min-width: 1024px) 380px, (min-width: 768px) 45vw, calc(100vw - 48px)" width="1528" height="955" loading="lazy" decoding="async" alt="A sample week: most time was lost to a cap jam on the cap press, 195 minutes in 9 stops, with OEE, availability and performance below.">
-            </div>
-            <div class="step-text">
-              <span class="step-no"><svg class="icon" aria-hidden="true"><use href="#i-pareto"/></svg>Step 2</span>
-              <h3>See what stopped, and why</h3>
-              <p>Every stop gets its time, its machine and its fault. Operators confirm the reason. The biggest loss of the week is at the top, with the minutes it cost.</p>
-            </div>
-          </li>
-          <li class="step reveal">
-            <div class="frame frame-browser"><span class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></span>
-              <img src="img/tour-ideas-sm.webp" srcset="img/tour-ideas-sm.webp 764w, img/tour-ideas.webp 1528w" sizes="(min-width: 1024px) 380px, (min-width: 768px) 45vw, calc(100vw - 48px)" width="1528" height="955" loading="lazy" decoding="async" alt="Two proposed fixes for a bottle jam, each with what to do, why, the risks, the cost and the payback, marked as an AI suggestion that needs review.">
-            </div>
-            <div class="step-text">
-              <span class="step-no"><svg class="icon" aria-hidden="true"><use href="#i-bulb"/></svg>Step 3</span>
-              <h3>Fix it, and keep the fix</h3>
-              <p>Each proposal names what to do, why, the risk and the payback. Accept it, do the work, and the minutes before and after show whether it held.</p>
-            </div>
-          </li>
-        </ol>
       </div>
     </section>
 
@@ -355,14 +249,81 @@
       </div>
     </section>
 
+    <!-- Validated on public plant data (Dec 2026) -->
+    <section class="section section-alt" id="validated" aria-labelledby="validated-title">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="kicker">Checked on public plant data</p>
+          <h2 id="validated-title">We checked our numbers against plants' own records before asking you to trust them.</h2>
+          <p class="section-lede">We have no customer data yet, so we replayed two public datasets of real line stops through the same import and rules a pilot uses. Each result sits next to an independent number, including where we miss.</p>
+        </div>
+        <ul class="grid-3 reveal" role="list">
+          <li class="card"><p class="kicker">Downtime recovered</p><h3>Within 4.7%</h3><p>of a heavy-clay brick plant's own OEE record: 176.9 against 185.6 minutes per month.</p><a class="cell-link" href="proof.html#impact">Test 1</a></li>
+          <li class="card"><p class="kicker">Availability per shift</p><h3>42 of 43 shifts</h3><p>within 2 points of the plant's own number, computed only from the stop log.</p><a class="cell-link" href="proof.html#kpi-check">Test 5</a></li>
+          <li class="card"><p class="kicker">Time to running again</p><h3>0.39 min typical error</h3><p>on 5,000 real stops, against 0.45 for a simple baseline; the stated range held 80% of the time.</p><a class="cell-link" href="proof.html#back-up-time">Test 3</a></li>
+        </ul>
+        <p class="reveal validated-note">The brick plant's own Lean Six Sigma project made its improvement; Racklore played no part in it. These tests check that our numbers are right, not that we cut anyone's downtime. That is what our design-partner pilots measure. We also <a href="proof.html#fix-first">ranked that plant&#8217;s losses from its earlier log alone</a>. Data: University of Cyprus and University of Padova, Zenodo, CC BY 4.0. <a href="proof.html">Read every test and its limits</a></p>
+      </div>
+    </section>
+
+    <!-- How it works: copy and checklist, line schematic, then the three steps -->
+    <section class="section section-alt" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="how-grid" id="line-main">
+          <div class="how-copy reveal">
+            <p class="kicker">How it works</p>
+            <h2 id="how-title">From the first connection to a fix that holds.</h2>
+            <ol class="how-steps">
+              <li><h3>Connect, or start from files</h3><p>A small program on a plant PC reads OPC UA, MQTT or a SQL database and sends the values out over HTTPS. It opens no ports and cannot write. No connection yet? Start from a stop log and an asset list.</p></li>
+              <li><h3>See what stopped, and why</h3><p>Every stop gets its time, its machine and its fault. Operators confirm the reason. The biggest loss of the week is at the top, with the minutes it cost.</p></li>
+              <li><h3>Fix it, and keep the fix</h3><p>Each proposal names what to do, why, the risk and the payback. Accept it, do the work, and the minutes before and after show whether it held.</p></li>
+            </ol>
+          </div>
+          <div class="how-diagram reveal">
+            <svg class="schematic" viewBox="0 0 440 430" role="img" aria-labelledby="sch-title sch-desc">
+              <title id="sch-title">From a fault to a saved lesson</title>
+              <desc id="sch-desc">A fault goes to line main, which holds your manuals, PLC projects and work-order history. Racklore suggests the fix and the spare, a person confirms it, and the lesson is saved back to line main for the next stop.</desc>
+              <defs><marker id="arw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0 0 8 4 0 8Z"/></marker></defs>
+              <text class="no" x="150" y="16">01</text>
+              <rect class="hot" x="150" y="24" width="140" height="50"/>
+              <text x="220" y="53" text-anchor="middle">FAULT</text>
+              <path class="wire" d="M220 74V116" marker-end="url(#arw)"/>
+              <text class="no" x="20" y="112">02</text>
+              <rect class="frame-box" x="20" y="120" width="400" height="170"/>
+              <text x="36" y="148">LINE MAIN</text>
+              <text class="sm" x="404" y="148" text-anchor="end">READ-ONLY</text>
+              <rect class="sub" x="36" y="168" width="116" height="96"/>
+              <text x="94" y="220" text-anchor="middle">MANUALS</text>
+              <rect class="sub" x="162" y="168" width="116" height="96"/>
+              <text x="220" y="220" text-anchor="middle">PLC</text>
+              <rect class="sub" x="288" y="168" width="116" height="96"/>
+              <text x="346" y="220" text-anchor="middle">HISTORY</text>
+              <path class="wire" d="M125 290V334" marker-end="url(#arw)"/>
+              <text class="no" x="40" y="330">03</text>
+              <rect x="40" y="338" width="170" height="52"/>
+              <text x="125" y="368" text-anchor="middle">FIX + SPARE</text>
+              <text class="sm" x="125" y="414" text-anchor="middle">A PERSON CONFIRMS</text>
+              <path class="wire" d="M210 364H246" marker-end="url(#arw)"/>
+              <text class="no" x="250" y="330">04</text>
+              <rect x="250" y="338" width="170" height="52"/>
+              <text x="335" y="368" text-anchor="middle">LESSON SAVED</text>
+              <text class="sm" x="335" y="414" text-anchor="middle">FOR THE NEXT STOP</text>
+              <path class="wire back" d="M335 338V294" marker-end="url(#arw)"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Trust -->
     <section class="section" id="trust" aria-labelledby="trust-title">
       <div class="wrap">
         <div class="section-head reveal">
           <p class="kicker">Trust</p>
           <h2 id="trust-title">Built for how plants work.</h2>
+          <p class="section-lede">What your IT and OT team will ask is on the <a href="security.html">Security</a> page.</p>
         </div>
-        <div class="grid-4">
+        <div class="grid-3">
           <div class="card reveal">
             <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
             <h3>Read-only</h3>
@@ -376,77 +337,23 @@
           <div class="card reveal">
             <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-person"/></svg></span>
             <h3>AI proposes, people approve</h3>
-            <p>AI output is labelled <span class="tag">AI suggestion · needs review</span> and nothing it says counts until a person approves it. AI never decides whether a part is compatible or safe to install.</p>
-          </div>
-          <div class="card reveal">
-            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-gauge"/></svg></span>
-            <h3>Fixed calculators for money numbers</h3>
-            <p>Cost, downtime cost and payback come from fixed calculators on inputs you can see and change. AI can propose a fix; it never invents the numbers behind it.</p>
+            <p>AI output is labelled <span class="tag">AI suggestion · needs review</span> and nothing it says counts until a person approves it. AI never decides whether a part is compatible or safe to install. Cost and payback come from fixed calculators on inputs you can see and change.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Use cases: stacked tabs left, picture right (brief 122) -->
-    <section class="section" id="who" aria-labelledby="who-title">
+    <!-- What it costs; who we are is on About -->
+    <section class="section section-alt" id="cost" aria-labelledby="cost-title">
       <div class="wrap">
         <div class="section-head reveal">
-          <p class="kicker">Use cases</p>
-          <h2 id="who-title">Fewer minutes lost to stops, for everyone who keeps the line running.</h2>
-        </div>
-        <div class="uc-grid reveal">
-          <div class="vtablist" role="tablist" aria-label="Use cases" aria-orientation="vertical">
-            <button class="vtab" role="tab" type="button" id="uc-tab-owners" aria-controls="uc-owners" aria-selected="true">Line owners</button>
-            <button class="vtab" role="tab" type="button" id="uc-tab-maint" aria-controls="uc-maint" aria-selected="false" tabindex="-1">Maintenance</button>
-            <button class="vtab" role="tab" type="button" id="uc-tab-controls" aria-controls="uc-controls" aria-selected="false" tabindex="-1">Controls engineers</button>
-          </div>
-          <div class="uc-panel" role="tabpanel" id="uc-owners" aria-labelledby="uc-tab-owners" tabindex="0">
-            <div class="uc-text">
-              <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg></span>
-              <h3>Line owners and plant managers</h3>
-              <p>See the minutes your line lost to stops this week against its own baseline, and the one repeat fault to fix first. Each pilot reports downtime minutes recovered per line per month, from the plant's own records.</p>
-              <p class="uc-proof">Checked on real data: our downtime number came within 4.7% of a brick plant's own OEE record. <a href="proof.html#impact">See the test</a></p>
-            </div>
-            <img src="img/photo-line-sm.webp" srcset="img/photo-line-sm.webp 800w, img/photo-line.webp 1600w" sizes="(min-width: 1024px) 460px, 100vw" width="1600" height="1067" loading="lazy" decoding="async" alt="A production line of presses under overhead cable carriers, with a push-button station in front.">
-          </div>
-          <div class="uc-panel" role="tabpanel" id="uc-maint" aria-labelledby="uc-tab-maint" tabindex="0" hidden>
-            <div class="uc-text">
-              <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-clipboard"/></svg></span>
-              <h3>Maintenance planners</h3>
-              <p>Rank repeat stops by the time they cost, see how long a fault usually takes to clear, and know whether the spare is on the shelf before you walk to the machine.</p>
-              <p class="uc-proof">Checked on real data: we ranked a brick plant's losses from its "before" log alone, then looked at what happened to them after the plant's own project. <a href="proof.html#fix-first">See the test</a></p>
-            </div>
-            <img src="img/photo-cabinet-sm.webp" srcset="img/photo-cabinet-sm.webp 800w, img/photo-cabinet.webp 1600w" sizes="(min-width: 1024px) 460px, 100vw" width="1600" height="1600" loading="lazy" decoding="async" alt="Inside a control cabinet: terminal blocks with numbered wire markers, fuse labels and two circuit breakers.">
-          </div>
-          <div class="uc-panel" role="tabpanel" id="uc-controls" aria-labelledby="uc-tab-controls" tabindex="0" hidden>
-            <div class="uc-text">
-              <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-wrench"/></svg></span>
-              <h3>Controls engineers</h3>
-              <p>Go from a fault to the PLC rung, the manual page and past fixes for the same alarm, read from your own exports. Racklore never writes to a PLC.</p>
-              <p class="uc-proof">Checked on real data: on 5,000 stops from five packaging machines, our "running again in about…" estimate erred by 0.39 minutes typically, against 0.45 for a simple baseline. <a href="proof.html#back-up-time">See the test</a></p>
-            </div>
-            <img src="img/photo-board-sm.webp" srcset="img/photo-board-sm.webp 800w, img/photo-board.webp 1600w" sizes="(min-width: 1024px) 460px, 100vw" width="1600" height="1201" loading="lazy" decoding="async" alt="Close-up of a dark blue circuit board with gold pads.">
-          </div>
+          <p class="kicker">Cost</p>
+          <h2 id="cost-title">First line free for 30 days.</h2>
+          <p class="section-lede">After that it is priced per line, per year, quoted from what your pilot measured. No card and no payment on this site. <a href="pricing.html">How the pilot works</a>. We are a small, founder-led company: <a href="about.html">who we are</a>.</p>
         </div>
       </div>
     </section>
 
-    <!-- Validated on public plant data (Dec 2026) -->
-    <section class="section section-alt" id="validated" aria-labelledby="validated-title">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <p class="kicker">Validated on real plant data</p>
-          <h2 id="validated-title">We checked our numbers against plants' own records before asking you to trust them.</h2>
-          <p class="section-lede">We have no customer data yet, so we replayed two public datasets of real line stops through the same import and rules a pilot uses. Each result sits next to an independent number, including where we miss.</p>
-        </div>
-        <ul class="grid-3 reveal" role="list">
-          <li class="card"><p class="kicker">Downtime recovered</p><h3>Within 4.7%</h3><p>of a heavy-clay brick plant's own OEE record: 176.9 against 185.6 minutes per month.</p><a class="cell-link" href="proof.html#impact">Test 1</a></li>
-          <li class="card"><p class="kicker">Availability per shift</p><h3>42 of 43 shifts</h3><p>within 2 points of the plant's own number, computed only from the stop log.</p><a class="cell-link" href="proof.html#kpi-check">Test 5</a></li>
-          <li class="card"><p class="kicker">Time to running again</p><h3>0.39 min typical error</h3><p>on 5,000 real stops, against 0.45 for a simple baseline; the stated range held 80% of the time.</p><a class="cell-link" href="proof.html#back-up-time">Test 3</a></li>
-        </ul>
-        <p class="reveal validated-note">The brick plant's own Lean Six Sigma project made its improvement; Racklore played no part in it. These tests check that our numbers are right, not that we cut anyone's downtime. That is what our design-partner pilots measure. Data: University of Cyprus and University of Padova, Zenodo, CC BY 4.0. <a href="proof.html">Read every test and its limits</a></p>
-      </div>
-    </section>
 
     <!-- FAQ -->
     <section class="section" id="faq" aria-labelledby="faq-title">
@@ -454,12 +361,12 @@
         <div class="section-head reveal">
           <p class="kicker">FAQ</p>
           <h2 id="faq-title">Questions</h2>
-          <p class="section-lede">Anything else, ask on the waitlist form and we will answer by email.</p>
+          <p class="section-lede">The questions plants ask before a pilot.</p>
         </div>
         <div class="faq">
           <details>
             <summary>Does it connect to our PLCs or MES?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
-            <p>Yes, read-only. A small program on a PC in your plant reads values from an OPC UA server, an MQTT broker, a SQL database or a historian, and sends them out over HTTPS. It listens on no ports, and there is no code in it that writes to a PLC, robot, HMI, MES or CMMS. You can also start from files alone: stop logs, asset lists, PLC projects, MES exports and manuals.</p>
+            <p>Yes, read-only. A small program on a PC in your plant reads values from an OPC UA server, an MQTT broker, a SQL database or a historian, and sends them out over HTTPS. It listens on no ports, and there is no code in it that writes to a PLC, robot, HMI, MES or CMMS. Nothing needs installing to start: Racklore runs in the browser, on phones and tablets. You can start from files alone: stop logs, asset lists, PLC projects, MES exports and manuals.</p>
           </details>
           <details>
             <summary>Has it run on a real plant?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
@@ -489,35 +396,28 @@
             <summary>Will Racklore tell us a replacement is safe to install?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
             <p>No. It shows the rule verdict for each candidate with the rule and source it cites, and marks anything a rule does not cover as needing review. The decision to install stays with your engineers.</p>
           </details>
-          <details>
-            <summary>Do we need to install anything?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
-            <p>Not to start: Racklore runs in the browser, on phones and on tablets. For live values, one Windows service goes on a PC that can reach your OPC UA server, broker or database. Your IT team can read what it does before they approve it.</p>
-          </details>
-          <details>
-            <summary>What does it cost?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
-            <p>The first line is free for 30 days, then priced per line. See <a href="pricing.html">pricing</a>.</p>
-          </details>
         </div>
       </div>
     </section>
 
-    <!-- CTA band with the waitlist -->
+    <!-- How to start: the form -->
     <section class="section dark cta" id="waitlist" aria-labelledby="waitlist-title">
       <div class="wrap cta-grid">
         <div class="cta-copy reveal">
-          <p class="kicker">Pilot</p>
+          <p class="kicker">Start</p>
           <h2 id="waitlist-title">Join the waitlist</h2>
-          <p class="section-lede">Leave your details and we will contact you. We use them only for that.</p>
+          <p class="section-lede">Three things, and we email you. We use them only for that.</p>
           <ul class="cta-points">
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>First line free for 30 days, then <a href="pricing.html">priced per line</a></li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Start from one asset list or project export</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Start live, or from one stop log or asset list</li>
             <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Security review with your IT and OT team first</li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>No tracking and no cookies on this site</li>
           </ul>
+          <p class="cta-contact" id="contact">A question first? Join, and ask it when we email you.</p>
         </div>
-        <form class="form reveal" name="waitlist" method="POST" action="thanks.html" data-netlify="true" netlify-honeypot="bot-field">
+        <form class="form reveal" name="waitlist" method="POST" action="thanks.html#more" data-netlify="true" netlify-honeypot="bot-field">
           <input type="hidden" name="form-name" value="waitlist">
           <input type="hidden" name="referral" value="">
+          <input type="hidden" name="role" value="">
+          <input type="hidden" name="plants" value="">
           <p class="hp">
             <label for="bot-field">Leave this field empty</label>
             <input id="bot-field" name="bot-field" tabindex="-1" autocomplete="off">
@@ -531,79 +431,12 @@
             <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required>
           </div>
           <div class="field">
-            <label for="company">Company</label>
+            <label for="company">Plant or company</label>
             <input id="company" name="company" type="text" autocomplete="organization" required>
           </div>
-          <div class="field-row">
-            <div class="field">
-              <label for="role">Role</label>
-              <select id="role" name="role" required>
-                <option value="">Choose your role</option>
-                <option>Controls engineer</option>
-                <option>Maintenance or reliability</option>
-                <option>Plant or engineering manager</option>
-                <option>IT or OT security</option>
-                <option>Other</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="plants">Number of plants</label>
-              <select id="plants" name="plants" required>
-                <option value="">Choose a number</option>
-                <option>1</option>
-                <option>2 to 5</option>
-                <option>6 to 20</option>
-                <option>More than 20</option>
-              </select>
-            </div>
-          </div>
           <button class="btn btn-primary btn-lg btn-block" type="submit">Join the waitlist</button>
-          <p class="fine">All fields are required.</p>
+          <p class="fine">All three are needed.</p>
         </form>
-      </div>
-    </section>
-    <!-- Company: four thin-line cells (brief 122 follow-up), copy from about.html, security.html and the FAQ -->
-    <section class="section" id="company-info" aria-labelledby="company-title">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <p class="kicker">Company</p>
-          <h2 id="company-title">Talk to the founder.</h2>
-        </div>
-        <div class="grid-4 company-grid">
-          <div class="card company-cell reveal">
-            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-factory"/></svg></span>
-            <h3>Mission</h3>
-            <p>Racklore is a small, founder-led company building a read-only tool for the people who run a production line: it shows what stopped, why, and what fixed it last time, so the same stop does not come back.</p>
-            <a class="cell-link" href="about.html">About <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </div>
-          <div class="card company-cell reveal">
-            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-person"/></svg></span>
-            <h3>Founder</h3>
-            <p>Design partners get a direct line to the founder, and every reference call request goes to the founder.</p>
-            <a class="cell-link" href="about.html#founder">About <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </div>
-          <div class="card company-cell reveal">
-            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
-            <h3>Security</h3>
-            <p>Read-only. Your data stays yours. What your IT and OT security team will ask, answered before the first call.</p>
-            <a class="cell-link" href="security.html">Security <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </div>
-          <div class="card company-cell reveal" id="contact">
-            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-cite"/></svg></span>
-            <h3>Contact</h3>
-            <p>Anything else, ask on the waitlist form and we will answer by email.</p>
-            <a class="cell-link" href="#waitlist">Waitlist <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Closing CTA band: full-bleed dark photo, headline bottom-left (brief 122 follow-up) -->
-    <section class="cta-band" aria-labelledby="cta-band-title">
-      <img src="img/photo-board-sm.webp" srcset="img/photo-board-sm.webp 800w, img/photo-board.webp 1600w" sizes="100vw" width="1600" height="1201" loading="lazy" decoding="async" alt="Close-up of a dark blue circuit board with gold pads.">
-      <div class="cta-band-copy">
-        <h2 id="cta-band-title">Run your line from one place.</h2>
-        <a class="btn btn-outline btn-lg" href="#waitlist">Join the waitlist <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
     </section>
   </main>
@@ -628,9 +461,9 @@
         </nav>
         <nav class="footer-col" aria-label="Use cases">
           <p class="footer-head">Use cases</p>
-          <a href="#uc-tab-owners">Line owners</a>
-          <a href="#uc-tab-maint">Maintenance</a>
-          <a href="#uc-tab-controls">Controls engineers</a>
+          <a href="#for-owners">Line owners</a>
+          <a href="#for-maintenance">Maintenance</a>
+          <a href="#for-controls">Controls engineers</a>
         </nav>
         <nav class="footer-col" aria-label="Company">
           <p class="footer-head">Company</p>

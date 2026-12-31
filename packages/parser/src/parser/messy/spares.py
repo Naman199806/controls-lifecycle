@@ -15,6 +15,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Iterable, Optional
 
+from parser.core.reading import decide_numbers
 from parser.core.catalog import normalize_catalog_number
 from parser.inventory.storeroom import StoreroomParseError
 
@@ -101,6 +102,10 @@ def read_messy_spares(data: bytes, filename: str = "spares", *,
                       columns=cols, missing_fields=[f for f in SPARES_FIELDS if f not in cols],
                       junk_rows=list(t.junk_rows), duplicate_rows=list(t.duplicate_rows),
                       merged_cells=t.merged_cells)
+    mark = None
+    if "qty" in cols:
+        reading = decide_numbers([clean_cell(r.cells.get(cols["qty"])) for r in t.rows])
+        mark = reading.decimal if reading.source == "column" else None
     for r in t.rows:
         raw = clean_cell(r.cells.get(cols["catalog_number"]))
         if not raw:
@@ -112,7 +117,7 @@ def read_messy_spares(data: bytes, filename: str = "spares", *,
             base, rule = by_loose[loose_key(base)], "loose"
         qty = None
         if "qty" in cols:
-            q = parse_quantity(r.cells.get(cols["qty"]))
+            q = parse_quantity(r.cells.get(cols["qty"]), decimal=mark)
             qty = q.qty
             if q.rule == "unreadable":
                 out.issues.append(RowIssue(r.source_row, "qty", q.problem or "unreadable", kept=True))

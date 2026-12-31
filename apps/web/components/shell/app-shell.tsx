@@ -26,6 +26,7 @@ import { VoiceFab } from "@/features/voice/voice-fab";
 import { openCapture } from "@/features/capture/capture-state";
 import { ContextBar, useRouteContext, useTrail } from "./context-bar";
 import { Icon } from "./icons";
+import { useIsStaff } from "@/features/sidebar-prefs/access";
 import { activeKey, allowed, navKey, pinItems } from "@/features/sidebar-prefs/logic";
 import { PAGES } from "@/features/sidebar-prefs/pages";
 import { buildSections } from "@/features/sidebar-prefs/sections";
@@ -286,8 +287,9 @@ function NavList({ pathname, review, onNavigate, collapsed }: {
   const pins = pinItems(view);
   const top = focusOn ? sidebar.items : pins;
   const can = (key: string) => allowed(key, ctx);
+  const staff = useIsStaff();
   const keep = focusOn ? focusKeep(sidebar.items, sidebar.more) : null;
-  const own = buildSections({ role, department: position.departmentKey, level: position.level }, { can, admin, me });
+  const own = buildSections({ role, department: position.departmentKey, level: position.level }, { can, admin, staff, me });
   // Brief 375: the start entries under the pins; everything else is in the sections, under All pages.
   const operator = profile?.operator_home ?? (profile?.job === "operator" && persona === "maintenance");
   // Shown as soon as the role is known, like the pins: saved pins that arrive later take their places.

@@ -24,7 +24,7 @@ function Lines({ id }: { id: string }) {
         { label: data?.plant_name ?? "Plant", href: `/plants/${encodeURIComponent(id)}` }, { label: "KPIs" }]} />
       <PageHeader eyebrow={data?.plant_name} title="Every line this week"
         description="One row per line: how it ran, where the minutes went and how far the data can be trusted."
-        actions={<ButtonLink href="/company">Company view</ButtonLink>} />
+        actions={<MayRead read="/company/overview"><ButtonLink href="/company">Company view</ButtonLink></MayRead>} />
       <PlantTabs plantId={id} />
       {error != null ? <ErrorNotice error={error} /> : !data ? <SkeletonRows rows={6} label="Loading lines" /> : (
         <>

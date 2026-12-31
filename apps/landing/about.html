@@ -39,6 +39,17 @@
         <a href="customers.html">Customers</a>
         <a href="about.html" aria-current="page">About</a>
       </nav>
+      <details class="menu">
+        <summary>Menu</summary>
+        <nav aria-label="Main menu">
+          <a href="index.html#tour">Product</a>
+          <a href="pricing.html">Pilot program</a>
+          <a href="proof.html">Proof</a>
+          <a href="security.html">Security</a>
+          <a href="customers.html">Customers</a>
+          <a href="about.html" aria-current="page">About</a>
+        </nav>
+      </details>
       <a class="btn btn-outline btn-sm" href="index.html#waitlist">Join the waitlist</a>
     </div>
   </header>
@@ -74,14 +85,16 @@
       <div class="wrap">
         <div class="section-head">
           <p class="kicker">Where your data lives</p>
-          <h2 id="data-title">Three providers, each with one job</h2>
+          <h2 id="data-title">Where each part runs</h2>
           <p class="section-lede">Your browser talks to our API over HTTPS; the API stores results in a database and your original files in private storage. The security overview in the <a href="security.html">security pack</a> maps every item to the code behind it.</p>
         </div>
         <ul class="doc-list">
+          <li><strong>Web app</strong><span>Netlify serves the app&#8217;s pages.</span></li>
           <li><strong>API and background jobs</strong><span>Render, US East (Virginia). Nothing is kept on its disk.</span></li>
           <li><strong>Database</strong><span>Supabase Postgres with row-level security: every company sees only its own rows. Encrypted at rest by the provider.</span></li>
           <li><strong>Files</strong><span>Supabase Storage, a private bucket with one folder per company.</span></li>
-          <li><strong>Sign-in</strong><span>Supabase Auth: email link or Google sign-in.</span></li>
+          <li><strong>Sign-in</strong><span>Supabase Auth: email link, Google sign-in, or your own single sign-on (Microsoft Entra ID or Google Workspace).</span></li>
+          <li><strong>AI features</strong><span>An outside AI provider, used only when an AI feature is used.</span></li>
         </ul>
       </div>
     </section>
@@ -144,9 +157,9 @@
         </nav>
         <nav class="footer-col" aria-label="Use cases">
           <p class="footer-head">Use cases</p>
-          <a href="index.html#uc-tab-owners">Line owners</a>
-          <a href="index.html#uc-tab-maint">Maintenance</a>
-          <a href="index.html#uc-tab-controls">Controls engineers</a>
+          <a href="index.html#for-owners">Line owners</a>
+          <a href="index.html#for-maintenance">Maintenance</a>
+          <a href="index.html#for-controls">Controls engineers</a>
         </nav>
         <nav class="footer-col" aria-label="Company">
           <p class="footer-head">Company</p>

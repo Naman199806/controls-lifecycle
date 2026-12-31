@@ -123,3 +123,16 @@ def test_run_once_counts_and_signs(monkeypatch):
     assert one.events == 2
     monkeypatch.setattr(hooks, "post", lambda url, body, headers: PostResult(True, 200))
     assert dispatch.run_once("ENGINE").sent == 3                                # default poster is the real one
+
+
+def test_a_name_that_answers_private_after_the_check_gets_nothing(rx, monkeypatch):
+    """The address is looked up again to connect: what counts is where the connection really went."""
+    monkeypatch.setattr(hooks, "check_target", lambda *a, **k: None)       # it looked public a moment ago
+    got = hooks.post(rx.url, b"{}", {}, allow_private=False)
+    assert not got.ok and got.status is None and "private" in got.error
+    assert rx.seen == []
+
+
+def test_an_ipv4_address_written_as_ipv6_is_the_same_address():
+    with pytest.raises(hooks.UnsafeTarget):
+        hooks.check_target("https://[::ffff:10.0.0.5]/x", allow_private=False)

@@ -14,5 +14,5 @@ function Content() {
 }
 
 export default function IntegrationsPage() {
-  return <MayRead read="/integrations" otherwise={<NotForYou why="staff" />}><Suspense fallback={<ListSkeleton rows={3} label="Loading integrations" />}><Content /></Suspense></MayRead>;
+  return <MayRead read="/integrations" otherwise={<NotForYou />}><Suspense fallback={<ListSkeleton rows={3} label="Loading integrations" />}><Content /></Suspense></MayRead>;
 }

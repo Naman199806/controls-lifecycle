@@ -2,12 +2,14 @@
 /** /team/{person}: 1:1 prep. Goals, check-ins, wins, stuck items, what changed since the last 1:1 and the shared notes. */
 import { MetricCard } from "@/components/metric/metric-card";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, PageHeader, Stat } from "@/components/ui/primitives";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
+import { useTenant } from "@/features/tenants/tenant-provider";
 import { money } from "@/features/projects/logic";
 import { getPrep, markMet, saveNotes, TEAM_USES_API } from "./api";
 import { Health, projectHref } from "./bits";
@@ -16,7 +18,17 @@ import { NotesBox } from "./notes-box";
 
 const none = (text: string) => <p className="px-4 py-3 text-sm text-ink-muted">{text}</p>;
 
+/** Brief 392: nobody has a 1:1 with themselves, so my own address here is my own page, and nothing is asked. */
 export function PrepView({ personId }: { personId: string }) {
+  const { userId, known } = useTenant();
+  const router = useRouter();
+  const own = TEAM_USES_API && userId === personId;
+  useEffect(() => { if (own) router.replace("/me"); }, [own, router]);
+  if (own || (TEAM_USES_API && !known)) return <SkeletonRows rows={6} label="Loading 1:1 prep" />;
+  return <Prep key={personId} personId={personId} />;
+}
+
+function Prep({ personId }: { personId: string }) {
   const { data, error, reload } = useLoad(() => getPrep(personId), [personId]);
   const [failed, setFailed] = useState<unknown>(null);
   if (error != null) return <ErrorNotice error={error} />;

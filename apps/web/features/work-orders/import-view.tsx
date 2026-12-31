@@ -10,6 +10,7 @@ import type { JobState } from "@/lib/types";
 import { importWorkOrders, previewWorkOrders } from "./api";
 import { FORMAT_LABELS, fileProblem, mappingProblems, PREVIEW_LIMIT, previewCells } from "./logic";
 import { MappingEditor } from "./mapping-editor";
+import { ReadingNotes } from "@/features/reading/notes";
 import { SAMPLE_NAME, SAMPLE_CSV } from "./sample";
 import type { ImportOptions, RejectedRow, WorkOrderFormat, WorkOrderImport, WorkOrderPreview } from "./types";
 import { UnmatchedList } from "./unmatched-list";
@@ -22,7 +23,7 @@ const SOURCES = [
   { label: "Any other CSV", line: "Map the columns yourself" },
 ];
 
-const DEFAULT_OPTIONS: ImportOptions = { format: "auto", columnMap: {}, dayFirst: false };
+const DEFAULT_OPTIONS: ImportOptions = { format: "auto", columnMap: {} };
 
 export function ImportView() {
   const input = useRef<HTMLInputElement>(null);
@@ -168,7 +169,7 @@ export function ImportView() {
                 </Select>
               </Field>
               <label className="flex min-h-10 items-center gap-2 self-end text-sm text-ink">
-                <input type="checkbox" className="size-4 accent-[var(--color-accent)]" checked={opts.dayFirst} disabled={loading || importing}
+                <input type="checkbox" className="size-4 accent-[var(--color-accent)]" checked={opts.dayFirst ?? preview.readings?.some((r) => r.chosen === "day_first") ?? false} disabled={loading || importing}
                   onChange={(e) => change({ ...opts, dayFirst: e.target.checked })} />
                 Dates are written day/month/year
               </label>
@@ -196,6 +197,9 @@ export function ImportView() {
                 )}
               </div>
             )}
+
+            <ReadingNotes readings={preview.readings} disabled={loading || importing}
+              onSwitch={(s) => change({ ...opts, ...(s.decimal ? { decimal: s.decimal } : { dayFirst: s.dateOrder === "day_first" }) })} />
 
             <PreviewRows preview={preview} />
 

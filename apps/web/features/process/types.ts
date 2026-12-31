@@ -2,6 +2,8 @@
  *  Hand-mirrored until api.main registers the router and contracts/openapi.json carries them
  *  (see PR integration notes); then these become aliases of the generated schema types. */
 
+import type { Reading } from "@/features/reading/notes";
+
 export type ProcessStatus = "in_control" | "drifting" | "out_of_spec" | "insufficient_data";
 
 export interface ProcessParameter {
@@ -33,6 +35,7 @@ export interface ProcessParameter {
 export interface ParameterPage { items: ProcessParameter[]; next_cursor: string | null }
 
 export interface ProcessImportResult {
+  readings?: Reading[];
   id: string;
   filename: string;
   layout: "wide" | "long";

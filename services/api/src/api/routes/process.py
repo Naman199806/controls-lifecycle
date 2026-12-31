@@ -27,6 +27,7 @@ from pydantic import BaseModel, Field
 
 from ..core.ai_switch import why_no_ai
 from ..db import tenant_db
+from ..reading_choice import ReadingOut, csv_headers, decimal_field, format_key, keep, readings_out, with_kept
 from ..deps import read_upload, require
 
 router = APIRouter(tags=["process"])
@@ -37,7 +38,7 @@ MAX_CHART_POINTS = 2_000
 DEFAULT_CHART_POINTS = 600
 MAX_REJECTED_SHOWN = 200
 _EXTS = {".csv", ".txt"}
-_FIELDS = ("layout", "timestamp_column", "tag_column", "value_column", "unit_column", "day_first")
+_FIELDS = ("layout", "timestamp_column", "tag_column", "value_column", "unit_column", "day_first", "decimal")
 AI_LABEL = "AI suggestion · needs review"
 RULE_LABEL = "Rule verdict"
 
@@ -89,6 +90,7 @@ class RejectedRowOut(BaseModel):
 
 
 class ImportOut(BaseModel):
+    readings: list[ReadingOut] = Field(default_factory=list, description="Columns that could be read both ways")
     id: UUID
     filename: str
     layout: Literal["wide", "long"]
@@ -299,7 +301,9 @@ def _import_options(fields: dict[str, str]) -> dict[str, Any]:
     for k in ("timestamp_column", "tag_column", "value_column", "unit_column"):
         if (fields.get(k) or "").strip():
             opts[k] = fields[k].strip()
-    opts["day_first"] = (fields.get("day_first") or "").strip().lower() in ("1", "true", "yes", "on")
+    said = (fields.get("day_first") or "").strip().lower()
+    opts["day_first"] = said in ("1", "true", "yes", "on") if said else None
+    opts["decimal"] = decimal_field(fields)
     return opts
 
 
@@ -317,15 +321,17 @@ def _import_sync(principal, machine_id: UUID, data: bytes, filename: str, opts: 
     from parser.process import import_process_csv
     from store import process_params
 
-    result = import_process_csv(data, max_rows=MAX_ROWS, **opts)   # parse errors -> 422 before a session
+    key = format_key("process", csv_headers(data))
+    result = import_process_csv(data, max_rows=MAX_ROWS, **with_kept(principal, key, opts))   # 422 on a bad file
     with tenant_db(principal) as s:
+        keep(s, key, opts)
         rec = process_params.save_import(s, machine_id, PurePath(filename).name, result)
         params = [_evaluate(s, pid)[0] for pid in rec.parameter_ids]
     return ImportOut(
         id=rec.id, filename=rec.filename, layout=rec.layout, total_rows=rec.total_rows,
         imported_samples=rec.imported_samples, rejected_rows=rec.rejected_rows,
         rejected=[RejectedCellOut(**r) for r in rec.rejected[:MAX_REJECTED_SHOWN]],
-        parameters=[_param_out(p) for p in params])
+        parameters=[_param_out(p) for p in params], readings=readings_out(result.readings))
 
 
 @router.post("/machines/{machine_id}/process/specs", response_model=SpecImportOut)

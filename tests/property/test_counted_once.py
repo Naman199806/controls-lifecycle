@@ -224,8 +224,9 @@ def check(engine, api, data, *, offset=timedelta(0), split=False, export=False, 
 
 
 def run(examples: int):
-    return settings(max_examples=examples, deadline=None, database=None, print_blob=True, report_multiple_bugs=False,
-                    phases=[Phase.explicit, Phase.generate, *([] if os.environ.get("COUNTED_ONCE_NO_SHRINK") else
+    # derandomize: on a CI server hypothesis otherwise ignores --hypothesis-seed and tries the same examples every night
+    return settings(max_examples=examples, deadline=None, derandomize=False, database=None, print_blob=True,
+                    report_multiple_bugs=False, phases=[Phase.explicit, Phase.generate, *([] if os.environ.get("COUNTED_ONCE_NO_SHRINK") else
                                                               [Phase.shrink])],
                     suppress_health_check=[HealthCheck.too_slow, HealthCheck.data_too_large,
                                            HealthCheck.function_scoped_fixture])
@@ -260,3 +261,88 @@ def test_a_line_that_also_has_an_export(engine, api, data):
 @given(data=st.data())
 def test_with_stretches_nothing_was_read(engine, api, data):
     check(engine, api, data, unread=True)
+
+
+class Fixed:
+    """The draws of one example that once failed, by label."""
+
+    def __init__(self, **draws):
+        self.draws = draws
+
+    def draw(self, _strategy, label):
+        return self.draws[label.split(" of ")[0].replace(" ", "_")]
+
+
+def test_each_counter_is_read_again_in_its_own_time(engine, api):
+    """Found Dec 31, 2026: rejects were read again 3 hours after the gap, the good parts 19 hours after it. The hours were
+    worked out to the first of the two only, and the part made in the gap was in no number."""
+    on, stopped = 1, 0
+    gap = utc(24, 18, 59)
+    history = [Value(m, tag, utc(24, 18), v) for m in ("Capper", "Filler") for tag, v in (("Good", 0), ("State", on))]
+    history += [Value("Capper", "State", gap, stopped), Value("Filler", "State", gap, stopped),
+                Value("Filler", "Reject", utc(24, 21, 59), 0), Value("Filler", "Good", utc(25, 13, 59), 1),
+                Value("Filler", "State", utc(26, 8, 59), stopped)]
+    truth = {("Filler", utc(24, 18)): 0, ("Filler", utc(25, 13, 59)): 1, ("Capper", utc(24, 18)): 0}
+    check(engine, api, Fixed(
+        history=(history, truth), collector_says_when_it_was_reading=False, shift_calendar=False,
+        last_reading=timedelta(0), not_read=[(gap, 1)],
+        uploads=([Upload(tuple(history), after=timedelta(hours=2))], False)), unread=True)
+
+
+def test_a_stop_across_a_gap_keeps_the_reason_it_began_with(engine, api):
+    """Found Dec 31, 2026: the fault code came an hour after the stop, too late to be its reason. When the next upload
+    came, the half of the stop after the gap took it all the same."""
+    gap = utc(24, 19) - US
+    history = [Value(m, tag, utc(24, 18), v) for m in ("Capper", "Filler") for tag, v in (("Good", 0), ("State", 1))]
+    history += [Value("Capper", "State", utc(24, 18, 1), 0), Value("Capper", "Code", gap, 7), Value("Capper", "State", gap, 0),
+                Value("Filler", "State", gap, 0), Value("Filler", "State", utc(24, 20) - US, 0)]
+    check(engine, api, Fixed(
+        history=(history, {(m, utc(24, 18)): 0 for m in ("Capper", "Filler")}), collector_says_when_it_was_reading=False,
+        shift_calendar=False, last_reading=timedelta(0), not_read=[(gap, 1)],
+        uploads=([Upload(tuple(history), after=timedelta(seconds=2))], False)), unread=True)
+
+
+def test_a_stop_whose_values_were_removed_does_not_run_on_through_a_gap(engine, api):
+    """Found Dec 31, 2026: both machines stood before, during and after three hours nothing was read. The values were
+    removed before the next upload, and the stop from before the gap was carried on straight through it."""
+    history = [Value(m, tag, utc(24, 18), v) for m in ("Capper", "Filler") for tag, v in (("Good", 0), ("State", 1))]
+    history += [Value("Capper", "State", utc(24, 18, 1), 0), Value("Filler", "State", utc(24, 18, 1), 0),
+                Value("Capper", "State", utc(24, 19) - US, 0), Value("Capper", "State", utc(24, 22), 0)]
+    later = Value("Capper", "State", utc(25, 19), 0)
+    check(engine, api, Fixed(
+        history=([*history, later], {(m, utc(24, 18)): 0 for m in ("Capper", "Filler")}),
+        collector_says_when_it_was_reading=False, shift_calendar=False, last_reading=timedelta(0),
+        not_read=[(utc(24, 19), 180)],
+        uploads=([Upload(tuple(history), after=timedelta(seconds=2)),
+                  Upload((later,), after=timedelta(seconds=2), job=True)], True)), unread=True)
+
+
+def test_an_hour_the_source_split_over_two_keeps_all_its_values(engine, api):
+    """Found Dec 31, 2026: the source's clock was 7 minutes behind, so an hour of ours holds the end of one of its hours
+    and the start of the next. The daily removal went by the source's hours, took values of our unfinished hour, and
+    that hour stayed cut off at the last upload."""
+    history = [Value(m, tag, utc(24, 18), v) for m in ("Capper", "Filler") for tag, v in (("Good", 0), ("State", 1))]
+    history += [Value("Capper", "State", utc(24, 18, 1), 0), Value("Capper", "State", utc(24, 19) - US, 0),
+                Value("Capper", "State", utc(24, 19, 54), 0)]
+    later = [Value("Capper", "State", utc(24, 20), 0), Value("Capper", "State", utc(24, 23, 37), 1),
+             Value("Capper", "State", utc(26, 2), 0), Value("Filler", "State", utc(26, 2), 0)]
+    check(engine, api, Fixed(
+        history=([*history, *later], {(m, utc(24, 18)): 0 for m in ("Capper", "Filler")}),
+        collector_says_when_it_was_reading=False, shift_calendar=False, last_reading=timedelta(0),
+        uploads=([Upload(tuple(history), after=timedelta(seconds=2)),
+                  Upload(tuple(later), after=timedelta(seconds=2), job=True)], True)), offset=timedelta(seconds=420))
+
+
+def test_a_count_read_on_the_hour_a_rework_ends_at_is_kept(engine, api):
+    """Found Dec 31, 2026: after a gap was reported the hours were worked out again up to 20:00, and the part counted at
+    20:00 sharp, which belongs to the hour that ends there, was lost."""
+    gap = utc(24, 19) - US
+    history = [Value(m, tag, utc(24, 18), v) for m in ("Capper", "Filler") for tag, v in (("Good", 0), ("State", 1))]
+    history += [Value("Capper", "State", utc(24, 18, 1), 0), Value("Capper", "State", gap, 0), Value("Filler", "State", gap, 0),
+                Value("Capper", "Good", utc(25, 18), 2), Value("Capper", "Good", utc(25, 20), 3),
+                Value("Capper", "State", utc(26, 4) - US, 0), Value("Capper", "State", utc(26, 9, 18), 0)]
+    truth = {("Filler", utc(24, 18)): 0, ("Capper", utc(24, 18)): 0, ("Capper", utc(25, 18)): 2, ("Capper", utc(25, 20)): 3}
+    check(engine, api, Fixed(
+        history=(history, truth), collector_says_when_it_was_reading=False, shift_calendar=False,
+        last_reading=timedelta(0), not_read=[(gap, 1)],
+        uploads=([Upload(tuple(history), after=timedelta(hours=2))], False)), unread=True)

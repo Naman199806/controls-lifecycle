@@ -22,9 +22,14 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime, time, timedelta, timezone
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from pathlib import Path
 from typing import Callable, Optional
+
+from parser.core.reading import (
+    COMMA, DAY_FIRST, MONTH_FIRST, POINT, NumberReading, date_note, decide_dates, decide_numbers, file_hint, number_note,
+    read_numeric_date,
+)
 
 from .formats import FIELDS, SYNONYMS, detect_kind, header_key, stop_class
 from .model import (
@@ -41,10 +46,10 @@ PERCENT_ABOVE = 1.5        # a plant-KPI column with a plain value above this is
 PLANT_KPIS = {"plant_availability": "availability", "plant_performance": "performance",
               "plant_quality": "quality", "plant_oee": "OEE"}
 IDEAL_CYCLE_BASES = ("rated", "derived")
+_NUMERIC_FIELDS = ("duration_minutes", "shift_minutes", "good", "scrap", "total", "ideal_cycle_seconds",
+                   "ideal_rate_per_hour", *PLANT_KPIS)
 
 _ISO = re.compile(r"^\d{4}-\d{2}-\d{2}([T ]\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:?\d{2})?$")
-_DOTTED = re.compile(r"^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$")
-_SLASH = re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp][Mm])?)?$")
 _TIME = re.compile(r"^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp][Mm])?$")
 
 
@@ -65,15 +70,11 @@ def parse_datetime(text: str, *, day_first: bool, what: str) -> datetime:
     try:
         if _ISO.match(t):
             dt = datetime.fromisoformat(t.replace("Z", "+00:00"))
-        elif m := _DOTTED.match(t):
-            d, mo, y, hh, mm, ss = m.groups()
-            dt = datetime(int(y), int(mo), int(d), int(hh or 0), int(mm or 0), int(ss or 0))
-        elif m := _SLASH.match(t):
-            a, b, y, hh, mm, ss, ampm = m.groups()
-            month, day = (int(b), int(a)) if day_first else (int(a), int(b))
-            dt = datetime(int(y), month, day, _hour(hh, ampm), int(mm or 0), int(ss or 0))
         else:
-            raise ValueError
+            got = read_numeric_date(t, DAY_FIRST if day_first else MONTH_FIRST)
+            if got is None:
+                raise ValueError
+            dt = got
     except ValueError:
         raise ValueError(f"{what} is not a date and time: {t!r}") from None
     if dt.tzinfo is None:
@@ -93,40 +94,22 @@ def parse_time(text: str, *, what: str) -> Optional[time]:
         raise ValueError(f"{what} is not a time: {text.strip()!r}") from None
 
 
-def parse_number(text: str, *, decimal_comma: bool, what: str) -> Decimal:
-    t = text.strip().replace(" ", "")
-    if decimal_comma and "," in t and "." not in t:
-        t = t.replace(",", ".")
-    else:
-        t = t.replace(",", "")
-    try:
-        value = Decimal(t)
-    except InvalidOperation:
-        raise ValueError(f"{what} is not a number: {text.strip()!r}") from None
-    if not value.is_finite():
-        raise ValueError(f"{what} is not a number: {text.strip()!r}")
+def parse_number(text: str, *, what: str, decimal_comma: bool = False,
+                 reading: Optional[NumberReading] = None) -> Decimal:
+    """A non-negative number, read the way its column is (`reading`)."""
+    reading = reading or NumberReading(COMMA if decimal_comma else POINT)
+    value = reading.read(text.strip(), what=what)
     if value < 0:
         raise ValueError(f"{what} is negative: {text.strip()!r}")
     return value
 
 
-def parse_count(text: str, *, decimal_comma: bool, what: str) -> int:
-    value = parse_number(text, decimal_comma=decimal_comma, what=what)
+def parse_count(text: str, *, what: str, decimal_comma: bool = False,
+                reading: Optional[NumberReading] = None) -> int:
+    value = parse_number(text, decimal_comma=decimal_comma, reading=reading, what=what)
     if value != value.to_integral_value():
         raise ValueError(f"{what} is not a whole number: {text.strip()!r}")
     return int(value)
-
-
-def _guess_day_first(cells: list[str]) -> bool:
-    """True when a a/b/yyyy date has a first part above 12; False when a second part is above 12."""
-    for c in cells:
-        if m := _SLASH.match(c.strip()):
-            a, b = int(m.group(1)), int(m.group(2))
-            if a > 12 >= b:
-                return True
-            if b > 12 >= a:
-                return False
-    return False
 
 
 # ---- columns ------------------------------------------------------------------------------
@@ -197,12 +180,14 @@ def import_mes(
     kind: Optional[str] = None,
     column_map: Optional[dict[str, str]] = None,
     day_first: Optional[bool] = None,
+    decimal: Optional[str] = None,
     max_rows: int = MAX_ROWS,
 ) -> MesResult:
     """Parse an MES export. The kind (downtime / production) is detected from the headers unless given.
 
     `column_map` maps fields (DOWNTIME_FIELDS / PRODUCTION_FIELDS) to header names and overrides the
-    header synonyms. `day_first` forces how a/b/yyyy dates are read (default: detected from the file).
+    header synonyms. `day_first` and `decimal` ("." or ",") are what a person chose; without them each column
+    is read as a whole (`parser.core.reading`).
     """
     headers, it, file_type, delim = iter_rows(source)
     if kind is not None and kind not in KINDS:
@@ -227,13 +212,18 @@ def import_mes(
         i = index.get(fld)
         return row[i].strip() if i is not None and i < len(row) else ""
 
-    if day_first is None:
-        dated = [cell(r, f) for _, r in data for f in ("start", "end", "date")]
-        day_first = _guess_day_first(dated)
-    decimal_comma = delim not in (",", "")
-    percent = {f: _guess_percent([cell(r, f) for _, r in data], decimal_comma) for f in PLANT_KPIS if f in index}
+    dates = decide_dates([cell(r, f) for _, r in data for f in ("start", "end", "date")],
+                         choice=None if day_first is None else DAY_FIRST if day_first else MONTH_FIRST)
+    day_first = dates.order == DAY_FIRST
+    columns = {f: [cell(r, f).rstrip("%") for _, r in data] for f in _NUMERIC_FIELDS if f in index}
+    hint = file_hint(columns.values()) or (COMMA if delim not in (",", "") else None)
+    nums = {f: decide_numbers(columns.get(f, ()), choice=decimal, hint=hint) for f in _NUMERIC_FIELDS}
+    percent = {f: _guess_percent([cell(r, f) for _, r in data], nums[f]) for f in PLANT_KPIS if f in index}
     result = MesResult(kind=k, file_type=file_type, format="generic", headers=headers, column_map=cols,
                        day_first=day_first)
+    if note := date_note(cols.get("start") or cols.get("date", ""), dates):
+        result.readings.append(note)
+    result.readings += [n for f in columns if (n := number_note(cols[f], nums[f]))]
     seen: dict[tuple, int] = {}
     for row_number, row in data:
         raw = {h: (row[i] if i < len(row) else "") for i, h in enumerate(headers) if h}
@@ -242,11 +232,11 @@ def import_mes(
         notes: list[str] = []
         try:
             if k == "downtime":
-                ev = _row_to_event(get, row_number, day_first, decimal_comma, notes)
+                ev = _row_to_event(get, row_number, day_first, nums, notes)
                 key: tuple = ("d", ev.machine_ref, ev.line_ref, ev.start)
                 item: DowntimeEvent | ProductionRun = ev
             else:
-                run = _row_to_run(get, row_number, day_first, decimal_comma, notes, percent)
+                run = _row_to_run(get, row_number, day_first, nums, notes, percent)
                 key = ("p", run.machine_ref, run.line_ref, run.start)
                 item = run
             if key in seen:
@@ -266,7 +256,7 @@ def _refs(get) -> tuple[Optional[str], Optional[str]]:
     return machine, line
 
 
-def _row_to_event(get, row_number: int, day_first: bool, decimal_comma: bool,
+def _row_to_event(get, row_number: int, day_first: bool, nums: dict[str, NumberReading],
                   notes: Optional[list[str]] = None) -> DowntimeEvent:
     notes = [] if notes is None else notes
     if not get("start"):
@@ -277,9 +267,9 @@ def _row_to_event(get, row_number: int, day_first: bool, decimal_comma: bool,
         if end < start:
             raise ValueError(f"stop end {get('end')!r} is before its start {get('start')!r}")
         if get("duration_minutes"):
-            end = _prefer_exact_duration(get, start, end, decimal_comma, notes)
+            end = _prefer_exact_duration(get, start, end, nums, notes)
     elif get("duration_minutes"):
-        minutes = parse_number(get("duration_minutes"), decimal_comma=decimal_comma, what="duration")
+        minutes = parse_number(get("duration_minutes"), reading=nums["duration_minutes"], what="duration")
         end = start + timedelta(minutes=float(minutes))
     else:
         raise ValueError("missing stop end and duration")
@@ -293,11 +283,12 @@ def _row_to_event(get, row_number: int, day_first: bool, decimal_comma: bool,
                          reason_group=get("reason_group")[:200] or None, product=get("product")[:200] or None)
 
 
-def _prefer_exact_duration(get, start: datetime, end: datetime, decimal_comma: bool, notes: list[str]) -> datetime:
+def _prefer_exact_duration(get, start: datetime, end: datetime, nums: dict[str, NumberReading],
+                           notes: list[str]) -> datetime:
     """Both an end time and a duration: start + duration when they agree within the tolerance, else the end time
     with a note naming both values."""
     try:
-        minutes = float(parse_number(get("duration_minutes"), decimal_comma=decimal_comma, what="duration"))
+        minutes = float(parse_number(get("duration_minutes"), reading=nums["duration_minutes"], what="duration"))
     except ValueError as exc:
         notes.append(f"{exc}; kept the end time {get('end')!r}")
         return end
@@ -313,7 +304,7 @@ def _fmt(x: float) -> str:
     return str(int(x)) if x == int(x) else f"{x:.2f}".rstrip("0")
 
 
-def _guess_percent(cells: list[str], decimal_comma: bool) -> bool:
+def _guess_percent(cells: list[str], reading: NumberReading) -> bool:
     """A plant-KPI column is in percent when any cell says % or a plain value is above PERCENT_ABOVE."""
     for c in cells:
         if not c:
@@ -321,20 +312,20 @@ def _guess_percent(cells: list[str], decimal_comma: bool) -> bool:
         if c.endswith("%"):
             return True
         try:
-            if parse_number(c, decimal_comma=decimal_comma, what="value") > Decimal(str(PERCENT_ABOVE)):
+            if parse_number(c, reading=reading, what="value") > Decimal(str(PERCENT_ABOVE)):
                 return True
         except ValueError:
             continue
     return False
 
 
-def _plant_kpi(get, fld: str, percent: bool, decimal_comma: bool, notes: list[str]) -> Optional[float]:
+def _plant_kpi(get, fld: str, percent: bool, reading: NumberReading, notes: list[str]) -> Optional[float]:
     text = get(fld)
     if not text:
         return None
     name = PLANT_KPIS[fld]
     try:
-        value = parse_number(text.rstrip("%"), decimal_comma=decimal_comma, what=f"plant {name}")
+        value = parse_number(text.rstrip("%"), reading=reading, what=f"plant {name}")
     except ValueError as exc:
         notes.append(f"{exc}; left out")
         return None
@@ -368,7 +359,7 @@ def _at(get, fld: str, base: Optional[date], day_first: bool, what: str) -> Opti
     return datetime.combine(base, t, tzinfo=timezone.utc)
 
 
-def _row_to_run(get, row_number: int, day_first: bool, decimal_comma: bool, notes: Optional[list[str]] = None,
+def _row_to_run(get, row_number: int, day_first: bool, nums: dict[str, NumberReading], notes: Optional[list[str]] = None,
                 percent: Optional[dict[str, bool]] = None) -> ProductionRun:
     notes = [] if notes is None else notes
     day = parse_datetime(get("date"), day_first=day_first, what="date").date() if get("date") else None
@@ -383,14 +374,14 @@ def _row_to_run(get, row_number: int, day_first: bool, decimal_comma: bool, note
     if end is None:
         if not get("shift_minutes"):
             raise ValueError("no shift length: map the shift start and end, or the shift minutes")
-        minutes = parse_number(get("shift_minutes"), decimal_comma=decimal_comma, what="shift minutes")
+        minutes = parse_number(get("shift_minutes"), reading=nums["shift_minutes"], what="shift minutes")
         end = start + timedelta(minutes=float(minutes))
     if end <= start:
         raise ValueError("shift end is not after its start")
     if end - start > timedelta(hours=MAX_RUN_HOURS):
         raise ValueError("one production row covers more than a week; check the shift end")
 
-    count = lambda f, what: parse_count(get(f), decimal_comma=decimal_comma, what=what)  # noqa: E731
+    count = lambda f, what: parse_count(get(f), reading=nums[f], what=what)  # noqa: E731
     good = count("good", "good count") if get("good") else None
     scrap = count("scrap", "scrap count") if get("scrap") else None
     total = count("total", "total count") if get("total") else None
@@ -408,9 +399,9 @@ def _row_to_run(get, row_number: int, day_first: bool, decimal_comma: bool, note
         raise ValueError(f"total {total} is not good {good} + scrap {scrap}")
 
     if get("ideal_cycle_seconds"):
-        ideal = float(parse_number(get("ideal_cycle_seconds"), decimal_comma=decimal_comma, what="ideal cycle time"))
+        ideal = float(parse_number(get("ideal_cycle_seconds"), reading=nums["ideal_cycle_seconds"], what="ideal cycle time"))
     elif get("ideal_rate_per_hour"):
-        rate = parse_number(get("ideal_rate_per_hour"), decimal_comma=decimal_comma, what="rated speed")
+        rate = parse_number(get("ideal_rate_per_hour"), reading=nums["ideal_rate_per_hour"], what="rated speed")
         if rate == 0:
             raise ValueError("rated speed is zero")
         ideal = float(Decimal(3600) / rate)
@@ -419,7 +410,7 @@ def _row_to_run(get, row_number: int, day_first: bool, decimal_comma: bool, note
     if ideal <= 0:
         raise ValueError("ideal cycle time must be above zero")
     machine, line = _refs(get)
-    plant = {f: _plant_kpi(get, f, (percent or {}).get(f, False), decimal_comma, notes) for f in PLANT_KPIS}
+    plant = {f: _plant_kpi(get, f, (percent or {}).get(f, False), nums[f], notes) for f in PLANT_KPIS}
     return ProductionRun(start=start, end=end, shift=get("shift") or None, line_ref=line, machine_ref=machine,
                          good=good, scrap=scrap, ideal_cycle_seconds=round(ideal, 6), source_row=row_number,
                          ideal_cycle_basis=_ideal_cycle_basis(get, notes), **plant)

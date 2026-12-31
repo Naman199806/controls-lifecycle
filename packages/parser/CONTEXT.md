@@ -24,3 +24,5 @@ See also: [map/AGENTS.md](../../map/AGENTS.md) (what a change here hits), [docs/
 `parser.core.clean_image` (`core/images.py`) is the one place uploaded pictures lose their hidden data (brief 323); Pillow is the `images` extra, used by api and worker.
 
 `parser.core.clean_upload` also strips the hidden records of JPEG and PNG pictures inside PDF and Office files, without re-encoding them (`core/documents.py`, brief 332). `parser.documents.scan` finds pages that are only pictures and reads them with Tesseract (a system program; the `scan` extra is pypdfium2, which draws the page). OCR never corrects a value: low confidence stays visible.
+
+`parser.core.reading` is the one place a plant file's text becomes a number or a date (brief 394): a whole column says how its cells are meant, an unclear column is reported with both readings, and a value that fits neither is a rejected row. Every reader uses it; `apps/web/features/try/stop-log.ts` holds the same rules, checked against `tests/fixtures/reading_examples.json`. See [reading numbers and dates](../../docs/reading-numbers-and-dates.md).

@@ -1,4 +1,4 @@
-"""Read-only CMMS integrations (brief 81): MaintainX and Fiix. Scope `admin`, signed-in members only.
+"""Read-only CMMS integrations (brief 81): MaintainX and Fiix. The company's owners and admins (brief 392).
 
 GET    /integrations                  connections of the tenant (status, last sync, counts) + what can connect
 POST   /integrations                  connect (or reconnect) one CMMS with a key or a host-secret name
@@ -26,12 +26,12 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, SecretStr
 
 from ..core.auth import Principal
+from ..core.permissions import require_company_admin, staff_only
 from ..db import get_engine, tenant_db
-from ..deps import require
 from .jobs import JobAccepted, _accept, _idem
 
 log = logging.getLogger("api.integrations")
-router = APIRouter(dependencies=[Depends(require("admin"))], tags=["integrations"])
+router = APIRouter(dependencies=[Depends(require_company_admin())], tags=["integrations"])
 
 JOB_KIND = "sync_cmms"
 Kind = Literal["maintainx", "fiix"]
@@ -190,6 +190,8 @@ def connect_integration(body: ConnectIn, request: Request) -> IntegrationOut:
     p = _member(request)
     key = body.api_key.get_secret_value().strip() if body.api_key else ""
     env = (body.secret_env or "").strip()
+    if env:
+        staff_only(p, "use a host secret; paste the key instead")
     if bool(key) == bool(env):
         raise HTTPException(422, "Give either the API key or the name of a host secret, not both")
     base_url = check_base_url(body.kind, body.base_url)        # PARSER_CMMS_REQUEST_REFUSED -> 422
@@ -239,6 +241,8 @@ def check_integration(body: IntegrationTestIn, request: Request) -> IntegrationT
     from store import integrations
 
     p = _member(request)
+    if (body.secret_env or "").strip():
+        staff_only(p, "use a host secret; paste the key instead")
     given = [x for x in (body.api_key, (body.secret_env or "").strip(), body.integration_id) if x]
     if len(given) != 1:
         raise HTTPException(422, "Give one of: the API key, the name of a host secret, or an existing connection")

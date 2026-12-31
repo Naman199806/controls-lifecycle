@@ -12,7 +12,9 @@ from rules import access as R
 
 #: The route wants the `admin` scope: Racklore staff and operator keys, not a plant's own owner.
 STAFF = ("/admin/doctor", "/admin/health", "/admin/lois", "/admin/ops", "/admin/pilot-command", "/admin/pilot-health",
-         "/admin/pilots", "/admin/pipeline/summary", "/api-keys", "/integrations", "/partners", "/v1/webhooks")
+         "/admin/pilots", "/admin/pipeline/summary")
+#: Brief 392: the company's own keys and connections: its owners and admins, and Racklore staff (the `admin` scope).
+COMPANY = ("/api-keys", "/integrations", "/partners", "/v1/webhooks")
 #: The route (or the store under it) is for the company's owners and admins.
 ADMINS = ("/ai-usage", "/onboarding/change-requests", "/papercuts", "/plants/{plant_id}/access-links",
           "/tenant/deletion-requests", "/tenant/exports", "/tenants/{tenant_id}/invites")
@@ -32,6 +34,8 @@ def refused_reads(principal: Any, facts: Any, grants: Iterable[R.Grant], registe
         out.add("/oem/me")
     if not facts.admin:
         out.update(ADMINS)
+        if not principal.has_scope("admin"):
+            out.update(COMPANY)
     if facts.visible_people is not None:            # not somebody who sees the whole chart
         out.add("/org/health")
     src = _Grants(grants)

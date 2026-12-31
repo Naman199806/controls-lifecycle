@@ -67,6 +67,16 @@ def test_the_line_never_passes_values_still_waiting_for_the_numbers():
         == LINE - timedelta(hours=1)
 
 
+def test_a_source_clock_that_is_off_keeps_the_hour_of_ours_that_is_not_finished():
+    """7 minutes behind: what it calls 11:58 is 12:05 here. Our hour from 12:00 is its 11:53 to 12:53."""
+    t = lambda off, got: cn.RemovalTarget(uuid.uuid4(), uuid.uuid4(), 30, off, got)  # noqa: E731
+    day = LINE.replace(hour=0) - timedelta(days=3)
+    line = cn.removal_line(t(420.0, day.replace(hour=12, minute=10)), NOW)
+    assert line == day.replace(hour=11, minute=53)
+    assert cn.removal_line(t(-420.0, day.replace(hour=12, minute=10)), NOW) == day.replace(hour=12)
+    assert cn.removal_line(t(0.0, day.replace(hour=12, minute=10)), NOW) == day.replace(hour=12)
+
+
 def test_an_outage_longer_than_the_setting_stops_the_line_at_what_was_received(a, engine, tenants):
     """The plant PC still holds what came after its last value: the line waits there, and health is not red for it."""
     from store import catch_up

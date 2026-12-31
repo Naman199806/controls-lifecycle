@@ -1,4 +1,4 @@
-"""Webhook subscriptions, the delivery log and replay (brief 296). Admin, and a signed-in member (never a key).
+"""Webhook subscriptions, the delivery log and replay (brief 296). The company's owners and admins (brief 392), signed in (never a key).
 
 POST   /v1/webhooks                      subscribe; the signing secret is in this response only
 GET    /v1/webhooks                      list subscriptions (no secrets)
@@ -18,15 +18,15 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
 from ...core import webhooks as hooks
+from ...core.permissions import require_company_admin
 from ...core.settings import get_settings
 from ...core.webhooks_dispatch import run_once
 from ... import db
-from ...deps import require
 from .common import CursorQ, LimitQ, Page, member, operation_id
 from .schemas import (V1DeliveryOut, V1DispatchOut, V1EventTypeOut, V1WebhookCreated, V1WebhookIn, V1WebhookOut, V1WebhookPatch)
 
 log = logging.getLogger("api.v1.webhooks")
-router = APIRouter(prefix="/v1/webhooks", tags=["v1-webhooks"], dependencies=[Depends(require("admin"))],
+router = APIRouter(prefix="/v1/webhooks", tags=["v1-webhooks"], dependencies=[Depends(require_company_admin())],
                    generate_unique_id_function=operation_id)
 
 EVENT_DOCS = {

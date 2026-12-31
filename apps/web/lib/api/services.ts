@@ -45,10 +45,11 @@ export async function ingestFile(file: File, cb: JobCallbacks = {}): Promise<Ing
   return api.post<IngestResult>("/ingest/file", { form, signal: cb.signal });
 }
 
-export async function importStoreroom(file: File): Promise<StoreroomImportResult> {
+export async function importStoreroom(file: File, decimal?: "." | ","): Promise<StoreroomImportResult> {
   if (!API_CONFIGURED) return MOCK_IMPORT;
   const form = new FormData();
   form.append("file", file);
+  if (decimal) form.append("decimal", decimal);
   return api.post<StoreroomImportResult>("/storeroom/import", { form });
 }
 

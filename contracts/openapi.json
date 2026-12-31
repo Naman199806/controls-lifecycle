@@ -7428,6 +7428,36 @@
       },
       "Body_import_table_lines__line_id__table_import_post": {
         "properties": {
+          "date_order": {
+            "anyOf": [
+              {
+                "enum": [
+                  "month_first",
+                  "day_first"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Order"
+          },
+          "decimal": {
+            "anyOf": [
+              {
+                "enum": [
+                  ".",
+                  ","
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decimal"
+          },
           "duration_units": {
             "anyOf": [
               {
@@ -7681,6 +7711,36 @@
       },
       "Body_preview_table_lines__line_id__table_import_preview_post": {
         "properties": {
+          "date_order": {
+            "anyOf": [
+              {
+                "enum": [
+                  "month_first",
+                  "day_first"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Order"
+          },
+          "decimal": {
+            "anyOf": [
+              {
+                "enum": [
+                  ".",
+                  ","
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decimal"
+          },
           "duration_units": {
             "anyOf": [
               {
@@ -22102,6 +22162,34 @@
           "cells"
         ],
         "title": "DiffRow",
+        "type": "object"
+      },
+      "DifferenceOut": {
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "new": {
+            "title": "New",
+            "type": "string"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          },
+          "stored": {
+            "title": "Stored",
+            "type": "string"
+          }
+        },
+        "required": [
+          "row",
+          "field",
+          "stored",
+          "new"
+        ],
+        "title": "DifferenceOut",
         "type": "object"
       },
       "DimensionOut": {
@@ -40451,6 +40539,14 @@
             "title": "Matched Rows",
             "type": "integer"
           },
+          "readings": {
+            "description": "Columns that could be read both ways",
+            "items": {
+              "$ref": "#/components/schemas/api__reading_choice__ReadingOut"
+            },
+            "title": "Readings",
+            "type": "array"
+          },
           "rejected": {
             "items": {
               "$ref": "#/components/schemas/KpiRejectedRow"
@@ -41042,6 +41138,14 @@
             "description": "True when a kind or column mapping must be set before importing",
             "title": "Needs Mapping",
             "type": "boolean"
+          },
+          "readings": {
+            "description": "Columns that could be read both ways",
+            "items": {
+              "$ref": "#/components/schemas/api__reading_choice__ReadingOut"
+            },
+            "title": "Readings",
+            "type": "array"
           },
           "rejected": {
             "items": {
@@ -55562,7 +55666,7 @@
           },
           "readings": {
             "items": {
-              "$ref": "#/components/schemas/ReadingOut"
+              "$ref": "#/components/schemas/api__routes__usage_meters__ReadingOut"
             },
             "title": "Readings",
             "type": "array"
@@ -68053,6 +68157,68 @@
         "title": "PartsStretch",
         "type": "object"
       },
+      "PastImportOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "work_orders",
+              "mes",
+              "process"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "filename",
+          "created_at"
+        ],
+        "title": "PastImportOut",
+        "type": "object"
+      },
+      "PastImportPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PastImportOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "PastImportPage",
+        "type": "object"
+      },
       "PathItem": {
         "properties": {
           "id": {
@@ -77657,6 +77823,14 @@
             "title": "Needs Mapping",
             "type": "boolean"
           },
+          "readings": {
+            "description": "Columns that could be read both ways",
+            "items": {
+              "$ref": "#/components/schemas/api__reading_choice__ReadingOut"
+            },
+            "title": "Readings",
+            "type": "array"
+          },
           "rejected": {
             "items": {
               "$ref": "#/components/schemas/RejectedRowOut"
@@ -82154,36 +82328,6 @@
         "title": "ReadingIn",
         "type": "object"
       },
-      "ReadingOut": {
-        "properties": {
-          "by_name": {
-            "title": "By Name",
-            "type": "string"
-          },
-          "day": {
-            "format": "date",
-            "title": "Day",
-            "type": "string"
-          },
-          "reading": {
-            "title": "Reading",
-            "type": "number"
-          },
-          "recorded_at": {
-            "format": "date-time",
-            "title": "Recorded At",
-            "type": "string"
-          }
-        },
-        "required": [
-          "day",
-          "reading",
-          "by_name",
-          "recorded_at"
-        ],
-        "title": "ReadingOut",
-        "type": "object"
-      },
       "ReasonIn": {
         "properties": {
           "reason": {
@@ -82401,6 +82545,32 @@
           "planned"
         ],
         "title": "RecentStop",
+        "type": "object"
+      },
+      "RecheckOut": {
+        "properties": {
+          "compared": {
+            "title": "Compared",
+            "type": "integer"
+          },
+          "differences": {
+            "items": {
+              "$ref": "#/components/schemas/DifferenceOut"
+            },
+            "title": "Differences",
+            "type": "array"
+          },
+          "differing": {
+            "title": "Differing",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "compared",
+          "differing",
+          "differences"
+        ],
+        "title": "RecheckOut",
         "type": "object"
       },
       "RecipientIn": {
@@ -102027,6 +102197,14 @@
             "title": "Items",
             "type": "array"
           },
+          "readings": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/api__reading_choice__ReadingOut"
+            },
+            "title": "Readings",
+            "type": "array"
+          },
           "rejected": {
             "items": {
               "$ref": "#/components/schemas/RejectedRowOut"
@@ -104251,6 +104429,15 @@
               "type": "object"
             },
             "title": "Preview Rows",
+            "type": "array"
+          },
+          "readings": {
+            "default": [],
+            "description": "columns that could be read both ways",
+            "items": {
+              "$ref": "#/components/schemas/api__reading_choice__ReadingOut"
+            },
+            "title": "Readings",
             "type": "array"
           },
           "ready": {
@@ -115556,6 +115743,62 @@
         "title": "RetentionOut",
         "type": "object"
       },
+      "api__reading_choice__ReadingOut": {
+        "description": "A column that could be read both ways: ``example`` reads as ``value``; the switch would make it ``other``.",
+        "properties": {
+          "chosen": {
+            "enum": [
+              ".",
+              ",",
+              "month_first",
+              "day_first"
+            ],
+            "title": "Chosen",
+            "type": "string"
+          },
+          "column": {
+            "title": "Column",
+            "type": "string"
+          },
+          "example": {
+            "title": "Example",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "number",
+              "date"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "other": {
+            "title": "Other",
+            "type": "string"
+          },
+          "source": {
+            "description": "choice, column, mixed, hint or default",
+            "title": "Source",
+            "type": "string"
+          },
+          "value": {
+            "description": "a plain number or an ISO date",
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "kind",
+          "chosen",
+          "source",
+          "example",
+          "value",
+          "other"
+        ],
+        "title": "ReadingOut",
+        "type": "object"
+      },
       "api__routes__admin_health__PartOut": {
         "properties": {
           "line": {
@@ -118962,6 +119205,14 @@
             "title": "Parameters",
             "type": "array"
           },
+          "readings": {
+            "description": "Columns that could be read both ways",
+            "items": {
+              "$ref": "#/components/schemas/api__reading_choice__ReadingOut"
+            },
+            "title": "Readings",
+            "type": "array"
+          },
           "rejected": {
             "items": {
               "$ref": "#/components/schemas/RejectedCellOut"
@@ -121179,6 +121430,36 @@
           "source"
         ],
         "title": "LastTimeOut",
+        "type": "object"
+      },
+      "api__routes__usage_meters__ReadingOut": {
+        "properties": {
+          "by_name": {
+            "title": "By Name",
+            "type": "string"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "reading": {
+            "title": "Reading",
+            "type": "number"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "reading",
+          "by_name",
+          "recorded_at"
+        ],
+        "title": "ReadingOut",
         "type": "object"
       },
       "api__routes__walkdowns__RecordOut": {
@@ -135113,6 +135394,118 @@
         "tags": [
           "hmi"
         ]
+      }
+    },
+    "/imports/recheck": {
+      "get": {
+        "operationId": "list_past_imports_imports_recheck_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PastImportPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Past Imports"
+      }
+    },
+    "/imports/recheck/{kind}/{import_id}": {
+      "post": {
+        "operationId": "recheck_import_imports_recheck__kind___import_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "work_orders",
+                "mes",
+                "process"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "import_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Import Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecheckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Recheck Import"
       }
     },
     "/incident-actions/{action_id}": {

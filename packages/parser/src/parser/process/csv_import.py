@@ -17,6 +17,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
+from parser.core.reading import (
+    COMMA, DAY_FIRST, MONTH_FIRST, POINT, NumberReading, date_note, decide_dates, decide_numbers, file_hint, number_note,
+    read_numeric_date,
+)
+
 from .model import (
     Layout, ParameterSeries, ProcessImport, ProcessLimitError, ProcessParseError, RejectedCell, RejectedRow,
     Sample, SpecImport, SpecLimit, check_limits,
@@ -81,13 +86,7 @@ def _reader(text: str) -> tuple[csv.reader, str]:
 # ---- cells -----------------------------------------------------------------------------------
 
 _ISO = re.compile(r"^\d{4}-\d{2}-\d{2}([T ]\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?)?\s*(Z|[+-]\d{2}:?\d{2})?$")
-_DOTTED = re.compile(r"^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?)?$")
-_SLASH = re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?\s*([AaPp][Mm])?)?$")
 _EPOCH = re.compile(r"^\d{9,13}(\.\d+)?$")
-
-
-def _micro(frac: Optional[str]) -> int:
-    return int((frac or "0")[:6].ljust(6, "0"))
 
 
 def parse_timestamp(text: str, *, day_first: bool = False) -> datetime:
@@ -100,20 +99,11 @@ def parse_timestamp(text: str, *, day_first: bool = False) -> datetime:
             return datetime.fromtimestamp(secs, tz=timezone.utc)
         if _ISO.match(t):
             dt = datetime.fromisoformat(t.replace(" Z", "Z").replace("Z", "+00:00"))
-        elif m := _DOTTED.match(t):
-            d, mo, y, hh, mm, ss, frac = m.groups()
-            dt = datetime(int(y), int(mo), int(d), int(hh or 0), int(mm or 0), int(ss or 0), _micro(frac))
-        elif m := _SLASH.match(t):
-            a, b, y, hh, mm, ss, frac, ampm = m.groups()
-            month, day = (int(b), int(a)) if day_first else (int(a), int(b))
-            hour = int(hh or 0)
-            if ampm:
-                if not 1 <= hour <= 12:
-                    raise ValueError
-                hour = hour % 12 + (12 if ampm.lower() == "pm" else 0)
-            dt = datetime(int(y), month, day, hour, int(mm or 0), int(ss or 0), _micro(frac))
         else:
-            raise ValueError
+            got = read_numeric_date(t, DAY_FIRST if day_first else MONTH_FIRST)
+            if got is None:
+                raise ValueError
+            dt = got
     except (ValueError, OverflowError, OSError):
         raise ValueError(f"time is not a date: {t!r}") from None
     if dt.tzinfo is None:
@@ -121,14 +111,10 @@ def parse_timestamp(text: str, *, day_first: bool = False) -> datetime:
     return dt.astimezone(timezone.utc)
 
 
-def parse_value(text: str, *, decimal_comma: bool, what: str) -> float:
-    t = text.strip().replace(" ", "").replace(" ", "")
-    if decimal_comma and "," in t and "." not in t:
-        t = t.replace(",", ".")
-    try:
-        v = float(t)
-    except ValueError:
-        raise ValueError(f"{what} is not a number: {text.strip()!r}") from None
+def parse_value(text: str, *, what: str, decimal_comma: bool = False,
+                reading: Optional[NumberReading] = None) -> float:
+    reading = reading or NumberReading(COMMA if decimal_comma else POINT)
+    v = float(reading.read(text.strip(), what=what))
     if not math.isfinite(v):
         raise ValueError(f"{what} is not a number: {text.strip()!r}")
     return v
@@ -157,7 +143,8 @@ def import_process_csv(
     tag_column: Optional[str] = None,
     value_column: Optional[str] = None,
     unit_column: Optional[str] = None,
-    day_first: bool = False,
+    day_first: Optional[bool] = None,
+    decimal: Optional[str] = None,
     max_rows: int = MAX_ROWS,
     max_parameters: int = MAX_PARAMETERS,
     max_samples_per_parameter: int = MAX_SAMPLES_PER_PARAMETER,
@@ -172,7 +159,6 @@ def import_process_csv(
         headers = [h.strip() for h in next(reader)]
     except (StopIteration, csv.Error) as exc:
         raise ProcessParseError("no header row") from exc
-    decimal_comma = delim != ","
 
     if layout not in (None, "wide", "long"):
         raise ProcessParseError(f"unknown layout {layout!r}", details={"allowed": ["wide", "long"]})
@@ -190,7 +176,10 @@ def import_process_csv(
             raise ProcessParseError("long layout needs a tag column and a value column",
                                     details={"headers": headers})
         unit_i = _find(headers, _UNIT_KEYS, unit_column, "unit")
-        _read_long(reader, result, ts_i, tag_i, val_i, unit_i, day_first, decimal_comma,
+        rows = list(reader)
+        day_first = _order(result, rows, ts_i, day_first)
+        reading = _numbers(result, rows, {headers[val_i]: val_i}, delim, decimal)[val_i]
+        _read_long(rows, result, ts_i, tag_i, val_i, unit_i, day_first, reading,
                    max_rows, max_parameters, max_samples_per_parameter)
     else:
         cols = [i for i, h in enumerate(headers) if h and i != ts_i]
@@ -199,13 +188,37 @@ def import_process_csv(
         if len(cols) > max_parameters:
             raise ProcessLimitError(f"file has more than {max_parameters} parameters; split the export",
                                     details={"max_parameters": max_parameters})
-        _read_wide(reader, result, ts_i, cols, day_first, decimal_comma, max_rows, max_samples_per_parameter)
+        rows = list(reader)
+        day_first = _order(result, rows, ts_i, day_first)
+        readings = _numbers(result, rows, {headers[i]: i for i in cols}, delim, decimal)
+        _read_wide(rows, result, ts_i, cols, day_first, readings, max_rows, max_samples_per_parameter)
 
     if not result.parameters:
         raise ProcessParseError("no parameters found in file", details={"headers": headers})
     for p in result.parameters.values():
         p.samples.sort(key=lambda s: s.ts)
     return result
+
+
+def _column(rows: list[list[str]], i: int) -> list[str]:
+    return [r[i] for r in rows if i < len(r)]
+
+
+def _order(result: ProcessImport, rows: list[list[str]], ts_i: int, day_first: Optional[bool]) -> bool:
+    reading = decide_dates(_column(rows, ts_i),
+                           choice=None if day_first is None else DAY_FIRST if day_first else MONTH_FIRST)
+    if note := date_note(result.timestamp_column, reading):
+        result.readings.append(note)
+    return reading.order == DAY_FIRST
+
+
+def _numbers(result: ProcessImport, rows: list[list[str]], cols: dict[str, int], delim: str,
+             choice: Optional[str]) -> dict[int, NumberReading]:
+    values = {i: _column(rows, i) for i in cols.values()}
+    hint = file_hint(values.values()) or (COMMA if delim != "," else None)
+    out = {i: decide_numbers(v, choice=choice, hint=hint) for i, v in values.items()}
+    result.readings += [n for name, i in cols.items() if (n := number_note(name, out[i]))]
+    return out
 
 
 def _check_rows(result: ProcessImport, max_rows: int) -> None:
@@ -222,8 +235,8 @@ def _add(series: ParameterSeries, sample: Sample, cap: int) -> None:
     series.samples.append(sample)
 
 
-def _read_wide(reader, result: ProcessImport, ts_i: int, cols: list[int], day_first: bool,
-               decimal_comma: bool, max_rows: int, cap: int) -> None:
+def _read_wide(rows, result: ProcessImport, ts_i: int, cols: list[int], day_first: bool,
+               readings: dict[int, NumberReading], max_rows: int, cap: int) -> None:
     headers = result.headers
     series: dict[int, ParameterSeries] = {}
     for i in cols:
@@ -231,7 +244,7 @@ def _read_wide(reader, result: ProcessImport, ts_i: int, cols: list[int], day_fi
         if name in result.parameters:
             raise ProcessParseError(f"parameter {name!r} appears in two columns", details={"headers": headers})
         series[i] = result.parameters[name] = ParameterSeries(name=name, unit=unit, column=headers[i])
-    for row_number, row in enumerate(reader, start=2):
+    for row_number, row in enumerate(rows, start=2):
         if not any(c.strip() for c in row):
             continue
         result.total_rows += 1
@@ -247,21 +260,21 @@ def _read_wide(reader, result: ProcessImport, ts_i: int, cols: list[int], day_fi
             if not cell:
                 continue
             try:
-                _add(s, Sample(ts, parse_value(cell, decimal_comma=decimal_comma, what=s.name), row_number), cap)
+                _add(s, Sample(ts, parse_value(cell, reading=readings[i], what=s.name), row_number), cap)
             except ValueError as exc:
                 if isinstance(exc, ProcessLimitError):
                     raise
                 result.rejected.append(RejectedCell(row_number, headers[i], str(exc)))
 
 
-def _read_long(reader, result: ProcessImport, ts_i: int, tag_i: int, val_i: int, unit_i: Optional[int],
-               day_first: bool, decimal_comma: bool, max_rows: int, max_parameters: int, cap: int) -> None:
+def _read_long(rows, result: ProcessImport, ts_i: int, tag_i: int, val_i: int, unit_i: Optional[int],
+               day_first: bool, reading: NumberReading, max_rows: int, max_parameters: int, cap: int) -> None:
     headers = result.headers
 
     def cell(row: list[str], i: Optional[int]) -> str:
         return row[i].strip() if i is not None and i < len(row) else ""
 
-    for row_number, row in enumerate(reader, start=2):
+    for row_number, row in enumerate(rows, start=2):
         if not any(c.strip() for c in row):
             continue
         result.total_rows += 1
@@ -282,7 +295,7 @@ def _read_long(reader, result: ProcessImport, ts_i: int, tag_i: int, val_i: int,
             result.rejected.append(RejectedCell(row_number, headers[ts_i], str(exc)))
             continue
         try:
-            value = parse_value(value_text, decimal_comma=decimal_comma, what=name)
+            value = parse_value(value_text, reading=reading, what=name)
         except ValueError as exc:
             result.rejected.append(RejectedCell(row_number, headers[val_i], str(exc)))
             continue
@@ -328,11 +341,14 @@ def import_spec_csv(source: str | Path | bytes, *, max_rows: int = MAX_SPEC_ROWS
         raise ProcessParseError("no parameter column in the spec file", details={"headers": headers})
     if idx["lsl"] is None and idx["usl"] is None:
         raise ProcessParseError("no LSL or USL column in the spec file", details={"headers": headers})
-    decimal_comma = delim != ","
+    body = list(reader)
+    columns = {f: _column(body, idx[f]) for f in ("target", "lsl", "usl") if idx[f] is not None}
+    hint = file_hint(columns.values()) or (COMMA if delim != "," else None)
+    readings = {f: decide_numbers(v, hint=hint) for f, v in columns.items()}
     out = SpecImport()
     seen: set[str] = set()
     n = 0
-    for row_number, row in enumerate(reader, start=2):
+    for row_number, row in enumerate(body, start=2):
         if not any(c.strip() for c in row):
             continue
         n += 1
@@ -344,7 +360,7 @@ def import_spec_csv(source: str | Path | bytes, *, max_rows: int = MAX_SPEC_ROWS
             return row[i].strip() if i is not None and i < len(row) else ""
 
         def num(f: str) -> Optional[float]:
-            return parse_value(cell(f), decimal_comma=decimal_comma, what=f.upper()) if cell(f) else None
+            return parse_value(cell(f), reading=readings[f], what=f.upper()) if cell(f) else None
 
         try:
             name, unit_in_name = split_unit(cell("parameter"))

@@ -181,10 +181,10 @@ def _confirmed_aliases(s: TenantSession) -> dict[str, str]:
 
 def import_csv(s: TenantSession, data: bytes, filename: str, *, format: Optional[str] = None,  # noqa: A002
                column_map: Optional[dict[str, str]] = None, day_first: Optional[bool] = None,
-               document_id: UUID | None = None) -> WorkOrderImport:
+               decimal: Optional[str] = None, document_id: UUID | None = None) -> WorkOrderImport:
     """Parse + match + store. Parse errors (WorkOrderParseError) propagate before anything is written.
     Used by the API for small files and by the worker job for large ones."""
-    result = import_work_orders_csv(data, format=format, column_map=column_map, day_first=day_first)
+    result = import_work_orders_csv(data, format=format, column_map=column_map, day_first=day_first, decimal=decimal)
     return save_import(s, filename, result, document_id=document_id)
 
 

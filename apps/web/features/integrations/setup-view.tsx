@@ -2,6 +2,8 @@
 /** Settings › Integrations › one CMMS (brief 146): how to create a read-only key (live) or which report to export (file). */
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
+import { STAFF_READ } from "@/features/access/logic";
+import { useMayRead } from "@/features/access/may-read";
 import { Badge, Button, ButtonLink, Card, CardHeader, cx, Field, Input } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
 import { ListSkeleton, Notice } from "@/features/tenants/settings-ui";
@@ -68,7 +70,9 @@ function LiveSetup({ guide }: { guide: LiveGuide }) {
   const [busy, setBusy] = useState<"test" | "connect" | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [connected, setConnected] = useState(false);
-  const keyMode: KeyMode = mode ?? (vault ? "paste" : "env");
+  // Brief 392: a secret our host holds is Racklore's to name; a company pastes its own key.
+  const staff = useMayRead(STAFF_READ) === true;
+  const keyMode: KeyMode = mode ?? (vault || !staff ? "paste" : "env");
   const invalid = validateConnect(guide.vendor, keyMode, form);
   const set = (k: keyof ConnectForm) => (e: { target: { value: string } }) => {
     setForm((f) => ({ ...f, [k]: k === "secretEnv" ? e.target.value.toUpperCase() : e.target.value }));
@@ -94,6 +98,7 @@ function LiveSetup({ guide }: { guide: LiveGuide }) {
     { id: "paste", label: "Paste the key", hint: vault ? "Stored encrypted in Supabase Vault; never shown again." : "Not available: this server has no Supabase Vault.", disabled: !vault },
     { id: "env", label: "Use a host secret", hint: "Your operator sets an environment variable on the server; you enter its name." },
   ];
+  const offered = modes.filter((m) => m.id !== "env" || staff);
 
   return (
     <div className="space-y-4">
@@ -123,7 +128,7 @@ function LiveSetup({ guide }: { guide: LiveGuide }) {
             <fieldset>
               <legend className="mb-1 text-xs font-medium text-ink">Where the key lives</legend>
               <div className="grid gap-2 sm:grid-cols-2">
-                {modes.map((m) => (
+                {offered.map((m) => (
                   <label key={m.id} className={cx("flex min-h-10 cursor-pointer items-start gap-2 rounded-md border px-3 py-2 text-sm",
                     m.disabled ? "cursor-not-allowed border-line text-ink-faint" : keyMode === m.id ? "border-accent bg-accent-soft text-ink" : "border-line text-ink-muted hover:bg-surface-sunken")}>
                     <input type="radio" name="key-mode" className="mt-1 accent-accent" checked={keyMode === m.id} disabled={m.disabled} onChange={() => { setMode(m.id); setResult(null); }} />

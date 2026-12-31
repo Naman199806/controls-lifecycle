@@ -551,13 +551,14 @@ def _signals(st: Any, s: Any, cid: UUID, addr: dict[str, tuple[str, str]], start
     return sg.signals_from(raw, addr)
 
 
-def _inputs(st: Any, s: Any, conn: Any, start: datetime, end: datetime, *, speed: bool):
-    """What the rules need for [start, end): the values, the machines, the shifts and what could not be read."""
+def _inputs(st: Any, s: Any, conn: Any, start: datetime, end: datetime, *, speed: bool, closing: bool = False):
+    """What the rules need for [start, end): the values, the machines, the shifts and what could not be read. With
+    `closing` also the values read exactly at `end`."""
     rows = st.get_map(s, conn.id)
     machines, addr = _configs(rows, conn.line_id)
     if not speed:                       # speed changes no stop and no count; leaving it unread halves a rebuild
         addr = {a: m for a, m in addr.items() if m[1] != "speed"}
-    sigs = _signals(st, s, conn.id, addr, start, end)
+    sigs = _signals(st, s, conn.id, addr, start, end + timedelta(microseconds=1) if closing else end)
     # also a gap before the window: the counter's last reading before it can lie on the far side of one
     since = min((x.ts for x in sigs if x.role in ("good_count", "reject_count")), default=start)
     return sigs, machines, _shift_windows(s, conn.line_id, start, end), [
@@ -650,8 +651,30 @@ def _running(st: Any, s: Any, conn: Any, sigs: list[Any], machines: list[Any], w
     return out
 
 
+def _before_the_gap(st: Any, s: Any, conn: Any, machine_id: UUID, since: datetime, floor: Optional[datetime]
+                    ) -> tuple[datetime, list[datetime], bool]:
+    """Where the stop held from `since` really began, when `since` is only where reading went on after a stretch that
+    was not read, the edges between, and whether it goes back further than the values held. The stop is one: its reason is what was read at its true start, never the fault
+    code that happened to stand when reading went on."""
+    from rules import signals as sg
+
+    edges: list[datetime] = []
+    while True:
+        gaps = [(g.start, g.end) for g in st.gaps_between(s, conn.id, since - timedelta(microseconds=1), since)]
+        held = st.newest_stops(s, conn.id, since).get(machine_id) if gaps else None
+        if held is None or held[1] >= since:
+            return since, edges, False
+        between = [(g.start, g.end) for g in st.gaps_between(s, conn.id, held[1], since)]
+        if sg.without_gaps(held[1], since, between):
+            return since, edges, False
+        if floor is not None and held[0] < floor:
+            return since, edges, True
+        edges += [since, held[1]]
+        since = held[0]
+
+
 def _running_stops(st: Any, s: Any, conn: Any, running: dict[UUID, tuple[datetime, datetime]], sigs: list[Any],
-                   machines: list[Any], ws: datetime, end: datetime) -> list[Any]:
+                   machines: list[Any], ws: datetime, end: datetime, floor: Optional[datetime] = None) -> list[Any]:
     """The events of the machines in `running`, each from the start of that stop.
 
     The state did not change while the stop held runs, so only the values around its start (the state, and the fault
@@ -664,26 +687,40 @@ def _running_stops(st: Any, s: Any, conn: Any, running: dict[UUID, tuple[datetim
     for machine_id, (since, until) in running.items():
         mid = str(machine_id)
         mine = {a: m for a, m in addr.items() if m[0] == mid}
-        got = _signals(st, s, conn.id, mine, since, min(since + sg.REASON_GRACE + timedelta(microseconds=1), ws))
+        began, edges, gone = _before_the_gap(st, s, conn, machine_id, since, floor)
+        got = []
+        for a in sorted({began, since, *edges}):
+            got += _signals(st, s, conn.id, mine, a, min(a + sg.REASON_GRACE + timedelta(microseconds=1), ws))
         if until < ws:
             got += _signals(st, s, conn.id, mine, until, ws)
         got += [x for x in sigs if x.machine_id == mid and x.role in ("run_state", "fault_code")]
-        events = sg.build_events(got, [config[mid]], start=since, end=end)
-        gaps = [(g.start, g.end) for g in st.gaps_between(s, conn.id, since, end)]
+        events = sg.build_events(got, [config[mid]], start=began, end=end)
+        gaps = [(g.start, g.end) for g in st.gaps_between(s, conn.id, began, end)]
         out += [e.model_copy(update={"start": a, "end": b}) for e in events
-                for a, b in sg.without_gaps(e.start, e.end, gaps)]
+                for a, b in sg.without_gaps(e.start, e.end, gaps) if a >= since]      # what stands before stays
+        if out and gone and out[-1].machine_id == mid:                  # its true start was removed: the reason it has
+            i = next((i for i, e in enumerate(out) if e.machine_id == mid and e.start == since and e.is_stop), None)
+            was = st.held_stop(s, conn.id, machine_id, since)
+            if i is not None and was is not None:
+                out[i] = out[i].model_copy(update={"reason_code": was.reason_code, "reason_text": was.reason_text,
+                                                   "planned": was.planned})
     return out
 
 
-def _carried_on(st: Any, s: Any, conn: Any, early: dict, built: list[Any], ws: datetime) -> dict[UUID, Any]:
-    """Machine -> the stretch opening at `ws` that is the same stop as the one begun before it (same state)."""
+def _carried_on(st: Any, s: Any, conn: Any, early: dict, built: list[Any], ws: datetime,
+                gaps: list[tuple[datetime, datetime]]) -> dict[UUID, Any]:
+    """Machine -> the stretch opening at `ws` (or where reading went on, when `ws` lies in a gap) that is the same stop
+    as the one begun before it (same state)."""
     if not early:
         return {}
+    from rules import signals as sg
+
     states = st.newest_stop_states(s, conn.id, ws)
     out: dict[UUID, Any] = {}
     for e in built:
         mid = UUID(e.machine_id)
-        if mid in early and e.is_stop and e.start == ws and states.get(mid) in (None, e.state):
+        if (mid in early and mid not in out and e.is_stop and states.get(mid) in (None, e.state)
+                and not sg.without_gaps(ws, e.start, gaps)):
             out[mid] = e
     return out
 
@@ -760,7 +797,8 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
     if isinstance(st, sck.Corrected):
         first_ts = st.fix.apply(first_ts)
         last_ts = None if last_ts is None else st.fix.apply(last_ts)
-        until = None if until is None else st.fix.apply(until)
+        # rows are built by the hour of corrected time: never only up to the middle of one
+        until = None if until is None else _hour(st.fix.apply(until) + timedelta(hours=1) - timedelta(microseconds=1))
     # A count read exactly on the hour closes the hour before it (rules.signals.count_periods): that hour is built again.
     ws = _hour(first_ts - timedelta(microseconds=1))
     # Raw values before this were removed (brief 376): what was worked out from them stays as it is.
@@ -790,6 +828,7 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
     if floor is not None:
         ws = max(ws, floor)
     _changeovers().redo(s, conn.line_id, ws)                 # stored changeovers from here on are read again (380)
+    from rules import signals as sg
     from rules.data_quality import CLOCK_LIMIT_S
 
     # Looked at over a quarter of an hour at least: right after a full hour too few uploads could say that the source's
@@ -809,7 +848,8 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
     elif (conn.health or {}).get("status") == "down":        # a source that cannot be read: nothing past its last value
         newest = st.last_signal_at(s, conn.id)               # the window excludes its end, so end just after it
         end = max(newest + timedelta(microseconds=1) if newest else end, ws + timedelta(seconds=1))
-    sigs, machines, shifts, gaps = _inputs(st, s, conn, ws, end, speed=False)
+    # a count read exactly at `until` closes the hour that ends there
+    sigs, machines, shifts, gaps = _inputs(st, s, conn, ws, end, speed=False, closing=end == until)
     built, counts, unread = _events_and_counts(sigs, machines, start=ws, end=end, shifts=shifts, gaps=gaps)
     running = _running(st, s, conn, sigs, machines, ws, known_from)
     events = [e for e in built if UUID(e.machine_id) not in running]
@@ -817,19 +857,30 @@ def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[d
     early = {m: (a, b) for m, (a, b) in running.items() if floor is not None and a < floor}
     running = {m: v for m, v in running.items() if m not in early}
     events = [e for e in events if UUID(e.machine_id) not in early]
-    carried = _carried_on(st, s, conn, early, built, ws)
-    events += _running_stops(st, s, conn, running, sigs, machines, ws, end)
+    carried = _carried_on(st, s, conn, early, built, ws, gaps)
+    events += _running_stops(st, s, conn, running, sigs, machines, ws, end, floor)
     if until is not None and end == until:                    # what is held past it already says when that stop ended
         past = st.stops_crossing(s, conn.id, until)
         events = [e.model_copy(update={"end": past[UUID(e.machine_id)]})
                   if e.is_stop and e.end == until and UUID(e.machine_id) in past else e for e in events]
     for mid, (since, _until) in early.items():
         mine = [e for e in built if UUID(e.machine_id) == mid]
-        if mid in carried:
-            st.extend_stop(s, conn.id, mid, since, carried[mid].end)
-        elif any(e.start == ws and not e.is_stop for e in mine):        # it was running again by then
-            st.extend_stop(s, conn.id, mid, since, ws)
-        events += [e for e in mine if e is not carried.get(mid)]
+        now_ = carried.get(mid)
+        again = next((e for e in mine if not e.is_stop and not sg.without_gaps(ws, e.start, gaps)), None)
+        reached = now_.end if now_ is not None else ws if again is not None and mine[0] is again else None
+        if reached is not None:                                          # it went on, or was running again by then
+            between = [(g.start, g.end) for g in st.gaps_between(s, conn.id, since, reached)]
+            first, *rest = sg.without_gaps(since, reached, between) or [(since, since)]
+            st.extend_stop(s, conn.id, mid, since, first[1])
+            if rest:                        # a stretch not read lies in it: what follows is written beside it, as it is
+                was = st.held_stop(s, conn.id, mid, since)               # everywhere else, with the reason it began with
+                running[mid] = (rest[0][0], reached)
+                like = now_ if now_ is not None else mine[0].model_copy(update={"state": was.state or "stopped"})
+                events += [like.model_copy(update={"start": x, "end": y, "reason_code": was.reason_code,
+                                                   "reason_text": was.reason_text, "planned": was.planned})
+                           for x, y in rest]
+                early[mid] = rest[-1]
+        events += [e for e in mine if e is not now_]
     stops = [st.DerivedStop(machine_id=UUID(e.machine_id), state=e.state, start=e.start, end=e.end,
                             reason_code=e.reason_code, reason_text=e.reason_text, planned=e.planned, trace=e.refs)
              for e in events if e.is_stop]
@@ -1240,14 +1291,21 @@ def collector_gaps(connection_id: UUID, body: GapsIn, principal=Depends(require(
         if gaps and conn.status == "on":
             first, last = min(g.start for g in gaps), max(g.end for g in gaps)
             behind = _behind_newer(st, s, connection_id, last) if _catch_up().open_row(s, connection_id) else None
+            readings: list[datetime] = []
             if behind is not None:
                 # the parts that passed are placed by the first counter reading after the gap (brief 383): it can
                 # already be worked out, and holding back before it left them counted in that hour
                 counters = [m.address for m in st.get_map(s, conn.id) if m.role in ("good_count", "reject_count")]
-                reading = st.next_value_at(s, connection_id, counters, last)
-                if reading is not None:
-                    behind = max(behind, _hour(reading) + timedelta(hours=2))
+                readings = st.next_values_at(s, connection_id, counters, last)
+                if readings:
+                    behind = max(behind, _hour(readings[0]) + timedelta(hours=2))
             rebuilt, _new = _rebuild(st, s, conn, first, last, until=behind)
+            # a counter read again only later has its parts there: that hour alone, not every hour up to it
+            done = behind
+            for reading in readings:
+                if reading >= done:
+                    done = _hour(reading) + timedelta(hours=2)
+                    _rebuild(st, s, conn, reading, reading, until=done)
     return GapsOut(saved=saved, rebuilt=rebuilt)
 
 

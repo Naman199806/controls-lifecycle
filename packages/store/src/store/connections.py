@@ -28,7 +28,7 @@ import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
-from typing import Any, Optional
+from typing import Any, NamedTuple, Optional
 from uuid import UUID
 
 from ._sql import execute, one_or_none, require_visible, rows
@@ -901,11 +901,17 @@ def removal_targets(s: ServiceSession, connection_id: Optional[UUID] = None) -> 
 def removal_line(t: RemovalTarget, now: datetime) -> datetime:
     """The source time below which this connection's values are past the setting: a whole hour (numbers are built by the
     hour), never past what was received and worked out: after an outage longer than the setting, the numbers for it are
-    still to come."""
+    still to come. With a source clock that is off the hour is one of our time too: an hour of ours that is not finished
+    keeps all its values, also those the source wrote under the hour before."""
     line = now - timedelta(days=t.raw_days, seconds=t.offset_s)
     if t.received_to is not None:
         line = min(line, t.received_to)
-    return line.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    line, off = line.astimezone(timezone.utc), timedelta(seconds=t.offset_s)
+    return min(_hour_of(line), _hour_of(line + off) - off)
+
+
+def _hour_of(t: datetime) -> datetime:
+    return t.replace(minute=0, second=0, microsecond=0)
 
 
 def removable(s: ServiceSession, connection_id: UUID, line: datetime) -> list[tuple[str, datetime]]:
@@ -1058,6 +1064,21 @@ def extend_stop(s: TenantSession, connection_id: UUID, machine_id: UUID, started
                "machine_id = :m and started_at = :a", c=connection_id, m=machine_id, a=started_at, e=ended_at)
 
 
+class HeldStop(NamedTuple):
+    state: Optional[str]
+    reason_code: Optional[str]
+    reason_text: Optional[str]
+    planned: bool
+
+
+def held_stop(s: TenantSession, connection_id: UUID, machine_id: UUID, started_at: datetime) -> Optional[HeldStop]:
+    """What a derived stop says of itself, for one whose values were removed."""
+    r = one_or_none(s, "select live_state, reason_code, reason_text, planned from downtime_event where "
+                       "connection_id = :c and machine_id = :m and started_at = :a limit 1",
+                    c=connection_id, m=machine_id, a=started_at)
+    return None if r is None else HeldStop(r.live_state, r.reason_code, r.reason_text, r.planned)
+
+
 def newest_stop_states(s: TenantSession, connection_id: UUID, at_: datetime) -> dict[UUID, Optional[str]]:
     """Machine -> the state (stopped / faulted / none) of its newest derived stop that starts before `at_`."""
     got = rows(s, "select distinct on (machine_id) machine_id, live_state from downtime_event where connection_id = :c "
@@ -1130,15 +1151,16 @@ def next_signal_at(s: TenantSession, connection_id: UUID, after: datetime) -> Op
     return r.a if r is not None else None
 
 
-def next_value_at(s: TenantSession, connection_id: UUID, addresses: Sequence[str], at: datetime) -> Optional[datetime]:
-    """The time of the oldest value of these signals at or after `at` (brief 383: the counter reading a gap ends in)."""
-    found = []
+def next_values_at(s: TenantSession, connection_id: UUID, addresses: Sequence[str], at: datetime) -> list[datetime]:
+    """When each of these signals was next read at or after `at`, oldest first (brief 383: the counter reading a gap
+    ends in). Each counter has its own: rejects can be read again hours before the good parts are."""
+    found = set()
     for address in addresses:
         r = one_or_none(s, f"select ts from {first_values(':c', ':ad', 'ts >= :at', newest=False)} v",
                         c=connection_id, ad=address, at=at)
         if r is not None:
-            found.append(r.ts)
-    return min(found, default=None)
+            found.add(r.ts)
+    return sorted(found)
 
 
 def log_thinned(s: TenantSession, connection_id: UUID, start: datetime, end: datetime, removed: int, reason: str,
@@ -1317,14 +1339,14 @@ def replace_derived(s: TenantSession, connection_id: UUID, start: datetime, end:
 
 
 __all__ = [
-    "Connection", "ConnectionGap", "ConnEvent", "DEFAULT_AUTOMATION", "GapIn", "gaps_between", "line_gaps", "log_thinned", "move_stops", "next_signal_at", "next_value_at", "stops_crossing",
+    "Connection", "ConnectionGap", "ConnEvent", "DEFAULT_AUTOMATION", "GapIn", "gaps_between", "line_gaps", "log_thinned", "move_stops", "next_signal_at", "next_values_at", "stops_crossing",
     "save_gaps", "Reading", "save_reading", "reading_upto", "reading_until", "DerivedRun", "DerivedUnread", "DerivedStop", "KINDS", "any_signal_between", "MapIn", "MapRow",
     "LiveStateIn", "RawSignal", "ROLES", "STATUSES", "SaveSignalsResult", "SignalIn", "check_label", "create", "newest_stops", "periods_until",
     "get", "get_map", "last_before", "last_signal_at", "list_connections", "list_events", "log_event", "replace_derived",
     "LatestValue", "approve_signals", "latest_values", "read_candidates", "remove_approved", "save_browse", "save_map", "save_signals", "set_automation", "set_health", "set_live_states", "set_status", "source_lag",
     "signals_between", "touch_live", "unread_now",
     "timestamps_since",
-    "REMOVE_BATCH", "Removed", "RemovalTarget", "behind_values", "extend_stop", "kept_from", "mark_removed",
+    "REMOVE_BATCH", "Removed", "RemovalTarget", "behind_values", "extend_stop", "HeldStop", "held_stop", "kept_from", "mark_removed",
     "newest_stop_states", "removable", "removal_line", "removal_targets", "remove_batch", "removed_values",
     "MOVE_BATCH", "first_values", "move_batch", "newest_ts", "old_addresses", "old_connections", "start_new_writes", "values_at",
     "writes_new",

@@ -111,14 +111,23 @@ async function signIn(browser: Browser, email: string) {
   const page = await context.newPage();
   await page.goto("/plants");                                 // the redirect is the app's own: the form is live by then
   await expect(page).toHaveURL(/\/login/);
-  await page.getByLabel("Work email").fill(email);
-  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
-  let link = "";
-  await expect.poll(async () => {                             // there once the request the click made has been answered
+  const newest = async () => {
     const res = await page.request.get(`${AUTH}/_test/magic-link?email=${encodeURIComponent(email)}`);
-    link = res.ok() ? (await res.json()).link : "";
-    return link;
-  }).not.toBe("");
+    return res.ok() ? (await res.json()).link as string : "";
+  };
+  const used = await newest();                                // this person may have signed in before: that link is spent
+  let link = "";
+  await expect(async () => {                                  // on a slow machine the first click can come before the form listens
+    const send = page.getByRole("button", { name: "Email me a sign-in link" });
+    if (await send.isVisible()) {
+      await page.getByLabel("Work email").fill(email);
+      await send.click();
+    }
+    await expect.poll(async () => {                           // there once the request the click made has been answered
+      link = await newest();
+      return link !== "" && link !== used;
+    }, { timeout: 8_000 }).toBe(true);
+  }).toPass({ timeout: 45_000 });
   await page.goto(link);
   await expect(page).not.toHaveURL(/\/(login|auth)(\/|\?|$)/);
   return { context, page };
@@ -209,4 +218,44 @@ test("a role changed while someone works: the parts follow at the next page, wit
     await move("maintenance");
     await context.close();
   }
+});
+
+/**
+ * Brief 392: what a menu offers, opens. For each role: every entry of the sidebar (all sections and All pages) and
+ * every settings tab is opened, and none may answer "not for you" or "no access". Nobody here is Racklore staff, so
+ * no menu may offer an Admin page.
+ */
+test("every sidebar entry and settings tab a role sees opens for that role", async ({ browser }) => {
+  test.setTimeout(30 * 60_000);
+  const problems: string[] = [];
+  for (const [role, email] of ROLES) {
+    const { context, page } = await signIn(browser, email());
+    const busy = { pending: new Set<unknown>(), last: Date.now() };
+    page.on("request", (r) => { if (r.url().startsWith(API)) { busy.pending.add(r); busy.last = Date.now(); } });
+    page.on("requestfailed", (r) => busy.pending.delete(r));
+    page.on("response", (r) => { if (r.url().startsWith(API)) { busy.pending.delete(r.request()); busy.last = Date.now(); } });
+    const hrefs = async (links: string) =>
+      [...new Set(await page.locator(links).evaluateAll((all) => all.map((a) => a.getAttribute("href") ?? "")))].filter((h) => h.startsWith("/"));
+
+    await open(page, "/", busy);
+    // The outside partner belongs to no company: the app sends them to set one up, and there is no menu to follow.
+    if (role === "partner" && /\/onboard/.test(page.url())) { await context.close(); continue; }
+    const menu = page.locator("aside[data-shell-chrome]");
+    await expect(menu.locator('[data-nav-ready="true"]')).toBeAttached();
+    const shut = menu.locator('[data-nav-all][data-open="false"] > button, [data-nav-section][data-open="false"] > button');
+    for (let i = 0; i < 20 && (await shut.count()) > 0; i++) await shut.first().click();
+    const offered = await hrefs("aside[data-shell-chrome] nav a[href]");
+    expect(offered.length, `${role}: the sidebar is there`).toBeGreaterThan(3);
+
+    await open(page, "/settings/team", busy);
+    if (await page.locator("[data-settings-group]").first().isVisible()) offered.push(...await hrefs('nav[aria-label="Settings"] a[href]'));
+
+    for (const href of new Set(offered)) {
+      if (href.startsWith("/admin")) { problems.push(`${role}: offered ${href}`); continue; }
+      await open(page, href, busy);
+      if (await page.locator("[data-not-for-you]:visible, [data-no-access]:visible").count()) problems.push(`${role}: ${href} does not open`);
+    }
+    await context.close();
+  }
+  expect(problems).toEqual([]);
 });

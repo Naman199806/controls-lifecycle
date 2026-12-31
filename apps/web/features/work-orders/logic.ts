@@ -56,7 +56,8 @@ export function optionFields(o: ImportOptions): Record<string, string> {
   const out: Record<string, string> = { format: o.format };
   const map = Object.fromEntries(Object.entries(o.columnMap).filter(([, h]) => h));
   if (Object.keys(map).length) out.column_map = JSON.stringify(map);
-  if (o.dayFirst) out.day_first = "true";
+  if (o.dayFirst !== undefined) out.day_first = String(o.dayFirst);
+  if (o.decimal) out.decimal = o.decimal;
   return out;
 }
 

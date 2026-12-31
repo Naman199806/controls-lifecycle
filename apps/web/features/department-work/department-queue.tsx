@@ -19,6 +19,7 @@ import { useNowMs, usePlaces } from "@/features/tickets/store";
 import type { TicketKind } from "@/features/tickets/types";
 import { CAUSE_DEPARTMENTS, causeTotals, DEPARTMENTS, IDEA_CATEGORIES, kindOf, kindsFor, PPAP_STATUSES, words, type DepartmentKey, type Kind } from "./logic";
 import { useDepartmentQueue, type Queue, type Row } from "./use-department";
+import { MayRead } from "@/features/access/may-read";
 
 export function DepartmentQueue({ department }: { department: DepartmentKey }) {
   const all = useDepartmentQueue(department);
@@ -232,7 +233,7 @@ export function IdeaForm() {
       <div className="mx-auto max-w-md space-y-3">
         <p role="status" className="rounded-lg border-2 border-accent bg-accent-soft p-4 text-lg font-bold text-ink">Idea sent. It has your name on it.</p>
         <button type="button" className={TAP} onClick={() => { setSent(false); setCategory(""); setLine(null); setIdea(""); }}>Another idea</button>
-        <Link className={TAP} href="/departments/continuous_improvement/work">See the ideas</Link>
+        <MayRead read="/departments/continuous_improvement/work"><Link className={TAP} href="/departments/continuous_improvement/work">See the ideas</Link></MayRead>
       </div>
     );
   }

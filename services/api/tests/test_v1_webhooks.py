@@ -5,11 +5,13 @@ import json
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 
 import pytest
 from sqlalchemy import text
 
 from api.core import webhooks as hooks
+from api.core.permissions import get_permission_resolver
 from api.core.webhooks import PostResult
 from api.core.webhooks_dispatch import run_once
 from api.routes.v1 import router
@@ -129,8 +131,10 @@ def test_subscribe_is_checked_admin_only_member_only_and_tenant_private(env, mon
     as_key(env, *env.a, scopes=("admin", "plant:read"))                   # a leaked key cannot re-point deliveries
     assert c.post("/v1/webhooks", json={"url": "http://127.0.0.1:9/in", "events": ["stop.ended"]}).status_code == 403
     assert c.get("/v1/webhooks").status_code == 403
-    as_user(env, *env.a, scopes=("plant:read",))
+    c.app.dependency_overrides[get_permission_resolver] = lambda: SimpleNamespace(allowed=lambda principal, action: False)
+    as_user(env, *env.a, scopes=("plant:read",))                     # not the company's owner or admin
     assert c.get("/v1/webhooks").status_code == 403
+    del c.app.dependency_overrides[get_permission_resolver]
     as_user(env, *env.b)
     assert c.get("/v1/webhooks").json()["items"] == []
     assert c.delete(f"/v1/webhooks/{mine['id']}").status_code == 404

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { analyze, autoMap, findHeader, parseDelimited, parseDuration, parseTime, readTable } from "./stop-log";
+import { analyze, autoMap, decideDates, decideNumbers, findHeader, numberForms, parseDelimited, parseDuration, parseTime, readNumericDate, readTable } from "./stop-log";
 
 const csv = readFileSync(fileURLToPath(new URL("./fixtures/line-4-stops.csv", import.meta.url)), "utf8");
 
@@ -67,4 +67,37 @@ test("a duration column works without an end time", () => {
   assert.equal(m.duration, 2);
   const r = analyze(t, 0, m, "month_first");
   assert.equal(r.totalMinutes, 20);
+});
+
+// brief 394: the same table of examples as the parser, so the browser and the server never drift
+const TABLE = JSON.parse(readFileSync(fileURLToPath(new URL("../../../../packages/parser/tests/fixtures/reading_examples.json", import.meta.url)), "utf8"));
+
+test("numbers and number columns read as the parser reads them", () => {
+  for (const c of TABLE.numbers) {
+    const got = numberForms(c.text);
+    assert.equal(got["."] ?? null, c.point === null ? null : Number(c.point), `point ${c.text}`);
+    assert.equal(got[","] ?? null, c.comma === null ? null : Number(c.comma), `comma ${c.text}`);
+  }
+  for (const c of TABLE.columns) {
+    const r = decideNumbers(c.values, c.choice, c.hint);
+    assert.deepEqual([r.decimal, r.source, r.example], [c.decimal, c.source, c.example], c.values.join(" | "));
+  }
+});
+
+test("dates and date columns read as the parser reads them", () => {
+  for (const c of TABLE.dates) for (const order of ["month_first", "day_first"] as const) {
+    const got = readNumericDate(c.text, order);
+    assert.equal(got === null ? null : new Date(got).toISOString().slice(0, 10), c[order], `${c.text} ${order}`);
+  }
+  for (const c of TABLE.date_columns) {
+    const r = decideDates(c.values, c.choice);
+    assert.deepEqual([r.order, r.source, r.example], [c.order, c.source, c.example], c.values.join(" | "));
+  }
+});
+
+test("an ambiguous column is said, with the other reading", () => {
+  const t = readTable("Machine,Start,Seconds\nA,05/06/2026 08:00,\"1,250\"");
+  const r = analyze(t, 0, autoMap(t[0]));
+  assert.deepEqual(r.readings.map((n) => [n.column, n.value, n.other]), [["Start", "2026-05-06", "2026-06-05"], ["Seconds", "1250", "1.25"]]);
+  assert.equal(analyze(t, 0, autoMap(t[0]), "day_first", ",").perDay[0].date, "2026-06-05");
 });

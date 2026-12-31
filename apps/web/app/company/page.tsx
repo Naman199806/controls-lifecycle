@@ -57,11 +57,15 @@ function Company() {
       <PageHeader title="All plants this week"
         description="One row per plant, totals over the plants whose data is trusted, the biggest losses and where help is needed." />
       {bar("Company hub")}
-      {active === "overview" ? <MayRead read="/company/overview" otherwise={<NotForYou />} loading={<SkeletonRows rows={6} />}><Overview /></MayRead> : <HubTab active={active} />}
+      {active === "overview" ? <Overview /> : <HubTab active={active} />}
     </div>
   );
 }
 
 export default function CompanyPage() {
-  return <Suspense fallback={<SkeletonRows rows={6} />}><Company /></Suspense>;
+  return (
+    <MayRead read="/company/overview" otherwise={<NotForYou />} loading={<SkeletonRows rows={6} />}>
+      <Suspense fallback={<SkeletonRows rows={6} />}><Company /></Suspense>
+    </MayRead>
+  );
 }

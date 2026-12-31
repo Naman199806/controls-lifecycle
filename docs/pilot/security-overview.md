@@ -227,7 +227,7 @@ one guard on every request (`services/api/tests/test_write_rules_roles.py`). A r
 | Racklore staff only (the admin API scope, which no company role gets) | 27: admin health, collector fleet, collector releases, loi, oem, pipeline |
 | Slack or Teams, checked by their request signature | 2: chat |
 | any signed-in person; the route checks their company role | 6: tenants |
-| changes nothing: it computes or previews an answer (the API scope decides) | 41: answer feedback, assets, availability, cad, copilot, derived stops, fault history, fault trace, input checks, known names, kpi library, kpis, layout import, library, line assistant, loss tree, match, migration, nameplate, plant map, plc versions, pm, process, proposals, retrofit, risk, roadmaps, selection, sourcing, table import, troubleshoot, verdict, what changed, work orders |
+| changes nothing: it computes or previews an answer (the API scope decides) | 42: answer feedback, assets, availability, cad, copilot, derived stops, fault history, fault trace, import recheck, input checks, known names, kpi library, kpis, layout import, library, line assistant, loss tree, match, migration, nameplate, plant map, plc versions, pm, process, proposals, retrofit, risk, roadmaps, selection, sourcing, table import, troubleshoot, verdict, what changed, work orders |
 | public link: the token in the link (or the rate limit) is the access | 11: case studies, it review, notifications, report schedules, roi, routing, sandbox |
 | the equipment builder's own portal roles | 8: oem |
 | the on-site collector's API key and its scope | 9: collector fleet, collector ingest, connections, telemetry ops |

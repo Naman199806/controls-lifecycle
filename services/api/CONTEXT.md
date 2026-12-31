@@ -42,7 +42,7 @@ Company export and two-person deletion (`routes/tenant_admin.py`) and photo and 
 `routes/pilot_command.py` (brief 306) is Racklore staff's one page per pilot (admin scope): the risk, go / no-go and weekly-note rules live in that file; it reads across tenants through `store.pilot_command` and sends nothing.
 
 ## Writes
-`access_reads.py` (brief 386) is the `refused` list of `GET /access/me`: add a read there when only some people may ask it; `tests/e2e/test_page_reads.py` holds it to the routes' answers. Access decisions per route module in `tests/inventory/<module>.json` (read access and write permission, one small file each).
+`access_reads.py` (brief 386) is the `refused` list of `GET /access/me`: add a read there when only some people may ask it; `tests/e2e/test_page_reads.py` holds it to the routes' answers. Access decisions per route module in `tests/inventory/<module>.json` (read access and write permission, one small file each). A route on a company's own keys or connections depends on `require_company_admin()` (brief 392), not on the `admin` scope.
 JSON responses, rows through `store`, jobs through `jobqueue`. The OpenAPI document is generated into `contracts/openapi.json`.
 
 ## May import

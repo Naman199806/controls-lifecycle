@@ -3,6 +3,8 @@
  * Swap these for `components["schemas"][...]` from lib/api/schema.d.ts once main.py registers the
  * router and contracts/openapi.json is regenerated (see the PR's integration notes).
  */
+import type { Reading } from "@/features/reading/notes";
+
 export type WorkOrderFormat = "maximo" | "sap_pm" | "fiix" | "generic";
 export type WorkOrderType = "corrective" | "preventive" | "inspection" | "other";
 export type MatchStatus = "matched" | "unmatched" | "manual";
@@ -22,6 +24,7 @@ export interface WorkOrderPreview {
   valid_rows: number;
   rejected: RejectedRow[];
   formats: { name: WorkOrderFormat; label: string }[];
+  readings?: Reading[];
 }
 
 export interface WorkOrderImport {
@@ -65,5 +68,7 @@ export interface WorkOrderPage { items: WorkOrder[]; next_cursor: string | null 
 export interface ImportOptions {
   format: WorkOrderFormat | "auto";
   columnMap: Record<string, string>;
-  dayFirst: boolean;
+  /** Set only once a person picked; otherwise the whole column says. */
+  dayFirst?: boolean;
+  decimal?: "." | ",";
 }

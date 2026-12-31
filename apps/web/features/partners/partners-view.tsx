@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
+import { STAFF_READ } from "@/features/access/logic";
+import { useMayRead } from "@/features/access/may-read";
 import { JobProgress } from "@/components/ui/job-progress";
 import { Badge, Button, Card, CardHeader, cx, EmptyState, Field, Input, Select } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
@@ -16,7 +18,10 @@ const READ_ONLY = "Read-only: we only read from Copia and SPARETECH. Nothing is 
 function ConnectDialog({ info, vault, replacing, onClose, onDone }: {
   info: PartnerInfo; vault: boolean; replacing: boolean; onClose: () => void; onDone: () => void;
 }) {
-  const [mode, setMode] = useState<KeyMode>(vault ? "paste" : "env");
+  // Brief 392: a secret our host holds is Racklore's to name; a company pastes its own token.
+  const staff = useMayRead(STAFF_READ) === true;
+  const [picked, setMode] = useState<KeyMode | null>(null);
+  const mode: KeyMode = picked ?? (vault || !staff ? "paste" : "env");
   const [form, setForm] = useState<ConnectForm>(emptyForm());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -69,7 +74,7 @@ function ConnectDialog({ info, vault, replacing, onClose, onDone }: {
             {([
               { id: "paste", label: copia ? "Paste the token" : "Paste the credentials", hint: vault ? "Stored encrypted in Supabase Vault." : "Not available: this server has no Supabase Vault.", disabled: !vault },
               { id: "env", label: "Use a host secret", hint: "Your operator sets an environment variable on the server; you enter its name." },
-            ] as { id: KeyMode; label: string; hint: string; disabled?: boolean }[]).map((m) => (
+            ] as { id: KeyMode; label: string; hint: string; disabled?: boolean }[]).filter((m) => m.id !== "env" || staff).map((m) => (
               <label key={m.id} className={cx("flex min-h-10 cursor-pointer items-start gap-2 rounded-md border px-3 py-2 text-sm",
                 m.disabled ? "cursor-not-allowed border-line text-ink-faint" : mode === m.id ? "border-accent bg-accent-soft text-ink" : "border-line text-ink-muted hover:bg-surface-sunken")}>
                 <input type="radio" name="token-mode" className="mt-1 accent-accent" checked={mode === m.id} disabled={m.disabled} onChange={() => setMode(m.id)} />
