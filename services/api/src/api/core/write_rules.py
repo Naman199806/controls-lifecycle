@@ -767,6 +767,7 @@ POST /machines/{machine_id}/troubleshoot
 POST /verdict
 POST /lines/{line_id}/what-changed/phrase
 POST /work-orders/preview
+POST /imports/recheck/{kind}/{import_id}
 """,
     "record": """
 POST /goal-periods

@@ -2,6 +2,7 @@
 from datetime import datetime, timezone
 
 from api import reading_choice
+from api.routes import import_recheck
 from api.routes.import_recheck import _compare, _new_values
 
 WO = b'Work Order,Report Date,Asset,Downtime\nA,05/06/2026,M1,"1,250"\n'
@@ -23,8 +24,9 @@ def test_comparison_lists_only_what_differs():
     assert [(d.row, d.stored, d.new) for d in got.differences] == [(2, "1250", "1"), (3, "5", "")]
 
 
-def test_todays_reading_is_keyed_like_the_stored_rows():
-    got = _new_values("process", b'timestamp,Temp\n2026-01-05 08:00,"12,50"\n')
+def test_todays_reading_is_keyed_like_the_stored_rows(monkeypatch):
+    monkeypatch.setattr(import_recheck, "with_kept", lambda principal, key, opts: {})
+    got = _new_values(None, "process", b'timestamp,Temp\n2026-01-05 08:00,"12,50"\n')
     assert got == {(2, "Temp"): 12.5}
-    got = _new_values("mes", b'machine,start,duration_minutes\nM1,2026-01-05 08:00,"12,50"\n')
+    got = _new_values(None, "mes", b'machine,start,duration_minutes\nM1,2026-01-05 08:00,"12,50"\n')
     assert got[(2, "ended_at")].minute == 12

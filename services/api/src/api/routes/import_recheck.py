@@ -13,6 +13,7 @@ from pydantic import BaseModel
 
 from ..db import tenant_db
 from ..deps import read_upload, require
+from ..reading_choice import csv_headers, format_key, with_kept
 
 router = APIRouter()
 MAX_BYTES = 5 * 1024 * 1024
@@ -45,19 +46,27 @@ class RecheckOut(BaseModel):
     differences: list[DifferenceOut]
 
 
-def _new_values(kind: str, data: bytes) -> dict[tuple[int, str], Any]:
-    """What today's rules read from the file, keyed like ``store.import_recheck.stored_values``."""
+def _new_values(principal, kind: str, data: bytes) -> dict[tuple[int, str], Any]:
+    """What the file would read as today, keyed like ``store.import_recheck.stored_values``: today's rules, with the
+    choice kept for this file format."""
+    if kind == "mes":
+        from parser.mes import preview_mes
+
+        headers = preview_mes(data, 0)[0]
+    else:
+        headers = csv_headers(data)
+    kept = with_kept(principal, format_key(kind, headers), {})
     out: dict[tuple[int, str], Any] = {}
     if kind == "work_orders":
         from parser.workorders import import_work_orders_csv
 
-        for o in import_work_orders_csv(data).orders:
+        for o in import_work_orders_csv(data, **kept).orders:
             for f in ("opened_at", "closed_at", "downtime_minutes"):
                 out[(o.source_row, f)] = getattr(o, f)
     elif kind == "mes":
         from parser.mes import import_mes
 
-        r = import_mes(data)
+        r = import_mes(data, **kept)
         for e in r.events:
             out[(e.source_row, "started_at")], out[(e.source_row, "ended_at")] = e.start, e.end
         for x in r.runs:
@@ -67,7 +76,7 @@ def _new_values(kind: str, data: bytes) -> dict[tuple[int, str], Any]:
     else:
         from parser.process import import_process_csv
 
-        for name, series in import_process_csv(data).parameters.items():
+        for name, series in import_process_csv(data, **kept).parameters.items():
             for sample in series.samples:
                 out[(sample.source_row, name)] = sample.value
     return out
@@ -116,7 +125,7 @@ def _recheck(principal, kind: str, import_id: UUID, data: bytes) -> RecheckOut:
     with tenant_db(principal) as s:
         stored = import_recheck.stored_values(s, kind, import_id)
     try:
-        new = _new_values(kind, data)
+        new = _new_values(principal, kind, data)
     except AppError as exc:
         raise HTTPException(422, str(exc)) from None
     return _compare(stored, new)

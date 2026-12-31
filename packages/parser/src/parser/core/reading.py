@@ -1,10 +1,10 @@
 """Numbers and dates the way the plant writes them (brief 394). Every reader of a plant's file uses this module;
-``apps/web/features/try/reading.ts`` is the same rules in the browser, checked against the same table of examples
+``apps/web/features/try/stop-log.ts`` holds the same rules in the browser, checked against the same table of examples
 (``packages/parser/tests/fixtures/reading_examples.json``).
 
 A column is read as a whole: one cell that can only be read one way (``12,50``) says how the others (``1,250``)
-are meant. A column that writes both ways reads each clear cell as written. When no cell settles it, the default is used and ``example`` names a cell that could be read both ways,
-so a preview can say so and offer the switch. A cell that fits neither way raises ``ValueError``; never zero.
+are meant. A column that writes both ways reads each clear cell as written. When no
+cell settles it, the default is used and ``example`` names a cell that could be read both ways, so a preview can say so and offer the switch. A cell that fits neither way raises ``ValueError``; never zero.
 """
 from __future__ import annotations
 
