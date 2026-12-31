@@ -1,6 +1,7 @@
 /** Live KPI numbers (brief 284). Reads only: GET /lines/{id}/live-kpis. The one write is the owner's thresholds for the
  *  card (PUT /lines/{id}/live-thresholds), which is Racklore's own setting, never a plant system. Offline it serves ./kpi-mock
  *  and keeps thresholds in this browser. */
+import { listMachines } from "@/features/plants/api";
 import { api, API_CONFIGURED } from "@/lib/api";
 import { liveKpisMock } from "./kpi-mock";
 import type { LiveKpis, Thresholds } from "./kpi-types";
@@ -15,7 +16,8 @@ function localThresholds(lineId: string): Thresholds | null {
 
 export async function getLiveKpis(lineId: string, lineName: string): Promise<LiveKpis> {
   if (!API_CONFIGURED) {
-    const k = liveKpisMock(lineId, lineName, Date.now());
+    const machines = await listMachines(lineId).catch(() => []);
+    const k = liveKpisMock(lineId, lineName, Date.now(), machines);
     const t = localThresholds(lineId);
     return t ? { ...k, thresholds: t } : k;
   }

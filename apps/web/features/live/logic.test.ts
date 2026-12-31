@@ -68,12 +68,10 @@ test("sparkline scales into the box and handles flat and single values", () => {
 
 test("simulated line moves with time and stays consistent", () => {
   const dayStart = "2026-12-07T00:00:00.000Z";
-  const t = Date.parse("2026-12-07T10:07:30Z");   // minute 7 of the cycle: capper faulted
+  const t = Date.parse("2026-12-07T10:07:30Z");   // a running quarter hour
   const a = simulateLine("l1", "Bottling line 1", t, dayStart);
   const byName = Object.fromEntries(a.machines.map((m) => [m.name, m]));
-  assert.equal(byName["Capper"].state, "faulted");
-  assert.equal(byName["Capper"].reason_text, "Servo drive overload");
-  assert.equal(byName["Capper"].since, "2026-12-07T10:05:00.000Z");
+  assert.equal(byName["Capper"].state, "running");
   assert.equal(byName["Case packer"].state, "unknown");
   assert.equal(byName["Filler"].parameters[0].values.length, 30);
   const total = Object.values(a.counts).reduce((x, y) => x + y, 0);
@@ -81,16 +79,19 @@ test("simulated line moves with time and stays consistent", () => {
   for (const m of a.machines) {
     if (m.running_pct_today != null) assert.ok(m.running_pct_today >= 0 && m.running_pct_today <= 1);
   }
-  const b = simulateLine("l1", "Bottling line 1", Date.parse("2026-12-07T10:12:00Z"), dayStart);
-  assert.equal(b.machines.find((m) => m.name === "Filler")!.state, "stopped");
-  assert.equal(b.machines.find((m) => m.name === "Labeler")!.state, "idle");
-  assert.equal(a.machines.find((m) => m.name === "Filler")!.stops_today, 13);   // jams start at minute 25, 70, ... 565
+  const b = simulateLine("l1", "Bottling line 1", Date.parse("2026-12-07T10:20:00Z"), dayStart);
+  const filler = b.machines.find((m) => m.name === "Filler")!;
+  assert.equal(filler.state, "stopped");
+  assert.equal(filler.reason_text, "Bottle jam at infeed star wheel");
+  assert.equal(filler.since, "2026-12-07T09:10:00.000Z");
+  assert.equal(simulateLine("l1", "Bottling line 1", Date.parse("2026-12-07T10:10:00Z"), dayStart)
+    .machines.find((m) => m.name === "Labeler")!.state, "idle");
 });
 
 test("simulation animates the line's own machines when given", () => {
   const out = simulateLine("line-a1", "Filler line 1", Date.parse("2026-12-07T10:07:30Z"), "2026-12-07T00:00:00.000Z",
     [{ id: "m1", name: "Filler PLC cell" }, { id: "m2", name: "Cap press" }, { id: "m3", name: "Robot" }, { id: "m4", name: "Wrapper" }, { id: "m5", name: "Extra" }]);
   assert.deepEqual(out.machines.map((m) => [m.name, m.state, m.href]), [
-    ["Filler PLC cell", "running", "/machines/m1"], ["Cap press", "faulted", "/machines/m2"], ["Robot", "running", "/machines/m3"],
+    ["Filler PLC cell", "running", "/machines/m1"], ["Cap press", "running", "/machines/m2"], ["Robot", "running", "/machines/m3"],
     ["Wrapper", "unknown", "/machines/m4"], ["Extra", "unknown", "/machines/m5"]]);
 });

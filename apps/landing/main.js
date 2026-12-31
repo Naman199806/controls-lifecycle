@@ -42,6 +42,26 @@
     reveals.forEach(function (el) { revealer.observe(el); });
   }
 
+  /* ---- A line you can touch (brief 387): its own script and style, fetched only when #overview is near. Without
+   * them (no script, reduced motion, still loading) the picture stays. ---------------------------------- */
+  var overview = document.getElementById("overview");
+  if (overview && hasIO && !reduceQuery.matches) {
+    var near = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+      near.disconnect();
+      var css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = "line-demo.css";
+      css.onload = function () {
+        var js = document.createElement("script");
+        js.src = "line-demo.js";
+        document.head.appendChild(js);
+      };
+      document.head.appendChild(css);
+    }, { rootMargin: "300px 0px" });
+    near.observe(overview);
+  }
+
   /* ---- Tabs: product tour (horizontal) and use cases (vertical). WAI-ARIA tabs, automatic
    * activation, roving tabindex: Tab reaches the selected tab, arrow keys move between tabs. ---- */
   document.querySelectorAll("[role=tablist]").forEach(function (tablist) {

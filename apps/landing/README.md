@@ -10,6 +10,13 @@ no third-party requests. Separate from the product app in `apps/web`.
   (logo mark, Product / Pilot program / Proof / Security / Customers / About, Join the waitlist) and one footer.
 - `main.js`: progressive enhancement only (sticky header, section reveal, the product tour and use-case tabs, the form's
   progress). With it blocked the page still works. CSP allows `script-src 'self'` only.
+- `line-demo.js`, `line-demo.css`: the line a visitor can touch in `#overview` (brief 387): 9 machines, one stops, the
+  visitor confirms the reason, reads the last fix, saves it; the second time the fix is there at once. `main.js` fetches
+  both only when the section is near, and never with reduced motion; the picture stays in the HTML for those, for no
+  script and while loading. No requests, nothing stored, made-up data and labelled so. Its words are the product's
+  (`apps/web`: stop reasons, "Last time this happened", close with a fix); a test fails when the product renames them.
+  Own script stays under 25 kB. Walk it in a browser with `node apps/landing/scripts/capture.mjs line-demo`
+  (needs the preview server below; takes 390, 768 and 1440 pictures into `docs/screenshots/site`).
 - `fonts/`: Space Grotesk, Inter and JetBrains Mono variable fonts, self-hosted and subset to Latin
   basics (OFL licences in `fonts/`). Re-subset with fontTools `pyftsubset` if you need more glyphs.
 - `img/`: WebP product pictures of the app in sample mode. `scripts/capture.mjs` takes them into `docs/screenshots/site`,
