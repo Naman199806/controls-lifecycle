@@ -10,6 +10,6 @@ The floor pages of the product are in Spanish; the site says so and is English o
 
 Keep: the look of brief 122 (charcoal, thin lines, no gradients, outlined buttons), plain files without a build step, no cookies, no trackers, no request to another host, and every rule in `apps/landing/tests`. No invented plants, people, numbers or logos; every sample says so. Pictures at 390, 768 and 1440 in the PR.
 
-Do this last of 387 to 391: it translates what they built. Owns: `apps/landing/es/**`, the words files, the script, the switch in the header. No migration.
+Do this last of 387 to 390: it translates what they built. Owns: `apps/landing/es/**`, the words files, the script, the switch in the header. No migration.
 
 Done means: tests first (`pytest apps/landing`, CI job `site`), checked by eye at 390, 768 and 1440, no console error, no page wider than the screen. Sample data only, labelled. Update `apps/landing/README.md`. Normal PR; then read CI with gh, fix and push until green. Merging does not publish: the founder says when the site goes live. Report under 200 words.
