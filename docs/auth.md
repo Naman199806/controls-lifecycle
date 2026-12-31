@@ -81,5 +81,5 @@ expired tokens all return 404 (no oracle).
 | `GET /tenants/{id}/members` | members |
 | `POST /tenants/{id}/invites`, `DELETE /tenants/{id}/members/{user_id}` | owner/admin (members may remove themselves) |
 
-API keys (service principals) get 403 on all tenant routes. Membership writes run in a service
+A company's API keys, webhooks, integrations and partner connections are read and changed by its owners and admins (`company.settings`, brief 392), or by someone holding the `admin` scope. API keys (service principals) get 403 on all tenant routes. Membership writes run in a service
 session; `store.tenants` checks the caller's role before every change.

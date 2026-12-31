@@ -12,6 +12,7 @@ import { useHubTab } from "@/features/plant-hub/tabs";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
+import { MayRead, useMayRead } from "@/features/access/may-read";
 
 // Brief 245: only the tab on screen is loaded. Goals, departments, people and health come on demand.
 const tabLoading = () => <PageSkeleton shape="cards" label="Loading" />;
@@ -24,7 +25,9 @@ const GoalRows = dynamic(() => import("@/features/plant-hub/views").then((m) => 
 
 function PlantHub() {
   const { id } = useParams<{ id: string }>();
-  const { active, bar } = useHubTab(TABS, plantHref(id));
+  // Brief 392: an Overview the server refuses this person is not among the tabs, so "Plant" opens on its lines.
+  const refused = useMayRead(`/plants/${id}/overview`) === false;
+  const { active, bar } = useHubTab(refused ? TABS.filter((t) => t.key !== "overview") : TABS, plantHref(id));
   const { data: hub, error } = useLoad(() => getHub(id), [id]);
   if (error != null) return <ErrorNotice error={error} />;
   const name = hub?.plants.find((p) => p.id === id)?.name ?? "Plant";
@@ -34,7 +37,7 @@ function PlantHub() {
       <Breadcrumbs items={[{ label: "Company", href: "/company" }, { label: name, href: plantHref(id) },
         ...(active === "overview" ? [] : [{ label: tab.label }])]} />
       <PageHeader title={name} description="Drill into a line and its machines, or into a department and its people."
-        actions={<><ButtonLink href={`/plants/${encodeURIComponent(id)}`}>Machines and storerooms</ButtonLink><ButtonLink href="/company">Company view</ButtonLink></>} />
+        actions={<><ButtonLink href={`/plants/${encodeURIComponent(id)}`}>Machines and storerooms</ButtonLink><MayRead read="/company/overview"><ButtonLink href="/company">Company view</ButtonLink></MayRead></>} />
       {bar("Plant hub")}
       {!hub ? <SkeletonRows rows={6} label="Loading plant" />
         : active === "lines" ? <LineCards hub={hub} lines={hub.lines} />

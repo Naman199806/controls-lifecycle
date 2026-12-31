@@ -1,9 +1,9 @@
-"""Persistent API keys (brief 30): POST/GET/PATCH/DELETE /api-keys, scope `admin`.
+"""Persistent API keys (brief 30): POST/GET/PATCH/DELETE /api-keys, the company's owners and admins (brief 392).
 
 Brief 371: a collector's key names the lines it serves; PATCH changes them. Keys made before serve every line until
 a person ties them, with the lines they really sent for in the last 30 days proposed.
 
-Only a signed-in tenant member (a user principal) manages keys: the store runs these as that
+Only a signed-in owner or admin (a user principal) manages keys: the store runs these as that
 user under RLS, and records who created each key. Key-authenticated (service) principals get
 403 even with `admin`, so a leaked key cannot mint more keys. The plaintext key is in the POST
 response only; it is never stored or logged.
@@ -21,8 +21,8 @@ from pydantic import BaseModel, Field
 
 from ..core.auth import ROUTE_SCOPES, Principal
 from ..core.collector_keys import is_collector_key
+from ..core.permissions import is_staff, require_company_admin
 from ..core.settings import get_settings
-from ..deps import require
 
 log = logging.getLogger("api.api_keys")
 
@@ -178,13 +178,14 @@ def _out(k, sent: dict | None = None) -> ApiKeyOut:
     )
 
 
-router = APIRouter(dependencies=[Depends(require("admin"))], tags=["api-keys"])
+router = APIRouter(dependencies=[Depends(require_company_admin())], tags=["api-keys"])
 
 
 @router.post("/api-keys", response_model=ApiKeyCreated, status_code=201)
 def create_api_key(body: ApiKeyCreate, request: Request, repo: ApiKeyRepo = Depends(get_api_key_repo)):
     p = _member(request)
-    bad = sorted(set(body.scopes) - GRANTABLE_SCOPES)
+    grantable = GRANTABLE_SCOPES if is_staff(p) else {s for s in GRANTABLE_SCOPES if not s.startswith("oem:")}
+    bad = sorted(set(body.scopes) - grantable)
     if bad:
         raise HTTPException(422, f"Unknown or non-grantable scopes: {', '.join(bad)}")
     collector = _collector(body.scopes)

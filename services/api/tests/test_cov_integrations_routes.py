@@ -17,6 +17,7 @@ from store import integrations as real
 REAL_RESOLVE = real.resolve_secret
 
 from api.core.auth import AuthConfig, Authenticator, Principal, get_authenticator
+from api.core.permissions import get_permission_resolver
 from api.core.errors import ErrorMiddleware, install_error_handlers
 from api.routes import integrations as routes
 from api.routes.jobs import JobAccepted
@@ -128,7 +129,8 @@ def as_(env, tenant=TENANT_A, user=USER_A, kind="user", scopes=("admin",)):
 
 
 def test_admin_only_and_never_a_key(env):
-    as_(env, scopes=("plant:read", "plant:write"))
+    env.c.app.dependency_overrides[get_permission_resolver] = lambda: N(allowed=lambda principal, action: False)
+    as_(env, scopes=("plant:read", "plant:write"))                  # not the company's owner or admin
     assert env.c.get("/integrations").status_code == 403
     assert env.c.post("/integrations", json={"kind": "maintainx", "secret_env": "CMMS_KEY"}).status_code == 403
     as_(env, kind="service", scopes=("admin",))                    # an admin API key passes the scope, not _member

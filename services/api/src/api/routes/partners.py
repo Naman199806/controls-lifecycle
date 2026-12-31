@@ -1,6 +1,6 @@
 """Partner integrations (brief 114): Copia (PLC code) and SPARETECH (spare-part master data). Read-only toward both.
 
-Connections (scope `admin`, signed-in members only):
+Connections (the company's owners and admins, brief 392):
 GET    /partners                          connections of the tenant + what can connect + documentation sources
 POST   /partners                          connect (or reconnect) one partner with a token or a host-secret name
 GET    /partners/{id}                     one connection (status, last sync, counts, waiting for review)
@@ -35,6 +35,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 from ..core.auth import Principal
+from ..core.permissions import require_company_admin, staff_only
 from ..db import get_engine, tenant_db
 from ..deps import require
 from .jobs import JobAccepted, _accept, _idem
@@ -303,7 +304,7 @@ def _check_settings(body: PartnerConnectIn, key: str) -> tuple[str, dict[str, An
 
 # ---- connections --------------------------------------------------------------------------------
 
-@router.get("/partners", response_model=PartnerConnectionPage, dependencies=[Depends(require("admin"))])
+@router.get("/partners", response_model=PartnerConnectionPage, dependencies=[Depends(require_company_admin())])
 def list_partners(request: Request) -> PartnerConnectionPage:
     from store import partner_links as pl
 
@@ -313,13 +314,15 @@ def list_partners(request: Request) -> PartnerConnectionPage:
     return PartnerConnectionPage(items=items, partners=partner_infos(), vault_available=_vault(pl.vault_available))
 
 
-@router.post("/partners", response_model=PartnerConnectionOut, status_code=201, dependencies=[Depends(require("admin"))])
+@router.post("/partners", response_model=PartnerConnectionOut, status_code=201, dependencies=[Depends(require_company_admin())])
 def connect_partner(body: PartnerConnectIn, request: Request) -> PartnerConnectionOut:
     from store import partner_links as pl
 
     p = _member(request)
     key = body.api_key.get_secret_value().strip() if body.api_key else ""
     env = (body.secret_env or "").strip()
+    if env:
+        staff_only(p, "use a host secret; paste the token instead")
     if bool(key) == bool(env):
         raise HTTPException(422, "Give either the token or the name of a host secret, not both")
     label, scope = _check_settings(body, key)
@@ -341,7 +344,7 @@ def connect_partner(body: PartnerConnectIn, request: Request) -> PartnerConnecti
     return _conn_out(conn)
 
 
-@router.get("/partners/{connection_id}", response_model=PartnerConnectionOut, dependencies=[Depends(require("admin"))])
+@router.get("/partners/{connection_id}", response_model=PartnerConnectionOut, dependencies=[Depends(require_company_admin())])
 def get_partner(connection_id: UUID, request: Request) -> PartnerConnectionOut:
     from store import partner_links as pl
 
@@ -350,7 +353,7 @@ def get_partner(connection_id: UUID, request: Request) -> PartnerConnectionOut:
 
 
 @router.post("/partners/{connection_id}/sync", status_code=202, response_model=JobAccepted,
-             dependencies=[Depends(require("admin"))])
+             dependencies=[Depends(require_company_admin())])
 async def sync_partner(connection_id: UUID, request: Request, idempotency_key: Optional[str] = Header(default=None)):
     from store import partner_links as pl
 
@@ -375,7 +378,7 @@ async def sync_partner(connection_id: UUID, request: Request, idempotency_key: O
     return JSONResponse(status_code=202, content=accepted.model_dump())
 
 
-@router.delete("/partners/{connection_id}", response_model=PartnerConnectionOut, dependencies=[Depends(require("admin"))])
+@router.delete("/partners/{connection_id}", response_model=PartnerConnectionOut, dependencies=[Depends(require_company_admin())])
 def disconnect_partner(connection_id: UUID, request: Request) -> PartnerConnectionOut:
     from store import partner_links as pl
 

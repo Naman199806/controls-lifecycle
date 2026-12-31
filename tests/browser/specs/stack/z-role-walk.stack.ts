@@ -210,3 +210,43 @@ test("a role changed while someone works: the parts follow at the next page, wit
     await context.close();
   }
 });
+
+/**
+ * Brief 392: what a menu offers, opens. For each role: every entry of the sidebar (all sections and All pages) and
+ * every settings tab is opened, and none may answer "not for you" or "no access". Nobody here is Racklore staff, so
+ * no menu may offer an Admin page.
+ */
+test("every sidebar entry and settings tab a role sees opens for that role", async ({ browser }) => {
+  test.setTimeout(30 * 60_000);
+  const problems: string[] = [];
+  for (const [role, email] of ROLES) {
+    const { context, page } = await signIn(browser, email());
+    const busy = { pending: new Set<unknown>(), last: Date.now() };
+    page.on("request", (r) => { if (r.url().startsWith(API)) { busy.pending.add(r); busy.last = Date.now(); } });
+    page.on("requestfailed", (r) => busy.pending.delete(r));
+    page.on("response", (r) => { if (r.url().startsWith(API)) { busy.pending.delete(r.request()); busy.last = Date.now(); } });
+    const hrefs = async (links: string) =>
+      [...new Set(await page.locator(links).evaluateAll((all) => all.map((a) => a.getAttribute("href") ?? "")))].filter((h) => h.startsWith("/"));
+
+    await open(page, "/", busy);
+    // The outside partner belongs to no company: the app sends them to set one up, and there is no menu to follow.
+    if (role === "partner" && /\/onboard/.test(page.url())) { await context.close(); continue; }
+    const menu = page.locator("aside[data-shell-chrome]");
+    await expect(menu.locator('[data-nav-ready="true"]')).toBeAttached();
+    const shut = menu.locator('[data-nav-all][data-open="false"] > button, [data-nav-section][data-open="false"] > button');
+    for (let i = 0; i < 20 && (await shut.count()) > 0; i++) await shut.first().click();
+    const offered = await hrefs("aside[data-shell-chrome] nav a[href]");
+    expect(offered.length, `${role}: the sidebar is there`).toBeGreaterThan(3);
+
+    await open(page, "/settings/team", busy);
+    if (await page.locator("[data-settings-group]").first().isVisible()) offered.push(...await hrefs('nav[aria-label="Settings"] a[href]'));
+
+    for (const href of new Set(offered)) {
+      if (href.startsWith("/admin")) { problems.push(`${role}: offered ${href}`); continue; }
+      await open(page, href, busy);
+      if (await page.locator("[data-not-for-you]:visible, [data-no-access]:visible").count()) problems.push(`${role}: ${href} does not open`);
+    }
+    await context.close();
+  }
+  expect(problems).toEqual([]);
+});

@@ -20,6 +20,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 from api.core.auth import AuthConfig, Authenticator, Principal, get_authenticator
+from api.core.permissions import get_permission_resolver
 from api.core.errors import ErrorMiddleware, install_error_handlers
 from api.routes import partners as routes
 
@@ -172,7 +173,8 @@ def test_connect_sparetech_with_host_secret_and_settings_checked(env):
 
 
 def test_admin_only_and_members_only(env):
-    _as(env, scopes={"plant:read"})
+    env.client.app.dependency_overrides[get_permission_resolver] = lambda: SimpleNamespace(allowed=lambda principal, action: False)
+    _as(env, scopes={"plant:read"})                                 # not the company's owner or admin
     assert env.client.get("/partners").status_code == 403
     _as(env, kind="api_key")
     assert env.client.get("/partners").status_code == 403

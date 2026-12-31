@@ -65,7 +65,7 @@ def test_the_refused_list_is_what_the_routes_answer(engine, monkeypatch):  # noq
     def url(path: str) -> str:
         return path.replace("{tenant_id}", ids["tenant"]).replace("{plant_id}", ids["plant"])
 
-    asked = [p for p in (*access_reads.STAFF, *access_reads.ADMINS) if p != "/oem/me"] + [
+    asked = [p for p in (*access_reads.STAFF, *access_reads.ADMINS, *access_reads.COMPANY) if p != "/oem/me"] + [
         "/company/overview", "/org/health", "/portfolio", "/connections", "/my-team/departments",
         "/departments/quality/work", "/departments/maintenance/work",
         f"/plants/{ids['plant']}/overview", f"/my-team/departments?plant_id={ids['plant']}",
