@@ -21,6 +21,9 @@ test("times and durations", () => {
   assert.equal(parseDuration("00:30:00", "x"), 30);
   assert.equal(parseDuration("45", "Downtime (min)"), 45);
   assert.equal(parseDuration("90", "Duration (sec)"), 1.5);
+  assert.equal(parseDuration("12,5", "Minutos"), 12.5);
+  assert.equal(parseDuration("1,5 h", "Duration"), 90);
+  assert.equal(parseDuration("1,250", "Duration (sec)"), 1250 / 60);
 });
 
 test("finds the header under a title row and maps the columns", () => {
