@@ -111,6 +111,11 @@ async function signIn(browser: Browser, email: string) {
   const page = await context.newPage();
   await page.goto("/plants");                                 // the redirect is the app's own: the form is live by then
   await expect(page).toHaveURL(/\/login/);
+  const newest = async () => {
+    const res = await page.request.get(`${AUTH}/_test/magic-link?email=${encodeURIComponent(email)}`);
+    return res.ok() ? (await res.json()).link as string : "";
+  };
+  const used = await newest();                                // this person may have signed in before: that link is spent
   let link = "";
   await expect(async () => {                                  // on a slow machine the first click can come before the form listens
     const send = page.getByRole("button", { name: "Email me a sign-in link" });
@@ -119,10 +124,9 @@ async function signIn(browser: Browser, email: string) {
       await send.click();
     }
     await expect.poll(async () => {                           // there once the request the click made has been answered
-      const res = await page.request.get(`${AUTH}/_test/magic-link?email=${encodeURIComponent(email)}`);
-      link = res.ok() ? (await res.json()).link : "";
-      return link;
-    }, { timeout: 8_000 }).not.toBe("");
+      link = await newest();
+      return link !== "" && link !== used;
+    }, { timeout: 8_000 }).toBe(true);
   }).toPass({ timeout: 45_000 });
   await page.goto(link);
   await expect(page).not.toHaveURL(/\/(login|auth)(\/|\?|$)/);
